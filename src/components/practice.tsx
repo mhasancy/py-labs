@@ -19,7 +19,7 @@ export function PracticeSection({
   if (!practice.example && (!practice.references?.length || !showReferences)) return null;
 
   return (
-    <section className="my-10 space-y-8" data-testid="practice-section">
+    <section className="my-section space-y-group" data-testid="practice-section">
       {practice.example ? (
         <WorkedExampleCard example={practice.example} />
       ) : null}
@@ -68,7 +68,7 @@ function WorkedExampleCard({
       data-testid="worked-example"
     >
       <h2 className="text-title">Worked example</h2>
-      <p className="measure mt-2 text-base leading-relaxed">{example.scenario}</p>
+      <p className="measure text-base">{example.scenario}</p>
       <div className="mt-4">
         <CodeCard
           code={example.code}
@@ -79,7 +79,7 @@ function WorkedExampleCard({
       {example.steps?.length ? (
         <div className="mt-4">
           <p className="text-base font-semibold">How it works, step by step</p>
-          <ol className="measure mt-2 list-decimal space-y-1.5 pl-5 text-base leading-relaxed">
+          <ol className="measure mt-2 list-decimal space-y-1.5 pl-panel text-base">
             {example.steps.map((step, index) => (
               <li key={index}>{step}</li>
             ))}

@@ -75,23 +75,22 @@ export default async function AccountPage({
 
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
       <PageHero
         id="account-title"
-        size="work"
         title="Account and profile"
         lede={`Member since ${memberSince(user.createdAt)}${user.school ? `, ${user.school}` : ""}.`}
         panel={
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-block gap-y-3">
             <div className="flex min-w-0 items-center gap-4">
               <div
-                className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary text-lg font-bold text-primary-foreground"
+                className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary text-subtitle text-primary-foreground"
                 aria-hidden="true"
               >
                 {initials}
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-lg font-bold tracking-tight" data-testid="text-account-name">
+                <h2 className="truncate text-item" data-testid="text-account-name">
                   {user.name}
                 </h2>
                 <div className="flex items-center gap-2" data-testid="text-account-username">
@@ -118,12 +117,12 @@ export default async function AccountPage({
       {noRecoveryYet ? (
         <div
           role="status"
-          className="flex flex-col gap-3 rounded-md border border-warning-border bg-warning-subtle px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
+          className="stack-near flex flex-col gap-3 rounded-md border border-warning-border bg-warning-subtle px-panel py-3 sm:flex-row sm:items-center sm:justify-between"
           data-testid="text-no-recovery"
         >
           <div>
-            <p className="text-base font-bold text-warning-text">No recovery method configured yet</p>
-            <p className="max-w-2xl text-base leading-relaxed">
+            <p className="text-base font-semibold text-warning-text">No recovery method configured yet</p>
+            <p className="max-w-2xl text-base">
               If you forget your password, nobody can let you back in without one. Save security questions, link Google, or verify a
               phone number.
             </p>
@@ -149,11 +148,11 @@ export default async function AccountPage({
       {user.role === "admin" ? (
         <section
           aria-labelledby="account-admin"
-          className="flex flex-col gap-3 rounded-md border border-border bg-muted px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-md border border-border bg-muted px-panel py-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="card-admin-privileges"
         >
           <div>
-            <h2 id="account-admin" className="text-lg font-bold tracking-tight">
+            <h2 id="account-admin" className="text-title">
               You are an administrator
             </h2>
             <p className="text-base text-muted-foreground">
@@ -183,7 +182,7 @@ export default async function AccountPage({
           title="Ways back in"
           lede="How you get your ID back if you forget the password. One is enough, two is safer."
         >
-          <div className="space-y-5">
+          <div className="space-y-block">
             {link === "ok" ? (
               <p
                 role="status"
@@ -219,7 +218,7 @@ export default async function AccountPage({
               </p>
             )}
 
-            <div className="grid items-start gap-x-8 gap-y-6 xl:grid-cols-2">
+            <div className="grid items-start gap-x-column gap-y-block xl:grid-cols-2">
             <RecoveryMethod
               title="Private security questions"
               done={securityQuestions.length >= 2}
@@ -237,7 +236,7 @@ export default async function AccountPage({
               />
             </RecoveryMethod>
 
-            <div className="space-y-6">
+            <div className="space-y-block">
             <RecoveryMethod
               title="Google linking"
               done={googleLinked}
@@ -293,20 +292,20 @@ export default async function AccountPage({
 
         <SettingsRow id="account-details" title="Account details" lede="Identity and sign-in status.">
           <dl className="border-b border-border-subtle text-base">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border-subtle py-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-block border-t border-border-subtle py-3">
               <dt className="text-muted-foreground">Email address</dt>
               <dd className="font-semibold break-all" data-testid="text-account-email">
                 {displayEmail ? displayEmail : <span className="font-normal text-muted-foreground">None linked (add Google)</span>}
               </dd>
             </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border-subtle py-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-block border-t border-border-subtle py-3">
               <dt className="text-muted-foreground">Password</dt>
               <dd className="flex items-center gap-1.5 font-semibold">
                 {passwordEnabled ? <Check size={16} className="text-success-text" aria-hidden="true" /> : null}
                 {passwordEnabled ? "Set" : "Not configured"}
               </dd>
             </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border-subtle py-2.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-block border-t border-border-subtle py-3">
               <dt className="text-muted-foreground">Linked providers</dt>
               <dd className="font-semibold">
                 {providers.length ? providers.map((p) => (p === "google" ? "Google" : p)).join(", ") : "None (ID and password only)"}
@@ -345,12 +344,12 @@ function SettingsRow({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="frame scroll-mt-16 gap-y-4 border-t border-border py-7 first:border-t-0 first:pt-0">
+    <section aria-labelledby={id} className="frame scroll-mt-16 gap-y-4 border-t border-border py-block first:border-t-0 first:pt-0">
       <div className="lg:col-span-3">
-        <h2 id={id} className={`scroll-mt-20 text-subtitle ${tone === "danger" ? "text-danger-text" : ""}`}>
+        <h2 id={id} className={`scroll-mt-20 text-title ${tone === "danger" ? "text-danger-text" : ""}`}>
           {title}
         </h2>
-        {lede ? <p className="mt-1 max-w-sm text-base leading-relaxed text-muted-foreground">{lede}</p> : null}
+        {lede ? <p className="max-w-sm text-base text-muted-foreground">{lede}</p> : null}
       </div>
       <div className="min-w-0 lg:col-span-9">{children}</div>
     </section>
@@ -379,7 +378,7 @@ function RecoveryMethod({
     <div className="min-w-0 space-y-3 border-t border-border-subtle pt-4">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold">{title}</h3>
+          <h3 className="text-item">{title}</h3>
           {done ? (
             <span
               className="flex items-center gap-1 rounded-sm border border-success-border bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text"
@@ -391,7 +390,7 @@ function RecoveryMethod({
             <span className="text-sm text-muted-foreground">{todoLabel}</span>
           )}
         </div>
-        <p className="text-base leading-relaxed text-muted-foreground">{lede}</p>
+        <p className="text-base text-muted-foreground">{lede}</p>
       </div>
       {children}
     </div>

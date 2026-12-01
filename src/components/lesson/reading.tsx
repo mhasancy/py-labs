@@ -24,7 +24,7 @@ import { Paragraphs, TitleWithTier, inlineCode, stripFences } from "./text";
 function AuthoredHtml({ html }: { html: string }) {
   return (
     <div
-      className="prose-lesson space-y-4 text-base leading-relaxed text-foreground"
+      className="prose-lesson space-y-4 text-base text-foreground"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -83,7 +83,7 @@ export function ConceptSection({ html, folded = false }: { html: string; folded?
   return (
     <LessonSection id="foundations" title="Notes" intro="Everything above, in words. Open it when you want the full explanation.">
       <details className="group border-y border-border py-4" data-testid="concept-notes">
-        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
           <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
           <span className="group-open:hidden">Read the notes</span>
           <span className="hidden group-open:inline">Notes</span>
@@ -92,7 +92,7 @@ export function ConceptSection({ html, folded = false }: { html: string; folded?
             <span className="hidden group-open:inline">Close</span>
           </span>
         </summary>
-        <div className="slide-up pt-5">{body}</div>
+        <div className="slide-up pt-panel">{body}</div>
       </details>
     </LessonSection>
   );
@@ -161,7 +161,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
               {pitfall.buggy_code?.trim() ? (
                 <div className="space-y-2 rounded-md border border-danger-border bg-danger-subtle p-4">
                   <BlockLabel tone="danger">Spot the bug</BlockLabel>
-                  <p className="text-base leading-relaxed text-foreground">
+                  <p className="text-base text-foreground">
                     Can you see what is wrong? Run it to watch it go wrong, then open the fix.
                   </p>
                   <CodeCard code={stripFences(pitfall.buggy_code)} caption="Buggy code: run it" flush />
@@ -169,7 +169,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
               ) : null}
               {pitfall.error_behavior || pitfall.how_to_fix?.trim() || pitfall.why_it_happens ? (
                 <details className="group rounded-md border border-success-border bg-success-subtle p-4" data-testid="pitfall-reveal">
-                  <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-bold text-success-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-success-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
                     <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
                     <span className="group-open:hidden">Show what goes wrong and the fix</span>
                     <span className="hidden group-open:inline">What goes wrong and the fix</span>
@@ -178,7 +178,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
                     {pitfall.error_behavior ? (
                       <div className="space-y-1">
                         <BlockLabel tone="danger">What happens</BlockLabel>
-                        <p className="text-base leading-relaxed text-foreground">{inlineCode(pitfall.error_behavior)}</p>
+                        <p className="text-base text-foreground">{inlineCode(pitfall.error_behavior)}</p>
                       </div>
                     ) : null}
                     {pitfall.how_to_fix?.trim() ? (
@@ -206,12 +206,12 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
 export function RealWorldSection({ systems }: { systems: EnrichedRealWorld[] }) {
   return (
     <LessonSection id="real-world" title="In the real world" intro="Where this shows up in software people use every day.">
-      <ol className="space-y-12">
+      <ol className="space-y-group">
         {systems.map((system, index) => {
           return (
             <li key={index}>
               {/* What it is for beside the program, so both are on one screen. */}
-              <div className="grid items-start gap-x-8 gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <div className="grid items-start gap-x-column gap-y-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div className="min-w-0 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <TitleWithTier title={system.title} />
@@ -248,7 +248,7 @@ export function CaseStudySection({ study }: { study: EnrichedCaseStudy }) {
         {study.scale ? (
           <div className="space-y-1">
             <BlockLabel>Scale</BlockLabel>
-            <p className="text-base leading-relaxed text-foreground">{study.scale}</p>
+            <p className="text-base text-foreground">{study.scale}</p>
           </div>
         ) : null}
         {story ? <Paragraphs text={story} /> : null}
@@ -256,7 +256,7 @@ export function CaseStudySection({ study }: { study: EnrichedCaseStudy }) {
         {study.key_takeaways?.length ? (
           <div className="space-y-2">
             <BlockLabel>What to take from it</BlockLabel>
-            <ul className="list-disc space-y-1.5 pl-5 text-base leading-relaxed text-foreground">
+            <ul className="list-disc space-y-1.5 pl-panel text-base text-foreground">
               {study.key_takeaways.map((point, index) => (
                 <li key={index}>{inlineCode(point)}</li>
               ))}
@@ -274,7 +274,7 @@ export function DeepDiveSection({ parts }: { parts: EnrichedDeepDive[] }) {
       <div>
         {parts.map((part) => (
           <details key={part.id} id={`deep-dive-${part.id}`} className="group border-t border-border py-4 last:border-b">
-            <summary className="min-h-8 cursor-pointer text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border">
+            <summary className="min-h-8 cursor-pointer text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border">
               {part.title}
             </summary>
             <div className="pt-4">
@@ -301,11 +301,11 @@ export function FaqSection({ items }: { items: EnrichedFaq[] }) {
       <div>
         {items.map((item, index) => (
           <details key={index} className="group border-t border-border py-3 last:border-b">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-base font-bold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
               <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
               <span>{item.question}</span>
             </summary>
-            <p className="slide-up measure pt-2 pl-6 text-base leading-relaxed text-muted-foreground">{inlineCode(item.answer)}</p>
+            <p className="slide-up measure pt-2 pl-block text-base text-muted-foreground">{inlineCode(item.answer)}</p>
           </details>
         ))}
       </div>

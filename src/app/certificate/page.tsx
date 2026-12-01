@@ -49,7 +49,7 @@ export default async function CertificatesPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         id="certificates-title"
         title="One certificate per course"
@@ -58,13 +58,13 @@ export default async function CertificatesPage() {
       {rows.length === 0 ? (
         <p className="py-1 text-base text-muted-foreground">No course is open yet.</p>
       ) : (
-        <ul className="grid gap-6 md:grid-cols-3" data-testid="certificate-list">
+        <ul className="grid gap-block md:grid-cols-3" data-testid="certificate-list">
           {rows.map(({ course, summary, state, final, earned }, index) => (
             <li key={course.id} data-course-tone={index + 1}>
               <Link
                 href={certificateHref(course.id)}
                 className={cn(
-                  "flex h-full flex-col justify-between gap-5 rounded-lg border p-5",
+                  "flex h-full flex-col justify-between gap-block rounded-lg border p-panel",
                   earned ? "border-highlight-border bg-highlight-subtle" : "border-border hover:border-muted-foreground",
                 )}
                 data-testid={`certificate-course-${course.id}`}
@@ -90,13 +90,13 @@ export default async function CertificatesPage() {
                 <div className="space-y-1 text-base">
                   <p className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Lessons</span>
-                    <span className="font-bold tabular-nums">
+                    <span className="font-semibold tabular-nums">
                       {summary.completed}/{summary.lessons}
                     </span>
                   </p>
                   <p className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Best final</span>
-                    <span className="font-bold tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
+                    <span className="font-semibold tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
                   </p>
                   <p className="pt-2 font-semibold underline underline-offset-4">{earned ? "View certificate" : "See the checks"}</p>
                 </div>

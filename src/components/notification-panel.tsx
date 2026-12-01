@@ -187,7 +187,7 @@ export function NotificationPanel({
       >
         {/* Popover Header, icon-only actions keep one row at any width */}
         <div className="flex items-center justify-between gap-2 border-b border-border py-2 pr-2 pl-4">
-          <h3 className="text-base font-bold">
+          <h3 className="text-item">
             Notifications
             {unreadCount > 0 ? (
               <span className="ml-2 text-sm font-medium text-muted-foreground tabular-nums">{unreadCount} new</span>
@@ -252,11 +252,11 @@ export function NotificationPanel({
               >
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <h4 className={cn("flex items-center gap-2 text-base leading-snug", item.isRead ? "font-medium" : "font-bold")}>
+                    <h4 className={cn("flex items-center gap-2 text-base", item.isRead ? "font-medium" : "font-semibold")}>
                       {!item.isRead ? <span className="pointer shrink-0 text-primary-text" title="Unread" /> : null}
                       <span className="truncate">{item.title}</span>
                     </h4>
-                    <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted-foreground">{item.message}</p>
+                    <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{item.message}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
                       {getTypeIcon(item.type)}
                       <ClientDate stamp={item.createdAt} />
@@ -304,7 +304,7 @@ export function NotificationPanel({
               </div>
             ))
           ) : (
-            <p className="px-4 py-8 text-base text-muted-foreground">No notifications right now</p>
+            <p className="px-4 py-group text-base text-muted-foreground">No notifications right now</p>
           )}
         </div>
 
@@ -341,7 +341,7 @@ export function NotificationPanel({
               <DialogTitle>{detailedItem.title}</DialogTitle>
             </DialogHeader>
 
-            <div className="max-h-[50dvh] overflow-y-auto text-base leading-relaxed break-words whitespace-pre-wrap">
+            <div className="max-h-[50dvh] overflow-y-auto text-base break-words whitespace-pre-wrap">
               {detailedItem.message}
             </div>
 

@@ -59,18 +59,18 @@ export function NotesList({ notes }: NotesListProps) {
             <li key={note.id} className="border-t border-border-subtle first:border-t-0">
               <Link
                 href={lessonHref(note.lessonId)}
-                className="row-link block py-2.5 hover:bg-muted"
+                className="row-link block py-3 hover:bg-muted"
                 data-testid={`link-note-${note.id}`}
               >
                 {/* The room of the chevron is given back, so the columns stand on the page's lines. */}
                 <div className="frame gap-y-1 lg:-mr-9">
                 <div className="lg:col-span-3">
-                  <h2 className="text-lg leading-snug font-bold tracking-tight">{note.title}</h2>
+                  <h2 className="text-item">{note.title}</h2>
                   <time dateTime={new Date(note.updatedAt).toISOString()} className="text-sm text-muted-foreground">
                     Updated {formatDate(note.updatedAt)}
                   </time>
                 </div>
-                <p className="measure line-clamp-4 text-base leading-relaxed whitespace-pre-wrap lg:col-span-9">{note.body}</p>
+                <p className="measure line-clamp-4 text-base whitespace-pre-wrap lg:col-span-9">{note.body}</p>
                 </div>
               </Link>
             </li>

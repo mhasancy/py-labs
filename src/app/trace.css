@@ -6,54 +6,6 @@
  * Colour values never appear here; every rule reads the tokens in globals.css.
  */
 
-/* Display steps above Tailwind's scale. rem plus vw, so they follow both the
-   reader's text-size setting and the screen; line height, tracking and weight
-   travel with the size. */
-@theme {
-  --text-lede: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
-  --text-lede--line-height: 1.55;
-
-  /* One step for each heading level, so a section can never outrank its page:
-     h1 display, headline, page or work; h2 headline or title, subtitle under a
-     work h1; h3 subtitle or smaller. */
-  --text-subtitle: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
-  --text-subtitle--line-height: 1.2;
-  --text-subtitle--letter-spacing: -0.02em;
-  --text-subtitle--font-weight: 700;
-
-  --text-title: clamp(1.5rem, 1.28rem + 0.95vw, 2rem);
-  --text-title--line-height: 1.12;
-  --text-title--letter-spacing: -0.028em;
-  --text-title--font-weight: 750;
-
-  --text-page: clamp(2rem, 1.55rem + 1.9vw, 3rem);
-  --text-page--line-height: 1.06;
-  --text-page--letter-spacing: -0.034em;
-  --text-page--font-weight: 800;
-
-  /* h1 of a page people work on (dashboard, account, files, notes, console). */
-  --text-work: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
-  --text-work--line-height: 1.12;
-  --text-work--letter-spacing: -0.03em;
-  --text-work--font-weight: 800;
-
-  --text-headline: clamp(2.125rem, 1.3rem + 3.4vw, 4rem);
-  --text-headline--line-height: 1.02;
-  --text-headline--letter-spacing: -0.038em;
-  --text-headline--font-weight: 800;
-
-  /* The closing line of Home: large, and still under the hero. */
-  --text-close: clamp(2.5rem, 0.8rem + 5.6vw, 6rem);
-  --text-close--line-height: 0.98;
-  --text-close--letter-spacing: -0.044em;
-  --text-close--font-weight: 800;
-
-  --text-display: clamp(2.875rem, 0.6rem + 8.6vw, 8.5rem);
-  --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.048em;
-  --text-display--font-weight: 800;
-}
-
 @theme inline {
   /* Margin notes: the casual cut. Short human remarks only. */
   --font-note: var(--font-recursive-casual), var(--font-sans);
@@ -92,7 +44,7 @@
     [full-end];
   align-content: start;
   width: 100%;
-  padding-block: var(--page-y) calc(var(--page-y) * 1.6);
+  padding-block: var(--page-y) var(--spacing-section);
 }
 .page-enter > * {
   grid-column: content;
@@ -125,7 +77,7 @@
 @utility frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 2rem;
+  column-gap: var(--spacing-column);
   @media (width >= 64rem) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
@@ -133,7 +85,7 @@
 @utility frame-xl {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 2rem;
+  column-gap: var(--spacing-column);
   @media (width >= 80rem) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
@@ -141,32 +93,34 @@
 
 /* ---- Page head -------------------------------------------------------------
    One rhythm: 40px from the bar to the title, 88 under a breadcrumb; 8 under a
-   line above it, 16 to the lede, 16 to the facts, 24 to the buttons. The side
-   panel starts on the 8-column line and shares the title's first baseline. */
+   line above it, 12 to the lede, 12 to the facts, 24 to the buttons, 24 to the
+   rule and 32 to the page. The side panel starts on the 8-column line and shares
+   the title's first baseline. */
 .crumbs {
   min-height: 2.5rem;
   margin-block-end: 0.5rem;
 }
 .page-head {
   border-block-end: 1px solid var(--border);
-  padding-block-end: 1.5rem;
+  padding-block-end: var(--spacing-block);
+  margin-block-end: var(--spacing-group);
 }
 .page-head .head-lede {
-  margin-block-start: 1rem;
+  margin-block-start: 0.75rem;
   max-width: 42rem;
 }
 .page-head .head-facts {
-  margin-block-start: 1rem;
+  margin-block-start: 0.75rem;
 }
 .page-head .head-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem;
-  margin-block-start: 1.5rem;
+  gap: 0.5rem;
+  margin-block-start: var(--spacing-block);
 }
 .page-head .head-panel {
-  margin-block-start: 1.25rem;
+  margin-block-start: var(--spacing-block);
   min-width: 0;
 }
 @media (width >= 64rem) {
@@ -179,6 +133,27 @@
   .page-head .head-panel {
     grid-column: span 4;
     margin-block-start: 0;
+  }
+}
+
+/* ---- Page stack -------------------------------------------------------------
+   The root of a page: its head, then its sections, one space between any two.
+   What belongs to the thing above it (a filter row, a note, a button under a
+   list) is `stack-near`, and stands a block away instead. What leads the thing
+   below it (a row of filters) is `stack-lead`, and that stands a group away. */
+@layer components {
+  .page-stack > * + * {
+    margin-block-start: var(--spacing-section);
+  }
+  .page-stack > .page-head + *,
+  .page-stack > .sr-only + * {
+    margin-block-start: 0;
+  }
+  .page-stack > * + .stack-near {
+    margin-block-start: var(--spacing-block);
+  }
+  .page-stack > .stack-lead + * {
+    margin-block-start: var(--spacing-group);
   }
 }
 
@@ -198,7 +173,7 @@
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  padding: 2.5rem var(--gutter);
+  padding: var(--spacing-section) var(--gutter);
 }
 .gate-form > * {
   width: 100%;
@@ -206,7 +181,7 @@
   margin-inline: auto;
 }
 .gate-side {
-  padding: 3rem var(--gutter);
+  padding: var(--spacing-section) var(--gutter);
 }
 @media (width >= 64rem) {
   .page-enter > .page-gate {
@@ -215,14 +190,14 @@
   }
   /* A 1366x768 laptop leaves about 550px under the header: both halves fit it. */
   .gate-form {
-    padding-block: 1.5rem;
+    padding-block: var(--spacing-block);
   }
   .gate-side {
     display: flex;
     flex-direction: column;
     grid-row: 1;
     grid-column: 1;
-    padding: 2.5rem var(--gutter);
+    padding: var(--spacing-group) var(--gutter);
     /* Lines up with the header's left edge on wide screens. */
     padding-inline-start: max(var(--gutter), calc((100vw - var(--shell-max)) / 2 + var(--gutter)));
   }
@@ -288,7 +263,7 @@
   grid-column: full;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--spacing-block);
   padding-inline: var(--gutter);
 }
 .page-enter:has(> .admin-dashboard-shell) {
@@ -297,7 +272,7 @@
 @media (width >= 64rem) {
   .page-enter > .admin-dashboard-shell {
     flex-direction: row;
-    gap: 2.5rem;
+    gap: var(--spacing-column);
     padding-inline: 0 var(--gutter);
     min-height: calc(100dvh - var(--nav-h) - 4rem);
   }
@@ -312,7 +287,7 @@
     font-size: var(--text-sm);
   }
   .data-table :is(th, td) {
-    padding: 0.625rem 1.25rem 0.625rem 0;
+    padding: 0.75rem 1rem 0.75rem 0;
     border-bottom: 1px solid var(--border-subtle);
     vertical-align: middle;
   }
@@ -323,7 +298,7 @@
     white-space: nowrap;
   }
   .data-table[data-dense] :is(th, td) {
-    padding-inline-end: 0.625rem;
+    padding-inline-end: 0.5rem;
   }
   .data-table :is(th, td):last-child {
     padding-inline-end: 0;
@@ -351,7 +326,7 @@
   }
   .segmented > button {
     min-height: 2rem;
-    padding-inline: 0.625rem;
+    padding-inline: 0.75rem;
     border-radius: var(--radius-sm);
     font-size: var(--text-sm);
     font-weight: 500;
@@ -409,6 +384,10 @@ input[type="range"] {
 .page-head:has(+ :is(.stat-strip, .lines, ul:not(.grid))),
 .page-head:has(+ section > :is(.stat-strip, .sr-only + .lines)) {
   margin-block-end: 0.5rem;
+}
+/* A callout answers the head, so it stands a block under it, not a group. */
+.page-head:has(+ .stack-near) {
+  margin-block-end: var(--spacing-block);
 }
 
 /* ---- Field ----------------------------------------------------------------
@@ -675,7 +654,7 @@ input[type="range"] {
   .lesson-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
+    column-gap: var(--spacing-column);
   }
   .lesson-grid > .page-head {
     grid-column: 1 / -1;
@@ -683,7 +662,7 @@ input[type="range"] {
   .lesson-grid > nav {
     grid-column: 1 / 4;
     align-self: start;
-    margin-top: 2rem;
+    margin-top: 0;
   }
   .lesson-grid > .lesson-main {
     grid-column: 4 / -1;
@@ -700,7 +679,7 @@ input[type="range"] {
   .legal-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
+    column-gap: var(--spacing-column);
   }
   .legal-grid > :first-child {
     grid-column: 1 / -1;
@@ -779,7 +758,7 @@ input[type="range"] {
   &[aria-pressed="true"],
   &[aria-selected="true"] {
     color: var(--foreground);
-    font-weight: 650;
+    font-weight: 600;
     border-bottom-color: var(--primary);
   }
   &:focus-visible {

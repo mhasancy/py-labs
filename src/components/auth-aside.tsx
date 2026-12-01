@@ -6,16 +6,16 @@ import { CodeWindow } from "@/components/run-it";
  */
 export function SignInAside() {
   return (
-    <div className="flex h-full flex-col justify-center gap-8" data-testid="signin-aside">
-      <p className="max-w-xl text-headline text-balance">Pick up where you left off</p>
-      <div className="max-w-xl space-y-6">
+    <div className="flex h-full flex-col justify-center gap-group" data-testid="signin-aside">
+      <p className="max-w-xl text-page text-balance">Pick up where you left off</p>
+      <div className="max-w-xl space-y-block">
         <CodeWindow
           file="welcome_back.py"
           label="A small program that greets you back"
           lines={['name = "you"', { text: 'print(f"Welcome back, {name}!")', mark: "now" }]}
           output="Welcome back, you!"
         />
-        <p className="text-base leading-relaxed">
+        <p className="text-base">
           Your lessons, Lab passes and quiz marks are here, with your XP, your season standing, your notes and your Drive files.
         </p>
       </div>
@@ -33,19 +33,19 @@ const METHODS = [
 /** The recovery methods the forgot form offers, in plain words. */
 export function RecoverAside() {
   return (
-    <div className="flex h-full flex-col justify-center gap-8" data-testid="recover-aside">
+    <div className="flex h-full flex-col justify-center gap-group" data-testid="recover-aside">
       <div>
-        <p className="max-w-xl text-headline text-balance">Locked out? Use a method you set up</p>
+        <p className="max-w-xl text-page text-balance">Locked out? Use a method you set up</p>
         <p className="mt-4 max-w-lg text-lede">
           Recovery works with the methods saved on your ID from the Account page. Then you choose a new password, and other devices
           are signed out.
         </p>
       </div>
-      <ul className="grid max-w-xl gap-x-8 sm:grid-cols-2">
+      <ul className="grid max-w-xl gap-x-column sm:grid-cols-2">
         {METHODS.map((item) => (
           <li key={item.title} className="border-t-2 border-primary-foreground py-3">
-            <p className="font-bold">{item.title}</p>
-            <p className="text-sm leading-relaxed">{item.body}</p>
+            <p className="font-semibold">{item.title}</p>
+            <p className="text-sm">{item.body}</p>
           </li>
         ))}
       </ul>

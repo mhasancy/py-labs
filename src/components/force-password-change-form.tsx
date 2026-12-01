@@ -50,12 +50,12 @@ export function ForcePasswordChangeForm() {
       aria-modal="true"
       aria-labelledby="password-upgrade-title"
     >
-      <div className="max-h-full w-full max-w-lg space-y-5 overflow-y-auto rounded-lg border border-border bg-popover p-6 shadow-card">
+      <div className="max-h-full w-full max-w-lg space-y-block overflow-y-auto rounded-lg border border-border bg-popover p-panel shadow-card">
         <div className="space-y-2">
           <h2 id="password-upgrade-title" className="text-title">
             Choose a stronger password
           </h2>
-          <p className="text-base leading-relaxed text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Your account currently has a 6- or 7-character password. PyLabs now requires passwords to be at least 8
             characters with a mix of uppercase, lowercase, numbers, and symbols. Upgrade it to continue.
           </p>

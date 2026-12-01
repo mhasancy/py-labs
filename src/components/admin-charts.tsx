@@ -57,7 +57,7 @@ export function AdminCharts({
   storage: StorageQuotaPoint;
 }) {
   return (
-    <div className="grid grid-cols-1 items-stretch gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 items-stretch gap-x-column gap-y-section md:grid-cols-2 xl:grid-cols-3">
       <SignupsCard signups={signups} />
       <StorageQuotaCard storage={storage} />
       <LearningActivityCard activity={activity} />
@@ -70,7 +70,7 @@ function SignupsCard({ signups }: { signups: SignupPoint[] }) {
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">New signups</h2>
-      <p className="mt-1 text-base text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         Daily accounts created over the last 30 days.
       </p>
       {signups.length ? (
@@ -128,7 +128,7 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">Stored files and storage quota</h2>
-      <p className="mt-1 text-base text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         Lifetime storage and monthly Class A write limits.
       </p>
       <div
@@ -196,7 +196,7 @@ function QuotaGauge({
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-lg font-bold text-foreground tabular-nums">
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-subtitle text-foreground tabular-nums">
           {percent.toFixed(percent < 10 ? 1 : 0)}%
         </span>
       </div>
@@ -219,7 +219,7 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">Learning activity</h2>
-      <p className="mt-1 text-base text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         Lesson views, quizzes, and exercise attempts over 14 days.
       </p>
       {activity.length ? (

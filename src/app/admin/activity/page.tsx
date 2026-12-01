@@ -25,7 +25,7 @@ export default async function AdminActivityPage() {
   const activity = await adminActivity(100);
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         crumbs={
           <Crumbs
@@ -36,17 +36,16 @@ export default async function AdminActivityPage() {
           />
         }
         id="admin-activity-title"
-        size="work"
         title="Recent activity"
         lede="Sign-ins, lesson completions, quiz results and admin actions, newest first."
       />
 
       {activity.length ? (
         <section aria-labelledby="admin-activity-feed">
-          <h2 id="admin-activity-feed" className="text-subtitle">
+          <h2 id="admin-activity-feed" className="text-title">
             Audit log
           </h2>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             The last {activity.length} recorded {activity.length === 1 ? "event" : "events"}, newest first.
           </p>
           <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-activity-feed">

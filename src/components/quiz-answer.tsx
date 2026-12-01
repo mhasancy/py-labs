@@ -17,7 +17,7 @@ import { tokenizePython } from "@/lib/python-tokens";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
 import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@/lib/quiz-kinds";
 
-const CODE_BLOCK = "cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground px-4 py-3 font-mono text-code leading-relaxed whitespace-pre text-syn-fg";
+const CODE_BLOCK = "cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground px-4 py-3 font-mono text-code whitespace-pre text-syn-fg";
 const letter = (index: number) => String.fromCharCode(65 + index);
 const shownOutput = (text: string) => (text === "" ? "(prints nothing)" : text);
 
@@ -45,7 +45,7 @@ export function renderQuizOptionText(text: string) {
               char === " " ? (
                 <span
                   key={i}
-                  className="inline-flex items-center justify-center rounded px-1 py-0.5 mx-[1.5px] bg-primary-subtle text-primary-text text-2xs font-mono leading-none border border-primary-border select-none"
+                  className="inline-flex items-center justify-center rounded-sm px-1 py-0.5 mx-0.5 bg-primary-subtle text-primary-text text-xs font-mono leading-none border border-primary-border select-none"
                   title="Space character"
                   aria-label="space"
                 >
@@ -106,12 +106,12 @@ export function QuizOptionButton({
     >
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex size-6 shrink-0 items-center justify-center border text-xs font-semibold ${marker === "box" ? "rounded-[2px]" : "rounded-full"} ${state === "selected" ? "border-primary bg-primary text-primary-foreground" : "border-current"}`}
+        className={`mt-0.5 flex size-6 shrink-0 items-center justify-center border text-xs font-semibold ${marker === "box" ? "rounded-xs" : "rounded-full"} ${state === "selected" ? "border-primary bg-primary text-primary-foreground" : "border-current"}`}
       >
         {marker === "box" ? (selected ? <Check className="h-3.5 w-3.5" /> : null) : letter(index)}
       </span>
       {code ? (
-        <span className="min-w-0 flex-1 break-words font-mono text-sm whitespace-pre-wrap leading-relaxed">{renderQuizOptionText(option)}</span>
+        <span className="min-w-0 flex-1 break-words font-mono text-sm whitespace-pre-wrap">{renderQuizOptionText(option)}</span>
       ) : (
         <span className="min-w-0 flex-1 break-words">{renderInlineCode(option)}</span>
       )}
@@ -146,7 +146,7 @@ function BlankProgram({ code }: { code: string }) {
           return (
             <span key={index} className={className}>
               {before}
-              <span className="rounded border border-highlight-border bg-highlight-subtle px-1 text-highlight-text">
+              <span className="rounded-sm border border-highlight-border bg-highlight-subtle px-1 text-highlight-text">
                 <span aria-hidden="true">{BLANK}</span>
                 <span className="sr-only">(blank)</span>
               </span>
@@ -169,7 +169,7 @@ function ProgramOutput({ output }: { output: string }) {
 }
 
 /** The kind label, the authored prompt and the kind's fixed parts (a fill-blank program, a target output). */
-export function QuestionPrompt({ question, id, className = "text-xl font-semibold leading-snug" }: { question: PublicQuestion; id: string; className?: string }) {
+export function QuestionPrompt({ question, id, className = "text-subtitle" }: { question: PublicQuestion; id: string; className?: string }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground" data-testid="question-kind">
@@ -299,9 +299,9 @@ function MatchOutputInput({ question, value, onChange, disabled, labelledBy }: I
   }
 
   return (
-    <div role="group" aria-labelledby={labelledBy} className="grid items-start gap-x-8 gap-y-3 lg:grid-cols-[11rem_minmax(0,1fr)]" data-testid="match-output">
+    <div role="group" aria-labelledby={labelledBy} className="grid items-start gap-x-column gap-y-3 lg:grid-cols-[11rem_minmax(0,1fr)]" data-testid="match-output">
       <section aria-label="Outputs">
-        <ul className="grid gap-x-8 border-b border-border-subtle max-lg:sm:grid-cols-2">
+        <ul className="grid gap-x-column border-b border-border-subtle max-lg:sm:grid-cols-2">
           {question.outputs.map((output, index) => (
             <li key={output.id} className="border-t border-border-subtle py-2">
               <p className="text-sm font-semibold text-muted-foreground">{`Output ${letter(index)}`}</p>
@@ -314,7 +314,7 @@ function MatchOutputInput({ question, value, onChange, disabled, labelledBy }: I
         {question.snippets.map((snippet, index) => {
           const selectId = `${baseId}-${snippet.id}`;
           return (
-            <li key={snippet.id} className="grid items-center gap-x-6 gap-y-2 border-t border-border-subtle py-2 sm:grid-cols-[minmax(0,1fr)_13rem]">
+            <li key={snippet.id} className="grid items-center gap-x-block gap-y-2 border-t border-border-subtle py-2 sm:grid-cols-[minmax(0,1fr)_13rem]">
               <pre className={CODE_BLOCK}>{highlightPython(snippet.code)}</pre>
               <div className="space-y-1">
                 <label htmlFor={selectId} className="block text-sm font-medium lg:sr-only">
@@ -548,7 +548,7 @@ export function AnswerReview({ question, answer }: { question: QuizQuestion; ans
   if (correct) return question.kind === "fill-blank" ? yourRow : <KeyRows question={question} />;
   return (
     // What was said beside what is right, so the difference is one look.
-    <div className="grid items-start gap-x-8 md:grid-cols-2">
+    <div className="grid items-start gap-x-column md:grid-cols-2">
       {yourRow}
       <KeyRows question={question} />
     </div>

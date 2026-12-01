@@ -40,11 +40,11 @@ export function SearchTypewriter() {
           spellCheck={false}
           placeholder="Search lessons"
           aria-label="Search the course"
-          className={cn(inputClass, "h-9 w-48 bg-transparent pr-9 pl-9 text-sm pointer-fine:h-9 2xl:w-60")}
+          className={cn(inputClass, "h-9 w-48 bg-transparent pr-affix pl-affix text-sm pointer-fine:h-9 2xl:w-60")}
           data-testid="input-search"
         />
         <kbd
-          className="pointer-events-none absolute right-2.5 inline-flex size-5 items-center justify-center rounded-sm border border-border font-mono text-2xs text-muted-foreground"
+          className="pointer-events-none absolute right-2 inline-flex size-5 items-center justify-center rounded-sm border border-border font-mono text-xs text-muted-foreground"
           aria-hidden="true"
         >
           /

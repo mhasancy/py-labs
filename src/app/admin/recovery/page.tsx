@@ -39,7 +39,7 @@ export default async function AdminRecoveryPage() {
 
   const requests = await listAdminRecoveryRequests();
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         crumbs={
           <Crumbs
@@ -50,7 +50,6 @@ export default async function AdminRecoveryPage() {
           />
         }
         id="admin-recovery-title"
-        size="work"
         title="Recovery requests"
         lede="Approve a supervised reset only after confirming the learner’s identity outside PyLabs. Approval unlocks a one-time reset in the requesting browser for 24 hours; no code needs to be shared."
       />
@@ -60,19 +59,19 @@ export default async function AdminRecoveryPage() {
           {requests.map((request) => (
             <li
               key={request.id}
-              className="grid gap-x-8 gap-y-4 border-t border-border-subtle py-6 lg:grid-cols-[minmax(0,1fr)_auto]"
+              className="grid gap-x-column gap-y-4 border-t border-border-subtle py-block lg:grid-cols-[minmax(0,1fr)_auto]"
               data-testid={`card-recovery-request-${request.id}`}
             >
               <div className="min-w-0 space-y-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold tracking-tight">{request.name}</h2>
+                    <h2 className="text-subtitle">{request.name}</h2>
                     <Badge tone={tone(request.status)}>{request.status}</Badge>
                     {!request.active ? <Badge tone="bad">banned</Badge> : null}
                   </div>
                   <UserHandle username={request.username} size="sm" />
                 </div>
-                <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+                <dl className="flex flex-wrap gap-x-column gap-y-2 text-sm">
                   {[
                     ["Requested", request.createdAt],
                     ["Reviewed", request.reviewedAt],

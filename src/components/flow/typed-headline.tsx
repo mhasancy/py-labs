@@ -61,7 +61,7 @@ export function TypedHeadline({ id }: { id: string }) {
 
   const swapping = word !== null;
   return (
-    <h1 id={id} aria-label="Python, one line at a time" className="text-hero" data-settled={swapping || undefined}>
+    <h1 id={id} aria-label="Python, one line at a time" className="text-display" data-settled={swapping || undefined}>
       <span className="typed-line">{typed("Python, one", 0)}</span>{" "}
       <span className="typed-line">
         {swapping ? <span>{word}</span> : typed("line", 11)}

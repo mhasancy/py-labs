@@ -80,7 +80,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
       {lab.common_mistakes?.length ? (
         <div className="space-y-2">
           <BlockLabel>Watch out for</BlockLabel>
-          <ul className="list-disc space-y-1 pl-5 text-base leading-relaxed text-muted-foreground">
+          <ul className="list-disc space-y-1 pl-panel text-base text-muted-foreground">
             {lab.common_mistakes.map((mistake, index) => (
               <li key={index}>{inlineCode(mistake)}</li>
             ))}
@@ -96,7 +96,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
             hide="Hide hints"
             icon={<Lightbulb size={14} aria-hidden="true" />}
           >
-            <ol className="list-decimal space-y-1.5 rounded-md border border-warning-border bg-warning-subtle py-3 pr-4 pl-9 text-base leading-relaxed text-foreground">
+            <ol className="list-decimal space-y-1.5 rounded-md border border-warning-border bg-warning-subtle py-3 pr-4 pl-affix text-base text-foreground">
               {hints.map((hint, index) => (
                 <li key={index}>{inlineCode(hint)}</li>
               ))}
@@ -135,7 +135,7 @@ export function GuidedLabsSection({
       title="Guided labs"
       intro="Edit the starter code and run it. Hints and a solution are there when you are stuck (sign in to see them)."
     >
-      <ol className="space-y-12">
+      <ol className="space-y-group">
         {labs.map((lab, index) => (
           <li key={index}>
             <GuidedLab lab={lab} secrets={secrets} />
@@ -151,14 +151,14 @@ function PracticeTask({ task, secrets }: { task: EnrichedPracticeTask; secrets: 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="text-lg font-bold leading-snug text-foreground">{task.title}</h3>
+        <h3 className="text-subtitle text-foreground">{task.title}</h3>
         {task.time ? <Badge>About {task.time} min</Badge> : null}
       </div>
       {task.description ? <Paragraphs text={task.description} /> : null}
       {task.requirements?.length ? (
         <div className="space-y-2">
           <BlockLabel>Your program should</BlockLabel>
-          <ul className="list-disc space-y-1.5 pl-5 text-base leading-relaxed text-foreground">
+          <ul className="list-disc space-y-1.5 pl-panel text-base text-foreground">
             {task.requirements.map((requirement, index) => (
               <li key={index}>{inlineCode(requirement)}</li>
             ))}
@@ -190,7 +190,7 @@ export function PracticeTasksSection({
   const secrets = useLessonSecrets(lessonId, signedIn);
   return (
     <LessonSection id="practice-tasks" title="Practice tasks" intro="Open-ended problems: write the program yourself, then compare.">
-      <ol className="space-y-12">
+      <ol className="space-y-group">
         {tasks.map((task, index) => (
           <li key={index}>
             <PracticeTask task={task} secrets={secrets} />

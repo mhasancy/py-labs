@@ -27,9 +27,9 @@ export default async function FlashcardsPage() {
   return (
     <div className="bench-fit">
       <FlashcardDeck decks={decks} signedIn={Boolean(user)} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
-        <ul className="flex flex-wrap gap-x-8 gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
+        <ul className="flex flex-wrap gap-x-column gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
           {KEYS.map((item) => (
-            <li key={item.does} className="flex items-center gap-2.5">
+            <li key={item.does} className="flex items-center gap-2">
               <span className="flex shrink-0 items-center gap-1">
                 {item.keys.map((key) => (
                   <kbd key={key} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-xs text-foreground">

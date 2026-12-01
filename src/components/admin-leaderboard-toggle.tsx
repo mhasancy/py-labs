@@ -79,7 +79,7 @@ export function AdminLeaderboardToggle({
         <EyeOff size={size === "sm" ? 12 : 14} className="shrink-0 text-muted-foreground" />
       )}
 
-      <span className="font-semibold tracking-tight">
+      <span className="font-semibold">
         {included ? (isVisibleOnBoard ? "Shown" : "0 XP (off)") : "Hidden"}
       </span>
     </button>

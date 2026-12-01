@@ -109,15 +109,15 @@ export default async function DashboardPage() {
   const isNew = progress.xp === 0 && Object.keys(progress.lessons).length === 0 && Object.keys(progress.quizzes).length === 0;
 
   return (
-    <div className="space-y-10">
-      <div className="space-y-5">
-      <section aria-labelledby="dashboard-title" className="space-y-4">
+    <div className="page-stack">
+      <div className="space-y-group">
+      <section aria-labelledby="dashboard-title" className="space-y-block">
         <div className="frame gap-y-3 lg:items-baseline">
           <div className="lg:col-span-8">
-            <h1 id="dashboard-title" className="text-work">
+            <h1 id="dashboard-title" className="text-page">
               {isNew ? `Welcome, ${user.name}` : `Welcome back, ${user.name}`}
             </h1>
-            <div className="mt-1 -ml-3 flex flex-wrap">
+            <div className="mt-2 -ml-3 flex flex-wrap">
               <ButtonLink href="/notes" variant="ghost" size="sm" data-testid="link-header-notes">
                 <NotebookPen aria-hidden="true" /> Your notes
               </ButtonLink>
@@ -149,23 +149,23 @@ export default async function DashboardPage() {
         ) : null}
 
         {/* The one bold thing on the page: what to do next. */}
-        <div className="field frame gap-y-6 rounded-lg px-5 py-4 sm:px-8 lg:items-center" data-testid="dashboard-next">
+        <div className="field frame gap-y-block rounded-lg p-block lg:items-center" data-testid="dashboard-next">
           <div className="lg:col-span-8">
             {nextLesson ? (
               <>
                 <p className="text-base font-semibold">
                   {isNew ? "Start here" : "Continue learning"}, {nextLesson.minutes} min
                 </p>
-                <h2 className="text-title">{nextLesson.title}</h2>
-                <p className="mt-1 max-w-2xl text-base leading-relaxed lg:line-clamp-2">{nextLesson.summary}</p>
-                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-3">
+                <h2 className="mt-1 text-title">{nextLesson.title}</h2>
+                <p className="max-w-2xl text-base lg:line-clamp-2">{nextLesson.summary}</p>
+                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-4">
                   <Pointer /> {isNew ? "Start your first lesson" : "Continue lesson"}
                 </ButtonLink>
               </>
             ) : finalPassed ? (
               <>
                 <h2 className="text-title">Course and exam complete</h2>
-                <p className="mt-1 max-w-2xl text-base leading-relaxed">
+                <p className="max-w-2xl text-base">
                   You completed all {courseLessons.length} lessons of {course.name} and passed its final exam. Your certificate is ready.
                 </p>
                 <ButtonLink href={certificateHref(course.id)} variant="inverse" className="mt-4" data-testid="button-dashboard-certificate">
@@ -175,7 +175,7 @@ export default async function DashboardPage() {
             ) : (
               <>
                 <h2 className="text-title">Course complete</h2>
-                <p className="mt-1 max-w-2xl text-base leading-relaxed">
+                <p className="max-w-2xl text-base">
                   You have completed every lesson of {course.name}. Score 80% or more on its final exam to earn the course certificate.
                 </p>
                 <ButtonLink href={finalExamHref(course.id)} variant="inverse" className="mt-4">
@@ -205,11 +205,11 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
-        <article className="border-t-2 border-foreground pt-3" data-testid="card-daily-goal">
+      <section className="grid gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
+        <article className="border-t-2 border-foreground pt-4" data-testid="card-daily-goal">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-subtitle">Daily goal</h2>
-            <p className="text-2xl font-bold tabular-nums">
+            <p className="text-figure tabular-nums">
               {dailyGoal.done}/{dailyGoal.goal}
             </p>
           </div>
@@ -222,13 +222,15 @@ export default async function DashboardPage() {
           </div>
         </article>
 
-        <article className="border-t-2 border-foreground pt-3" data-testid="card-review-due">
-          <h2 className="text-subtitle">Due for review</h2>
+        <article className="border-t-2 border-foreground pt-4" data-testid="card-review-due">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-subtitle">Due for review</h2>
+            {reviews.due ? <p className="text-figure tabular-nums">{reviews.due}</p> : null}
+          </div>
           {reviews.due ? (
             <>
-              <p className="text-2xl font-bold tabular-nums">{reviews.due}</p>
               <p className="text-base text-muted-foreground">
-                {reviews.due === 1 ? "card is ready" : "cards are ready"} for a quick recall session.
+                {reviews.due === 1 ? "One card is" : `${reviews.due} cards are`} ready for a quick recall session.
               </p>
               <ButtonLink href="/review" variant="outline" className="mt-4">
                 <Pointer className="text-primary-text" /> Review now
@@ -248,7 +250,7 @@ export default async function DashboardPage() {
           )}
         </article>
 
-        <article className="border-t-2 border-foreground pt-3" data-testid="card-weak-areas">
+        <article className="border-t-2 border-foreground pt-4" data-testid="card-weak-areas">
           <h2 className="text-subtitle">Weak areas</h2>
           {weakAreas.length ? (
             <ul className="mt-1 divide-y divide-border-subtle">
@@ -262,7 +264,7 @@ export default async function DashboardPage() {
                 return (
                   <li key={area.key} className="flex items-center gap-3 py-1">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-base leading-snug font-medium" title={targetLabel(area.scope, area.targetId)}>{targetLabel(area.scope, area.targetId)}</p>
+                      <p className="truncate text-base font-medium" title={targetLabel(area.scope, area.targetId)}>{targetLabel(area.scope, area.targetId)}</p>
                       <p className="text-sm tabular-nums text-muted-foreground">
                         Best {area.best}/{area.total}, {area.accuracy}%
                       </p>
@@ -285,13 +287,13 @@ export default async function DashboardPage() {
       <StatStrip label="Learning statistics" stats={stats} />
 
       <section aria-labelledby="dashboard-modules">
-        <h2 id="dashboard-modules" className="text-subtitle">
+        <h2 id="dashboard-modules" className="text-title">
           Progress by module
         </h2>
-        <div className="mt-4 grid gap-x-8 gap-y-8 lg:grid-cols-3">
+        <div className="mt-4 grid gap-x-column gap-y-group lg:grid-cols-3">
           {COURSES.map((item, index) => (
             <div key={item.id} data-course-tone={index + 1}>
-              <h3 className="border-t-4 border-(--mm-ink) pt-3 pb-2 text-lg font-bold tracking-tight">{item.name}</h3>
+              <h3 className="border-t-4 border-(--mm-ink) pt-4 pb-2 text-subtitle">{item.name}</h3>
               <ul>
                 {courseModules(item.id).map((courseModule) => {
                   const complete = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
@@ -317,7 +319,7 @@ export default async function DashboardPage() {
                           ]}
                           label={`${courseModule.title}: ${complete} of ${courseModule.lessons.length} lessons complete`}
                         />
-                        <span className="text-base leading-snug font-medium">{courseModule.title}</span>
+                        <span className="text-base font-medium">{courseModule.title}</span>
                         <span className="text-sm tabular-nums text-muted-foreground">
                           {complete}/{courseModule.lessons.length}
                         </span>

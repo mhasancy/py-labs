@@ -39,7 +39,7 @@ export function NavXpBadge({ initialXp }: { initialXp: number }) {
     <NavTooltip label={`Level ${level}, ${xp} total XP. View XP and level`}>
       <Link
         href="/xp"
-        className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border px-2.5 text-xs font-semibold text-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted sm:flex"
+        className="hidden h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border px-3 text-xs font-semibold text-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted sm:flex"
         // Named by its own text (WCAG 2.5.3, label in name): "Lv 6 1,250 XP. View XP and level".
         data-testid="link-xp"
       >

@@ -130,14 +130,14 @@ export function FileUploader({
     <div className="space-y-4">
       {isGlobalLimitReached ? (
         <div
-          className="flex items-start gap-2.5 rounded-md border border-danger-border bg-danger-subtle p-3.5 text-sm text-danger-text"
+          className="flex items-start gap-2 rounded-md border border-danger-border bg-danger-subtle p-4 text-sm text-danger-text"
           role="alert"
           data-testid="alert-storage-paused"
         >
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger-text" />
           <div className="space-y-1">
             <p className="font-semibold">Storage capacity or operation limit reached</p>
-            <p className="leading-relaxed text-danger-text">
+            <p className="text-danger-text">
               Uploads from all users are temporarily paused to protect the free storage allocation.
               Capacity becomes available after confirmed deletion; monthly operation limits reset next month. An administrator must lift an emergency pause.
             </p>
@@ -189,10 +189,10 @@ export function FileUploader({
             }}
             className={
               isGlobalLimitReached
-                ? "block cursor-not-allowed rounded-lg border-2 border-dashed border-border-subtle px-4 py-8 text-center opacity-60"
+                ? "block cursor-not-allowed rounded-lg border-2 border-dashed border-border-subtle px-4 py-group text-center opacity-60"
                 : dragging
-                  ? "block cursor-pointer rounded-lg border-2 border-dashed border-primary bg-primary-subtle px-4 py-8 text-center transition-colors"
-                  : "block cursor-pointer rounded-lg border-2 border-dashed border-input px-4 py-8 text-center transition-colors focus-within:border-primary hover:border-muted-foreground"
+                  ? "block cursor-pointer rounded-lg border-2 border-dashed border-primary bg-primary-subtle px-4 py-group text-center transition-colors"
+                  : "block cursor-pointer rounded-lg border-2 border-dashed border-input px-4 py-group text-center transition-colors focus-within:border-primary hover:border-muted-foreground"
             }
             data-testid="dropzone"
           >

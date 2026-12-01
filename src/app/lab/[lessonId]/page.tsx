@@ -64,7 +64,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   const next = siblings[position + 1];
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
       <PageHero
         id="lesson-lab-title"
         crumbs={
@@ -99,8 +99,8 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
         }
       />
       {user ? null : (
-        <div className="field flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-lg px-5 py-3" data-testid="lab-signin">
-          <p className="text-base font-bold">
+        <div className="stack-near field flex flex-wrap items-center justify-between gap-x-column gap-y-3 rounded-lg px-panel py-3" data-testid="lab-signin">
+          <p className="text-base font-semibold">
             Sign in to use this Lab.{" "}
             <span className="font-normal">You can read every task below; running, checking and saving them needs a free ID.</span>
           </p>

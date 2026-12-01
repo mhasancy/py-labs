@@ -3,8 +3,8 @@ import { PageHeroSkeleton, RowsSkeleton } from "@/components/run-it";
 
 export default function FilesLoading() {
   return (
-    <div className="space-y-10" role="status" aria-label="Loading drive" aria-live="polite">
-      <PageHeroSkeleton size="work" />
+    <div className="page-stack" role="status" aria-label="Loading drive" aria-live="polite">
+      <PageHeroSkeleton />
       <Skeleton className="h-28 w-full rounded-lg" />
       <div className="space-y-3">
         <Skeleton className="h-7 w-40" />

@@ -49,7 +49,7 @@ export default async function LessonQuizPage({
   const count = lesson.quiz.length;
 
   return (
-    <div className="quiz-page space-y-6">
+    <div className="quiz-page page-stack">
       <PageHero
         id="quiz-title"
         className="quiz-head"
@@ -94,7 +94,7 @@ export default async function LessonQuizPage({
           {prev ? (
             <Link href={`/quiz/${prev.id}`} data-dir="back" className="row-link flex min-h-16 flex-col justify-center py-3 hover:bg-muted" data-testid="button-prev-quiz">
               <span className="text-sm text-muted-foreground">Previous quiz</span>
-              <span className="text-base font-bold">{prev.title}</span>
+              <span className="text-base font-semibold">{prev.title}</span>
             </Link>
           ) : (
             <span className="max-sm:hidden" />
@@ -106,7 +106,7 @@ export default async function LessonQuizPage({
               data-testid="button-next-quiz"
             >
               <span className="text-sm text-muted-foreground">Next quiz</span>
-              <span className="text-base font-bold">{next.title}</span>
+              <span className="text-base font-semibold">{next.title}</span>
             </Link>
           ) : null}
         </div>

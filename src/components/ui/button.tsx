@@ -31,10 +31,10 @@ const buttonVariants = cva(
           "border-2 border-primary-foreground bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary",
       },
       size: {
-        default: "h-10 px-4 has-[>svg]:px-3.5",
+        default: "h-10 px-4 has-[>svg]:px-4",
         xs: "h-7 gap-1 rounded-sm px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-9 gap-1.5 px-3 has-[>svg]:px-2.5",
-        lg: "h-12 px-5 text-base has-[>svg]:px-4.5",
+        sm: "h-9 gap-1.5 px-3 has-[>svg]:px-3",
+        lg: "h-12 px-panel text-base has-[>svg]:px-4",
         icon: "size-9",
         "icon-xs": "size-7 rounded-sm [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-8",

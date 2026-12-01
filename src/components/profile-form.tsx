@@ -47,7 +47,7 @@ export function ProfileNameForm({
 
   return (
     <form action={submit} className="space-y-4">
-      <div className="grid items-start gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div className="grid items-start gap-x-column gap-y-4 sm:grid-cols-2">
       <Field
         label="Your login ID or username"
         hint="Usernames are permanent and cannot be changed."
@@ -80,7 +80,7 @@ export function ProfileNameForm({
         label="Display name"
         hint="4–30 characters. Shown on your profile, leaderboards and certificates."
       >
-        <div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+        <div className="grid gap-x-column gap-y-3 sm:grid-cols-2">
           <Input
             aria-label="First name"
             placeholder="First name"

@@ -152,7 +152,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
   const update = (change: Partial<TurtleShape>) => setShape((previous) => ({ ...previous, ...change }));
 
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
+    <div className="space-y-4 rounded-lg border border-border p-panel">
       <Stepper
         index={preset}
         count={activity.shapes.length}
@@ -163,7 +163,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
           setShape(activity.shapes[index]);
         }}
       />
-      <div className="grid items-start gap-5 md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-8">
+      <div className="grid items-start gap-block md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-column">
         {/* Picture on the left; the numbers and the code they write sit beside it. */}
         <div className="mx-auto w-full max-w-72 space-y-2 md:mx-0 md:w-52">
           <div>
@@ -180,20 +180,20 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
           <Button type="button" size="sm" variant="outline" onClick={() => setReplay((count) => count + 1)} className="w-full">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Draw again
           </Button>
-          <p className="text-base leading-relaxed text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Real Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
           </p>
         </div>
 
         {/* Sliders and code side by side on wide screens, so the whole activity fits one 1366x768 view. */}
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-block">
           <div className="space-y-3 py-1">
             <p className="text-base font-semibold text-primary-text">Change the numbers</p>
             <Slider label="Repeat (range)" value={shape.repeat} min={1} max={36} onChange={(repeat) => update({ repeat })} />
             <Slider label={shape.move === "circle" ? "Circle size" : "Line length"} value={shape.size} min={10} max={160} onChange={(size) => update({ size })} />
             <Slider label="Turn (degrees)" value={shape.turn} min={0} max={180} onChange={(turn) => update({ turn })} />
           </div>
-          <pre role="region" aria-label="Turtle code" tabIndex={0} className="cm-s-PyLabs h-full overflow-x-auto rounded-md border border-border bg-code-ground p-4 font-mono text-code leading-relaxed text-syn-fg">
+          <pre role="region" aria-label="Turtle code" tabIndex={0} className="cm-s-PyLabs h-full overflow-x-auto rounded-md border border-border bg-code-ground p-4 font-mono text-code text-syn-fg">
             {highlightPython(code)}
           </pre>
           {activity.challenges?.length ? (

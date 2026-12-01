@@ -100,13 +100,93 @@ describe("what a page does while it scrolls and rests", () => {
   });
 });
 
+describe("type and space", () => {
+  const pages = code.filter(file => /^(?:app|components)\//.test(file.name) && file.name.endsWith(".tsx"));
+  /** Every class written in a string of a component, with its variants cut off. */
+  const classes = (file: { text: string }) => [...file.text.matchAll(/["`]([^"`\n]*)["`]/g)]
+    .flatMap(match => match[1].split(/[\s${}]+/))
+    .map(name => name.replace(/^(?:[a-z0-9*-]+(?:\[[^\]]*\])?(?:\/[a-z]+)?:|\[[^\]]*\]:)+/, ""));
+  const offenders = (wrong: (name: string) => boolean, allowed: string[] = []) =>
+    pages.flatMap(file => classes(file).filter(name => wrong(name) && !allowed.includes(`${file.name} ${name}`)).map(name => `${file.name} ${name}`));
+  const system = styles.find(file => file.name === "app/system.css")!.text;
+
+  it("sets every text in a role of the scale", () => {
+    expect(offenders(name => /^text-(?:[23]xs|md|lg|[2-9]?xl|work|hero|close)$/.test(name))).toEqual([]);
+    // A chip of code inside a sentence follows the sentence's size.
+    expect(offenders(name => /^text-\[[\d.]/.test(name), ["components/python-code.tsx text-[0.9em]"])).toEqual([]);
+  });
+  it("leaves line height and tracking to the role", () => {
+    expect(offenders(name => /^leading-(?!none$|loose$)/.test(name))).toEqual([]);
+    // A one-time code is read digit by digit.
+    expect(offenders(name => /^tracking-/.test(name), ["components/forgot-form.tsx tracking-[0.4em]", "components/phone-form.tsx tracking-[0.35em]"])).toEqual([]);
+  });
+  it("uses one emphasis weight: a title brings its own, everything else is semibold", () => {
+    expect(offenders(name => /^font-(?:bold|extrabold|black)$/.test(name))).toEqual([]);
+  });
+  it("takes every space from the scale: 2 to 16px inside a component, a named step between things", () => {
+    const space = /^(?:gap|gap-x|gap-y|space-x|space-y|p[xytblrse]?|m[xytblrse]?)-(.+)$/;
+    const inside = new Set(["0", "px", "0.5", "1", "1.5", "2", "3", "4", "auto"]);
+    const between = new Set(["panel", "block", "group", "section", "band", "column", "affix", "gutter"]);
+    expect(offenders(name => {
+      const step = name.match(space)?.[1];
+      return step !== undefined && /^[\d[]|^[a-z]+$/.test(step) && !inside.has(step) && !between.has(step) && !/^\[(?:calc|var|env)/.test(step);
+    })).toEqual([]);
+  });
+  it("takes every corner and shadow from the scale", () => {
+    expect(offenders(name => /^rounded(?:-[trblse]{1,2})?(?:-(?:xl|2xl|3xl|4xl)|-\[.*\])?$/.test(name) && !/^rounded-[trblse]{1,2}$/.test(name))).toEqual([]);
+    expect(offenders(name => /^shadow-(?!card$|none$|xs$)[a-z0-9]+$/.test(name))).toEqual([]);
+  });
+  it("switches Tailwind's own sizes off, so one off the scale cannot compile", () => {
+    for (const off of ["--text-*: initial", "--leading-*: initial", "--tracking-*: initial"]) expect(system).toContain(off);
+    const elsewhere = styles.filter(file => file.name !== "app/system.css");
+    expect(find(elsewhere, /@theme[^{]*\{[^}]*--(?:text-(?:\w+):|spacing-)/)).toEqual([]);
+    // Style sheets read the roles too. em follows the text around it; the wordmark fills its box.
+    const sizes = elsewhere.flatMap(file => [...file.text.matchAll(/(?<![-\w])font-size: ([^;]+);/g)].map(match => `${file.name} ${match[1]}`));
+    expect(sizes.filter(size => !/var\(--text-[a-z]+\)$|em$|inherit$|cqi$|var\(--font-scale, 1\)\)$|var\(--editor-font-size, [^)]*\)+$/.test(size) || /[\d.]rem$/.test(size))).toEqual([]);
+  });
+  it("keeps each step clearly above the one under it, on a phone and on a desktop", () => {
+    const at = (token: string, width: number) => {
+      const value = system.match(new RegExp(`--${token}: ([^;]+);`))![1];
+      const rem = (text: string) => text.split("+").reduce((sum, part) => sum + (part.includes("vw") ? (parseFloat(part) * width) / 100 : parseFloat(part) * 16), 0);
+      const clamp = value.match(/^clamp\(([^,]+), ([^,]+), ([^)]+)\)$/);
+      return clamp ? Math.min(Math.max(rem(clamp[1]), rem(clamp[2])), rem(clamp[3])) : rem(value);
+    };
+    const ladder = (names: string[], width: number, ratio: number) => {
+      for (let index = 1; index < names.length; index += 1)
+        expect(at(names[index], width) / at(names[index - 1], width), `${names[index]} over ${names[index - 1]} at ${width}`).toBeGreaterThanOrEqual(ratio);
+    };
+    for (const width of [390, 1366]) {
+      ladder(["text-code", "text-sm", "text-item", "text-subtitle", "text-title", "text-headline", "text-page", "text-display"], width, 1.06);
+      ladder(["spacing-panel", "spacing-block", "spacing-group", "spacing-section", "spacing-band"], width, 1.19);
+    }
+    ladder(["text-item", "text-subtitle", "text-title", "text-headline", "text-page", "text-display"], 1366, 1.2);
+  });
+});
+
 describe("hierarchy", () => {
-  const heading = (level: number, sizes: string) => new RegExp(`<h${level}\\b[^>]*className="[^"]*(?<![\\w:-])(?:${sizes})(?![\\w-])`);
-  it("gives each heading level its own step", () => {
-    expect(find(code, heading(1, "text-title|text-subtitle")), "h1").toEqual([]);
-    expect(find(code, heading(2, "text-page|text-work|text-display|text-hero")), "h2").toEqual([]);
-    // The course sheets of Home are the one h3 set large (flow.css sizes it under its h2).
-    expect(find(code, heading(3, "text-title|text-page|text-work|text-headline|text-display|text-close"), ["app/page.tsx"]), "h3").toEqual([]);
+  const step = /(?<![\w:-])text-(display|page|headline|title|subtitle|item|figure|lede|base|sm|xs|code)(?![\w-])/;
+  /** What each level may be. An unclassed heading takes its own step from system.css. */
+  const LEVELS: Record<number, string[]> = { 1: ["page", "display"], 2: ["title", "headline", "subtitle", "item"], 3: ["subtitle", "item"], 4: ["item"] };
+  const ONE_OFF = [
+    "app/page.tsx h2 display", // the closing line of Home
+    "app/page.tsx h3 headline", // a course on its own sheet
+    "components/quiz-runner.tsx h1 item", // the thin bar over a running quiz: the question is the page
+  ];
+  it("gives each heading level its own steps", () => {
+    const wrong: string[] = [];
+    for (const file of code) for (const match of file.text.matchAll(/<h([1-4])\b[^>]*className="([^"]*)"/g)) {
+      const size = match[2].match(step)?.[1];
+      const name = `${file.name} h${match[1]} ${size}`;
+      if (size && !LEVELS[Number(match[1])].includes(size) && !ONE_OFF.includes(name)) wrong.push(name);
+    }
+    expect(wrong).toEqual([]);
+  });
+  it("keeps display for the pages that open on a field", () => {
+    expect(find(code, /text-display/, ["app/page.tsx", "app/course/[courseId]/page.tsx", "components/flow/typed-headline.tsx", "lib/utils.ts"])).toEqual([]);
+  });
+  it("stacks every page with one space between its sections", () => {
+    const own = /page-stack|page-full|page-gate|page-center|bench-wide|bench-fit|frame-xl|LegalPage|DocsClient|NotificationsPageClient|LessonView|LessonPage|<article/;
+    expect(code.filter(file => /^app\/(?:.*\/)?page\.tsx$/.test(file.name) && !own.test(file.text)).map(file => file.name)).toEqual([]);
   });
 });
 

@@ -34,7 +34,7 @@ export default async function FileReportsPage() {
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
 
 
       <PageHero
@@ -47,7 +47,6 @@ export default async function FileReportsPage() {
           />
         }
         id="admin-reports-title"
-        size="work"
         title="File safety reports"
         lede="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
       />
@@ -76,11 +75,11 @@ export default async function FileReportsPage() {
       {reports.length ? (
         <ul className="border-b border-border-subtle">
           {reports.map((report) => (
-            <li key={report.id} className="space-y-4 border-t border-border-subtle py-6">
+            <li key={report.id} className="space-y-4 border-t border-border-subtle py-block">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-lg font-bold tracking-tight">{report.fileName}</h2>
+                    <h2 className="truncate text-subtitle">{report.fileName}</h2>
                     <Badge>{report.fileKind}</Badge>
                     {report.resolvedAt ? <Badge tone="good">Reviewed</Badge> : <Badge tone="warn">Open</Badge>}
                     {report.quarantined ? <Badge tone="bad">Quarantined</Badge> : null}
@@ -92,9 +91,9 @@ export default async function FileReportsPage() {
                 <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
               </div>
 
-              <blockquote className="max-w-3xl rounded-md border border-border-subtle bg-muted px-4 py-3 text-base leading-relaxed">{report.reason}</blockquote>
+              <blockquote className="max-w-3xl rounded-md border border-border-subtle bg-muted px-4 py-3 text-base">{report.reason}</blockquote>
 
-              <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
+              <dl className="flex flex-wrap gap-x-column gap-y-3 text-sm">
                 <div className="min-w-0">
                   <dt className="text-muted-foreground">Owner</dt>
                   <dd className="font-medium">{report.ownerName}</dd>

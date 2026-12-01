@@ -151,7 +151,7 @@ function EditUsernameForm({
       name.trim().toLowerCase() === "learner");
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-block">
       <DialogHeader>
         <DialogTitle>Change username</DialogTitle>
         <DialogDescription>This is the name the learner signs in with, and the one other people see.</DialogDescription>
@@ -185,7 +185,7 @@ function EditUsernameForm({
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase())}
             placeholder="new_username"
-            className="pl-8"
+            className="pl-column"
             maxLength={15}
             disabled={isPending}
             data-testid="input-edit-username"

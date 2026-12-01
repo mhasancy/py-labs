@@ -23,12 +23,12 @@ export function SignInPrompt({
   testId?: string;
 }) {
   return (
-    <section className={cn("field flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg p-5 sm:p-6", className)} data-testid={testId}>
+    <section className={cn("field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel", className)} data-testid={testId}>
       <div className="max-w-2xl space-y-1">
         <h2 className="text-subtitle">{title}</h2>
-        <p className="text-base leading-relaxed [&_strong]:text-current">{body}</p>
+        <p className="text-base [&_strong]:text-current">{body}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         <ButtonLink href={`/signin?next=${encodeURIComponent(next)}`} variant="inverse">
           <Pointer /> Sign in
         </ButtonLink>

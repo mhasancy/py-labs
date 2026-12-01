@@ -70,12 +70,12 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
 
   const oneClick = answersOnChoose(card.question);
   return (
-    <div className="space-y-5">
+    <div className="space-y-block">
       <p role="status" className="text-base tabular-nums text-muted-foreground">
         Card {index + 1} of {deck.length}
       </p>
       <Progress value={(index / deck.length) * 100} label="Review progress" />
-      <QuestionPrompt key={`prompt-${card.id}`} question={card.question} id={promptId} className="text-xl leading-snug font-semibold" />
+      <QuestionPrompt key={`prompt-${card.id}`} question={card.question} id={promptId} className="text-subtitle" />
       <AnswerInput
         key={card.id}
         question={card.question}
@@ -96,7 +96,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
           <>
             <p className="font-semibold">{result.correct ? "Correct" : "Not quite"}</p>
             <AnswerReview question={result.question} answer={result.answer} />
-            <p className="measure mt-2 text-base leading-relaxed">{renderInlineCode(result.question.explain)}</p>
+            <p className="measure mt-2 text-base">{renderInlineCode(result.question.explain)}</p>
           </>
         ) : null}
       </div>

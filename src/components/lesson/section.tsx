@@ -17,12 +17,12 @@ export function LessonSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-4 xl:scroll-mt-20">
-      <div className="space-y-1">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 space-y-block xl:scroll-mt-20">
+      <div>
         <h2 id={`${id}-title`} className="text-title">
           {title}
         </h2>
-        {intro ? <p className="measure text-base leading-relaxed text-muted-foreground">{inlineCode(intro)}</p> : null}
+        {intro ? <p className="measure text-base text-muted-foreground">{inlineCode(intro)}</p> : null}
       </div>
       {/* A boundary per section: React hydrates a long lesson in slices and answers input between them. */}
       <Suspense fallback={null}>{children}</Suspense>

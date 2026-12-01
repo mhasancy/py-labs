@@ -24,7 +24,7 @@ export function BellTrigger({ unread, open = false, ...rest }: ComponentProps<"b
       {unread > 0 ? (
         <span
           data-testid="badge-notification-count"
-          className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-2xs font-bold text-danger-foreground tabular-nums"
+          className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-xs font-semibold text-danger-foreground tabular-nums"
         >
           {unread > 99 ? "99+" : unread}
         </span>

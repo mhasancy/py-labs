@@ -167,7 +167,7 @@ export default async function LeaderboardPage({
   const topXp = Math.max(1, board.rows[0]?.xp ?? 1);
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
       <PageHero
         id="leaderboard-title"
         title="Leaderboard"
@@ -195,7 +195,7 @@ export default async function LeaderboardPage({
         }
       />
 
-      <section aria-label="Choose a board" className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <section aria-label="Choose a board" className="grid gap-x-column gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         {view.kind === "all-time" ? (
           <p className="text-base text-muted-foreground" data-testid="leaderboard-courses-note">
             All time is one board across every course. Pick a season to see a course board.
@@ -241,7 +241,7 @@ export default async function LeaderboardPage({
         <>
           {/* The first three side by side, each with a line as long as their XP. */}
           {podium.length ? (
-          <section aria-label="Top learners" className="grid gap-x-8 md:grid-cols-3">
+          <section aria-label="Top learners" className="stack-near grid gap-x-column md:grid-cols-3">
             {podium.map((row) => {
               const first = row.position === 1;
               return (
@@ -267,7 +267,7 @@ export default async function LeaderboardPage({
                     </p>
                   </div>
                   <span
-                    className={`mt-2.5 block h-2 rounded-[1px] ${first ? "bg-highlight" : "bg-primary"}`}
+                    className={`mt-2 block h-2 rounded-xs ${first ? "bg-highlight" : "bg-primary"}`}
                     style={{ width: `${Math.max(1, (row.xp / topXp) * 100)}%` }}
                     aria-hidden="true"
                   />
@@ -277,7 +277,7 @@ export default async function LeaderboardPage({
           </section>
           ) : null}
 
-          <div>
+          <div className="stack-near">
             <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
               {board.note}
               {user ? " Your row is lit." : ""}
@@ -297,7 +297,7 @@ export default async function LeaderboardPage({
                       aria-current={row.isYou ? "true" : undefined}
                       className={`row-sweep border-t border-border-subtle ${row.isYou ? "bg-primary-subtle" : ""}`}
                     >
-                      <td className="relative w-16 py-2 pr-2 pl-5 text-right tabular-nums text-muted-foreground">
+                      <td className="relative w-16 py-2 pr-2 pl-panel text-right tabular-nums text-muted-foreground">
                         {row.isYou ? <Pointer className="absolute top-1/2 left-1 -translate-y-1/2 text-primary-text" /> : null}
                         {row.position}
                       </td>
@@ -309,7 +309,7 @@ export default async function LeaderboardPage({
                           </Badge>
                         ) : null}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2 text-right font-bold tabular-nums">
+                      <td className="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums">
                         {row.xp.toLocaleString()}
                         <span className="ml-1 text-xs font-normal text-muted-foreground">XP</span>
                       </td>
@@ -336,7 +336,7 @@ function SeasonHead({ xpLabel, live }: { xpLabel: string; live: boolean }) {
   return (
     <thead className="text-sm text-muted-foreground">
       <tr>
-        <th scope="col" className="py-2 pr-2 pl-5 text-right font-medium">Rank</th>
+        <th scope="col" className="py-2 pr-2 pl-panel text-right font-medium">Rank</th>
         <th scope="col" className="px-4 py-2 font-medium">Name</th>
         <th scope="col" className="px-4 py-2 text-right font-medium">{xpLabel}</th>
         {live ? <th scope="col" className="px-4 py-2 text-right font-medium max-sm:hidden">Lessons this season</th> : null}
@@ -349,7 +349,7 @@ function AllTimeHead() {
   return (
     <thead className="text-sm text-muted-foreground">
       <tr>
-        <th scope="col" className="pt-3 pr-2 pb-0 pl-5 text-right font-medium" rowSpan={2}>Rank</th>
+        <th scope="col" className="pt-3 pr-2 pb-0 pl-panel text-right font-medium" rowSpan={2}>Rank</th>
         <th scope="col" className="px-4 pt-3 pb-0 font-medium" rowSpan={2}>Name</th>
         <th scope="col" className="px-4 pt-3 pb-0 text-right font-medium tabular-nums" rowSpan={2}>Lifetime XP</th>
         <th

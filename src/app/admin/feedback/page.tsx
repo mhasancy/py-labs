@@ -78,7 +78,7 @@ export default async function AdminFeedbackPage() {
   const feedbackItems = await adminFeedbackList();
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         crumbs={
           <Crumbs
@@ -89,7 +89,6 @@ export default async function AdminFeedbackPage() {
           />
         }
         id="admin-feedback-title"
-        size="work"
         title="Learner feedback"
         lede="Feedback is retained for 30 days. Screenshots may contain personal information; use them only to investigate the reported issue."
       />
@@ -100,20 +99,20 @@ export default async function AdminFeedbackPage() {
             const { messageText, screenshotUrl, telemetry } = parseFeedbackMessage(item.message);
             const device = telemetry ? [telemetry.device, telemetry.os, telemetry.browser].filter(Boolean).join(", ") : "";
             return (
-              <li key={item.id} className="grid gap-x-8 gap-y-4 border-t border-border-subtle py-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
+              <li key={item.id} className="grid gap-x-column gap-y-4 border-t border-border-subtle py-block lg:grid-cols-[15rem_minmax(0,1fr)]">
                 <div className="flex min-w-0 flex-col items-start gap-1 text-sm text-muted-foreground">
                   {item.userId ? (
                     <>
                       <Link
                         href={`/admin/users/${item.userId}`}
-                        className="block text-base font-bold text-link text-foreground"
+                        className="block text-base font-semibold text-link text-foreground"
                       >
                         {item.userName}
                       </Link>
                       <UserHandle username={item.userUsername} email={item.userEmail} size="xs" />
                     </>
                   ) : (
-                    <p className="text-base font-bold text-foreground">Anonymous visitor</p>
+                    <p className="text-base font-semibold text-foreground">Anonymous visitor</p>
                   )}
                   <time className="block tabular-nums">{dateLabel(item.createdAt)}</time>
                   {telemetry ? (
@@ -153,7 +152,7 @@ export default async function AdminFeedbackPage() {
                   ) : null}
                 </div>
                 <div className="min-w-0 space-y-4">
-                  <p className="max-w-3xl text-base leading-relaxed break-words whitespace-pre-wrap">{messageText}</p>
+                  <p className="max-w-3xl text-base break-words whitespace-pre-wrap">{messageText}</p>
                   {screenshotUrl ? <AdminFeedbackImage src={screenshotUrl} /> : null}
                   <div className="flex flex-wrap items-center gap-2">
                     {item.userId ? (

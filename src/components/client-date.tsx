@@ -114,7 +114,7 @@ export function ClientDate({
       <time
         dateTime={new Date(stamp).toISOString()}
         suppressHydrationWarning
-        className={cn("inline-flex flex-col text-left text-sm leading-tight", className)}
+        className={cn("inline-flex flex-col text-left text-sm", className)}
       >
         <span className="text-muted-foreground">
           {prefix}

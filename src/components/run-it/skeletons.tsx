@@ -6,7 +6,7 @@ export function RowsSkeleton({ rows = 6, className }: { rows?: number; className
   return (
     <div className={cn("border-b border-border-subtle", className)}>
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="flex items-center gap-6 border-t border-border-subtle py-4">
+        <div key={row} className="flex items-center gap-block border-t border-border-subtle py-4">
           <Skeleton className="h-6 w-full max-w-80" />
           <Skeleton className="ml-auto h-5 w-20 shrink-0" />
         </div>

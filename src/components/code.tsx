@@ -371,7 +371,7 @@ export function CodeCard({
   const parsedCaption = caption ? parseTierHeading(caption) : null;
 
   return (
-    <div data-python-editor className={`${flush ? "" : "my-6 "}overflow-hidden rounded-lg border border-border bg-popover`}>
+    <div data-python-editor className={`${flush ? "" : "my-block "}overflow-hidden rounded-lg border border-border bg-popover`}>
       <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-2 py-2 sm:pl-4">
         <span className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 px-1.5 text-sm font-semibold text-foreground sm:basis-auto sm:px-0">
           {parsedCaption?.tier ? (
@@ -449,7 +449,7 @@ export function CodeCard({
             readOnly={!runnable}
             rows={Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
-            className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code leading-relaxed text-foreground"
+            className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code text-foreground"
           />
         </div>
       ) : null}
@@ -501,7 +501,7 @@ export function CodeCard({
           <pre
             aria-label="Python output"
             tabIndex={0}
-            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-code leading-relaxed [overflow-anchor:none] ${
+            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-code [overflow-anchor:none] ${
               failed ? "text-danger-text" : "text-foreground"
             }`}
             data-testid="text-output"
@@ -821,8 +821,8 @@ export function ExerciseCard({
         data-exercise-id={exerciseId}
         data-testid="exercise-signin"
       >
-        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 className="m-0 text-lg font-bold tracking-tight">{title}</h2>
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-block gap-y-1">
+          <h2 className="m-0 text-subtitle">{title}</h2>
           {/* The page says once what signing in opens; each task only offers the way. */}
           <Link href={`/signin?next=${nextUrl}`} className="text-link inline-flex min-h-6 items-center text-sm font-medium">
             Sign in to write it<span className="sr-only">: {title}</span>
@@ -840,7 +840,7 @@ export function ExerciseCard({
   return (
     <section
       data-python-editor
-      className="my-4 rounded-lg border border-border p-4 sm:p-6"
+      className="my-4 rounded-lg border border-border p-panel"
       id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
       data-exercise-id={exerciseId}
     >
@@ -876,7 +876,7 @@ export function ExerciseCard({
             rows={4}
             spellCheck={false}
             autoComplete="off"
-            className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-foreground"
+            className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code text-foreground"
             data-testid="input-prediction"
           />
         </div>
@@ -899,14 +899,14 @@ export function ExerciseCard({
               }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
-              className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code leading-relaxed text-foreground"
+              className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code text-foreground"
             />
           </div>
         ) : null}
       </div>
 
       {pasteBlockedNotice && (
-        <div className="mt-2 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle p-2.5 text-xs text-foreground animate-in fade-in">
+        <div className="mt-2 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle p-3 text-xs text-foreground animate-in fade-in">
           <CircleAlert className="h-4 w-4 shrink-0 text-warning-text" />
           <span>
             <strong>Pasting is disabled</strong> in practice exercises to help you learn by typing. You can still paste in the Playground!

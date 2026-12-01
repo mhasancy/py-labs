@@ -26,10 +26,10 @@ import { XP_RULES } from "@/lib/xp/rules";
  */
 function QuizCompletesLesson({ lessonId }: { lessonId: string }) {
   return (
-    <div className="rounded-lg border border-border p-5 sm:p-6" data-testid="lesson-quiz-completion-panel">
+    <div className="rounded-lg border border-border p-panel" data-testid="lesson-quiz-completion-panel">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-xl font-bold tracking-tight text-foreground">Finished this lesson?</h3>
+          <h3 className="text-subtitle text-foreground">Finished this lesson?</h3>
           <p className="measure text-base text-muted-foreground">
             {`Score ${Math.round(FINAL_PASS_RATIO * 100)}% or more on the lesson quiz to mark it complete (+${XP_RULES.lessonComplete} XP).`}
           </p>
@@ -80,7 +80,7 @@ export function LessonOutro({
   const cheatCard = cheatRows.length > 0 || hasCheatSheet;
 
   return (
-    <div className="mt-16 space-y-16 sm:mt-20 sm:space-y-20">
+    <div className="mt-section space-y-section">
       <section id="next-steps" aria-labelledby="next-steps-title" className="scroll-mt-28 space-y-4">
         <div>
           <h2 id="next-steps-title" className={h2}>
@@ -89,7 +89,7 @@ export function LessonOutro({
           <p className={lead}>The quiz and the Lab live on their own pages, so this lesson stays about learning.</p>
         </div>
         {completion ?? <QuizCompletesLesson lessonId={lessonId} />}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3">
           <NextStep
             primary
             icon={<ListChecks className="size-4" />}
@@ -128,8 +128,8 @@ export function LessonOutro({
         {cheatCard ? (
           <div className="flex flex-col gap-4 border-y border-border py-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-bold tracking-tight text-foreground">{cheatRows.length > 0 ? "This lesson at a glance" : "This module at a glance"}</h3>
-              <p className="measure mt-0.5 text-base leading-relaxed text-muted-foreground">
+              <h3 className="text-subtitle text-foreground">{cheatRows.length > 0 ? "This lesson at a glance" : "This module at a glance"}</h3>
+              <p className="measure text-base text-muted-foreground">
                 {cheatRows.length > 0
                   ? `The ${cheatRows.length} lines of code this lesson uses, each with a short note. Keep it open while you do the quiz and the Lab.`
                   : "The code this module uses, one line each with a short note. Keep it open while you do the quiz and the Lab."}
@@ -152,7 +152,7 @@ export function LessonOutro({
             <h2 className={h2}>What else you can search for and explore</h2>
             <p className={lead}>Curious to go further? Each one opens a web search in a new tab.</p>
           </div>
-          <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-column sm:grid-cols-2">
             {explore.map((item) => (
               <a
                 key={item.query}
@@ -163,8 +163,8 @@ export function LessonOutro({
               >
                 <Search size={17} className="mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>
-                  <span className="block text-base font-bold text-link">{item.query}</span>
-                  <span className="block text-base leading-relaxed text-muted-foreground">{item.desc}</span>
+                  <span className="block text-base font-semibold text-link">{item.query}</span>
+                  <span className="block text-base text-muted-foreground">{item.desc}</span>
                 </span>
               </a>
             ))}
@@ -178,13 +178,13 @@ export function LessonOutro({
             <h2 className={h2}>References</h2>
             <p className={lead}>Look things up here whenever you need the exact details.</p>
           </div>
-          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-x-column sm:grid-cols-2">
             {references.map((reference) => (
               <li key={reference.url} className="border-t border-border-subtle">
                 <Link href={reference.url} className="row-link block h-full py-4 hover:bg-muted">
                   <span className="font-mono text-base font-semibold text-primary-text">{reference.label}</span>
                   {reference.note ? (
-                    <span className="block text-base leading-relaxed text-muted-foreground">{reference.note}</span>
+                    <span className="block text-base text-muted-foreground">{reference.note}</span>
                   ) : null}
                 </Link>
               </li>
@@ -196,7 +196,7 @@ export function LessonOutro({
                     <span className="text-link">{doc.label}</span>
                     <ExternalLink size={15} className="mt-1 shrink-0" aria-hidden="true" />
                   </span>
-                  <span className="block text-base leading-relaxed text-muted-foreground">Official Python documentation</span>
+                  <span className="block text-base text-muted-foreground">Official Python documentation</span>
                 </a>
               </li>
             ))}
@@ -235,10 +235,10 @@ function NextStep({
           {icon}
           {kicker}
         </p>
-        <h3 className="text-xl font-bold leading-snug tracking-tight text-foreground">{title}</h3>
-        <p className="text-base leading-relaxed text-muted-foreground">{text}</p>
+        <h3 className="text-subtitle text-foreground">{title}</h3>
+        <p className="text-base text-muted-foreground">{text}</p>
       </div>
-      <div className="mt-5">
+      <div className="mt-block">
         {action ??
           (href ? (
             <ButtonLink href={href} variant={primary ? "primary" : "outline"}>

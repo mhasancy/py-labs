@@ -24,10 +24,9 @@ export default async function NotesPage() {
   }));
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         id="notes-title"
-        size="work"
         title="Your notes"
         lede={
           <p data-testid="notes-count">

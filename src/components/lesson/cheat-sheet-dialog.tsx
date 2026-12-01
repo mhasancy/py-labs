@@ -31,11 +31,11 @@ export function LessonCheatSheet({ rows, moduleHref, label = "Lesson cheat sheet
           <DialogTitle>Lesson cheat sheet</DialogTitle>
           <DialogDescription>Everything this lesson uses, one card per line of code.</DialogDescription>
         </DialogHeader>
-        <ul className="grid gap-x-8 sm:grid-cols-2">
+        <ul className="grid gap-x-column sm:grid-cols-2">
           {rows.map((row, index) => (
             <li key={index} className="space-y-2 border-t border-border-subtle py-4">
               <PythonCode code={row.code} />
-              {row.note ? <p className="text-base leading-relaxed text-foreground">{row.note}</p> : null}
+              {row.note ? <p className="text-base text-foreground">{row.note}</p> : null}
             </li>
           ))}
         </ul>

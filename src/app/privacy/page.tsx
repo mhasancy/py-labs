@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
         {...section(0)}
         lede="We only collect data necessary to maintain your account, track progress, and support your learning:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="Account and profile">
             <LegalList>
               <li>Unique username &amp; industry-standard hashed passwords (PBKDF2).</li>
@@ -104,16 +104,16 @@ export default function PrivacyPolicyPage() {
         lede="Complete isolation between code execution and your account credentials:"
       >
         <LegalBox tone="success" title="Local execution, explicit persistence">
-          <ol className="grid gap-3 pt-1 sm:grid-cols-3">
-            <li className="space-y-1 border-t border-border-subtle pt-3">
+          <ol className="grid max-w-none gap-x-column gap-y-block pt-2 sm:grid-cols-3">
+            <li className="space-y-1 border-t border-border-subtle pt-4">
               <span className="block font-semibold text-foreground">1. Sandboxed worker</span>
               <p>Code runs in a disposable Web Worker inside an independent runner origin iframe. It cannot access your session cookies or tokens.</p>
             </li>
-            <li className="space-y-1 border-t border-border-subtle pt-3">
+            <li className="space-y-1 border-t border-border-subtle pt-4">
               <span className="block font-semibold text-foreground">2. Zero server execution</span>
               <p>PyLabs never executes student Python scripts on application backend servers, eliminating arbitrary execution telemetry.</p>
             </li>
-            <li className="space-y-1 border-t border-border-subtle pt-3">
+            <li className="space-y-1 border-t border-border-subtle pt-4">
               <span className="block font-semibold text-foreground">3. Explicit saving</span>
               <p>Running code alone does not transmit it. Code is only uploaded when you explicitly click Save or submit a practice challenge.</p>
             </li>
@@ -125,7 +125,7 @@ export default function PrivacyPolicyPage() {
         {...section(2)}
         lede="Built on modern, serverless edge infrastructure with strict encryption:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-3">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-3">
           <LegalBox title="Cloudflare D1 database">
             <p>Encrypted SQLite database engine storing relational progress, quiz attempts, and user credentials with strict parameterized query boundaries.</p>
           </LegalBox>
@@ -142,7 +142,7 @@ export default function PrivacyPolicyPage() {
         {...section(3)}
         lede="Minimal, first-party functional cookies with zero advertising tracking:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox tone="success" title="What we use (essential and accessibility only)">
             <LegalList>
               <li><strong>Session cookie:</strong> Host-only, <LegalCode>Secure</LegalCode>, <LegalCode>HttpOnly</LegalCode>, <LegalCode>SameSite=Lax</LegalCode> token for authenticated access.</li>
@@ -168,7 +168,7 @@ export default function PrivacyPolicyPage() {
         {...section(4)}
         lede="You retain complete ownership over your files, personal notes, and account:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-3">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-3">
           <LegalBox title="Export anytime">
             <p>Download your saved scripts and files from PyLabs Drive at any time, and read every lesson note on your Notes page.</p>
           </LegalBox>
@@ -185,7 +185,7 @@ export default function PrivacyPolicyPage() {
         {...section(5)}
         lede="Automated lifecycle jobs ensure stale data is continuously expunged:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="30-day feedback purge" tag={{ label: "Hourly sweeper" }}>
             <p>User feedback submissions and attached screenshots are automatically deleted after 30 days by a scheduled background sweeper. Account-linked feedback is purged immediately upon account deletion.</p>
           </LegalBox>
@@ -211,7 +211,7 @@ export default function PrivacyPolicyPage() {
         {...section(6)}
         lede="Our trusted infrastructure processors and learner age requirements:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="Infrastructure providers">
             <LegalList>
               <li><strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, static assets, and optional cookieless Web Analytics (performance beacon only, no advertising identifiers).</li>

@@ -85,13 +85,13 @@ export function SignupBenefits({
   if (variant === "aside") {
     return (
       <div className="flex h-full flex-col justify-center" data-testid="signup-benefits">
-        <p className="text-headline text-balance">Signing up takes a minute</p>
+        <p className="text-page text-balance">Signing up takes a minute</p>
         <p className="mt-4 max-w-lg text-lede">Your ID remembers where you stopped and keeps your marks, notes and files.</p>
-        <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        <ul className="mt-group grid gap-x-column gap-y-4 sm:grid-cols-2">
           {SIGNUP_EASE.map(({ title, body }) => (
-            <li key={title} className="border-t-2 border-primary-foreground pt-3">
-              <p className="font-bold">{title}</p>
-              <p className="text-sm leading-relaxed">{body}</p>
+            <li key={title} className="border-t-2 border-primary-foreground pt-4">
+              <p className="font-semibold">{title}</p>
+              <p className="text-sm">{body}</p>
             </li>
           ))}
         </ul>
@@ -101,17 +101,17 @@ export function SignupBenefits({
 
   return (
     <div data-testid="signup-benefits">
-      <ul className="grid gap-x-12 sm:grid-cols-2">
+      <ul className="grid gap-x-column sm:grid-cols-2">
         {ACCOUNT_BENEFITS.map(({ title, body }) => (
-          <li key={title} className="border-t border-border py-5">
-            <h3 className="text-lg font-bold tracking-tight">{title}</h3>
-            <p className="mt-1 max-w-md text-base leading-relaxed text-muted-foreground">{body}</p>
+          <li key={title} className="border-t border-border py-panel">
+            <h3 className="text-subtitle">{title}</h3>
+            <p className="max-w-md text-base text-muted-foreground">{body}</p>
           </li>
         ))}
       </ul>
-      <ul className="flex flex-wrap gap-x-8 gap-y-1 border-t border-border pt-5" aria-label="What signing up takes">
+      <ul className="flex flex-wrap gap-x-column gap-y-1 border-t border-border pt-panel" aria-label="What signing up takes">
         {SIGNUP_EASE.map(({ title }) => (
-          <li key={title} className="flex items-baseline gap-2.5 text-base font-semibold">
+          <li key={title} className="flex items-baseline gap-2 text-base font-semibold">
             <span className="pointer text-primary-text" aria-hidden="true" />
             {title}
           </li>
