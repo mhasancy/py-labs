@@ -26,15 +26,22 @@ Template:
 ## 2026-12-01: One type and spacing system
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude
-- **Goal:** Owner sees titles that are too big on some pages and too small on others, and crowded and empty places. Check every page, build one design system, apply it everywhere, deploy staging-prod.
+- **Goal:** Owner sees titles that are too big on some pages and too small on others, and crowded and empty places. Check every page, build one design system (with thedesignsystem.guide and design skills as guides), apply it everywhere, deploy staging-prod.
 - **Task list:**
-  - [ ] Measure every page: heading sizes, text sizes, room around headings, gaps between sections (1366x610 and 390x844)
-  - [ ] Define one type scale and one spacing scale as tokens
-  - [ ] Apply them to the shared components and every page
-  - [ ] Rule tests that hold them, so a page cannot drift again
-  - [ ] Measure again and look at the pages; fix what that finds
-  - [ ] DESIGN_SYSTEM.md, AGENTS.md, TESTING_EVIDENCE.md, this entry; commit
-  - [ ] Deploy staging-prod and check it
+  - [x] Measure every page: heading sizes, text sizes, room around headings, gaps between sections (1366x610 and 390x844)
+  - [x] Read thedesignsystem.guide (audit, foundations, tokens, documentation, metrics) and the official design skills
+  - [x] Define one type scale and one spacing scale as tokens
+  - [x] Apply them to the shared components and every page
+  - [x] Rule tests that hold them, so a page cannot drift again
+  - [x] Measure again and look at the pages; fix what that finds
+  - [x] DESIGN_SYSTEM.md, AGENTS.md, TESTING_EVIDENCE.md, this entry; commit
+  - [x] Deploy staging-prod and check it
+  - [ ] Upgrade vite-plus and cross-spawn (developer tools, new advisories); separate work
+- **Files changed:** c9a3a35: `src/app/system.css` (new, owns type and space), `globals.css`, `trace.css` (`page-stack`), `flow.css`, `lib/utils.ts`, `run-it/page-hero.tsx` (one size), `section-head.tsx`, about 160 pages and components (classes), `tests/ui-rules.test.ts`, `tests/page-smoke.test.tsx`, DESIGN_SYSTEM.md (Type, Space), AGENTS.md, CLAUDE.md.
+- **Rationale:** A design system was written down, but it allowed five `h1` sizes and its spacing scale was not enforced. The guide's order was followed: audit, tokens named by role, documentation that says when to use each, a measure of coverage (the rule tests). Tailwind's own sizes are switched off, because a rule that only a reviewer holds was already there and had not held. Classes were moved by a script; heading roles, page roots and crowded grids by hand. Colour, copy (one sentence on the dashboard), layout columns and motion were left alone.
+- **Risks:** Courses lost its display title and Home is calmer, which the owner may want louder. `SectionHead` titles on work pages are larger than they were (24 to 26). Visual baselines and any e2e that reads a heading's class are stale.
+- **Rollback:** `git revert c9a3a35` and deploy staging-prod again.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 type and space".
 
 ## 2026-12-01: The staging grey of secondary text put back
 
