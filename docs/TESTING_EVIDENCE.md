@@ -12,6 +12,7 @@ Scope: local Windows 11, Chrome, production builds of 277aa47 and bfb0264 on cop
 | Deploy `pylabs-staging-prod` | version f6be7304-3a48-45a6-9df3-5a4bcfa5e528; 6 secrets kept |
 | Hosted, signed out, against the old staging | 36 of 43 pages read; the colours match as above. The other 7 answered 503 |
 | Error 1102 (Workers Free CPU limit) | FAIL under my checks. About 90 page loads in a few minutes after the deploy put the live address into 1102: 43 of 43, then 41 of 48 requests at one each 3 s answered 503, and `/api/health` 500 once. In the same minutes the preview address of the same version answered 12 of 12 and the old staging 48 of 48, so it is throttling of that address, not the code. After 5 minutes without requests 10 of 10 answered 200. CPU seen in the tail: 395 ms for a cold start, 49 ms for a page, against the plan's 10 ms |
+| All 469 pages of 277aa47 and bfb0264 compared pixel by pixel, dark, 1366x768, local builds | 0 identical, also with header and footer left out; the smallest difference in `main` is 93,559 px (`/certificate/verify`). Words in `main` are the same on 29 pages. Light and phones were not compared, because no page was left that could still be identical |
 
 ## Addendum, 2026-12-01 code colours and staging-prod
 
