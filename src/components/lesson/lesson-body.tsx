@@ -98,7 +98,7 @@ export function LessonBody({
       <LessonHeader lesson={lesson} />
       {/* A direct child of the body, so it stays stuck for the whole lesson: a row below xl, a rail from xl. */}
       <LessonJumpNav sections={lessonNav(enriched, sections)} observe={sections.map((section) => section.id)} />
-      <div className="lesson-main space-y-16 pt-6 sm:space-y-20 xl:pt-10">
+      <div className="lesson-main space-y-section max-xl:pt-block">
       {enriched.activities?.length ? <LessonActivities activities={enriched.activities} /> : null}
       {shown.has("foundations") ? <ConceptSection html={enriched.concept_html} folded={Boolean(enriched.activities?.length)} /> : null}
       {shown.has("syntax-reference") ? <SyntaxSection code={enriched.syntax_reference!} /> : null}

@@ -121,9 +121,9 @@ export function XpToastContainer() {
         <div
           key={toast.id}
           data-testid="xp-toast"
-          className="pop-in field pointer-events-auto flex items-center gap-2.5 rounded-md px-4 py-3 text-base font-medium shadow-card"
+          className="pop-in field pointer-events-auto flex items-center gap-2 rounded-md px-4 py-3 text-base font-medium shadow-card"
         >
-          <span className="font-bold tabular-nums">+{toast.amount} XP</span>
+          <span className="font-semibold tabular-nums">+{toast.amount} XP</span>
           <span>{toast.reason}</span>
         </div>
       ))}
@@ -140,14 +140,14 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
     >
       <div className="flex items-center gap-3 border-b border-border-subtle bg-highlight-subtle px-4 py-3">
         <span
-          className="flex size-12 shrink-0 items-center justify-center rounded-md bg-highlight text-2xl font-bold tabular-nums text-highlight-foreground"
+          className="flex size-12 shrink-0 items-center justify-center rounded-md bg-highlight text-figure tabular-nums text-highlight-foreground"
           aria-hidden="true"
         >
           {event.level}
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-note text-highlight-text">Level up</p>
-          <p className="text-lg font-bold tracking-tight text-foreground">Level {event.level} reached</p>
+          <p className="text-item text-foreground">Level {event.level} reached</p>
         </div>
         <button
           type="button"

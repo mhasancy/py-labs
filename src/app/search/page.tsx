@@ -40,8 +40,8 @@ export default async function SearchPage({
   }
 
   return (
-    <div className="space-y-8">
-      <section aria-labelledby="search-title" className="space-y-6">
+    <div className="page-stack">
+      <section aria-labelledby="search-title" className="space-y-block">
         <h1 id="search-title" className="text-page">
           Find your next answer
         </h1>
@@ -52,7 +52,7 @@ export default async function SearchPage({
           <div className="relative min-w-0 flex-1">
             <Search
               size={20}
-              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -60,12 +60,12 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={query}
-              className={cn(inputClass, "h-14 pl-12 text-lg pointer-fine:h-14")}
+              className={cn(inputClass, "h-12 pl-affix text-base pointer-fine:h-12")}
               placeholder="Lists, print, try and except..."
               data-testid="input-search"
             />
           </div>
-          <Button type="submit" className="h-14 px-6 text-base">
+          <Button type="submit" className="h-14 px-panel text-base">
             Search
           </Button>
         </form>
@@ -83,9 +83,9 @@ export default async function SearchPage({
       ) : null}
 
       {query && results.length > 0 ? (
-        <section aria-labelledby="search-results" className="space-y-10">
+        <section aria-labelledby="search-results" className="space-y-section">
           <h2 id="search-results" className="text-title" aria-live="polite">
-            <span className="font-bold tabular-nums text-foreground">{results.length}</span> result
+            <span className="font-semibold tabular-nums text-foreground">{results.length}</span> result
             {results.length === 1 ? "" : "s"} for “{query}”
           </h2>
           {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
@@ -100,12 +100,12 @@ export default async function SearchPage({
                     <li key={`${result.kind}-${result.id}`} className="border-t border-border-subtle">
                       <Link href={result.href} className="row-link block py-3 hover:bg-muted">
                         <span className="flex flex-wrap items-baseline gap-x-4">
-                          <span className={cn("text-lg font-bold tracking-tight", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
+                          <span className={cn("text-item", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
                             {result.title}
                           </span>
                           <span className="text-sm text-muted-foreground">{result.subtitle}</span>
                         </span>
-                        <span className="measure mt-0.5 line-clamp-2 text-base leading-relaxed text-muted-foreground">{excerptText(result.snippet)}</span>
+                        <span className="measure mt-0.5 line-clamp-2 text-base text-muted-foreground">{excerptText(result.snippet)}</span>
                       </Link>
                     </li>
                   ))}

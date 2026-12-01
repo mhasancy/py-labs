@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function FlashcardsLoading() {
   return (
     <div className="bench-fit" role="status" aria-label="Loading flashcards" aria-live="polite">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-block gap-y-3">
         <Skeleton className="h-12 w-60" />
         <Skeleton className="h-10 w-72 max-w-full" />
       </div>

@@ -15,6 +15,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
   const Icon = result.valid ? CheckCircle2 : found && result.revoked ? ShieldAlert : XCircle;
 
   return (
+    <div className="page-stack">
     <PageHero
       id="verify-title"
       crumbs={<Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: "Verify" }]} />}
@@ -53,5 +54,6 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
         ) : undefined
       }
     />
+    </div>
   );
 }

@@ -79,7 +79,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
   return (
     <div className="page-full flush-top" data-top-field={toneIndex}>
       <section aria-labelledby="course-title" className="bleed field" data-course-tone={toneIndex}>
-        <div className="frame gap-y-8 pt-(--page-y) pb-12 sm:pb-16 lg:items-end">
+        <div className="frame gap-y-group pt-(--page-y) pb-section lg:items-end">
           <div className="lg:col-span-8">
             <Crumbs items={[{ label: "Courses", href: COURSES_PATH }, { label: course.name }]} />
             <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
@@ -91,7 +91,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               {course.badge} level. {summary.modules.length} modules, {summary.lessons} lessons and {questions} quiz
               questions, about {formatStudyTime(summary.minutes)} of study. Each module has a Lab, a cheat sheet and an exam.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-block flex flex-wrap gap-2">
               {allLessonsDone && finalHref ? (
                 // Nothing is left to read: the final is the next line, and the lessons stay below.
                 <ButtonLink href={finalHref} size="lg" variant="inverse" data-testid="button-course-next">
@@ -128,7 +128,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
               className="mm-enter max-w-sm"
             />
             {user ? (
-              <div className="mt-5" data-testid="course-progress">
+              <div className="mt-block" data-testid="course-progress">
                 <p className="text-base font-semibold">
                   Your progress: {summary.completed}/{summary.lessons} lessons, {percent}%
                 </p>
@@ -141,14 +141,14 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
       {prerequisite ? (
         <section
           aria-labelledby="course-builds-on-title"
-          className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-group flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
           data-testid="course-builds-on"
         >
           <div>
-            <h2 id="course-builds-on-title" className="text-lg font-bold tracking-tight">
+            <h2 id="course-builds-on-title" className="text-subtitle">
               Builds on {prerequisite.name}
             </h2>
-            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            <p className="max-w-2xl text-base text-muted-foreground">
               Everything here is open. If {prerequisite.name} is new to you, start there, or take its placement exam to check what
               you already know.
             </p>
@@ -166,7 +166,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
         </section>
       ) : null}
 
-      <section aria-labelledby="course-modules" className="mt-10" data-course-tone={toneIndex}>
+      <section aria-labelledby="course-modules" className="mt-section" data-course-tone={toneIndex}>
         <h2 id="course-modules" className="sr-only">
           Modules
         </h2>
@@ -178,7 +178,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             const moduleQuestions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
             const sheet = getCheatSheet(courseModule.id);
             return (
-              <li key={courseModule.id} className="frame gap-y-6 border-t border-border py-8">
+              <li key={courseModule.id} className="frame gap-y-block border-t border-border py-group">
                 <div className="lg:col-span-6">
                   <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
                     <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
@@ -193,7 +193,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                         </Link>
                       </h3>
                     </ViewTransition>
-                    <p className="max-w-md text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+                    <p className="max-w-md text-base text-muted-foreground">{courseModule.blurb}</p>
                     <p className="text-sm text-muted-foreground">
                       {user ? `${done}/${courseModule.lessons.length} complete, ` : ""}
                       {minutes} min, {moduleQuestions} questions
@@ -233,7 +233,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                           className="line-hit flex min-h-12 items-center gap-4 py-2 pr-3"
                           data-testid={`link-lesson-${lesson.id}`}
                         >
-                          <span className="min-w-0 flex-1 text-lg leading-snug font-medium">{lesson.title}</span>
+                          <span className="min-w-0 flex-1 text-item">{lesson.title}</span>
                           {lessonDone ? <Check size={17} className="shrink-0 text-success-text" aria-label="Completed" /> : null}
                           <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{lesson.minutes} min</span>
                         </Link>
@@ -249,7 +249,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
 
       <section
         aria-labelledby="course-final-title"
-        className="frame gap-y-6 border-t border-border pt-10"
+        className="frame gap-y-block border-t border-border pt-section"
         data-testid="course-final"
       >
         <div className="space-y-3 lg:col-span-6">
@@ -258,14 +258,14 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
           </h2>
           <Badge tone={certificateState.tone}>{certificateState.label}</Badge>
         </div>
-        <div className="space-y-5 lg:col-span-6">
+        <div className="space-y-block lg:col-span-6">
           <p className="max-w-2xl text-lede">{certificateState.body}</p>
           {finalScore !== undefined ? (
             <p className="text-base">
-              Best final score: <span className="font-bold tabular-nums">{finalScore}%</span>
+              Best final score: <span className="font-semibold tabular-nums">{finalScore}%</span>
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {finalHref ? (
               <ButtonLink href={finalHref} variant="outline">
                 Final exam

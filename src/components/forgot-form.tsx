@@ -66,7 +66,7 @@ export function ForgotForm() {
 
   if (!start) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-block">
         <header className="space-y-1.5">
           <h1 className="text-page">Recover your ID</h1>
           <p className="text-base text-muted-foreground">
@@ -368,10 +368,10 @@ export function ForgotForm() {
       </div>
 
       <div className="pt-1">
-        <h2 className="text-base font-bold">
+        <h2 className="text-subtitle">
           Don’t remember or cannot use these methods?
         </h2>
-        <p className="mt-1 text-base text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           Ask an administrator to approve a one-time reset in this browser.
           Approval does not reveal your files or profile secrets.
         </p>
@@ -618,7 +618,7 @@ function MethodCard({
       role="listitem"
     >
       <h2 className="font-semibold">{title}</h2>
-      <p className="mt-1 mb-3 text-sm text-muted-foreground">{detail}</p>
+      <p className="mb-3 text-sm text-muted-foreground">{detail}</p>
       {children}
     </div>
   );
@@ -634,7 +634,7 @@ function ResetShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-block">
       <header className="space-y-1.5">
         <h1 className="text-page">{title}</h1>
         <p className="text-sm text-muted-foreground">{lead}</p>
@@ -646,7 +646,7 @@ function ResetShell({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-block">
       {children}
     </div>
   );
@@ -671,7 +671,7 @@ function Notice({
   const Icon = icon === "warn" ? AlertTriangle : Info;
   return (
     <div
-      className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm ${styles}`}
+      className={`flex items-start gap-2 rounded-md border px-3 py-3 text-sm ${styles}`}
       data-testid={testid}
     >
       <Icon size={16} className="mt-0.5 shrink-0" />

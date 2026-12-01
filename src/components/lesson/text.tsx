@@ -20,7 +20,7 @@ export function inlineCode(text: string): ReactNode {
 /** Paragraphs separated by a blank line, each with inline code chips. */
 export function Paragraphs({ text, className }: { text: string; className?: string }) {
   return (
-    <div className={className ?? "space-y-3 text-base leading-relaxed text-foreground"}>
+    <div className={className ?? "space-y-3 text-base text-foreground"}>
       {text.split(/\n\s*\n/).map((paragraph, index) => (
         <p key={index}>{inlineCode(paragraph)}</p>
       ))}
@@ -52,7 +52,7 @@ export function TitleWithTier({ title, as: Heading = "h3" }: { title: string; as
   return (
     <div className="space-y-2">
       {tier ? <span className={tier.className}>{tier.label}</span> : null}
-      <Heading className="text-lg font-bold leading-snug text-foreground">{cleanTitle || title}</Heading>
+      <Heading className="text-subtitle text-foreground">{cleanTitle || title}</Heading>
     </div>
   );
 }

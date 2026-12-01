@@ -112,12 +112,12 @@ export function ShareModal({
             </Button>
           </form>
 
-          <div className="border-t border-border-subtle pt-3">
-            <p className="text-base font-bold">
+          <div className="border-t border-border-subtle pt-4">
+            <p className="text-base font-semibold">
               Who can access it
             </p>
             {file.shares.length ? (
-              <ul className="mt-2.5 flex flex-wrap gap-2">
+              <ul className="mt-2 flex flex-wrap gap-2">
                 {file.shares.map((share) => {
                   const label =
                     share.shareKey === "admin"

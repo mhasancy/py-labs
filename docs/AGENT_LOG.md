@@ -23,6 +23,19 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-01: One type and spacing system
+
+- **Agent:** Claude Code (Opus 5.5), branch redesign-claude
+- **Goal:** Owner sees titles that are too big on some pages and too small on others, and crowded and empty places. Check every page, build one design system, apply it everywhere, deploy staging-prod.
+- **Task list:**
+  - [ ] Measure every page: heading sizes, text sizes, room around headings, gaps between sections (1366x610 and 390x844)
+  - [ ] Define one type scale and one spacing scale as tokens
+  - [ ] Apply them to the shared components and every page
+  - [ ] Rule tests that hold them, so a page cannot drift again
+  - [ ] Measure again and look at the pages; fix what that finds
+  - [ ] DESIGN_SYSTEM.md, AGENTS.md, TESTING_EVIDENCE.md, this entry; commit
+  - [ ] Deploy staging-prod and check it
+
 ## 2026-12-01: The staging grey of secondary text put back
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude

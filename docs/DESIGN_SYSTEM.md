@@ -7,10 +7,11 @@ How PyLabs looks, where each piece of styling lives, and how to change it withou
 | Layer | File | Owns |
 |---|---|---|
 | Tokens | `src/app/globals.css` (`:root`, `.dark`) | The 38 colour tokens, code-text tokens (`--syn-*`), the card shadow, the radius |
+| Type and space | `src/app/system.css` (imported by `globals.css`) | The text roles and the steps of space, and nothing else. Tailwind's own sizes, leadings and trackings are switched off here |
 | Tailwind bridge | `src/app/globals.css` (`@theme inline`) | Exposes the tokens as utilities (`bg-card`, `text-muted-foreground`, `bg-success-subtle`) and removes the Tailwind default palette |
 | Motion layer | `src/app/flow.css` (imported by `globals.css`) | Entrances, the header over a field, the hover layer and the pinned scenes of browse pages ([MOTION_REDESIGN.md](MOTION_REDESIGN.md)). Reads tokens, defines no colour |
 | Base | `@layer base` | Body, headings, focus ring, selection, the navigation font-size lock |
-| Layout system | `src/app/trace.css` (imported by `globals.css`) | Trace: the page grid, display type, field, pointer, scope, lines, minimap, tables, tabs, tool dock, scroll motion. It reads colour tokens and never defines one |
+| Layout system | `src/app/trace.css` (imported by `globals.css`) | Trace: the page grid, field, pointer, scope, lines, minimap, tables, tabs, tool dock, scroll motion. It reads colour tokens and never defines one |
 | Components | `@layer components` | `.card`, `.prose-lesson` (lesson body text), `.data-table`, `.segmented` |
 | Effects | unlayered, after the layers | Named animations and decorations (table below) |
 | Editor theme | unlayered, `.cm-s-PyLabs` | CodeMirror colors; must stay unlayered to beat CodeMirror's own CSS |
@@ -29,7 +30,7 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 4. **No `dark:` colour classes.** Every token already changes with the theme.
 5. **No pixel text sizes** (`text-[11px]`); they ignore the reader's font-size setting. Use the type scale.
 6. **Code text uses `text-syn-*`,** never a family colour, so code looks the same in a lesson, the editor and the terminal.
-7. **Spacing, radius, weight and shadow come from the scales below** for all new work.
+7. **Text, space, radius, weight and shadow come from the scales below,** with no exception for a page ([Type](#type), [Space](#space)). A size or a space is a role picked by its name, never a number picked by eye.
 8. **Reuse before adding:** kit components in `src/components/ui.tsx`, then the effects catalog. Do not write a new keyframe or a one-off card style.
 9. **Do not restyle** the allowlisted literals: the Google and WhatsApp marks, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
 10. **No `Sparkles` icon** (nor any sparkle/stars/magic-wand glyph). Choose an icon that names the thing (`Rocket`, `Zap`, `Target`, `Layers`, `GraduationCap`, `Search`).
@@ -39,11 +40,11 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version`, `@/lib/assessment-contract` or `@/lib/notification-validation`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
 15. **The shell loads its menus on demand.** What every page carries (header, dock, bell, tooltips, `ui.tsx`) imports no menu, popover, dialog, select or toast. Wrap a new one in `OnIntent`.
 16. **`body` and `html` are never the subject of `:has()`,** scrolling is read through `useScrollFrame`, and a custom property a script writes while scrolling is registered with `inherits: false`.
-17. **One text step for each heading level:** `h1` display, hero, headline, page or work; `h2` headline or title (`text-subtitle` under a work `h1`); `h3` subtitle or smaller. `work` is for pages people work on: dashboard, account, files, notes, notifications, review, console.
+17. **One step for each heading level, on every page:** `h1` page (display only where the page opens on a field: Home and a course), `h2` title (headline for a band of a browse page, subtitle for a panel), `h3` subtitle, `h4` item. The name of a thing in a list is `text-item` at any level. A heading without a class is already right. Never add a weight, a line height or a tracking to a role.
 18. **All code is `font-mono`** (JetBrains Mono, weight 500, keywords and names 700). Never set a font family, a lighter weight or a ligature on code.
 19. **44px on touch.** Kit buttons, fields, `tab`, `row-link`, `text-link`, `press` and `tap` grow by themselves under `(pointer: coarse)`. A control of your own gets `tap`.
 20. **One frame.** A page is laid out on `frame` (or `frame-xl`): 12 columns, 2rem gaps, and only 3 / 9, 6 / 6 or 8 / 4. No `lg:grid-cols-12` of your own and no other split ([Frame](#frame-and-page-head)).
-21. **One head.** Every page that does not open on a field starts with `PageHero`; its rhythm is in `trace.css` and is not repeated in classes.
+21. **One head, one stack.** Every page that does not open on a field starts with `PageHero`, which has one size, and its root is `page-stack`: one space between any two sections. What belongs to the thing above it is `stack-near`, what leads the thing below it is `stack-lead` ([Space](#space)). Neither rhythm is repeated in classes.
 22. **Reading text is 16px.** Lesson text is `text-base` in `foreground`. Text that explains something else (a page's lede, a list description, the help under a section title, a label beside a figure, an empty state) is `text-base text-muted-foreground` (owner, 2026-12-01: the staging grey, `#adb6ad` in dark). `text-sm text-muted-foreground` is for metadata: dates, counts, sizes, kinds.
 
 ## Color tokens
@@ -154,47 +155,75 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | 8 / 4 | 906 | The side panel of a head (`FactList`, a checklist, a search field), an upload beside its list |
 | Content end | 1303 | Tables, rules, the last column |
 
-- **Head:** the title stands 40px under the bar, 88 under a breadcrumb; a line above it 8, the lede 16, the facts 16, the buttons 24 below. The panel shares the title's first baseline. `crumbs`, `eyebrow`, `lede`, `facts`, `actions`, `panel` are props of `PageHero`.
+- **Head:** the title stands 40px under the bar, 88 under a breadcrumb; a line above it 8, the lede 12, the facts 12, the buttons a block (24) below, then a block to the rule and a group (32) to the page. The panel shares the title's first baseline. `crumbs`, `eyebrow`, `lede`, `facts`, `actions`, `panel` are props of `PageHero`.
 - **Under the head** one rule, not two: `stat-strip`, `lines` and a first `ul` give theirs up.
 - **Windows start on the column line.** An editor or an activity panel stands at the line its heading stands at, and only its padding (20px) insets what is in it. No `scope` around a panel.
 
 ## Shape, type and elevation
 
-- **Radius:** `--radius` is `0.5rem`. `rounded-sm` tags and segments, `rounded-md` controls and messages, `rounded-lg` windows and dialogs. `rounded-full` is for the switch knob and spinners only: no pills.
+- **Radius:** `--radius` is `0.5rem`. `rounded-xs` (2px) bars and swatches, `rounded-sm` tags and segments, `rounded-md` controls and messages, `rounded-lg` windows and dialogs. `rounded-full` is for the switch knob and spinners only: no pills.
 - **Shadow:** only what floats has one (`shadow-card` on menus, dialogs, popovers, toasts). Resting surfaces have none.
 - **Fonts:** Recursive (SIL OFL 1.1, `src/app/fonts/`) for text: `font-sans` is the proportional cut, `font-note` the casual one (Trace). `font-mono` is JetBrains Mono (SIL OFL 1.1) for code, the terminal, the editor and program values, at weight 500: a tall x-height, and I, l, 1, O and 0 that cannot be confused. Its ligatures are cut from the file, because a learner must see the characters they type. Self-hosted through `next/font/local`, Latin subsets, only the weights used. Figures in the interface are `font-sans tabular-nums`, not mono. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python"). No page loads more than four font files.
 - **Headings:** sentence case. `h1` to `h4` balance their lines. Page headings come from `PageHero` (`h1`) and `SectionHead`.
-- **Type scale:** Tailwind's `text-xs` (12px) to `text-4xl`, the four app sizes in `globals.css`, and the display steps in `trace.css` that carry their own line height, tracking and weight and follow both the screen and the reader's text size. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
-
-  | Utility | Size at 100% | Use for |
-  |---|---|---|
-  | `text-3xs`, `text-2xs` | 11px, 12px | Counters on an icon, key caps. Nothing a learner has to read |
-  | `text-xs` | 13px, 14px on a phone | Status words, table notes. The floor for anything that is read |
-  | `text-sm` | 14px | Metadata, table cells, hints, labels |
-  | `text-code` | 13px | Code blocks and program output |
-  | `text-base` | 16px | Interface text and descriptions |
-  | `text-md` | 15px | Lesson prose and quiz prompts |
-  | `text-lede` | 17 to 20px | The one sentence under a page title |
-  | `text-subtitle` | 19 to 24px | `h3`: a part of a section, a card with a title of its own |
-  | `text-title` | 24 to 32px | `h2`: section titles of a content page |
-  | `text-work` | 28 to 36px | `h1` of a page people work on; its `h2` is `text-subtitle` |
-  | `text-page` | 32 to 48px | `h1` of a content page (module, lesson, Lab, quiz, reference, ranking) |
-  | `text-headline` | 34 to 64px | Page titles, large figures |
-  | `text-hero` | 46 to 112px | The headline of the Home hero, beside the scene |
-  | `text-close` | 40 to 96px | The closing line of Home, always under the hero |
-  | `text-display` | 46 to 136px | Field headings only |
-- **Scales for new work.** Existing lesson activities still contain values outside these scales; do not add more.
-
-  | Thing | Allowed |
-  |---|---|
-  | Weight | `font-medium`, `font-semibold`, `font-bold`; display steps bring their own |
-  | Letter spacing | `tracking-tight` on headings of `text-lg` and up, default elsewhere. No tracked or upper-case labels |
-  | Line height | default, `leading-snug` (headings), `leading-relaxed` (prose) |
-  | Spacing step | 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16 |
-  | Radius | `rounded-sm`, `rounded-md`, `rounded-lg` |
-  | Shadow | none, `shadow-card` |
+- **Text and space:** [Type](#type) and [Space](#space).
 - **Copy.** Say what a control does with the same word through its whole flow ("Send notification" leads to "Notification sent."). No arrows in link or button text, no middle dots between facts, no exclamation marks in status messages. An empty state says what will appear and gives the one action that fills it.
 - **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
+
+## Type
+
+`src/app/system.css` is the only place a text size is decided. A page picks a role; size, line height, tracking and weight come with it. Each title is about 1.25 times the one below it (16, 20, 26, 32, 40), and display is two steps above page. Before this there were five `h1` sizes (36 to 127px), seven `h2` sizes and 86 combinations of size, line height and weight; what was measured is in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-01 type and space".
+
+| Role | 1366px | 390px | Line | Weight | Use for |
+|---|---|---|---|---|---|
+| `text-display` | 72 | 44 | 1 | 800 | The `h1` of a page that opens on a field (Home, a course) and the closing line of Home. Nothing else |
+| `text-page` | 40 | 30 | 1.1 | 800 | The `h1` of every other page, whatever the page is for, and the line on the side of a gate |
+| `text-headline` | 32 | 26 | 1.15 | 800 | A band of a browse page: a Home section, a course on its colour, the next page above the footer |
+| `text-title` | 26 | 22 | 1.2 | 750 | `h2`: a section of a page |
+| `text-subtitle` | 20 | 18 | 1.3 | 700 | `h3`: a part of a section, the title of a panel, callout or dialog, a question |
+| `text-item` | 16 | 16 | 1.4 | 600 | The name of a thing in a list, a row or a card, at any heading level |
+| `text-figure` | 24 | 24 | 1.2 | 700 | A number read as a figure, with `tabular-nums` |
+| `text-lede` | 18 | 17 | 1.6 | 400 | The sentence under a display or a headline |
+| `text-base` | 16 | 16 | 1.6 | 400 | Text that is read, and what a control says |
+| `text-sm` | 14 | 14 | 1.5 | 400 | Metadata, table cells, labels, hints |
+| `text-xs` | 13 | 14 | 1.4 | 400 | Status words, table notes, key caps. The floor |
+| `text-code` | 13 | 13 | 1.6 | 500 | Code blocks and program output |
+
+- **Weight:** a title brings its own. Outside titles there are two steps of emphasis: `font-medium` for labels and controls, `font-semibold` for what is stressed. Never `font-bold`.
+- **Line height and tracking** belong to the role. `leading-none` (one line in a box) and `leading-loose` (program lines with a value beside them) are the only two left.
+- **Off the scale does nothing.** `text-lg`, `text-2xl`, `leading-relaxed` and `tracking-tight` no longer exist, and `tests/ui-rules.test.ts` fails on them.
+- **Choosing:** ask what the text is, not how large it should look. If two things on a page have the same job they have the same role; if one must stand out, it has another job.
+
+## Space
+
+Two ranges, and the line between them is the edge of a component.
+
+| Range | Steps | Use for |
+|---|---|---|
+| Inside a component | `0.5`, `1`, `1.5`, `2`, `3`, `4` (2 to 16px) | Icon to label, label to field, field to field, lines of a card, a row's padding |
+| Between things | the named steps below | Everything else. Never a number |
+
+| Step | 1366px | 390px | Use for |
+|---|---|---|---|
+| `panel` | 20 | 16 | Inside a window, a panel, a callout |
+| `block` | 24 | 20 | A section's heading to its content, and the blocks of a section. The large panel of a page (`p-block`) |
+| `group` | 32 | 28 | The groups of a section, and the page head to the page |
+| `section` | 56 | 40 | The sections of a page (`page-stack`) |
+| `band` | 96 | 64 | Above and below a band of a browse page (`section-y`) |
+| `column` | 32 | 32 | Between two columns of text: the gap of the frame |
+| `affix` | 36 | 36 | Room in a field for the icon or button that stands in it |
+
+Every utility takes them: `space-y-section`, `gap-y-group`, `p-panel`, `gap-x-column`. Each is at least 1.2 times the one before it, so what belongs together is always visibly closer than what does not.
+
+| Where | Space |
+|---|---|
+| Heading to the sentence under it | 8 under an `h2`, 4 under an `h3`, without a class |
+| A rule to the text under it | 16 in a card with a title, 12 in a row |
+| Section to section | `page-stack` on the root, nothing on the sections |
+| A notice, a note or a filter that belongs to what is above it | `stack-near` |
+| A row of filters above what it filters | `stack-lead` |
+| Two columns of text | `gap-x-column`. A gap of 8 or 12 between columns of words reads as one broken column |
+
+**Too crowded or too empty** is one of three faults: two things with the same job and different steps, a number where a step belongs, or a container with a space of its own inside a stack that already has one. Fix the fault, not the pixel.
 
 ## Themes
 
@@ -209,7 +238,7 @@ Pages import from `@/components/ui` (the kit), not from `@/components/ui/button`
 | `Button variant` | `primary`, `secondary`, `outline`, `ghost`, `danger`, `danger-outline`, `warn`, `link`, `inverse`, `inverse-outline` | The last two are for a `field` only. `press` is built in. `buttonClass()` gives the same look to an `<a>` or `<label>` |
 | `Button size` | `xs`, `sm`, `md`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` | Icon buttons grow to 44px on touch screens |
 | `Badge tone` | `neutral`, `primary`, `good`, `warn`, `bad` | Tones are grading meaning, not decoration |
-| `Card` |, | Padding `p-5`, one border, no shadow and no hover. For windows only (Trace) |
+| `Card` |, | Padding `p-panel`, one border, no shadow and no hover. For windows only (Trace) |
 | `EmptyState` | `title`, `body`, `action` | A `scope`, not a dashed box |
 | `Progress` | `value`, `label` | Server-rendered, no JavaScript (the course page draws one per module) |
 | `Input`, `Select`, `Field` |, | `inputClass` styles a native field the same way |
@@ -375,8 +404,8 @@ One rule a reader learns once and can then predict every press. A new control fo
 
 Shared by every page (`src/components/run-it/`, server components):
 
-- `PageHero`: the head of a page on the page ground, closed by one rule: `crumbs`, an optional `eyebrow` (a plain line, only when it says something the title does not), the `h1`, a lede, one line of `facts`, actions and an optional `panel` beside it from `lg` ([Frame and page head](#frame-and-page-head)). `size="work"` for pages people work on. `FactList`: two or three figures for the panel. `PageHeroSkeleton`, `RowsSkeleton` and `StatStripSkeleton` hold its place in `loading.tsx`.
-- `SectionHead`: a heading with an `id` for `aria-labelledby`, one lede, an optional action. `size` `xl` opens a band on a public page, `lg` a section, `md` a section inside a reading column or a tool page.
+- `PageHero`: the head of a page on the page ground, closed by one rule: `crumbs`, an optional `eyebrow` (a plain line, only when it says something the title does not), the `h1`, a lede, one line of `facts`, actions and an optional `panel` beside it from `lg` ([Frame and page head](#frame-and-page-head)). `FactList`: two or three figures for the panel. `PageHeroSkeleton`, `RowsSkeleton` and `StatStripSkeleton` hold its place in `loading.tsx`.
+- `SectionHead`: a heading with an `id` for `aria-labelledby`, one lede, an optional action. `size` `xl` is a band (headline), `lg` a section (title), `md` a panel (subtitle).
 - `StatStrip`: figures between two rules, in reading order. `Window`: a label bar over an opaque body, for things that are windows.
 - `CodeWindow`: a file name, a status, numbered lines highlighted with the editor's `.cm-*` classes, an optional output well and footer. Lines may be marked `bug`, `focus` or `now` and carry a `values` remark. Static, so it never moves the editor rule.
 - `ExamBrief`: the exam head (module, final, placement): facts and an optional "before you start" list. Display only; the server still decides.

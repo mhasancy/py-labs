@@ -27,7 +27,7 @@ const letters = [...byLetter.keys()].sort();
 
 export default function ReferencePage() {
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         id="reference-title"
         title="Python reference library"
@@ -40,14 +40,14 @@ export default function ReferencePage() {
             <div className="relative min-w-0 flex-1">
               <Search
                 size={17}
-                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <input
                 id="reference-search"
                 name="q"
                 type="search"
-                className={`${inputClass} pl-10`}
+                className={`${inputClass} pl-affix`}
                 placeholder="Functions, methods, topics"
                 data-testid="input-search"
               />
@@ -63,22 +63,22 @@ export default function ReferencePage() {
         <h2 id="reference-groups" className="text-title lg:col-span-3">
           Browse by group
         </h2>
-        <ul className="grid gap-x-8 border-b border-border-subtle sm:grid-cols-2 lg:col-span-9">
+        <ul className="grid gap-x-column border-b border-border-subtle sm:grid-cols-2 lg:col-span-9">
           {REFERENCE.map((group) => (
             <li key={group.category} className="border-t border-border-subtle">
               <Link href={`/reference/${group.category}`} className="row-link block h-full py-3 hover:bg-muted">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-lg font-bold tracking-tight">{group.label}</h3>
+                  <h3 className="text-subtitle">{group.label}</h3>
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{group.entries.length} entries</span>
                 </div>
-                <p className="text-base leading-relaxed text-muted-foreground">{group.blurb}</p>
+                <p className="text-base text-muted-foreground">{group.blurb}</p>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="reference-index" className="frame gap-y-6">
+      <section aria-labelledby="reference-index" className="frame gap-y-block">
         <div className="lg:reader-rail lg:col-span-3 lg:self-start">
           <h2 id="reference-index" className="text-title">
             A to Z
@@ -103,12 +103,12 @@ export default function ReferencePage() {
                 key={letter}
                 id={`letter-${letter}`}
                 aria-labelledby={`letter-${letter}-head`}
-                className="grid scroll-mt-20 gap-x-6 border-t border-border py-4 sm:grid-cols-[3rem_minmax(0,1fr)]"
+                className="grid scroll-mt-20 gap-x-block border-t border-border py-4 sm:grid-cols-[3rem_minmax(0,1fr)]"
               >
-                <h3 id={`letter-${letter}-head`} className="text-xl font-bold">
+                <h3 id={`letter-${letter}-head`} className="text-subtitle">
                   {letter}
                 </h3>
-                <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-x-column sm:grid-cols-2 2xl:grid-cols-3">
                   {entries
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map((entry) => {
@@ -119,8 +119,8 @@ export default function ReferencePage() {
                             href={`/reference/${group.category}/${entry.id}`}
                             className="row-link flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
                           >
-                            <code className="min-w-0 py-1 text-base font-semibold wrap-anywhere text-primary-text">{entry.name}</code>
-                            <span className="shrink-0 text-sm text-muted-foreground">{group.label}</span>
+                            <code className="min-w-0 py-1 text-base font-semibold sm:whitespace-nowrap max-sm:wrap-anywhere text-primary-text">{entry.name}</code>
+                            <span className="min-w-0 truncate text-sm text-muted-foreground">{group.label}</span>
                           </Link>
                         </li>
                       ) : null;

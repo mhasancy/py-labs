@@ -826,13 +826,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             <>
               <Minimize2 size={14} />
               <span className="max-sm:sr-only">Exit fullscreen</span>
-              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded border border-border text-muted-foreground sm:inline">Esc</kbd>
+              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground sm:inline">Esc</kbd>
             </>
           ) : (
             <>
               <Maximize2 size={14} />
               <span className="max-sm:sr-only">Fullscreen</span>
-              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded border border-border text-muted-foreground sm:inline">F</kbd>
+              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground sm:inline">F</kbd>
             </>
           )}
         </Button>
@@ -1121,7 +1121,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             />
             {!ready ? (
               <pre
-                className="absolute inset-0 m-0 overflow-x-auto bg-code-ground p-4 font-mono leading-relaxed text-foreground"
+                className="absolute inset-0 m-0 overflow-x-auto bg-code-ground p-4 font-mono text-foreground"
                 style={{ fontSize: `${editorFontSize}px` }}
               >
                 {source}
@@ -1229,7 +1229,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               </div>
             ) : null}
             <pre
-              className={`m-0 shrink-0 px-4 pt-2 pb-1 font-mono text-sm leading-relaxed whitespace-pre-wrap ${failed ? "text-danger-text" : "text-foreground"}`}
+              className={`m-0 shrink-0 px-4 pt-2 pb-1 font-mono text-sm whitespace-pre-wrap ${failed ? "text-danger-text" : "text-foreground"}`}
               data-testid="text-output"
               tabIndex={0}
               aria-label="Python output"
@@ -1263,7 +1263,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   aria-invalid={inputError ? true : undefined}
                   // Grows with the answer, one character cell at a time, like terminal text.
                   style={{ width: `${Math.min(reply.length + 1, 200)}ch` }}
-                  className="m-0 inline max-w-full rounded-none border-0 bg-transparent p-0 align-baseline font-mono text-base leading-relaxed text-primary-text caret-primary outline-none sm:text-sm"
+                  className="m-0 inline max-w-full rounded-none border-0 bg-transparent p-0 align-baseline font-mono text-base text-primary-text caret-primary outline-none sm:text-sm"
                   data-terminal-input=""
                   data-testid="input-answer"
                 />
@@ -1308,7 +1308,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </div>
             <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1">
               A file named{" "}
-              <strong className="text-foreground font-mono font-bold">
+              <strong className="text-foreground font-mono font-semibold">
                 {duplicateInfo?.filename}
               </strong>{" "}
               already exists in your PyLabs Drive. Choose how to save this file:
@@ -1336,7 +1336,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                     Recommended
                   </span>
                 </div>
-                <p className="text-sm mt-1 pl-5.5 text-muted-foreground">
+                <p className="text-sm mt-1 pl-affix text-muted-foreground">
                   Keep the existing file and save your current code under an incremental name.
                 </p>
               </button>
@@ -1357,13 +1357,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                   <RefreshCw size={15} className="shrink-0" />
                   <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
                 </div>
-                <p className="text-sm mt-1 pl-5.5 text-muted-foreground">
+                <p className="text-sm mt-1 pl-affix text-muted-foreground">
                   Replace the content of the existing file in your Drive.
                 </p>
               </button>
             </div>
 
-            <div className="pt-3 border-t border-border">
+            <div className="pt-4 border-t border-border">
               <label className="text-xs font-semibold text-foreground mb-1.5 block">
                 Or enter a different filename:
               </label>
@@ -1434,12 +1434,12 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </div>
 
             {loadingDriveFiles ? (
-              <div className="flex items-center justify-center py-8 text-muted-foreground text-sm gap-2">
+              <div className="flex items-center justify-center py-group text-muted-foreground text-sm gap-2">
                 <Loader2 size={16} className="animate-spin text-primary-text" />
                 <span>Loading your files…</span>
               </div>
             ) : driveFiles.length === 0 ? (
-              <div className="text-center py-8 space-y-2">
+              <div className="text-center py-group space-y-2">
                 <FileCode
                   size={32}
                   className="mx-auto text-muted-foreground opacity-50"
@@ -1472,7 +1472,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                             {f.name}
                           </span>
                           {isCurrent ? (
-                            <span className="text-xs bg-primary-subtle text-primary-text px-1.5 rounded font-medium">
+                            <span className="text-xs bg-primary-subtle text-primary-text px-1.5 rounded-sm font-medium">
                               Current
                             </span>
                           ) : null}

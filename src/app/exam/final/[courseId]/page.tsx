@@ -54,7 +54,7 @@ export default async function FinalExamPage({ params }: Params) {
   ];
 
   return (
-    <div className="quiz-page space-y-6">
+    <div className="quiz-page page-stack">
       <ExamBrief
         crumbs={
           <Crumbs

@@ -26,7 +26,7 @@ export function PasswordInput({
         id={id}
         type={show ? "text" : "password"}
         data-testid={testId}
-        className={`pr-10 ${className ?? ""}`}
+        className={`pr-affix ${className ?? ""}`}
       />
       <button
         type="button"

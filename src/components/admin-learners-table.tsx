@@ -251,7 +251,7 @@ export function AdminLearnersTable({
   return (
     <section className="min-w-0" aria-labelledby="admin-directory-title">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <h2 id="admin-directory-title" className="text-subtitle" aria-live="polite">
+        <h2 id="admin-directory-title" className="text-title" aria-live="polite">
           {filteredUsers.length}{" "}
           {filteredUsers.length !== initialUsers.length
             ? `of ${totalLearners} learners`
@@ -276,7 +276,7 @@ export function AdminLearnersTable({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Name, username or email"
-            className="pr-11 pl-10"
+            className="pr-affix pl-affix"
             data-testid="input-user-search"
           />
           {search ? (
@@ -437,8 +437,8 @@ export function AdminLearnersTable({
           </table>
         </div>
       ) : (
-        <div className="mt-6 space-y-2 py-2">
-          <p className="text-xl font-bold tracking-tight">No learners found</p>
+        <div className="mt-block space-y-2 py-2">
+          <p className="text-subtitle">No learners found</p>
           <p className="text-base text-muted-foreground">
             {hasActiveFilters
               ? "No learners match your current search or filter combination."
@@ -460,7 +460,7 @@ export function AdminLearnersTable({
 
       {/* Pagination summary */}
       {totalPages > 1 ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div className="mt-block flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
           <span>
             Page {currentPage} of {totalPages} ({totalLearners.toLocaleString()} learners total)
           </span>

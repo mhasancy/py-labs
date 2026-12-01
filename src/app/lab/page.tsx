@@ -40,7 +40,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
   const total = STATS.labTasks + capstoneIds.length;
 
   return (
-    <div className="space-y-6">
+    <div className="page-stack">
       <PageHero
         id="lab-title"
         title="Learn Python by writing Python"
@@ -60,7 +60,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
       {!user ? (
         <section
           aria-labelledby="lab-sign-in"
-          className="field flex flex-col gap-3 rounded-lg px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          className="stack-near field flex flex-col gap-3 rounded-lg px-panel py-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <h2 id="lab-sign-in" className="text-subtitle">
@@ -77,7 +77,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
         </section>
       ) : null}
 
-      <div>
+      <div className="stack-near stack-lead">
         <nav aria-label="Filter by task type" data-testid="lab-kind-filter">
           <ul className="tabs">
             {[undefined, ...LAB_TASK_KINDS].map((value) => (
@@ -120,16 +120,16 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                   return (
                     <li key={courseModule.id}>
                       <article
-                        className="frame gap-y-4 border-t border-border py-6 first:border-t-0"
+                        className="frame gap-y-4 border-t border-border py-block first:border-t-0"
                         data-testid={`lab-module-${courseModule.id}`}
                         aria-labelledby={`lab-module-${courseModule.id}-title`}
                       >
                         <header className="space-y-2 lg:col-span-3">
-                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-lg leading-snug font-bold tracking-tight">
+                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-subtitle">
                             <span className="sr-only">Module {index + 1}: </span>
                             {courseModule.title}
                           </h3>
-                          <p className="text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
+                          <p className="text-base text-muted-foreground">{courseModule.blurb}</p>
                           <p className="text-sm tabular-nums text-muted-foreground">
                             {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`},{" "}
                             {user ? `capstone ${capstonePassed}/${capstone.length}` : `capstone of ${capstone.length} tasks`}
@@ -144,13 +144,13 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                           </ButtonLink>
                         </header>
                         {lessons.length ? (
-                          <ul className="grid content-start gap-x-8 border-b border-border-subtle md:grid-cols-2 lg:col-span-9" aria-label={`${courseModule.title} lesson Labs`}>
+                          <ul className="grid content-start gap-x-column border-b border-border-subtle md:grid-cols-2 lg:col-span-9" aria-label={`${courseModule.title} lesson Labs`}>
                             {lessons.map(({ lesson, tasks, done }) => {
                               const all = user && done === tasks.length;
                               return (
                                 <li key={lesson.id} className="line border-t border-border-subtle">
-                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex min-h-12 items-center gap-3 py-2">
-                                    <span className="min-w-0 flex-1 text-base leading-snug font-medium">
+                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex h-full min-h-12 items-center gap-3 py-2">
+                                    <span className="min-w-0 flex-1 text-base font-medium">
                                       {lesson.title}
                                       {all ? <Check size={17} className="ml-2 inline text-success-text" aria-label="All done" /> : null}
                                     </span>
@@ -160,8 +160,8 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                                           key={task.id}
                                           className={
                                             progress.exercises[labTaskProgressId(lesson.id, task.id)]?.passed
-                                              ? "h-4 w-2 rounded-[1px] bg-(--mm-ink)"
-                                              : "h-4 w-2 rounded-[1px] bg-border"
+                                              ? "h-4 w-2 rounded-xs bg-(--mm-ink)"
+                                              : "h-4 w-2 rounded-xs bg-border"
                                           }
                                         />
                                       ))}

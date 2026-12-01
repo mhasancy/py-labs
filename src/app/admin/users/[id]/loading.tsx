@@ -3,11 +3,11 @@ import { PageHeroSkeleton, RowsSkeleton, StatStripSkeleton } from "@/components/
 
 export default function AdminUserLoading() {
   return (
-    <div className="space-y-12" role="status" aria-label="Loading learner profile" aria-live="polite">
-      <PageHeroSkeleton size="work" />
+    <div className="page-stack" role="status" aria-label="Loading learner profile" aria-live="polite">
+      <PageHeroSkeleton />
       <StatStripSkeleton count={6} />
       <Skeleton className="h-40 w-full" />
-      <div className="grid gap-x-8 gap-y-12 xl:grid-cols-2">
+      <div className="grid gap-x-column gap-y-section xl:grid-cols-2">
         <RowsSkeleton rows={6} />
         <RowsSkeleton rows={6} />
       </div>

@@ -30,12 +30,12 @@ export function UserHandle({
     xs: "text-xs",
     sm: "text-sm",
     md: "text-base",
-    lg: "text-lg font-semibold",
+    lg: "text-item",
   }[size];
 
   return (
     <span
-      className={`inline-flex items-center font-sans tracking-normal ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-sans ${sizeClasses} ${className}`}
     >
       <span className="font-semibold text-primary-text select-none mr-1">@</span>
       <span className="font-sans font-medium text-foreground">{handle}</span>

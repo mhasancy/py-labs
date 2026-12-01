@@ -36,7 +36,7 @@ export default async function CheatSheetPage({
   if (!sheet) notFound();
 
   return (
-    <div className="frame-xl gap-y-8">
+    <div className="frame-xl max-xl:gap-y-block">
       <div className="xl:col-span-12">
         <PageHero
           crumbs={<Crumbs items={[{ label: "Cheat sheets", href: "/cheatsheets" }, { label: sheet.title }]} />}
@@ -52,7 +52,7 @@ export default async function CheatSheetPage({
           }
         />
       </div>
-      <nav aria-label="On this sheet" className="xl:reader-rail max-xl:border-b max-xl:border-border-subtle max-xl:pb-6 xl:col-span-3 xl:self-start">
+      <nav aria-label="On this sheet" className="xl:reader-rail max-xl:border-b max-xl:border-border-subtle max-xl:pb-block xl:col-span-3 xl:self-start">
         <ol className="rail-out max-xl:grid max-xl:grid-cols-2">
           {sheet.sections.map((section) => (
             <li key={section.heading}>
@@ -63,16 +63,16 @@ export default async function CheatSheetPage({
           ))}
         </ol>
       </nav>
-      <div className="min-w-0 space-y-10 xl:col-span-9">
+      <div className="min-w-0 space-y-section xl:col-span-9">
         {sheet.sections.map((section) => (
           <section key={section.heading} aria-labelledby={anchor(section.heading)} className="scroll-mt-20">
             <SectionHead id={anchor(section.heading)} title={section.heading} className="scroll-mt-20 pb-4" />
             <div className="border-b border-border-subtle">
               {section.rows.map((row) => (
-                <div key={row.code} className="grid gap-x-8 gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center">
+                <div key={row.code} className="grid gap-x-column gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center">
                   <PythonCode code={row.code} />
                   <div
-                    className="prose-lesson text-base leading-relaxed text-muted-foreground"
+                    className="prose-lesson text-base text-muted-foreground"
                     dangerouslySetInnerHTML={{ __html: row.note }}
                   />
                 </div>

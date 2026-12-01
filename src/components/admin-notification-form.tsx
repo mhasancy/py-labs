@@ -52,7 +52,7 @@ export function AdminNotificationForm() {
 
   return (
     <section aria-labelledby="admin-compose-title">
-      <h2 id="admin-compose-title" className="text-subtitle">
+      <h2 id="admin-compose-title" className="text-title">
         Write a notification
       </h2>
 

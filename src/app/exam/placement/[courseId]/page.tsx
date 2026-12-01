@@ -57,7 +57,7 @@ export default async function PlacementExamPage({ params }: Params) {
   const questions = sampleQuestions(await courseQuestions(course.id), FINAL_EXAM_SIZE);
 
   return (
-    <div className="quiz-page space-y-6">
+    <div className="quiz-page page-stack">
       <ExamBrief
         crumbs={
           <Crumbs

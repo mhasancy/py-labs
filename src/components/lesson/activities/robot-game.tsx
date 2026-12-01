@@ -167,7 +167,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
   };
 
   return (
-    <div className="space-y-5 rounded-lg border border-border p-4 sm:p-5">
+    <div className="space-y-block rounded-lg border border-border p-panel">
       <Stepper
         index={level}
         count={activity.levels.length}
@@ -187,7 +187,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
       />
 
       {/* From md the board and the moves panel share row 1 and stretch to one height; the caption sits in row 2 under the board. */}
-      <div className="grid gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-10 md:gap-y-3">
+      <div className="grid gap-block md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-column md:gap-y-3">
         <div className="flex flex-col items-center gap-3 md:contents">
           <div
             role="img"
@@ -245,7 +245,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
           <p className="text-sm md:col-start-1 md:row-start-2 text-muted-foreground">The robot starts top left, facing right.</p>
         </div>
 
-        <div className="space-y-4 rounded-lg border border-border bg-muted p-4 sm:p-5 md:col-start-2 md:row-start-1">
+        <div className="space-y-4 rounded-lg border border-border bg-muted p-panel md:col-start-2 md:row-start-1">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-primary-text">1. Add moves</p>
             <div className="flex flex-wrap gap-2">
@@ -278,7 +278,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
               </div>
             </div>
             {/* Three rows, filled top to bottom then across: 1-3, 4-6, 7-9, 10-12 as columns. */}
-            <div role="group" aria-label="Your program" className="min-h-24 rounded-md border border-border bg-code-ground p-3 font-mono text-code leading-relaxed">
+            <div role="group" aria-label="Your program" className="min-h-24 rounded-md border border-border bg-code-ground p-3 font-mono text-code">
               {program.length ? (
                 <ol
                   className="grid grid-flow-col grid-rows-3 gap-x-4 gap-y-0.5"
@@ -288,7 +288,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                     <li
                       key={index}
                       aria-current={active === index ? "step" : undefined}
-                      className={`flex min-w-0 gap-2 rounded px-1 ${active === index ? "bg-code-line" : ""}`}
+                      className={`flex min-w-0 gap-2 rounded-sm px-1 ${active === index ? "bg-code-line" : ""}`}
                     >
                       <span className="w-5 shrink-0 text-right text-muted-foreground">{index + 1}</span>
                       <span className="truncate text-syn-builtin">{CALL[move]}</span>
@@ -301,7 +301,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-4">
             <Button type="button" onClick={run} disabled={running || !program.length} data-testid="button-robot-run">
               <Play className="h-4 w-4" aria-hidden="true" /> {running ? "Running" : "3. Run it"}
             </Button>
@@ -310,13 +310,13 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
             </Button>
           </div>
           {hint ? (
-            <p className="slide-up rounded-lg border border-highlight-border bg-highlight-subtle p-3 text-base leading-relaxed text-foreground">{current.hint}</p>
+            <p className="slide-up rounded-lg border border-highlight-border bg-highlight-subtle p-3 text-base text-foreground">{current.hint}</p>
           ) : null}
 
           <div role="status" aria-live="polite">
             {outcome ? (
               <div
-                className={`pop-in flex flex-wrap items-start gap-2 rounded-md border p-3 text-base leading-relaxed ${
+                className={`pop-in flex flex-wrap items-start gap-2 rounded-md border p-3 text-base ${
                   outcome.ok ? "border-success-border bg-success-subtle text-success-text" : "border-danger-border bg-danger-subtle text-danger-text"
                 }`}
                 data-testid="text-robot-outcome"

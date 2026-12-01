@@ -114,7 +114,7 @@ export function AdminEditNameModal({
           <DialogDescription>Set the name yourself, or ask the learner to set a real one.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5">
+        <div className="space-y-block">
           <p className="flex items-center justify-between gap-3 rounded-md border border-border-subtle bg-muted px-3 py-2">
             <strong className="truncate font-semibold">{currentName}</strong>
             {username ? <span className="shrink-0 text-sm text-muted-foreground">@{username}</span> : null}
@@ -131,7 +131,7 @@ export function AdminEditNameModal({
 
           {/* Option 1: Admin Sets Real Name Directly */}
           {activeTab === "set" && (
-            <form onSubmit={handleSetDirectName} className="space-y-3.5 pt-1">
+            <form onSubmit={handleSetDirectName} className="space-y-4 pt-1">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label htmlFor="admin-edit-first" className="text-sm font-medium">First name</label>
@@ -187,8 +187,8 @@ export function AdminEditNameModal({
 
           {/* Option 2: Issue Warning / Reset Name */}
           {activeTab === "warn" && (
-            <div className="space-y-3.5 pt-1">
-              <p className="text-base leading-relaxed text-muted-foreground">
+            <div className="space-y-4 pt-1">
+              <p className="text-base text-muted-foreground">
                 The learner sees a warning at the top of every page until they set a valid first and last name.
               </p>
 

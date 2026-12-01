@@ -101,7 +101,7 @@ export function LessonJumpNav({
       )}
     >
       <div ref={track} className="max-xl:scroll-cue max-xl:[scrollbar-width:none] max-xl:[&::-webkit-scrollbar]:hidden">
-        <ol className="flex w-max items-center gap-5 max-xl:pr-6 xl:w-full xl:flex-col xl:items-stretch xl:gap-0">
+        <ol className="flex w-max items-center gap-block max-xl:pr-block xl:w-full xl:flex-col xl:items-stretch xl:gap-0">
           {present.map(({ id, label }) => {
             const finished = progress?.done.has(id) ?? false;
             return (

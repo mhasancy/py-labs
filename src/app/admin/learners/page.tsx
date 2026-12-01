@@ -64,7 +64,7 @@ export default async function AdminLearnersPage({
   );
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         crumbs={
           <Crumbs
@@ -75,7 +75,6 @@ export default async function AdminLearnersPage({
           />
         }
         id="admin-learners-title"
-        size="work"
         title="Learners"
         lede="Search learners, update account access, adjust administrator privileges, and review learner activity."
       />

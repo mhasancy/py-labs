@@ -231,7 +231,7 @@ export function AdminSidebar({
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-          <span className="text-base font-bold">Admin</span>
+          <span className="text-base font-semibold">Admin</span>
         </div>
 
         <Link
@@ -264,7 +264,7 @@ export function AdminSidebar({
         inert={!mobileOpen}
       >
         <div className="flex items-center justify-between pb-3">
-          <span className="pl-3 text-lg font-bold">Admin</span>
+          <span className="pl-3 text-item">Admin</span>
           <button
             type="button"
             onClick={closeMobileMenu}
@@ -275,7 +275,7 @@ export function AdminSidebar({
           </button>
         </div>
 
-        <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
+        <nav className="min-h-0 flex-1 space-y-block overflow-y-auto overscroll-contain" aria-label="Mobile admin links">
           {sections.map((section) => (
             <SidebarGroup key={section} label={section}>
               {navItems
@@ -289,7 +289,7 @@ export function AdminSidebar({
 
         <Link
           href="/dashboard"
-          className="flex min-h-11 items-center gap-2 border-t border-border px-3 pt-3 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="flex min-h-11 items-center gap-2 border-t border-border px-3 pt-4 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft size={16} aria-hidden="true" />
           <span>Back to the site</span>
@@ -310,7 +310,7 @@ export function AdminSidebar({
       >
         {/* Sidebar Header */}
         <div className={cn("flex min-h-11 shrink-0 items-center pb-3", collapsed ? "justify-center" : "justify-between")}>
-          {!collapsed && <span className="truncate pl-3 text-lg font-bold">Admin</span>}
+          {!collapsed && <span className="truncate pl-3 text-item">Admin</span>}
           <NavTooltip
             label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             side={collapsed ? "right" : "bottom"}
@@ -331,7 +331,7 @@ export function AdminSidebar({
         </div>
 
         {/* Navigation Items */}
-        <nav id="admin-console-navigation" className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto" aria-label="Admin console navigation">
+        <nav id="admin-console-navigation" className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto" aria-label="Admin console navigation">
           {sections.map((section) => {
             const items = navItems.filter((item) => item.section === section);
             if (!collapsed) {
@@ -369,7 +369,7 @@ export function AdminSidebar({
                         >
                           <Icon size={18} aria-hidden="true" />
                           {item.badge !== undefined && (
-                            <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-2xs font-bold text-danger-foreground">
+                            <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-xs font-semibold text-danger-foreground">
                               {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
                             </span>
                           )}
@@ -384,7 +384,7 @@ export function AdminSidebar({
         </nav>
 
         {/* Storage and the way out */}
-        <div className="border-t border-border pt-3">
+        <div className="border-t border-border pt-4">
           {!collapsed ? (
             <div className="space-y-3 px-3 text-sm text-muted-foreground">
               <div>
@@ -460,7 +460,7 @@ function SidebarLink({ item, active, onClick }: { item: NavItem; active: boolean
       {item.badge !== undefined && (
         <span
           className={cn(
-            "rounded-sm px-1.5 text-sm font-bold tabular-nums",
+            "rounded-sm px-1.5 text-sm font-semibold tabular-nums",
             item.badgeTone === "bad" ? "bg-danger text-danger-foreground" : "bg-warning-subtle text-warning-text",
           )}
         >

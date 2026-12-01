@@ -86,10 +86,10 @@ export function ExerciseCollection({
       id={sectionId}
       data-testid="exercise-collection"
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-column gap-y-3">
         <div>
           <h2 className="text-title">{title}</h2>
-          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+          <p className="max-w-2xl text-base text-muted-foreground">
             {description}{" "}
             <span className="tabular-nums">
               ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})

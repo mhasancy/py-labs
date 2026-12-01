@@ -119,14 +119,14 @@ export function QuizRunner({
     const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
-      <section className="field flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-lg p-5 sm:p-6" data-testid="quiz-signin">
+      <section className="field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel" data-testid="quiz-signin">
         <div className="max-w-2xl space-y-1">
           <h2 className="text-subtitle">{title}</h2>
-          <p className="text-base leading-relaxed">
+          <p className="text-base">
             Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href={signinUrl} variant="inverse">
             <Pointer /> Sign in to start {mode === "exam" ? "exam" : "quiz"}
           </ButtonLink>
@@ -150,7 +150,7 @@ export function QuizRunner({
     <div className="quiz-runner space-y-4" data-running={question && !result ? "true" : undefined} data-done={result ? "true" : undefined}>
       {message ? <p role="alert" className="rounded-md border border-danger-border bg-danger-subtle p-3 text-base">{message}</p> : null}
       {!attempt ? (
-        <section className="space-y-4 py-2" data-testid="quiz-start">
+        <section className="space-y-4" data-testid="quiz-start">
           {/* The page head says what this is, how long it is and your best; here is what it pays and by when, then Start. */}
           <p className="measure text-base text-muted-foreground" data-testid="quiz-xp-rule">
             {assessmentXpRule(scope, targetId.endsWith(":placement"))} Finish {ATTEMPT_LIMIT}; there is no timer on the page.
@@ -161,7 +161,7 @@ export function QuizRunner({
           </Button>
         </section>
       ) : result ? (
-        <section className="space-y-5" data-testid="quiz-results">
+        <section className="space-y-block" data-testid="quiz-results">
           <div>
             <h1 ref={resultHeading} tabIndex={-1} className="scroll-mt-20 text-page outline-none">
               {result.score} / {result.total} correct <span className="text-muted-foreground">({percent}%)</span>
@@ -174,7 +174,7 @@ export function QuizRunner({
             </div>
           </div>
           <Progress value={percent} label="Assessment score" />
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             <ButtonLink href={next.href} size="lg" data-testid="button-quiz-next">
               <Pointer /> {next.label}
             </ButtonLink>
@@ -184,8 +184,8 @@ export function QuizRunner({
         </section>
       ) : question ? (
         <section ref={quizTop} className="w-full scroll-mt-20 space-y-3" data-testid="quiz" aria-busy={busy}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h1 className="text-lg font-bold">{title}</h1>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-block gap-y-1">
+            <h1 className="text-item">{title}</h1>
             <p className="flex flex-wrap gap-x-4 text-base tabular-nums text-muted-foreground">
               {/* The server stops taking this attempt then; the page runs no countdown. */}
               <span>Finish by {new Date(attempt.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
@@ -224,7 +224,7 @@ export function QuizRunner({
             </ol>
           </nav>
           {/* A program stands beside its answers, so both are on one screen. */}
-          <div className={cn("grid gap-x-8 gap-y-4", hasProgram(question) ? "lg:grid-cols-2 lg:items-start" : "max-w-4xl")}>
+          <div className={cn("grid gap-x-column gap-y-4", hasProgram(question) ? "lg:grid-cols-2 lg:items-start" : "max-w-4xl")}>
             <QuestionPrompt key={`prompt-${question.id}`} question={question} id={questionLabelId} />
             <AnswerInput
               key={question.id}
@@ -235,7 +235,7 @@ export function QuizRunner({
               onChange={response => setPicked(previous => ({ ...previous, [question.id]: response }))}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <Button variant="outline" size="lg" disabled={index === 0 || busy} onClick={() => setIndex(value => value - 1)}>Back</Button>
             {index < attempt.questions.length - 1 ? (
               <Button size="lg" disabled={busy} onClick={() => setIndex(value => value + 1)} data-testid="button-next-question"><Pointer /> Next</Button>

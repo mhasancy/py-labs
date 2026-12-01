@@ -101,7 +101,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
   ];
 
   return (
-    <div className="space-y-8" data-course-tone={toneIndex}>
+    <div className="page-stack" data-course-tone={toneIndex}>
       <PageHero
         id="module-title"
         crumbs={
@@ -147,7 +147,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
         }
         panel={
           <div data-testid="module-checklist">
-            <p className="pb-1 text-base font-bold">To finish this module</p>
+            <p className="pb-1 text-base font-semibold">To finish this module</p>
             <ul className="divide-y divide-border-subtle">
               {checklist.map((row) => {
                 const pass = Boolean(user) && row.done >= row.total;
@@ -195,14 +195,14 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
                 </span>
                 <Link
                   href={lessonHref(lesson.id)}
-                  className="line-hit grid gap-x-8 gap-y-1 py-2.5 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)_auto] lg:items-baseline"
+                  className="line-hit grid gap-x-column gap-y-1 py-3 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)_auto] lg:items-baseline"
                   data-testid={`link-module-lesson-${lesson.id}`}
                 >
-                  <span className="text-lg leading-snug font-bold tracking-tight">
+                  <span className="text-item">
                     {lesson.title}
                     {done ? <span className="sr-only">, completed</span> : null}
                   </span>
-                  <span className="text-base leading-snug lg:truncate text-muted-foreground" title={lesson.summary}>{lesson.summary}</span>
+                  <span className="text-base lg:truncate text-muted-foreground" title={lesson.summary}>{lesson.summary}</span>
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground lg:min-w-44 lg:justify-end">
                     {exercise?.passed ? <Badge tone="good">Exercise completed</Badge> : null}
                     {quiz ? (
@@ -239,9 +239,9 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
 
       <nav className="grid border-y border-border sm:grid-cols-2" aria-label="Module navigation">
         {prev ? (
-          <Link href={`/module/${prev.id}`} data-dir="back" className="row-link flex flex-col justify-center py-5 pr-6 hover:bg-muted">
+          <Link href={`/module/${prev.id}`} data-dir="back" className="row-link flex flex-col justify-center py-panel pr-block hover:bg-muted">
             <span className="text-sm text-muted-foreground">Previous module</span>
-            <span className="text-lg font-bold tracking-tight">{prev.title}</span>
+            <span className="text-item">{prev.title}</span>
           </Link>
         ) : (
           <span className="max-sm:hidden" />
@@ -249,13 +249,13 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
         {next ? (
           <Link
             href={`/module/${next.id}`}
-            className="row-link flex flex-col justify-center border-border py-5 hover:bg-muted max-sm:border-t sm:border-l sm:pl-6 sm:text-right"
+            className="row-link flex flex-col justify-center border-border py-panel hover:bg-muted max-sm:border-t sm:border-l sm:pl-block sm:text-right"
           >
             <span className="text-sm text-muted-foreground">Next module</span>
-            <span className="text-lg font-bold tracking-tight">{next.title}</span>
+            <span className="text-item">{next.title}</span>
           </Link>
         ) : (
-          <div className="flex items-center border-border py-5 max-sm:border-t sm:justify-end sm:border-l sm:pr-3">
+          <div className="flex items-center border-border py-panel max-sm:border-t sm:justify-end sm:border-l sm:pr-3">
             <ButtonLink href={finalExamHref(course.id)}>
               <GraduationCap aria-hidden="true" /> Final exam
             </ButtonLink>

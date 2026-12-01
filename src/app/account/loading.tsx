@@ -3,10 +3,10 @@ import { PageHeroSkeleton } from "@/components/run-it";
 
 export default function AccountLoading() {
   return (
-    <div className="space-y-10" role="status" aria-label="Loading account settings" aria-live="polite">
-      <PageHeroSkeleton size="work" />
+    <div className="page-stack" role="status" aria-label="Loading account settings" aria-live="polite">
+      <PageHeroSkeleton />
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="grid gap-x-8 gap-y-4 border-b border-border pb-8 lg:grid-cols-[3fr_9fr]">
+        <div key={i} className="grid gap-x-column gap-y-4 border-b border-border pb-group lg:grid-cols-[3fr_9fr]">
           <div className="space-y-2">
             <Skeleton className="h-7 w-32" />
             <Skeleton className="h-5 w-full" />

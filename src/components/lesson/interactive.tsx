@@ -76,7 +76,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           <Target className="h-4 w-4 text-highlight-text" aria-hidden="true" />
           <BlockLabel tone="highlight">Predict first</BlockLabel>
         </div>
-        <label htmlFor={inputId} className="block text-base leading-relaxed text-foreground">
+        <label htmlFor={inputId} className="block text-base text-foreground">
           Read the code. What will it print? Type it line by line, then check.
         </label>
         <textarea
@@ -90,7 +90,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
             setGuess(event.target.value);
             if (verdict) setVerdict(null);
           }}
-          className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code leading-relaxed text-syn-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border"
+          className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code text-syn-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border"
           placeholder="Your prediction"
         />
         <div className="flex flex-wrap gap-2">
@@ -105,13 +105,13 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           {verdict ? (
             <div className="pop-in space-y-2">
               {guess.trim() ? (
-                <p className={`text-sm font-bold ${allRight ? "text-success-text" : "text-warning-text"}`} data-testid="text-prediction-verdict">
+                <p className={`text-sm font-semibold ${allRight ? "text-success-text" : "text-warning-text"}`} data-testid="text-prediction-verdict">
                   {allRight
                     ? `Spot on: all ${verdict.length} ${verdict.length === 1 ? "line" : "lines"} right.`
                     : `${right} of ${verdict.length} ${verdict.length === 1 ? "line" : "lines"} right. Compare, then run it to see for yourself.`}
                 </p>
               ) : null}
-              <ol aria-label="Expected output, line by line" tabIndex={0} className="overflow-x-auto rounded-md border border-border bg-popover p-3 font-mono text-code leading-relaxed">
+              <ol aria-label="Expected output, line by line" tabIndex={0} className="overflow-x-auto rounded-md border border-border bg-popover p-3 font-mono text-code">
                 {verdict.map((line, index) => (
                   <li key={index} className="flex items-start gap-2 whitespace-pre">
                     {guess.trim() ? (
@@ -143,7 +143,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
             <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
             How it works
-            <span className="font-medium normal-case tracking-normal group-open:hidden">(open after your guess)</span>
+            <span className="font-medium normal-case group-open:hidden">(open after your guess)</span>
           </summary>
           <div className="slide-up pt-2">{children}</div>
         </details>
@@ -200,7 +200,7 @@ export function CodeAnatomyInspector({
   });
 
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
+    <div className="space-y-4 rounded-lg border border-border p-panel">
       <Stepper
         index={Math.max(0, position)}
         count={labelled.length}
@@ -248,7 +248,7 @@ export function CodeAnatomyInspector({
                   active ? "bg-code-line" : "hover:bg-code-line"
                 }`}
               >
-                <span className="flex flex-1 items-center justify-center whitespace-pre px-3 py-3 text-lg leading-tight sm:px-4 sm:text-2xl" aria-hidden="true">
+                <span className="flex flex-1 items-center justify-center whitespace-pre px-3 py-3 text-subtitle sm:px-4" aria-hidden="true">
                   {pieces.map((bit, at) => (
                     <span key={at} className={bit.main ? `font-semibold ${KIND_CLASS[bit.kind ?? ""] ?? "text-syn-fg"}` : "font-normal text-syn-comment"}>
                       {bit.text}
@@ -271,8 +271,8 @@ export function CodeAnatomyInspector({
       </div>
       <div role="status" aria-live="polite">
         {part?.label ? (
-          <p key={selected} className="pop-in rounded-md border border-primary-border bg-primary-subtle p-4 text-base leading-relaxed text-foreground [&_code]:font-code [&_code]:text-sm">
-            <span className="mr-2 font-bold text-primary-text">{part.label}:</span>
+          <p key={selected} className="pop-in rounded-md border border-primary-border bg-primary-subtle p-4 text-base text-foreground [&_code]:font-code [&_code]:text-sm">
+            <span className="mr-2 font-semibold text-primary-text">{part.label}:</span>
             {inlineCode(part.note ?? "")}
           </p>
         ) : null}
@@ -305,7 +305,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
   const vars = Object.entries(current?.vars ?? {});
 
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
+    <div className="space-y-4 rounded-lg border border-border p-panel">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold text-foreground" aria-live="polite">
           {step < 0 ? (
@@ -341,7 +341,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Left: the program with its output under it, like an editor and console. Right: what Python does and the names it holds. Both columns stretch to one height. */}
         <div className="flex flex-col gap-3">
-        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-code-ground py-3 font-mono text-code leading-relaxed">
+        <ol aria-label="Program" tabIndex={0} className="cm-s-PyLabs flex-1 overflow-x-auto rounded-md border border-border bg-code-ground py-3 font-mono text-code">
           {lines.map((text, index) => {
             const number = index + 1;
             const active = current?.line === number;
@@ -364,7 +364,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
           <div className="rounded-md border border-border bg-popover p-4">
             <BlockLabel>Output so far</BlockLabel>
             {output ? (
-              <pre role="region" aria-label="Output so far" tabIndex={0} className="mt-1.5 min-h-6 overflow-x-auto whitespace-pre font-mono text-code leading-relaxed text-syn-fg">
+              <pre role="region" aria-label="Output so far" tabIndex={0} className="mt-1.5 min-h-6 overflow-x-auto whitespace-pre font-mono text-code text-syn-fg">
                 {output}
               </pre>
             ) : (
@@ -376,7 +376,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
           {/* flex-1 on both boxes (with basis 0), so they split the column height half and half. */}
           <div role="status" aria-live="polite" className="min-h-20 flex-1 rounded-md border border-highlight-border lg:basis-0 bg-highlight-subtle p-4">
             <BlockLabel tone="highlight">What Python does</BlockLabel>
-            <p key={step} className="pop-in mt-1.5 text-base leading-relaxed text-foreground">
+            <p key={step} className="pop-in mt-1.5 text-base text-foreground">
               {current ? inlineCode(current.note) : "Python reads the program from the top. Nothing has run yet."}
             </p>
           </div>
@@ -398,7 +398,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
         </div>
       </div>
       {finished ? (
-        <p className="pop-in text-base font-bold text-success-text">
+        <p className="pop-in text-base font-semibold text-success-text">
           Program finished. Every line ran once, top to bottom.
         </p>
       ) : null}
@@ -469,7 +469,7 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
                 type="button"
                 aria-pressed={ticked}
                 onClick={() => toggle(index)}
-                className={`flex w-full cursor-pointer items-start gap-3 border-b border-border-subtle px-2 py-3.5 text-left text-base leading-relaxed text-foreground transition-colors duration-(--motion-quick) ease-crisp ${
+                className={`flex w-full cursor-pointer items-start gap-3 border-b border-border-subtle px-2 py-3 text-left text-base text-foreground transition-colors duration-(--motion-quick) ease-crisp ${
                   ticked ? "bg-success-subtle" : "hover:bg-muted"
                 }`}
               >
@@ -487,7 +487,7 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
       <div role="status" aria-live="polite">
         {allDone ? (
           <div className="pop-in flex flex-wrap items-center justify-between gap-3 rounded-md border border-success-border bg-success-subtle p-4">
-            <p className="text-base font-bold text-success-text">All ticked. You are ready for the lesson quiz.</p>
+            <p className="text-base font-semibold text-success-text">All ticked. You are ready for the lesson quiz.</p>
             <a href={`/quiz/${lessonId}`} className={buttonClass({ size: "sm" })}>
               Take the quiz
             </a>

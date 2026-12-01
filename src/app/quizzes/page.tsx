@@ -53,7 +53,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
     .filter((item) => item.modules.length > 0);
 
   return (
-    <div className="space-y-10">
+    <div className="page-stack">
       <PageHero
         id="quizzes-title"
         title="Quizzes and exams"
@@ -90,12 +90,12 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         }
       />
 
-      <div className="grid gap-x-8 gap-y-4 lg:grid-cols-3">
+      <div className="grid gap-x-column gap-y-4 lg:grid-cols-3">
         {finals.map(({ course, best }, index) => (
           <section
             key={course.id}
             aria-labelledby={`final-exam-title-${course.id}`}
-            className="field flex flex-col justify-between gap-4 rounded-lg p-5 md:max-lg:flex-row md:max-lg:items-center"
+            className="field flex flex-col justify-between gap-4 rounded-lg p-panel md:max-lg:flex-row md:max-lg:items-center"
             data-course-tone={index + 1}
             data-testid={`final-exam-${course.id}`}
           >
@@ -104,7 +104,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
               <h2 id={`final-exam-title-${course.id}`} className="text-title">
                 Final exam<span className="sr-only">: {course.name}</span>
               </h2>
-              <p className="mt-1 text-base leading-relaxed">
+              <p className="text-base">
                 {FINAL_EXAM_SIZE} questions from every module.{best ? ` Best ${best.best}/${best.total}.` : ""}
               </p>
             </div>
@@ -126,7 +126,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         <h2 id="lesson-quizzes-heading" className="text-title">
           Lesson quizzes
         </h2>
-        <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+        <p className="max-w-2xl text-base text-muted-foreground">
           One quiz per lesson, grouped by course and module. Filter by question kind to find the lessons that practise it.
         </p>
         <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="mt-4">
@@ -148,17 +148,17 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           />
         ) : (
           shown.map(({ course, modules }, courseIndex) => (
-            <section key={course.id} aria-labelledby={`quiz-course-${course.id}`} className="pt-10" data-course-tone={courseIndex + 1}>
-              <h3 id={`quiz-course-${course.id}`} className="border-t-4 border-(--mm-ink) pt-3 pb-4 text-subtitle">
+            <section key={course.id} aria-labelledby={`quiz-course-${course.id}`} className="pt-section" data-course-tone={courseIndex + 1}>
+              <h3 id={`quiz-course-${course.id}`} className="border-t-4 border-(--mm-ink) pt-4 pb-4 text-subtitle">
                 {course.name}
               </h3>
               {modules.map(({ courseModule, lessons }) => (
                 <section
                   key={courseModule.id}
                   aria-labelledby={`module-${courseModule.id}-quizzes`}
-                  className="frame gap-y-2 border-t border-border py-6 first-of-type:border-t-0"
+                  className="frame gap-y-2 border-t border-border py-block first-of-type:border-t-0"
                 >
-                  <h4 id={`module-${courseModule.id}-quizzes`} className="text-lg leading-snug font-bold tracking-tight lg:col-span-3">
+                  <h4 id={`module-${courseModule.id}-quizzes`} className="text-item lg:col-span-3">
                     {courseModule.title}
                   </h4>
                   <ul className="border-b border-border-subtle lg:col-span-9">
@@ -168,7 +168,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                       return (
                         <li key={lesson.id} className="border-t border-border-subtle">
                           <Link href={`/quiz/${lesson.id}`} className="row-link flex min-h-12 flex-wrap items-center gap-x-4 py-2 hover:bg-muted">
-                            <span className="min-w-0 flex-1 basis-56 text-base leading-snug font-medium">
+                            <span className="min-w-0 flex-1 basis-56 text-base font-medium">
                               <span className="sr-only">Quiz: </span>
                               {lesson.title}
                             </span>
@@ -194,12 +194,12 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         )}
       </section>
 
-      <section aria-labelledby="module-exams-title" className="frame gap-y-4 border-t border-border pt-8">
+      <section aria-labelledby="module-exams-title" className="frame gap-y-4 border-t border-border pt-group">
         <div className="lg:col-span-3">
           <h2 id="module-exams-title" className="text-title">
             Module exams
           </h2>
-          <p className="mt-1 text-base text-muted-foreground">A shuffled exam for each module, with answers revealed only when you submit.</p>
+          <p className="text-base text-muted-foreground">A shuffled exam for each module, with answers revealed only when you submit.</p>
         </div>
         <ol className="lines lg:col-span-9">
           {MODULES.map((courseModule, index) => {
@@ -211,7 +211,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
                   {index + 1}
                 </span>
                 <Link href={`/exam/module/${courseModule.id}`} className="line-hit flex min-h-12 flex-wrap items-center gap-x-4 py-2 pr-3">
-                  <h3 className="min-w-0 flex-1 basis-56 text-base leading-snug font-medium">
+                  <h3 className="min-w-0 flex-1 basis-56 text-item">
                     <span className="sr-only">Module exam: </span>
                     {courseModule.title}
                   </h3>

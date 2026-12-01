@@ -64,7 +64,7 @@ export function Stepper({
 }
 
 /** The one window every deck sits in, matching the other lesson activities (stepper inside, not above). */
-const FRAME = "space-y-4 rounded-lg border border-border p-4 sm:p-5";
+const FRAME = "space-y-4 rounded-lg border border-border p-panel";
 
 export function Deck({
   items,

@@ -24,7 +24,7 @@ export function ChangePasswordForm() {
 
   return (
     <form action={formAction} className="space-y-4">
-      <div className="grid items-start gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-x-column gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
       <Field label="Current password">
         <PasswordInput
           name="current"

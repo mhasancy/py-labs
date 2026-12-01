@@ -106,7 +106,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
   };
 
   return (
-    <section className="my-4 rounded-lg border border-border p-4 sm:p-6" id={`exercise-${task.progressId.replace(/[^a-z0-9_-]/gi, "-")}`} data-exercise-id={task.progressId}>
+    <section className="my-4 rounded-lg border border-border p-panel" id={`exercise-${task.progressId.replace(/[^a-z0-9_-]/gi, "-")}`} data-exercise-id={task.progressId}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <h2 className="m-0 text-subtitle">{task.title}</h2>
         {badge}

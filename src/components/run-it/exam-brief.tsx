@@ -38,7 +38,7 @@ export function ExamBrief({
       title={title}
       lede={lede}
       facts={
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-block gap-y-2">
           <dl className="contents">
             {facts.map((fact) => (
               <div key={fact.label} className="flex gap-1.5">
@@ -53,7 +53,7 @@ export function ExamBrief({
       panel={
         checks ? (
           <div data-testid="exam-checks">
-            <p className="pb-1 text-base font-bold">Before you start</p>
+            <p className="pb-1 text-base font-semibold">Before you start</p>
             <ul className="divide-y divide-border-subtle">
               {checks.map((check) => {
                 const pass = signedIn && check.done >= check.total;

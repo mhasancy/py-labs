@@ -30,7 +30,7 @@ export default async function AdminNotificationsPage() {
   const notifications = await adminListNotifications(100);
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
 
 
       <PageHero
@@ -43,18 +43,17 @@ export default async function AdminNotificationsPage() {
           />
         }
         id="admin-notifications-title"
-        size="work"
         title="Notifications"
         lede="Write to every learner at once, or to one learner by username."
       />
 
-      <div className="grid items-start gap-x-8 gap-y-12 xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-column gap-y-section xl:grid-cols-[22rem_minmax(0,1fr)]">
         {/* Compose section: narrower column, history gets more room */}
         <AdminNotificationForm />
 
         {/* History table section: wider column */}
         <section aria-labelledby="admin-sent-title" className="min-w-0">
-          <h2 id="admin-sent-title" className="text-subtitle">
+          <h2 id="admin-sent-title" className="text-title">
             Sent ({notifications.length})
           </h2>
 

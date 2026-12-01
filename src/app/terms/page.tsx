@@ -69,7 +69,7 @@ export default function TermsPage() {
         {...section(1)}
         lede="Account ownership, learner age guidelines, and password safety:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="Age and authorization">
             <p>Independent registration requires age 18 or above. Learners aged 13–17 must have parent or guardian authorization. Under-13 accounts are not supported; schools must contact the operator before institutional use.</p>
           </LegalBox>
@@ -89,7 +89,7 @@ export default function TermsPage() {
         {...section(2)}
         lede="Rules governing the in-browser WebAssembly Python runtime:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="Sandbox integrity">
             <p>Execution occurs in an isolated browser Web Worker on an independent runner origin. You agree not to attempt to craft scripts designed to exploit browser memory or escape the execution sandbox.</p>
           </LegalBox>
@@ -103,7 +103,7 @@ export default function TermsPage() {
         {...section(3)}
         lede="Capacity limits, file formats, and moderation policies for PyLabs Drive:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="Capacity limits" tag={{ label: "10 MiB / 100 MiB" }}>
             <p>Individual files are capped at 10 MiB. Each learner has a 100 MiB retained storage allowance covering active files, pending uploads, and items queued for deletion.</p>
           </LegalBox>
@@ -123,7 +123,7 @@ export default function TermsPage() {
         {...section(4)}
         lede="How XP is earned and how rankings work:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox title="Verified learning only">
             <p>XP comes only from completing lessons and from server-scored lesson quizzes, module exams and course finals. A retake earns only the improvement over your best. Lab tasks, streaks and achievements earn no XP, and XP is never taken away.</p>
           </LegalBox>
@@ -143,7 +143,7 @@ export default function TermsPage() {
         {...section(5)}
         lede="Clarity on what belongs to you versus what belongs to the platform:"
       >
-        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox tone="success" title="Your code and projects">
             <p>
               You retain <strong>100% intellectual property rights</strong> to all code, text notes, and files you create or upload on PyLabs. We claim zero ownership or licensing rights over your work.
@@ -167,7 +167,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection {...section(7)} lede="How updates to our terms are communicated:">
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+        <p className="max-w-3xl text-base text-muted-foreground">
           We may revise these Terms periodically. When meaningful updates occur, we will notify learners through our in-app notification center and update the &quot;Last updated&quot; timestamp at the top of this document. Continued use of PyLabs following published changes constitutes agreement to the modified terms.
         </p>
       </LegalSection>

@@ -49,7 +49,7 @@ export default async function AdminFilesPage() {
   ]);
 
   return (
-    <div className="space-y-10">
+    <div className="page-stack">
       <PageHero
         crumbs={
           <Crumbs
@@ -60,7 +60,6 @@ export default async function AdminFilesPage() {
           />
         }
         id="admin-files-title"
-        size="work"
         title="Stored files and storage quota"
         lede="Storage in use, the Cloudflare R2 safety limits, and files shared with administrators."
       />
@@ -74,9 +73,9 @@ export default async function AdminFilesPage() {
         ]}
       />
 
-      <section data-testid="card-storage-quota" aria-labelledby="admin-quota-title" className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="admin-quota-title" className="text-subtitle">
+      <section data-testid="card-storage-quota" aria-labelledby="admin-quota-title" className="space-y-block">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-block gap-y-1">
+          <h2 id="admin-quota-title" className="text-title">
             Cloudflare storage shield
           </h2>
           <p className="flex flex-wrap items-center gap-x-3 text-base text-muted-foreground">
@@ -103,7 +102,7 @@ export default async function AdminFilesPage() {
           </p>
         </div>
 
-        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
           <QuotaMetric
             label="Data volume, lifetime limit"
             value={`${globalStatus.activeLabel} / ${globalStatus.maxLabel}`}
@@ -119,17 +118,17 @@ export default async function AdminFilesPage() {
         {globalStatus.pauseReason ? (
           <div className="rounded-md border border-danger-border bg-danger-subtle p-4 text-base text-danger-text">
             <p className="font-semibold">Upload protection active</p>
-            <p className="mt-0.5 leading-relaxed">{globalStatus.pauseReason}</p>
+            <p className="mt-0.5">{globalStatus.pauseReason}</p>
           </div>
         ) : null}
       </section>
 
       {files.length ? (
         <section aria-labelledby="admin-shared-title">
-          <h2 id="admin-shared-title" className="text-subtitle">
+          <h2 id="admin-shared-title" className="text-title">
             Shared with admin
           </h2>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Up to 200 recent files whose owners granted administrator access.
           </p>
           <div className="mt-3 scroll-cue">
@@ -212,7 +211,7 @@ function QuotaMetric({
     <div>
       <p className="flex items-baseline justify-between gap-3 text-base">
         <span>{label}</span>
-        <span className="font-bold tabular-nums">{percent.toFixed(1)}%</span>
+        <span className="font-semibold tabular-nums">{percent.toFixed(1)}%</span>
       </p>
       <Progress className="mt-2" value={percent} label={`${label} used`} />
       <p className="mt-1.5 text-sm text-muted-foreground tabular-nums">{value}</p>

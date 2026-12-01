@@ -3,9 +3,9 @@ import { PageHeroSkeleton, RowsSkeleton } from "@/components/run-it";
 
 export default function QuizzesLoading() {
   return (
-    <div className="space-y-10" role="status" aria-label="Loading quizzes and exams" aria-live="polite">
+    <div className="page-stack" role="status" aria-label="Loading quizzes and exams" aria-live="polite">
       <PageHeroSkeleton panel />
-      <div className="grid gap-x-8 gap-y-8 md:grid-cols-3">
+      <div className="grid gap-x-column gap-y-group md:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <Skeleton key={i} className="h-56 w-full rounded-lg" />
         ))}

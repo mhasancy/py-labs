@@ -23,7 +23,7 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
   const missed = numbered.filter(({ answer }) => answer?.correct !== true);
   const right = numbered.filter(({ answer }) => answer?.correct === true);
   return (
-    <div className="space-y-8">
+    <div className="space-y-group">
       {missed.length ? (
         <section aria-labelledby="review-missed">
           <h2 id="review-missed" className="text-title">
@@ -34,7 +34,7 @@ export function QuizReview({ questions, answers }: { questions: QuizQuestion[]; 
       ) : null}
       {right.length ? (
         <details className="group" open={missed.length === 0 && right.length <= 3} data-testid="review-right">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 border-y border-border text-lg font-bold [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 border-y border-border text-subtitle [&::-webkit-details-marker]:hidden">
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
             {right.length} correct {right.length === 1 ? "answer" : "answers"}
           </summary>
@@ -55,7 +55,7 @@ function ReviewList({ items }: { items: { item: QuizQuestion; number: number; an
             key={item.id}
             data-testid={`review-${item.id}`}
             data-answer-state={correct ? "correct" : "incorrect"}
-            className={`rounded-md border p-5 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
+            className={`rounded-md border p-panel ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
           >
             <div className={`mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
@@ -67,7 +67,7 @@ function ReviewList({ items }: { items: { item: QuizQuestion; number: number; an
               {number}. <PromptText html={item.q} />
             </div>
             <AnswerReview question={item} answer={answer} />
-            <p className="measure mt-3 mb-0 text-base leading-relaxed text-foreground">{renderInlineCode(item.explain)}</p>
+            <p className="measure mt-3 mb-0 text-base text-foreground">{renderInlineCode(item.explain)}</p>
           </li>
         );
       })}
@@ -82,7 +82,7 @@ export function QuizXpAward({ earnedXp }: { earnedXp: number | null }) {
       {earnedXp === null ? (
         "This older attempt has no recorded XP award. Your saved total is unchanged."
       ) : earnedXp > 0 ? (
-        <strong className="font-bold text-success-text">+{earnedXp} XP</strong>
+        <strong className="font-semibold text-success-text">+{earnedXp} XP</strong>
       ) : (
         "No new XP: this result does not beat what you are already credited for."
       )}

@@ -53,10 +53,10 @@ export function AdminQuarantinedFiles({
 
   return (
     <section aria-labelledby="admin-quarantine-title">
-      <h2 id="admin-quarantine-title" className="text-subtitle">
+      <h2 id="admin-quarantine-title" className="text-title">
         Quarantined files ({files.length})
       </h2>
-      <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+      <p className="max-w-2xl text-base text-muted-foreground">
         These files are blocked from downloads and sharing. Delete them for good, or lift the quarantine.
       </p>
 

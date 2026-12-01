@@ -64,7 +64,7 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
   );
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <PageHero
         id="module-lab-title"
         crumbs={<Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title }]} />}

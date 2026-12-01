@@ -134,16 +134,16 @@ export default async function LessonPage({
 
           {outro}
 
-          <nav className="mt-16 grid border-y border-border sm:grid-cols-2" aria-label="Lesson navigation">
+          <nav className="mt-section grid border-y border-border sm:grid-cols-2" aria-label="Lesson navigation">
             {prev ? (
               <Link
                 href={lessonHref(prev.id)}
                 data-dir="back"
-        className="row-link flex min-h-20 flex-col justify-center py-4 pr-6 hover:bg-muted"
+        className="row-link flex min-h-20 flex-col justify-center py-4 pr-block hover:bg-muted"
                 data-testid="button-prev-lesson"
               >
                 <span className="text-sm text-muted-foreground">Previous lesson</span>
-                <span className="text-lg leading-snug font-bold tracking-tight">{prev.title}</span>
+                <span className="text-item">{prev.title}</span>
               </Link>
             ) : (
               <span className="max-sm:hidden" />
@@ -151,14 +151,14 @@ export default async function LessonPage({
             {next ? (
               <Link
                 href={lessonHref(next.id)}
-                className="group flex min-h-20 items-center justify-between gap-4 bg-primary py-4 pr-4 pl-4 text-primary-foreground hover:bg-foreground hover:text-background sm:pl-6"
+                className="group flex min-h-20 items-center justify-between gap-4 bg-primary py-4 pr-4 pl-4 text-primary-foreground hover:bg-foreground hover:text-background sm:pl-block"
                 data-testid="button-next-lesson"
               >
                 <span className="min-w-0">
                   <span className="block text-sm">Next lesson</span>
-                  <span className="block text-lg leading-snug font-bold tracking-tight">{next.title}</span>
+                  <span className="block text-item">{next.title}</span>
                 </span>
-                <Pointer className="text-xl" />
+                <Pointer className="text-subtitle" />
               </Link>
             ) : (
               <div className="flex min-h-20 items-center py-4 sm:justify-end sm:pr-3">

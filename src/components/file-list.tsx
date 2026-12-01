@@ -116,10 +116,10 @@ export function FileList({ files, emptyBody }: FileListProps) {
           <thead>
             <tr className="text-sm font-medium text-muted-foreground max-sm:sr-only">
               <th scope="col" className="sr-only">Number</th>
-              <th scope="col" className="py-3 pr-5">Filename</th>
-              <th scope="col" className="py-3 pr-5 text-right whitespace-nowrap max-lg:hidden">Size</th>
-              <th scope="col" className="py-3 pr-5 whitespace-nowrap max-sm:hidden">Added</th>
-              <th scope="col" className="py-3 pr-5 whitespace-nowrap max-sm:hidden">Shared with</th>
+              <th scope="col" className="py-3 pr-panel">Filename</th>
+              <th scope="col" className="py-3 pr-panel text-right whitespace-nowrap max-lg:hidden">Size</th>
+              <th scope="col" className="py-3 pr-panel whitespace-nowrap max-sm:hidden">Added</th>
+              <th scope="col" className="py-3 pr-panel whitespace-nowrap max-sm:hidden">Shared with</th>
               <th scope="col" className="py-2 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
@@ -137,8 +137,8 @@ export function FileList({ files, emptyBody }: FileListProps) {
                   data-testid={`file-row-${file.id}`}
                 >
                   <td className="sr-only">{index + 1}</td>
-                  <td className="py-3 pr-5 max-sm:w-full max-sm:pb-0">
-                    <div className="flex items-start gap-2.5 sm:min-w-50">
+                  <td className="py-3 pr-panel max-sm:w-full max-sm:pb-0">
+                    <div className="flex items-start gap-2 sm:min-w-50">
                       <Icon
                         size={17}
                         className="mt-0.5 shrink-0 text-primary-text"
@@ -168,7 +168,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                               <Button
                                 type="button"
                                 size="sm"
-                                className="h-8 px-2.5 text-xs"
+                                className="h-8 px-3 text-xs"
                                 disabled={pending}
                                 onClick={() => saveRename(file.id)}
                                 data-testid={`button-save-rename-${file.id}`}
@@ -185,7 +185,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                                 Cancel
                               </Button>
                             </div>
-                            <p className="text-sm leading-tight text-muted-foreground">
+                            <p className="text-sm text-muted-foreground">
                               Keep the same file extension, since it decides how the file is served.
                             </p>
                           </div>
@@ -195,13 +195,13 @@ export function FileList({ files, emptyBody }: FileListProps) {
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 pr-5 text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-lg:hidden">
+                  <td className="py-3 pr-panel text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-lg:hidden">
                     {file.sizeLabel}
                   </td>
-                  <td className="py-3 pr-5 whitespace-nowrap max-sm:hidden">
+                  <td className="py-3 pr-panel whitespace-nowrap max-sm:hidden">
                     <ClientDate stamp={normalizedStamp} twoLine />
                   </td>
-                  <td className="py-3 pr-5 max-sm:hidden">
+                  <td className="py-3 pr-panel max-sm:hidden">
                     {file.shares.length ? (
                       <ul className="flex flex-wrap items-center gap-1.5">
                         {file.shares.map((share) => {

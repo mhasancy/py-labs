@@ -116,7 +116,7 @@ export function Card({ className, ...rest }: ComponentProps<typeof ShadCard>) {
         // shadcn's Card ships its own vertical rhythm (gap-6 py-6). The app
         // controls padding per surface, so both are reset here.
         "gap-0 rounded-lg border-border bg-card py-0 text-foreground shadow-none",
-        "p-5",
+        "p-panel",
         className,
       )}
       {...rest}
@@ -278,8 +278,8 @@ export function Stat({
         {Icon ? <Icon size={14} className="shrink-0" aria-hidden="true" /> : null}
         {label}
       </p>
-      <p className="text-2xl font-bold tracking-tight tabular-nums text-foreground">{value}</p>
-      {hint ? <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
+      <p className="text-figure tabular-nums text-foreground">{value}</p>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -294,10 +294,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="space-y-3 py-6">
-      <p className="text-xl font-bold tracking-tight">{title}</p>
-      <p className="max-w-lg text-base leading-relaxed text-muted-foreground">{body}</p>
-      {action ? <div className="flex flex-wrap gap-2.5 pt-1">{action}</div> : null}
+    <div className="space-y-3 py-block">
+      <p className="text-subtitle">{title}</p>
+      <p className="max-w-lg text-base text-muted-foreground">{body}</p>
+      {action ? <div className="flex flex-wrap gap-2 pt-1">{action}</div> : null}
     </div>
   );
 }

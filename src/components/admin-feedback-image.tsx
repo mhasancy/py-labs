@@ -42,7 +42,7 @@ export function AdminFeedbackImage({
             <img
               src={src}
               alt={alt}
-              className="max-h-[75vh] w-auto max-w-full rounded object-contain"
+              className="max-h-[75vh] w-auto max-w-full rounded-sm object-contain"
             />
           </div>
         </DialogContent>

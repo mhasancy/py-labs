@@ -45,10 +45,9 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="space-y-12">
+    <div className="page-stack">
       <PageHero
         id="admin-title"
-        size="work"
         title="Admin console"
         lede="What learners are doing, what is hard for them, and how much room is left."
       />
@@ -80,7 +79,7 @@ export default async function AdminPage() {
       />
 
       {/* Breakdown Row: hardest quiz, practice completion, most-viewed lesson */}
-      <div className="grid grid-cols-1 items-start gap-x-8 gap-y-12 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-x-column gap-y-section xl:grid-cols-2">
         <DataList
           title="Hardest quizzes"
           lead="Lowest average scores across server-verified quizzes."
@@ -135,7 +134,7 @@ function DataList({
   return (
     <section className="min-w-0">
       <h2 className="text-subtitle">{title}</h2>
-      <p className="mt-1 text-base text-muted-foreground">{lead}</p>
+      <p className="text-base text-muted-foreground">{lead}</p>
       {rows.length ? (
         <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-label={title}>
           <table className="data-table">

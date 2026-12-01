@@ -144,7 +144,7 @@ export default async function HomePage() {
       {/* Hero. The field is the first screen; the tracer stands on its lower edge. */}
       {user ? (
         <section id="start" aria-labelledby="home-title" className="bleed field today overflow-hidden">
-          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-end">
+          <div className="frame gap-y-section py-section lg:items-end">
             <div className="lg:col-span-8" data-testid="home-today">
               <p className="text-lede">
                 {completed} of {LESSONS.length} lessons complete, {progress.xp} XP
@@ -152,7 +152,7 @@ export default async function HomePage() {
               <h1 id="home-title" className="rise-block mt-3 text-display">
                 {completed === 0 ? "Line 1 is yours to run" : completed === LESSONS.length ? "Every line has run" : "Pick up where you stopped"}
               </h1>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-group flex flex-wrap items-center gap-3">
                 <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
                   <Pointer />
                   {completed > 0 ? "Continue learning" : "Start module 1"}
@@ -161,16 +161,16 @@ export default async function HomePage() {
                   <Terminal aria-hidden="true" /> Open playground
                 </ButtonLink>
               </div>
-              <p className="mt-5 text-base">
+              <p className="mt-block text-base">
                 Up next:{" "}
-                <Link href={lessonHref(nextUp.id)} className="font-bold underline underline-offset-4" data-testid="button-up-next">
+                <Link href={lessonHref(nextUp.id)} className="font-semibold underline underline-offset-4" data-testid="button-up-next">
                   {nextUp.title}
                 </Link>
               </p>
             </div>
             <div className="lg:col-span-4">
               <p className="mb-3 text-sm">Your three courses, one line a lesson</p>
-              <div className="grid grid-cols-3 gap-5">
+              <div className="grid grid-cols-3 gap-block">
                 {catalog.map((summary) => (
                   <Minimap key={summary.course.id} nextId={nextUp.id} modules={mapModules(summary.modules, progress)} />
                 ))}
@@ -264,7 +264,7 @@ export default async function HomePage() {
                   </p>
                   <h3 className="mt-3 text-headline">{summary.course.name}</h3>
                   {summary.href ? (
-                    <ButtonLink href={summary.href} size="lg" variant="inverse" className="mt-8">
+                    <ButtonLink href={summary.href} size="lg" variant="inverse" className="mt-group">
                       <Pointer /> Open {summary.course.name}
                     </ButtonLink>
                   ) : null}
@@ -299,7 +299,7 @@ export default async function HomePage() {
             </span>
           ))}
         </p>
-        <div className="mt-10 flex flex-wrap gap-3">
+        <div className="mt-section flex flex-wrap gap-3">
           <ButtonLink href={LAB_PATH} variant="outline" size="lg" data-testid="link-home-lab">
             Open the Lab
           </ButtonLink>
@@ -310,7 +310,7 @@ export default async function HomePage() {
       </section>
 
       {/* Seasons and certificates: the real rules, no sample boards. */}
-      <section id="worth" aria-labelledby="home-seasons" className="framed section-y grid split gap-y-14 lg:items-start">
+      <section id="worth" aria-labelledby="home-seasons" className="framed section-y grid split gap-y-section lg:items-start">
         <div className="lg:pr-(--split-room)">
           <SectionHead
             id="home-seasons"
@@ -318,10 +318,10 @@ export default async function HomePage() {
             title="What counts, and what it is worth"
             lede={`XP is paid once for verified learning: lessons, quizzes and exams. A season lasts ${SEASON_MONTHS} months and each course keeps its own board.`}
           />
-          <ButtonLink href="/leaderboard" variant="outline" className="mt-6" data-testid="link-home-leaderboard">
+          <ButtonLink href="/leaderboard" variant="outline" className="mt-block" data-testid="link-home-leaderboard">
             See the leaderboard
           </ButtonLink>
-          <table className="mt-8 w-full text-base">
+          <table className="mt-group w-full text-base">
             <caption className="sr-only">XP for each kind of verified learning</caption>
             <tbody>
               {xpRows.map((row) => (
@@ -338,19 +338,19 @@ export default async function HomePage() {
         <figure>
           {/* A specimen of the certificate: the real fields, plainly marked as a sample. */}
           <div
-            className="flex min-h-80 w-full flex-col justify-between gap-8 rounded-lg border border-highlight-border bg-highlight-subtle p-6 sm:aspect-[7/5] sm:p-10"
+            className="flex min-h-80 w-full flex-col justify-between gap-group rounded-lg border border-highlight-border bg-highlight-subtle p-panel sm:aspect-[7/5] sm:p-section"
             aria-hidden="true"
           >
-            <div className="flex items-start justify-between gap-6">
+            <div className="flex items-start justify-between gap-block">
               <p className="text-lede font-semibold">{catalog[0].course.name}</p>
               <p className="font-note text-highlight-text">sample</p>
             </div>
             <div>
               <p className="text-base text-muted-foreground">This certifies that</p>
               <p className="signed text-headline">Your name here</p>
-              <p className="mt-2 max-w-md text-base leading-relaxed">completed the course and scored 80% or more on its final exam.</p>
+              <p className="mt-2 max-w-md text-base">completed the course and scored 80% or more on its final exam.</p>
             </div>
-            <div className="flex items-end justify-between gap-6 text-sm">
+            <div className="flex items-end justify-between gap-block text-sm">
               <p className="text-muted-foreground">Issued once, with a code anyone can look up</p>
               <Minimap
                 className="w-16"
@@ -359,7 +359,7 @@ export default async function HomePage() {
               />
             </div>
           </div>
-          <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-base">
+          <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-block gap-y-1 text-base">
             <span className="text-muted-foreground">
               Score 80% or more on a course final and the certificate is issued in your name.
             </span>
@@ -389,7 +389,7 @@ export default async function HomePage() {
               </ButtonLink>
             }
           />
-          <div className="mt-12">
+          <div className="mt-section">
             <SignupBenefits />
           </div>
         </section>
@@ -399,10 +399,10 @@ export default async function HomePage() {
       <section id="begin" aria-labelledby="home-close" className="band-full flood">
         <div className="flood-stage">
           <div className="flood-layer" aria-hidden="true">
-            <p className="text-close">{closing}</p>
+            <p className="text-display">{closing}</p>
           </div>
           <div className="flood-layer flood-over field">
-            <h2 id="home-close" className="text-close">
+            <h2 id="home-close" className="text-display">
               {closing}
             </h2>
             <div className="flood-actions">

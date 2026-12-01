@@ -92,7 +92,7 @@ export default async function AdminLearnerPage({
   const heatmapColumns = Math.ceil(heatmap.length / HEATMAP_ROWS);
 
   return (
-    <div className="space-y-12">
+    <div className="page-stack">
       <div>
 
         <PageHero
@@ -106,7 +106,6 @@ export default async function AdminLearnerPage({
             />
           }
           id="admin-user-title"
-          size="work"
           title={user.name}
           lede={
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -117,7 +116,7 @@ export default async function AdminLearnerPage({
             </div>
           }
         />
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pt-4" data-testid="admin-user-identity">
+        <div className="flex flex-wrap items-center justify-between gap-x-column gap-y-3 pt-4" data-testid="admin-user-identity">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={user.role === "admin" ? "primary" : "neutral"}>{user.role}</Badge>
             <Badge tone={active ? "good" : "bad"}>{active ? "Active" : "Banned"}</Badge>
@@ -129,7 +128,7 @@ export default async function AdminLearnerPage({
               size="sm"
             />
           </div>
-          <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+          <dl className="flex flex-wrap gap-x-column gap-y-2 text-sm">
             <div>
               <dt className="text-muted-foreground">Joined</dt>
               <dd className="font-medium"><ClientDate stamp={user.createdAt} /></dd>
@@ -191,7 +190,6 @@ export default async function AdminLearnerPage({
       <section data-testid="admin-heatmap" aria-labelledby="admin-heatmap-title">
         <SectionHead
           as="h2"
-          size="md"
           id="admin-heatmap-title"
           title="Learning activity"
           lede="Completed lessons, saved coding practice, and finished quizzes over this learner's first 120 days."
@@ -220,7 +218,7 @@ export default async function AdminLearnerPage({
               <div
                 key={day.day}
                 role="listitem"
-                className={`aspect-square rounded-[2px] ${intensity}`}
+                className={`aspect-square rounded-xs ${intensity}`}
                 title={activityLabel}
                 aria-label={activityLabel}
                 data-testid={`admin-heatmap-cell-${day.day}`}
@@ -230,23 +228,23 @@ export default async function AdminLearnerPage({
         </div>
         <div className="mt-3 flex items-center justify-end gap-1 text-xs text-muted-foreground" aria-hidden="true">
           <span>Less</span>
-          <span className="size-3 rounded-[2px] bg-muted" />
-          <span className="size-3 rounded-[2px] bg-primary-subtle" />
-          <span className="size-3 rounded-[2px] bg-primary-border" />
-          <span className="size-3 rounded-[2px] bg-primary" />
+          <span className="size-3 rounded-xs bg-muted" />
+          <span className="size-3 rounded-xs bg-primary-subtle" />
+          <span className="size-3 rounded-xs bg-primary-border" />
+          <span className="size-3 rounded-xs bg-primary" />
           <span>More</span>
         </div>
       </section>
 
-      <div className="grid gap-x-8 gap-y-12 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      <div className="grid gap-x-column gap-y-section xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <section aria-labelledby="admin-modules-title">
-          <SectionHead size="md" id="admin-modules-title" title="Module progress" lede="Completed lessons in every module." />
+          <SectionHead id="admin-modules-title" title="Module progress" lede="Completed lessons in every module." />
           <ul className="mt-3 border-b border-border-subtle">
             {profile.modules.map((courseModule) => (
               <li
                 key={courseModule.id}
                 data-testid={`admin-module-${courseModule.id}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 border-t border-border-subtle py-2.5 sm:grid-cols-[minmax(0,1fr)_10rem_8rem]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-block gap-y-1.5 border-t border-border-subtle py-3 sm:grid-cols-[minmax(0,1fr)_10rem_8rem]"
               >
                 <span className="text-base font-medium">{courseModule.title}</span>
                 <span className="text-right text-sm text-muted-foreground tabular-nums sm:order-last">
@@ -258,7 +256,7 @@ export default async function AdminLearnerPage({
           </ul>
         </section>
 
-        <div className="space-y-12">
+        <div className="space-y-section">
           <section data-testid="card-daily-goal" aria-labelledby="admin-goal-title">
             <SectionHead
               size="md"
@@ -268,7 +266,7 @@ export default async function AdminLearnerPage({
                 <Badge tone={profile.dailyGoal.met ? "good" : "primary"}>{profile.dailyGoal.met ? "Met" : "In progress"}</Badge>
               }
             />
-            <p className="mt-3 text-4xl font-bold tracking-tight tabular-nums">
+            <p className="mt-3 text-figure tabular-nums">
               {profile.dailyGoal.done}/{profile.dailyGoal.goal}
             </p>
             <p className="text-sm text-muted-foreground">
@@ -288,7 +286,7 @@ export default async function AdminLearnerPage({
                 </Badge>
               }
             />
-            <dl className="mt-3 grid grid-cols-2 gap-x-6 text-sm">
+            <dl className="mt-3 grid grid-cols-2 gap-x-block text-sm">
               {[
                 ["Tracked", profile.review.total],
                 ["Due now", profile.review.due],
@@ -297,11 +295,11 @@ export default async function AdminLearnerPage({
               ].map(([label, value]) => (
                 <div key={label} className="flex items-baseline justify-between gap-3 border-t border-border-subtle py-2">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="text-base font-bold tabular-nums">{value}</dd>
+                  <dd className="text-base font-semibold tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="border-t border-border-subtle pt-2 text-sm text-muted-foreground">
+            <p className="border-t border-border-subtle pt-4 text-sm text-muted-foreground">
               {profile.review.nextDueAt ? `Next card due ${dateLabel(profile.review.nextDueAt)}.` : "No card is scheduled ahead."}
             </p>
           </section>
@@ -309,13 +307,13 @@ export default async function AdminLearnerPage({
       </div>
 
       <section aria-labelledby="admin-achievements-title">
-        <SectionHead size="md" id="admin-achievements-title" title={`Achievements (${earnedAchievements.length})`} />
+        <SectionHead id="admin-achievements-title" title={`Achievements (${earnedAchievements.length})`} />
         {earnedAchievements.length ? (
-          <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="mt-3 grid gap-x-column sm:grid-cols-2 xl:grid-cols-3">
             {earnedAchievements.map((achievement) => (
               <li
                 key={achievement.code}
-                className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2.5"
+                className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-3"
                 title={`Earned ${dateLabel(achievement.earnedAt)}`}
               >
                 <span className="truncate text-base font-medium">{achievement.title}</span>
@@ -329,9 +327,9 @@ export default async function AdminLearnerPage({
       </section>
 
       {/* One with nothing in it does not take half the width from the other. */}
-      <div className={profile.exerciseAttempts.length && profile.quizAttempts.length ? "grid gap-x-8 gap-y-12 xl:grid-cols-2" : "grid gap-y-12"}>
+      <div className={profile.exerciseAttempts.length && profile.quizAttempts.length ? "grid gap-x-column gap-y-section xl:grid-cols-2" : "grid gap-y-section"}>
         <section className="min-w-0" aria-labelledby="admin-quizzes-title">
-          <SectionHead size="md" id="admin-quizzes-title" title="Recent quiz attempts" lede="The last 20 finished quizzes and exams." />
+          <SectionHead id="admin-quizzes-title" title="Recent quiz attempts" lede="The last 20 finished quizzes and exams." />
           {profile.quizAttempts.length ? (
             <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-quizzes-title">
               <table className="data-table">
@@ -368,7 +366,7 @@ export default async function AdminLearnerPage({
         </section>
 
         <section className="min-w-0" aria-labelledby="admin-exercises-title">
-          <SectionHead size="md" id="admin-exercises-title" title="Recent exercise attempts" lede="The last 20 submitted code challenges." />
+          <SectionHead id="admin-exercises-title" title="Recent exercise attempts" lede="The last 20 submitted code challenges." />
           {profile.exerciseAttempts.length ? (
             <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-exercises-title">
               <table className="data-table">
@@ -402,7 +400,6 @@ export default async function AdminLearnerPage({
 
       <section data-testid="admin-user-files" aria-labelledby="admin-user-files-title">
         <SectionHead
-          size="md"
           id="admin-user-files-title"
           title="Storage and shared files"
           lede={
@@ -459,7 +456,7 @@ export default async function AdminLearnerPage({
       </section>
 
       <section className="min-w-0" aria-labelledby="admin-user-activity-title">
-        <SectionHead size="md" id="admin-user-activity-title" title="Recent activity" lede="The last 30 recorded events for this account." />
+        <SectionHead id="admin-user-activity-title" title="Recent activity" lede="The last 30 recorded events for this account." />
         {profile.activity.length ? (
           <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-labelledby="admin-user-activity-title">
             <table className="data-table">
@@ -490,7 +487,6 @@ export default async function AdminLearnerPage({
 
       <section data-testid="admin-user-sessions" aria-labelledby="admin-sessions-title">
         <SectionHead
-          size="md"
           id="admin-sessions-title"
           title="Sessions and access"
           lede={`${profile.sessions.length} active ${profile.sessions.length === 1 ? "session" : "sessions"}.`}
@@ -522,9 +518,9 @@ export default async function AdminLearnerPage({
           <p className="mt-4 py-1 text-base text-muted-foreground">No active device sessions found.</p>
         )}
 
-        <div className="mt-8 space-y-4">
-          <h3 className="text-lg font-bold tracking-tight">Account controls</h3>
-          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+        <div className="mt-group space-y-4">
+          <h3 className="text-subtitle">Account controls</h3>
+          <p className="max-w-3xl text-base text-muted-foreground">
             <strong className="text-foreground">Ban</strong> stops this learner from signing in. <strong className="text-foreground">Sign out</strong> ends
             every session on every device. <strong className="text-foreground">Edit ID</strong> changes the username.{" "}
             <strong className="text-foreground">Delete</strong> permanently destroys all learning progress, submissions, and stored files.

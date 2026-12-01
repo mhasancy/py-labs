@@ -22,7 +22,6 @@ export function PageHero({
   children,
   className,
   testId,
-  size = "page",
 }: {
   id: string;
   /** `<Crumbs>`, a server component, so the page brings it. */
@@ -39,8 +38,6 @@ export function PageHero({
   children?: ReactNode;
   className?: string;
   testId?: string;
-  /** `work` for pages people work on (dashboard, account, files, console). */
-  size?: "page" | "work";
 }) {
   return (
     <section aria-labelledby={id} data-testid={testId} className={cn("page-head", className)}>
@@ -48,10 +45,10 @@ export function PageHero({
       {eyebrow ? <Eyebrow className="mb-2">{eyebrow}</Eyebrow> : null}
       <div className={panel ? "frame" : undefined}>
         <div className="head-main min-w-0">
-          <h1 id={id} className={size === "work" ? "text-work" : "text-page"}>
+          <h1 id={id} className="text-page">
             {title}
           </h1>
-          {lede ? <div className="head-lede text-base leading-relaxed text-muted-foreground">{lede}</div> : null}
+          {lede ? <div className="head-lede text-base text-muted-foreground">{lede}</div> : null}
           {facts ? <div className="head-facts text-sm text-muted-foreground">{facts}</div> : null}
           {actions ? <div className="head-actions">{actions}</div> : null}
           {children}
@@ -97,7 +94,7 @@ export function Window({
         <span className="truncate font-semibold text-foreground">{label}</span>
         {status ? <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">{status}</span> : null}
       </div>
-      <div className={cn("p-4 sm:p-5", bodyClassName)}>{children}</div>
+      <div className={cn("p-panel", bodyClassName)}>{children}</div>
     </div>
   );
 }
@@ -140,8 +137,8 @@ export function StatStrip({
       {stats.map((stat) => (
         <div key={stat.label}>
           <dt className="text-sm text-muted-foreground">{stat.label}</dt>
-          <dd className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums text-foreground">{stat.value}</dd>
-          {stat.hint ? <dd className="mt-0.5 text-xs leading-snug text-muted-foreground">{stat.hint}</dd> : null}
+          <dd className="mt-0.5 text-figure tabular-nums text-foreground">{stat.value}</dd>
+          {stat.hint ? <dd className="mt-0.5 text-xs text-muted-foreground">{stat.hint}</dd> : null}
         </div>
       ))}
     </dl>
@@ -150,13 +147,13 @@ export function StatStrip({
 }
 
 /** Loading shape of `PageHero`, for `loading.tsx` files. */
-export function PageHeroSkeleton({ panel = false, size = "page", crumbs = false }: { panel?: boolean; size?: "page" | "work"; crumbs?: boolean }) {
+export function PageHeroSkeleton({ panel = false, crumbs = false }: { panel?: boolean; crumbs?: boolean }) {
   return (
     <div className="page-head">
-      {crumbs ? <Skeleton className="mt-3 mb-5 h-4 w-56" /> : null}
+      {crumbs ? <Skeleton className="mt-3 mb-block h-4 w-56" /> : null}
       <div className={panel ? "frame" : undefined}>
         <div className="head-main">
-          <Skeleton className={cn("w-3/4 max-w-lg", size === "work" ? "h-10" : "h-12")} />
+          <Skeleton className="h-11 w-3/4 max-w-lg" />
           <Skeleton className="mt-4 h-5 w-full max-w-xl" />
         </div>
         {panel ? <Skeleton className="head-panel h-28 rounded-lg" /> : null}

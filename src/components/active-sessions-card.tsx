@@ -59,7 +59,7 @@ export function ActiveSessionsCard({
   return (
     <section id="sessions" className={className} aria-labelledby="sessions-title">
       <div className="flex flex-wrap items-baseline justify-between gap-3 pb-3">
-        <h3 id="sessions-title" className="text-lg font-bold tracking-tight">
+        <h3 id="sessions-title" className="text-subtitle">
           Active logins and sessions
         </h3>
         <p className="text-base text-muted-foreground">
@@ -89,7 +89,7 @@ export function ActiveSessionsCard({
             </span>
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-bold" data-testid="session-device-name">
+                <span className="text-base font-semibold" data-testid="session-device-name">
                   {session.deviceName ?? "Unknown device"}
                 </span>
                 {session.isCurrent && <Badge tone="good">This device</Badge>}

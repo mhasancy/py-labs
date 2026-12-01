@@ -10,7 +10,7 @@ export function FactList({ facts, label, className, testId }: { facts: Fact[]; l
       {facts.map((fact) => (
         <div key={fact.label} className="flex items-baseline justify-between gap-4 py-1.5 text-base">
           <dt className="text-muted-foreground">{fact.label}</dt>
-          <dd className="font-bold tabular-nums">{fact.value}</dd>
+          <dd className="font-semibold tabular-nums">{fact.value}</dd>
         </div>
       ))}
     </dl>

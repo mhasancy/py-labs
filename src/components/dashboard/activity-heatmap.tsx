@@ -23,14 +23,14 @@ export async function ActivityHeatmap({
   const columns = Math.ceil(heatmap.length / HEATMAP_ROWS);
   return (
         <section data-testid="heatmap" aria-labelledby="heatmap-title">
-          <h2 id="heatmap-title" className="text-subtitle">Learning activity</h2>
-          <p className="mt-1 max-w-2xl text-base text-muted-foreground">
+          <h2 id="heatmap-title" className="text-title">Learning activity</h2>
+          <p className="max-w-2xl text-base text-muted-foreground">
             Completed lessons, saved coding practice, and finished quizzes over
             your first 120 days, starting the day you joined.
           </p>
           {/* Filling row-wise keeps consecutive days running left to right. */}
           <div
-            className="mt-5 grid w-full gap-1"
+            className="mt-block grid w-full gap-1"
             style={{
               gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
               gridTemplateRows: `repeat(${HEATMAP_ROWS}, minmax(0, 1fr))`,
@@ -55,7 +55,7 @@ export async function ActivityHeatmap({
                 <div
                   key={day.day}
                   role="listitem"
-                  className={`aspect-square rounded-[2px] heatmap-pop ${intensity}`}
+                  className={`aspect-square rounded-xs heatmap-pop ${intensity}`}
                   title={activityLabel}
                   aria-label={activityLabel}
                   data-testid={`heatmap-cell-${day.day}`}
@@ -66,10 +66,10 @@ export async function ActivityHeatmap({
           </div>
           <div className="mt-3 flex items-center justify-end gap-1 text-xs text-muted-foreground">
             <span>Less</span>
-            <span className="size-3 rounded-[2px] bg-muted" />
-            <span className="size-3 rounded-[2px] bg-primary-subtle" />
-            <span className="size-3 rounded-[2px] bg-primary-border" />
-            <span className="size-3 rounded-[2px] bg-primary" />
+            <span className="size-3 rounded-xs bg-muted" />
+            <span className="size-3 rounded-xs bg-primary-subtle" />
+            <span className="size-3 rounded-xs bg-primary-border" />
+            <span className="size-3 rounded-xs bg-primary" />
             <span>More</span>
           </div>
         </section>

@@ -854,10 +854,10 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).not.toContain("You need an admin account");
     });
 
-    it("R6: opens the console with a compact Run it hero and the totals as one stat strip", async () => {
+    it("R6: opens the console with the one page head and the totals as one stat strip", async () => {
       await asUser(7);
       const tree = await render();
-      expect(find(tree, "id", "size", "title")).toMatchObject({ id: "admin-title", size: "work", title: "Admin console" });
+      expect(find(tree, "id", "title")).toMatchObject({ id: "admin-title", title: "Admin console" });
       const strip = find(tree, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
       expect(strip?.label).toBe("Platform totals");
       expect(strip?.stats.map((stat) => stat.label)).toContain("Active week");
@@ -880,18 +880,18 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   });
 
   describe("R6 admin learner pages", () => {
-    it("opens learners, activity and a learner's detail with a compact Run it hero", async () => {
+    it("opens learners, activity and a learner's detail with the one page head", async () => {
       const { default: AdminLearnersPage } = await import("@/app/admin/learners/page");
       const { default: AdminActivityPage } = await import("@/app/admin/activity/page");
       const { default: AdminLearnerPage } = await import("@/app/admin/users/[id]/page");
       await asUser(7);
       const learners = inspect(await AdminLearnersPage({ searchParams: Promise.resolve({}) }));
-      expect(find(learners, "id", "size", "title")).toMatchObject({ id: "admin-learners-title", size: "work" });
+      expect(find(learners, "id", "title")).toMatchObject({ id: "admin-learners-title" });
       const activity = inspect(await AdminActivityPage());
-      expect(find(activity, "id", "size", "title")).toMatchObject({ id: "admin-activity-title", size: "work" });
+      expect(find(activity, "id", "title")).toMatchObject({ id: "admin-activity-title" });
       expect(activity.text).toContain("Recent activity");
       const detail = inspect(await AdminLearnerPage({ params: Promise.resolve({ id: "1" }) }));
-      expect(find(detail, "id", "size", "title")).toMatchObject({ id: "admin-user-title", size: "work" });
+      expect(find(detail, "id", "title")).toMatchObject({ id: "admin-user-title" });
       const strip = find(detail, "stats", "label") as { stats: { label: string }[]; label: string } | undefined;
       expect(strip?.label).toBe("Learner statistics");
       expect(strip?.stats).toHaveLength(6);
@@ -910,11 +910,11 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       ["notifications", "admin-notifications-title"],
       ["recovery", "admin-recovery-title"],
       ["reports", "admin-reports-title"],
-    ])("opens /admin/%s with a compact Run it hero for the administrator", async (route, heroId) => {
+    ])("opens /admin/%s with the one page head for the administrator", async (route, heroId) => {
       const { default: Page } = await opsPages[route]();
       await asUser(7);
       const tree = inspect(await Page());
-      expect(find(tree, "id", "size", "title")).toMatchObject({ id: heroId, size: "work" });
+      expect(find(tree, "id", "title")).toMatchObject({ id: heroId });
       expect(tree.text).not.toContain("You need an admin account");
     });
 

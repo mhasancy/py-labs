@@ -61,10 +61,10 @@ export function SharedFileList({ files }: SharedFileListProps) {
         <thead>
           <tr className="text-sm font-medium text-muted-foreground max-sm:sr-only">
             <th scope="col" className="sr-only">Number</th>
-            <th scope="col" className="py-3 pr-5">Filename</th>
-            <th scope="col" className="py-3 pr-5 text-right whitespace-nowrap max-lg:hidden">Size</th>
-            <th scope="col" className="py-3 pr-5 whitespace-nowrap max-sm:hidden">Added</th>
-            <th scope="col" className="py-3 pr-5 whitespace-nowrap max-sm:hidden">Shared by</th>
+            <th scope="col" className="py-3 pr-panel">Filename</th>
+            <th scope="col" className="py-3 pr-panel text-right whitespace-nowrap max-lg:hidden">Size</th>
+            <th scope="col" className="py-3 pr-panel whitespace-nowrap max-sm:hidden">Added</th>
+            <th scope="col" className="py-3 pr-panel whitespace-nowrap max-sm:hidden">Shared by</th>
             <th scope="col" className="py-2 text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
@@ -82,19 +82,19 @@ export function SharedFileList({ files }: SharedFileListProps) {
                 data-testid={`shared-file-${file.id}`}
               >
                 <td className="sr-only">{index + 1}</td>
-                <td className="py-3 pr-5 max-sm:w-full max-sm:pb-0">
-                  <div className="flex items-center gap-2.5 sm:min-w-45">
+                <td className="py-3 pr-panel max-sm:w-full max-sm:pb-0">
+                  <div className="flex items-center gap-2 sm:min-w-45">
                     <Icon size={17} className="shrink-0 text-primary-text" aria-hidden />
                     <span className="font-medium text-foreground break-all">{file.name}</span>
                   </div>
                 </td>
-                <td className="py-3 pr-5 text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-lg:hidden">
+                <td className="py-3 pr-panel text-right text-sm text-muted-foreground tabular-nums whitespace-nowrap max-lg:hidden">
                   {file.sizeLabel}
                 </td>
-                <td className="py-3 pr-5 whitespace-nowrap max-sm:hidden">
+                <td className="py-3 pr-panel whitespace-nowrap max-sm:hidden">
                   <ClientDate stamp={normalizedStamp} twoLine />
                 </td>
-                <td className="py-3 pr-5 whitespace-nowrap max-sm:hidden">
+                <td className="py-3 pr-panel whitespace-nowrap max-sm:hidden">
                   <UserHandle
                     username={file.ownerUsername}
                     email={file.ownerName}

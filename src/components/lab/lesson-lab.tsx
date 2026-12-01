@@ -55,7 +55,7 @@ export function LessonLab({
 
   return (
     <section
-      className="frame gap-y-6"
+      className="frame gap-y-block"
       aria-labelledby="lesson-lab-tasks"
       data-testid="lesson-lab"
     >
@@ -74,7 +74,7 @@ export function LessonLab({
           {note}
         </p>
       ) : null}
-      <ol className="space-y-14 pt-4">
+      <ol className="space-y-group pt-block">
         {tasks.map((task, index) => (
           <li
             key={task.progressId}
@@ -82,8 +82,8 @@ export function LessonLab({
             className="scroll-mt-28"
             aria-label={`Task ${index + 1}: ${task.title}`}
           >
-            <p className="measure m-0 text-base leading-relaxed text-muted-foreground">
-              <span className="font-bold text-foreground">Task {index + 1}.</span>{" "}
+            <p className="measure m-0 text-base text-muted-foreground">
+              <span className="font-semibold text-foreground">Task {index + 1}.</span>{" "}
               {/* How a kind of task works is said at the first one of it. */}
               {tasks.findIndex((item) => item.kind === task.kind) === index ? LAB_KIND_INFO[task.kind].instruction : LAB_KIND_INFO[task.kind].label}
               {task.rule ? (
@@ -183,7 +183,7 @@ function TaskRail({
 
   return (
     <nav aria-label="Lab tasks" className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:col-span-3 lg:-ml-5 lg:self-start" data-testid="lab-task-rail">
-        <ol className="grid border-b border-border-subtle max-lg:sm:grid-cols-2 max-lg:sm:gap-x-8">
+        <ol className="grid border-b border-border-subtle max-lg:sm:grid-cols-2 max-lg:sm:gap-x-column">
           {tasks.map((task, index) => {
             const number = index + 1;
             const passed = signedIn && isPassed(task);
@@ -193,7 +193,7 @@ function TaskRail({
                   href={`#lab-task-${number}`}
                   onClick={(event) => go(event, number)}
                   aria-current={active === number ? "step" : undefined}
-                  className="rail-link min-h-12 gap-3 pl-5"
+                  className="rail-link min-h-12 gap-3 pl-panel"
                 >
                   <span
                     className={
@@ -207,7 +207,7 @@ function TaskRail({
                     {passed ? null : number}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block leading-snug font-medium">{task.title}</span>
+                    <span className="block font-medium">{task.title}</span>
                     <span className="block text-xs font-normal text-muted-foreground">{LAB_KIND_INFO[task.kind].label}</span>
                   </span>
                   <span className="sr-only">{passed ? ", passed" : ""}</span>

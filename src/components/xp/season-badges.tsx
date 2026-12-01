@@ -50,7 +50,7 @@ export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] })
               <Icon size={18} />
             </span>
             <div className="min-w-0 space-y-0.5">
-              <p className="text-lg font-bold tracking-tight text-foreground">
+              <p className="text-item text-foreground">
                 {SEASON_BADGE_LABELS[badge.tier]}
                 <span className="ml-2 text-sm font-normal tabular-nums text-muted-foreground">
                   #{badge.rank} of {badge.entrants.toLocaleString()}

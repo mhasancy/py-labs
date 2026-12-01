@@ -156,7 +156,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardD
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-block gap-y-3">
         {heading}
         <div className="flex min-w-0 items-center gap-4 max-sm:w-full max-sm:justify-between">
           <Select
@@ -185,7 +185,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardD
             A long question scrolls inside it; its controls stay at its foot. */}
         <div
           className={cn(
-            "flex h-full min-h-88 cursor-pointer flex-col overflow-y-auto rounded-lg border px-5 transition-colors duration-(--motion-base) ease-crisp sm:px-8",
+            "flex h-full min-h-88 cursor-pointer flex-col overflow-y-auto rounded-lg border px-panel transition-colors duration-(--motion-base) ease-crisp sm:px-column",
             flipped ? "field border-primary" : "border-border bg-popover",
           )}
           tabIndex={0}
@@ -193,24 +193,24 @@ export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardD
           onClick={handleCardClick}
           aria-label="Flashcard. Click, or press space or enter to flip. Use arrow keys to move between cards."
         >
-          <div className="flex shrink-0 grow flex-col py-5">
+          <div className="flex shrink-0 grow flex-col py-panel">
             {flipped ? (
               <div key="answer" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-back">
                 <p className="text-base font-semibold">Correct answer</p>
                 {currentBack?.status === "ready" ? (
                   <>
-                    <div className="mt-2 text-2xl leading-snug font-bold break-words">
+                    <div className="mt-2 text-title break-words">
                       <QuizText text={currentBack.answer} />
                     </div>
-                    <div className="mt-6 border-t-2 border-primary-foreground pt-4">
+                    <div className="mt-block border-t-2 border-primary-foreground pt-4">
                       <p className="text-base font-semibold">Explanation</p>
-                      <div className="measure mt-1 text-base leading-relaxed">
+                      <div className="measure mt-1 text-base">
                         <QuizText text={currentBack.explain} />
                       </div>
                     </div>
                   </>
                 ) : currentBack?.status === "error" ? (
-                  <p role="alert" className="mt-3 text-lg font-semibold" data-testid="text-card-error">
+                  <p role="alert" className="mt-3 text-item" data-testid="text-card-error">
                     {currentBack.message}
                   </p>
                 ) : (
@@ -226,7 +226,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardD
                   <pre> code block, so QuizPrompt keeps the same trust boundary
                   while rendering each snippet as a numbered, highlighted block.
                 */}
-                <div className="text-left text-2xl leading-snug font-bold text-foreground">
+                <div className="text-left text-title text-foreground">
                   <QuizPrompt html={currentCard.q} />
                 </div>
                 {currentCard.kind === "fill-blank" ? (
@@ -238,7 +238,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardD
             )}
           </div>
 
-          <div className={cn("sticky bottom-0 z-10 grid grid-cols-2 items-center gap-2.5 border-t bg-inherit py-3 sm:flex sm:justify-between", flipped ? "border-primary-foreground" : "border-border-subtle")}>
+          <div className={cn("sticky bottom-0 z-10 grid grid-cols-2 items-center gap-2 border-t bg-inherit py-3 sm:flex sm:justify-between", flipped ? "border-primary-foreground" : "border-border-subtle")}>
             <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={() => moveCard(-1)} aria-label="Previous card">
               Previous
             </Button>
@@ -252,7 +252,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardD
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-column gap-y-2 text-sm text-muted-foreground">
         {children}
         {!signedIn ? (
           <p>

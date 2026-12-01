@@ -60,7 +60,7 @@ export function FontSizePanel({
     return (
       <div
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1 shadow-sm",
+          "inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1 shadow-none",
           className,
         )}
         role="group"
@@ -77,7 +77,7 @@ export function FontSizePanel({
             type="button"
             onClick={() => setScope("global")}
             className={cn(
-              "flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
+              "flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
               scope === "global"
                 ? "bg-card text-primary-text font-semibold"
                 : "text-muted-foreground hover:text-foreground",
@@ -91,7 +91,7 @@ export function FontSizePanel({
             type="button"
             onClick={() => setScope("local")}
             className={cn(
-              "flex items-center gap-1 rounded px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
+              "flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-medium transition cursor-pointer select-none",
               scope === "local"
                 ? "bg-card text-primary-text font-semibold"
                 : "text-muted-foreground hover:text-foreground",
@@ -184,9 +184,9 @@ export function FontSizePanel({
           >
             {/* Header */}
             <div
-              className="flex items-center justify-between pb-2 mb-2.5 border-b border-border"
+              className="flex items-center justify-between pb-2 mb-2 border-b border-border"
             >
-              <div className="flex items-center gap-1.5 text-base font-bold tracking-tight text-foreground">
+              <div className="flex items-center gap-1.5 text-base font-semibold text-foreground">
                 <Type size={14} className="text-primary-text" />
                 <span>Text size</span>
               </div>
@@ -274,7 +274,7 @@ export function FontSizePanel({
                   reset();
                 }}
                 disabled={!canReset}
-                className="px-2.5 text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="px-3 text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
                 title={
                   scope === "local"
                     ? "Clear per-page override"
@@ -356,7 +356,7 @@ export function FontSizePanel({
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen} modal={false}>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors outline-hidden cursor-pointer select-none",
+          "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-hidden cursor-pointer select-none",
           isOpen
             ? "text-primary-text bg-primary-subtle font-semibold"
             : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -379,13 +379,13 @@ export function FontSizePanel({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-72 p-2.5 rounded-lg border border-border bg-popover shadow-card z-50"
+        className="w-72 p-3 rounded-lg border border-border bg-popover shadow-card z-50"
       >
         {/* Header */}
         <div
-          className="flex items-center justify-between pb-2 mb-2.5 border-b border-border"
+          className="flex items-center justify-between pb-2 mb-2 border-b border-border"
         >
-          <div className="flex items-center gap-1.5 text-base font-bold tracking-tight text-foreground">
+          <div className="flex items-center gap-1.5 text-base font-semibold text-foreground">
             <Type size={14} className="text-primary-text" />
             <span>Text size</span>
           </div>
@@ -466,7 +466,7 @@ export function FontSizePanel({
               reset();
             }}
             disabled={!canReset}
-            className="px-2.5 text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="px-3 text-xs h-8 text-muted-foreground hover:text-foreground cursor-pointer"
             title={
               scope === "local"
                 ? "Reset this page to global font size"

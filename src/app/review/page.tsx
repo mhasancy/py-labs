@@ -37,11 +37,10 @@ export default async function ReviewPage() {
     : "Miss a question in a lesson quiz and it appears here straight away, ready to answer.";
 
   return (
-    <div className="space-y-10">
-      <div className="space-y-6">
+    <div className="page-stack">
+      <div className="space-y-block">
         <PageHero
           id="review-title"
-          size="work"
           title="Spaced memory review"
           lede="Questions you missed in a quiz or an exam come back here, just before you would forget them."
         />
@@ -73,14 +72,14 @@ export default async function ReviewPage() {
         ]}
       />
 
-      <section aria-labelledby="review-schedule" className="frame gap-y-6">
+      <section aria-labelledby="review-schedule" className="frame gap-y-block">
         <div className="lg:col-span-6">
           <SectionHead
             id="review-schedule"
             title="How the schedule works"
             lede={`A missed question starts again at ${intervalLabel(0)}. Each correct recall moves it one box on, so the wait grows. A wrong answer returns it to the first box.`}
           />
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-2xl text-base text-muted-foreground">
             The schedule follows evidence that spreading practice supports lasting retention. Read{" "}
             <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/">
               Latimier et al.
@@ -100,7 +99,7 @@ export default async function ReviewPage() {
               <div className="flex items-center gap-4 py-3">
                 <span className="w-20 shrink-0 text-base font-semibold tabular-nums">{label}</span>
                 <span
-                  className={box === MASTERED_BOX ? "h-2 rounded-[1px] bg-primary" : "h-2 rounded-[1px] bg-border"}
+                  className={box === MASTERED_BOX ? "h-2 rounded-xs bg-primary" : "h-2 rounded-xs bg-border"}
                   style={{ width: `${8 + (box / MASTERED_BOX) * 60}%` }}
                   aria-hidden="true"
                 />

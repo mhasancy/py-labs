@@ -20,9 +20,9 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
   const [active, setActive] = useState(0);
   const preset = activity.presets[active];
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
+    <div className="space-y-4 rounded-lg border border-border p-panel">
       {activity.tip ? (
-        <p className="flex items-start gap-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 text-base leading-relaxed text-foreground">
+        <p className="flex items-start gap-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 text-base text-foreground">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(activity.tip)}</span>
         </p>
@@ -40,8 +40,8 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
         }
         onChange={setActive}
       />
-      <p className="text-base leading-relaxed text-muted-foreground">{inlineCode(preset.about)}</p>
-      <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-base leading-relaxed text-foreground">
+      <p className="text-base text-muted-foreground">{inlineCode(preset.about)}</p>
+      <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-base text-foreground">
         <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
         <span>
           <strong className="text-primary-text">Your turn: </strong>
@@ -52,7 +52,7 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
       {/* No caption: the stepper already names the example, so the editor header keeps its default "Python". */}
       <CodeCard key={preset.label} code={preset.code} flush />
       {preset.tip ? (
-        <p className="flex items-start gap-2 text-base leading-relaxed text-muted-foreground">
+        <p className="flex items-start gap-2 text-base text-muted-foreground">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(preset.tip)}</span>
         </p>
@@ -105,7 +105,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
               </div>
               <div role="status" aria-live="polite">
                 {done ? (
-                  <p className="pop-in flex items-start gap-2 border-t border-border-subtle pt-3 text-base leading-relaxed text-foreground">
+                  <p className="pop-in flex items-start gap-2 border-t border-border-subtle pt-4 text-base text-foreground">
                     {correct ? (
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-text" aria-hidden="true" />
                     ) : (
@@ -138,12 +138,12 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
   const [active, setActive] = useState(0);
   const tab = activity.tabs[active];
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
+    <div className="space-y-4 rounded-lg border border-border p-panel">
       <Stepper index={active} count={activity.tabs.length} noun="Language" title={`Python vs ${tab.name}`} onChange={setActive} />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2 rounded-lg border border-primary-border bg-primary-subtle p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-sm font-bold text-primary-text">
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-primary-text">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Python
             </span>
             <span className="rounded-sm border border-primary-border bg-card px-1.5 py-0.5 font-mono text-xs text-primary-text">
@@ -155,10 +155,10 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
         </div>
         <div key={tab.name} className="slide-up space-y-2 rounded-lg border border-border bg-muted p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-bold text-foreground">{tab.name}</span>
+            <span className="text-sm font-semibold text-foreground">{tab.name}</span>
             <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
           </div>
-          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-code-ground p-3 font-mono text-code leading-relaxed text-syn-fg">
+          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-code-ground p-3 font-mono text-code text-syn-fg">
             {tab.code}
           </pre>
           <p className="text-base text-foreground">{inlineCode(tab.note)}</p>
@@ -190,7 +190,7 @@ export function MythCards({ activity }: { activity: MythActivity }) {
                   return next;
                 })
               }
-              className={`press flex h-full min-h-32 w-full flex-col items-start gap-2 rounded-md border p-5 text-left transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border ${
+              className={`press flex h-full min-h-32 w-full flex-col items-start gap-2 rounded-md border p-panel text-left transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border ${
                 open ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle hover:border-primary-border"
               }`}
             >
@@ -198,7 +198,7 @@ export function MythCards({ activity }: { activity: MythActivity }) {
                 {open ? "What really happens" : "Misconception"}
                 <RefreshCw className="h-3 w-3" aria-hidden="true" />
               </span>
-              <span key={open ? "truth" : "myth"} className={`pop-in text-base leading-relaxed text-foreground ${open ? "" : "font-semibold"}`}>
+              <span key={open ? "truth" : "myth"} className={`pop-in text-base text-foreground ${open ? "" : "font-semibold"}`}>
                 {inlineCode(open ? entry.truth : entry.myth)}
               </span>
               {!open ? <span className="mt-auto text-sm font-semibold text-danger-text">Tap to see why</span> : null}

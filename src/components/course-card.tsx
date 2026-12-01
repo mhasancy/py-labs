@@ -34,7 +34,7 @@ export function CourseCard({
   return (
     <div
       className={cn(
-        "frame w-full gap-y-6 py-4 sm:py-6 lg:items-start",
+        "frame w-full gap-y-block py-4 sm:py-block lg:items-start",
         open ? null : "border-t border-dashed border-border",
       )}
       data-testid={`course-card-${course.id}`}
@@ -72,7 +72,7 @@ export function CourseCard({
       </div>
 
       {open ? (
-        <ul className="grid content-start gap-x-8 sm:grid-cols-2 lg:col-span-6" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
+        <ul className="grid content-start gap-x-column sm:grid-cols-2 lg:col-span-6" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
           {modules.map((unit) => (
             <li key={unit.id} className="sheet-line">
               <Link

@@ -43,7 +43,7 @@ export default async function ReferenceEntryPage({
   const next = group.entries[position + 1];
 
   return (
-    <article className="frame-xl gap-y-8">
+    <article className="frame-xl max-xl:gap-y-block">
       <div className="xl:col-span-12">
         <PageHero
           id="reference-entry-title"
@@ -78,7 +78,7 @@ export default async function ReferenceEntryPage({
         </ul>
       </nav>
 
-      <div className="min-w-0 space-y-8 xl:col-span-9">
+      <div className="min-w-0 space-y-group xl:col-span-9">
         <CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />
 
         <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: entry.description }} />
@@ -88,9 +88,9 @@ export default async function ReferenceEntryPage({
             <SectionHead id="reference-params" title="Parameters" />
             <dl className="border-b border-border-subtle">
               {entry.params.map((param) => (
-                <div key={param.name} className="grid gap-x-8 gap-y-1 border-t border-border-subtle py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                <div key={param.name} className="grid gap-x-column gap-y-1 border-t border-border-subtle py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
                   <dt className="font-mono text-base font-semibold text-syn-fg">{param.name}</dt>
-                  <dd className="prose-lesson text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: param.desc }} />
+                  <dd className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: param.desc }} />
                 </div>
               ))}
             </dl>
@@ -99,7 +99,7 @@ export default async function ReferenceEntryPage({
 
         <section aria-labelledby="reference-returns" className="space-y-3">
           <SectionHead id="reference-returns" title="Returns" />
-          <div className="prose-lesson text-base leading-relaxed" dangerouslySetInnerHTML={{ __html: entry.returns }} />
+          <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: entry.returns }} />
         </section>
 
         <section aria-labelledby="reference-try" className="space-y-4">
@@ -109,11 +109,11 @@ export default async function ReferenceEntryPage({
         </section>
 
         {entry.notes?.length ? (
-          <section aria-labelledby="reference-notes" className="space-y-2">
+          <section aria-labelledby="reference-notes" className="space-y-4">
             <h2 id="reference-notes" className="text-title">
               Worth knowing
             </h2>
-            <ul className="prose-lesson space-y-2 text-base leading-relaxed">
+            <ul className="prose-lesson space-y-2 text-base">
               {entry.notes.map((note) => (
                 <li key={note} className="list-none" dangerouslySetInnerHTML={{ __html: note }} />
               ))}
@@ -122,11 +122,11 @@ export default async function ReferenceEntryPage({
         ) : null}
 
         {entry.related?.length ? (
-          <section aria-labelledby="reference-related" className="space-y-2">
+          <section aria-labelledby="reference-related" className="space-y-4">
             <h2 id="reference-related" className="text-title">
               Related entries
             </h2>
-            <ul className="flex flex-wrap gap-x-6">
+            <ul className="flex flex-wrap gap-x-block">
               {entry.related.map((relatedId) => {
                 const target = getReferenceEntry(relatedId);
                 return target ? (

@@ -133,8 +133,8 @@ function AchievementCard({
         <Icon size={19} aria-hidden="true" />
       </span>
       <div className="flex min-w-0 flex-col">
-        <h3 className="text-lg leading-snug font-bold tracking-tight">{achievement.title}</h3>
-        <p className="mt-0.5 text-base leading-relaxed text-muted-foreground">{achievement.body}</p>
+        <h3 className="text-subtitle">{achievement.title}</h3>
+        <p className="text-base text-muted-foreground">{achievement.body}</p>
         {earned ? <p className="mt-1 text-sm font-semibold text-success-text">Earned {formatDate(earnedAt)}</p> : null}
         {stats ? (
           <div className="mt-auto space-y-1.5 pt-3">
@@ -192,7 +192,7 @@ function AchievementTier({
   return (
     <section aria-labelledby={id} className="frame gap-y-4">
       <SectionHead id={id} title={title} lede={lede ?? `${achievements.length} ${achievements.length === 1 ? "badge" : "badges"}`} className="content-start lg:col-span-3" />
-      <ul className="grid gap-x-8 border-b border-border md:grid-cols-2 lg:col-span-9">
+      <ul className="grid gap-x-column border-b border-border md:grid-cols-2 lg:col-span-9">
         {achievements.map((achievement) => (
           <li key={achievement.code}>{render(achievement)}</li>
         ))}
@@ -209,7 +209,7 @@ export default async function AchievementsPage() {
   if (!user) {
     const all = ACHIEVEMENTS;
     return (
-      <div className="space-y-8">
+      <div className="space-y-group">
         <PageHero
           id="achievements-title"
           title="Milestones worth keeping"
@@ -227,7 +227,7 @@ export default async function AchievementsPage() {
         />
         <section aria-labelledby="achievements-catalogue" className="space-y-4">
           <SectionHead id="achievements-catalogue" title="Every badge" />
-          <ul className="grid gap-x-8 border-b border-border sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-column border-b border-border sm:grid-cols-2 lg:grid-cols-3">
             {all.map((achievement) => (
               <li key={achievement.code}>
                 <AchievementCard achievement={achievement} />
@@ -280,7 +280,7 @@ export default async function AchievementsPage() {
   });
 
   return (
-    <div className="space-y-10">
+    <div className="page-stack">
       <PageHero
         id="achievements-title"
         title="Achievements"

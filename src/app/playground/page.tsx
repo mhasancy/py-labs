@@ -41,11 +41,11 @@ export default async function PlaygroundPage({
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
       />
-      <div className="mt-3 grid gap-x-8 gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <p className="text-sm text-muted-foreground">
           <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane.
         </p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
+        <ul className="flex flex-wrap gap-x-block gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
           {KEYS.map((item) => (
             <li key={item.does} className="flex items-center gap-2 text-sm">
               <span className="flex items-center gap-1">

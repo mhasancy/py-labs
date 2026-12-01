@@ -58,7 +58,7 @@ export function NoteEditor({
   if (!signedIn) {
     return (
       // A quiet row, not a full-width call to action: notes are optional and sit beside the lesson's main steps.
-      <div className="mt-12 flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-section flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-title">Your notes</h2>
           <p className="text-base text-muted-foreground">Sign in to keep private notes alongside this lesson.</p>
@@ -73,11 +73,11 @@ export function NoteEditor({
   const statusText = isPending || status === "saving" ? "Saving" : "Saved";
 
   return (
-    <section className="mt-16 border-t border-border pt-6">
+    <section className="mt-section border-t border-border pt-block">
       <div className="flex items-baseline justify-between gap-4">
         <div>
           <h2 className="text-title">Your notes</h2>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Keep the details you want to revisit in one place.{" "}
             <Link href="/notes" className="text-link font-medium">
               All your notes
@@ -106,7 +106,7 @@ export function NoteEditor({
         rows={7}
         maxLength={8000}
         placeholder="Write a note about this lesson…"
-        className="mt-4 min-h-36 w-full resize-y rounded-md border border-input bg-popover px-4 py-3 text-base leading-relaxed outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary"
+        className="mt-4 min-h-36 w-full resize-y rounded-md border border-input bg-popover px-4 py-3 text-base outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary"
         data-testid="input-note"
       />
     </section>

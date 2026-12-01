@@ -69,7 +69,7 @@ export default async function CertificatePage({ params }: Params) {
       { label: "Score 80% on the final exam", pass: finalPassed, value: `${finalScore}%` },
     ];
     return (
-      <div className="space-y-5">
+      <div className="page-stack">
           <PageHero
             crumbs={<Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: course.name }]} />}
             id="certificate-title"
@@ -84,9 +84,9 @@ export default async function CertificatePage({ params }: Params) {
           {checks.map((check, index) => (
             <li key={check.label} className="line" data-state={check.pass ? "done" : index === checks.findIndex((item) => !item.pass) ? "now" : undefined}>
               <span className="line-no pl-3">{index + 1}</span>
-              <div className="flex items-center gap-4 py-2.5 pr-3">
-                <span className="min-w-0 flex-1 text-lg font-bold tracking-tight">{check.label}</span>
-                <span className="text-lg font-bold tabular-nums">{check.value}</span>
+              <div className="flex items-center gap-4 py-3 pr-3">
+                <span className="min-w-0 flex-1 text-item">{check.label}</span>
+                <span className="text-item tabular-nums">{check.value}</span>
                 <span className="flex size-5 items-center justify-center" aria-hidden="true">
                   {check.pass ? <Check size={20} className="text-success-text" /> : null}
                 </span>
@@ -95,17 +95,17 @@ export default async function CertificatePage({ params }: Params) {
             </li>
           ))}
         </ol>
-        <div className="grid gap-x-8 gap-y-8 pt-2 md:grid-cols-2">
+        <div className="grid gap-x-column gap-y-group pt-2 md:grid-cols-2">
           {!courseComplete ? (
-            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-3">
+            <section aria-labelledby="certificate-lessons" className="border-t-2 border-foreground pt-4">
               <h2 id="certificate-lessons" className="text-subtitle">
                 Complete every lesson
               </h2>
-              <p className="mt-1 text-base text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {lessonsLeft} lesson{lessonsLeft === 1 ? " remains" : "s remain"}.
               </p>
               <Progress value={(lessonsCompleted / LESSONS.length) * 100} label="Lessons completed" className="mt-3" />
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <ButtonLink
                   href={nextIncompleteLesson ? lessonHref(nextIncompleteLesson.id) : courseHref(course.id)}
                   className="max-w-full"
@@ -121,17 +121,17 @@ export default async function CertificatePage({ params }: Params) {
             </section>
           ) : null}
           {!finalPassed ? (
-            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-3">
+            <section aria-labelledby="certificate-final" className="border-t-2 border-foreground pt-4">
               <h2 id="certificate-final" className="text-subtitle">
                 Score 80% on the final exam
               </h2>
-              <p className="mt-1 text-base text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {finalExam
                   ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
                   : `Take the final exam covering all ${modules.length} modules of ${course.name} to certify your skills.`}
               </p>
               <Progress value={finalScore} label="Final exam score" className="mt-3" />
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <ButtonLink href={finalExamHref(course.id)} data-testid="button-take-final-exam">
                   <Pointer /> {finalExam ? "Retake final exam" : "Take final exam"}
                 </ButtonLink>
@@ -147,7 +147,7 @@ export default async function CertificatePage({ params }: Params) {
   }
 
   return (
-    <div className="certificate-page space-y-8">
+    <div className="certificate-page page-stack">
       <PageHero
         id="certificate-title"
         title="Your certificate is ready"
@@ -158,10 +158,10 @@ export default async function CertificatePage({ params }: Params) {
         id="certificate"
         data-testid="certificate"
         aria-label="Certificate of completion"
-        className="certificate mx-auto flex w-full max-w-5xl flex-col justify-between gap-10 rounded-lg border border-highlight-border bg-highlight-subtle p-6 sm:p-12 lg:min-h-[44rem]"
+        className="certificate mx-auto flex w-full max-w-5xl flex-col justify-between gap-section rounded-lg border border-highlight-border bg-highlight-subtle p-panel sm:p-section lg:min-h-[44rem]"
       >
-        <div className="flex items-start justify-between gap-6">
-          <p className="flex items-center gap-4 text-xl font-bold tracking-tight">
+        <div className="flex items-start justify-between gap-block">
+          <p className="flex items-center gap-4 text-subtitle">
             <Logo size={44} className="text-primary" /> PyLabs
           </p>
           <p className="text-right text-base text-muted-foreground">Certificate of completion</p>
@@ -170,15 +170,15 @@ export default async function CertificatePage({ params }: Params) {
           <p className="text-lede text-muted-foreground">This certifies that</p>
           <h2 className="text-headline">{issuance.recipient_name}</h2>
           <p className="mt-4 text-lede">
-            has completed <span className="font-bold">{course.name}</span>
+            has completed <span className="font-semibold">{course.name}</span>
           </p>
-          <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-xl text-base text-muted-foreground">
             The course lessons were completed and the server-scored final exam was passed with a score of at least 80%.
           </p>
         </div>
         <div className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <dl className="grid flex-1 gap-x-8 gap-y-4 text-base sm:grid-cols-[auto_auto_minmax(0,1fr)]">
+          <div className="flex flex-wrap items-end justify-between gap-x-column gap-y-block">
+            <dl className="grid flex-1 gap-x-column gap-y-4 text-base sm:grid-cols-[auto_auto_minmax(0,1fr)]">
               <div>
                 <dt className="text-sm text-muted-foreground">Issue date</dt>
                 <dd className="font-semibold">{formatDate(completionAt)}</dd>
@@ -203,7 +203,7 @@ export default async function CertificatePage({ params }: Params) {
               }))}
             />
           </div>
-          <p className="border-t border-highlight-border pt-3 text-sm">
+          <p className="border-t border-highlight-border pt-4 text-sm">
             <a className="font-semibold underline underline-offset-4" href={`/certificate/verify/${verificationId}`}>
               Verify this certificate
             </a>

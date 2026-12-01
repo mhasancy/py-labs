@@ -283,7 +283,7 @@ export function TraceDemo({ className }: { className?: string }) {
             <caption className="sr-only">Trace table: n, n % 2 and total after each turn of the loop</caption>
             <thead>
               <tr className="h-11 border-b border-border text-left text-xs text-muted-foreground">
-                <th scope="col" className="pl-8 font-mono font-medium">n</th>
+                <th scope="col" className="pl-column font-mono font-medium">n</th>
                 <th scope="col" className="font-mono font-medium">n % 2</th>
                 <th scope="col" className="pr-4 font-mono font-medium">total</th>
               </tr>
@@ -295,7 +295,7 @@ export function TraceDemo({ className }: { className?: string }) {
                 const here = row !== undefined && i === step.rows.length - 1 && step.line >= 3 && step.line <= 5;
                 return (
                   <tr key={i} className={cn("h-9 border-b border-border-subtle", here && "bg-primary-subtle")}>
-                    <td className="relative pl-8">
+                    <td className="relative pl-column">
                       {here ? <Pointer className="absolute top-1/2 left-4 -translate-y-1/2 text-primary-text" /> : null}
                       {row?.n ?? <span className="text-muted-foreground">-</span>}
                     </td>

@@ -14,7 +14,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
       title={lesson.title}
       lede={lesson.summary}
       facts={
-        <ul className="flex flex-wrap gap-x-6 gap-y-1" aria-label="About this lesson">
+        <ul className="flex flex-wrap gap-x-block gap-y-1" aria-label="About this lesson">
           {lesson.moduleNumber && lesson.lessonNumber ? (
             <li>
               Module {lesson.moduleNumber}, lesson {lesson.lessonNumber}
@@ -28,7 +28,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
       panel={
         learn.length > 0 ? (
           <div>
-            <p id="lesson-learn" className="pb-1 text-base font-bold">
+            <p id="lesson-learn" className="pb-1 text-base font-semibold">
               What you will learn
             </p>
             <ul className="divide-y divide-border-subtle" aria-labelledby="lesson-learn">

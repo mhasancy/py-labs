@@ -53,15 +53,15 @@ function Question({
   const promptId = `${question.id}-prompt`;
 
   return (
-    <Card className="space-y-4 p-5 sm:p-6">
+    <Card className="space-y-4 p-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-muted-foreground">Question {number}</p>
         {question.difficulty ? <Badge className="capitalize">{question.difficulty}</Badge> : null}
       </div>
-      <div id={promptId} className="space-y-3 text-base font-semibold leading-snug text-foreground">
+      <div id={promptId} className="space-y-3 text-base font-semibold text-foreground">
         <QuizPrompt html={question.q} />
       </div>
-      <ul role="list" aria-labelledby={promptId} aria-busy={busy} className="grid gap-2.5">
+      <ul role="list" aria-labelledby={promptId} aria-busy={busy} className="grid gap-2">
         {question.options.map((option, index) => {
           const state = !answered ? "idle" : index === answer ? "correct" : index === chosen ? "wrong" : "other";
           return (
@@ -71,7 +71,7 @@ function Question({
                 aria-pressed={chosen === index}
                 disabled={answered || busy}
                 onClick={() => onChoose(index)}
-                className={`flex w-full items-center gap-3 rounded-md border p-3.5 text-left text-base leading-relaxed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
+                className={`flex w-full items-center gap-3 rounded-md border p-4 text-left text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
               >
                 <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs text-muted-foreground">
                   {LETTERS[index] ?? index + 1}
@@ -88,10 +88,10 @@ function Question({
       <div role="status" aria-live="polite">
         {answered ? (
           <div className={`space-y-1.5 rounded-md border p-4 ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}>
-            <p className={`text-sm font-bold ${correct ? "text-success-text" : "text-danger-text"}`}>
+            <p className={`text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
               {correct ? "Correct." : `Not quite. The answer is ${LETTERS[answer ?? -1] ?? "marked above"}.`}
             </p>
-            {explanation ? <p className="text-base leading-relaxed text-foreground">{inlineCode(explanation)}</p> : null}
+            {explanation ? <p className="text-base text-foreground">{inlineCode(explanation)}</p> : null}
           </div>
         ) : null}
       </div>
@@ -126,7 +126,7 @@ export function SelfCheckSection({
       <p className="text-sm font-semibold text-muted-foreground">
         {answered} of {questions.length} answered
       </p>
-      <ol className="space-y-5">
+      <ol className="space-y-block">
         {questions.map((question, index) => (
           <li key={question.id}>
             <Question

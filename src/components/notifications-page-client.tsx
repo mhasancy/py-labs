@@ -104,13 +104,12 @@ export function NotificationsPageClient({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="page-stack">
       <p role="status" aria-live="polite" className="sr-only">{status}</p>
       <p role="alert" className={cn("text-base text-danger-text", mutationError ? null : "sr-only")}>{mutationError}</p>
 
       <PageHero
         id="notifications-title"
-        size="work"
         title="Notifications"
         lede={
           isSignedIn
@@ -127,7 +126,7 @@ export function NotificationsPageClient({
         }
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-block gap-y-2">
       <div className="tabs flex-1 max-sm:basis-full" role="group" aria-label="Filter notifications">
         {(
           [
@@ -179,13 +178,13 @@ export function NotificationsPageClient({
                 id={`notification-${item.id}`}
                 data-testid={`notification-card-${item.id}`}
                 className={cn(
-                  "grid scroll-mt-24 gap-y-0.5 border-t border-border py-2.5 first:border-t-0",
+                  "grid scroll-mt-24 gap-y-0.5 border-t border-border py-3 first:border-t-0",
                   isHighlighted ? "bg-primary-subtle px-4" : null,
                 )}
               >
                 {/* One line for what it is and when, one for what it says and what can be done. */}
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-                  <h2 className="flex items-baseline gap-2 text-lg leading-snug font-bold tracking-tight">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-block">
+                  <h2 className="flex items-baseline gap-2 text-item">
                     {!item.isRead ? <Pointer className="text-sm text-primary-text" /> : null}
                     {item.title}
                     {!item.isRead ? <span className="sr-only">, unread</span> : null}
@@ -198,8 +197,8 @@ export function NotificationsPageClient({
                   </p>
                 </div>
 
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-1">
-                  <div className="measure text-base leading-relaxed break-words whitespace-pre-wrap">{item.message}</div>
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-block gap-y-1">
+                  <div className="measure text-base break-words whitespace-pre-wrap">{item.message}</div>
 
                   <div className="ml-auto flex flex-wrap items-center gap-2">
                     {item.link && !item.link.startsWith("/logs") ? (
@@ -252,7 +251,7 @@ export function NotificationsPageClient({
             );
           })
         ) : (
-          <div className="my-6 space-y-2 py-1">
+          <div className="my-block space-y-2 py-1">
             <h2 className="text-subtitle">
               {filter === "unread" ? "No unread notifications" : "No notifications yet"}
             </h2>

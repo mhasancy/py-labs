@@ -3,7 +3,7 @@ import { PageHeroSkeleton, RowsSkeleton } from "@/components/run-it";
 
 export default function SearchLoading() {
   return (
-    <div className="space-y-8" role="status" aria-label="Loading search" aria-live="polite">
+    <div className="page-stack" role="status" aria-label="Loading search" aria-live="polite">
       <PageHeroSkeleton />
       <Skeleton className="h-12 w-full max-w-2xl" />
       <RowsSkeleton rows={5} />

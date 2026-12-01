@@ -65,7 +65,7 @@ export function AdminConfirmModal({
     <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2.5">
+          <DialogTitle className="flex items-center gap-2">
             {getIcon()}
             {title}
           </DialogTitle>

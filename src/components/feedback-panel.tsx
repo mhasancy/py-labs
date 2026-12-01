@@ -124,12 +124,12 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
             <div
               className="flex items-center justify-between pb-2"
             >
-              <h2 id="feedback-title" className="text-lg font-bold tracking-tight text-foreground">Send feedback</h2>
+              <h2 id="feedback-title" className="text-subtitle text-foreground">Send feedback</h2>
               <Button variant="ghost" size="sm" onClick={close} aria-label="Close feedback" className="h-7 w-7 p-0 cursor-pointer"><X size={14} /></Button>
             </div>
             <p
               id="feedback-privacy"
-              className="text-xs text-muted-foreground leading-relaxed"
+              className="text-xs text-muted-foreground"
             >
               Messages and optional screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
             </p>
@@ -173,8 +173,8 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
                   {screenshot ? (
                     <div className="relative rounded-lg border border-border p-1 bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={screenshot} alt="Screenshot to be sent with feedback" className="max-h-28 w-full rounded object-contain" />
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setScreenshot(null)} aria-label="Remove screenshot" className="absolute top-1 right-1 bg-card shadow-sm cursor-pointer"><Trash2 size={14} /></Button>
+                      <img src={screenshot} alt="Screenshot to be sent with feedback" className="max-h-28 w-full rounded-sm object-contain" />
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setScreenshot(null)} aria-label="Remove screenshot" className="absolute top-1 right-1 bg-card shadow-none cursor-pointer"><Trash2 size={14} /></Button>
                     </div>
                   ) : (
                     <Button variant="ghost" size="sm" type="button" disabled={processingImage || isPending} onClick={() => fileInputRef.current?.click()} className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"><Camera size={13} className="mr-1" />Attach screenshot</Button>

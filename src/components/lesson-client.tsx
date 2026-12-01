@@ -71,7 +71,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
 
   return (
     <div
-      className={`rounded-lg border p-5 transition-colors duration-(--motion-quick) ease-crisp sm:p-6 ${
+      className={`rounded-lg border p-panel transition-colors duration-(--motion-quick) ease-crisp ${
         done ? "border-success-border bg-success-subtle" : "border-border"
       }`}
       data-testid="lesson-completion-panel"
@@ -85,7 +85,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
             <Circle size={22} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           )}
           <div>
-            <h3 className="text-xl font-bold tracking-tight text-foreground">{done ? "Lesson complete" : "Finished this lesson?"}</h3>
+            <h3 className="text-subtitle text-foreground">{done ? "Lesson complete" : "Finished this lesson?"}</h3>
             <p className="text-base text-muted-foreground">
               {done
                 ? `Saved to your progress. You earned ${lessonXp} XP for this lesson.`

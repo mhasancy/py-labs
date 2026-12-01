@@ -67,17 +67,16 @@ export default async function FilesPage() {
 
 
   return (
-    <div className="space-y-8">
+    <div className="page-stack">
       <DriveRefresh />
       <PageHero
         id="files-title"
-        size="work"
         title="PyLabs Drive"
         lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
         panel={
           <div data-testid="storage-meter">
             <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-base">
-              <span className="font-bold tabular-nums">
+              <span className="font-semibold tabular-nums">
                 {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
               </span>
               <span className="text-sm text-muted-foreground tabular-nums">
@@ -90,10 +89,10 @@ export default async function FilesPage() {
         }
       />
 
-      <div className="frame-xl gap-y-10">
-        <div className="min-w-0 space-y-10 xl:col-span-8">
+      <div className="frame-xl gap-y-section">
+        <div className="min-w-0 space-y-section xl:col-span-8">
           <section aria-labelledby="files-yours" className="space-y-4">
-            <SectionHead id="files-yours" size="md" title="Your files" />
+            <SectionHead id="files-yours" title="Your files" />
             <FileList
               files={files}
               emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
@@ -103,7 +102,6 @@ export default async function FilesPage() {
           <section aria-labelledby="files-shared" className="space-y-4" data-testid="shared-with-me">
             <SectionHead
               id="files-shared"
-              size="md"
               title="Shared with you"
               lede="Files other learners have deliberately made available to your ID."
             />
@@ -112,7 +110,7 @@ export default async function FilesPage() {
         </div>
 
         <section aria-labelledby="files-upload" className="space-y-4 max-xl:order-first xl:col-span-4">
-          <h2 id="files-upload" className="text-subtitle">
+          <h2 id="files-upload" className="text-title">
             Add a file
           </h2>
           <FileUploader
@@ -124,7 +122,7 @@ export default async function FilesPage() {
           />
           <details className="text-sm text-muted-foreground">
             <summary className="text-link inline-flex min-h-8 cursor-pointer items-center font-semibold">Accepted file types</summary>
-            <p className="pt-1 font-mono text-xs leading-relaxed break-words">{ALLOWED_EXTENSIONS.join(" ")}</p>
+            <p className="pt-1 font-mono text-xs break-words">{ALLOWED_EXTENSIONS.join(" ")}</p>
           </details>
         </section>
       </div>

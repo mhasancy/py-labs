@@ -83,7 +83,7 @@ export function Select({
           <SelectItem
             key={option.value}
             value={option.value}
-            className="cursor-pointer rounded-md py-2 pr-8 pl-2.5 text-sm text-foreground focus:bg-muted focus:text-foreground"
+            className="cursor-pointer rounded-md py-2 pr-column pl-3 text-sm text-foreground focus:bg-muted focus:text-foreground"
           >
             {option.label}
           </SelectItem>

@@ -30,18 +30,15 @@ export default async function ReferenceGroupPage({
   if (!group) notFound();
 
   return (
-    <div className="space-y-8">
-      <div>
-
-        <PageHero
-          crumbs={<Crumbs items={[{ label: "Reference", href: "/reference" }, { label: group.label }]} />}
-          id="reference-group-title"
-          title={group.label}
-          lede={`${group.blurb} ${group.entries.length} entries.`}
-        />
-      </div>
+    <div className="page-stack">
+      <PageHero
+        crumbs={<Crumbs items={[{ label: "Reference", href: "/reference" }, { label: group.label }]} />}
+        id="reference-group-title"
+        title={group.label}
+        lede={`${group.blurb} ${group.entries.length} entries.`}
+      />
       <section aria-label={`${group.label} entries`}>
-        <ul className="grid gap-x-8 border-b border-border-subtle lg:grid-cols-2">
+        <ul className="grid gap-x-column border-b border-border-subtle lg:grid-cols-2">
           {group.entries.map((entry) => (
             <li key={entry.id} className="border-t border-border-subtle first:border-t-0 lg:nth-2:border-t-0">
               <Link
@@ -50,10 +47,10 @@ export default async function ReferenceGroupPage({
                 data-testid={`link-reference-${entry.id}`}
               >
                 <span className="flex flex-wrap items-baseline gap-x-4">
-                  <code className="text-lg font-semibold text-primary-text">{entry.name}</code>
+                  <code className="text-item text-primary-text">{entry.name}</code>
                   <span className="min-w-0 font-mono text-sm wrap-anywhere text-foreground">{entry.signature}</span>
                 </span>
-                <span className="block text-base leading-normal text-muted-foreground">{entry.summary}</span>
+                <span className="block text-base text-muted-foreground">{entry.summary}</span>
               </Link>
             </li>
           ))}
