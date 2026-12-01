@@ -28,9 +28,9 @@ Template:
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude
 - **Goal:** Owner asked to commit steps 1 to 5, put on code colour Option 1 in light and the last edited code palette in dark on the dark theme's own ground, change nothing but code colour this time, and deploy to a new staging named staging-prod.
 - **Task list:**
-  - [ ] Commit the UI review plan, steps 1 to 5
-  - [ ] Code colours: `--code-ground`, the two palettes, every code surface on that ground
-  - [ ] Rule tests for the colours, typecheck, lint, DESIGN_SYSTEM.md; commit
+  - [x] Commit the UI review plan, steps 1 to 5 (96f63a2)
+  - [x] Code colours: `--code-ground`, the two palettes, every code surface on that ground
+  - [x] Rule tests for the colours, typecheck, lint, DESIGN_SYSTEM.md; commit (8bdebe7)
   - [ ] staging-prod: own D1, R2, runner Worker, secrets, config and scripts
   - [ ] Build, bundle check, deploy runner and app, migrate
   - [ ] Smoke check, TESTING_EVIDENCE.md, this entry; commit
