@@ -183,23 +183,6 @@
 .code-line[data-unwritten]::before {
   visibility: hidden;
 }
-.typed-line {
-  display: block;
-}
-.text-hero .caret {
-  width: 0.4em;
-  height: 0.76em;
-  margin-inline: 0.06em 0;
-  vertical-align: -0.04em;
-  /* A caret takes no room, so a blinking one never moves the words after it. */
-  margin-inline-end: -0.46em;
-}
-.text-hero span:has(+ .caret:not(.caret-late)) {
-  margin-inline-end: 0;
-}
-.text-hero .caret:not(.caret-late) {
-  margin-inline-end: 0.04em;
-}
 .typed-text {
   position: relative;
 }
@@ -213,31 +196,6 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .tc {
-    position: relative;
-    animation: letter-down 1ms steps(1) backwards;
-    animation-delay: calc(260ms + var(--i) * 52ms);
-  }
-  html:not([data-motion="off"]) .tc::after {
-    content: "";
-    position: absolute;
-    inset-block: 0.2em 0.06em;
-    inset-inline-start: calc(100% + 0.06em);
-    width: 0.4em;
-    background: currentColor;
-    opacity: 0;
-    animation: letter-caret 52ms steps(1);
-    animation-delay: calc(260ms + var(--i) * 52ms);
-  }
-  html:not([data-motion="off"]) .text-hero[data-settled] .tc,
-  html:not([data-motion="off"]) .text-hero[data-settled] .tc::after {
-    animation: none;
-  }
-  html:not([data-motion="off"]) .caret-late {
-    animation:
-      letter-down 1ms steps(1) 1660ms backwards,
-      caret-blink 1.06s steps(1) 1660ms infinite;
-  }
   html:not([data-motion="off"]) .typed-text[data-mode="run"] > span:not(.caret) {
     position: relative;
     animation: letter-down 1ms steps(1) backwards;
@@ -269,6 +227,58 @@
 }
 html[data-motion="off"] .caret {
   display: none;
+}
+
+/* ---- Word rotor ------------------------------------------------------------
+   One word of a headline turns over: the old word rises out as the new one
+   rises in, both in the same cell, so the line never holds two widths for
+   longer than the turn. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+}
+@keyframes word-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.4em;
+  }
+}
+.word-rotor {
+  display: inline-grid;
+  justify-items: start;
+}
+.word-rotor > * {
+  grid-area: 1 / 1;
+}
+.word-in {
+  animation: word-in var(--motion-slow) var(--ease-settle);
+}
+.word-out {
+  animation: word-out var(--motion-base) var(--ease-crisp) forwards;
+}
+
+/* ---- Tilt ------------------------------------------------------------------
+   A still 3D pose: the group turns away a little and each child stands a step
+   further forward. A fine pointer adds a lean (--lean-x, --lean-y, set by
+   Tilt), which settles back when it leaves. */
+.tilt {
+  perspective: 60rem;
+}
+.tilt-body {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(14deg + var(--lean-y, 0deg))) rotateY(calc(-18deg + var(--lean-x, 0deg)));
+  transition: transform var(--motion-slow) var(--ease-settle);
+}
+.tilt-body > * {
+  transform-style: preserve-3d;
+}
+.tilt-body > * > :nth-child(2) {
+  transform: translateZ(2.5rem);
+}
+.tilt-body > * > :nth-child(3) {
+  transform: translateZ(5rem);
 }
 
 /* ---- Frame -----------------------------------------------------------------
@@ -1403,10 +1413,11 @@ html.lenis-smooth {
 .statement-words {
   max-width: 72rem;
 }
+/* Each word comes out of a blur as the sentence scrolls into view. */
 @keyframes word-lit {
   from {
-    /* Still AA while it waits. */
-    color: var(--muted-foreground);
+    opacity: 0;
+    filter: blur(0.3em);
   }
 }
 

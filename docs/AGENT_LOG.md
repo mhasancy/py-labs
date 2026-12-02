@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Home word rotator, blur reveal and 3D minimaps
+
+- **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
+- **Goal:** On owner request, change Home: a word rotator instead of the typewriter in the signed-out headline, a blur reveal for the numbers sentence, and a 3D look in the signed-in hero.
+- **Task list:**
+  - [x] Replace `TypedHeadline` with `RotatingHeadline`: the old word rises out as the new one rises in (`word-rotor`). Remove the hero-only typing CSS (`tc`, `caret-late`, hero caret).
+  - [x] Change the scroll-driven `word-lit` from a colour fade to opacity and blur.
+  - [x] Add the `Tilt` primitive and stand the three course minimaps in a still 3D pose that leans toward a fine pointer.
+  - [x] Update the DESIGN_SYSTEM class and primitive tables.
+  - [x] Typecheck, lint and the theme, UI-rule and motion-primitive tests.
+- **Files changed:** `src/components/flow/rotating-headline.tsx` (new), `src/components/flow/typed-headline.tsx` (removed), `src/components/motion/tilt.tsx` (new), `src/components/motion/index.ts`, `src/app/page.tsx`, `src/app/flow.css`, `docs/DESIGN_SYSTEM.md`, this log.
+- **Rationale:** Everything is CSS motion with motion tokens, and there is no animation library. Paused, reduced or held motion keeps the headline as written and the minimaps in their still pose. The headline's accessible name stays fixed. The statement stays scroll-driven, so the page at rest asks for no frames. The statement words now start unreadable mid-reveal instead of AA muted, which the owner chose with the blur reveal.
+- **Risks:** Not checked in a browser or by `pnpm audit:ui`, per the owner's standing preference. Word widths differ, so "at a time" shifts slightly on each turn. `filter` on about 20 spans costs some paint during the scroll.
+- **Rollback:** Revert this commit.
+- **Evidence:** Typecheck, lint and 48 tests in `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts` and `tests/motion-primitives.test.tsx` passed locally. Not recorded in TESTING_EVIDENCE.
+
 ## 2026-12-02: Production deploy of main at 6c2a32f
 
 - **Agent:** Claude Code (Opus 5.5), deploy from a detached clean worktree of `main`.
