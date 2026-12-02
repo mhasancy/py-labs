@@ -183,23 +183,6 @@
 .code-line[data-unwritten]::before {
   visibility: hidden;
 }
-.typed-line {
-  display: block;
-}
-.text-hero .caret {
-  width: 0.4em;
-  height: 0.76em;
-  margin-inline: 0.06em 0;
-  vertical-align: -0.04em;
-  /* A caret takes no room, so a blinking one never moves the words after it. */
-  margin-inline-end: -0.46em;
-}
-.text-hero span:has(+ .caret:not(.caret-late)) {
-  margin-inline-end: 0;
-}
-.text-hero .caret:not(.caret-late) {
-  margin-inline-end: 0.04em;
-}
 .typed-text {
   position: relative;
 }
@@ -213,31 +196,6 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .tc {
-    position: relative;
-    animation: letter-down 1ms steps(1) backwards;
-    animation-delay: calc(260ms + var(--i) * 52ms);
-  }
-  html:not([data-motion="off"]) .tc::after {
-    content: "";
-    position: absolute;
-    inset-block: 0.2em 0.06em;
-    inset-inline-start: calc(100% + 0.06em);
-    width: 0.4em;
-    background: currentColor;
-    opacity: 0;
-    animation: letter-caret 52ms steps(1);
-    animation-delay: calc(260ms + var(--i) * 52ms);
-  }
-  html:not([data-motion="off"]) .text-hero[data-settled] .tc,
-  html:not([data-motion="off"]) .text-hero[data-settled] .tc::after {
-    animation: none;
-  }
-  html:not([data-motion="off"]) .caret-late {
-    animation:
-      letter-down 1ms steps(1) 1660ms backwards,
-      caret-blink 1.06s steps(1) 1660ms infinite;
-  }
   html:not([data-motion="off"]) .typed-text[data-mode="run"] > span:not(.caret) {
     position: relative;
     animation: letter-down 1ms steps(1) backwards;
@@ -271,6 +229,117 @@ html[data-motion="off"] .caret {
   display: none;
 }
 
+/* ---- Word rotor ------------------------------------------------------------
+   One word of a headline turns over: the old word rises out as the new one
+   rises in, both in the same cell, so the line never holds two widths for
+   longer than the turn. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+}
+@keyframes word-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.4em;
+  }
+}
+.word-rotor {
+  display: inline-grid;
+  justify-items: start;
+}
+.word-rotor > * {
+  grid-area: 1 / 1;
+}
+.word-in {
+  animation: word-in var(--motion-slow) var(--ease-settle);
+}
+.word-out {
+  animation: word-out var(--motion-base) var(--ease-crisp) forwards;
+}
+
+/* ---- Lesson lines ----------------------------------------------------------
+   The signed-in hero's minimap, larger, with a crest that keeps running down
+   each course (as on the signed-out field). A mouse names a lesson line and
+   opens it; touch leaves the lines a picture. --rest is each line's own
+   strength, so the crest falls back to it. */
+.lesson-lines {
+  --mm-h: 0.5rem;
+  --mm-gap: 0.3125rem;
+}
+.lesson-lines :is(.mm-bar, .mm-head) {
+  --rest: 0.28;
+}
+.lesson-lines .mm-head {
+  --rest: 0.6;
+}
+.lesson-lines .mm-bar[data-state] {
+  --rest: 1;
+}
+.ll-line {
+  position: relative;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-quick) var(--ease-crisp),
+    translate var(--motion-quick) var(--ease-crisp);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ll-line {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .ll-line:hover {
+    opacity: 1;
+    translate: 0.375rem 0;
+  }
+  .ll-line:hover::after {
+    content: attr(data-title);
+    position: absolute;
+    inset-block-end: calc(100% + 0.375rem);
+    inset-inline-start: 0;
+    z-index: 2;
+    width: max-content;
+    max-width: 16rem;
+    border-radius: var(--radius-sm);
+    background: var(--primary-foreground);
+    color: var(--primary);
+    padding: 0.25rem 0.625rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    pointer-events: none;
+    animation: arrive var(--motion-quick) var(--ease-crisp);
+  }
+  /* The last course stands at the screen's edge, so its names open leftward. */
+  .lesson-lines > :last-child .ll-line:hover::after {
+    inset-inline: auto 0;
+  }
+}
+@keyframes ll-crest {
+  3% {
+    opacity: 1;
+    translate: 0.375rem 0;
+  }
+  14%,
+  100% {
+    opacity: var(--rest);
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .lesson-lines :is(.mm-bar, .mm-head) {
+    animation: ll-crest 7s var(--ease-settle) infinite;
+    animation-delay: calc(var(--i) * 70ms);
+    animation-play-state: paused;
+  }
+  html:not([data-motion="off"]) .lesson-lines[data-live] :is(.mm-bar, .mm-head) {
+    animation-play-state: running;
+  }
+  /* The line under the mouse leaves the crest and stands lit while it is read. */
+  html:not([data-motion="off"]) .lesson-lines .ll-line:hover {
+    animation: none;
+  }
+}
 /* ---- Frame -----------------------------------------------------------------
    Content edges drawn as hairlines, with the pointer where they meet the top. */
 .framed {
@@ -753,8 +822,7 @@ html.lenis-smooth {
 .today {
   min-height: min(44rem, calc(100svh - var(--nav-h)));
   align-content: center;
-}
-@keyframes hero-copy-out {
+}@keyframes hero-copy-out {
   to {
     translate: 0 -14svh;
     opacity: 0.1;
@@ -1403,10 +1471,11 @@ html.lenis-smooth {
 .statement-words {
   max-width: 72rem;
 }
+/* Each word comes out of a blur as the sentence scrolls into view. */
 @keyframes word-lit {
   from {
-    /* Still AA while it waits. */
-    color: var(--muted-foreground);
+    opacity: 0;
+    filter: blur(0.3em);
   }
 }
 

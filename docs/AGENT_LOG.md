@@ -23,6 +23,38 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Leaderboard all-courses view shows each course's leader
+
+- **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
+- **Goal:** On owner request, the season board for all courses shows only the first learner of each course (Foundations and the rest), with a link to each course's full board, then ship the branch to production.
+- **Task list:**
+  - [x] Replace the podium and table on the all-courses season board (live and final) with one card per released course: its leader, XP and a "See the full <course> board" link. All time is unchanged.
+  - [x] Typecheck, lint and the leaderboard page smoke tests.
+  - [ ] Push, merge through a PR and deploy main to production.
+- **Files changed:** `src/app/leaderboard/page.tsx`, this log.
+- **Rationale:** Each leader comes from the same per-course snapshot or archive the course board reads, so the card and the course board never disagree, and names and eligibility are still re-read live. "Your rank" keeps the overall season rank.
+- **Risks:** One snapshot or archive read per released course on this view (cached per 2-hour window for live boards). Not checked in a browser, per the owner's standing preference.
+- **Rollback:** Revert this commit.
+- **Evidence:** Typecheck, lint and `tests/page-smoke.test.tsx` run locally. Not recorded in TESTING_EVIDENCE.
+
+## 2026-12-02: Home word rotator, blur reveal and interactive lesson lines
+
+- **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
+- **Goal:** On owner request, change Home: a word rotator instead of the typewriter in the signed-out headline, a blur reveal for the numbers sentence, and an interactive signed-in hero.
+- **Task list:**
+  - [x] Replace `TypedHeadline` with `RotatingHeadline`: the old word rises out as the new one rises in (`word-rotor`). Remove the hero-only typing CSS (`tc`, `caret-late`, hero caret).
+  - [x] Change the scroll-driven `word-lit` from a colour fade to opacity and blur.
+  - [x] Tried, then withdrawn at the owner's request: 3D `Tilt` minimaps, then the lesson field behind the signed-in hero. The signed-in hero keeps its production layout.
+  - [x] Update the DESIGN_SYSTEM class and primitive tables.
+  - [x] Owner follow-up: `text-hero` line height 0.96 to 1.06, because the headline lines read too tight.
+  - [x] Owner follow-up: the signed-in hero's minimap becomes `LessonLines`, with larger lines (0.5rem) and a crest running down each course like the signed-out field. A mouse can name and open each lesson line, and touch keeps them a picture. The shared `Minimap` is unchanged.
+  - [x] Typecheck, lint and the theme, UI-rule and motion-primitive tests.
+- **Files changed:** `src/components/flow/rotating-headline.tsx` (new), `src/components/flow/typed-headline.tsx` (removed), `src/components/home/lesson-lines.tsx` (new), `src/app/page.tsx`, `src/app/flow.css`, `src/app/system.css`, `docs/DESIGN_SYSTEM.md`, this log.
+- **Rationale:** Everything is CSS motion with motion tokens, and there is no animation library. Paused, reduced or held motion keeps the headline as written and the lesson lines still, and the crest also stops off screen and in a hidden tab. The headline's accessible name stays fixed. The statement stays scroll-driven, so the page at rest asks for no frames. The statement words now start unreadable mid-reveal instead of AA muted, which the owner chose with the blur reveal.
+- **Risks:** Not checked in a browser or by `pnpm audit:ui`, per the owner's standing preference. Word widths differ, so "at a time" shifts slightly on each turn. `filter` on about 20 spans costs some paint during the scroll.
+- **Rollback:** Revert this commit.
+- **Evidence:** Typecheck, lint and 48 tests in `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts` and `tests/motion-primitives.test.tsx` passed locally. Not recorded in TESTING_EVIDENCE.
+
 ## 2026-12-02: Production deploy of main at 6c2a32f
 
 - **Agent:** Claude Code (Opus 5.5), deploy from a detached clean worktree of `main`.

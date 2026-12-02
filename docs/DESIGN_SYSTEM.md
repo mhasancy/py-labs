@@ -265,13 +265,13 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `text-link`, `row-link`, `go-mark` | What can be pressed (Links) |
 | `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head` |
 | `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
-| `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
+| `lesson-lines`, `ll-line` | Signed-in Home hero: the three courses as larger minimap lines with a running crest; a mouse names a lesson line and opens it (`LessonLines`) || `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
 | `sheets`, `sheet`, `sheet-in`, `sheet-row` | Course sheets that stack (Home, courses); a row fills from the left when pointed at |
-| `caret`, `tc`, `typed-text` | Typing: letters hold their place and appear in order (`TypedHeadline`, `TypedText`). The caret is gone under reduced or paused motion |
+| `caret`, `typed-text` | Typing: letters hold their place and appear in order (`TypedText`). The caret is gone under reduced or paused motion |
+| `word-rotor` (+ `word-in`, `word-out`) | One headline word turns over, the old rising out as the new rises in (`RotatingHeadline` on Home). Reduced, paused or held motion keeps the headline as written |
 | `wrf` (+ `wrf-stage`, `wrf-window`, `wrf-steps`) | The scroll-typed program on Home (`WriteRunFix`) |
 | `framed` | Content edges of a Home section as hairlines |
-| `statement`, `statement-words` | A sentence lit word by word; every word stays AA |
-| `signed` | The certificate name is written as it arrives |
+| `statement`, `statement-words` | A sentence revealed word by word out of a blur as it scrolls in; at rest it is simply there || `signed` | The certificate name is written as it arrives |
 | `flood` (+ `flood-stage`, `flood-layer`, `flood-over`) | The wedge grows until it is the screen |
 | `scroll-cue` | A shade on the side of a row or table that goes on past its edge |
 | `bench-fit`, `quiz-page` | A bench that is one screen; a quiz whose head steps aside while it runs and on its result |
@@ -312,7 +312,6 @@ In Tailwind write `duration-(--motion-quick) ease-crisp`. `src/components/motion
 | `Counter` | Counts up to its value once on screen; screen readers and the server get the final value | 0.6 KB |
 | `Reveal` | Rises in once when scrolled to; only content still below the fold at hydration is hidden | 0.4 KB, no Motion |
 | `Magnetic` | Wraps a control so it leans toward a fine pointer and settles back | 0.4 KB |
-
 Browse pages (`isBrowsePage` in `src/lib/flow.ts`) scroll with inertia for a wheel (`SmoothScroll`, Lenis, loaded only where it runs, frames only while the page is being scrolled), and Home's signed-out hero loads its WebGL scene after first paint (`LessonField`). Scroll scenes are CSS scroll-driven animation plus `useScrollFrame`, which samples once a frame and writes attributes or custom properties, so scrolling never re-renders React. GSAP is not used. Reading, coding, assessments and admin have no scroll motion at all, and one WebGL context is the most any page holds.
 
 ## Speed
