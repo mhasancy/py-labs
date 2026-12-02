@@ -5,6 +5,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import { runnerOrigin } from "../runner/script/test-origins.mjs";
 
 const port = Number(process.env.E2E_PORT ?? 3210);
 const smsPort = port + 1;
@@ -22,7 +23,7 @@ const env = {
   // Refresh only this harness's explicitly named local synthetic operator.
   SEED_UPDATE_EXISTING_ADMIN: "true",
   NEXT_PUBLIC_APP_URL: `http://127.0.0.1:${port}`,
-  NEXT_PUBLIC_PYTHON_RUNNER_URL: "http://127.0.0.1:8788/python-runner.html",
+  NEXT_PUBLIC_PYTHON_RUNNER_URL: `${runnerOrigin}/python-runner.html`,
   PBKDF2_ITERATIONS: "600000", PBKDF2_VALIDATED_ITERATIONS: "600000",
   RECOVERY_PEPPER: randomBytes(32).toString("hex"), RATE_LIMIT_SECRET: randomBytes(32).toString("hex"),
   SMS_GATEWAY_URL: `http://127.0.0.1:${smsPort}/sms`, SMS_API_KEY: gatewayToken,

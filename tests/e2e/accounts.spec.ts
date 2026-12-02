@@ -272,6 +272,7 @@ test("a recovery number can be saved, masked and removed again", async ({
 
 test("a number that is not a number is refused", async ({ page }) => {
   await signUp(page, uniqueUsername("badphone"), GOOD_PASSWORD);
+  await page.goto("/account");
   await page.getByTestId("input-phone").fill("not a phone at all");
   await page.getByTestId("button-save-phone").click();
   await expect(page.getByTestId("text-phone-status")).toContainText(

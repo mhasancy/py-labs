@@ -56,12 +56,37 @@ describe("atomic authentication security", () => {
     expect(await auth.changePasswordConditionally(userId, current.passwordHash, "rotated-hash")).toBe(true);
     await expect(queries.createSession(userId, "C".repeat(43), 30, current.passwordHash)).rejects.toThrow("Credentials changed");
   });
-  it("spends an approved browser grant and updates credentials in one statement", async () => {
+  it("commits the winning administrator reset and revokes the competing session", async () => {
+    const token = "D".repeat(43);
+    await queries.createSession(userId, token);
     const request = await queries.createAdminRecoveryRequest(userId, "browser-proof");
     expect(await queries.approveAdminRecoveryRequest(request.id, userId, 60_000, "browser-")).toBe(true);
     const outcomes = await Promise.all(Array.from({ length: 5 }, (_, n) => auth.resetPasswordWithAdminGrant(userId, request.id, "browser-proof", `admin-reset-${n}`)));
     expect(outcomes.filter(Boolean)).toHaveLength(1);
+    expect((await queries.getUserById(userId))?.passwordHash).toBe(`admin-reset-${outcomes.indexOf(true)}`);
+    expect(await queries.getSessionUser(token)).toBeUndefined();
+    expect(sqlite.prepare("SELECT status, request_token_hash FROM admin_recovery_requests WHERE id = ?").get(request.id))
+      .toEqual({ status: "used", request_token_hash: null });
     expect(await queries.adminRecoveryGrantMatches(request.id, userId, "browser-proof")).toBe(false);
+  });
+  it("retains the approval, credential and session when the password write fails", async () => {
+    const token = "E".repeat(43);
+    const learner = await queries.createUser({ username: "rollbacklearner", name: "Rollback Learner", passwordHash: "initial-hash" });
+    await queries.createSession(learner.id, token);
+    const request = await queries.createAdminRecoveryRequest(learner.id, "rollback-proof");
+    expect(await queries.approveAdminRecoveryRequest(request.id, userId, 60_000, "rollback")).toBe(true);
+    sqlite.exec(`CREATE TRIGGER fail_test_reset BEFORE UPDATE OF password_hash ON users
+      BEGIN SELECT RAISE(ABORT, 'fixture write failure'); END`);
+    try {
+      await expect(auth.resetPasswordWithAdminGrant(learner.id, request.id, "rollback-proof", "new-hash"))
+        .rejects.toThrow("fixture write failure");
+    } finally {
+      sqlite.exec("DROP TRIGGER fail_test_reset");
+    }
+    expect((await queries.getUserById(learner.id))?.passwordHash).toBe("initial-hash");
+    expect((await queries.getSessionUser(token))?.id).toBe(learner.id);
+    expect(await queries.adminRecoveryGrantMatches(request.id, learner.id, "rollback-proof")).toBe(true);
+    expect(await auth.resetPasswordWithAdminGrant(learner.id, request.id, "rollback-proof", "new-hash")).toBe(true);
   });
   it("never implicitly links a verified Google mailbox to a password account", async () => {
     await queries.createUser({ username: "mailowner", name: "Synthetic", email: "owner@example.invalid", passwordHash: "hash" });

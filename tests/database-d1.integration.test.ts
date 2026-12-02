@@ -64,6 +64,26 @@ describe("native D1 integration",()=>{
   expect(await query("SELECT name FROM users WHERE id=1")).toEqual([{name:"D1 Learner"}]);
   expect(await query("SELECT name FROM user_learning_stats WHERE user_id=1")).toEqual([{name:"D1 Learner"}]);
  });
+ it("spends an administrator recovery grant once on native D1", async () => {
+  const { runWithDatabaseBinding } = await import("@/db/client");
+  const { resetPasswordWithAdminGrant } = await import("@/lib/auth-security");
+  await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(203,'recovery@example.invalid','recovery','Recovery','before',0)");
+  try {
+   const [grant] = await query<{ id: number }>(`INSERT INTO admin_recovery_requests
+     (user_id,status,request_token_hash,created_at,expires_at)
+     VALUES(203,'approved','fixture-grant',0,?) RETURNING id`, Date.now() + 60_000);
+   await runWithDatabaseBinding(applicationBinding(), async () => {
+    expect(await resetPasswordWithAdminGrant(203, grant.id, "different-grant", "discard")).toBe(false);
+    expect(await resetPasswordWithAdminGrant(203, grant.id, "fixture-grant", "after")).toBe(true);
+    expect(await resetPasswordWithAdminGrant(203, grant.id, "fixture-grant", "replay")).toBe(false);
+   });
+   expect(await query("SELECT password_hash FROM users WHERE id=203")).toEqual([{ password_hash: "after" }]);
+   expect(await query("SELECT status, request_token_hash FROM admin_recovery_requests WHERE id=?", grant.id))
+    .toEqual([{ status: "used", request_token_hash: null }]);
+  } finally {
+   await query("DELETE FROM users WHERE id=203");
+  }
+ });
  it("has one winner for simultaneous lesson-completion CAS requests",async()=>{
   const results=await Promise.all(Array.from({length:16},async()=>await query("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(1,'what-is-python','basics',1,0,0) ON CONFLICT(user_id,lesson_id) DO UPDATE SET completed=1 WHERE lesson_progress.completed=0 RETURNING id")));
   expect(results.filter(rows=>rows.length===1)).toHaveLength(1);
