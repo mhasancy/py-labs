@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-03 production deploy of main at 4e943f7
+
+Deployed from a detached clean worktree of `main` (PR #74: home word rotator, lesson lines, leaderboard course leaders) with a frozen-lockfile install, Wrangler 4.164.0. `08bc9a2..4e943f7` changes no migrations, `runner/` or `wrangler.jsonc`, so the runner was not redeployed.
+
+| Step | Observed outcome |
+| --- | --- |
+| Production D1 migrations | `pnpm deploy:cf` listed none pending and applied none. |
+| `pnpm deploy:cf` gates | Preflight passed. Vitest 1,497 tests in 140 files passed. Coverage gate passed (lines 85.11%, branches 76.82%). Content and build completed with exit 0. |
+| App deploy | `pylabs` version `e7e6ab96-c063-4992-b33e-61d3fa5887e7` on `pylabs.mahadi.net/*` and `mahadi.net`. Upload 16,796.71 KiB, 3,956.27 KiB gzipped. |
+| Smoke checks | `/`, `/leaderboard` and `/api/health` returned 200. The live `/leaderboard` rendered `leaderboard-leaders` with one card and a "See the full ... board" link per released course. |
+| Not checked | PR CI run 46935160445 had not finished when the PR was merged. Signed-in journeys, the leaderboard with learners on it, Python execution in a browser, alerting and hosted load. |
+
 ## 2026-12-02 production deploy of main at 6c2a32f
 
 Deployed from a detached clean worktree of `main` with an offline frozen-lockfile install, logged in to Wrangler 4.164.0.

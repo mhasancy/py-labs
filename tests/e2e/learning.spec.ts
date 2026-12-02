@@ -279,16 +279,21 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   );
 
   // The XP total is persisted and does not increase on repeated visits.
-  await page.goto("/leaderboard");
-  const row = page.getByRole("row").filter({ hasText: name });
-  await expect(row).toBeVisible();
-  const earned = await row.getByRole("cell").nth(2).textContent();
-  expect(earned).toMatch(/\d+XP/);
+  // All courses shows only each course's leader, so read the lesson's course board,
+  // where the learner is either on the podium or in the table.
+  const courseBoard = "/leaderboard?course=python-foundations-v1";
+  const boardXp = async () => {
+    await page.goto(courseBoard);
+    const entry = page.locator("tr, article").filter({ hasText: name });
+    await expect(entry).toBeVisible();
+    return (await entry.textContent())?.match(/([\d,]+)\s*XP/)?.[1];
+  };
+  const earned = await boardXp();
+  expect(earned).toMatch(/^[\d,]+$/);
   await page.goto(LESSON);
   await expect(page.getByTestId("lesson-completion-panel")).toContainText("Lesson complete");
   await expect(page.getByTestId("button-complete")).toHaveCount(0);
-  await page.goto("/leaderboard");
-  await expect(page.getByRole("row").filter({ hasText: name }).getByRole("cell").nth(2)).toHaveText(earned!);
+  expect(await boardXp()).toBe(earned);
 
   // The dashboard is the other place progress has to appear, or a learner has no
   // reason to believe the click did anything.

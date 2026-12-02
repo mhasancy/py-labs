@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Badge, EmptyState } from "@/components/ui";
 import { FactList, PageHero, Pointer } from "@/components/run-it";
+import { PlaceCard, Podium } from "@/components/leaderboard/podium";
 import { SeasonPicker } from "@/components/leaderboard/season-picker";
 import { COURSES } from "@/content";
 import {
@@ -143,7 +144,7 @@ export default async function LeaderboardPage({
   const courses = releasedCourses();
   const view = leaderboardView(params, { now, closedSeasonIds: closed.map((season) => season.seasonId), courses });
   const closedAt = view.season ? closed.find((season) => season.seasonId === view.season!.id)?.closedAt : undefined;
-  // All courses on a season shows only each course's leader; the full list lives on the course board.
+  // All courses on a season shows each course's champion; the podium and full list live on the course board.
   const leadersOnly = view.kind !== "all-time" && view.courseId === null;
   const [board, leaders] = await Promise.all([
     loadBoard(view, user?.id ?? null, now, closedAt),
@@ -151,11 +152,14 @@ export default async function LeaderboardPage({
       ? Promise.all(
           courses.map(async (course) => ({
             course,
-            top: (await loadBoard({ ...view, courseId: course.id }, null, now, closedAt)).rows[0] ?? null,
+            top: (await loadBoard({ ...view, courseId: course.id }, null, now, closedAt)).rows
+              .slice(0, 1)
+              .map((row) => ({ ...row, isYou: row.userId === user?.id })),
           })),
         )
       : null,
   ]);
+  const openNote = view.kind === "final" ? "Nobody finished this season in this place." : "Earn XP this season to take this place.";
 
   const pickedValue = view.season?.id ?? ALL_TIME;
   const courseName = view.courseId ? (courses.find((course) => course.id === view.courseId)?.name ?? view.courseId) : "All courses";
@@ -176,7 +180,6 @@ export default async function LeaderboardPage({
   // The first three stand on their own, so the table goes on from the fourth; all time has more columns than a place can hold.
   const podium = view.kind === "all-time" ? [] : board.rows.slice(0, 3);
   const listed = board.rows.slice(podium.length);
-  const topXp = Math.max(1, board.rows[0]?.xp ?? 1);
 
   return (
     <div className="page-stack">
@@ -242,45 +245,24 @@ export default async function LeaderboardPage({
       </section>
 
       {leaders ? (
-        <div className="stack-near">
+        <div className="stack-near" data-testid="leaderboard-leaders">
           <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
-            {view.kind === "final" ? "The winner of each course this season." : "The leader of each course right now."} Pick a course to see
-            its full board.
+            {view.kind === "final" ? "The champion of each course this season." : "The champion of each course right now."} Pick a course to
+            see its runner-up, third and full board.
           </p>
-          <section aria-label="Course leaders" data-testid="leaderboard-leaders" className="grid gap-x-column gap-y-group md:grid-cols-3">
-            {leaders.map(({ course, top }) => {
-              const href = leaderboardHref({ season: pickedValue, courseId: course.id }, now);
-              const you = top !== null && top.userId === user?.id;
-              return (
-                <article key={course.id} className="flex flex-col justify-between gap-3 border-t border-border-subtle py-3">
-                  <div className="min-w-0">
-                    <p className="text-sm text-muted-foreground">{course.name}</p>
-                    {top ? (
-                      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-                        <p className="text-subtitle wrap-break-word">
-                          {top.name}
-                          {you ? (
-                            <Badge tone="primary" className="ml-2">
-                              You
-                            </Badge>
-                          ) : null}
-                        </p>
-                        <p className="text-subtitle whitespace-nowrap tabular-nums">
-                          {top.xp.toLocaleString()} <span className="text-sm font-semibold text-muted-foreground">XP</span>
-                        </p>
-                      </div>
-                    ) : (
-                      <p className="mt-1 text-base text-muted-foreground">No learner on this board yet.</p>
-                    )}
-                    {top ? <p className="mt-0.5 text-sm text-muted-foreground">{view.kind === "final" ? "Winner" : "Leader"}, {top.detail}</p> : null}
-                  </div>
-                  <Link href={href} scroll={false} className="text-link text-sm">
-                    See the full {course.name} board
-                  </Link>
-                </article>
-              );
-            })}
-          </section>
+          <div className="grid gap-x-column gap-y-group md:grid-cols-3">
+            {leaders.map(({ course, top }) => (
+              <section key={course.id} aria-labelledby={`leaders-${course.id}`} className="flex flex-col gap-3">
+                <h2 id={`leaders-${course.id}`} className="text-subtitle">
+                  {course.name}
+                </h2>
+                <PlaceCard row={top[0] ?? null} place={0} openNote={openNote} className="flex-1" />
+                <Link href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)} scroll={false} className="text-link text-sm">
+                  See the full {course.name} board
+                </Link>
+              </section>
+            ))}
+          </div>
         </div>
       ) : !board.rows.length ? (
         <EmptyState
@@ -295,42 +277,10 @@ export default async function LeaderboardPage({
         />
       ) : (
         <>
-          {/* The first three side by side, each with a line as long as their XP. */}
           {podium.length ? (
-          <section aria-label="Top learners" className="stack-near grid gap-x-column md:grid-cols-3">
-            {podium.map((row) => {
-              const first = row.position === 1;
-              return (
-                <article key={row.userId} className="flex flex-col justify-between py-3">
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-x-3">
-                    <span className="text-subtitle tabular-nums text-muted-foreground">
-                      <span className="sr-only">Rank </span>
-                      {row.position}
-                    </span>
-                    <div className="min-w-0">
-                      <p className={first ? "text-title wrap-break-word" : "text-subtitle wrap-break-word"}>{row.name}</p>
-                      <p className="mt-0.5 text-sm text-muted-foreground">
-                        {first ? "Champion" : row.position === 2 ? "Runner-up" : "Third"}, {row.detail}
-                        {row.isYou ? (
-                          <Badge tone="primary" className="ml-2">
-                            You
-                          </Badge>
-                        ) : null}
-                      </p>
-                    </div>
-                    <p className={`${first ? "text-title" : "text-subtitle"} whitespace-nowrap tabular-nums`}>
-                      {row.xp.toLocaleString()} <span className="text-sm font-semibold text-muted-foreground">XP</span>
-                    </p>
-                  </div>
-                  <span
-                    className={`mt-2 block h-2 rounded-xs ${first ? "bg-highlight" : "bg-primary"}`}
-                    style={{ width: `${Math.max(1, (row.xp / topXp) * 100)}%` }}
-                    aria-hidden="true"
-                  />
-                </article>
-              );
-            })}
-          </section>
+            <div className="stack-near">
+              <Podium rows={podium} label="Top learners" openNote={openNote} />
+            </div>
           ) : null}
 
           <div className="stack-near">
