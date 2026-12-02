@@ -329,7 +329,7 @@ Every page is rendered on demand, so its speed is what it downloads, what it doe
 | Read first, then write | `useScrollFrame`: the callback reads layout and returns its writes; nothing off screen works | Four handlers each laid the page out again, every frame |
 | A scroll value lives on the element that uses it | `@property` with `inherits: false`, set on that element | An inherited one restyles everything inside |
 | The subject of `:has()` is the thing that changes | `#navigation:has(~ main [data-top-field])` | `body:has()` restyled the page and was 40% of Home's style time |
-| A page at rest asks for no frames | Lenis wakes on the wheel and sleeps; the hero draws 30 frames a second when nothing is being touched, none off screen | Every browse page ran 60 frames a second for nothing |
+| A page at rest asks for no frames | Lenis wakes on the wheel and sleeps; the hero draws 30 frames a second when nothing is being touched, none off screen, and one still frame where no GPU draws it | Every browse page ran 60 frames a second for nothing |
 | Every function is a server file or a small one | Rule 14; split a constant from its schema | `zod` was on every page for one subtraction |
 | Plain text costs no element | Tokenizers merge neighbours and leave unclassed text bare; static markup uses one `dangerouslySetInnerHTML` string of escaped tokens | Lesson pages lost a third of their nodes |
 | Reads run together | `Promise.all` for queries that do not need each other | A page waits for its slowest query, not for all of them |
