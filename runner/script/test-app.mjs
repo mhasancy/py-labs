@@ -2,13 +2,14 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import ts from "@typescript/typescript6";
+import { appOrigin, appPort, runnerOrigin } from "./test-origins.mjs";
 const root = new URL("../../", import.meta.url);
 let privateRequests = 0;
 const bridge = ts.transpileModule(await readFile(new URL("src/lib/python-worker-bridge.ts", root), "utf8"), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
-}).outputText.replaceAll('"../../runner/src/protocol"', '"/protocol.mjs"').replaceAll("process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL", '"http://127.0.0.1:8788/python-runner.html"');
+}).outputText.replaceAll('"../../runner/src/protocol"', '"/protocol.mjs"').replaceAll("process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL", JSON.stringify(`${runnerOrigin}/python-runner.html`));
 const server = http.createServer(async (request, response) => {
-  const path = new URL(request.url, "http://127.0.0.1:3000").pathname;
+  const path = new URL(request.url, appOrigin).pathname;
   response.setHeader("Cache-Control", "no-store");
   if (path === "/protocol.mjs" || path === "/bridge.mjs") {
     response.setHeader("Content-Type", "text/javascript");
@@ -32,4 +33,4 @@ const server = http.createServer(async (request, response) => {
     </script></body></html>`);
   }
 });
-server.listen(3000, "127.0.0.1", () => console.log("Runner browser fixture ready on 127.0.0.1:3000"));
+server.listen(appPort, "127.0.0.1", () => console.log(`Runner browser fixture ready on ${appOrigin}`));

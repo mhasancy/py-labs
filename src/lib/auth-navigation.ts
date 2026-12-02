@@ -21,7 +21,10 @@ export function safeInternalDestination(
 
   try {
     const destination = new URL(candidate, APP_ORIGIN);
-    if (destination.origin !== APP_ORIGIN) return fallback;
+    // The serialized path will be parsed again by the redirect consumer.
+    if (destination.origin !== APP_ORIGIN || destination.pathname.startsWith("//")) {
+      return fallback;
+    }
 
     return `${destination.pathname}${destination.search}${destination.hash}`;
   } catch {

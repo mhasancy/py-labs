@@ -23,6 +23,42 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Security audit verification and report
+
+- **Agent:** Codex, `agent/security-audit-verified`, based on the earlier `agent/security-audit` checkout.
+- **Goal:** Verify the existing security changes and deliver a security report for this checkout.
+- **Task list:**
+  - [x] Review the installed guidance, scope, and branch changes.
+  - [x] Make administrator-approved password recovery atomic and verify rollback on a failed credential write.
+  - [x] Reconcile the runner fixture origin and migration acceptance instructions with the implementation.
+  - [x] Run current security checks and investigate unresolved verification gates.
+  - [x] Document findings, coverage, confidence, and release decisions.
+- **Files changed:** Recovery helper and SQLite/D1 regression tests, browser test fixtures, deployment checklist, [security report](audit/2026-12-02-security-report.md), this log and its linked evidence. The review branch also carries the earlier redirect fixes and browser-spec updates.
+- **Rationale:** Commit the recovery grant and credential in one batch. Exercise runner isolation against a known fixture at each end. Keep the audit independently reviewable alongside other work in the original checkout.
+- **Risks:** Reverting the application changes reopens the documented recovery and redirect defects. Hosted provider settings and credential rotation need operator evidence.
+- **Rollback:** On the branch containing the audit commit, run `git revert 'agent/security-audit-verified^{/Make administrator recovery atomic}'`. The commit adds no migration.
+- **Evidence:** [Security audit verification report](TESTING_EVIDENCE.md#2026-12-02-security-audit-verification-report).
+
+## 2026-12-02: Defensive security audit
+
+- **Agent:** Codex, `agent/security-audit`.
+- **Goal:** Use Cloudflare security-audit and Claude-Red guidance to review and test the site defensively.
+- **Task list:**
+  - [x] Locate and review the requested skills, then establish audit scope.
+  - [x] Map site trust boundaries and inspect security controls.
+  - [x] Run the defensive verification and record the unavailable pinned secret scan.
+  - [x] Open a branch and fix the shared redirect boundary.
+  - [x] Preserve the configured origin when copying paths into alias redirects.
+  - [x] Restore the workspace dependency install from the frozen lockfile.
+  - [x] Correct the browser recovery, quiz review and quiz hub test flows.
+  - [x] Finish the localhost, browser and Worker checks in a standalone fixture.
+  - [x] Verify the fixes and record the evidence.
+- **Files changed:** `src/lib/auth-navigation.ts`, `src/lib/canonical-host.ts`, their focused tests, the recovery and quiz browser specs, and this entry and its evidence.
+- **Rationale:** Reject ambiguous normalized navigation paths and keep alias paths on the configured origin. The browser tests now follow the current account and quiz flows.
+- **Risks:** Hosted routing, provider credentials, and WAF controls still require deployment evidence.
+- **Rollback:** Restore the changed source, tests and evidence from `7a0c85e`.
+- **Evidence:** [Defensive security audit](TESTING_EVIDENCE.md#2026-12-02-defensive-security-audit).
+
 ## 2026-12-02: Safe dependency upgrades, drop ajv and recharts
 
 - **Agent:** Claude Code (Opus 5.5), redesign-claude.

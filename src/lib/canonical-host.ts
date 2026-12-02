@@ -9,5 +9,8 @@ export function aliasRedirect(url: URL, appUrl: string | undefined, aliasHosts: 
   if (!aliases.includes(url.hostname.toLowerCase())) return null;
   const canonical = new URL(appUrl);
   if (canonical.hostname === url.hostname.toLowerCase()) return null;
-  return new URL(`${url.pathname}${url.search}`, canonical.origin);
+  const destination = new URL(canonical.origin);
+  destination.pathname = url.pathname;
+  destination.search = url.search;
+  return destination;
 }
