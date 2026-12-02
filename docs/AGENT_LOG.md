@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Production deploy of main at 6c2a32f
+
+- **Agent:** Claude Code (Opus 5.5), deploy from a detached clean worktree of `main`.
+- **Goal:** Build `main` (security audit fixes, `fast-uri` override, secret-scan cleanup, Lighthouse fixes) and deploy it to production.
+- **Task list:**
+  - [x] Confirm the tree is clean and production D1 has no pending migrations.
+  - [x] Deploy the runner (`1d72897` Firefox/Safari fix was newer than the last production runner).
+  - [x] Run `pnpm deploy:cf`. The first attempt stopped at `build:cf` because a local `next dev` held `.next`. It was rerun from a clean worktree of the same commit, and nothing deployed in between.
+  - [x] Smoke-check the live hosts.
+- **Files changed:** this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Deploy from a separate worktree rather than stop the owner's running dev servers. The runner was deployed first, in the same change window, as the checklist requires.
+- **Risks:** The report's operator gates are still open: seed credential rotation confirmation, hosted PBKDF2 measurement at 600,000, Cloudflare configuration, alerting and restore evidence. Hard-reload open client tabs.
+- **Rollback:** `pnpm exec wrangler rollback <previous app version>` for the app. For the runner, run `pnpm exec wrangler rollback --config runner/wrangler.jsonc`, keeping app and runner protocol versions matched. No schema change was made.
+- **Evidence:** [Production deploy of main at 6c2a32f](TESTING_EVIDENCE.md#2026-12-02-production-deploy-of-main-at-6c2a32f).
+
 ## 2026-12-02: Desktop Lighthouse budget, hero scene on software WebGL
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `fix/lighthouse-desktop-budget` from `agent/security-audit`.
