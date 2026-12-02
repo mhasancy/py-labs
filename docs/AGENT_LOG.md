@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Code moved to current library APIs
+
+- **Agent:** Claude Code (Opus 5.5), `agent/security-audit` worktree.
+- **Goal:** Bring the code up to the current APIs of the already pinned dependency versions, checked against Context7 documentation. No version bumps.
+- **Task list:**
+  - [x] Pull current API and deprecation notes via Context7 (Next 16.4 upgrade guide, React 19 reference, zod 4.6 API, OpenNext Cloudflare support matrix, Tailwind 4 upgrade guide).
+  - [x] Scan the code for deprecated or superseded API usage.
+  - [x] Migrate the affected code.
+  - [x] Record files changed, risks and rollback here.
+- **Files changed:** `src/components/ui/toast.tsx` (React 19 ref-as-prop function components replace `forwardRef` and the deprecated `React.ElementRef`); `src/components/font-size-provider.tsx` and `src/components/lesson/activities/progress.tsx` (render the context itself as the provider instead of `Context.Provider`); `src/lib/assessment-contract.ts`, `src/lib/assessment.ts`, `src/lib/scoring.ts`, `src/app/actions/learn.ts` (`z.strictObject()` replaces the legacy `z.object().strict()`; same unknown-key rejection).
+- **Rationale:** Only APIs the current docs mark as deprecated or legacy were changed. Left alone on purpose: `src/middleware.ts` (Next 16 deprecates `middleware` for `proxy`, but OpenNext Cloudflare 1.20 still lists Node `proxy.ts` as experimental, and this file is pinned by AGENTS.md); `.superRefine()` in `src/lib/scoring.ts` (still supported in classic zod 4; `.check()` is the lower-level alternative, not a required replacement); `useContext` (not deprecated); `export const dynamic` route configs (only conflict with `cacheComponents`, which is off). No `revalidateTag`, `unstable_cacheLife`/`unstable_cacheTag`, `next/legacy/image` or removed Tailwind v3 utilities were found in `src/`.
+- **Risks:** `ToastProps` now comes from `React.ComponentProps` and so includes an optional `ref`; callers that spread stored toast props are unaffected unless one passes a stale ref. Tests and browser checks were not run.
+- **Rollback:** `git checkout -- <file>` for any listed file, or revert the commit that carries this entry.
+- **Evidence:** `pnpm typecheck` and `pnpm lint --max-warnings=0` were run on request after the change; no tests or browser checks.
+
 ## 2026-12-02: Safe dependency upgrades, drop ajv and recharts
 
 - **Agent:** Claude Code (Opus 5.5), redesign-claude.

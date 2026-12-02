@@ -251,7 +251,7 @@ export function FontSizeProvider({
       : globalScale !== DEFAULT_FONT_SCALE || hasAnyLocalOverride;
 
   return (
-    <FontSizeContext.Provider
+    <FontSizeContext
       value={{
         currentScale: displayScale, // expose displayScale so the badge/buttons reflect active scope
         globalScale,
@@ -269,7 +269,7 @@ export function FontSizeProvider({
       }}
     >
       {children}
-    </FontSizeContext.Provider>
+    </FontSizeContext>
   );
 }
 

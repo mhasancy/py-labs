@@ -138,12 +138,12 @@ export const progressSchema = z.object({
 });
 
 /** Practice payloads are bounded, but browser execution can never certify mastery. */
-export const exerciseSchema = z.object({
+export const exerciseSchema = z.strictObject({
   lessonId: z.string().min(1).max(100),
   hintsUsed: z.number().int().min(0).max(10).default(0),
   code: z.string().min(1).max(20000),
   reportedOutput: z.string().max(20000).default(""),
-}).strict();
+});
 export { quizSubmissionSchema as quizSubmitSchema } from "@/lib/assessment-contract";
 
 export type User = typeof users.$inferSelect;

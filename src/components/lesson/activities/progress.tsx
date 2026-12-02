@@ -40,7 +40,7 @@ export function ActivityProgressProvider({ lessonId, ids, children }: { lessonId
     [lessonId],
   );
   const value = useMemo(() => ({ ids, done, mark }), [ids, done, mark]);
-  return <ActivityProgress.Provider value={value}>{children}</ActivityProgress.Provider>;
+  return <ActivityProgress value={value}>{children}</ActivityProgress>;
 }
 
 /** The lesson's activity progress, or null outside a lesson with activities. */

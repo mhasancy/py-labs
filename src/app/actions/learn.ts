@@ -183,10 +183,10 @@ export async function revealExerciseSolution(
   return { ok: true, data: revealedAnswer(exercise) };
 }
 
-const traceSubmissionSchema = z.object({
+const traceSubmissionSchema = z.strictObject({
   taskId: z.string().min(1).max(120),
   cells: z.array(z.array(z.string().max(TRACE_LIMITS.cell)).max(TRACE_LIMITS.columns)).max(TRACE_LIMITS.rows),
-}).strict();
+});
 
 /**
  * Checks a "Trace it" table against the authored trace (verified against a
