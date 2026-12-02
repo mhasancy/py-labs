@@ -8,6 +8,5 @@ export { Counter } from "./counter";
 export { Reveal } from "./reveal";
 export { useRipple } from "./ripple";
 export { Magnetic } from "./magnetic";
-export { Tilt } from "./tilt";
 export { useMotionPaused, useFinePointer, motionPaused } from "./preferences";
 export { DURATION, EASE, MAGNET, RISE_REM } from "./tokens";

@@ -23,20 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-12-02: Home word rotator, blur reveal and 3D minimaps
+## 2026-12-02: Home word rotator, blur reveal and interactive lesson lines
 
 - **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
-- **Goal:** On owner request, change Home: a word rotator instead of the typewriter in the signed-out headline, a blur reveal for the numbers sentence, and a 3D look in the signed-in hero.
+- **Goal:** On owner request, change Home: a word rotator instead of the typewriter in the signed-out headline, a blur reveal for the numbers sentence, and an interactive signed-in hero.
 - **Task list:**
   - [x] Replace `TypedHeadline` with `RotatingHeadline`: the old word rises out as the new one rises in (`word-rotor`). Remove the hero-only typing CSS (`tc`, `caret-late`, hero caret).
   - [x] Change the scroll-driven `word-lit` from a colour fade to opacity and blur.
-  - [x] Add the `Tilt` primitive and stand the three course minimaps in a still 3D pose that leans toward a fine pointer.
+  - [x] Tried, then withdrawn at the owner's request: 3D `Tilt` minimaps, then the lesson field behind the signed-in hero. The signed-in hero keeps its production layout.
   - [x] Update the DESIGN_SYSTEM class and primitive tables.
   - [x] Owner follow-up: `text-hero` line height 0.96 to 1.06, because the headline lines read too tight.
-  - [x] Owner follow-up: the signed-in hero stands on the interactive lesson field (point to name a lesson, press to open). Finished lessons stand lit through a third row kind in the shader. The minimap group keeps its own clicks.
+  - [x] Owner follow-up: the signed-in hero's minimap becomes `LessonLines`, with larger lines (0.5rem) and a crest running down each course like the signed-out field. A mouse can name and open each lesson line, and touch keeps them a picture. The shared `Minimap` is unchanged.
   - [x] Typecheck, lint and the theme, UI-rule and motion-primitive tests.
-- **Files changed:** `src/components/flow/rotating-headline.tsx` (new), `src/components/flow/typed-headline.tsx` (removed), `src/components/motion/tilt.tsx` (new), `src/components/motion/index.ts`, `src/components/flow/lesson-field.tsx`, `src/components/flow/lesson-field-scene.ts`, `src/app/page.tsx`, `src/app/flow.css`, `src/app/system.css`, `docs/DESIGN_SYSTEM.md`, this log.
-- **Rationale:** Everything is CSS motion with motion tokens, and there is no animation library. Paused, reduced or held motion keeps the headline as written and the minimaps in their still pose. The headline's accessible name stays fixed. The statement stays scroll-driven, so the page at rest asks for no frames. The statement words now start unreadable mid-reveal instead of AA muted, which the owner chose with the blur reveal.
+- **Files changed:** `src/components/flow/rotating-headline.tsx` (new), `src/components/flow/typed-headline.tsx` (removed), `src/components/home/lesson-lines.tsx` (new), `src/app/page.tsx`, `src/app/flow.css`, `src/app/system.css`, `docs/DESIGN_SYSTEM.md`, this log.
+- **Rationale:** Everything is CSS motion with motion tokens, and there is no animation library. Paused, reduced or held motion keeps the headline as written and the lesson lines still, and the crest also stops off screen and in a hidden tab. The headline's accessible name stays fixed. The statement stays scroll-driven, so the page at rest asks for no frames. The statement words now start unreadable mid-reveal instead of AA muted, which the owner chose with the blur reveal.
 - **Risks:** Not checked in a browser or by `pnpm audit:ui`, per the owner's standing preference. Word widths differ, so "at a time" shifts slightly on each turn. `filter` on about 20 spans costs some paint during the scroll.
 - **Rollback:** Revert this commit.
 - **Evidence:** Typecheck, lint and 48 tests in `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts` and `tests/motion-primitives.test.tsx` passed locally. Not recorded in TESTING_EVIDENCE.

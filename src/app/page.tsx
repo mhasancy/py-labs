@@ -8,13 +8,13 @@ import { CodeWindow, Minimap, Pointer, SectionHead } from "@/components/run-it";
 import { LessonField } from "@/components/flow/lesson-field";
 import type { FieldRow } from "@/components/flow/lesson-field-scene";
 import { RotatingHeadline } from "@/components/flow/rotating-headline";
-import { Tilt } from "@/components/motion/tilt";
 import { PageGuide } from "@/components/flow/page-guide";
 import { FixItPlay } from "@/components/home/fix-it-play";
 import { LessonLoop, type LoopStep } from "@/components/home/lesson-loop";
 import { OrderLinesDemo } from "@/components/home/order-lines-demo";
 import { WriteRunFix } from "@/components/home/write-run-fix";
 import { TraceDemo } from "@/components/home/trace-demo";
+import { LessonLines } from "@/components/home/lesson-lines";
 import { STATS, LESSONS, type Module } from "@/content";
 import { courseCatalog, formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
 import { COURSES_PATH, LAB_PATH } from "@/lib/course-url";
@@ -39,18 +39,12 @@ const mapModules = (modules: readonly Module[], progress: ProgressSnapshot, allD
     })),
   }));
 
-/** The rows of the hero's field: every module heading and lesson title, in course order, finished lessons marked. */
-const fieldRows = (catalog: readonly CourseSummary[], progress?: ProgressSnapshot): FieldRow[] =>
+/** The rows of the hero's field: every module heading and lesson title, in course order. */
+const fieldRows = (catalog: readonly CourseSummary[]): FieldRow[] =>
   catalog.flatMap((summary, course) =>
     summary.modules.flatMap((unit) => [
       { course, head: true, title: unit.title, href: `/module/${unit.id}` },
-      ...unit.lessons.map((lesson) => ({
-        course,
-        head: false,
-        title: lesson.title,
-        href: lessonHref(lesson.id),
-        done: Boolean(progress?.lessons[lesson.id]?.completed),
-      })),
+      ...unit.lessons.map((lesson) => ({ course, head: false, title: lesson.title, href: lessonHref(lesson.id) })),
     ]),
   );
 
@@ -150,9 +144,8 @@ export default async function HomePage() {
       />
       {/* Hero. The field is the first screen; the tracer stands on its lower edge. */}
       {user ? (
-        <section id="start" aria-labelledby="home-title" className="bleed field today today-field overflow-hidden" data-field-host>
-          <LessonField rows={fieldRows(catalog, progress)} />
-          <div className="frame today-copy gap-y-12 py-12 sm:py-16 lg:items-end">
+        <section id="start" aria-labelledby="home-title" className="bleed field today overflow-hidden">
+          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-end">
             <div className="lg:col-span-8" data-testid="home-today">
               <p className="text-lede">
                 {completed} of {LESSONS.length} lessons complete, {progress.xp} XP
@@ -178,13 +171,16 @@ export default async function HomePage() {
             </div>
             <div className="lg:col-span-4">
               <p className="mb-3 text-sm">Your three courses, one line a lesson</p>
-              <Tilt>
-                <div className="grid grid-cols-3 gap-5">
-                  {catalog.map((summary) => (
-                    <Minimap key={summary.course.id} nextId={nextUp.id} modules={mapModules(summary.modules, progress)} />
-                  ))}
-                </div>
-              </Tilt>
+              <LessonLines
+                nextId={nextUp.id}
+                courses={catalog.map((summary) => ({
+                  id: summary.course.id,
+                  modules: mapModules(summary.modules, progress).map((unit) => ({
+                    ...unit,
+                    lessons: unit.lessons.map((lesson) => ({ ...lesson, href: lessonHref(lesson.id) })),
+                  })),
+                }))}
+              />
             </div>
           </div>
         </section>
