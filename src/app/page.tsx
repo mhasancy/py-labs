@@ -39,12 +39,18 @@ const mapModules = (modules: readonly Module[], progress: ProgressSnapshot, allD
     })),
   }));
 
-/** The rows of the hero's field: every module heading and lesson title, in course order. */
-const fieldRows = (catalog: readonly CourseSummary[]): FieldRow[] =>
+/** The rows of the hero's field: every module heading and lesson title, in course order, finished lessons marked. */
+const fieldRows = (catalog: readonly CourseSummary[], progress?: ProgressSnapshot): FieldRow[] =>
   catalog.flatMap((summary, course) =>
     summary.modules.flatMap((unit) => [
       { course, head: true, title: unit.title, href: `/module/${unit.id}` },
-      ...unit.lessons.map((lesson) => ({ course, head: false, title: lesson.title, href: lessonHref(lesson.id) })),
+      ...unit.lessons.map((lesson) => ({
+        course,
+        head: false,
+        title: lesson.title,
+        href: lessonHref(lesson.id),
+        done: Boolean(progress?.lessons[lesson.id]?.completed),
+      })),
     ]),
   );
 
@@ -144,8 +150,9 @@ export default async function HomePage() {
       />
       {/* Hero. The field is the first screen; the tracer stands on its lower edge. */}
       {user ? (
-        <section id="start" aria-labelledby="home-title" className="bleed field today overflow-hidden">
-          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-end">
+        <section id="start" aria-labelledby="home-title" className="bleed field today today-field overflow-hidden" data-field-host>
+          <LessonField rows={fieldRows(catalog, progress)} />
+          <div className="frame today-copy gap-y-12 py-12 sm:py-16 lg:items-end">
             <div className="lg:col-span-8" data-testid="home-today">
               <p className="text-lede">
                 {completed} of {LESSONS.length} lessons complete, {progress.xp} XP

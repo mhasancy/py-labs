@@ -764,6 +764,17 @@ html.lenis-smooth {
   min-height: min(44rem, calc(100svh - var(--nav-h)));
   align-content: center;
 }
+/* The signed-in hero stands on the same lesson field, with finished lessons lit.
+   The words sit above it and leave room at the foot for its hint and pause. */
+.today-field {
+  position: relative;
+  display: grid;
+}
+.today-copy {
+  position: relative;
+  z-index: 1;
+  padding-block-end: max(4rem, calc(clamp(1rem, 4svh, 2.5rem) + 3.5rem));
+}
 @keyframes hero-copy-out {
   to {
     translate: 0 -14svh;
