@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
 import { QuizReview, QuizXpAward } from "@/components/quiz";
-import { AnswerInput, QuestionPrompt, hasProgram } from "@/components/quiz-answer";
+import { AnswerInput, QuestionPrompt } from "@/components/quiz-answer";
 import { Pointer } from "@/components/run-it/section-head";
 import { Button, ButtonLink, Progress } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -223,8 +223,8 @@ export function QuizRunner({
               })}
             </ol>
           </nav>
-          {/* A program stands beside its answers, so both are on one screen. */}
-          <div className={cn("grid gap-x-column gap-y-4", hasProgram(question) ? "lg:grid-cols-2 lg:items-start" : "max-w-4xl")}>
+          {/* The prompt, any program and the answers stack in one column. */}
+          <div className="grid max-w-4xl gap-y-4">
             <QuestionPrompt key={`prompt-${question.id}`} question={question} id={questionLabelId} />
             <AnswerInput
               key={question.id}

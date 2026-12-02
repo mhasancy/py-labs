@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
-import Link from "@/components/link";
 import { ExerciseCollection, ModuleLabs, type ExerciseCollectionItem } from "@/components/module-labs";
 import { FurtherReading } from "@/components/practice";
-import { Progress } from "@/components/ui";
+import { BookOpen } from "lucide-react";
+import { ButtonLink, Progress } from "@/components/ui";
 import { PageHero, PrevNext } from "@/components/run-it";
 import { exerciseIdsForModule, getModule, loadLesson, MODULES, practiceLabProgressId } from "@/content";
 import { currentUser } from "@/lib/session";
@@ -67,15 +67,14 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
     <div className="page-stack">
       <PageHero
         id="module-lab-title"
+        className="head-low"
         crumbs={<Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title }]} />}
         title={`${courseModule.title} Lab`}
-        lede={
-          <p>
-            Start with the lesson drills, then combine the ideas in the capstone tasks.{" "}
-            <Link href={`/module/${courseModule.id}`} className="text-link font-medium text-foreground">
-              Open the module lessons
-            </Link>
-          </p>
+        lede="Start with the lesson drills, then combine the ideas in the capstone tasks. Every task has automatic checks, hints one at a time, reset and a solution."
+        actions={
+          <ButtonLink href={`/module/${courseModule.id}`} variant="outline" size="sm">
+            <BookOpen aria-hidden="true" /> Open the module lessons
+          </ButtonLink>
         }
         panel={
           <div className="space-y-2">

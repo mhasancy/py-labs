@@ -61,14 +61,15 @@ export default function ReferencePage() {
 
       <section aria-labelledby="reference-groups" className="frame gap-y-4">
         <h2 id="reference-groups" className="text-title lg:col-span-3">
-          Browse by group
+          Browse
+          <br className="max-lg:hidden" /> by group
         </h2>
         <ul className="grid gap-x-column border-b border-border-subtle sm:grid-cols-2 lg:col-span-9">
           {REFERENCE.map((group) => (
             <li key={group.category} className="border-t border-border-subtle">
               <Link href={`/reference/${group.category}`} className="row-link block h-full py-3 hover:bg-muted">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-subtitle">{group.label}</h3>
+                  <h3 className="text-item">{group.label}</h3>
                   <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{group.entries.length} entries</span>
                 </div>
                 <p className="text-base text-muted-foreground">{group.blurb}</p>

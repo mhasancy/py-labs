@@ -1,5 +1,15 @@
 # v1.9.0 verification evidence
 
+## Unused call review
+
+On 2026-12-02, local source-reference searches covered application entries, query modules, jobs, operator scripts and tests. The findings were checked against SQL bodies, render consumers, returned fields and request memoization. The added relative source links resolved and line anchors were within bounds. No hosted traffic or billing measurements were collected.
+
+## 2026-12-02 server call inventory
+
+A local source comparison found all 49 page files, 10 HTTP route files and 73 exported async functions in Server Action modules in the inventory. All 450 relative source-link occurrences resolved to files and their numeric anchors were within file bounds. These checks establish index coverage. They do not measure hosted requests, SQL execution frequency, D1 row metrics or R2 billing.
+
+The pnpm docs:validate wrapper produced no output and was interrupted. Running its installed validator directly with `node_modules/.bin/redocly.cmd lint openapi.yaml` passed. No application code changed or production requests were issued for this inventory.
+
 ## Addendum, 2026-12-01 Home as the source
 
 Scope: local Windows 11, Chrome, dark, motion reduced, against the build of f17d953 on the same database. Owner rule: no full suites.

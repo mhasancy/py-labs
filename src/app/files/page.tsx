@@ -71,61 +71,69 @@ export default async function FilesPage() {
       <DriveRefresh />
       <PageHero
         id="files-title"
+        className="head-wide"
         title="PyLabs Drive"
         lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
         panel={
           <div data-testid="storage-meter">
-            <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-base">
-              <span className="font-semibold tabular-nums">
-                {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
-              </span>
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {files.length} {files.length === 1 ? "file" : "files"}, {formatBytes(remaining)} left,
-                up to {formatBytes(MAX_FILE_BYTES)} each
-              </span>
+            <p className="text-item tabular-nums">
+              {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
             </p>
             <Progress value={usedPercent} label="Storage used" className="mt-2" />
+            {/* The three limits apart, as on the live Drive (owner, 2026-12-01). */}
+            <dl className="mt-3 grid grid-cols-3 gap-x-4 text-base tabular-nums">
+              <div>
+                <dt className="text-sm text-muted-foreground">Files</dt>
+                <dd className="font-semibold">{files.length}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Space left</dt>
+                <dd className="font-semibold">{formatBytes(remaining)}</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-muted-foreground">Per file</dt>
+                <dd className="font-semibold">{formatBytes(MAX_FILE_BYTES)}</dd>
+              </div>
+            </dl>
           </div>
         }
       />
 
-      <div className="frame-xl gap-y-section">
-        <div className="min-w-0 space-y-section xl:col-span-8">
-          <section aria-labelledby="files-yours" className="space-y-4">
-            <SectionHead id="files-yours" title="Your files" />
-            <FileList
-              files={files}
-              emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
-            />
-          </section>
+      {/* One column, as on the live Drive: add a file, then your files, then what is shared with you. */}
+      <section aria-labelledby="files-upload" className="space-y-4">
+        <h2 id="files-upload" className="text-title">
+          Add a file
+        </h2>
+        <FileUploader
+          maxFileBytes={MAX_FILE_BYTES}
+          maxFileLabel={formatBytes(MAX_FILE_BYTES)}
+          extensions={ALLOWED_EXTENSIONS}
+          isGlobalLimitReached={globalStatus.isExceeded}
+          globalResetDate={globalStatus.resetDateFormatted}
+        />
+        {/* Always shown, as on the live Drive (owner, 2026-12-01). */}
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold">Accepted file types:</span>{" "}
+          <span className="font-mono text-xs break-words">{ALLOWED_EXTENSIONS.join(" ")}</span>
+        </p>
+      </section>
 
-          <section aria-labelledby="files-shared" className="space-y-4" data-testid="shared-with-me">
-            <SectionHead
-              id="files-shared"
-              title="Shared with you"
-              lede="Files other learners have deliberately made available to your ID."
-            />
-            <SharedFileList files={sharedWithMe} />
-          </section>
-        </div>
+      <section aria-labelledby="files-yours" className="space-y-4">
+        <SectionHead id="files-yours" title="Your files" />
+        <FileList
+          files={files}
+          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
+        />
+      </section>
 
-        <section aria-labelledby="files-upload" className="space-y-4 max-xl:order-first xl:col-span-4">
-          <h2 id="files-upload" className="text-title">
-            Add a file
-          </h2>
-          <FileUploader
-            maxFileBytes={MAX_FILE_BYTES}
-            maxFileLabel={formatBytes(MAX_FILE_BYTES)}
-            extensions={ALLOWED_EXTENSIONS}
-            isGlobalLimitReached={globalStatus.isExceeded}
-            globalResetDate={globalStatus.resetDateFormatted}
-          />
-          <details className="text-sm text-muted-foreground">
-            <summary className="text-link inline-flex min-h-8 cursor-pointer items-center font-semibold">Accepted file types</summary>
-            <p className="pt-1 font-mono text-xs break-words">{ALLOWED_EXTENSIONS.join(" ")}</p>
-          </details>
-        </section>
-      </div>
+      <section aria-labelledby="files-shared" className="space-y-4" data-testid="shared-with-me">
+        <SectionHead
+          id="files-shared"
+          title="Shared with you"
+          lede="Files other learners have deliberately made available to your ID."
+        />
+        <SharedFileList files={sharedWithMe} />
+      </section>
     </div>
   );
 }

@@ -56,6 +56,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
     <div className="page-stack">
       <PageHero
         id="quizzes-title"
+        ledeSize="lede"
         title="Quizzes and exams"
         lede={`${STATS.questions} questions across ${STATS.lessons} lesson quizzes, ${STATS.modules} module exams, and one final exam per course. The server marks every answer, and keys stay hidden until you finish.`}
         actions={

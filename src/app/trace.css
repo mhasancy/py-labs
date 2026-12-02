@@ -105,6 +105,16 @@
   padding-block-end: var(--spacing-block);
   margin-block-end: var(--spacing-group);
 }
+/* A head a whole section above what follows, as on staging (Achievements, owner 2026-12-01). */
+.page-head.head-apart {
+  margin-block-end: var(--spacing-section);
+}
+/* A head with no rule under it, on a page that keeps staging's 40px rhythm (Lab, owner 2026-12-01). */
+.page-head.head-bare {
+  border-block-end-width: 0;
+  padding-block-end: 0;
+  margin-block-end: 2.5rem;
+}
 .page-head .head-lede {
   margin-block-start: 0.75rem;
   max-width: 42rem;
@@ -122,13 +132,86 @@
 .page-head .head-panel {
   margin-block-start: var(--spacing-block);
   min-width: 0;
+  /* Facts, not reading: staging's line, so the list stands as tall as the lede. */
+  --text-base--line-height: 1.5;
 }
 @media (width >= 64rem) {
+  /* As on staging (owner, 2026-12-01): the panel stands at the foot of the
+     title and lede, a wider gap from them. */
   .page-head > .frame {
-    align-items: first baseline;
+    align-items: end;
+    column-gap: 4rem;
   }
   .page-head .head-main {
     grid-column: span 8;
+  }
+  /* With a panel, the panel stands beside the lede as on the Lab (owner,
+     2026-12-01): the title on the first row, the lede and the panel on the
+     second, facts and actions under the lede. */
+  .page-head > .frame:has(> .head-panel) > .head-main {
+    display: contents;
+  }
+  .page-head > .frame:has(> .head-panel) > .head-main > * {
+    grid-column: 1 / span 8;
+    align-self: start;
+  }
+  /* `head-foot` (a lesson, owner 2026-12-01): the facts line sits at the foot
+     of the row, level with the panel's last line. */
+  .page-head.head-foot > .frame:has(> .head-panel) .head-body {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .page-head.head-foot > .frame:has(> .head-panel) .head-facts {
+    margin-block-start: auto;
+    /* The last panel row's own bottom padding, so the two lines share a baseline. */
+    padding-block: 0.75rem 0.375rem;
+  }
+  /* `head-foot-actions` (an exam, owner 2026-12-02): the action row sits at the
+     foot of the row, level with the panel's last line; facts stay under the lede. */
+  .page-head.head-foot-actions > .frame:has(> .head-panel) .head-body {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .page-head.head-foot-actions > .frame:has(> .head-panel) .head-actions {
+    margin-block-start: auto;
+    padding-block-start: var(--spacing-block);
+    padding-block-end: 0.375rem;
+  }
+  /* `head-wide` (Docs, as on staging, owner 2026-12-01): 7 / 5, the panel at the
+     foot of the title and lede together. */
+  .page-head.head-wide > .frame:has(> .head-panel) {
+    align-items: end;
+  }
+  .page-head.head-wide > .frame:has(> .head-panel) > .head-main {
+    display: block;
+    grid-column: span 7;
+  }
+  .page-head.head-wide > .frame:has(> .head-panel) > .head-panel {
+    grid-column: span 5;
+    grid-row: auto;
+    align-self: end;
+    margin-block-start: 0;
+  }
+  /* `head-low` (a module Lab, owner 2026-12-01): 8 / 4, the panel at the foot
+     of the head, level with the actions under the lede. */
+  .page-head.head-low > .frame:has(> .head-panel) > .head-main {
+    display: block;
+    grid-column: span 8;
+  }
+  .page-head.head-low > .frame:has(> .head-panel) > .head-panel {
+    grid-column: span 4;
+    grid-row: auto;
+    align-self: end;
+    margin-block-start: 0;
+  }
+  /* The panel starts on the lede's first line, whichever of the two is taller. */
+  .page-head > .frame:has(> .head-panel) > .head-panel {
+    grid-column: 9 / span 4;
+    grid-row: 2;
+    align-self: start;
+    margin-block-start: 0.75rem;
   }
   .page-head .head-panel {
     grid-column: span 4;
@@ -384,6 +467,10 @@ input[type="range"] {
 .page-head:has(+ :is(.stat-strip, .lines, ul:not(.grid))),
 .page-head:has(+ section > :is(.stat-strip, .sr-only + .lines)) {
   margin-block-end: 0.5rem;
+}
+/* A list that keeps staging's 40px under the head (Cheat sheets, owner 2026-12-01). */
+.page-head:has(+ ol.lines.lines-apart) {
+  margin-block-end: 2.5rem;
 }
 /* A callout answers the head, so it stands a block under it, not a group. */
 .page-head:has(+ .stack-near) {
@@ -651,25 +738,27 @@ input[type="range"] {
 /* The lesson: head across the page, then a rail of sections beside the text.
    Blocks outside the body (notes, where to go next) line up with the text. */
 @media (width >= 80rem) {
+  /* Staging's lesson rail (owner, 2026-12-01): a narrow rail, the text close
+     beside it and wide, the rail starting level with the first section. */
   .lesson-grid {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--spacing-column);
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    column-gap: 2.5rem;
   }
   .lesson-grid > .page-head {
     grid-column: 1 / -1;
   }
   .lesson-grid > nav {
-    grid-column: 1 / 4;
+    grid-column: 1;
     align-self: start;
-    margin-top: 0;
+    margin-top: 2.5rem;
   }
   .lesson-grid > .lesson-main {
-    grid-column: 4 / -1;
+    grid-column: 2;
   }
   .lesson-after {
-    /* Three of the frame's columns and their gaps. */
-    margin-inline-start: calc((100% - 22rem) / 4 + 6rem);
+    /* The rail and its gap. */
+    margin-inline-start: 14rem;
   }
 }
 
@@ -690,6 +779,8 @@ input[type="range"] {
   }
   .legal-grid > :not(:first-child, nav) {
     grid-column: 4 / -1;
+    /* Staging's 4.5rem between the rail and the text (owner, 2026-12-01). */
+    padding-inline-start: calc(4.5rem - var(--spacing-column));
   }
 }
 

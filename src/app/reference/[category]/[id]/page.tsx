@@ -47,6 +47,7 @@ export default async function ReferenceEntryPage({
       <div className="xl:col-span-12">
         <PageHero
           id="reference-entry-title"
+          ledeSize="lede"
           crumbs={
             <Crumbs
               items={[

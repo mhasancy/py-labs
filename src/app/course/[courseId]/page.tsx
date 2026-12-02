@@ -178,8 +178,9 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
             const moduleQuestions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
             const sheet = getCheatSheet(courseModule.id);
             return (
+              // 5 / 7: the lessons start a column further left (owner, 2026-12-01).
               <li key={courseModule.id} className="frame gap-y-block border-t border-border py-group">
-                <div className="lg:col-span-6">
+                <div className="lg:col-span-5">
                   <div className="space-y-3 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
                     <ViewTransition name={`module-title-${courseModule.id}`} default="none" share="auto">
                       <h3 className="w-fit text-subtitle">
@@ -219,7 +220,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseI
                     </div>
                   </div>
                 </div>
-                <ul className="lines content-start lg:col-span-6" aria-label={`Lessons in ${courseModule.title}`}>
+                <ul className="lines content-start lg:col-span-7" aria-label={`Lessons in ${courseModule.title}`}>
                   {courseModule.lessons.map((lesson, lessonIndex) => {
                     const lessonDone = Boolean(progress.lessons[lesson.id]?.completed);
                     const isNext = Boolean(user) && !lessonDone && lesson.id === nextLesson?.id;

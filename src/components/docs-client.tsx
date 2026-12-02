@@ -975,6 +975,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
     <div className="page-stack">
       <PageHero
         id="docs-title"
+        className="head-wide"
         title="How PyLabs works"
         lede="Your handbook for the Python courses, the Lab, the playground, your Drive, quizzes and exams, XP seasons and certificates."
         panel={
@@ -994,7 +995,8 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="playground, certificate, recovery..."
-                className={cn(inputClass, "pl-affix")}
+                // The staging field (owner, 2026-12-01): the soft edge and 14px text on wider screens.
+                className={cn(inputClass, "border-border pl-affix md:text-sm")}
               />
             </div>
             <p className="text-sm text-muted-foreground" aria-live="polite">

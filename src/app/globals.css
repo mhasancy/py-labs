@@ -1051,6 +1051,11 @@ body {
   background-color: var(--code-ground);
   border-right: 1px solid var(--border);
 }
+/* The playground's editor stands on the same ground as its output pane (owner, 2026-12-01). */
+.playground-editor-pane .cm-s-PyLabs.CodeMirror,
+.playground-editor-pane .cm-s-PyLabs .CodeMirror-gutters {
+  background-color: var(--popover);
+}
 .cm-s-PyLabs .CodeMirror-linenumber {
   color: var(--syn-line-number);
 }
@@ -1078,9 +1083,13 @@ body {
 .dark .cm-s-PyLabs .CodeMirror-activeline-background {
   background: var(--card);
 }
-.cm-s-PyLabs .CodeMirror-matchingbracket {
-  color: var(--syn-fg) !important;
-  outline: 1px solid var(--syn-line-number);
+/* No box around a matching bracket (owner, 2026-12-01): it read as a stray
+   character cell. CodeMirror's own default outline is cleared too. */
+.cm-s-PyLabs .CodeMirror-matchingbracket,
+.cm-s-PyLabs .CodeMirror-nonmatchingbracket {
+  color: inherit !important;
+  outline: none !important;
+  text-decoration: none !important;
 }
 
 /* Token colours: one rule set for both themes, via --syn-*. */

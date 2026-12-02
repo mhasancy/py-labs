@@ -49,7 +49,8 @@ export default async function CertificatesPage() {
   );
 
   return (
-    <div className="page-stack">
+    <div className="space-y-8">
+      {/* Spacing as on staging (owner, 2026-12-01), not the page-stack rhythm. */}
       <PageHero
         id="certificates-title"
         title="One certificate per course"
@@ -58,7 +59,7 @@ export default async function CertificatesPage() {
       {rows.length === 0 ? (
         <p className="py-1 text-base text-muted-foreground">No course is open yet.</p>
       ) : (
-        <ul className="grid gap-block md:grid-cols-3" data-testid="certificate-list">
+        <ul className="grid gap-6 md:grid-cols-3" data-testid="certificate-list">
           {rows.map(({ course, summary, state, final, earned }, index) => (
             <li key={course.id} data-course-tone={index + 1}>
               <Link
@@ -72,7 +73,7 @@ export default async function CertificatesPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <Badge tone={state.tone}>{state.label}</Badge>
-                    <h2 className="mt-2 text-title">{course.name}</h2>
+                    <h2 className="mt-3 text-title">{course.name}</h2>
                   </div>
                 <Minimap
                   modules={summary.modules.map((unit) => ({
@@ -98,7 +99,7 @@ export default async function CertificatesPage() {
                     <span className="text-muted-foreground">Best final</span>
                     <span className="font-semibold tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
                   </p>
-                  <p className="pt-2 font-semibold underline underline-offset-4">{earned ? "View certificate" : "See the checks"}</p>
+                  <p className="pt-3 font-semibold underline underline-offset-4">{earned ? "View certificate" : "See the checks"}</p>
                 </div>
               </Link>
             </li>

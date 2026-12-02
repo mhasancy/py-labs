@@ -170,12 +170,15 @@ export default async function LeaderboardPage({
     <div className="page-stack">
       <PageHero
         id="leaderboard-title"
+        ledeSize="lede"
         title="Leaderboard"
         lede={
           <p>
-            <span className="font-semibold">
-              {view.kind === "all-time" ? "All time" : view.kind === "final" ? "Final standings" : "Season board"}.
-            </span>{" "}
+            {view.kind === "live" ? null : (
+              <>
+                <span className="font-semibold">{view.kind === "all-time" ? "All time" : "Final standings"}.</span>{" "}
+              </>
+            )}
             {lede}
           </p>
         }

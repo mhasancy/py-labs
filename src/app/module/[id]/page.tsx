@@ -104,6 +104,7 @@ export default async function ModulePage({ params }: { params: Promise<{ id: str
     <div className="page-stack" data-course-tone={toneIndex}>
       <PageHero
         id="module-title"
+        ledeSize="lede"
         crumbs={
           <Crumbs
             items={[
