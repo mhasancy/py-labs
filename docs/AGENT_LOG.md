@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Audit pins and staging deploy
+
+- **Agent:** Claude Code (Opus 5.5), redesign-claude, commits 062c8a5 and 3a21f26.
+- **Goal:** Deploy to staging (owner: staging, not production; owner handles production removal).
+- **Files changed:** `pnpm-workspace.yaml` overrides `cross-spawn@>=7.0.0 <7.1.0` to 7.1.0 and `ws@>=8.0.0 <8.23.0` to 8.23.0, catalog Vite+ 1.5.0 to 1.5.1; `pnpm-lock.yaml`.
+- **Rationale:** The deploy gate `pnpm audit --audit-level=high` failed on build and test tooling; fixed releases exist, so pins rather than ignores.
+- **Risks:** Vite+ is the test runner; the full suite passed on 1.5.1 during the deploy. cross-spawn 7.1.0 was 4 days old. `env.staging` still lacks `tail_consumers` (Wrangler warning, pre-existing).
+- **Rollback:** Revert 3a21f26; redeploy staging with `pnpm deploy:cf:staging` from the previous commit, or roll back the version in the Cloudflare dashboard.
+- **Evidence:** [Call reductions and readiness](TESTING_EVIDENCE.md#2026-12-02-call-reductions-suggestions-1-to-8).
+
 ## 2026-12-02: Production readiness pass
 
 - **Agent:** Claude Code (Opus 5.5), redesign-claude.
