@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash } from "node:crypto";
-import { rawRun } from "@/db/client";
+import { createHash, randomUUID } from "node:crypto";
+import { rawBatch, rawRun } from "@/db/client";
 import { OTP_MAX_ATTEMPTS } from "./recovery";
 
 export function sessionTokenHash(token: string): string {
@@ -19,18 +19,31 @@ export async function resetPasswordWithOtp(userId: number, codeHash: string, nex
 }
 export async function resetPasswordWithAdminGrant(userId: number, requestId: number, tokenHash: string, nextHash: string): Promise<boolean> {
   const stamp = Date.now();
-  // Atomically claim the approved admin recovery request as 'used'.
-  // This single-use transition prevents concurrent replays, records the usage time,
-  // and prevents the auth_password_revocation trigger from incorrectly marking it 'expired'.
-  const claimed = await rawRun(`UPDATE admin_recovery_requests
-    SET status = 'used', used_at = ?, closed_at = ?, request_token_hash = NULL
-    WHERE id = ? AND user_id = ? AND status = 'approved'
-      AND request_token_hash = ? AND expires_at > ? AND used_at IS NULL`,
-    stamp, stamp, requestId, userId, tokenHash, stamp) >= 1;
-
-  if (!claimed) return false;
-
-  return await rawRun(`UPDATE users SET password_hash = ? WHERE id = ? AND active = 1`, nextHash, userId) >= 1;
+  // Only this batch can spend its claim. Mark it used before password revocation
+  // expires competing proofs, then erase the temporary marker before commit.
+  const claim = randomUUID();
+  const [, password] = await rawBatch([
+    {
+      sql: `UPDATE admin_recovery_requests
+        SET status = 'used', used_at = ?, closed_at = ?, request_token_hash = ?
+        WHERE id = ? AND user_id = ? AND status = 'approved'
+          AND request_token_hash = ? AND expires_at > ? AND used_at IS NULL
+          AND EXISTS (SELECT 1 FROM users WHERE id = ? AND active = 1 AND password_hash <> ?)`,
+      params: [stamp, stamp, claim, requestId, userId, tokenHash, stamp, userId, nextHash],
+    },
+    {
+      sql: `UPDATE users SET password_hash = ? WHERE id = ? AND EXISTS (
+        SELECT 1 FROM admin_recovery_requests WHERE id = ? AND user_id = users.id
+          AND status = 'used' AND request_token_hash = ?)`,
+      params: [nextHash, userId, requestId, claim],
+    },
+    {
+      sql: `UPDATE admin_recovery_requests SET request_token_hash = NULL
+        WHERE id = ? AND user_id = ? AND status = 'used' AND request_token_hash = ?`,
+      params: [requestId, userId, claim],
+    },
+  ]);
+  return password.changes > 0;
 }
 export async function verifyPhoneWithOtp(userId: number, codeHash: string): Promise<boolean> {
   try {

@@ -109,7 +109,13 @@ test("finishing a quiz shows every answer and can be retaken", async ({
   await expect(results).toContainText(new RegExp(`\\d+ / ${QUIZ_LENGTH} correct`));
   // Every question is shown with its correct answer and an explanation, so a
   // wrong answer is a teaching moment rather than a dead end.
-  await expect(results.getByText(/^Correct (answer|options|program|pairs):/)).toHaveCount(QUIZ_LENGTH);
+  await results.getByTestId("review-right").locator("summary").click();
+  for (const question of QUIZ) {
+    const review = results.getByTestId(`review-${question.id}`);
+    await expect(review).toBeVisible();
+    const label = question.kind === "fill-blank" ? "You answered" : /^Correct (answer|options|program|pairs)$/;
+    await expect(review.getByText(label, { exact: true })).toBeVisible();
+  }
 
   await page.getByTestId("button-retry-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
