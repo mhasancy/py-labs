@@ -14,7 +14,7 @@ import { MASTERED_BOX, schedule } from "@/lib/review";
 import { findExercise, practicePassed } from "@/lib/exercise-projection";
 import { ATTEMPT_HOURS } from "@/lib/attempt-limit";
 
-const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
+const issueSchema = z.strictObject({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)});
 /**
  * Issued attempts expire after a fixed hour. This is an integrity bound on a
  * stale attempt, not a countdown: the UI shows no timer and never auto-submits.
@@ -151,13 +151,13 @@ async function storedResult(userId:number,attemptId:string,questions:QuizQuestio
   return {attemptId,score:row.score,total:row.total,seconds:row.seconds,xpEarned,answers:JSON.parse(row.answers) as AssessmentResult["answers"],questions};
 }
 
-export const practiceSubmissionSchema = z.object({lessonId:z.string().max(100),code:z.string().min(1).max(20000),reportedOutput:z.string().max(20000).default(""),hintsUsed:z.number().int().min(0).max(10).default(0),
+export const practiceSubmissionSchema = z.strictObject({lessonId:z.string().max(100),code:z.string().min(1).max(20000),reportedOutput:z.string().max(20000).default(""),hintsUsed:z.number().int().min(0).max(10).default(0),
 // Accepted and ignored here: every client save reports whether the reference
 // solution was ever revealed (used by the XP path, not the pass/fail check)
 // and may repeat the display difficulty. Unknown keys are still rejected.
 solutionViewed:z.boolean().optional(),difficulty:z.enum(["easy","medium","hard","very_hard"]).optional(),
 // A "predict" Lab task sends the learner's typed prediction; the server compares it with the expected output.
-prediction:z.string().max(20000).optional()}).strict();
+prediction:z.string().max(20000).optional()});
 export async function recordPractice(userId:number,input:unknown):Promise<void> {
   const parsed = practiceSubmissionSchema.safeParse(input);
   if (!parsed.success) throw new AssessmentError("Invalid practice attempt.");

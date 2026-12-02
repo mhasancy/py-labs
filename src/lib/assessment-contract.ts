@@ -22,21 +22,21 @@ const itemId = z.string().min(1).max(40);
  */
 function responseShapes<Extra extends z.ZodRawShape>(extra: Extra) {
   return z.union([
-    z.object({ ...extra, chosenOptionId: choiceId }).strict(),
-    z.object({ ...extra, truth: z.boolean() }).strict(),
-    z.object({ ...extra, chosenOptionIds: z.array(choiceId).max(12) }).strict(),
-    z.object({ ...extra, text: z.string().max(MAX_BLANK_LENGTH) }).strict(),
-    z.object({ ...extra, order: z.array(itemId).max(20) }).strict(),
-    z.object({ ...extra, matches: z.array(z.object({ snippetId: itemId, outputId: itemId }).strict()).max(12) }).strict(),
+    z.strictObject({ ...extra, chosenOptionId: choiceId }),
+    z.strictObject({ ...extra, truth: z.boolean() }),
+    z.strictObject({ ...extra, chosenOptionIds: z.array(choiceId).max(12) }),
+    z.strictObject({ ...extra, text: z.string().max(MAX_BLANK_LENGTH) }),
+    z.strictObject({ ...extra, order: z.array(itemId).max(20) }),
+    z.strictObject({ ...extra, matches: z.array(z.strictObject({ snippetId: itemId, outputId: itemId })).max(12) }),
   ]);
 }
 
 export const questionIdSchema = z.string().min(1).max(120);
 export const selectionSchema = responseShapes({ questionId: questionIdSchema });
-export const quizSubmissionSchema = z.object({
+export const quizSubmissionSchema = z.strictObject({
   attemptId: z.uuid(),
   selections: z.array(selectionSchema).max(100),
-}).strict();
+});
 export type QuizSubmission = z.infer<typeof quizSubmissionSchema>;
 export type QuizSelection = z.infer<typeof selectionSchema>;
 
