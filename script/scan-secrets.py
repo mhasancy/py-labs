@@ -18,6 +18,9 @@ EXCLUDED = (
     r"^runner/public/pyodide/", r"^public/codemirror/",
     r"^node_modules/", r"^\.next/", r"^\.open-next/", r"^\.wrangler/",
     r"^artifacts/", r"^coverage/", r"^test-results/",
+    # SHA-256 file digests only: the release manifest and the graphify cache once committed
+    # in history (now gitignored). Reviewed 2026-12-02: 536 history matches, all digests.
+    r"^RELEASE_SHA256\.json$", r"^graphify-out/",
 )
 # Exact known-invalid URI fixtures used to assert that credential-bearing URLs are rejected.
 # Path + detector + SHA-256 must all match; another credential in the same file still fails.

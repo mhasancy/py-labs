@@ -35,7 +35,8 @@ Template:
   - [x] Record which gates stay open and why.
   - [x] Review CI run 46888513224: the source secret scan flagged a public Wrangler version ID as `NpmToken`; add it to the reviewed false positives in `script/scan-secrets.py`.
   - [ ] Lighthouse desktop performance budget (pre-existing failure on CI runners) left for a separate task.
-- **Files changed:** `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `script/scan-secrets.py`, this log, `docs/TESTING_EVIDENCE.md`.
+  - [x] Review the 541 history findings from CI run 46892846946 and, with owner approval, exclude `graphify-out/` and `RELEASE_SHA256.json` (SHA-256 digests only) from both scanners.
+- **Files changed:** `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `script/scan-secrets.py`, `.gitleaks.toml`, this log, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** `fast-uri` 3.1.9 fixes all five advisories inside AJV's `^3` range and is older than 14 days. `terser` 5.51.3 and later are 12 days old, so the override waits until 2026-12-04 to follow the 14-day precedent. `glob` and `minimatch` need `glob` 14.0.6 or later, a major past OpenNext 1.20.17's `^13`. OpenNext 1.20.19 moves to it, but it is 7 days old, moves `@opennextjs/aws` to 4.2.1 and needs the local 1.20.17 patch ported with a full `build:cf` and staging check. The regenerated SBOM evidence files were reverted because they also carry a month of unrelated drift.
 - **Risks:** The secret scans and the hosted Cloudflare checks are still open, so this branch is not a release candidate. The SBOM script's Python cleanup step fails on Windows hosts without `python3`.
 - **Rollback:** Remove the `fast-uri` override and run `pnpm install`. Revert `79315f9` only to drop the audit fixes, which reopens PY-01 to PY-03.
