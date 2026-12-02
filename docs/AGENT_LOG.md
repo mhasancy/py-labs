@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Leaderboard all-courses view shows each course's leader
+
+- **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
+- **Goal:** On owner request, the season board for all courses shows only the first learner of each course (Foundations and the rest), with a link to each course's full board, then ship the branch to production.
+- **Task list:**
+  - [x] Replace the podium and table on the all-courses season board (live and final) with one card per released course: its leader, XP and a "See the full <course> board" link. All time is unchanged.
+  - [x] Typecheck, lint and the leaderboard page smoke tests.
+  - [ ] Push, merge through a PR and deploy main to production.
+- **Files changed:** `src/app/leaderboard/page.tsx`, this log.
+- **Rationale:** Each leader comes from the same per-course snapshot or archive the course board reads, so the card and the course board never disagree, and names and eligibility are still re-read live. "Your rank" keeps the overall season rank.
+- **Risks:** One snapshot or archive read per released course on this view (cached per 2-hour window for live boards). Not checked in a browser, per the owner's standing preference.
+- **Rollback:** Revert this commit.
+- **Evidence:** Typecheck, lint and `tests/page-smoke.test.tsx` run locally. Not recorded in TESTING_EVIDENCE.
+
 ## 2026-12-02: Home word rotator, blur reveal and interactive lesson lines
 
 - **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
