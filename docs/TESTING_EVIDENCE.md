@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-02 production deploy of main at 6c2a32f
+
+Deployed from a detached clean worktree of `main` with an offline frozen-lockfile install, logged in to Wrangler 4.164.0.
+
+| Step | Observed outcome |
+| --- | --- |
+| Production D1 migrations | `wrangler d1 migrations list DB --remote` reported no migrations to apply. |
+| `pnpm runner:deploy` | `pylabs-python-runner` on `runner.mahadi.net`, version `4d6bd442-8607-492f-b604-a0f3dbd404c5`. One changed asset (`runtime.mjs`). |
+| `pnpm deploy:cf` gates | Preflight passed. Vitest 1,497 tests in 140 files passed. Coverage passed (lines 85.11%, branches 76.85%). `verify` content checks passed. The first run failed at `build:cf` with `ENOTEMPTY` on `.next` because a local `next dev` was running, and deployed nothing. The rerun from the clean worktree completed with exit 0. |
+| App deploy | `pylabs` version `b7320b6c-6c4b-4cf8-81ab-4e9da39fd979` on `pylabs.mahadi.net/*` and `mahadi.net`. Upload 16,792.22 KiB, 3,955.49 KiB gzipped. Deployed module 17,195,229 bytes. |
+| Smoke checks | `/`, `/api/health` (`{"status":"ok"}`), `/lesson/first-program` and the runner page returned 200. `https://mahadi.net/courses?x=1` returned a 301 to `https://pylabs.mahadi.net/courses?x=1`, so the path and query stay on the configured host (PY-03). Home sent `private, no-store`, HSTS, `nosniff` and a nonce CSP. |
+| Not checked | Signed-in journeys, recovery, uploads, Python execution in a browser, alerting and hosted load. |
+
 ## 2026-12-02 desktop Lighthouse budget
 
 CI run 46888513224 (commit `198aabc`), from its Lighthouse reports:
