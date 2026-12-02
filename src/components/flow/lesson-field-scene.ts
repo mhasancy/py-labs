@@ -10,7 +10,8 @@
  * follows the theme. Loaded on demand by lesson-field.tsx; nothing here runs on
  * the server.
  */
-export type FieldRow = { course: number; head: boolean; title: string; href: string };
+/** `done`: a lesson the learner has finished, which stands lit in the field. */
+export type FieldRow = { course: number; head: boolean; title: string; href: string; done?: boolean };
 
 type Vec3 = readonly [number, number, number];
 
@@ -34,7 +35,7 @@ const VERTEX = /* glsl */ `#version 300 es
   layout(location = 0) in vec3 aCorner;
   layout(location = 1) in vec3 aNormal;
   layout(location = 2) in vec4 aBox;   // x, z, width, depth
-  layout(location = 3) in vec3 aMeta;  // phase, head, depth from the front 0..1
+  layout(location = 3) in vec3 aMeta;  // phase, kind (0 lesson, 1 head, 2 finished lesson), depth from the front 0..1
   uniform mat4 uView, uProjection;
   uniform float uTime, uIntro, uRun, uPeriod, uScroll, uMouseOn;
   uniform vec2 uMouse;
@@ -48,10 +49,12 @@ const VERTEX = /* glsl */ `#version 300 es
     float crest = max(exp(-since * 0.22), exp(-ahead * ahead * 1.1));
     vec2 away = aBox.xy - uMouse;
     float touch = exp(-dot(away, away) * 0.075) * uMouseOn;
-    float hot = clamp(crest + touch, 0.0, 1.0);
+    float head = step(0.5, aMeta.y) * step(aMeta.y, 1.5);
+    float done = step(1.5, aMeta.y);
+    float hot = clamp(crest + touch + done * 0.6, 0.0, 1.0);
     float breath = 0.5 + 0.5 * sin(uTime * 0.8 + aBox.y * 0.34 + aBox.x * 0.16);
     float rise = smoothstep(0.0, 1.0, uIntro * 2.1 - aMeta.z * 1.1);
-    float tall = 0.2 + breath * 0.2 + hot * (1.9 + aMeta.y * 0.5);
+    float tall = 0.2 + breath * 0.2 + hot * (1.9 + head * 0.5);
     tall += uScroll * (0.5 + 1.5 * (0.5 + 0.5 * sin(aBox.y * 0.9 + aBox.x * 0.7)));
     vec3 p = aCorner * vec3(aBox.z, tall * rise, aBox.w);
     p.x += aBox.x;
@@ -59,7 +62,7 @@ const VERTEX = /* glsl */ `#version 300 es
     vec4 view = uView * vec4(p, 1.0);
     vFace = aNormal;
     vHot = hot;
-    vHead = aMeta.y;
+    vHead = head;
     vFog = smoothstep(17.0, 44.0, -view.z);
     gl_Position = uProjection * view;
   }
@@ -216,7 +219,7 @@ export function createLessonField(
       for (const word of row.title.split(/\s+/)) {
         const width = 0.28 + word.length * 0.2;
         instances.push(x + width / 2, zOf(line), width, row.head ? 0.7 : 0.58);
-        instances.push(line + (s === 1 ? 0 : s === 0 ? 5 : 3), row.head ? 1 : 0, 1 - line / depth);
+        instances.push(line + (s === 1 ? 0 : s === 0 ? 5 : 3), row.head ? 1 : row.done ? 2 : 0, 1 - line / depth);
         x += width + 0.26;
       }
     }),

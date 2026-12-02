@@ -265,6 +265,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `text-link`, `row-link`, `go-mark` | What can be pressed (Links) |
 | `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head` |
 | `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
+| `today-field`, `today-copy` | Signed-in Home hero on the same lesson field, finished lessons standing lit; the words sit above it |
 | `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
 | `sheets`, `sheet`, `sheet-in`, `sheet-row` | Course sheets that stack (Home, courses); a row fills from the left when pointed at |
 | `caret`, `typed-text` | Typing: letters hold their place and appear in order (`TypedText`). The caret is gone under reduced or paused motion |

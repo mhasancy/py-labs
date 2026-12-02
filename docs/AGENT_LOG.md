@@ -32,8 +32,10 @@ Template:
   - [x] Change the scroll-driven `word-lit` from a colour fade to opacity and blur.
   - [x] Add the `Tilt` primitive and stand the three course minimaps in a still 3D pose that leans toward a fine pointer.
   - [x] Update the DESIGN_SYSTEM class and primitive tables.
+  - [x] Owner follow-up: `text-hero` line height 0.96 to 1.06, because the headline lines read too tight.
+  - [x] Owner follow-up: the signed-in hero stands on the interactive lesson field (point to name a lesson, press to open). Finished lessons stand lit through a third row kind in the shader. The minimap group keeps its own clicks.
   - [x] Typecheck, lint and the theme, UI-rule and motion-primitive tests.
-- **Files changed:** `src/components/flow/rotating-headline.tsx` (new), `src/components/flow/typed-headline.tsx` (removed), `src/components/motion/tilt.tsx` (new), `src/components/motion/index.ts`, `src/app/page.tsx`, `src/app/flow.css`, `docs/DESIGN_SYSTEM.md`, this log.
+- **Files changed:** `src/components/flow/rotating-headline.tsx` (new), `src/components/flow/typed-headline.tsx` (removed), `src/components/motion/tilt.tsx` (new), `src/components/motion/index.ts`, `src/components/flow/lesson-field.tsx`, `src/components/flow/lesson-field-scene.ts`, `src/app/page.tsx`, `src/app/flow.css`, `src/app/system.css`, `docs/DESIGN_SYSTEM.md`, this log.
 - **Rationale:** Everything is CSS motion with motion tokens, and there is no animation library. Paused, reduced or held motion keeps the headline as written and the minimaps in their still pose. The headline's accessible name stays fixed. The statement stays scroll-driven, so the page at rest asks for no frames. The statement words now start unreadable mid-reveal instead of AA muted, which the owner chose with the blur reveal.
 - **Risks:** Not checked in a browser or by `pnpm audit:ui`, per the owner's standing preference. Word widths differ, so "at a time" shifts slightly on each turn. `filter` on about 20 spans costs some paint during the scroll.
 - **Rollback:** Revert this commit.
