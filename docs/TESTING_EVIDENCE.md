@@ -17,7 +17,9 @@ Scope: local Windows machine, branch redesign-claude. Targets are the newest sta
 | `pnpm test:worker` | Pass, including the midnight Cron aggregate check. |
 | `pnpm audit:deps` | No high or critical; 2 low and 8 moderate. |
 
-Not run: full Vitest suite, coverage gate, security and integration lists, browser, a11y and e2e suites. The admin charts (now server SVG) were not viewed in a browser.
+Not run locally: full Vitest suite, coverage gate, security and integration lists, browser, a11y and e2e suites. The admin charts (now server SVG) were not viewed in a browser.
+
+Staging deploy of 7c43c0f: `pnpm deploy:cf:staging` exit 0 (its release gates passed), pylabs-staging version `03d087fc-c937-44e4-b359-b3a3730db740`, upload 16,788 KiB (gzip 3,952 KiB), startup 56 ms. Anonymous probes: `/`, `/courses`, `/leaderboard`, `/admin` (signed-out view), `/api/health` 200; `/lesson/what-is-python` and `/login` 308; a missing static chunk 404. Signed-in flows and the admin charts were not exercised on staging. Production was not deployed.
 
 ## 2026-12-02 call reductions (suggestions 1 to 8)
 
