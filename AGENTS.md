@@ -134,6 +134,14 @@ The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deplo
 - Never use the lucide `Sparkles` icon (the AI-sparkle glyph), or any similar sparkle/stars/magic-wand SVG, anywhere in the UI, content or docs. It reads as generic AI decoration. Pick the icon that names the thing: `Rocket` for new features, `Zap` for XP, `Target` for challenges, `Layers` for tiers or flashcards, `GraduationCap` for beginner level, `Search` for lookups, and so on.
 - Never write an em dash (U+2014, including its JSON escape) in code, UI copy, content, comments or docs. Use a comma, colon, period or parentheses. Use `-` for an empty table or placeholder cell.
 
+## Library documentation (Context7)
+
+- Before writing or changing code that calls a library, framework, SDK, CLI or platform API (Next, React, zod, drizzle, OpenNext, Wrangler and Workers bindings, Tailwind, radix-ui, lucide, Vitest, Playwright, Pyodide, CodeMirror and any new dependency), query Context7 for that library: resolve the library id, then query the docs with the version pinned in package.json or the lockfile. Do this even when the API looks familiar; training data trails the pinned releases.
+- Use the documented current API, not a deprecated or legacy form. When Context7 and the installed package docs disagree (for Next, `node_modules/next/dist/docs/`), the installed docs win, and the invariants in this file win over both.
+- If Context7 is unavailable, say so in the session, fall back to the installed package docs and types, and never guess an API.
+- Pure refactors, content, copy, SQL migrations and tests that touch no library API do not need a lookup.
+- Include this rule in every subagent prompt that writes code.
+
 ## Branches
 
 - Never commit to main. Work on a branch and merge through a PR with green CI; the e2e job runs only on PRs. script/git-hooks/pre-commit enforces this locally (install once per clone: `cp script/git-hooks/pre-commit .git/hooks/pre-commit`). Do not bypass it with --no-verify.

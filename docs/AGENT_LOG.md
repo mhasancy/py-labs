@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Context7 rule for coding agents
+
+- **Agent:** Claude Code (Opus 5.5), `agent/security-audit` worktree.
+- **Goal:** Require agents to check Context7 documentation when they write code against a library API, for this project only.
+- **Task list:**
+  - [x] Add the "Library documentation (Context7)" section to AGENTS.md.
+  - [x] Add a pointer to it in CLAUDE.md critical reminders.
+  - [x] Record the change here.
+- **Files changed:** `AGENTS.md`, `CLAUDE.md`, this log.
+- **Rationale:** AGENTS.md is read by every agent (Codex directly, Claude Code through the CLAUDE.md import), so the rule lives there once; CLAUDE.md only points to it. Installed package docs stay authoritative on conflict to match the existing "read the installed Next documentation" rule.
+- **Risks:** Sessions without the Context7 MCP server cannot follow the lookup step; the rule tells them to say so and fall back to installed docs.
+- **Rollback:** Remove the AGENTS.md section, the CLAUDE.md bullet and this entry.
+- **Evidence:** Documentation-only change; no checks run.
+
 ## 2026-12-02: Code moved to current library APIs
 
 - **Agent:** Claude Code (Opus 5.5), `agent/security-audit` worktree.
