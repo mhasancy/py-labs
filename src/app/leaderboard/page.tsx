@@ -143,7 +143,19 @@ export default async function LeaderboardPage({
   const courses = releasedCourses();
   const view = leaderboardView(params, { now, closedSeasonIds: closed.map((season) => season.seasonId), courses });
   const closedAt = view.season ? closed.find((season) => season.seasonId === view.season!.id)?.closedAt : undefined;
-  const board = await loadBoard(view, user?.id ?? null, now, closedAt);
+  // All courses on a season shows only each course's leader; the full list lives on the course board.
+  const leadersOnly = view.kind !== "all-time" && view.courseId === null;
+  const [board, leaders] = await Promise.all([
+    loadBoard(view, user?.id ?? null, now, closedAt),
+    leadersOnly
+      ? Promise.all(
+          courses.map(async (course) => ({
+            course,
+            top: (await loadBoard({ ...view, courseId: course.id }, null, now, closedAt)).rows[0] ?? null,
+          })),
+        )
+      : null,
+  ]);
 
   const pickedValue = view.season?.id ?? ALL_TIME;
   const courseName = view.courseId ? (courses.find((course) => course.id === view.courseId)?.name ?? view.courseId) : "All courses";
@@ -229,7 +241,48 @@ export default async function LeaderboardPage({
         </div>
       </section>
 
-      {!board.rows.length ? (
+      {leaders ? (
+        <div className="stack-near">
+          <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
+            {view.kind === "final" ? "The winner of each course this season." : "The leader of each course right now."} Pick a course to see
+            its full board.
+          </p>
+          <section aria-label="Course leaders" data-testid="leaderboard-leaders" className="grid gap-x-column gap-y-group md:grid-cols-3">
+            {leaders.map(({ course, top }) => {
+              const href = leaderboardHref({ season: pickedValue, courseId: course.id }, now);
+              const you = top !== null && top.userId === user?.id;
+              return (
+                <article key={course.id} className="flex flex-col justify-between gap-3 border-t border-border-subtle py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm text-muted-foreground">{course.name}</p>
+                    {top ? (
+                      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+                        <p className="text-subtitle wrap-break-word">
+                          {top.name}
+                          {you ? (
+                            <Badge tone="primary" className="ml-2">
+                              You
+                            </Badge>
+                          ) : null}
+                        </p>
+                        <p className="text-subtitle whitespace-nowrap tabular-nums">
+                          {top.xp.toLocaleString()} <span className="text-sm font-semibold text-muted-foreground">XP</span>
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-base text-muted-foreground">No learner on this board yet.</p>
+                    )}
+                    {top ? <p className="mt-0.5 text-sm text-muted-foreground">{view.kind === "final" ? "Winner" : "Leader"}, {top.detail}</p> : null}
+                  </div>
+                  <Link href={href} scroll={false} className="text-link text-sm">
+                    See the full {course.name} board
+                  </Link>
+                </article>
+              );
+            })}
+          </section>
+        </div>
+      ) : !board.rows.length ? (
         <EmptyState
           title="No learners on this board yet"
           body={
