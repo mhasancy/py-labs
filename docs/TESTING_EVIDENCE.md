@@ -1,5 +1,64 @@
 # v1.9.0 verification evidence
 
+## 2026-12-02 security audit verification report
+
+[Full security report and release gates](audit/2026-12-02-security-report.md). The candidate is based on `7a0c85e` and includes the redirect, recovery and test-fixture changes on `agent/security-audit-verified`. The earlier same-day audit below predates the recovery fix. Counts overlap across suites. The application build and browser journeys used a disposable tracked-source copy with an offline frozen-lockfile install and synthetic data. No deployment was performed.
+
+| Fresh check | Observed outcome |
+| --- | --- |
+| Focused auth, browser navigation and canonical-host unit tests | 19 passed across 3 files. The forced SQLite write error preserved the password, live session and recovery approval. Retry succeeded. Concurrent reset submissions stored only the winning password. |
+| Native D1 integration file | 11 passed using local workerd, including wrong grant, successful reset, replay denial and removal of the transient claim identifier. The first sandboxed run could not connect to loopback. |
+| Application, security and integration suites | Full Vitest run passed 1,497 tests in 140 files. Security passed 542 in 31 files. Integration passed 191 in 15 files. |
+| V8 coverage gate | Passed. Lines 85.11%, functions 90.44%, branches 76.85%, statements 81.92%. Password module respectively 100%, 100%, 97.29%, 98.21%. |
+| Static checks | Application and Worker typechecks, lint with zero warnings, and OpenAPI lint passed. |
+| Source and content verification | 154 async query exports, six CodeMirror assets and the license, and 126 client-component dependency graphs passed. Local CPython verified 420 Lab tasks, 551 quiz programs and 247 lesson examples. |
+| Interpreter delivery and behavior | All five Pyodide asset sizes and hashes matched. Native ASSETS served the extensionless standard library, and the loader passed. All ten actual-interpreter input checks passed in Node 26.13.0 using native JSPI. |
+| Runner browser isolation | All 12 cases passed in one run on pinned Chromium headless shell revision 1255, with separate loopback ports 35301 and 35302. The network assertion checked the runtime CSP, a synchronous network error and the same destination's unchanged request count. An earlier attempt to observe the denial through the page console timed out. |
+| Critical browser journeys | All 76 passed in one desktop Chromium run against the production-mode synthetic fixture. Includes administrator-assisted recovery, signed-out access, quiz navigation, file sharing/revocation and production response headers. |
+| Accessibility | All 186 desktop and emulated-mobile Chromium cases passed, including light/dark axe scans. Screen-reader operation and physical-device behavior remain separate gates. |
+| Cloudflare build, bundle and Worker | Fresh OpenNext build passed. Verified 2,315 files and checked 2,028 answer or solution strings against 73 browser-delivered files. The dry-run upload was 16,787.32 KiB, 3,952.30 KiB gzipped. Worker smoke and bundle analysis passed. Deployed-module size was 17,190,212 bytes against the repository's 67,108,864-byte budget. |
+| Password work-factor probe | Local workerd supported 600,000 iterations (294 ms) and 100,000 (49 ms). The checked-in production config selects 100,000. A hosted CPU and sign-in load measurement remains open. |
+| CycloneDX inventory | Generated and validated 1.7 reports in the disposable copy. Production contained 143 components, full inventory 862. |
+| Deployment types and database benchmark | Wrangler confirmed the generated binding types are current. The disposable in-memory SQLite benchmark completed with 10,000 learner rows and 500,000 practice attempts. It measures local SQL performance. |
+| Dependency advisories | With pinned pnpm 12.22.0 and the repository's audit settings, the production inventory returned no known advisories. After explicit registry disclosure approval, the full inventory returned two low and eight moderate advisories and zero high or critical. The unfiltered command returned exit 1 and the repository's high-severity gate returned exit 0. Details below. |
+| Pinned secret detectors | The current-source command failed closed with a missing pinned scanner. The pins are Linux x86-64 and WSL is unavailable on this host. There is no fresh source or full-history verdict. The CI history step allows failure and requires separate inspection. |
+
+**Full dependency advisory inventory.** These are registry findings for the locked graph. The paths shown are examples from the response. The existing `auditConfig.ignoreGhsas` exception for `GHSA-vfj7-8cjw-p6xm` was in effect. [pnpm workspace configuration](../pnpm-workspace.yaml)
+
+| Locked dependency | Example owning tool | Advisories from the registry |
+| --- | --- | --- |
+| `fast-uri@3.1.7` | CycloneDX library through AJV | Moderate: `GHSA-hrr3-gc8f-f4qj`, `GHSA-w74x-v6f9-j3xg`, `GHSA-wjr9-j795-jxcr`. Low: `GHSA-xhq7-xmqj-769h`, `GHSA-333x-w4r6-6crp`. |
+| `minimatch@10.2.6` | OpenNext through glob | Moderate: `GHSA-g3hv-75wg-m249`, `GHSA-c859-jr93-m5j4`. |
+| `glob@13.0.6` | OpenNext | Moderate: `GHSA-3g3m-2fjr-6pw4`, `GHSA-qxr8-q827-836c`. |
+| `terser@5.46.0` | Vitest through Vite+ core | Moderate: `GHSA-6jpm-p5cq-9q44`. |
+
+## 2026-12-02 defensive security audit
+
+Reviewed source at `7a0c85e` and verified the redirect fix on `agent/security-audit`. Source review used Cloudflare's security-audit guidance and the defensive review categories from Claude-Red's API and fast-checking skills. Scope covered authentication, account and file authorization, upload limits, assessment authority, cache and response isolation, and the separate Python runner. Runtime checks used repository fixtures with synthetic data.
+
+| Check | Result |
+|---|---|
+| Redirect and canonical-host regressions | Pass. Eleven focused tests cover in-app navigation, normalized double slashes, fixed-origin alias redirects and deployment preflight. |
+| Security suite | Pass. 541 tests across 31 files. |
+| Integration suite | Pass. 189 tests across 15 files in the standalone fixture, including native local D1. The initial Windows sandbox run blocked two files from connecting to localhost. |
+| Full Vitest suite | Pass. 1,495 tests across 140 files on the final redirect code. |
+| V8 coverage gate | Pass. 85.11% lines, 90.44% functions, 76.84% branches and 81.92% statements. The password module passed all four 95% thresholds. |
+| Typecheck and lint | Pass. Application and Worker TypeScript checks plus lint with zero warnings. |
+| Readiness, editor assets and answer-bank separation | Pass. 154 async query exports, six pinned CodeMirror assets and license, and 126 client component graphs checked. |
+| Lab, quiz and lesson validation | Pass on local CPython. 420 Lab tasks, 551 quiz programs and 247 authored lesson examples. |
+| OpenAPI lint | Pass. |
+| Dependency advisories | Pinned pnpm 12.22.0, npm advisory service. Production inventory reported no known advisories. The full inventory reported two low and eight moderate, with zero high or critical. |
+| Database benchmark | Pass against the disposable local SQLite fixture. |
+| Runner assets | Pass. Native workerd ASSETS served the pinned files and the Node Pyodide loader initialized from the extensionless standard library URL. |
+| Runner input runtime | Pass. Ten real-interpreter checks in Node 26.13.0, which exposes JSPI without the legacy flag. |
+| Runner browser isolation | Pass. All 12 tests on pinned Chromium. The fixture alone used alternate loopback ports because the original app fixture port was occupied. |
+| Critical Chromium journeys | 73 of 76 passed on the first run. The recovery, quiz review and quiz hub cases had stale navigation or result locators. All three passed on separate reruns after updating those tests. |
+| Accessibility | Pass. 186 desktop and mobile Chromium cases, including light and dark theme axe scans. The accessibility fixture logged a runner-port collision. Python execution was verified separately in the isolated runner suite. |
+| OpenNext Worker build and bundle gates | Pass. Verified 2,315 bundled files and measured 16,786.96 KiB upload size and 3,952.35 KiB gzipped. Browser output contained none of the 2,028 checked lesson answer or solution strings across 73 files. |
+| Local Worker smoke | Pass. The emitted Worker exercised native D1, R2 binding readiness, CSP nonces, HSTS, static CORS, cache isolation and protected maintenance. |
+| CycloneDX SBOM generation | Pass. Validated 143 production components and 862 total components in the standalone fixture. The rerun resolved the Windows Store python3 alias with installed CPython. |
+| Pinned secret scanners | Blocked. The repository pins Linux x86-64 Gitleaks and TruffleHog executables. They were unavailable on this Windows host, so the source and history scan remain unverified. |
+
 ## 2026-12-02 safe dependency upgrades, ajv and recharts removed
 
 Scope: local Windows machine, branch redesign-claude. Targets are the newest stable releases published before 2026-11-18 (14-day release age).

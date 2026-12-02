@@ -96,15 +96,17 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
     page.getByRole("heading", { name: "Quizzes and exams", level: 1 }),
   ).toBeVisible();
 
-  // A visitor's lesson quiz link signs them in first and comes back to it.
-  const quizSignIn = `/signin?next=${encodeURIComponent("/quiz/first-program")}`;
-  await page.locator(`a[href="${quizSignIn}"]`).first().click();
-  await expect(page).toHaveURL(quizSignIn);
+  const quizPath = "/quiz/first-program";
+  await page.locator(`a[href="${quizPath}"]`).first().click();
+  await expect(page).toHaveURL(quizPath);
+  await expect(page.getByTestId("quiz-signin")).toBeVisible();
 
-  // Each course has its own final; its button does the same for a visitor.
   await page.goto("/quizzes");
+  const finalPath = "/exam/final/python-foundations-v1";
   await page.getByTestId("final-exam-python-foundations-v1").getByTestId("button-final-exam").click();
-  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final(\/|%2F)python-foundations-v1$/);
+  await expect(page).toHaveURL(finalPath);
+  await page.getByTestId("quiz-signin").getByRole("link", { name: "Sign in to start exam" }).click();
+  await expect(page).toHaveURL(`/signin?next=${encodeURIComponent(finalPath)}`);
   await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
 });
 

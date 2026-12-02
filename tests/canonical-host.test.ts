@@ -15,6 +15,13 @@ describe("alias host redirect", () => {
     expect(aliasRedirect(new URL("https://PYLABS.mahadi.net/"), APP, " other.example , pylabs.mahadi.net ")?.href).toBe("https://mahadi.net/");
   });
 
+  it("keeps a double-slash pathname on the configured canonical origin", () => {
+    const destination = aliasRedirect(new URL("https://alias.example.invalid//?tab=quiz"), APP, "alias.example.invalid");
+    expect(destination?.origin).toBe(APP);
+    expect(destination?.pathname).toBe("//");
+    expect(destination?.search).toBe("?tab=quiz");
+  });
+
   it("leaves the canonical host, unlisted hosts and unconfigured deployments alone", () => {
     expect(aliasRedirect(new URL("https://mahadi.net/x"), APP, "pylabs.mahadi.net")).toBeNull();
     expect(aliasRedirect(new URL("https://127.0.0.1:3210/x"), APP, "pylabs.mahadi.net")).toBeNull();
