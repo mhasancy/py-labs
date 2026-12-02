@@ -1,5 +1,6 @@
 /** Server-only files data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
+import { cache } from "react";
 import { getDb, rawGet, rawAll, rawRun } from "@/db/client";
 import { files, fileShares } from "@/db/schema";
 import { eq, desc, and, or, like } from "drizzle-orm";
@@ -464,7 +465,6 @@ export type GlobalStorageStatus = {
   monthlyLabel: string;
   activeBytes: number;
   activeLabel: string;
-  activeCount: number;
   activePercent: number;
   classAOperationsCount: number;
   classAMaxOps: number;
@@ -487,20 +487,47 @@ export function storageBackendLabel(
   return backend === "cloudflare-r2" ? "Cloudflare R2" : "Local Disk";
 }
 
+/** Bytes in the files table: the fallback only for a database without the global inventory row. */
+async function filesTableBytes(): Promise<number> {
+  return (await rawGet<{ bytes: number }>("SELECT COALESCE(SUM(size),0) AS bytes FROM files"))?.bytes ?? 0;
+}
+
+/**
+ * Upload admission state for the learner Drive page: one indexed read, no
+ * scan of the files table. `isExceeded` matches `globalStorageStatus`; the
+ * reservation at upload time stays the authority.
+ */
+export async function uploadAdmissionStatus(): Promise<{ isExceeded: boolean; resetDateFormatted: string }> {
+  const resetInfo = getMonthlyResetInfo();
+  const row = await rawGet<{ retained: number | null; baseline: number | null; classA: number | null }>(
+    `SELECT (SELECT retained_bytes FROM storage_accounts WHERE scope='global') AS retained,
+       (SELECT baseline_verified FROM storage_policy_state WHERE id=1) AS baseline,
+       (SELECT COALESCE(SUM(class_a_ops),0) FROM storage_months WHERE month>=?) AS classA`,
+    new Date(resetInfo.startMs).toISOString().slice(0, 7),
+  );
+  const retained = row?.retained ?? await filesTableBytes();
+  const isExceeded = isEmergencyStoragePaused() || row?.baseline !== 1
+    || retained >= MAX_GLOBAL_MONTHLY_BYTES || (row?.classA ?? 0) >= MAX_GLOBAL_MONTHLY_CLASS_A_OPS;
+  return { isExceeded, resetDateFormatted: resetInfo.resetDateFormatted };
+}
+
 /**
  * Calculates real-time global storage usage vs the 9.8 GB lifetime and monthly safety threshold,
- * active storage volume, and Class A operations limit.
+ * active storage volume, and Class A operations limit. Request-memoized: the
+ * admin layout and the admin overview and files pages share one computation.
  */
-export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStorageStatus> {
+export const globalStorageStatus = cache(computeGlobalStorageStatus);
+
+async function computeGlobalStorageStatus(incomingBytes = 0): Promise<GlobalStorageStatus> {
   const resetInfo = getMonthlyResetInfo();
-  const [monthlyBytes, classAOps, totals, inventory, baseline] = await Promise.all([
+  const [monthlyBytes, classAOps, inventory, baseline] = await Promise.all([
     monthlyUploadBytes(resetInfo.startMs),
     monthlyClassAOperationsCount(resetInfo.startMs),
-    adminStorageTotals(),
     rawGet<{ retained_bytes: number }>("SELECT retained_bytes FROM storage_accounts WHERE scope='global'"),
     rawGet<{ baseline_verified: number }>("SELECT baseline_verified FROM storage_policy_state WHERE id=1"),
   ]);
-  totals.bytes = inventory?.retained_bytes ?? totals.bytes;
+  // The inventory row is authoritative; the files table is aggregated only without it.
+  const totals = { bytes: inventory?.retained_bytes ?? await filesTableBytes() };
   const emergencyPaused = isEmergencyStoragePaused();
   const baselinePending = baseline?.baseline_verified !== 1;
 
@@ -564,7 +591,6 @@ export async function globalStorageStatus(incomingBytes = 0): Promise<GlobalStor
     monthlyLabel: formatBytes(monthlyBytes),
     activeBytes: totals.bytes,
     activeLabel: formatBytes(totals.bytes),
-    activeCount: totals.count,
     activePercent,
     classAOperationsCount: classAOps,
     classAMaxOps: MAX_GLOBAL_MONTHLY_CLASS_A_OPS,

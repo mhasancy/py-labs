@@ -9,7 +9,7 @@ import Link from "@/components/link";
 import { ButtonLink } from "@/components/ui";
 import { currentUser } from "@/lib/session";
 import { lessonHref } from "@/lib/lesson-url";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { quizBestFor } from "@/db/queries/analytics";
 
 export function generateStaticParams() {
   return LESSONS.map((lesson) => ({ lessonId: lesson.id }));
@@ -40,8 +40,8 @@ export default async function LessonQuizPage({
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
   if (!lesson || !courseModule) notFound();
 
-  const snapshot = user ? await progressSnapshot(user.id) : null;
-  const best = snapshot?.quizzes[`lesson:${lesson.id}`] ?? null;
+  // Only this quiz's best is shown: one primary-key read, not the whole snapshot.
+  const best = user ? await quizBestFor(user.id, "lesson", lesson.id) : null;
 
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);

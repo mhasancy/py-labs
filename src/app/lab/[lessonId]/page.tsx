@@ -6,7 +6,7 @@ import { LessonLab } from "@/components/lab/lesson-lab";
 import { ButtonLink, Progress } from "@/components/ui";
 import { PageHero, PrevNext } from "@/components/run-it";
 import { getLesson, LESSONS, loadLesson, moduleForLesson, type LessonMeta } from "@/content";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { exerciseProgress } from "@/db/queries/analytics";
 import { releasedCourse } from "@/lib/course-catalog";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
 import { clientLabTask } from "@/lib/exercise-projection";
@@ -48,13 +48,14 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   const { lesson, courseModule } = found;
 
   const user = await currentUser();
-  const [progress, body] = await Promise.all([
-    user ? progressSnapshot(user.id) : EMPTY_PROGRESS,
+  // The Lab shows practice state only: 2 reads instead of the 6-read snapshot.
+  const [exercises, body] = await Promise.all([
+    user ? exerciseProgress(user.id) : EMPTY_PROGRESS.exercises,
     loadLesson(lesson.id),
   ]);
   const tasks = (body?.labTasks ?? []).map((task) => clientLabTask(lesson.id, task));
   const ids = tasks.map((task) => task.progressId);
-  const passed = ids.filter((id) => progress.exercises[id]?.passed).length;
+  const passed = ids.filter((id) => exercises[id]?.passed).length;
   const here = labLessonHref(lesson.id);
 
   // Neighbouring lesson Labs in the same course.
@@ -118,8 +119,8 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
         key={lesson.id}
         tasks={tasks}
         signedIn={Boolean(user)}
-        initialPassed={Object.fromEntries(ids.map((id) => [id, Boolean(progress.exercises[id]?.passed)]))}
-        initialStatuses={Object.fromEntries(ids.flatMap((id) => (progress.exercises[id]?.status ? [[id, progress.exercises[id]!.status!]] : [])))}
+        initialPassed={Object.fromEntries(ids.map((id) => [id, Boolean(exercises[id]?.passed)]))}
+        initialStatuses={Object.fromEntries(ids.flatMap((id) => (exercises[id]?.status ? [[id, exercises[id]!.status!]] : [])))}
       />
 
       <PrevNext

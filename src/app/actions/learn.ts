@@ -35,8 +35,20 @@ import {
 } from "@/lib/xp/service";
 import { findExercise, isLabTask, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
 import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
+import { badgeTargets } from "@/lib/achievements";
+import { getPlaygroundRunCount } from "@/db/summary-queries";
 
+const PLAYGROUND_TARGETS = badgeTargets("playgroundRuns");
 const GUEST = "Sign in to save this to your progress.";
+
+/** The curriculum lesson and its module for a progress request, or undefined for an unknown lesson. */
+function lessonTarget(lessonId: unknown, completed?: boolean) {
+  const parsed = progressSchema.safeParse({ lessonId, completed });
+  if (!parsed.success) return undefined;
+  const lesson = getLesson(parsed.data.lessonId);
+  const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
+  return lesson && courseModule ? { lessonId: lesson.id, moduleId: courseModule.id, completed: parsed.data.completed } : undefined;
+}
 
 export async function touchLesson(
   lessonId: string,
@@ -45,16 +57,26 @@ export async function touchLesson(
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-  const parsed = progressSchema.safeParse({ lessonId, completed });
-  if (!parsed.success) return { ok: false, message: "Unknown lesson." };
-  const lesson = getLesson(parsed.data.lessonId);
-  const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
-  if (!lesson || !courseModule)
-    return { ok: false, message: "Unknown lesson." };
+  const target = lessonTarget(lessonId, completed);
+  if (!target) return { ok: false, message: "Unknown lesson." };
 
-  const xpAwarded = await recordLessonProgress(me.id, lesson.id, courseModule.id, parsed.data.completed);
+  const xpAwarded = await recordLessonProgress(me.id, target.lessonId, target.moduleId, target.completed);
   const snapshot = await progressSnapshot(me.id);
   return { ok: true, data: { ...snapshot, xpAwarded } };
+}
+
+/**
+ * Records a lesson view for the daily streak. Returns no snapshot: the page
+ * already rendered this learner's progress, and the view changes none of it.
+ */
+export async function viewLesson(lessonId: string): Promise<ActionResult> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const target = lessonTarget(lessonId);
+  if (!target) return { ok: false, message: "Unknown lesson." };
+  await recordLessonProgress(me.id, target.lessonId, target.moduleId);
+  return { ok: true };
 }
 
 /**
@@ -96,6 +118,10 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       passed,
     });
 
+    // A first solve is the only practice write that can move a practice badge.
+    if (practice.status === "solved" && !practice.alreadySolved) {
+      try { await syncAchievements(me.id); } catch { console.error("practice.achievements.failed"); }
+    }
     const snapshot = await progressSnapshot(me.id);
     return {
       ok: true,
@@ -185,6 +211,9 @@ export async function checkLabTrace(input: unknown): Promise<ActionResult<{ pass
     code: JSON.stringify(parsed.data.cells),
     passed: wrong.length === 0,
   });
+  if (practice.status === "solved" && !practice.alreadySolved) {
+    try { await syncAchievements(me.id); } catch { console.error("practice.achievements.failed"); }
+  }
   return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status } };
 }
 
@@ -242,8 +271,8 @@ export async function updateNote(
   if (typeof lessonId !== "string" || !getLesson(lessonId) || typeof body !== "string" || body.length > 8000)
     return { ok: false, message: "Notes are capped at 8,000 characters." };
 
-  await saveNote(me.id, lessonId, body);
-  await syncAchievements(me.id);
+  // Autosave runs while typing; only a new note can move the notes badge.
+  if (await saveNote(me.id, lessonId, body) === "created") await syncAchievements(me.id);
   revalidatePath("/notes");
   return { ok: true };
 }
@@ -269,6 +298,8 @@ export async function logPlaygroundRun(): Promise<void> {
   if (!me || !await enforceRateLimit("playground", String(me.id))) return;
   try {
     await logActivity(me.id, "playground");
-    await syncAchievements(me.id);
+    // A Run moves only the Playground counter, so the full badge sync (about
+    // ten queries) runs only when the new count reaches a badge target.
+    if (PLAYGROUND_TARGETS.includes(await getPlaygroundRunCount(me.id))) await syncAchievements(me.id);
   } catch { console.error("playground.activity.failed"); }
 }

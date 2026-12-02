@@ -90,22 +90,38 @@ export async function getNote(userId: number, lessonId: string): Promise<string>
   return row?.body ?? "";
 }
 
-/** Writing an empty note deletes it, so the notebook never fills with blanks. */
-export async function saveNote(userId: number, lessonId: string, body: string): Promise<void> {
+/**
+ * Writing an empty note deletes it, so the notebook never fills with blanks.
+ * Returns what happened, so callers sync note badges only when a note is new
+ * (editing or deleting one can never earn a badge).
+ */
+export async function saveNote(userId: number, lessonId: string, body: string): Promise<"created" | "updated" | "deleted"> {
   const trimmed = body.trim();
   if (!trimmed) {
     await (await getDb()).delete(notes)
       .where(and(eq(notes.userId, userId), eq(notes.lessonId, lessonId)))
       .run();
-    return;
+    return "deleted";
   }
-  await (await getDb()).insert(notes)
-    .values({ userId, lessonId, body: trimmed, updatedAt: now() })
-    .onConflictDoUpdate({
-      target: [notes.userId, notes.lessonId],
-      set: { body: trimmed, updatedAt: now() },
-    })
-    .run();
+  const stamp = now();
+  // Insert first: only a new note returns a row. An existing note is updated
+  // in place; if it was deleted between the two statements, insert again.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const created = await rawGet<{ id: number }>(
+      `INSERT INTO notes(user_id,lesson_id,body,updated_at) VALUES(?,?,?,?)
+       ON CONFLICT(user_id,lesson_id) DO NOTHING RETURNING id`,
+      userId, lessonId, trimmed, stamp,
+    );
+    if (created) return "created";
+    const updated = await rawRun("UPDATE notes SET body=?,updated_at=? WHERE user_id=? AND lesson_id=?", trimmed, stamp, userId, lessonId);
+    if (updated > 0) return "updated";
+  }
+  throw new Error("Note could not be saved");
+}
+
+/** Number of notes a learner has written, counted in SQL rather than by loading bodies. */
+export async function countNotes(userId: number): Promise<number> {
+  return (await rawGet<{ n: number }>("SELECT COUNT(*) AS n FROM notes WHERE user_id=?", userId))?.n ?? 0;
 }
 
 export async function listNotes(userId: number) {
@@ -158,41 +174,47 @@ export async function listAchievements(userId: number) {
 }
 
 /**
+ * The counters every badge predicate reads. The snapshot and the three extra
+ * reads are independent, so they run together.
+ */
+export async function achievementStats(userId: number): Promise<AchievementStats> {
+  const [snapshot, reviews, playgroundRuns, notesWritten] = await Promise.all([
+    progressSnapshot(userId),
+    reviewStats(userId),
+    getPlaygroundRunCount(userId),
+    countNotes(userId),
+  ]);
+  const quizzes = Object.values(snapshot.quizzes);
+  const finalRatio = bestFinalRatio(snapshot.quizzes);
+  return {
+    lessonsCompleted: Object.values(snapshot.lessons).filter((l) => l.completed).length,
+    // These badges are explicitly labelled practice; they award no mastery XP.
+    exercisesPassed: Object.values(snapshot.exercises).filter((exercise) => exercise.passed).length,
+    quizzesTaken: quizzes.length,
+    perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total).length,
+    modulesCompleted: MODULES.filter((courseModule) =>
+      courseModule.lessons.every((lesson) => snapshot.lessons[lesson.id]?.completed),
+    ).length,
+    finalExamPassed: finalRatio >= FINAL_PASS_RATIO,
+    finalExamScore: Math.round(finalRatio * 100),
+    streak: snapshot.streak,
+    xp: snapshot.xp,
+    reviewsCleared: reviews.reviewsCleared,
+    notesWritten,
+    playgroundRuns,
+  };
+}
+
+/**
  * Re-evaluates every badge and inserts the newly earned ones.
  *
  * Called after any progress write. Because each predicate reads a snapshot
  * rather than an event, running it twice is harmless and a badge can be added to
- * the list later and still be awarded retroactively.
+ * the list later and still be awarded retroactively. A caller that already
+ * holds fresh stats passes them in to skip the reads.
  */
-export async function syncAchievements(userId: number): Promise<string[]> {
-  const snapshot = await progressSnapshot(userId);
-  const quizzes = Object.values(snapshot.quizzes);
-  const reviews = await reviewStats(userId);
-
-  const modulesCompleted = MODULES.filter((courseModule) =>
-    courseModule.lessons.every(
-      (lesson) => snapshot.lessons[lesson.id]?.completed,
-    ),
-  ).length;
-
-  const playgroundRuns = await getPlaygroundRunCount(userId);
-
-  const stats: AchievementStats = {
-    lessonsCompleted: Object.values(snapshot.lessons).filter((l) => l.completed)
-      .length,
-    // These badges are explicitly labelled practice; they award no mastery XP.
-    exercisesPassed: Object.values(snapshot.exercises).filter((exercise) => exercise.passed).length,
-    quizzesTaken: quizzes.length,
-    perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total)
-      .length,
-    modulesCompleted,
-    finalExamPassed: bestFinalRatio(snapshot.quizzes) >= FINAL_PASS_RATIO,
-    streak: snapshot.streak,
-    xp: snapshot.xp,
-    reviewsCleared: reviews.reviewsCleared,
-    notesWritten: (await listNotes(userId)).length,
-    playgroundRuns,
-  };
+export async function syncAchievements(userId: number, known?: AchievementStats): Promise<string[]> {
+  const stats = known ?? await achievementStats(userId);
 
   const eligible = ACHIEVEMENTS.filter((achievement) => achievement.earned(stats)).map((achievement) => achievement.code);
   if (eligible.length === 0) return [];

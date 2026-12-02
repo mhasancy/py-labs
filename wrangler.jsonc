@@ -47,6 +47,10 @@
       "bucket_name": "mahadi-labs"
     }
   ],
+  "ratelimits": [
+    { "name": "LEARNER_IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "LEARNER_ACCOUNT_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+  ],
   "observability": {
     "enabled": true,
     "logs": {
@@ -97,6 +101,10 @@
           "bucket_name": "mahadi-labs-staging"
         }
       ],
+      "ratelimits": [
+        { "name": "LEARNER_IP_LIMITER", "namespace_id": "1101", "simple": { "limit": 120, "period": 60 } },
+        { "name": "LEARNER_ACCOUNT_LIMITER", "namespace_id": "1102", "simple": { "limit": 10, "period": 60 } }
+      ],
       "triggers": {
         "crons": [
           "0 * * * *",
@@ -133,6 +141,10 @@
           "binding": "BUCKET",
           "bucket_name": "mahadi-labs-staging-prod"
         }
+      ],
+      "ratelimits": [
+        { "name": "LEARNER_IP_LIMITER", "namespace_id": "1201", "simple": { "limit": 120, "period": 60 } },
+        { "name": "LEARNER_ACCOUNT_LIMITER", "namespace_id": "1202", "simple": { "limit": 10, "period": 60 } }
       ],
       "triggers": {
         "crons": []

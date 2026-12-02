@@ -1,10 +1,10 @@
 /** Server-only sessions data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { sessionTokenHash } from "@/lib/auth-security";
-import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
-import { sessions } from "@/db/schema";
+import { rawRun, rawAll, rawBatch, getDb, type RawStatement } from "@/db/client";
+import { sessions, users } from "@/db/schema";
 import type { User } from "@/lib/scoring";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { now, DAY } from "./shared";
 import { getUserById } from "./user-record";
 import { isAdminEmail } from "@/lib/roles";
@@ -49,17 +49,46 @@ export async function createSession(
   if (created !== 1) throw new Error("Credentials changed during sign-in");
 }
 
+/** Activity stamps (session and account) are written at most this often. */
+const ACTIVITY_THROTTLE_MS = 300_000;
+
+/**
+ * The signed-in user for a session token, on primary. One JOIN reads the
+ * session and its user (every signed-in request waits on this lookup, so two
+ * sequential round trips were on its critical path). The session and account
+ * activity stamps are throttled to five minutes and written in one batch.
+ */
 export async function getSessionUser(token: string): Promise<User | undefined> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return undefined;
   const hash = sessionTokenHash(token);
-  const row = await rawGet<{ user_id: number; created_at: number; last_seen_at: number }>(
-    "SELECT user_id, created_at, last_seen_at FROM sessions WHERE token = ? AND expires_at > ? AND last_seen_at > ?",
-    hash, now(), now() - SESSION_IDLE_DAYS * DAY);
+  const stamp = now();
+  const row = await (await getDb()).select({
+    user: users,
+    sessionCreatedAt: sessions.createdAt,
+    // last_seen_at exists in the database (migrations own the schema) but not in the Drizzle table definition.
+    sessionLastSeenAt: sql<number>`"sessions"."last_seen_at"`,
+  })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .where(and(
+      eq(sessions.token, hash),
+      gt(sessions.expiresAt, stamp),
+      sql`"sessions"."last_seen_at" > ${stamp - SESSION_IDLE_DAYS * DAY}`,
+    ))
+    .get();
   if (!row) return undefined;
-  const user = await getUserById(row.user_id);
-  if (!user || user.active !== 1) return undefined;
-  if (isAdminEmail(user.email) && (row.last_seen_at <= now() - ADMIN_IDLE_MS || row.created_at <= now() - ADMIN_SESSION_MS)) return undefined;
-  if (row.last_seen_at < now() - 300_000) await rawRun("UPDATE sessions SET last_seen_at = ? WHERE token = ? AND last_seen_at < ?", now(), hash, now() - 300_000);
+  const { user, sessionCreatedAt, sessionLastSeenAt } = row;
+  if (user.active !== 1) return undefined;
+  if (isAdminEmail(user.email) && (sessionLastSeenAt <= stamp - ADMIN_IDLE_MS || sessionCreatedAt <= stamp - ADMIN_SESSION_MS)) return undefined;
+  const cutoff = stamp - ACTIVITY_THROTTLE_MS;
+  const touches: RawStatement[] = [];
+  if (sessionLastSeenAt < cutoff) {
+    touches.push({ sql: "UPDATE sessions SET last_seen_at = ? WHERE token = ? AND last_seen_at < ?", params: [stamp, hash, cutoff] });
+  }
+  if (!user.lastSeenAt || user.lastSeenAt < cutoff) {
+    touches.push({ sql: "UPDATE users SET last_seen_at = ? WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < ?)", params: [stamp, user.id, cutoff] });
+  }
+  if (touches.length) await rawBatch(touches);
   return user;
 }
 

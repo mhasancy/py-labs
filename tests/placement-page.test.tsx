@@ -27,6 +27,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/lib/session", () => ({ currentUser: async () => state.user }));
 vi.mock("@/db/queries/analytics", () => ({
   progressSnapshot: async () => ({ lessons: {}, quizzes: {}, exercises: {} }),
+  quizBestFor: async () => null,
 }));
 vi.mock("@/db/queries/certificates", () => ({
   certificateForUser: async () => undefined,

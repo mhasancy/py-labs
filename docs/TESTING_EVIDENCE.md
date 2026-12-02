@@ -1,5 +1,31 @@
 # v1.9.0 verification evidence
 
+## 2026-12-02 call reductions (suggestions 1 to 8)
+
+Executed locally (Windows 11):
+
+| Check | Result |
+|---|---|
+| `pnpm cf:types` | `cloudflare-env.d.ts` regenerated with the two `RateLimit` bindings in all three environments; `wrangler.jsonc` parses as plain JSON (deploy scripts use `JSON.parse`) |
+| `pnpm typecheck` | pass, no errors |
+| `pnpm lint --max-warnings=0` | fails with 3 `shadcn(no-unknown-classes)` errors (`foot`, `foot-brand`, `foot-links`) in `src/components/shell/site-footer.tsx`, unchanged since e5365fb and outside this change; no finding in changed files |
+| 25 Vitest files: failure-logging, placement-page, critical-paths, lesson-xp, storage-safety, api-catalog, db/queries architecture, learning, users and notifications, notifications, notification-read-cost, notifications-page, auth-security, user-session-and-progress-reset, p2-database-summaries, rate-limit, rate-budgets, d1-sessions, lab-engine, page-smoke, home-page, db-failure, storage-d1, quiz-economy | pass, 243 tests |
+| `redocly lint openapi.yaml` | valid |
+
+Production readiness pass, same day, after removing the three dead footer class names:
+
+| Check | Result |
+|---|---|
+| `pnpm lint --max-warnings=0` | pass |
+| `pnpm verify` | pass (154 async query exports; 420 Lab tasks, 551 quiz programs, 247 lesson examples run on CPython) |
+| `node script/deploy-preflight.mjs production` (with the production `NEXT_PUBLIC_*` values) | pass |
+| `pnpm build:cf` | pass |
+| `pnpm verify:bundle` | pass, 2,366 files, no native addon, S3 client or R2 credential path |
+| `pnpm analyze:bundle` | Worker 58,395,845 bytes of the 67,108,864-byte limit (Wrangler: 17,479 KiB upload, 4,102 KiB gzip); both rate-limit bindings present |
+| `pnpm test:worker` | pass, all checks including 35 migrations on native D1, readiness, CSP nonce, hourly and midnight cron (leaderboard copy rebuilt by the midnight run) |
+
+Not run: the full Vitest suite, `test:security`, `test:integration`, coverage, browser and e2e checks (owner rule; CI runs them on the PR). These Node runs use the D1 fallback for every rate limit; the Workers rate-limit bindings are untested until deployed. No D1 row metrics were measured; the savings in SERVER_CALL_INVENTORY.md are counted from source.
+
 ## Unused call review
 
 On 2026-12-02, local source-reference searches covered application entries, query modules, jobs, operator scripts and tests. The findings were checked against SQL bodies, render consumers, returned fields and request memoization. The added relative source links resolved and line anchors were within bounds. No hosted traffic or billing measurements were collected.

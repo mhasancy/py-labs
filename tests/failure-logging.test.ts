@@ -48,8 +48,9 @@ describe("maintenance failure", () => {
     const logged: string[] = [];
     vi.spyOn(console, "error").mockImplementation((line: string) => { logged.push(line); });
     const { POST } = await import("@/app/api/internal/maintenance/route");
+    // The leaderboard cache is rebuilt by the daily run only.
     const response = await (POST as (request: Request) => Promise<Response>)(
-      new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${SECRET}` } }),
+      new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${SECRET}`, "x-maintenance-schedule": "daily" } }),
     );
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "Maintenance failed; retry is safe", step: "leaderboard_rebuild" });

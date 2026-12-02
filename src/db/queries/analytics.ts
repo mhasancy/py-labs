@@ -12,39 +12,95 @@ import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
 import { getUserById } from "./users";
 
-const xpForUserCached = cache(async (userId: number): Promise<number> => {
-  return (await getUserLearningTotals(userId)).totalXp;
-});
+/**
+ * The learner's lifetime totals row, read once per request: the header's XP
+ * badge, the account page and the progress snapshot share one read.
+ */
+export const learningTotalsFor = cache(getUserLearningTotals);
 
 /** Canonical server-awarded XP from the transactional summary (cached per request). */
 export async function xpForUser(userId: number): Promise<number> {
-  return xpForUserCached(userId);
+  return (await learningTotalsFor(userId)).totalXp;
+}
+
+/**
+ * Practice state per exercise id (lesson exercises, Lab tasks and module
+ * labs), cached per request. Lab pages need only this part of the snapshot.
+ */
+const exerciseProgressCached = cache(
+  async (userId: number): Promise<ProgressSnapshot["exercises"]> => {
+    const [practiceRows, exerciseRecords] = await Promise.all([
+      getPracticeProgress(userId),
+      rawAll<{
+        exercise_id: string;
+        status: string;
+        xp_awarded: number;
+      }>(
+        `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id = ?`,
+        userId,
+      ).catch((): {
+        exercise_id: string;
+        status: string;
+        xp_awarded: number;
+      }[] => []),
+    ]);
+
+    const exercises: ProgressSnapshot["exercises"] = {};
+    for (const row of practiceRows) {
+      exercises[row.lessonId] = {
+        passed: row.passed === 1,
+        attempts: row.attempts,
+      };
+    }
+
+    for (const rec of exerciseRecords) {
+      // A hint reveal alone is not an attempt.
+      if (rec.status === "hinted") continue;
+      if (exercises[rec.exercise_id]) {
+        exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
+        exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
+        exercises[rec.exercise_id].status = rec.status;
+      } else {
+        exercises[rec.exercise_id] = {
+          passed: rec.status === "solved",
+          attempts: 1,
+          xpEarned: rec.xp_awarded,
+          status: rec.status,
+        };
+      }
+    }
+    return exercises;
+  },
+);
+
+export async function exerciseProgress(userId: number): Promise<ProgressSnapshot["exercises"]> {
+  return exerciseProgressCached(userId);
+}
+
+/** One quiz best (primary key lookup), for pages that show only that figure. */
+export async function quizBestFor(
+  userId: number,
+  scope: "lesson" | "module" | "final",
+  targetId: string,
+): Promise<{ best: number; total: number; attempts: number } | null> {
+  return (await rawGet<{ best: number; total: number; attempts: number }>(
+    "SELECT best_score AS best,total,attempts FROM learning_quiz_best WHERE user_id=? AND scope=? AND target_id=?",
+    userId, scope, targetId,
+  )) ?? null;
 }
 
 const progressSnapshotCached = cache(
   async (userId: number): Promise<ProgressSnapshot> => {
     // Independent per-user reads issued together; merging below is
     // synchronous and order-preserving, so the snapshot is identical.
-    const [lessonRows, practiceRows, exerciseRecords, quizBestRows, xp, streak] =
+    const [lessonRows, exercises, quizBestRows, xp, streak] =
       await Promise.all([
         (await getDb())
           .select()
           .from(lessonProgress)
           .where(eq(lessonProgress.userId, userId))
           .all(),
-        getPracticeProgress(userId),
-        rawAll<{
-          exercise_id: string;
-          status: string;
-          xp_awarded: number;
-        }>(
-          `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id = ?`,
-          userId,
-        ).catch((): {
-          exercise_id: string;
-          status: string;
-          xp_awarded: number;
-        }[] => []),
+        exerciseProgressCached(userId),
         rawAll(
           `SELECT scope,target_id AS targetId,best_score AS best,total,attempts
            FROM learning_quiz_best WHERE user_id=?`,
@@ -74,31 +130,6 @@ const progressSnapshotCached = cache(
     for (const [merged, survivor] of Object.entries(LESSON_ALIASES)) {
       const old = lessons[merged];
       if (old?.completed && !lessons[survivor]?.completed) lessons[survivor] = { completed: true, viewedAt: lessons[survivor]?.viewedAt ?? old.viewedAt };
-    }
-
-    const exercises: ProgressSnapshot["exercises"] = {};
-    for (const row of practiceRows) {
-      exercises[row.lessonId] = {
-        passed: row.passed === 1,
-        attempts: row.attempts,
-      };
-    }
-
-    for (const rec of exerciseRecords) {
-      // A hint reveal alone is not an attempt.
-      if (rec.status === "hinted") continue;
-      if (exercises[rec.exercise_id]) {
-        exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
-        exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
-        exercises[rec.exercise_id].status = rec.status;
-      } else {
-        exercises[rec.exercise_id] = {
-          passed: rec.status === "solved",
-          attempts: 1,
-          xpEarned: rec.xp_awarded,
-          status: rec.status,
-        };
-      }
     }
 
     const quizzes: ProgressSnapshot["quizzes"] = {};
@@ -487,5 +518,5 @@ export async function activityHeatmap(userId: number, days = 119, startMs?: numb
 /** Explicit summary-query names for integrations; old xpForUser remains compatible. */
 export async function getUserTotalXP(userId: number): Promise<number> { return xpForUser(userId); }
 export async function getUserCompletedLessons(userId: number): Promise<number> {
-  return (await getUserLearningTotals(userId)).completedLessons;
+  return (await learningTotalsFor(userId)).completedLessons;
 }

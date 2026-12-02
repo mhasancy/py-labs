@@ -16,6 +16,17 @@ import {
 import type { NotificationItem } from "@/db/queries/notifications";
 import { remainingUnread } from "@/lib/notification-unread";
 
+/** Tells the header bell (and other tabs) to refetch; the server no longer re-renders the layout after a change. */
+function announceChange() {
+  try {
+    const channel = new BroadcastChannel("pylabs_notifications");
+    channel.postMessage("sync");
+    channel.close();
+  } catch {
+    // BroadcastChannel unavailable: the bell catches up on the next page load.
+  }
+}
+
 type NotificationsPageClientProps = {
   initialNotifications: NotificationItem[];
   initialUnreadCount: number;
@@ -65,8 +76,10 @@ export function NotificationsPageClient({
     }
     if (selectedId && isSignedIn) {
       void markNotificationReadAction(selectedId).then(result => {
-        if (result.ok) setReadIds(prev => prev.includes(selectedId) ? prev : [...prev, selectedId]);
-        else setMutationError("The selected notification could not be marked as read.");
+        if (result.ok) {
+          setReadIds(prev => prev.includes(selectedId) ? prev : [...prev, selectedId]);
+          announceChange();
+        } else setMutationError("The selected notification could not be marked as read.");
       }).catch(() => setMutationError("The selected notification could not be marked as read."));
     }
   }, [selectedId, isSignedIn]);
@@ -79,6 +92,7 @@ export function NotificationsPageClient({
         const result = await action();
         if (!result.ok) { setMutationError(result.error || "The update failed. Please try again."); return; }
         commit();
+        announceChange();
         setStatus(message);
       } catch { setMutationError("The update failed. Your notifications have not been changed here; try again."); }
     });

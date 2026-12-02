@@ -9,7 +9,7 @@ import { PageHero, PrevNext } from "@/components/run-it";
 import { exerciseIdsForModule, getModule, loadLesson, MODULES, practiceLabProgressId } from "@/content";
 import { currentUser } from "@/lib/session";
 import { LAB_PATH, labModuleHref } from "@/lib/course-url";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { exerciseProgress } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise, clientLab } from "@/lib/exercise-projection";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -34,12 +34,13 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
   if (!courseModule) notFound();
 
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  // The Lab shows practice state only: 2 reads instead of the 6-read snapshot.
+  const exercises = user ? await exerciseProgress(user.id) : EMPTY_PROGRESS.exercises;
   const moduleIndex = MODULES.findIndex((item) => item.id === courseModule.id);
   const previous = MODULES[moduleIndex - 1];
   const next = MODULES[moduleIndex + 1];
   const taskIds = exerciseIdsForModule(courseModule);
-  const passed = taskIds.filter((id) => progress.exercises[id]?.passed).length;
+  const passed = taskIds.filter((id) => exercises[id]?.passed).length;
   const here = labModuleHref(courseModule.id);
 
   // Only lessons that have an exercise load their body.
@@ -54,12 +55,12 @@ export default async function ModuleLabPage({ params }: { params: Promise<{ modu
     )
   ).flat();
   const lessonPassed = Object.fromEntries(
-    lessonItems.map((item) => [item.progressId, Boolean(progress.exercises[item.progressId]?.passed)]),
+    lessonItems.map((item) => [item.progressId, Boolean(exercises[item.progressId]?.passed)]),
   );
   const labPassed = Object.fromEntries(
     (courseModule.practice?.labs ?? []).map((lab) => [
       practiceLabProgressId(lab.id),
-      Boolean(progress.exercises[practiceLabProgressId(lab.id)]?.passed),
+      Boolean(exercises[practiceLabProgressId(lab.id)]?.passed),
     ]),
   );
 
