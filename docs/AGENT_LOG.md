@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-03: Production deploy of main at 4e943f7
+
+- **Agent:** Claude Code (Opus 5.5), deploy from a detached clean worktree of `main`, recorded on `docs/prod-deploy-2026-12-03`.
+- **Goal:** Deploy PR #74 (home word rotator, lesson lines, leaderboard course leaders) to production.
+- **Task list:**
+  - [x] Confirm `08bc9a2..4e943f7` has no migration, runner or Wrangler change.
+  - [x] Run `pnpm deploy:cf` from a clean worktree of `4e943f7`.
+  - [x] Smoke-check the live hosts and the leaderboard.
+- **Files changed:** this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** A separate worktree keeps the owner's dev servers and uncommitted files out of the build. The runner stays on its current version because nothing in `runner/` changed.
+- **Risks:** PR #74 was merged before its CI run finished; the deploy's own test and coverage gates passed. Open client tabs need a hard reload.
+- **Rollback:** `pnpm exec wrangler rollback <previous app version>` (the previous version is `b7320b6c-6c4b-4cf8-81ab-4e9da39fd979`). No schema change was made.
+- **Evidence:** [Production deploy of main at 4e943f7](TESTING_EVIDENCE.md#2026-12-03-production-deploy-of-main-at-4e943f7).
+
 ## 2026-12-02: Leaderboard all-courses view shows each course's leader
 
 - **Agent:** Claude Code (Opus 5.5), `feat/home-word-rotator`.
@@ -30,7 +44,7 @@ Template:
 - **Task list:**
   - [x] Replace the podium and table on the all-courses season board (live and final) with one card per released course: its leader, XP and a "See the full <course> board" link. All time is unchanged.
   - [x] Typecheck, lint and the leaderboard page smoke tests.
-  - [ ] Push, merge through a PR and deploy main to production.
+  - [x] Push, merge through a PR (#74) and deploy main to production (see the 2026-12-03 deploy entry).
 - **Files changed:** `src/app/leaderboard/page.tsx`, this log.
 - **Rationale:** Each leader comes from the same per-course snapshot or archive the course board reads, so the card and the course board never disagree, and names and eligibility are still re-read live. "Your rank" keeps the overall season rank.
 - **Risks:** One snapshot or archive read per released course on this view (cached per 2-hour window for live boards). Not checked in a browser, per the owner's standing preference.
