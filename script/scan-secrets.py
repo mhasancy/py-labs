@@ -34,6 +34,9 @@ SYNTHETIC_URI_FIXTURES = {
 REVIEWED_FALSE_POSITIVES = {
     ("docs/evidence/lighthouse-home.report.json", "Miro"): "30ca727fba097a1eae17ba6ebd1a580d83cd208629a5296280d791e6162f660e",
     ("docs/evidence/lighthouse-home.report.html", "Miro"): "30ca727fba097a1eae17ba6ebd1a580d83cd208629a5296280d791e6162f660e",
+    # Public Wrangler staging version ID 4c178afa-... next to "pnpm" in a rollback/deploy record, not an npm token.
+    ("docs/AGENT_LOG.md", "NpmToken"): "0ee8b26970a351961accd37fcac3358760fa6a9ab01564651f988097f02b46ea",
+    ("docs/TESTING_EVIDENCE.md", "NpmToken"): "0ee8b26970a351961accd37fcac3358760fa6a9ab01564651f988097f02b46ea",
 }
 
 
