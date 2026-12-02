@@ -1,5 +1,32 @@
 # v1.9.0 verification evidence
 
+## 2026-12-02 desktop Lighthouse budget
+
+CI run 46888513224 (commit `198aabc`), from its Lighthouse reports:
+
+| Page | Score | Total blocking time | LCP | CLS | Largest main-thread cost |
+|---|---|---|---|---|---|
+| `/` | 0.66 | 1498 ms | 3250 ms | 0 | hero WebGL chunk 4.8 s, React chunk 3.4 s |
+| `/lesson/first-program` | 0.78 | 992 ms | 1383 ms | 0 | React chunk 2.1 s (one 760 ms task) |
+
+Local reproduction: production build, Playwright Chromium 1248 (not the pinned 1255), SwiftShader, Lighthouse 13.6.0, CPU multiplier 8, two logical cores. This approximates the runner and is not the runner.
+
+| Home | Score | Total blocking time | "Other" main-thread time |
+|---|---|---|---|
+| Before | 0.79 | 887 ms | 6.7 s |
+| After, run 1 | 0.77 | 1083 ms | 2.6 s |
+| After, run 2 | 0.83 | 690 ms | 2.4 s |
+
+The lesson page, unchanged by this work, scored between 0.76 and 0.80 across the same runs, so score differences of that size are noise. A probe on home counted about 290 animation frames in 8 s before and 4 after.
+
+Executed after the change: `pnpm typecheck` and `pnpm lint --max-warnings=0` passed; `vitest run ui-rules home-page theme-tokens` passed 46 tests; `pnpm audit:ui / /lesson/first-program` passed `/` and failed the unchanged lesson page on scroll rate (41 fps, budget 45).
+
+CI run 46895463946 (commit `93dad91`): `verify`, `e2e` and `secrets` passed; `browser-checks` failed on one case. Home scored 0.93 (total blocking time 310 ms; this runner's benchmark index was 2418 against 1812 before). The lesson scored 0.78 (993 ms, one 940 ms React task).
+
+Lesson, unminified local build, 8x CPU: the longest synchronous stretch inside React was 324 ms before and 180 ms after the hook change. `forceStoreRerender` from `SmoothScroll` and `WordmarkLines` no longer appears. After the dialog change, `pnpm typecheck` and `pnpm lint --max-warnings=0` passed, `vitest run ui-rules home-page theme-tokens motion lesson activity` passed 205 tests, and the cheat sheet opened by mouse and by Enter, closed on Escape and returned focus. Local Lighthouse scores for the lesson after both changes (0.80, with two runs lost to `NaN` trace errors) are within noise of before.
+
+CI run 46929959984 (commit `eb0f981`): `verify`, `e2e`, `secrets` and `browser-checks` passed. Home scored 0.97 (total blocking time 200 ms) and the lesson 0.92 (350 ms), accessibility, best practices and SEO 1.00 on both. Benchmark index 2470 and 2512, faster than the 1812 and 1858 of run 46888513224, so part of the gain is the runner and one run does not show the margin on a slow one.
+
 ## 2026-12-02 audit fixes merged, fast-uri override
 
 Run on `agent/security-audit` after `79315f9`, which brings the verified audit commit `d68f429` onto the React 19 and zod 4 changes. Local Windows host, no deployment.
