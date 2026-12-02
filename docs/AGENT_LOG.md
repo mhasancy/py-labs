@@ -33,7 +33,7 @@ Template:
   - [x] Smoke-check the live hosts and the leaderboard.
 - **Files changed:** this log, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** A separate worktree keeps the owner's dev servers and uncommitted files out of the build. The runner stays on its current version because nothing in `runner/` changed.
-- **Risks:** PR #74 was merged before its CI run finished; the deploy's own test and coverage gates passed. Open client tabs need a hard reload.
+- **Risks:** PR #74 was merged before its CI run finished; the deploy's own test and coverage gates passed. That run (46935160445) then failed two jobs. `e2e`: the lesson-completion test read the learner's row from the all-courses board, which no longer has a table; `tests/e2e/learning.spec.ts` now reads the Foundations course board, podium or table, in this change (not run locally). `browser-checks`: Lighthouse home 0.82 and the unchanged lesson 0.81 against 0.88, on a runner with benchmark index about 1810, so a runner-speed cause is likely but a home regression from the blur reveal is not ruled out. Open client tabs need a hard reload.
 - **Rollback:** `pnpm exec wrangler rollback <previous app version>` (the previous version is `b7320b6c-6c4b-4cf8-81ab-4e9da39fd979`). No schema change was made.
 - **Evidence:** [Production deploy of main at 4e943f7](TESTING_EVIDENCE.md#2026-12-03-production-deploy-of-main-at-4e943f7).
 
