@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## 2026-12-02 safe dependency upgrades, ajv and recharts removed
+
+Scope: local Windows machine, branch redesign-claude. Targets are the newest stable releases published before 2026-11-18 (14-day release age).
+
+| Command | Result |
+|---|---|
+| `pnpm install` | Pass. next 16.4.6, @opennextjs/cloudflare 1.20.17 (Windows junction patch applied), wrangler 4.164.0, vite-plus 1.7.0 (core 8.3.8000), tailwindcss and @tailwindcss/postcss 4.3.5, jose 6.2.17, lucide-react 1.74.0, @playwright/test 1.65.1, @redocly/cli 2.79.0, better-sqlite3 13.2.0, marked 18.2.1, sanitize-html 2.18.2, @cyclonedx/cyclonedx-library 10.5.1, jsdom 31.0.1, pnpm 12.22.0. Removed ajv, ajv-formats, ajv-formats-draft2019, recharts. |
+| `pnpm cf:types` then `pnpm cf:types:check` | Regenerated for workerd 1.20261117.1; check passes. |
+| `pnpm typecheck` | Pass. |
+| `pnpm lint --max-warnings=0` | Pass (exit 0). |
+| `vp test run` on 10 files (theme-tokens, ui-rules, browser-cookie, home-page, password, content-sanitizer, page-smoke, admin-username, critical-paths, api-catalog) | 165 of 165 pass. |
+| `pnpm build:cf` | Pass. |
+| `pnpm verify:bundle` | 2,315 files; no native addon, S3 client or R2 credential path. Upload 16,787 KiB, gzip 3,952 KiB. |
+| `pnpm analyze:bundle` | 50,424,343 bytes of the 67,108,864 limit (was 58.4 MB before this change). |
+| `pnpm test:worker` | Pass, including the midnight Cron aggregate check. |
+| `pnpm audit:deps` | No high or critical; 2 low and 8 moderate. |
+
+Not run: full Vitest suite, coverage gate, security and integration lists, browser, a11y and e2e suites. The admin charts (now server SVG) were not viewed in a browser.
+
 ## 2026-12-02 call reductions (suggestions 1 to 8)
 
 Executed locally (Windows 11):

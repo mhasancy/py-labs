@@ -1,18 +1,8 @@
-"use client";
-
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+/**
+ * Admin overview charts, drawn as plain server-rendered SVG. No chart library
+ * and no client JavaScript: each bar carries a native <title> for hover detail
+ * and each chart has a text summary for assistive technology.
+ */
 
 type SignupPoint = { day: string; n: number };
 type ActivityPoint = {
@@ -34,18 +24,15 @@ export type StorageQuotaPoint = {
   backend: string;
 };
 
-const axis = { fill: "var(--muted-foreground)", fontSize: 11 };
-const grid = "var(--border)";
-const tooltipStyle = {
-  background: "var(--card)",
-  border: "1px solid var(--border)",
-  borderRadius: 8,
-  color: "var(--foreground)",
-};
 const panelClass = "flex h-full min-w-0 flex-col";
-const chartBox = "mt-4 h-40";
+const chartBox = "mt-4 flex h-40 gap-2";
 const emptyBox =
   "mt-4 flex h-40 items-center text-base text-muted-foreground";
+
+/** Slot width per bar in SVG units; the bar fills 70% of it. */
+const SLOT = 10;
+const BAR = 7;
+const HEIGHT = 100;
 
 export function AdminCharts({
   signups,
@@ -65,8 +52,44 @@ export function AdminCharts({
   );
 }
 
+/** A round axis maximum (1, 2, 5 times a power of ten) at or above the peak. */
+function niceMax(peak: number): number {
+  if (peak <= 0) return 1;
+  const power = 10 ** Math.floor(Math.log10(peak));
+  for (const step of [1, 2, 5, 10]) {
+    if (step * power >= peak) return step * power;
+  }
+  return 10 * power;
+}
+
+/** Y-axis tick labels and the dashed grid behind the bars. */
+function Axis({ max }: { max: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex flex-col justify-between text-sm text-muted-foreground tabular-nums"
+    >
+      <span>{max.toLocaleString()}</span>
+      <span>{(max / 2).toLocaleString()}</span>
+      <span>0</span>
+    </div>
+  );
+}
+
+function Grid({ width }: { width: number }) {
+  return (
+    <g className="stroke-border" strokeDasharray="3 3" vectorEffect="non-scaling-stroke">
+      {[0, HEIGHT / 2, HEIGHT].map((y) => (
+        <line key={y} x1={0} x2={width} y1={y} y2={y} vectorEffect="non-scaling-stroke" />
+      ))}
+    </g>
+  );
+}
+
 function SignupsCard({ signups }: { signups: SignupPoint[] }) {
   const total = signups.reduce((sum, point) => sum + point.n, 0);
+  const max = niceMax(Math.max(0, ...signups.map((point) => point.n)));
+  const width = Math.max(signups.length, 1) * SLOT;
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">New signups</h2>
@@ -75,33 +98,31 @@ function SignupsCard({ signups }: { signups: SignupPoint[] }) {
       </p>
       {signups.length ? (
         <div className={chartBox} data-testid="chart-signups">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={signups}
-              margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
-            >
-              <CartesianGrid
-                stroke={grid}
-                strokeDasharray="3 3"
-                vertical={false}
-              />
-              <XAxis dataKey="day" hide />
-              <YAxis
-                allowDecimals={false}
-                axisLine={false}
-                tick={axis}
-                tickLine={false}
-              />
-              <Tooltip contentStyle={tooltipStyle} />
-              <Bar
-                dataKey="n"
-                fill="var(--primary)"
-                name="Signups"
-                maxBarSize={40}
-                radius={[4, 4, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+          <Axis max={max} />
+          <svg
+            role="img"
+            aria-label={`Daily signups for ${signups.length} days, ${total.toLocaleString()} in total.`}
+            className="h-full min-w-0 flex-1 overflow-visible"
+            viewBox={`0 0 ${width} ${HEIGHT}`}
+            preserveAspectRatio="none"
+          >
+            <Grid width={width} />
+            {signups.map((point, index) => {
+              const h = (point.n / max) * HEIGHT;
+              return (
+                <rect
+                  key={point.day}
+                  className="fill-primary"
+                  x={index * SLOT + (SLOT - BAR) / 2}
+                  y={HEIGHT - h}
+                  width={BAR}
+                  height={h}
+                >
+                  <title>{`${point.day}: ${point.n.toLocaleString()} signups`}</title>
+                </rect>
+              );
+            })}
+          </svg>
         </div>
       ) : (
         <p className={emptyBox}>No new signups in the last 30 days.</p>
@@ -123,8 +144,8 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
   const classAUsed = clamp(storage.classAPercent);
   const storageTone =
     storage.isEmergencyPaused || storage.isExceeded
-      ? "var(--danger)"
-      : "var(--primary)";
+      ? "stroke-danger"
+      : "stroke-primary";
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">Stored files and storage quota</h2>
@@ -138,13 +159,13 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
         <QuotaGauge
           label="Storage"
           percent={storageUsed}
-          color={storageTone}
+          tone={storageTone}
           detail={`${storage.activeLabel} / ${storage.maxLabel}`}
         />
         <QuotaGauge
           label="Class A writes"
           percent={classAUsed}
-          color="var(--warning)"
+          tone="stroke-warning"
           detail={`${storage.classAOperationsCount.toLocaleString()} / ${storage.classAMaxOps.toLocaleString()}`}
         />
       </div>
@@ -161,43 +182,55 @@ function StorageQuotaCard({ storage }: { storage: StorageQuotaPoint }) {
   );
 }
 
+/** Circumference 100 makes the dash length equal to the percentage. */
+const RING_RADIUS = 100 / (2 * Math.PI);
+
 function QuotaGauge({
   label,
   percent,
-  color,
+  tone,
   detail,
 }: {
   label: string;
   percent: number;
-  color: string;
+  tone: string;
   detail: string;
 }) {
-  const data = [
-    { name: "Used", value: percent > 0 ? Math.max(percent, 0.1) : 0 },
-    { name: "Remaining", value: Math.max(0, 100 - percent) },
-  ];
+  const shown = percent > 0 ? Math.max(percent, 0.1) : 0;
+  const text = `${percent.toFixed(percent < 10 ? 1 : 0)}%`;
   return (
     <div className="flex min-w-0 flex-col items-center text-center">
       <div className="relative h-28 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              innerRadius="66%"
-              outerRadius="100%"
-              startAngle={90}
-              endAngle={-270}
-              stroke="none"
-              isAnimationActive={false}
-            >
-              <Cell fill={color} />
-              <Cell fill="var(--border)" />
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-subtitle text-foreground tabular-nums">
-          {percent.toFixed(percent < 10 ? 1 : 0)}%
+        <svg
+          role="img"
+          aria-label={`${label}: ${text} used, ${detail}.`}
+          className="h-full w-full"
+          viewBox="0 0 40 40"
+        >
+          <circle
+            className="stroke-border"
+            cx={20}
+            cy={20}
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth={4.5}
+          />
+          <circle
+            className={tone}
+            cx={20}
+            cy={20}
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth={4.5}
+            strokeDasharray={`${shown} ${100 - shown}`}
+            strokeDashoffset={25}
+          />
+        </svg>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center text-subtitle text-foreground tabular-nums"
+        >
+          {text}
         </span>
       </div>
       <span className="mt-2 text-sm font-semibold text-foreground">{label}</span>
@@ -211,11 +244,18 @@ function QuotaGauge({
   );
 }
 
+const SERIES = [
+  { key: "lessons", name: "Lessons", fill: "fill-primary", swatch: "bg-primary" },
+  { key: "quizzes", name: "Quizzes", fill: "fill-success", swatch: "bg-success" },
+  { key: "exercises", name: "Exercises", fill: "fill-warning", swatch: "bg-warning" },
+] as const;
+
 function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
-  const total = activity.reduce(
-    (sum, point) => sum + point.lessons + point.quizzes + point.exercises,
-    0,
-  );
+  const dayTotal = (point: ActivityPoint) =>
+    point.lessons + point.quizzes + point.exercises;
+  const total = activity.reduce((sum, point) => sum + dayTotal(point), 0);
+  const max = niceMax(Math.max(0, ...activity.map(dayTotal)));
+  const width = Math.max(activity.length, 1) * SLOT;
   return (
     <section className={panelClass}>
       <h2 className="text-subtitle">Learning activity</h2>
@@ -223,51 +263,52 @@ function LearningActivityCard({ activity }: { activity: ActivityPoint[] }) {
         Lesson views, quizzes, and exercise attempts over 14 days.
       </p>
       {activity.length ? (
-        <div className={chartBox} data-testid="chart-learning-activity">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={activity}
-              margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+        <>
+          <div className={chartBox} data-testid="chart-learning-activity">
+            <Axis max={max} />
+            <svg
+              role="img"
+              aria-label={`Learning activity for ${activity.length} days, ${total.toLocaleString()} events in total.`}
+              className="h-full min-w-0 flex-1 overflow-visible"
+              viewBox={`0 0 ${width} ${HEIGHT}`}
+              preserveAspectRatio="none"
             >
-              <CartesianGrid
-                stroke={grid}
-                strokeDasharray="3 3"
-                vertical={false}
-              />
-              <XAxis dataKey="day" hide />
-              <YAxis
-                allowDecimals={false}
-                axisLine={false}
-                tick={axis}
-                tickLine={false}
-              />
-              <Tooltip contentStyle={tooltipStyle} />
-              <Legend wrapperStyle={{ color: "var(--muted-foreground)", fontSize: 12 }} />
-              <Bar
-                dataKey="lessons"
-                fill="var(--primary)"
-                name="Lessons"
-                stackId="activity"
-                maxBarSize={40}
-              />
-              <Bar
-                dataKey="quizzes"
-                fill="var(--success)"
-                name="Quizzes"
-                stackId="activity"
-                maxBarSize={40}
-              />
-              <Bar
-                dataKey="exercises"
-                fill="var(--warning)"
-                name="Exercises"
-                stackId="activity"
-                maxBarSize={40}
-                radius={[4, 4, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+              <Grid width={width} />
+              {activity.map((point, index) => {
+                let top = HEIGHT;
+                return (
+                  <g key={point.day}>
+                    <title>
+                      {`${point.day}: ${point.lessons} lessons, ${point.quizzes} quizzes, ${point.exercises} exercises`}
+                    </title>
+                    {SERIES.map((series) => {
+                      const h = (point[series.key] / max) * HEIGHT;
+                      top -= h;
+                      return (
+                        <rect
+                          key={series.key}
+                          className={series.fill}
+                          x={index * SLOT + (SLOT - BAR) / 2}
+                          y={top}
+                          width={BAR}
+                          height={h}
+                        />
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          <ul className="mt-2 flex flex-wrap justify-center gap-3 text-sm text-muted-foreground">
+            {SERIES.map((series) => (
+              <li key={series.key} className="flex items-center gap-1.5">
+                <span aria-hidden="true" className={`size-2 rounded-sm ${series.swatch}`} />
+                {series.name}
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <p className={emptyBox}>No learning activity in the last 14 days.</p>
       )}
