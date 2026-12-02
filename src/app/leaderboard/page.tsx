@@ -159,7 +159,10 @@ export default async function LeaderboardPage({
         )
       : null,
   ]);
-  const openNote = view.kind === "final" ? "Nobody finished this season in this place." : "Earn XP this season to take this place.";
+  const isFinal = view.kind === "final";
+  const openNote = isFinal
+    ? "Nobody earned XP on this board that season."
+    : "Finish a lesson or pass a quiz this season to take this place.";
 
   const pickedValue = view.season?.id ?? ALL_TIME;
   const courseName = view.courseId ? (courses.find((course) => course.id === view.courseId)?.name ?? view.courseId) : "All courses";
@@ -256,7 +259,7 @@ export default async function LeaderboardPage({
                 <h2 id={`leaders-${course.id}`} className="text-subtitle">
                   {course.name}
                 </h2>
-                <PlaceCard row={top[0] ?? null} place={0} openNote={openNote} tone={courseTone(index)} className="flex-1" />
+                <PlaceCard row={top[0] ?? null} place={0} openNote={openNote} closed={isFinal} tone={courseTone(index)} className="flex-1" />
                 <Link href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)} scroll={false} className="text-link text-sm">
                   See the full {course.name} board
                 </Link>
@@ -279,7 +282,7 @@ export default async function LeaderboardPage({
         <>
           {podium.length ? (
             <div className="stack-near">
-              <Podium rows={podium} label="Top learners" openNote={openNote} />
+              <Podium rows={podium} label="Top learners" openNote={openNote} closed={isFinal} />
             </div>
           ) : null}
 

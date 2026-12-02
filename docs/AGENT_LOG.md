@@ -29,6 +29,7 @@ Template:
 - **Goal:** On owner request, each champion card on the all-courses board keeps its look but takes its course's colour instead of the shared highlight.
 - **Task list:**
   - [x] Use the course identity tones of `data-course-tone` (1 primary, 2 highlight, 3 info): subtle card, coloured border and tag, solid icon tile.
+  - [x] Owner follow-up: an empty place says "No champion yet" (runner-up, third place) with how to take it, instead of "Up for grabs"; a closed season drops "yet".
   - [x] Typecheck, lint and the page-smoke, theme-token and UI-rule tests.
 - **Files changed:** `src/components/leaderboard/podium.tsx`, `src/app/leaderboard/page.tsx`, this log.
 - **Rationale:** Existing token families only, by the same released-course position every other page uses, so a course reads in one colour across the site. Course-board podiums keep the highlight champion.

@@ -4,9 +4,9 @@ import { Badge } from "@/components/ui";
 export type PodiumRow = { userId: number; name: string; xp: number; isYou: boolean; detail: string };
 
 const PLACES = [
-  { label: "Champion", Icon: Crown },
-  { label: "Runner-up", Icon: Medal },
-  { label: "Third", Icon: Award },
+  { label: "Champion", open: "champion", Icon: Crown },
+  { label: "Runner-up", open: "runner-up", Icon: Medal },
+  { label: "Third", open: "third place", Icon: Award },
 ] as const;
 // On wide screens the champion stands in the middle: second, first, third.
 const ORDER = ["md:order-2", "md:order-1", "md:order-3"] as const;
@@ -36,11 +36,12 @@ const TONES: Record<ChampionTone, { card: string; tag: string; tile: string }> =
 /** Course identity tone by released-course position, matching `data-course-tone`. */
 export const courseTone = (index: number): ChampionTone => (["primary", "highlight", "info"] as const)[index % 3];
 
-/** One podium place: the champion lit and raised, an open place shown as one to win. */
+/** One podium place: the champion lit and raised, an empty place said plainly with how to take it. */
 export function PlaceCard({
   row,
   place,
   openNote,
+  closed = false,
   tone = "highlight",
   className = "",
 }: {
@@ -48,11 +49,13 @@ export function PlaceCard({
   /** 0 champion, 1 runner-up, 2 third. */
   place: 0 | 1 | 2;
   openNote: string;
+  /** A closed season: an empty place stays empty, so it is not "yet". */
+  closed?: boolean;
   /** The champion's colour; other places stay neutral. */
   tone?: ChampionTone;
   className?: string;
 }) {
-  const { label, Icon } = PLACES[place];
+  const { label, open, Icon } = PLACES[place];
   const first = place === 0;
   const colour = TONES[tone];
   return (
@@ -95,7 +98,7 @@ export function PlaceCard({
         </>
       ) : (
         <>
-          <p className="mt-4 text-item text-muted-foreground">Up for grabs</p>
+          <p className="mt-4 text-item text-muted-foreground">{closed ? `No ${open}` : `No ${open} yet`}</p>
           <p className="mt-1 text-sm text-muted-foreground">{openNote}</p>
         </>
       )}
@@ -104,7 +107,7 @@ export function PlaceCard({
 }
 
 /** The first three of a board as podium cards. Server rendered, no motion. */
-export function Podium({ rows, label, openNote }: { rows: readonly PodiumRow[]; label: string; openNote: string }) {
+export function Podium({ rows, label, openNote, closed = false }: { rows: readonly PodiumRow[]; label: string; openNote: string; closed?: boolean }) {
   return (
     <section aria-label={label} className="grid items-end gap-3 md:grid-cols-3">
       {([0, 1, 2] as const).map((place) => (
@@ -113,6 +116,7 @@ export function Podium({ rows, label, openNote }: { rows: readonly PodiumRow[]; 
           row={rows[place] ?? null}
           place={place}
           openNote={openNote}
+          closed={closed}
           className={ORDER[place]}
         />
       ))}
