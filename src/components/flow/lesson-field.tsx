@@ -114,7 +114,7 @@ export function LessonField({ rows, className }: { rows: readonly FieldRow[]; cl
     const host = node?.closest<HTMLElement>("[data-field-host]");
     if (!node || !host || !ready) return;
     /** Text and buttons keep their own meaning. */
-    const own = (event: Event) => Boolean((event.target as Element).closest("a, button, h1, p, .tilt"));
+    const own = (event: Event) => Boolean((event.target as Element).closest("a, button, h1, p"));
     const clear = () => {
       setRow(null);
       host.style.cursor = "";
