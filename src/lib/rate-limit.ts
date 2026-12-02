@@ -52,6 +52,38 @@ export async function checkRateLimit(identifier: string, config: RateLimitConfig
   const blocked = await rawGet<{ reset_at: number }>("SELECT reset_at FROM rate_limit_buckets WHERE key = ?", key);
   return { allowed: false, remaining: 0, resetAt: blocked?.reset_at ?? now + config.windowMs };
 }
+/** Workers Rate Limiting binding: approximate, counted per Cloudflare location over 60 seconds. */
+type EdgeLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
+
+/**
+ * Frequent, low-stakes learner budgets are counted by the Workers rate-limit
+ * bindings (wrangler.jsonc `ratelimits`) instead of D1, so ordinary learning
+ * stops spending D1 row writes (Workers Free allows 100,000 a day) on
+ * bookkeeping. The per-IP budget of these actions moves to LEARNER_IP_LIMITER
+ * (120 a minute). The per-account budget moves to LEARNER_ACCOUNT_LIMITER
+ * (10 a minute) for Playground logging, notification receipts and font
+ * preferences only. The learning account budget stays an exact hourly D1
+ * count: it bounds an account's learning writes. Sign-in, recovery, SMS,
+ * sign-up, OAuth, feedback, telemetry, files, admin, profile and flashcards
+ * (exam answer collection) keep every D1 budget. Without the bindings (local
+ * Node, tests) every budget uses D1.
+ */
+const EDGE_IP_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["learning", "playground", "notifications", "preferences"]);
+const EDGE_ACCOUNT_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["playground", "notifications", "preferences"]);
+
+async function edgeLimiters(): Promise<{ ip: EdgeLimiter; account: EdgeLimiter } | undefined> {
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const env = getCloudflareContext().env as { LEARNER_IP_LIMITER?: EdgeLimiter; LEARNER_ACCOUNT_LIMITER?: EdgeLimiter };
+    return env.LEARNER_IP_LIMITER && env.LEARNER_ACCOUNT_LIMITER
+      ? { ip: env.LEARNER_IP_LIMITER, account: env.LEARNER_ACCOUNT_LIMITER }
+      : undefined;
+  } catch {
+    // No Cloudflare context: standalone Node and tests use the D1 budgets.
+    return undefined;
+  }
+}
+
 /** Limits run before hashing, code generation, or outbound SMS; DB outages fail closed. */
 export async function enforceRateLimit(action: RateLimitAction, identifier?: string, suppliedHeaders?: Headers): Promise<boolean> {
   try {
@@ -59,8 +91,16 @@ export async function enforceRateLimit(action: RateLimitAction, identifier?: str
     // Cloudflare overwrites this header at its edge. Never trust X-Forwarded-For.
     const ip = h.get("cf-connecting-ip") || (process.env.NODE_ENV === "production" ? "missing-edge-address" : "local");
     const policy = policies[action];
-    if (!(await checkRateLimit(ip, { keyPrefix: `${action}:ip:`, windowMs: policy.windowMs, maxAttempts: policy.ip })).allowed) return false;
-    if (identifier && !(await checkRateLimit(identifier, { keyPrefix: `${action}:account:`, windowMs: policy.windowMs, maxAttempts: policy.account })).allowed) return false;
+    const edge = EDGE_IP_ACTIONS.has(action) ? await edgeLimiters() : undefined;
+    // Edge keys use the same HMAC as D1 keys, so no raw address or user id leaves the Worker.
+    if (edge) {
+      if (!(await edge.ip.limit({ key: keyFor(ip, `${action}:ip:`) })).success) return false;
+    } else if (!(await checkRateLimit(ip, { keyPrefix: `${action}:ip:`, windowMs: policy.windowMs, maxAttempts: policy.ip })).allowed) return false;
+    if (identifier) {
+      if (edge && EDGE_ACCOUNT_ACTIONS.has(action)) {
+        if (!(await edge.account.limit({ key: keyFor(identifier, `${action}:account:`) })).success) return false;
+      } else if (!(await checkRateLimit(identifier, { keyPrefix: `${action}:account:`, windowMs: policy.windowMs, maxAttempts: policy.account })).allowed) return false;
+    }
     if (action === "sms" && !(await checkRateLimit("all", { keyPrefix: "sms:global:", windowMs: 86_400_000, maxAttempts: 1000 })).allowed) return false;
     if (action === "telemetry" && !(await checkRateLimit("all", { keyPrefix: "telemetry:global:", windowMs: 3_600_000, maxAttempts: 2000 })).allowed) return false;
     return true;

@@ -37,8 +37,8 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
   return (
     <FooterFrame>
       <NextBand />
-      <div className="foot shell-container grid gap-x-12 gap-y-12 pt-16 pb-8 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="foot-brand space-y-3">
+      <div className="shell-container grid gap-x-12 gap-y-12 pt-16 pb-8 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="space-y-3">
           <Link href="/" className="inline-flex min-h-11 items-center gap-3 text-xl font-bold tracking-tight text-foreground">
             <Logo size={28} className="text-primary" />
             PyLabs
@@ -48,7 +48,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           </p>
         </div>
 
-        <nav aria-label="Footer" className="foot-links grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
           <Column title="Learn" items={PRIMARY_NAV} />
           <Column title="Look up" items={MORE_NAV} />
           <Column title="About" items={[DOCS_NAV]}>

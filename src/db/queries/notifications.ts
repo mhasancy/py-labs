@@ -145,8 +145,13 @@ export async function getPublicNotifications(
 
 /**
  * Counts unread notifications for the user (for the badge: 1, 2, 3...).
+ * Cached per request: the header and the notifications page share one count.
  */
 export async function getUnreadNotificationCount(userId: number): Promise<number> {
+  return getUnreadNotificationCountCached(userId);
+}
+
+const getUnreadNotificationCountCached = cache(async (userId: number): Promise<number> => {
   const row = await rawGet<{ count: number }>(
     `SELECT COUNT(*) AS count
      FROM notifications n
@@ -164,7 +169,7 @@ export async function getUnreadNotificationCount(userId: number): Promise<number
     userId,
   );
   return row?.count ?? 0;
-}
+});
 
 /**
  * Dismisses/clears a single notification from a user's feed.

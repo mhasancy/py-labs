@@ -6,7 +6,7 @@ import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
 import { DriveRefresh } from "@/components/drive-refresh";
-import { globalStorageStatus, listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed } from "@/db/queries/files";
+import { listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
 import { currentUser, signInPath } from "@/lib/session";
 import {
   ALLOWED_EXTENSIONS,
@@ -40,7 +40,8 @@ export default async function FilesPage() {
     listFiles(user.id),
     listFilesSharedWithUser(user.id, user.role),
     storageUsed(user.id),
-    globalStorageStatus(),
+    // One indexed read; the full admin storage status would scan every learner's files.
+    uploadAdmissionStatus(),
   ]);
   const files = ownedFiles.map((file) => ({
     id: file.id,

@@ -26,11 +26,9 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { ButtonLink, Progress } from "@/components/ui";
 import { PageHero, Pointer, SectionHead } from "@/components/run-it";
-import { MODULES } from "@/content";
-import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
+import { ACHIEVEMENTS } from "@/lib/achievements";
 import type { Achievement, AchievementStats } from "@/lib/achievements";
-import { achievementStatsFor, listNotes, reviewStats, syncAchievements } from "@/db/queries/learning";
-import { playgroundRunsCount, progressSnapshot } from "@/db/queries/analytics";
+import { achievementStats, achievementStatsFor, syncAchievements } from "@/db/queries/learning";
 import { formatDateTime } from "@/lib/date";
 import { currentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -72,41 +70,6 @@ const formatDate = (stamp: number) => formatDateTime(stamp);
 const percentage = (value: number, target: number) =>
   target ? Math.min(100, Math.round((value / target) * 100)) : 0;
 
-/** Mirrors the pure snapshot used by syncAchievements so progress stays accurate. */
-async function achievementProgressStats(userId: number): Promise<AchievementStats> {
-  const snapshot = await progressSnapshot(userId);
-  const quizzes = Object.values(snapshot.quizzes);
-  const [reviews, playgroundRuns, notes] = await Promise.all([
-    reviewStats(userId),
-    playgroundRunsCount(userId),
-    listNotes(userId),
-  ]);
-
-  return {
-    lessonsCompleted: Object.values(snapshot.lessons).filter(
-      (lesson) => lesson.completed,
-    ).length,
-    exercisesPassed: Object.values(snapshot.exercises).filter(
-      (exercise) => exercise.passed,
-    ).length,
-    quizzesTaken: quizzes.length,
-    perfectQuizzes: quizzes.filter(
-      (quiz) => quiz.best > 0 && quiz.best === quiz.total,
-    ).length,
-    modulesCompleted: MODULES.filter((courseModule) =>
-      courseModule.lessons.every(
-        (lesson) => snapshot.lessons[lesson.id]?.completed,
-      ),
-    ).length,
-    finalExamPassed: bestFinalRatio(snapshot.quizzes) >= FINAL_PASS_RATIO,
-    finalExamScore: Math.round(bestFinalRatio(snapshot.quizzes) * 100),
-    streak: snapshot.streak,
-    xp: snapshot.xp,
-    reviewsCleared: reviews.reviewsCleared,
-    notesWritten: notes.length,
-    playgroundRuns,
-  };
-}
 
 function AchievementCard({
   achievement,
@@ -239,12 +202,12 @@ export default async function AchievementsPage() {
     );
   }
 
-  // Rechecking here repairs badges earned before a new definition was added.
-  await syncAchievements(user.id);
-  const [{ all, earned }, stats] = await Promise.all([
-    achievementStatsFor(user.id),
-    achievementProgressStats(user.id),
-  ]);
+  // One set of counters feeds both the repair sync and the progress bars.
+  // Rechecking here repairs badges earned before a new definition was added,
+  // and badges whose counters moved without a sync (lesson views, streaks).
+  const stats = await achievementStats(user.id);
+  await syncAchievements(user.id, stats);
+  const { all, earned } = await achievementStatsFor(user.id);
   const earnedByCode = new Map(earned.map((row) => [row.code, row.earnedAt]));
   const earnedCount = earnedByCode.size;
 

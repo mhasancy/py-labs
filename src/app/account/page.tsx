@@ -15,7 +15,7 @@ import { GoogleMark } from "@/components/google-mark";
 import { UserHandle } from "@/components/user-handle";
 import { SecurityQuestionsForm } from "@/components/security-questions-form";
 import { fileStorageSummary } from "@/db/queries/files";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { learningTotalsFor, streakForUser } from "@/db/queries/analytics";
 import { hasPassword, linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { ActiveSessionsCard } from "@/components/active-sessions-card";
 import { getActiveSessionsForUser } from "@/db/queries/sessions";
@@ -41,12 +41,15 @@ export default async function AccountPage({
   const user = await currentUser();
   if (!user) redirect(await signInPath("/account"));
   const currentToken = await currentSessionToken();
-  const [passwordEnabled, providers, securityQuestions, activeSessions, progress, storage, { link }] = await Promise.all([
+  // XP and completed lessons come from the totals row the header already read;
+  // the full progress snapshot would add five reads for three figures.
+  const [passwordEnabled, providers, securityQuestions, activeSessions, totals, streak, storage, { link }] = await Promise.all([
     hasPassword(user.id),
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
     getActiveSessionsForUser(user.id, currentToken ?? undefined),
-    progressSnapshot(user.id),
+    learningTotalsFor(user.id),
+    streakForUser(user.id),
     fileStorageSummary(user.id),
     searchParams,
   ]);
@@ -56,9 +59,7 @@ export default async function AccountPage({
     !googleLinked && !verifiedPhone && securityQuestions.length < 2;
   const displayEmail = isPlaceholderEmail(user.email) ? null : user.email;
 
-  const completedLessonsCount = Object.values(progress.lessons).filter(
-    (l) => Boolean(l.completed),
-  ).length;
+  const completedLessonsCount = totals.completedLessons;
 
   const initials = (user.name || user.username || "U")
     .split(" ")
@@ -138,8 +139,8 @@ export default async function AccountPage({
         label="Your learning at a glance"
         testId="account-stats"
         stats={[
-          { label: "Lifetime XP", value: progress.xp.toLocaleString() },
-          { label: "Streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}` },
+          { label: "Lifetime XP", value: totals.totalXp.toLocaleString() },
+          { label: "Streak", value: `${streak} ${streak === 1 ? "day" : "days"}` },
           { label: "Lessons completed", value: completedLessonsCount },
           { label: "Files", value: storage.count },
         ]}

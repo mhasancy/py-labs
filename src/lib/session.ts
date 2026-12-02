@@ -16,7 +16,7 @@ import { cookies, headers } from "next/headers";
 import { describeDevice } from "./device";
 import { cache } from "react";
 import { getSessionUser, createSession, deleteSession } from "@/db/queries/auth";
-import { setUserRole, toAuthUser, touchUser } from "@/db/queries/users";
+import { setUserRole, toAuthUser } from "@/db/queries/users";
 import { isAdminEmail } from "./roles";
 import {
   hashPassword,
@@ -56,12 +56,8 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
         await setUserRole(user.id, desiredRole);
         user.role = desiredRole;
       }
-      // Throttle activity writes to at most once every 5 minutes (300s)
-      // to avoid synchronous DB writes on every single page transition.
-      const fiveMinutesAgo = Date.now() - 300_000;
-      if (!user.lastSeenAt || user.lastSeenAt < fiveMinutesAgo) {
-        await touchUser(user.id);
-      }
+      // getSessionUser already refreshed the session and account activity
+      // stamps (at most once every five minutes, in one batch).
       return toAuthUser(user);
     }
   }

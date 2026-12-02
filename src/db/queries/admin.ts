@@ -7,7 +7,7 @@ import { invalidateLeaderboardCache, xpForUser, streakForUser, progressSnapshot,
 import { now, DAY } from "./shared";
 import { getUserById, toAuthUser } from "./users";
 import { fileStorageSummary } from "./files";
-import { listAchievements, reviewStats, listNotes } from "./learning";
+import { listAchievements, reviewStats, countNotes } from "./learning";
 import { linkedProviders } from "./auth";
 
 /**
@@ -390,7 +390,7 @@ export async function adminLearnerProfile(userId: number) {
     files: await adminFilesForOwner(userId),
     fileCount: storage.count,
     storageUsed: storage.bytes,
-    notes: (await listNotes(userId)).length,
+    notes: await countNotes(userId),
     providers: await linkedProviders(userId),
     hasPassword: Boolean(user.passwordHash),
     dailyGoal: await dailyGoalProgress(userId),

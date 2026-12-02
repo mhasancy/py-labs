@@ -22,7 +22,9 @@ async function mutateOwnNotification(kind: "read" | "dismiss" | "read-all" | "di
     else if (kind === "dismiss") await dismissNotification(user.id, id!);
     else if (kind === "read-all") await markAllNotificationsAsRead(user.id);
     else await dismissAllNotifications(user.id);
-    revalidatePath("/", "layout");
+    // No layout revalidation: it would re-render the whole current page in this
+    // response. The bell and the notifications page update their own state and
+    // tell the header and other tabs over the "pylabs_notifications" channel.
     return { ok: true };
   } catch {
     console.warn(JSON.stringify({ event: "notification_mutation_failed", kind }));

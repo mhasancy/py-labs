@@ -11,7 +11,7 @@ import { FINAL_PASS_RATIO, publicQuestion } from "@/lib/assessment-contract";
 import { nextCourse, placementTargetId, resolveFinalTarget } from "@/lib/courses";
 import { COURSES_PATH, courseHref, placementHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { quizBestFor } from "@/db/queries/analytics";
 
 /**
  * Placement exam for `courseId`: an optional skill check on the course that
@@ -52,8 +52,8 @@ export default async function PlacementExamPage({ params }: Params) {
   const passPercent = Math.round(FINAL_PASS_RATIO * 100);
 
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : null;
-  const best = progress?.quizzes[`final:${targetId}`] ?? null;
+  // Only this exam's best is shown: one primary-key read, not the whole snapshot.
+  const best = user ? await quizBestFor(user.id, "final", targetId) : null;
   const questions = sampleQuestions(await courseQuestions(course.id), FINAL_EXAM_SIZE);
 
   return (

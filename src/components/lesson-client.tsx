@@ -15,7 +15,7 @@ import Link from "@/components/link";
 import { Circle, CircleCheck } from "lucide-react";
 import { Button, ButtonLink, Progress } from "@/components/ui";
 import { prewarmPython } from "@/lib/python";
-import { touchLesson } from "@/app/actions/learn";
+import { touchLesson, viewLesson } from "@/app/actions/learn";
 import { emitXpToast } from "@/components/xp-toast";
 import { XP_RULES } from "@/lib/xp/rules";
 
@@ -66,7 +66,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
   // Viewing a lesson while signed in is what feeds the daily streak.
   useEffect(() => {
     if (!signedIn) return;
-    void touchLesson(lessonId);
+    void viewLesson(lessonId);
   }, [signedIn, lessonId]);
 
   return (

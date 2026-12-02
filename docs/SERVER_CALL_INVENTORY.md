@@ -10,6 +10,80 @@
 - [x] Trace storage, provider and scheduled work.
 - [x] Cross-check the inventory against route and implementation files.
 
+Verification pass against commit 8fa75d6 (Claude Code):
+
+- [x] Re-check the driver boundary, session lookup and shared layout reads.
+- [x] Re-check each unused and avoidable finding against current source.
+- [x] Search for render-time, action and job calls the first pass missed.
+- [x] Record new findings and suggestions in this file.
+
+## Implementation tasks (suggestions 1 to 8)
+
+- [x] 1. Lesson view action returns no snapshot (`viewLesson`; `touchLesson` keeps completion).
+- [x] 2. Learner notification mutations drop the layout-wide revalidation; the notifications page tells the header bell over BroadcastChannel.
+- [x] 3. Achievement sync gated (Playground run-count targets, new notes only, first practice solve), notes counted in SQL, achievements page computes stats once.
+- [x] 4. Drive page reads a one-query admission state; `globalStorageStatus` skips the files scan and is request-cached.
+- [x] 5. Leaderboard cache rebuild moves from hourly to the daily run.
+- [x] 6. Session lookup is one JOIN with one batched throttle write; font preferences read skipped when the scale cookie exists.
+- [x] 7. Unread count and learning totals request-cached; account, lesson quiz, placement and lab pages use narrow reads.
+- [x] 8. Frequent learner rate limits use the Workers rate-limit bindings (D1 fallback); read replicas not adopted (replication is not enabled, page renders carry no bookmark, and replica reads bill the same).
+
+Estimated effect, counted from source, not measured:
+
+| Path | Before | After |
+| --- | --- | --- |
+| Signed-in lesson view action | session 2 + rate limit 2 writes + upsert + snapshot 6 | session 1 + rate limit 1 write + upsert |
+| Every signed-in render, shared part | 6 reads in 2 sequential steps, up to 2 separate writes | 4 or 5 reads (font read only without the cookie), session in 1 step, up to 1 batched write |
+| Notification click | action + full re-render of the current page (about 19 reads on the dashboard) | action only; the bell refetches its feed (about 3 reads) |
+| Playground Run | about 16 queries, 2 rate-limit writes | 3 queries (activity insert, run count, session), 0 rate-limit writes; full sync at run 10 only |
+| Note autosave of an existing note | about 15 queries | about 5 |
+| `/files` storage state | 6 queries incl. a full `files` aggregate | 1 indexed query |
+| `leaderboard_cache` rebuild | up to about 48,000 written rows a day | up to about 2,000 |
+| `/account`, `/quiz/[lessonId]`, `/exam/placement/[courseId]`, lab pages | 6-query snapshot | 1 to 2 reads |
+
+## Verification pass at 8fa75d6
+
+Source review only; no tests or queries were run. Every row in [Unused and avoidable calls](#unused-and-avoidable-calls) and every export in the unused table below still holds at 8fa75d6. The rows here are additions.
+
+### What one signed-in page costs before its own work
+
+Every signed-in full render waits on this chain: session row, then user row (two sequential primary reads, [sessions.ts:52](../src/db/queries/sessions.ts#L52)), then in parallel font preferences ([font-size.ts:68](../src/app/actions/font-size.ts#L68)), the header's 20-item feed, its unread count and lifetime XP ([site-header.tsx:52](../src/components/shell/site-header.tsx#L52)). That is 6 reads, plus up to 2 separate throttled writes (`sessions.last_seen_at` in [sessions.ts:62](../src/db/queries/sessions.ts#L62) and `users.last_seen_at` in [session.ts:63](../src/lib/session.ts#L63)). Every Server Action pays the session part again, plus 2 rate-limit UPSERTs (IP and account, [rate-limit.ts:62](../src/lib/rate-limit.ts#L62)).
+
+### New avoidable calls
+
+| Live path | Work that can be avoided | Boundary to preserve |
+| --- | --- | --- |
+| Lesson view | `touchLesson(lessonId)` runs after every signed-in lesson mount ([lesson-client.tsx:69](../src/components/lesson-client.tsx#L69)). It ends with a full `progressSnapshot` (6 queries, [learn.ts:56](../src/app/actions/learn.ts#L56)) that the view call discards (`void touchLesson(...)`). The page render already loaded the same snapshot. | Keep the view upsert and the completion path's returned snapshot. Return no snapshot when `completed` is undefined. |
+| Notification read, dismiss, read-all, clear-all | Each calls `revalidatePath("/", "layout")` ([notifications.ts:25](../src/app/actions/notifications.ts#L25)). The installed Next docs say a Server Function revalidation re-renders the viewed path in the action response, so one bell click re-runs the whole current page (about 19 reads on the dashboard). The panel already updates its own state and syncs other tabs by BroadcastChannel. | Keep the write and the cross-tab sync. Admin send/delete actions can keep their revalidation. |
+| Playground Run | `logPlaygroundRun` calls `syncAchievements` on every Run ([learn.ts:272](../src/app/actions/learn.ts#L272)): progress snapshot (6), review stats, Playground count, all note bodies, then an INSERT. About 16 queries per Run, up to 120 Runs an hour per learner. | Keep the activity row. Sync only when the new run count reaches a badge threshold. |
+| Note autosave | The editor saves 1.5 s after typing stops ([note-editor.tsx:54](../src/components/note-editor.tsx#L54)) and each save runs `syncAchievements` ([learn.ts:246](../src/app/actions/learn.ts#L246)). Editing an existing note can never earn a notes badge. | Sync only when the save created a note. Count notes in SQL instead of loading bodies ([learning.ts:193](../src/db/queries/learning.ts#L193)). |
+| Learner Drive page | `/files` uses only `isExceeded` and `resetDateFormatted` ([files/page.tsx:111](../src/app/files/page.tsx#L111)) but runs all 6 storage queries in `globalStorageStatus`, including `COUNT(*), SUM(size) FROM files` over every learner's files ([files.ts:284](../src/db/queries/files.ts#L284)), whose bytes are then replaced by the inventory row ([files.ts:503](../src/db/queries/files.ts#L503)). | A narrow admission-state read (global retained bytes, baseline flag, Class A count). Keep the full status for admin pages. |
+| Hourly leaderboard cache | `rebuildLeaderboardCache` deletes and re-inserts up to 1,000 rows every hour ([update-summaries.ts:65](../src/jobs/update-summaries.ts#L65)), up to about 48,000 written rows a day plus index writes. No page reads `leaderboard_cache`; only the readiness probe's `SELECT 1` ([health/route.ts:42](../src/app/api/health/route.ts#L42)) and the unused `getLeaderboardSnapshot`. | Check deployment acceptance and the monitor first. Then retire the step and the probe target, or run it daily. |
+| Session lookup | Session row and user row are two sequential round trips on the critical path of every signed-in request; the two `last_seen_at` writes are separate statements. | One JOIN read; one `rawBatch` for both throttled writes. Keep idle, admin-lifetime and `active` checks on primary. |
+| Font preferences | One read of `user_font_preferences` on every signed-in render ([layout.tsx:146](../src/app/layout.tsx#L146)), although the scale cookie already gives the first paint its size. | Read only when the cookie is missing, or fold it into the session JOIN. |
+| Unread count | `getUnreadNotificationCount` is not request-memoized ([notifications.ts:149](../src/db/queries/notifications.ts#L149)) and counts every broadcast ever sent with two `NOT EXISTS` probes per row, so its cost grows with notification history. | Wrap in `cache()`. Longer term, a per-user read watermark. |
+| Account page | Loads the 6-query `progressSnapshot` only to count completed lessons ([account/page.tsx:49](../src/app/account/page.tsx#L49)). `user_learning_totals.completedLessons` is the row the header already reads for XP. | Cache `getUserLearningTotals` per request and read both fields from it. |
+| Lab pages | `/lab`, `/lab/[lessonId]` and `/lab/module/[moduleId]` read only `progress.exercises`: 2 of the 6 snapshot branches. | A practice-only helper, or a `parts` option on the snapshot. |
+| Admin learner profile | About 13 independent reads after the first `Promise.all` run one after another ([admin.ts:347](../src/db/queries/admin.ts#L347) to [admin.ts:397](../src/db/queries/admin.ts#L397)); `select()` on `exercise_attempts` also returns each attempt's code. | Run them in parallel; select only displayed columns. |
+| Admin overview | Six independent reads awaited in sequence ([admin.ts:49](../src/db/queries/admin.ts#L49)); the 30-day and 14-day `daily_activity_stats` reads overlap. | `Promise.all`, and one 30-day read sliced in code. |
+| Clear all notifications | Two `rawRun` calls in `Promise.all` ([notifications.ts:192](../src/db/queries/notifications.ts#L192)): two round trips, not atomic. | One `rawBatch`, as the single dismiss already does. |
+
+Render-time writes on GET: `/achievements` runs `syncAchievements` (an INSERT) during render ([achievements/page.tsx:243](../src/app/achievements/page.tsx#L243)) and `/certificate/[courseId]` can issue a certificate during render ([certificate/[courseId]/page.tsx:55](<../src/app/certificate/[courseId]/page.tsx#L55>)). Both are idempotent, and links prefetch only on intent, but a prefetch or crawler of a signed-in session can trigger them.
+
+### Suggestions, in order of value for effort
+
+1. Stop the discarded snapshot in `touchLesson`'s view path.
+2. Drop `revalidatePath("/", "layout")` from the four learner notification mutations.
+3. Gate `syncAchievements`: Playground only at run-count thresholds, notes only on a new note, and count notes in SQL. On `/achievements`, compute the stats once and pass them to the sync.
+4. Give `/files` a narrow admission-state query, and stop `globalStorageStatus` aggregating the `files` table when the inventory row exists.
+5. Retire or reduce `rebuildLeaderboardCache` after confirming no operator or monitor depends on the table.
+6. Make session lookup one JOIN plus one batched throttle write; skip or fold the font-preference read.
+7. Memoize the unread count, and request-cache `getUserLearningTotals` so the header, account and XP surfaces share one read.
+8. Narrow snapshot consumers (account, lesson quiz, placement, lab pages) and pass the known daily goal into `dailyGoalProgress`.
+9. Parallelize `adminLearnerProfile` and `adminOverview`; use the archive row's XP on closed-season boards; drop the duplicate retry on `/notifications`.
+10. Owner decisions, not code tidying: whether display-only snapshot reads on pages may use `rawReadAll` (certificate issuance must stay on primary), and whether high-frequency, non-security budgets (lesson views, preferences, Playground) may move from D1 UPSERTs to the Workers rate-limit binding, which is approximate per location.
+11. Delete the unused exports listed below once tests that import them are updated; it saves no queries, only surface area.
+
 ## Unused and avoidable calls
 
 Source review of the local redesign-claude working tree, based on commit 600b9d2 with uncommitted changes. An unused export incurs no per-request savings when removed. The following live paths do incur work.

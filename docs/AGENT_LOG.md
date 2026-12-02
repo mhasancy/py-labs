@@ -23,6 +23,36 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Production readiness pass
+
+- **Agent:** Claude Code (Opus 5.5), redesign-claude.
+- **Goal:** Make the branch deployable: clear the release gates that can run locally.
+- **Files changed:** `src/components/shell/site-footer.tsx` drops the class names `foot`, `foot-brand` and `foot-links`, which no CSS defines (lint `no-unknown-classes`); no style changes. Evidence and this entry.
+- **Rationale:** The only failing local gate was lint; the names had no rules, so removing them is not a restyle of the footer.
+- **Risks:** Full Vitest, security, integration, coverage, browser and e2e suites run only in CI. Hosted gates in DEPLOYMENT_CHECKLIST.md (secrets, load, backups, alerts) are unchanged and remain the operator's.
+- **Rollback:** Re-add the three class names.
+- **Evidence:** [Call reductions and readiness](TESTING_EVIDENCE.md#2026-12-02-call-reductions-suggestions-1-to-8).
+
+## 2026-12-02: Server and database call reductions (suggestions 1 to 8)
+
+- **Agent:** Claude Code (Opus 5.5), redesign-claude.
+- **Goal:** Apply the eight suggestions from the call inventory; for the open decision, pick what suits a Workers Free site.
+- **Files changed:** Actions `src/app/actions/learn.ts` (`viewLesson`; badge sync gated), `notifications.ts` (no layout revalidation), `font-size.ts` (skip account read with the cookie); queries `sessions.ts` (JOIN plus one batched throttle write), `learning.ts` (`saveNote` result, `countNotes`, `achievementStats`), `files.ts` (`uploadAdmissionStatus`, cached status without the files scan), `analytics.ts` (`learningTotalsFor`, `exerciseProgress`, `quizBestFor`), `notifications.ts` (cached unread count), `admin.ts` (note count); `src/lib/session.ts`, `src/lib/achievements.ts` (`badgeTargets`), `src/lib/rate-limit.ts` (edge limiters); pages achievements, account, files, quiz, placement, two lab pages; `lesson-client.tsx`, `notifications-page-client.tsx`; maintenance route (leaderboard rebuild daily); `wrangler.jsonc` plus regenerated `cloudflare-env.d.ts`; tests `failure-logging`, `placement-page`; `script/smoke-worker.mjs`; `openapi.yaml`; docs AGENTS.md, ARCHITECTURE, API_REFERENCE, API_CONTRACTS, DATABASE_PERFORMANCE, SYSTEM_DESIGN, SERVER_CALL_INVENTORY.
+- **Rationale:** Item 8 chose the Workers rate-limit bindings over read replicas: D1 writes (100,000 a day on Workers Free) are the scarce resource and every learner action spent two on rate-limit rows; replicas save no billed rows, are not enabled, and page renders carry no bookmark, so progress could read stale right after a write. The learning account budget and all security budgets stay exact in D1. Practice first solves now sync badges themselves, because the gated Playground sync no longer covers them.
+- **Risks:** Typecheck and 25 targeted Vitest files pass; the full suite, worker smoke script and browser checks were not run, and the rate-limit bindings run only on Workers. The JOIN uses a raw `"sessions"."last_seen_at"` fragment because the Drizzle table lacks that column. Edge limits are per location and per minute (learner account 10, IP 120), looser over an hour than the old D1 budgets for Playground and notifications. Streak and view-only badges now wait for the next sync (any completion, quiz, review, new note, first solve, or the achievements page). `/account` lesson count now comes from the summary row, so a merged-away legacy lesson no longer counts twice. The leaderboard copy is up to a day old.
+- **Rollback:** `git revert` this change; redeploy. Removing only the `ratelimits` blocks (then `pnpm cf:types`) returns every budget to D1 without a code change.
+- **Evidence:** [Call reductions](TESTING_EVIDENCE.md#2026-12-02-call-reductions-suggestions-1-to-8).
+
+## 2026-12-02: Server call inventory verified at 8fa75d6
+
+- **Agent:** Claude Code (Opus 5.5), redesign-claude.
+- **Goal:** List every server, database and storage call, find unused and unnecessary ones, and suggest fixes.
+- **Files changed:** [server call inventory](SERVER_CALL_INVENTORY.md#verification-pass-at-8fa75d6) gains a verification task list, the shared per-render cost, 14 new avoidable calls and ranked suggestions. No code changed.
+- **Rationale:** The earlier inventory was accurate but missed action-side amplification (discarded lesson-view snapshot, layout-wide revalidation on notification clicks, achievement sync on every Run and note autosave) and the learner Drive page's global files scan.
+- **Risks:** Line references drift with later commits. Call counts are read from source, not measured D1 row metrics.
+- **Rollback:** Remove the "Verification pass at 8fa75d6" section and its task list from SERVER_CALL_INVENTORY.md, and this entry.
+- **Evidence:** Source review only; no tests run (owner: no checking).
+
 ## 2026-12-02: Exam Certificate button matches Open the lesson
 
 - **Agent:** Claude Code (Sonnet 5.5), redesign-claude.

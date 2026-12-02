@@ -70,6 +70,10 @@ export async function getAccountFontPreferences(): Promise<{
   localScales: Record<string, number>;
 } | null> {
   try {
+    // The scale cookie is written with the browser's own saved preferences,
+    // which FontSizeProvider prefers over the account copy. With the cookie
+    // present the account read would be discarded, so it is skipped.
+    if ((await cookies()).has(FONT_SCALE_COOKIE)) return null;
     const user = await currentUser();
     if (!user) return null;
     return await getAccountFontPreferencesCached(user.id);
