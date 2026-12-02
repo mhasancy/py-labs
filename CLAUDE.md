@@ -59,6 +59,7 @@ Single-context layout (`GLOSSARY.md` at root, ADRs in `docs/adr/`). See `docs/ag
 
 ## Critical reminders
 
+- Code that calls a library or platform API is written against Context7 docs for the pinned version (AGENTS.md "Library documentation (Context7)"); installed package docs win on conflict.
 - Native D1/R2 bindings are mandatory in Workers. Never statically import the local SQLite addon into app runtime code or hold an asynchronous transaction open around R2.
 - Database I/O queries live in `src/db/queries/` domain modules and must be awaited. Compatibility exports do not justify rebuilding a monolithic implementation.
 - Session/permission/revocation, quota and assessment decisions remain primary. Request-scoped read sessions and bookmarks are display consistency tools, never authorization or a cross-user cache.
