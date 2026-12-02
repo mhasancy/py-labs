@@ -23,13 +23,12 @@ afterAll(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 
-describe("admin/files/notifications/timer budgets", () => {
+describe("admin/files/notifications budgets", () => {
   it("admits then exhausts each new budget (fail-closed, distributed)", async () => {
     const cases = [
       { action: "admin", budget: 120 },
       { action: "files", budget: 300 },
       { action: "notifications", budget: 120 },
-      { action: "timer", budget: 60 },
     ] as const;
     for (const [index, { action, budget }] of cases.entries()) {
       // One account bucket per action: the first `budget` attempts pass, the

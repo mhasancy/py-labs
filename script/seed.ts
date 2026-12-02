@@ -54,7 +54,7 @@ async function main() {
       ).run(hash, username, name, existing.id);
       console.log("Administrator provisioning completed; credentials were not logged.");
     } else {
-      // Never steal a handle a member already registered — suffix instead.
+      // Never steal a handle a member already registered, suffix instead.
       let handle = username;
       let n = 2;
       while (

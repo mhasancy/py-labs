@@ -1,23 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
-import { LESSONS } from "../../src/content";
-import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
+import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
 
-const lesson = LESSONS.find(item => item.id === "first-program")!;
+// Its bank ends with an order-lines and a match-output question, which a wrong answer leaves unanswered.
+const lesson = LESSONS.find(item => item.id === "variables-constants")!;
 const quizPath = `/quiz/${lesson.id}`;
 
 /**
- * Quiz XP policy from migration 0024: only the first completed attempt earns
- * XP, +2 per correct answer and -2 per wrong one (floored at zero), plus 10 for
- * a perfect score. Every later attempt earns nothing.
+ * Quiz XP policy from XP_SEASONS_PLAN.md X2 (src/lib/xp/rules.ts): 2 XP per
+ * correct answer of the learner's best score, plus 6 once for a perfect score.
+ * A retake pays only the improvement; wrong answers cost nothing.
  */
-function firstAttemptXp(correct: number, total: number): number {
-  return Math.max(4 * correct - 2 * total, 0) + (correct === total ? 10 : 0);
-}
+const bestScoreXp = (correct: number) => 2 * correct;
 
 async function finishWithCorrectCount(page: Page, correctCount: number) {
-  for (const [index, question] of lesson.quiz.entries()) {
-    const chosen = index < correctCount ? question.answer : (question.answer + 1) % question.options.length;
-    await page.getByTestId(`option-${chosen}`).click();
+  for (const [index, item] of lesson.quiz.entries()) {
+    await answerQuestion(page, item, index < correctCount);
     if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
     else await page.getByTestId("button-finish-quiz").click();
   }
@@ -27,7 +25,7 @@ async function finishWithCorrectCount(page: Page, correctCount: number) {
 test("selected quiz colors persist through navigation and review shows authoritative incremental XP", async ({ page }) => {
   await page.clock.install();
   await signUp(page, uniqueUsername("quizcolour"), GOOD_PASSWORD);
-  // A lesson quiz unlocks once the lesson's study time has been met.
+  // A lesson quiz unlocks once the learner marks the lesson complete.
   await page.goto(`/lesson/${lesson.id}`);
   await studyLesson(page);
   await page.goto(quizPath);
@@ -49,16 +47,20 @@ test("selected quiz colors persist through navigation and review shows authorita
   const firstCorrect = total - 2;
   await finishWithCorrectCount(page, firstCorrect);
   const result = page.getByTestId("quiz-results");
-  await expect(result.getByTestId("quiz-xp")).toContainText(`+${firstAttemptXp(firstCorrect, total)} XP earned`);
+  await expect(result.getByTestId("quiz-xp")).toContainText(`+${bestScoreXp(firstCorrect)} XP earned`);
   await expect(result.locator('li[data-answer-state="correct"]')).toHaveCount(firstCorrect);
   await expect(result.locator('li[data-answer-state="incorrect"]')).toHaveCount(total - firstCorrect);
-  await expect(result.getByText("You chose:", { exact: true })).toHaveCount(lesson.quiz.length);
+  // The two wrong ones are the last two (order-lines, match-output), left unanswered.
+  await expect(result.getByText("You answered:", { exact: true })).toHaveCount(firstCorrect);
   const greenBackground = await result.locator('li[data-answer-state="correct"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   const redBackground = await result.locator('li[data-answer-state="incorrect"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(greenBackground).not.toBe(redBackground);
   await expect(page.getByTestId("button-retry-quiz").locator("svg.lucide-rotate-ccw")).toBeVisible();
 
-  // Retakes are practice: even a perfect one earns nothing more.
+  // A perfect retake pays the improvement plus the perfect bonus, once.
+  await page.getByTestId("button-retry-quiz").click();
+  await finishWithCorrectCount(page, total);
+  await expect(result.getByTestId("quiz-xp")).toContainText(`+${bestScoreXp(total - firstCorrect) + 6} XP earned`);
   await page.getByTestId("button-retry-quiz").click();
   await finishWithCorrectCount(page, total);
   await expect(result.getByTestId("quiz-xp")).toContainText("+0 XP earned");
@@ -66,7 +68,7 @@ test("selected quiz colors persist through navigation and review shows authorita
 
 test("a guest is asked to sign in before a lesson quiz and sees no questions", async ({ page }) => {
   await page.goto(quizPath);
-  const locked = page.getByTestId("quiz-locked");
+  const locked = page.getByTestId("quiz-signin");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: "Sign in to start quiz" })).toHaveAttribute("href", /^\/signin\?next=/);
   // Questions and the answer key are only issued to a signed-in attempt.

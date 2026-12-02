@@ -58,3 +58,8 @@ backups/
 # Generated knowledge graph (graphify); keep local, rebuild with `graphify update .`
 graphify-out/
 .vitest/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Local Playwright MCP debug logs and page snapshots
+.playwright-mcp/

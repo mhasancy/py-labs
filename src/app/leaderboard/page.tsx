@@ -1,225 +1,414 @@
 import type { Metadata } from "next";
-import { Award, Crown, Medal } from "lucide-react";
-import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
-import { leaderboard } from "@/db/queries/analytics";
+import Link from "@/components/link";
+import { Badge, EmptyState } from "@/components/ui";
+import { FactList, PageHero, Pointer } from "@/components/run-it";
+import { SeasonPicker } from "@/components/leaderboard/season-picker";
+import { COURSES } from "@/content";
+import {
+  LEADERBOARD_TOP,
+  closedSeasons,
+  leaderboardSnapshot,
+  rankForUser,
+  seasonArchiveBoard,
+  seasonArchiveRankForUser,
+  seasonLeaderboardSnapshot,
+  seasonRankForUser,
+  seasonXpForUser,
+  xpForUser,
+} from "@/db/queries/analytics";
+import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
+import { seasonLabel } from "@/lib/xp/seasons";
 
 export const metadata: Metadata = {
   title: "Leaderboard",
-  description: "See the leading learners in PyLabs.",
+  description: "Season leaderboards for every PyLabs course, past seasons' final standings and the all-time board.",
 };
-const iconFor = (position: number) =>
-  position === 1 ? Crown : position === 2 ? Medal : Award;
 
 /** "1 lesson" reads better than "1 lessons" on the podium cards. */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-export default async function LeaderboardPage() {
-  const user = await currentUser();
-  const rows = (await leaderboard()).map((row, index) => ({
-    ...row,
-    position: index + 1,
-    isYou: row.userId === user?.id,
+/** "1 h 23 min" / "45 min"; never below 1 min. */
+function untilLabel(ms: number) {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
+}
+const utcClock = (ms: number) => `${new Date(ms).toISOString().slice(11, 16)} UTC`;
+const utcDate = (ms: number) =>
+  new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** One board row, whatever the board: all-time rows also carry their activity columns. */
+type BoardRow = {
+  userId: number;
+  name: string;
+  xp: number;
+  position: number;
+  isYou: boolean;
+  /** Podium line under the name. */
+  detail: string;
+  allTime?: { lessons: number; exercises: number; quizzes: number; accuracy: number; otherXp: number };
+  seasonLessons?: number;
+};
+
+type Board = {
+  rows: BoardRow[];
+  note: string;
+  yourRank: number | null;
+  yourXp: number | null;
+};
+
+const releasedCourses = () => COURSES.filter((course) => course.released).map((course) => ({ id: course.id, name: course.name }));
+
+async function loadBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
+  const mark = <T extends { userId: number }>(row: T) => ({ ...row, isYou: row.userId === userId });
+
+  if (view.kind === "all-time") {
+    const board = await leaderboardSnapshot(now);
+    const rows: BoardRow[] = board.rows.map((row, index) =>
+      mark({
+        userId: row.userId,
+        name: row.name,
+        xp: row.xp,
+        position: index + 1,
+        detail: `${plural(row.lessonsCompleted, "lesson")}, ${plural(row.exercisesPassed, "exercise")}`,
+        allTime: {
+          lessons: row.lessonsCompleted,
+          exercises: row.exercisesPassed,
+          quizzes: row.quizzesTaken,
+          accuracy: row.accuracy,
+          otherXp: row.otherXp,
+        },
+      }),
+    );
+    const you = rows.find((row) => row.isYou);
+    const [yourRank, yourXp] = userId
+      ? await Promise.all([you ? you.position : rankForUser(userId), you ? you.xp : xpForUser(userId)])
+      : [null, null];
+    return {
+      rows,
+      yourRank,
+      yourXp,
+      note: `Top ${LEADERBOARD_TOP} by lifetime XP, refreshed every 2 hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`,
+    };
+  }
+
+  const boardKey = { seasonId: view.season!.id, courseId: view.courseId };
+  if (view.kind === "final") {
+    const archive = await seasonArchiveBoard(boardKey, LEADERBOARD_TOP);
+    const rows: BoardRow[] = archive.map((row) =>
+      mark({ userId: row.userId, name: row.name, xp: row.xp, position: row.position, detail: `Final rank #${row.position}` }),
+    );
+    const you = rows.find((row) => row.isYou);
+    const [yourRank, yourXp] = userId
+      ? await Promise.all([you ? you.position : seasonArchiveRankForUser(userId, boardKey), seasonXpForUser(userId, boardKey)])
+      : [null, null];
+    return {
+      rows,
+      yourRank,
+      yourXp,
+      note: `Final standings${closedAt ? `, closed ${utcDate(closedAt)}` : ""}. Ranks are final: a learner who later leaves the board is not replaced, so a rank can be missing.`,
+    };
+  }
+
+  const live = await seasonLeaderboardSnapshot(boardKey, now);
+  const rows: BoardRow[] = live.rows.map((row, index) =>
+    mark({
+      userId: row.userId,
+      name: row.name,
+      xp: row.xp,
+      position: index + 1,
+      detail: `${plural(row.lessonsCompleted, "lesson")} this season`,
+      seasonLessons: row.lessonsCompleted,
+    }),
+  );
+  const you = rows.find((row) => row.isYou);
+  const [yourRank, yourXp] = userId
+    ? await Promise.all([you ? you.position : seasonRankForUser(userId, boardKey), seasonXpForUser(userId, boardKey)])
+    : [null, null];
+  return {
+    rows,
+    yourRank,
+    yourXp,
+    note: `Top ${LEADERBOARD_TOP} by season XP, then lessons completed this season and who reached it first. Refreshed every 2 hours; last updated ${utcClock(live.updatedAt)}, next refresh in ${untilLabel(live.msUntilRefresh)}.`,
+  };
+}
+
+export default async function LeaderboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ season?: string | string[]; course?: string | string[] }>;
+}) {
+  const now = Date.now();
+  const [params, user, closed] = await Promise.all([searchParams ?? Promise.resolve({}), currentUser(), closedSeasons(12)]);
+  const courses = releasedCourses();
+  const view = leaderboardView(params, { now, closedSeasonIds: closed.map((season) => season.seasonId), courses });
+  const closedAt = view.season ? closed.find((season) => season.seasonId === view.season!.id)?.closedAt : undefined;
+  const board = await loadBoard(view, user?.id ?? null, now, closedAt);
+
+  const pickedValue = view.season?.id ?? ALL_TIME;
+  const courseName = view.courseId ? (courses.find((course) => course.id === view.courseId)?.name ?? view.courseId) : "All courses";
+  const boardTitle = view.kind === "all-time" ? "All time" : `${seasonLabel(view.season!)}, ${courseName}`;
+  const xpLabel = view.kind === "all-time" ? "Lifetime XP" : view.kind === "final" ? "Final XP" : "Season XP";
+  const lede =
+    view.kind === "all-time"
+      ? "Lifetime XP across every course. Lifetime XP never resets; season boards do."
+      : view.kind === "final"
+        ? "Final standings of a closed season. Season badges go to the top 3, the top 10 and the top 10% of each course board."
+        : "Season XP from verified learning: lessons, server-marked quizzes and exams. Every board starts again when a new season begins.";
+  const pickerOptions = view.options.map((option) => ({
+    value: option.value,
+    label: option.label,
+    href: leaderboardHref({ season: option.value, courseId: view.courseId }, now),
   }));
 
-  if (!rows.length)
-    return (
-      <div className="mx-auto max-w-5xl space-y-8">
-        <PageHeader
-          eyebrow="Community progress"
-          title="Leaderboard"
-          lead="See how learning momentum is building across the community."
-        />
-        <EmptyState
-          title="No learners on the board yet"
-          body="Complete a lesson, exercise, or quiz to become one of the first learners here."
-        />
-      </div>
-    );
+  // The first three stand on their own, so the table goes on from the fourth; all time has more columns than a place can hold.
+  const podium = view.kind === "all-time" ? [] : board.rows.slice(0, 3);
+  const listed = board.rows.slice(podium.length);
+  const topXp = Math.max(1, board.rows[0]?.xp ?? 1);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader
-        eyebrow="Community progress"
+    <div className="page-stack">
+      <PageHero
+        id="leaderboard-title"
+        ledeSize="lede"
         title="Leaderboard"
-        lead="Ranked by XP, then lessons completed and learner name."
+        lede={
+          <p>
+            {view.kind === "live" ? null : (
+              <>
+                <span className="font-semibold">{view.kind === "all-time" ? "All time" : "Final standings"}.</span>{" "}
+              </>
+            )}
+            {lede}
+          </p>
+        }
+        panel={
+          user ? (
+            <FactList
+              testId="leaderboard-you"
+              facts={[
+                { label: "Your rank", value: board.yourRank ? `#${board.yourRank.toLocaleString()}` : "-" },
+                {
+                  label: view.kind === "all-time" ? "Your lifetime XP" : view.kind === "final" ? "Your final XP" : "Your season XP",
+                  value: board.yourXp ? board.yourXp.toLocaleString() : "-",
+                },
+              ]}
+            />
+          ) : undefined
+        }
       />
 
-      <section className="grid gap-4 sm:grid-cols-3" aria-label="Top learners">
-        {rows.slice(0, 3).map((row) => {
-          const Icon = iconFor(row.position);
-          const isFirst = row.position === 1;
-          const isSecond = row.position === 2;
-
-          const podiumStyle = isFirst
-            ? "border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card to-card shadow-lg shadow-amber-500/5"
-            : isSecond
-              ? "border-zinc-400/40 bg-gradient-to-b from-zinc-400/15 via-card to-card"
-              : "border-orange-500/40 bg-gradient-to-b from-orange-500/10 via-card to-card";
-
-          const iconColor = isFirst
-            ? "text-amber-700 dark:text-amber-400"
-            : isSecond
-              ? "text-zinc-600 dark:text-zinc-300"
-              : "text-orange-700 dark:text-orange-400";
-
-          return (
-            <Card
-              key={row.userId}
-              className={`min-h-48 p-6 hover-lift relative overflow-hidden ${podiumStyle} ${row.isYou ? "ring-2 ring-primary" : ""}`}
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                    isFirst
-                      ? "bg-amber-500/15 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40"
-                      : isSecond
-                        ? "bg-zinc-400/25 dark:bg-zinc-400/20 text-zinc-900 dark:text-zinc-200 border border-zinc-500/40"
-                        : "bg-orange-500/15 dark:bg-orange-500/20 text-orange-900 dark:text-orange-300 border border-orange-500/40"
-                  }`}
-                >
-                  #{row.position} {isFirst ? "Champion" : isSecond ? "Runner-up" : "Third"}
-                </span>
-                <div className={`p-2 rounded-xl bg-card/80 border border-border/60 ${iconColor}`}>
-                  <Icon size={20} />
-                </div>
-              </div>
-              <div className="mt-5">
-                <p className="truncate text-lg font-bold text-fg">
-                  {row.name}
-                  {row.isYou ? (
-                    <span className="ml-2 text-xs font-semibold text-primary rounded-md bg-primary/15 px-2 py-0.5">You</span>
-                  ) : null}
-                </p>
-                <p className="mt-1 text-xs text-muted-fg font-medium">
-                  {plural(row.lessonsCompleted, "lesson")} ·{" "}
-                  {plural(row.exercisesPassed, "exercise")}
-                  {row.otherXp > 0 ? ` · ${row.otherXp.toLocaleString()} other` : ""}
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between">
-                <span className="text-xs text-muted-fg font-medium">Total Score</span>
-                <span className="text-xl font-bold tabular-nums text-fg">
-                  {row.xp.toLocaleString()} <span className="text-xs text-primary font-semibold">XP</span>
-                </span>
-              </div>
-            </Card>
-          );
-        })}
-      </section>
-      <Card className="overflow-hidden p-0">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm border-collapse">
-            <thead className="bg-bg-subtle text-xs text-muted-fg">
-              {/* Group header row */}
-              <tr className="border-b border-border/60">
-                <th className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Rank</th>
-                <th className="px-4 pt-3 pb-0 font-semibold" rowSpan={2}>Name</th>
-                <th className="px-4 pt-3 pb-0 font-semibold tabular-nums text-right" rowSpan={2}>Total XP</th>
-                {/* Activity group */}
-                <th
-                  colSpan={3}
-                  className="px-4 pt-2 pb-0 text-center text-3xs font-bold uppercase tracking-wider text-muted-fg/60 border-b border-border/40"
-                >
-                  Activity
-                </th>
-                <th className="px-3 pt-3 pb-0 font-semibold text-center" rowSpan={2}>Accuracy</th>
-                <th className="px-4 pt-3 pb-0 font-semibold text-right" rowSpan={2}>Platform XP</th>
-              </tr>
-              {/* Sub-header row */}
-              <tr className="border-b border-border">
-                <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Lessons</th>
-                <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Exercises</th>
-                <th className="px-3 py-1.5 font-medium text-center whitespace-nowrap">Quizzes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.userId}
-                  data-testid={`row-leaderboard-${row.userId}`}
-                  className={`border-t border-border row-sweep ${row.isYou ? "bg-primary/10" : ""}`}
-                >
-                  <td className="px-4 py-3 font-medium tabular-nums text-muted-fg">
-                    #{row.position}
-                  </td>
-                  <td className="px-4 py-3 font-medium">
-                    {row.name}
-                    {row.isYou ? (
-                      <Badge tone="primary" className="ml-2">
-                        You
-                      </Badge>
-                    ) : null}
-                  </td>
-                  {/* Total XP */}
-                  <td className="px-4 py-3 tabular-nums font-bold text-primary text-right whitespace-nowrap">
-                    {row.xp.toLocaleString()}
-                    <span className="ml-0.5 text-3xs font-semibold text-primary/70">XP</span>
-                  </td>
-                  {/* Lessons */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.lessonsCompleted > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-semibold text-fg">
-                        {row.lessonsCompleted}
-                      </span>
-                    ) : (
-                      <span className="text-muted-fg/40">—</span>
-                    )}
-                  </td>
-                  {/* Exercises */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.exercisesPassed > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-semibold text-fg">
-                        {row.exercisesPassed}
-                      </span>
-                    ) : (
-                      <span className="text-muted-fg/40">—</span>
-                    )}
-                  </td>
-                  {/* Quizzes taken */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.quizzesTaken > 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-bg-subtle px-2 py-0.5 text-xs font-semibold text-fg">
-                        {row.quizzesTaken}
-                      </span>
-                    ) : (
-                      <span className="text-muted-fg/40">—</span>
-                    )}
-                  </td>
-                  {/* Accuracy */}
-                  <td className="px-3 py-3 tabular-nums text-center">
-                    {row.quizzesTaken > 0 ? (
-                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold tabular-nums ${
-                        row.accuracy >= 80
-                          ? "bg-good/15 text-good"
-                          : row.accuracy >= 50
-                            ? "bg-warn/15 text-warn"
-                            : "bg-bg-subtle text-muted-fg"
-                      }`}>
-                        {row.accuracy}%
-                      </span>
-                    ) : (
-                      <span className="text-muted-fg/40">—</span>
-                    )}
-                  </td>
-                  {/* Platform XP */}
-                  <td className="px-4 py-3 tabular-nums text-right">
-                    {row.otherXp > 0 ? (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-bg-subtle px-2 py-0.5 text-xs font-medium text-muted-fg">
-                        {row.otherXp.toLocaleString()}
-                        <span className="text-3xs">XP</span>
-                      </span>
-                    ) : (
-                      <span className="text-muted-fg/40">—</span>
-                    )}
-                  </td>
-                </tr>
+      <section aria-label="Choose a board" className="grid gap-x-column gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        {view.kind === "all-time" ? (
+          <p className="text-base text-muted-foreground" data-testid="leaderboard-courses-note">
+            All time is one board across every course. Pick a season to see a course board.
+          </p>
+        ) : (
+          <nav aria-label="Course boards" data-testid="leaderboard-courses" className="max-lg:order-2">
+            <ul className="tabs">
+              {[{ id: null, name: "All courses" }, ...courses].map((course) => (
+                <li key={course.id ?? "all"}>
+                  <Link
+                    href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)}
+                    aria-current={course.id === view.courseId ? "page" : undefined}
+                    scroll={false}
+                    className="tab"
+                  >
+                    {course.name}
+                  </Link>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ul>
+          </nav>
+        )}
+        <div className="flex min-w-0 items-center gap-3">
+          <label htmlFor="leaderboard-season" className="text-sm font-medium">
+            Season
+          </label>
+          <SeasonPicker options={pickerOptions} value={pickedValue} />
         </div>
-      </Card>
+      </section>
 
+      {!board.rows.length ? (
+        <EmptyState
+          title="No learners on this board yet"
+          body={
+            view.kind === "final"
+              ? "Nobody finished this season on this board."
+              : view.kind === "live"
+                ? "Complete a lesson or pass a quiz this season to be the first learner here."
+                : "Complete a lesson or pass a quiz to become one of the first learners here."
+          }
+        />
+      ) : (
+        <>
+          {/* The first three side by side, each with a line as long as their XP. */}
+          {podium.length ? (
+          <section aria-label="Top learners" className="stack-near grid gap-x-column md:grid-cols-3">
+            {podium.map((row) => {
+              const first = row.position === 1;
+              return (
+                <article key={row.userId} className="flex flex-col justify-between py-3">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-x-3">
+                    <span className="text-subtitle tabular-nums text-muted-foreground">
+                      <span className="sr-only">Rank </span>
+                      {row.position}
+                    </span>
+                    <div className="min-w-0">
+                      <p className={first ? "text-title wrap-break-word" : "text-subtitle wrap-break-word"}>{row.name}</p>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        {first ? "Champion" : row.position === 2 ? "Runner-up" : "Third"}, {row.detail}
+                        {row.isYou ? (
+                          <Badge tone="primary" className="ml-2">
+                            You
+                          </Badge>
+                        ) : null}
+                      </p>
+                    </div>
+                    <p className={`${first ? "text-title" : "text-subtitle"} whitespace-nowrap tabular-nums`}>
+                      {row.xp.toLocaleString()} <span className="text-sm font-semibold text-muted-foreground">XP</span>
+                    </p>
+                  </div>
+                  <span
+                    className={`mt-2 block h-2 rounded-xs ${first ? "bg-highlight" : "bg-primary"}`}
+                    style={{ width: `${Math.max(1, (row.xp / topXp) * 100)}%` }}
+                    aria-hidden="true"
+                  />
+                </article>
+              );
+            })}
+          </section>
+          ) : null}
+
+          <div className="stack-near">
+            <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
+              {board.note}
+              {user ? " Your row is lit." : ""}
+            </p>
+            {listed.length ? (
+            <div className="scroll-cue">
+              <table className={`w-full border-collapse border-b border-border-subtle text-left text-base ${view.kind === "all-time" ? "min-w-[860px]" : "min-w-[320px]"}`}>
+                <caption className="sr-only">
+                  {boardTitle}: top {LEADERBOARD_TOP} learners by {xpLabel}
+                </caption>
+                {view.kind === "all-time" ? <AllTimeHead /> : <SeasonHead xpLabel={xpLabel} live={view.kind === "live"} />}
+                <tbody>
+                  {listed.map((row) => (
+                    <tr
+                      key={row.userId}
+                      data-testid={`row-leaderboard-${row.userId}`}
+                      aria-current={row.isYou ? "true" : undefined}
+                      className={`row-sweep border-t border-border-subtle ${row.isYou ? "bg-primary-subtle" : ""}`}
+                    >
+                      <td className="relative w-16 py-2 pr-2 pl-panel text-right tabular-nums text-muted-foreground">
+                        {row.isYou ? <Pointer className="absolute top-1/2 left-1 -translate-y-1/2 text-primary-text" /> : null}
+                        {row.position}
+                      </td>
+                      <td className="px-4 py-2 font-medium">
+                        {row.name}
+                        {row.isYou ? (
+                          <Badge tone="primary" className="ml-2">
+                            You
+                          </Badge>
+                        ) : null}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums">
+                        {row.xp.toLocaleString()}
+                        <span className="ml-1 text-xs font-normal text-muted-foreground">XP</span>
+                      </td>
+                      {row.allTime ? <AllTimeCells activity={row.allTime} /> : null}
+                      {row.seasonLessons !== undefined ? (
+                        <td className="px-4 py-2 text-right tabular-nums max-sm:hidden">
+                          {row.seasonLessons > 0 ? row.seasonLessons : <span className="text-muted-foreground">-</span>}
+                        </td>
+                      ) : null}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            ) : null}
+          </div>
+        </>
+      )}
     </div>
+  );
+}
+
+function SeasonHead({ xpLabel, live }: { xpLabel: string; live: boolean }) {
+  return (
+    <thead className="text-sm text-muted-foreground">
+      <tr>
+        <th scope="col" className="py-2 pr-2 pl-panel text-right font-medium">Rank</th>
+        <th scope="col" className="px-4 py-2 font-medium">Name</th>
+        <th scope="col" className="px-4 py-2 text-right font-medium">{xpLabel}</th>
+        {live ? <th scope="col" className="px-4 py-2 text-right font-medium max-sm:hidden">Lessons this season</th> : null}
+      </tr>
+    </thead>
+  );
+}
+
+function AllTimeHead() {
+  return (
+    <thead className="text-sm text-muted-foreground">
+      <tr>
+        <th scope="col" className="pt-3 pr-2 pb-0 pl-panel text-right font-medium" rowSpan={2}>Rank</th>
+        <th scope="col" className="px-4 pt-3 pb-0 font-medium" rowSpan={2}>Name</th>
+        <th scope="col" className="px-4 pt-3 pb-0 text-right font-medium tabular-nums" rowSpan={2}>Lifetime XP</th>
+        <th
+          scope="colgroup"
+          colSpan={3}
+          className="border-b border-border-subtle px-4 pt-2 pb-0 text-center font-medium"
+        >
+          Activity
+        </th>
+        <th scope="col" className="px-3 pt-3 pb-0 text-right font-medium" rowSpan={2}>Accuracy</th>
+        <th scope="col" className="px-4 pt-3 pb-0 text-right font-medium" rowSpan={2}>Platform XP</th>
+      </tr>
+      <tr className="border-b border-border">
+        <th scope="col" className="whitespace-nowrap px-3 py-1.5 text-right font-medium">Lessons</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-1.5 text-right font-medium">Exercises</th>
+        <th scope="col" className="whitespace-nowrap px-3 py-1.5 text-right font-medium">Quizzes</th>
+      </tr>
+    </thead>
+  );
+}
+
+function AllTimeCells({ activity }: { activity: NonNullable<BoardRow["allTime"]> }) {
+  return (
+    <>
+      {[activity.lessons, activity.exercises, activity.quizzes].map((value, index) => (
+        <td key={index} className="px-3 py-3 text-right tabular-nums">
+          {value > 0 ? value : <span className="text-muted-foreground">-</span>}
+        </td>
+      ))}
+      <td className="px-3 py-3 text-right tabular-nums">
+        {activity.quizzes > 0 ? (
+          <span
+            className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-sm font-medium tabular-nums ${
+              activity.accuracy >= 80
+                ? "bg-success-subtle text-success-text"
+                : activity.accuracy >= 50
+                  ? "bg-warning-subtle text-warning-text"
+                  : "bg-muted text-muted-foreground"
+            }`}
+          >
+            {activity.accuracy}%
+          </span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </td>
+      <td className="px-4 py-3 text-right tabular-nums">
+        {activity.otherXp > 0 ? (
+          <span className="text-xs text-muted-foreground">
+            {activity.otherXp.toLocaleString()}
+            <span> XP</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </td>
+    </>
   );
 }

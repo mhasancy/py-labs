@@ -1,151 +1,137 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Library, Search } from "lucide-react";
-import { Badge, Button, Card, PageHeader, inputClass } from "@/components/ui";
+import Link from "@/components/link";
+import { Search } from "lucide-react";
+import { Button, inputClass } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { REFERENCE, STATS } from "@/content";
-import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
-  title: "Python Reference Library",
+  title: "Python reference library",
   description:
     "A searchable reference for Python built-ins and common methods, with runnable examples.",
 };
 
-export default function ReferencePage() {
-  const byLetter = new Map<string, (typeof REFERENCE)[number]["entries"]>();
-  for (const group of REFERENCE) {
-    for (const entry of group.entries) {
-      const letter = entry.name.slice(0, 1).toUpperCase();
-      byLetter.set(letter, [...(byLetter.get(letter) ?? []), entry]);
+const byLetter = new Map<string, (typeof REFERENCE)[number]["entries"]>();
+for (const group of REFERENCE) {
+  for (const entry of group.entries) {
+    const letter = entry.name.slice(0, 1).toUpperCase();
+    const existing = byLetter.get(letter);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      byLetter.set(letter, [entry]);
     }
   }
-  const letters = [...byLetter.keys()].sort();
+}
+const letters = [...byLetter.keys()].sort();
 
+export default function ReferencePage() {
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader
-        eyebrow="Standard Library & Built-ins"
-        title="Python Reference Library"
-        lead={`${STATS.referenceEntries} entries with plain-English explanations, signatures and runnable examples.`}
+    <div className="page-stack">
+      <PageHero
+        id="reference-title"
+        title="Python reference library"
+        lede={`${STATS.referenceEntries} built-ins and methods, each with a plain-English explanation, its signature and an example you can run.`}
+        panel={
+          <form action="/search" className="flex gap-2">
+            <label htmlFor="reference-search" className="sr-only">
+              Search the reference
+            </label>
+            <div className="relative min-w-0 flex-1">
+              <Search
+                size={17}
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                id="reference-search"
+                name="q"
+                type="search"
+                className={`${inputClass} pl-affix`}
+                placeholder="Functions, methods, topics"
+                data-testid="input-search"
+              />
+            </div>
+            <Button type="submit">
+              Search
+            </Button>
+          </form>
+        }
       />
 
-      <form
-        action="/search"
-        className="card flex flex-col gap-2 p-3 sm:flex-row sm:items-center"
-      >
-        <label htmlFor="reference-search" className="sr-only">
-          Search the reference
-        </label>
-        <div className="relative min-w-0 flex-1">
-          <Search
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500 dark:text-zinc-300"
-          />
-          <input
-            id="reference-search"
-            name="q"
-            type="search"
-            className={`${inputClass} pl-9`}
-            placeholder="Search functions, methods and topics"
-            data-testid="input-search"
-          />
-        </div>
-        <Button type="submit" size="md" className="h-10 px-4">
-          Search
-        </Button>
-      </form>
-
-      <section>
-        <div className="mb-4 flex items-center gap-2">
-          <Library size={18} className="text-primary" />
-          <h2 className="text-xl font-semibold">Browse by group</h2>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section aria-labelledby="reference-groups" className="frame gap-y-4">
+        <h2 id="reference-groups" className="text-title lg:col-span-3">
+          Browse
+          <br className="max-lg:hidden" /> by group
+        </h2>
+        <ul className="grid gap-x-column border-b border-border-subtle sm:grid-cols-2 lg:col-span-9">
           {REFERENCE.map((group) => (
-            <Link
-              key={group.category}
-              href={`/reference/${group.category}`}
-              className="block"
-            >
-              <Card className="h-full space-y-3 transition-colors hover:border-primary/45">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-semibold">{group.label}</h3>
-                  <Badge tone="primary">{group.entries.length}</Badge>
+            <li key={group.category} className="border-t border-border-subtle">
+              <Link href={`/reference/${group.category}`} className="row-link block h-full py-3 hover:bg-muted">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-item">{group.label}</h3>
+                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{group.entries.length} entries</span>
                 </div>
-                <p className="text-sm leading-relaxed text-muted-fg">
-                  {group.blurb}
-                </p>
-                <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
-                  Browse entries <ArrowRight size={15} />
-                </span>
-              </Card>
-            </Link>
+                <p className="text-base text-muted-foreground">{group.blurb}</p>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className="scroll-mt-20">
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold">A–Z index</h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            Every entry, grouped by the first character of its name.
-          </p>
+      <section aria-labelledby="reference-index" className="frame gap-y-block">
+        <div className="lg:reader-rail lg:col-span-3 lg:self-start">
+          <h2 id="reference-index" className="text-title">
+            A to Z
+          </h2>
+          <nav aria-label="Reference letter index" className="mt-3 flex flex-wrap gap-1">
+            {letters.map((letter) => (
+              <a
+                key={letter}
+                href={`#letter-${letter}`}
+                className="tap inline-flex size-10 items-center justify-center rounded-md border border-input font-mono text-base font-semibold hover:border-foreground hover:bg-muted"
+              >
+                {letter}
+              </a>
+            ))}
+          </nav>
         </div>
-        <nav
-          aria-label="Reference letter index"
-          className="mb-5 flex flex-wrap gap-1.5"
-        >
-          {letters.map((letter) => (
-            <a
-              key={letter}
-              href={`#letter-${letter}`}
-              className="rounded-md border border-border bg-card px-2.5 py-1 text-sm font-medium text-primary hover:bg-accent"
-            >
-              {letter}
-            </a>
-          ))}
-        </nav>
-        <div className="space-y-7">
+        <div className="min-w-0 lg:col-span-9">
           {letters.map((letter) => {
             const entries = byLetter.get(letter) ?? [];
             return (
               <section
                 key={letter}
                 id={`letter-${letter}`}
-                className="scroll-mt-20"
+                aria-labelledby={`letter-${letter}-head`}
+                className="grid scroll-mt-20 gap-x-block border-t border-border py-4 sm:grid-cols-[3rem_minmax(0,1fr)]"
               >
-                <h3 className="mb-2 text-lg font-semibold">{letter}</h3>
-                <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                <h3 id={`letter-${letter}-head`} className="text-subtitle">
+                  {letter}
+                </h3>
+                <ul className="grid gap-x-column sm:grid-cols-2 2xl:grid-cols-3">
                   {entries
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map((entry) => {
-                      const group = REFERENCE.find((item) =>
-                        item.entries.some(
-                          (itemEntry) => itemEntry.id === entry.id,
-                        ),
-                      );
+                      const group = REFERENCE.find((item) => item.entries.some((itemEntry) => itemEntry.id === entry.id));
                       return group ? (
-                        <Link
-                          key={`${group.category}-${entry.id}`}
-                          href={`/reference/${group.category}/${entry.id}`}
-                          className="flex min-w-0 items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm hover:bg-accent"
-                        >
-                          <code className="truncate font-semibold text-primary">
-                            {entry.name}
-                          </code>
-                          <span className="truncate text-xs text-muted-fg">
-                            {group.label}
-                          </span>
-                        </Link>
+                        <li key={`${group.category}-${entry.id}`}>
+                          <Link
+                            href={`/reference/${group.category}/${entry.id}`}
+                            className="row-link flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
+                          >
+                            <code className="min-w-0 py-1 text-base font-semibold sm:whitespace-nowrap max-sm:wrap-anywhere text-primary-text">{entry.name}</code>
+                            <span className="min-w-0 truncate text-sm text-muted-foreground">{group.label}</span>
+                          </Link>
+                        </li>
                       ) : null;
                     })}
-                </div>
+                </ul>
               </section>
             );
           })}
         </div>
       </section>
-      <PageVisitTracker rewardKey="first_reference" />
     </div>
   );
 }

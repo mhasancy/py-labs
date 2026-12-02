@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { EmptyState, Input } from "@/components/ui";
+import Link from "@/components/link";
+import { ButtonLink, EmptyState, Input } from "@/components/ui";
 
 type NoteListItem = {
   id: number;
@@ -17,6 +17,7 @@ type NotesListProps = {
 };
 
 import { formatDateTime } from "@/lib/date";
+import { lessonHref } from "@/lib/lesson-url";
 
 const formatDate = (stamp: number) => formatDateTime(stamp);
 
@@ -34,13 +35,14 @@ export function NotesList({ notes }: NotesListProps) {
     return (
       <EmptyState
         title="No notes yet"
-        body="Notes you add while studying will appear here."
+        body="Open any lesson and write in the box under it. What you write appears here."
+        action={<ButtonLink href="/courses">Choose a lesson</ButtonLink>}
       />
     );
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <label className="block max-w-md">
         <span className="sr-only">Search notes</span>
         <Input
@@ -52,26 +54,24 @@ export function NotesList({ notes }: NotesListProps) {
         />
       </label>
       {filteredNotes.length ? (
-        <ul className="space-y-3" role="list">
+        <ul className="border-b border-border-subtle" role="list">
           {filteredNotes.map((note) => (
-            <li key={note.id}>
+            <li key={note.id} className="border-t border-border-subtle first:border-t-0">
               <Link
-                href={`/lesson/${note.lessonId}`}
-                className="block rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-colors hover:border-primary/50 hover:bg-bg-subtle sm:p-5"
+                href={lessonHref(note.lessonId)}
+                className="row-link block py-3 hover:bg-muted"
                 data-testid={`link-note-${note.id}`}
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h2 className="font-semibold">{note.title}</h2>
-                  <time
-                    dateTime={new Date(note.updatedAt).toISOString()}
-                    className="text-xs text-muted-fg"
-                  >
+                {/* The room of the chevron is given back, so the columns stand on the page's lines. */}
+                <div className="frame gap-y-1 lg:-mr-9">
+                <div className="lg:col-span-3">
+                  <h2 className="text-item">{note.title}</h2>
+                  <time dateTime={new Date(note.updatedAt).toISOString()} className="text-sm text-muted-foreground">
                     Updated {formatDate(note.updatedAt)}
                   </time>
                 </div>
-                <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-fg">
-                  {note.body}
-                </p>
+                <p className="measure line-clamp-4 text-base whitespace-pre-wrap lg:col-span-9">{note.body}</p>
+                </div>
               </Link>
             </li>
           ))}

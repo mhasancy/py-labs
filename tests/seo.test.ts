@@ -59,7 +59,7 @@ describe("noindex boundaries", () => {
     for (const path of [
       "/",
       "/course",
-      "/lesson/what-is-python",
+      "/lesson/introduction-to-python",
       "/module/basics",
       "/reference/string",
       "/cheatsheets",

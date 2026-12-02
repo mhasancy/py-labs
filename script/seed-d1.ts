@@ -26,6 +26,9 @@ function sqlString(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
 
+/** Settings are checked before any SQL exists, so their errors are safe to show. */
+let settingsChecked = false;
+
 async function main() {
   const databaseName = required("CLOUDFLARE_D1_DATABASE_NAME");
   if (!/^[A-Za-z0-9_-]+$/.test(databaseName)) {
@@ -42,6 +45,7 @@ async function main() {
     throw new Error("ADMIN_USERNAME must be 4–15 lowercase letters, numbers, dots, hyphens or underscores, starting with a letter.");
   }
   const name = process.env.ADMIN_NAME?.trim() || "PyLabs Admin";
+  settingsChecked = true;
   const passwordHash = await hashPassword(password);
   const now = Date.now();
 
@@ -75,7 +79,12 @@ ${process.env.SEED_UPDATE_EXISTING_ADMIN === "true" ? `ON CONFLICT(email) DO UPD
   }
 }
 
-main().catch(() => {
+main().catch((error: unknown) => {
+  if (!settingsChecked && error instanceof Error) {
+    console.error(`D1 admin seed refused, nothing was written: ${error.message}`);
+    if (error.message.startsWith("ADMIN_PASSWORD")) console.error("The policy: 8 to 64 characters, with a lowercase letter, an uppercase letter, a digit and a symbol.");
+    process.exit(1);
+  }
   console.error("D1 admin seed refused or failed. Check explicit settings and Wrangler authorization; diagnostic output is withheld because SQL may contain credential hashes.");
   process.exit(1);
 });

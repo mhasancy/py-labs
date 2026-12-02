@@ -144,6 +144,45 @@ describe("isolated Python client state", () => {
     rejectOld(new Error("old failed")); await rejection;
     expect(python.runtimeState()).toBe("finished");
   });
+  it("shows a traceback from the learner's own line on, without the runtime's frames or their tails", () => {
+    const raw = [
+      "Traceback (most recent call last):",
+      '  File "/lib/python314.zip/_pyodide/_base.py", line 597, in eval_code_async',
+      "    await CodeRunner(",
+      "    ...<9 lines>...",
+      "    .run_async(globals, locals)",
+      '  File "/lib/python314.zip/_pyodide/_base.py", line 411, in run_async',
+      "    coroutine = eval(self.code, globals, locals)",
+      '  File "<exec>", line 1, in <module>',
+      '  File "<exec>", line 2, in <module>',
+      "    print(total / 0)",
+      "          ~~~~~~^~~",
+      "ZeroDivisionError: division by zero",
+    ].join("\n");
+    const shown = python.cleanTraceback(raw);
+    expect(shown).toBe([
+      "Traceback (most recent call last):",
+      '  File "your code", line 2, in <module>',
+      "    print(total / 0)",
+      "          ~~~~~~^~~",
+      "ZeroDivisionError: division by zero",
+    ].join("\n"));
+    expect(python.errorLine(shown)).toBe(2);
+  });
+  it("keeps every frame of the learner's functions, a syntax error and an earlier exception", () => {
+    const head = ['  File "/lib/python314.zip/_pyodide/_base.py", line 411, in run_async', "    coroutine = eval(self.code, globals, locals)", '  File "<exec>", line 1, in <module>'];
+    const calls = python.cleanTraceback(["Traceback (most recent call last):", ...head, '  File "<exec>", line 5, in <module>', "    half(0)", '  File "<exec>", line 1, in half', "    return 1 / n", "ZeroDivisionError: division by zero"].join("\n"));
+    expect(calls).toContain('line 5, in <module>');
+    expect(calls).toContain('line 1, in half');
+    const syntax = python.cleanTraceback(["Traceback (most recent call last):", ...head, '  File "<exec>", line 3', "    print(", "         ^", "SyntaxError: '(' was never closed"].join("\n"));
+    expect(syntax).toContain('File "your code", line 3');
+    expect(syntax).not.toContain("line 1");
+    const chained = python.cleanTraceback(["Traceback (most recent call last):", '  File "<exec>", line 2, in <module>', "    int('x')", "ValueError: bad", "", "During handling of the above exception, another exception occurred:", "", "Traceback (most recent call last):", ...head, '  File "<exec>", line 4, in <module>', "    1 / 0", "ZeroDivisionError: division by zero"].join("\n"));
+    expect(chained).toContain("line 2, in <module>");
+    expect(chained).toContain("line 4, in <module>");
+    expect(chained).not.toContain("line 1, in <module>");
+    expect(python.cleanTraceback("plain text on stderr\n    indented")).toBe("plain text on stderr\n    indented");
+  });
   it("selects the innermost learner traceback line", () => {
     expect(python.errorLine('File "<exec>", line 2\nFile "your code", line 7')).toBe(7);
     expect(python.errorLine("no learner traceback")).toBeNull();

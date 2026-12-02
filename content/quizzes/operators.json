@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "operators-q3",
-      "q": "What is printed by 2 + 3 * 4?",
-      "options": [
-        "20",
-        "14",
-        "24",
-        "11"
-      ],
-      "answer": 1,
-      "explain": "Multiplication has higher precedence than addition.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "operators-q4",
       "q": "What does this print?<pre>print(2 ** 3)</pre>",
       "options": [
@@ -100,20 +86,6 @@
       "kind": "spot-the-bug"
     },
     {
-      "id": "operators-q8",
-      "q": "Which expression checks whether value is exactly None?",
-      "options": [
-        "value == \"None\"",
-        "None in value",
-        "value and None",
-        "value is None"
-      ],
-      "answer": 3,
-      "explain": "is checks identity, which is the usual test for the special value None.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "operators-q9",
       "q": "Which expression makes addition happen before multiplication?",
       "options": [
@@ -124,92 +96,86 @@
       ],
       "answer": 3,
       "explain": "Parentheses make Python evaluate 2 + 3 first, before multiplying by 4.",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "kind": "syntax"
     },
     {
-      "id": "operators-q10",
-      "q": "What does this print?<pre>print(2 + 3 * 2)</pre>",
+      "id": "operators-q16",
+      "q": "True or false: 10 - 4 - 3 is worked out as 10 - (4 - 3).",
+      "answer": false,
+      "explain": "Operators at the same level run left to right, so it is (10 - 4) - 3, which is 3.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "operators-q17",
+      "q": "Which of these expressions are True? Choose all that apply.",
       "options": [
-        "8",
-        "10",
-        "12",
-        "7"
+        "7 % 2 == 1",
+        "3 < 5 < 4",
+        "\"py\" in \"python\"",
+        "not 5 > 2",
+        "10 // 3 == 3"
       ],
-      "answer": 0,
-      "explain": "Multiplication happens before addition, so Python first calculates 3 * 2.",
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "7 leaves remainder 1, py is inside python and 10 // 3 is 3. 5 < 4 makes the chain false, and not flips the true 5 > 2.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "operators-q18",
+      "q": "Fill the blank with one operator so the program prints the remainder 3.",
+      "code": "print(15 ____ 4)",
+      "answer": [
+        "%"
+      ],
+      "output": "3",
+      "explain": "15 divided by 4 is 3 with 3 left over, and % gives what is left over.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "operators-q19",
+      "q": "Put the lines in order so the program prints the average 6.0.",
+      "lines": [
+        "a = 4",
+        "b = 8",
+        "average = (a + b) / 2",
+        "print(average)"
+      ],
+      "output": "6.0",
+      "explain": "Both numbers must exist before the average is worked out, and the parentheses make the addition happen before the division.",
       "difficulty": "hard",
-      "kind": "predict-output"
+      "kind": "order-lines"
     },
     {
-      "id": "operators-q11",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
+      "id": "operators-q20",
+      "q": "Match each expression with what it prints.",
+      "pairs": [
+        {
+          "code": "print(2 + 3 * 4)",
+          "output": "14"
+        },
+        {
+          "code": "print((2 + 3) * 4)",
+          "output": "20"
+        },
+        {
+          "code": "print(2 ** 3 ** 2)",
+          "output": "512"
+        },
+        {
+          "code": "print(True or False and False)",
+          "output": "True"
+        }
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "operators-q12",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "operators-q13",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "operators-q14",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "operators-q15",
-      "q": "Which statement best characterizes the core invariant of Python Operators?",
-      "options": [
-        "Valid conceptual rule for operators (Option A)",
-        "Alternative rule for operators (Option B)",
-        "Secondary property of operators (Option C)",
-        "Standard behavior in operators (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "* runs before +, parentheses go first, ** runs right to left so 3 ** 2 is first, and and binds tighter than or.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

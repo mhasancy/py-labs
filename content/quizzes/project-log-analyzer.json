@@ -2,214 +2,178 @@
   "lessonId": "project-log-analyzer",
   "questions": [
     {
-      "q": "What is the primary role of a log analyzer tool?",
+      "id": "project-log-analyzer-q1",
+      "q": "Why use named groups such as (?P<status>...) in a log pattern?",
       "options": [
-        "Deletes old computer files",
-        "Extracts, counts, and computes error rates from structured server logs",
-        "Runs web servers",
-        "Increases bandwidth"
+        "They make every pattern match faster",
+        "Fields are read by name, so adding a group does not break the code",
+        "re.search requires them",
+        "They convert the match to an int"
       ],
       "answer": 1,
-      "explain": "Log analyzers parse access logs to uncover traffic patterns, error rates, and security issues.",
+      "explain": "Reading m[\"status\"] keeps working even if a new group is added earlier in the pattern.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-log-analyzer-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>lines = [\"200 OK\", \"404 NOT_FOUND\", \"200 OK\"]\ncounts = {}\nfor l in lines:\n    counts[l] = counts.get(l, 0) + 1\nprint(counts[\"200 OK\"])</pre>",
+      "id": "project-log-analyzer-q2",
+      "q": "Which pattern matches exactly three digits?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "0"
-      ],
-      "answer": 1,
-      "explain": "'200 OK' appears 2 times in lines.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q2"
-    },
-    {
-      "q": "In HTTP log analysis, which status code range indicates client errors?",
-      "options": [
-        "200-299",
-        "300-399",
-        "400-499",
-        "500-599"
+        "\\d+3",
+        "[3]\\d",
+        "\\d{3}",
+        "\\d*3"
       ],
       "answer": 2,
-      "explain": "4xx status codes (e.g. 400 Bad Request, 404 Not Found) indicate client errors.",
+      "explain": "{3} repeats the previous item exactly three times.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-log-analyzer-q3"
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>log = \"GET /api/user 200 45ms\"\nparts = log.split()\nprint(parts[1], parts[2])</pre>",
-      "options": [
-        "GET /api/user",
-        "/api/user 200",
-        "200 45ms",
-        "GET 200"
-      ],
-      "answer": 1,
-      "explain": "parts[1] is '/api/user' and parts[2] is '200'.",
+      "id": "project-log-analyzer-q3",
+      "q": "True or false: status // 100 == 5 is True for every code from 500 to 599.",
+      "answer": true,
+      "explain": "Integer division by 100 keeps only the first digit of a three-digit code.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q4"
+      "kind": "true-false"
     },
     {
-      "q": "What is the formula for calculating error rate percentage from total requests and error requests?",
+      "id": "project-log-analyzer-q4",
+      "q": "What does this print?<pre>from collections import Counter\nc = Counter(['a', 'b', 'a'])\nprint(c['a'], c['z'])</pre>",
       "options": [
-        "(errors / total) * 100",
-        "total - errors",
-        "total / errors",
-        "(errors * total) / 100"
-      ],
-      "answer": 0,
-      "explain": "Error rate is the proportion of failed requests relative to total requests: (errors / total) * 100.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "project-log-analyzer-q5"
-    },
-    {
-      "q": "What does this print?<pre>total = 100\nerrors = 5\nrate = (errors / total) * 100\nprint(f\"{rate:.1f}%\")</pre>",
-      "options": [
-        "5.0%",
-        "0.05%",
-        "50.0%",
-        "5%"
-      ],
-      "answer": 0,
-      "explain": "(5 / 100) * 100 = 5.0%. Formatted with :.1f gives '5.0%'.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q6"
-    },
-    {
-      "q": "Which line contains a bug when reading log lines from a file path?",
-      "options": [
-        "with open('server.log') as f: lines = f.readlines()",
-        "lines = open('server.log').readlines()",
-        "with open('server.log') as f: lines = [l.strip() for l in f]",
-        "lines = open('server.log').close()"
+        "1 0",
+        "2 None",
+        "KeyError: 'z'",
+        "2 0"
       ],
       "answer": 3,
-      "explain": "Calling .close() returns None, so lines becomes None instead of reading content!",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "project-log-analyzer-q7"
+      "explain": "A Counter returns 0 for a missing key instead of raising.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>codes = [200, 200, 500, 404]\nerrs = sum(1 for c in codes if c >= 400)\nprint(errs)</pre>",
+      "id": "project-log-analyzer-q5",
+      "q": "What does this print?<pre>print(404 // 100, 404 % 100)</pre>",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
-      ],
-      "answer": 1,
-      "explain": "500 and 404 are >= 400 (2 error codes).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q8"
-    },
-    {
-      "q": "Which method on collections.Counter returns the N most frequently observed elements?",
-      "options": [
-        "top()",
-        "most_common(N)",
-        "highest(N)",
-        "max_keys(N)"
-      ],
-      "answer": 1,
-      "explain": "Counter.most_common(N) returns a list of the N most common elements and their counts.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "project-log-analyzer-q9"
-    },
-    {
-      "q": "What does this print?<pre>from collections import Counter\npaths = [\"/home\", \"/login\", \"/home\"]\nprint(Counter(paths).most_common(1)[0][0])</pre>",
-      "options": [
-        "/home",
-        "/login",
-        "2",
-        "1"
+        "4 4",
+        "4.04 4",
+        "4 0",
+        "40 4"
       ],
       "answer": 0,
-      "explain": "Counter('/home') has frequency 2, so the most common path is '/home'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q10"
+      "explain": "// keeps the whole hundreds and % the remainder.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-log-analyzer-q6",
+      "q": "This should print 2, but it raises a TypeError. Which line is the bug?<pre>codes = ['200', '500', '404']\nerrors = sum(1 for c in codes if c &gt;= 400)\nprint(errors)</pre>",
+      "options": [
+        "codes = ['200', '500', '404']",
+        "errors = sum(1 for c in codes if c >= 400)",
+        "print(errors)",
+        "There is no bug"
+      ],
+      "answer": 1,
+      "explain": "The codes are strings, and a str cannot be compared with an int. Convert with int(c) first.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "project-log-analyzer-q7",
+      "q": "What does this print?<pre>import re\nm = re.search(r'\"(\\w+) (\\S+)', 'x \"GET /a?id=3 HTTP/1.1\" 200')\nprint(m.group(1), m.group(2))</pre>",
+      "options": [
+        "GET /a",
+        "GET /a?id=3",
+        "x GET",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "\\w+ takes the method and \\S+ runs to the next space, query string included.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "project-log-analyzer-q8",
+      "q": "Which of these strings would make int(size) raise a ValueError? Choose all that apply.",
+      "options": [
+        "'-'",
+        "' 512'",
+        "'2048'",
+        "'1.5'"
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explain": "int() ignores surrounding spaces, but a dash or a decimal point is not a whole number.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "project-log-analyzer-q9",
+      "q": "Fill the blank so the program prints [('/a', 2)].",
+      "code": "from collections import Counter\npaths = ['/a', '/b', '/a']\nprint(Counter(paths).____(1))",
+      "answer": [
+        "most_common"
+      ],
+      "output": "[('/a', 2)]",
+      "explain": "most_common(1) returns a list with the single most frequent pair.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "project-log-analyzer-q10",
+      "q": "Why loop over an open log file line by line instead of calling read()?",
+      "options": [
+        "Looping sorts the lines",
+        "read() cannot open log files",
+        "Only one line is held in memory at a time",
+        "Looping drops bad lines automatically"
+      ],
+      "answer": 2,
+      "explain": "read() loads the whole file at once, which may not fit in memory for large logs.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "project-log-analyzer-q11",
-      "q": "Why should high-volume production server log files be processed as streaming line iterators rather than with `file.readlines()`?",
-      "options": [
-        "readlines() loads the entire file into memory at once, risking Out-Of-Memory (OOM) crashes on multi-gigabyte log files; iterating `for line in file:` maintains O(1) constant memory",
-        "readlines() skips log lines containing error codes",
-        "CPython limits file.readlines() to 1,000 lines",
-        "Line iterators automatically parallelize over GPU cores"
+      "q": "Put the lines in order so the program prints 1.",
+      "lines": [
+        "import re",
+        "pattern = re.compile(r'\\s5\\d\\d$')",
+        "matches = [pattern.search(s) for s in ['GET / 200', 'GET /x 503']]",
+        "print(len([m for m in matches if m]))"
       ],
-      "answer": 0,
-      "explain": "A streaming iterator reads a single buffer into memory at a time, allowing 100 GB log files to be processed effortlessly on small containers.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "1",
+      "explain": "Each line uses the name made by the line before it: re, then pattern, then matches.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "project-log-analyzer-q12",
-      "q": "How does `re.compile()` optimize regular expression matching across millions of log records?",
-      "options": [
-        "It precompiles the regex pattern into an internal bytecode state machine once, avoiding recompilation on every loop iteration",
-        "It converts Python regex into native assembly language",
-        "It automatically discards invalid IP addresses",
-        "It forces Python to execute multithreaded"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import re\nprint(re.findall(r'\\d{3}', 'a 200 b 404'))",
+          "output": "['200', '404']"
+        },
+        {
+          "code": "print('10.0.0.1 - -'.split()[0])",
+          "output": "10.0.0.1"
+        },
+        {
+          "code": "print(f'{2 / 5:.0%}')",
+          "output": "40%"
+        },
+        {
+          "code": "print(sorted([3, 1, 2], reverse=True)[:2])",
+          "output": "[3, 2]"
+        }
       ],
-      "answer": 0,
-      "explain": "Compiling with re.compile() caches the deterministic finite automaton (DFA/NFA) representation, saving significant CPU overhead during tight loops.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-log-analyzer-q13",
-      "q": "What does this print?<pre>import re\nline = 'IP: 192.168.1.1 - 404'\nmatch = re.search(r'IP: (\\S+) - (\\d{3})', line)\nprint(match.group(1), match.group(2))</pre>",
-      "options": [
-        "192.168.1.1 404",
-        "IP: 192.168.1.1 404",
-        "192.168.1.1 -",
-        "404 192.168.1.1"
-      ],
-      "answer": 0,
-      "explain": "Group 1 captures the IP (\\S+ -> '192.168.1.1') and Group 2 captures the status code (\\d{3} -> '404').",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-log-analyzer-q14",
-      "q": "How can you extract the top 3 most frequent client IP addresses using `collections.Counter`?",
-      "options": [
-        "ip_counter.most_common(3)",
-        "ip_counter.top(3)",
-        "sorted(ip_counter)[:3]",
-        "ip_counter.highest(3)"
-      ],
-      "answer": 0,
-      "explain": "Counter.most_common(k) uses heapq internally to return a list of the (element, count) tuples for the top k items in O(N log K) time.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-log-analyzer-q15",
-      "q": "What is the bug in this log status rate calculation?<pre>def error_rate(status_counts):\n    errors = status_counts.get('500', 0)\n    total = sum(status_counts.values())\n    return (errors / total) * 100</pre>",
-      "options": [
-        "It raises ZeroDivisionError if status_counts is empty (no logs processed)",
-        "sum(status_counts.values()) is syntax error",
-        "errors must be a float",
-        "status_counts cannot contain strings"
-      ],
-      "answer": 0,
-      "explain": "If the log file is empty, total is 0 and (errors / total) raises ZeroDivisionError. It must check `if not total: return 0.0`.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "findall returns every match; split()[0] is the client address; :.0% shows a fraction as a percentage; the sorted slice gives the top two.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Laptop, Smartphone, Shield, LogOut, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
-import { Button, Badge, Card } from "@/components/ui";
+import { Laptop, Monitor, Smartphone, Tablet, LogOut, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import { Button, Badge } from "@/components/ui";
 import { signOutAllDevices, signOutOtherDevices } from "@/app/actions/auth";
 import type { UserSessionInfo } from "@/db/queries/sessions";
 import { ClientDate } from "@/components/client-date";
@@ -16,6 +16,14 @@ function formatTimeAgo(stamp: number): string {
   if (diffHours < 24) return `${diffHours}h ago`;
   const diffDays = Math.floor(diffHours / 24);
   return `${diffDays}d ago`;
+}
+
+/** Icon for a stored device type; sessions from before migration 0035 have none. */
+function DeviceIcon({ type }: { type: string | null }) {
+  if (type === "Mobile") return <Smartphone size={16} aria-hidden="true" />;
+  if (type === "Tablet") return <Tablet size={16} aria-hidden="true" />;
+  if (type === "Desktop") return <Monitor size={16} aria-hidden="true" />;
+  return <Laptop size={16} aria-hidden="true" />;
 }
 
 export function ActiveSessionsCard({
@@ -49,126 +57,95 @@ export function ActiveSessionsCard({
   };
 
   return (
-    <Card id="sessions" className={`border-border/80 p-5 sm:p-6 space-y-4 ${className}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="rounded-lg bg-primary/10 p-2 text-primary">
-            <Shield size={18} />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-fg">Active Logins & Sessions</h3>
-            <p className="text-xs text-muted-fg">
-              Manage devices signed into your PyLabs account. Logging out other devices resolves multi-device timer pauses.
-            </p>
-          </div>
-        </div>
-        <Badge tone={sessions.length > 1 ? "warn" : "good"} className="text-xs">
+    <section id="sessions" className={className} aria-labelledby="sessions-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 pb-3">
+        <h3 id="sessions-title" className="text-subtitle">
+          Active logins and sessions
+        </h3>
+        <p className="text-base text-muted-foreground">
           {sessions.length} active {sessions.length === 1 ? "device" : "devices"}
-        </Badge>
+        </p>
       </div>
 
       {message && (
         <div
           role="status"
-          className={`flex items-center gap-2 rounded-lg p-3 text-xs ${
+          className={`mb-3 flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
             message.type === "success"
-              ? "border border-good/30 bg-good/10 text-good font-medium"
-              : "border border-bad/30 bg-bad/10 text-bad font-medium"
+              ? "border-success-border bg-success-subtle text-success-text"
+              : "border-danger-border bg-danger-subtle text-danger-text"
           }`}
         >
-          {message.type === "success" ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
+          {message.type === "success" ? <CheckCircle2 size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
           <span>{message.text}</span>
         </div>
       )}
 
-      {/* Sessions list */}
-      <div className="space-y-2.5">
+      <ul className="border-b border-border-subtle">
         {sessions.map((session, idx) => (
-          <div
-            key={session.id || idx}
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-xs transition-colors ${
-              session.isCurrent
-                ? "border-primary/40 bg-primary/5 dark:bg-primary/10"
-                : "border-border bg-bg-subtle/40"
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className={`rounded-lg p-2 ${
-                  session.isCurrent ? "bg-primary/15 text-primary" : "bg-muted text-muted-fg"
-                }`}
-              >
-                {session.isCurrent ? <Laptop size={16} /> : <Smartphone size={16} />}
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-fg">
-                    {session.isCurrent ? "This Device (Current Session)" : `Active Session #${idx + 1}`}
-                  </span>
-                  {session.isCurrent && (
-                    <Badge tone="good" className="text-3xs py-0 px-1.5">
-                      Current
-                    </Badge>
-                  )}
-                </div>
-                <p className="text-2xs text-muted-fg">
-                  Signed in <ClientDate stamp={session.createdAt} /> · Active{" "}
-                  <time dateTime={new Date(session.lastSeenAt).toISOString()} suppressHydrationWarning>{formatTimeAgo(session.lastSeenAt)}</time>
-                </p>
-              </div>
+          <li key={session.id || idx} className="flex items-start gap-4 border-t border-border-subtle py-3">
+            <span className={session.isCurrent ? "mt-0.5 text-primary-text" : "mt-0.5 text-muted-foreground"}>
+              <DeviceIcon type={session.deviceType} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="text-base font-semibold" data-testid="session-device-name">
+                  {session.deviceName ?? "Unknown device"}
+                </span>
+                {session.isCurrent && <Badge tone="good">This device</Badge>}
+              </p>
+              <ul className="flex flex-wrap gap-x-3 text-sm text-muted-foreground" aria-label="Device details" data-testid="session-device-details">
+                {[
+                  { label: "Type", value: session.deviceType },
+                  { label: "System", value: session.deviceOs },
+                  { label: "Browser", value: session.deviceBrowser },
+                ].map((detail) => (
+                  <li key={detail.label}>
+                    <span className="sr-only">{detail.label}: </span>
+                    {detail.value ?? "Unknown"}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sm text-muted-foreground">
+                Signed in <ClientDate stamp={session.createdAt} />, active{" "}
+                <time dateTime={new Date(session.lastSeenAt).toISOString()} suppressHydrationWarning>{formatTimeAgo(session.lastSeenAt)}</time>
+                <span className="block font-mono text-xs">Session ID: {session.id}…</span>
+              </p>
             </div>
-
-            <div className="text-right text-2xs text-muted-fg font-mono">
-              Session ID: {session.id}…
-            </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      {/* Two action options */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-border/60">
-        <div className="text-xs text-muted-fg">
-          {otherSessions.length > 0 ? (
-            <span className="text-warn font-medium">
-              ⚠️ {otherSessions.length} other {otherSessions.length === 1 ? "device is" : "devices are"} active. Timer is paused until other devices are logged out.
-            </span>
-          ) : (
-            <span className="text-good font-medium">
-              ✓ Only this device is active. Your learning timers can earn XP without restriction.
-            </span>
-          )}
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+        <p className={otherSessions.length > 0 ? "text-base font-medium text-warning-text" : "text-base text-muted-foreground"}>
+          {otherSessions.length > 0
+            ? `${otherSessions.length} other ${otherSessions.length === 1 ? "device is" : "devices are"} signed in. Sign them out if you do not recognise them.`
+            : "Only this device is signed in."}
+        </p>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Option 1: Log out of all sessions except this one */}
           <Button
             type="button"
-            variant={otherSessions.length > 0 ? "primary" : "outline"}
+            variant="outline"
             size="sm"
             onClick={handleSignOutOthers}
             disabled={isPending || otherSessions.length === 0}
-            className="text-xs gap-1.5"
             data-testid="button-signout-others"
           >
-            {isPending ? <RefreshCw size={13} className="animate-spin" /> : <LogOut size={13} />}
+            {isPending ? <RefreshCw className="animate-spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}
             <span>Log out other sessions</span>
           </Button>
 
           {/* Option 2: Log out of all sessions */}
           <form action={signOutAllDevices}>
-            <Button
-              type="submit"
-              variant="danger-outline"
-              size="sm"
-              className="text-xs gap-1.5"
-              data-testid="button-signout-all"
-            >
-              <LogOut size={13} />
+            <Button type="submit" variant="danger-outline" size="sm" data-testid="button-signout-all">
+              <LogOut aria-hidden="true" />
               <span>Log out of all sessions</span>
             </Button>
           </form>
         </div>
       </div>
-    </Card>
+    </section>
   );
 }

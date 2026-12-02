@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "first-program-q3",
-      "q": "Which argument can keep the next print on the same line?",
-      "options": [
-        "start",
-        "sep",
-        "end",
-        "line"
-      ],
-      "answer": 2,
-      "explain": "The end argument controls what print() adds after its output.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "first-program-q4",
       "q": "What does this print?<pre>print(\"A\", \"B\", sep=\"-\")</pre>",
       "options": [
@@ -114,102 +100,82 @@
       "kind": "syntax"
     },
     {
-      "id": "first-program-q9",
-      "q": "Which snippet uses sep correctly?",
+      "id": "first-program-q16",
+      "q": "True or false: Python skips everything after # on a line.",
+      "answer": true,
+      "explain": "# starts a comment, and Python ignores the rest of that line, so comments never change what a program does.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "first-program-q17",
+      "q": "Which of these lines raise an error? Choose all that apply.",
       "options": [
-        "print(\"red\" \"blue\", sep=\"-\")",
-        "print(\"red\", \"blue\" sep=\"-\")",
-        "print(\"red\", \"blue\", separator=\"-\")",
-        "print(\"red\", \"blue\", sep=\"-\")"
+        "print(\"Hi\")",
+        "print(\"Hi)",
+        "    print(\"Hi\")",
+        "print('Hi')",
+        "Print(\"Hi\")"
       ],
-      "answer": 3,
-      "explain": "sep is a named argument separated from the values by a comma.",
+      "answer": [
+        1,
+        2,
+        4
+      ],
+      "explain": "A missing closing quote is a SyntaxError, an indent with no block is an IndentationError, and Print with a capital P is not a known name. Single and double quotes both work.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "first-program-q18",
+      "q": "Fill the blank so the program prints a-b-c.",
+      "code": "print(\"a\", \"b\", \"c\", sep=____)",
+      "answer": [
+        "\"-\"",
+        "'-'"
+      ],
+      "output": "a-b-c",
+      "explain": "sep sets the text between the values. It must be a string, so the dash goes in quotes.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "first-program-q19",
+      "q": "Put the lines in order so the program prints Ready, set, go! on one line.",
+      "lines": [
+        "print(\"Ready\", end=\", \")",
+        "print(\"set\", end=\", \")",
+        "print(\"go!\")"
+      ],
+      "output": "Ready, set, go!",
+      "explain": "The first two calls end with a comma and a space instead of a new line, and the last one finishes the line.",
       "difficulty": "hard",
-      "kind": "syntax"
+      "kind": "order-lines"
     },
     {
-      "id": "first-program-q10",
-      "q": "What does sep control in print()?",
-      "options": [
-        "The text between separate values",
-        "The first value to display",
-        "Whether Python stores a value",
-        "The number of print calls"
+      "id": "first-program-q20",
+      "q": "Match each line with what it prints.",
+      "pairs": [
+        {
+          "code": "print(\"a\", \"b\")",
+          "output": "a b"
+        },
+        {
+          "code": "print(\"a\" + \"b\")",
+          "output": "ab"
+        },
+        {
+          "code": "print(\"a\", \"b\", sep=\"\\n\")",
+          "output": "a\nb"
+        },
+        {
+          "code": "print(\"ab\" * 2)",
+          "output": "abab"
+        }
       ],
-      "answer": 0,
-      "explain": "sep chooses the characters placed between values passed to one print() call.",
+      "explain": "Separate values get a space, + joins with nothing between, a new-line separator puts each value on its own line, and * repeats the whole string.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "first-program-q11",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "first-program-q12",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "first-program-q13",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "first-program-q14",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "first-program-q15",
-      "q": "Which statement best characterizes the core invariant of Your First Python Program?",
-      "options": [
-        "Valid conceptual rule for first-program (Option A)",
-        "Alternative rule for first-program (Option B)",
-        "Secondary property of first-program (Option C)",
-        "Standard behavior in first-program (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "tuples-q3",
-      "q": "What does *rest collect during unpacking?",
-      "options": [
-        "Only the first value",
-        "The remaining values in a list",
-        "A dictionary",
-        "No values"
-      ],
-      "answer": 1,
-      "explain": "A starred unpacking target receives the remaining values as a list.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "tuples-q4",
       "q": "What does this print?<pre>point = (3, 5)\nprint(point[0])</pre>",
       "options": [
@@ -114,102 +100,84 @@
       "kind": "syntax"
     },
     {
-      "id": "tuples-q9",
-      "q": "What does this print?<pre>name, age = ('Ivy', 12)\nprint(age)</pre>",
+      "id": "tuples-q16",
+      "q": "True or false: size = 1920, 1080 creates a tuple even without brackets.",
+      "answer": true,
+      "explain": "The commas make a tuple. Brackets are optional here and only make the grouping easier to see.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "tuples-q17",
+      "q": "Which of these work on a tuple named t = (3, 1, 2)? Choose all that apply.",
       "options": [
-        "Ivy",
-        "('Ivy', 12)",
-        "An error",
-        "12"
+        "t[0]",
+        "t.append(4)",
+        "len(t)",
+        "t[0] = 9",
+        "t.count(1)",
+        "sorted(t)"
       ],
-      "answer": 3,
-      "explain": "Tuple unpacking assigns the first value to name and the second to age.",
+      "answer": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "explain": "Reading by index, len(), count() and sorted() all leave the tuple alone; sorted() returns a new list. append and item assignment would change it, which tuples do not allow.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "tuples-q18",
+      "q": "Fill the blank so the program prints 1 [2, 3].",
+      "code": "first, ____ = (1, 2, 3)\nprint(first, rest)",
+      "answer": [
+        "*rest"
+      ],
+      "output": "1 [2, 3]",
+      "explain": "A starred name collects every item the other names do not take, as a list.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "tuples-q19",
+      "q": "Put the lines in order so the program prints 8 3.",
+      "lines": [
+        "pair = (3, 8)",
+        "low, high = pair",
+        "low, high = high, low",
+        "print(low, high)"
+      ],
+      "output": "8 3",
+      "explain": "The tuple is created, unpacked into two names, the names are swapped, and only then printed.",
       "difficulty": "hard",
-      "kind": "predict-output"
+      "kind": "order-lines"
     },
     {
-      "id": "tuples-q10",
-      "q": "Which choice is best for a pair of coordinates that should not be changed?",
-      "options": [
-        "A tuple such as (10, 20)",
-        "A list such as [10, 20]",
-        "A set such as {10, 20}",
-        "A string such as '10, 20'"
+      "id": "tuples-q20",
+      "q": "Match each line with what it prints.",
+      "pairs": [
+        {
+          "code": "print(type((5,)).__name__)",
+          "output": "tuple"
+        },
+        {
+          "code": "print(type((5)).__name__)",
+          "output": "int"
+        },
+        {
+          "code": "print((1, 2) + (3,))",
+          "output": "(1, 2, 3)"
+        },
+        {
+          "code": "print((1, 9) < (2, 0))",
+          "output": "True"
+        }
       ],
-      "answer": 0,
-      "explain": "A tuple is suited to ordered values that should stay fixed.",
+      "explain": "The comma makes a one-item tuple, brackets alone only group, + joins tuples into a new one, and tuples compare from their first item.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "tuples-q11",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "tuples-q12",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "tuples-q13",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "tuples-q14",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "tuples-q15",
-      "q": "Which statement best characterizes the core invariant of Tuples?",
-      "options": [
-        "Valid conceptual rule for tuples (Option A)",
-        "Alternative rule for tuples (Option B)",
-        "Secondary property of tuples (Option C)",
-        "Standard behavior in tuples (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

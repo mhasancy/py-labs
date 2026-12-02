@@ -1,0 +1,25 @@
+{
+  "courses": [
+    {
+      "id": "python-foundations-v1",
+      "name": "Python Foundations",
+      "badge": "Beginner",
+      "prerequisite": null,
+      "released": true
+    },
+    {
+      "id": "practical-python-v1",
+      "name": "Practical Python",
+      "badge": "Intermediate",
+      "prerequisite": "python-foundations-v1",
+      "released": true
+    },
+    {
+      "id": "python-in-depth-v1",
+      "name": "Python in Depth",
+      "badge": "Advanced",
+      "prerequisite": "practical-python-v1",
+      "released": true
+    }
+  ]
+}

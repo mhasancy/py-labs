@@ -1,7 +1,6 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { Sparkles } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 
 /**
@@ -35,13 +34,13 @@ export function CreateIdBenefitsLink() {
     <ButtonLink
       href="#why-sign-up"
       size="lg"
-      variant="outline"
-      className="border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+      variant="link"
+      className="px-1 text-current decoration-current max-sm:px-0"
       onClick={revealBenefits}
       aria-controls="why-sign-up"
       data-testid="button-create-id"
     >
-      <Sparkles size={16} /> See ID benefits
+      What a free ID keeps
     </ButtonLink>
   );
 }

@@ -1,8 +1,8 @@
 /**
  * Who may hold the "admin" role.
  *
- * Exactly one account is the operator: the address in `ADMIN_EMAIL`. Every other account — password or
- * Google OAuth — gets `learner`. Manual promotions outside the configured
+ * Exactly one account is the operator: the address in `ADMIN_EMAIL`. Every other account, password or
+ * Google OAuth, gets `learner`. Manual promotions outside the configured
  * operator address are rejected and stale admin roles are demoted on use.
  *
  * Kept dependency-free and pure so the rule is trivial to unit test.

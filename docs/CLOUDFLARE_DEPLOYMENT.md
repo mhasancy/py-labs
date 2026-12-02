@@ -1,4 +1,4 @@
-# Cloudflare deployment — v1.7.3 operations
+# Cloudflare deployment, v1.7.3 operations
 
 Audit reference: §1, §8, §9 and §11. Use [DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md) as the acceptance record, [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) for measured local results and [AGENTS.md](../AGENTS.md) for architectural invariants. Older reports are historical evidence, not passing deployment certificates.
 
@@ -8,6 +8,7 @@ Audit reference: §1, §8, §9 and §11. Use [DEPLOYMENT_CHECKLIST.md](DEPLOYMEN
 |---|---|---|
 | Production | `pylabs` at `https://mahadi.net`; independent runner at `https://runner.mahadi.net/python-runner.html` | Binding `DB` database `mahadi-labs`; binding `BUCKET` bucket `mahadi-labs`. Confirm IDs in `wrangler.jsonc`. |
 | Staging | `pylabs-staging` and `pylabs-python-runner-staging` on operator-provisioned origins | Separate database/bucket `mahadi-labs-staging`; replace all-zero database ID and `YOUR_SUBDOMAIN` placeholders before deployment. |
+| Staging-prod | `pylabs-staging-prod` and `pylabs-python-runner-staging-prod` on `mhasancy.workers.dev` (Wrangler environment `staging-prod`) | Separate database/bucket `mahadi-labs-staging-prod`, its own secrets. Deploy with `pnpm runner:deploy:staging-prod`, then `pnpm deploy:cf:staging-prod`. No cron triggers: the Workers Free limit of 5 per account is used by production, staging and the tail logger, so hourly and daily maintenance (season close, summaries, retention) do not run there. |
 
 Keep runner bindings isolated from the app. Do not place both origins on the same authenticated application handler. `NEXT_PUBLIC_*` values are build inputs and must match the selected environment. Keep local database/storage fallback flags out of Workers vars/secrets. D1 Sessions uses the same logical `DB` with native read replication; do not invent a separate `DB_READ` database as a replica. Follow [D1_READ_REPLICAS.md](D1_READ_REPLICAS.md).
 
@@ -63,9 +64,26 @@ pnpm exec wrangler secret put HEALTH_CHECK_TOKEN --env staging
 
 Use separate production secrets and provider callback configurations. Never paste secret values into commands/history, docs, CI logs or screenshots. Validate the 600,000-round password target with `pnpm password:probe` and a hosted CPU rehearsal before setting the matching `PBKDF2_VALIDATED_ITERATIONS`. Review [CREDENTIAL_ROTATION.md](CREDENTIAL_ROTATION.md) for emergency rotation and session revocation.
 
+### Bot protection: Turnstile and edge rules (operator steps)
+
+Turnstile on sign-in and sign-up is opt-in. With `TURNSTILE_SITE_KEY` empty, the gate is off and the pages are unchanged.
+
+1. In the Cloudflare dashboard (Turnstile), create one widget per environment for the exact hostnames. Use the "Managed" mode.
+2. Put the public site key in the `TURNSTILE_SITE_KEY` var of that environment in `wrangler.jsonc`. Store the secret with `pnpm exec wrangler secret put TURNSTILE_SECRET_KEY [--env staging]`.
+3. Once a site key is set, a missing secret, a missing token, a network error or a four-second timeout all refuse the attempt (fail closed). The check runs after the per-account rate limit and before any password hashing. The CSP opens `https://challenges.cloudflare.com` (frame, connect, script host) on every page while a site key is set, because client-side navigation keeps the policy of the page the visit started on; with no site key the policy is unchanged.
+4. Verify in staging: the widget renders, the submit button stays disabled until it passes, and a replayed or empty token is refused.
+
+Edge rules cost the Worker nothing because they run before it. Create them yourself in the dashboard (Security, WAF, Custom rules); a code change cannot and should not toggle account security settings. Suggested block expression for paths no route serves:
+
+```
+(http.request.uri.path in {"/console" "/account/login" "/admin/login" "/v1/graphql"}) or (http.request.uri.path contains "/.env") or (http.request.uri.path contains "/.git/") or (http.request.uri.path contains "wp-login") or (http.request.uri.path contains ".php")
+```
+
+Optionally turn on Bot Fight Mode (Security, Bots). It can challenge legitimate automation such as monitors and the E2E suite, so exempt those first. Record what was enabled in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) only after observing it.
+
 ## Staging deployment and acceptance
 
-Take/rehearse consistent database and R2 recovery records. Apply migrations explicitly (`pnpm db:migrate:d1:staging`); deployment does not imply schema application. `script/deploy.mjs` now refuses to deploy when `wrangler d1 migrations list` reports unapplied migrations for the target, or when tracked files are uncommitted. Every app route other than `NEXT_PUBLIC_APP_URL` must be listed in `ALIAS_HOSTS`; middleware sends those hosts to the canonical origin with a 308, because uploads and telemetry accept only that origin (production: `mahadi.net` → `pylabs.mahadi.net`). The production runner serves only `runner.mahadi.net` (`workers_dev: false`) and allows only `https://pylabs.mahadi.net`; the preflight rejects a configuration that breaks either rule. For a legacy database reconcile real bucket inventory and billing before unpausing storage. Deploy the independent runner, then the matching application (`pnpm runner:deploy:staging`, `pnpm deploy:cf:staging`). These commands change hosted resources and require the operator's provisioned account/environment.
+Take/rehearse consistent database and R2 recovery records. `pnpm deploy:cf` / `pnpm deploy:cf:staging` apply pending remote migrations themselves; do not run `pnpm db:migrate:d1` by hand before a deploy. `script/deploy-migrations.mjs` orders them: expand migrations are applied after the gates and before the Worker deploy; contract migrations listed in `CONTRACT_MIGRATIONS` (currently `0029_drop_study_timers.sql`) are applied only after the new Worker is live, because the previous code may still read what they drop. Before a contract migration the script exports its dropped tables to gitignored `backups/` and aborts the migration if that export fails; before any apply it prints the Time Travel bookmark. A deploy whose pending set mixes contract and expand migrations is refused before the gates. `script/deploy.mjs` also refuses to deploy when tracked files are uncommitted. Every app route other than `NEXT_PUBLIC_APP_URL` must be listed in `ALIAS_HOSTS`; middleware sends those hosts to the canonical origin with a 308, because uploads and telemetry accept only that origin (production: `mahadi.net` → `pylabs.mahadi.net`). The production runner serves only `runner.mahadi.net` (`workers_dev: false`) and allows only `https://pylabs.mahadi.net`; the preflight rejects a configuration that breaks either rule. For a legacy database reconcile real bucket inventory and billing before unpausing storage. Deploy the independent runner, then the matching application (`pnpm runner:deploy:staging`, `pnpm deploy:cf:staging`). These commands change hosted resources and require the operator's provisioned account/environment.
 
 Both components must use **pylabs-python-v3**. Deploy in one change window, runner first, then hard-refresh clients; v2/v3 pairings cannot exchange continuing-input messages. Keep a matching hardened rollback pair. For local upgrades preserve environment/database/uploads, restart both `pnpm runner:dev` and `pnpm dev`, and hard-refresh. Migration 0016 remains required. See [V1_7_3_UPDATE.md](V1_7_3_UPDATE.md).
 

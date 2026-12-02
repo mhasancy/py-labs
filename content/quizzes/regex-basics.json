@@ -2,214 +2,178 @@
   "lessonId": "regex-basics",
   "questions": [
     {
-      "q": "Which standard library module is used for Regular Expressions in Python?",
+      "id": "regex-basics-q1",
+      "q": "What does re.search return when the pattern is not found?",
       "options": [
-        "regex_lib",
-        "re",
-        "pattern",
-        "grep"
-      ],
-      "answer": 1,
-      "explain": "Python provides the 're' module for all standard regular expression operations.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "regex-basics-q1"
-    },
-    {
-      "q": "What does this print?<pre>import re\nmatch = re.search(r\"\\d+\", \"Score: 95 points\")\nprint(match.group())</pre>",
-      "options": [
-        "Score",
-        "95",
-        "points",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "r'\\d+' matches one or more consecutive digits. match.group() returns '95'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "regex-basics-q2"
-    },
-    {
-      "q": "What does the special character ^ represent in a regular expression pattern?",
-      "options": [
-        "The end of a string",
-        "The start of a string or line",
-        "Any vowel",
-        "An exponent"
-      ],
-      "answer": 1,
-      "explain": "^ asserts that the match must occur at the beginning of the string or line.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "regex-basics-q3"
-    },
-    {
-      "q": "What does this print?<pre>import re\nwords = re.findall(r\"\\w+\", \"Hello, World!\")\nprint(len(words))</pre>",
-      "options": [
-        "1",
-        "2",
-        "3",
-        "13"
-      ],
-      "answer": 1,
-      "explain": "r'\\w+' matches alphanumeric words. 'Hello' and 'World' are the 2 matches.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "regex-basics-q4"
-    },
-    {
-      "q": "Why is raw string notation (r'pattern') recommended for regex patterns in Python?",
-      "options": [
-        "It runs 2x faster",
-        "It prevents Python from interpreting backslashes as escape sequences (e.g. \\n)",
-        "It is required by the compiler",
-        "It converts text to ASCII"
-      ],
-      "answer": 1,
-      "explain": "Raw strings treat backslashes literally so regex tokens like \\d or \\b are passed unchanged to re.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "regex-basics-q5"
-    },
-    {
-      "q": "What does this print?<pre>import re\nprint(bool(re.match(r\"cat\", \"concatenate\")))</pre>",
-      "options": [
+        "An empty string",
+        "None",
         "False",
-        "True",
-        "cat",
-        "None"
+        "An empty list"
+      ],
+      "answer": 1,
+      "explain": "search returns a match object when it finds something and None otherwise.",
+      "difficulty": "easy",
+      "kind": "concept"
+    },
+    {
+      "id": "regex-basics-q2",
+      "q": "What does this print?<pre>import re\nprint(re.findall(r\"\\d+\", \"a1b22c333\"))</pre>",
+      "options": [
+        "['1', '2', '2', '3', '3', '3']",
+        "[1, 22, 333]",
+        "['1', '22', '333']",
+        "['a', 'b', 'c']"
+      ],
+      "answer": 2,
+      "explain": "\\d+ matches each run of digits, and findall returns them as strings.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "regex-basics-q3",
+      "q": "True or false: re.fullmatch only succeeds when the whole string fits the pattern.",
+      "answer": true,
+      "explain": "fullmatch is the right tool for validation because it rejects extra text before or after.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "regex-basics-q4",
+      "q": "Which pattern string is written the recommended way?",
+      "options": [
+        "\"\\\\d+\"",
+        "r\"d+\\\"",
+        "'d+'",
+        "r\"\\d+\""
+      ],
+      "answer": 3,
+      "explain": "A raw string keeps the backslash for re to read; a raw string cannot end in a single backslash.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "regex-basics-q5",
+      "q": "What does this print?<pre>import re\nprint(re.sub(r\"\\s+\", \"-\", \"big  red   bus\"))</pre>",
+      "options": [
+        "big-red-bus",
+        "big--red---bus",
+        "bigredbus",
+        "big red bus"
       ],
       "answer": 0,
-      "explain": "re.match only matches from the very START of the string. 'cat' is not at the start of 'concatenate'.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "regex-basics-q6"
+      "explain": "\\s+ matches each run of spaces as one unit, so each run becomes a single dash.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "Which line has a bug if you want to search anywhere in text rather than only from the start?",
+      "id": "regex-basics-q6",
+      "q": "What does this print?<pre>import re\nm = re.search(r\"(\\w+)@(\\w+)\", \"mail: kim@site now\")\nprint(m.group(1), m.group(2))</pre>",
       "options": [
-        "re.search(pat, text)",
-        "re.match(pat, text)",
-        "re.findall(pat, text)",
-        "re.finditer(pat, text)"
+        "kim@site",
+        "kim site",
+        "mail kim",
+        "kim@site kim"
       ],
       "answer": 1,
-      "explain": "re.match strictly anchors to string index 0; use re.search to search throughout the text.",
+      "explain": "Each pair of brackets captures one group: the name before the @ and the word after it.",
       "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "regex-basics-q7"
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>import re\ntext = \"bat cat rat\"\nprint(len(re.findall(r\"[bcr]at\", text)))</pre>",
+      "id": "regex-basics-q7",
+      "q": "This should accept only three-letter codes, but it accepts ABCD. Which part is the bug?<pre>import re\ncode = 'ABCD'\nprint(bool(re.search(r'[A-Z]{3}', code)))</pre>",
       "options": [
-        "1",
-        "2",
-        "3",
-        "0"
+        "The class [A-Z]",
+        "The repetition {3}",
+        "Using re.search instead of re.fullmatch",
+        "The raw string"
       ],
       "answer": 2,
-      "explain": "Character set [bcr] matches 'bat', 'cat', and 'rat' (3 matches).",
+      "explain": "search finds ABC inside ABCD; fullmatch requires the entire code to be three letters.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "regex-basics-q8"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "Which quantifier matches 0 or more occurrences of the preceding token?",
+      "id": "regex-basics-q8",
+      "q": "Which strings does the pattern colou?r match with re.fullmatch? Choose all that apply.",
       "options": [
-        "+",
-        "?",
-        "*",
-        "{1,}"
+        "color",
+        "colour",
+        "colouur",
+        "colr"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "u? means zero or one u, so both spellings match but two u's or a missing o do not.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "regex-basics-q9",
+      "q": "Fill the blank so the program prints ['a', 'b', 'c'].",
+      "code": "import re\nprint(re.____(r\"[,;]\\s*\", \"a, b;c\"))",
+      "answer": [
+        "split"
+      ],
+      "output": "['a', 'b', 'c']",
+      "explain": "re.split breaks the text wherever the pattern matches.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "regex-basics-q10",
+      "q": "What does the class [^0-9] match?",
+      "options": [
+        "Any digit",
+        "The start of the text followed by a digit",
+        "Any one character that is not a digit",
+        "The characters ^, 0 and 9"
       ],
       "answer": 2,
-      "explain": "* matches zero or more occurrences (whereas + matches one or more).",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "regex-basics-q9"
-    },
-    {
-      "q": "What does this print?<pre>import re\ntext = \"abc123def\"\nprint(re.sub(r\"\\d\", \"\", text))</pre>",
-      "options": [
-        "123",
-        "abcdef",
-        "abc",
-        "def"
-      ],
-      "answer": 1,
-      "explain": "re.sub removes all digit characters, leaving 'abcdef'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "regex-basics-q10"
+      "explain": "A ^ just inside the square brackets negates the class.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "regex-basics-q11",
-      "q": "What is the critical distinction between re.search() and re.match()?",
-      "options": [
-        "re.search() is case-insensitive; re.match() is case-sensitive",
-        "re.match() only checks for a match at the very beginning of the string, while re.search() scans the entire string for the first match",
-        "re.search() returns all matches; re.match() returns only the first",
-        "There is no difference; re.match() is a deprecated alias"
+      "q": "Put the lines in order so the program prints 2025.",
+      "lines": [
+        "import re",
+        "m = re.search(r\"(\\d{4})\", \"Released in 2024\")",
+        "year = int(m.group(1))",
+        "print(year + 1)"
       ],
-      "answer": 1,
-      "explain": "re.match() matches strictly anchored at index 0 of the string, whereas re.search() searches across all character indices for the first match.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "output": "2025",
+      "explain": "re must be imported before search is called, the group can only be read once there is a match, and the year is converted before adding one.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "regex-basics-q12",
-      "q": "What does re.fullmatch(r'\\d{3}', '123abc') return?",
-      "options": [
-        "<re.Match object>",
-        "None",
-        "'123'",
-        "3"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import re\nprint(re.findall(r\"(\\w)(\\d)\", \"a1 b2\"))",
+          "output": "[('a', '1'), ('b', '2')]"
+        },
+        {
+          "code": "import re\nprint(re.fullmatch(r\"\\d{2,3}\", \"1234\"))",
+          "output": "None"
+        },
+        {
+          "code": "import re\nprint(len(re.findall(r\"\\bon\\b\", \"on one upon on\")))",
+          "output": "2"
+        },
+        {
+          "code": "import re\nprint(re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"hello world\"))",
+          "output": "world hello"
+        }
       ],
-      "answer": 1,
-      "explain": "re.fullmatch() succeeds only if the entire string matches the pattern. Because '123abc' contains trailing letters, it returns None.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "regex-basics-q13",
-      "q": "What does adding a question mark after a quantifier (e.g. .*? or .+?) accomplish?",
-      "options": [
-        "It makes the quantifier optional",
-        "It turns the quantifier into non-greedy (lazy) matching, causing it to consume as few characters as possible to satisfy the match",
-        "It enables case-insensitive matching",
-        "It causes a SyntaxError"
-      ],
-      "answer": 1,
-      "explain": "Standard quantifiers (* and +) are greedy, consuming the maximum matching text. Appending ? makes them lazy/minimal.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "regex-basics-q14",
-      "q": "Why is re.compile(pattern) recommended when matching patterns repeatedly inside loops?",
-      "options": [
-        "It turns the regex into machine code on disk",
-        "It pre-compiles the pattern into an internal bytecode Pattern object, avoiding repetitive compilation overhead on each iteration",
-        "It prevents memory leaks in Python 3.12",
-        "It allows matching Unicode strings"
-      ],
-      "answer": 1,
-      "explain": "Compiling with re.compile() caches the regex automaton upfront, improving performance during high-throughput loop operations.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "regex-basics-q15",
-      "q": "What does this code print?<pre>import re\ntext = 'order-42'\nm = re.search(r'\\d+', text)\nprint(m.group(), m.start())</pre>",
-      "options": [
-        "42 0",
-        "42 6",
-        "order 0",
-        "42 5"
-      ],
-      "answer": 1,
-      "explain": "The digits '42' begin at index 6 in 'order-42', so m.group() is '42' and m.start() is 6.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "Two groups make findall return tuples, four digits do not fit {2,3}, \\b counts only the whole word on, and \\2 \\1 in a replacement swaps the two groups.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

@@ -2,13 +2,13 @@
 
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+This version has breaking changes, APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev`, verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
-# PyLabs — v1.9 security and operations invariants
+# PyLabs, v2.0 security and operations invariants
 
 This is the operating manual for the hardened source release. The implementation record is docs/SECURITY_AUDIT_SUMMARY.md; deployment acceptance is docs/DEPLOYMENT_CHECKLIST.md. The original 42/100 audit remains a historical baseline, not a passing launch certificate.
 
@@ -52,13 +52,29 @@ This is the operating manual for the hardened source release. The implementation
 - Only the exact ADMIN_EMAIL identity is an administrator. Stale admin roles are demoted. Destructive/admin and recovery-enrollment operations require recent authentication.
 - Sessions use host-only Secure/HttpOnly/SameSite=Lax cookies in production; the database stores only token digests. Password/channel changes and reset proof consumption revoke competing bearers atomically.
 - New PBKDF2 hashes are versioned. Target 600,000 rounds, prove the actual selected cost with workerd and hosted CPU tests, and require production attestation. Legacy hashes verify and upgrade with credential CAS. Never silently weaken a work factor on failure.
-- Authentication, SMS, feedback, telemetry and learning writes enforce distributed budgets before expensive work. Do not trust client-forwarded IP headers; production CF-Connecting-IP is edge-supplied. Edge bot/WAF protection is additionally required for high-cardinality abuse.
+- Authentication, SMS, feedback, telemetry and learning writes enforce distributed budgets before expensive work. The frequent learner budgets (the per-IP budgets of learning, Playground, notification and font-preference actions, and the per-account budgets of the last three) use the Workers rate-limit bindings in `wrangler.jsonc`, approximate per location, to save D1 writes; the learning account budget and every security budget stay exact D1 counts (src/lib/rate-limit.ts). Do not trust client-forwarded IP headers; production CF-Connecting-IP is edge-supplied. Edge bot/WAF protection is additionally required for high-cardinality abuse.
 - SMS is HTTPS, bounded and fail-closed. Never log OTPs, phone numbers or SMS bodies. The explicit loopback test gateway cannot operate in workerd.
 - Absent learner emails use reserved .invalid addresses. Google does not silently link to a password account by matching email; explicit logged-in account linking is required.
 - Only choices belonging to a server-issued, unexpired, owned assessment can be finalized. Score, correctness, target, question revision and awards are server-owned. Atomic one-time finalization and bounded XP are mandatory.
-- Migration 0017 snapshots the actual incremental quiz XP inside atomic finalization before summary triggers run. Return that immutable xp_earned on replay; historical NULL means unknown, never reconstruct an award from final score. Selected answers need visible and semantic state; signed-in answer keys stay hidden until finalization.
-- Browser code/output never proves mastery. Exercise completion is self-reported practice, with no verified exercise XP. Coding practice (lesson exercises, module labs and the practice hub) requires sign-in: guests see prompts behind a sign-in lock, while lessons, worked examples, the playground and guest lesson-quiz checks stay open and earn nothing. A module's labs also stay locked until every lesson in it is complete and every lesson quiz has a verified attempt; submitExercise enforces that on primary, not only the pages. Certificates use the shared80% verified final policy and immutable random issuance/name/date/hash records; public lookup returns minimal fields.
+- Since migration 0031 every XP award is an `xp_ledger` row written by src/lib/xp/ledger.ts in the request that earns it (lesson completion, lesson quizzes, module exams, course finals; XP_SEASONS_PLAN.md section 3); no SQL trigger pays XP. Quiz awards and the verified attempt commit in one batch guarded by the open issued attempt, and the attempt's receipt is the sum of its ledger keys (`xp_in_ledger = 1`). Pre-0031 attempts keep their immutable xp_earned; historical NULL means unknown, never reconstruct an award from final score. Retakes pay only the improvement over credit (frozen `xp_award_baseline` plus ledger rows). Read award results by RETURNING or key, never by D1 change counts. Selected answers need visible and semantic state; signed-in answer keys stay hidden until finalization.
+- Browser code/output never proves mastery. Exercise completion is self-reported practice, with no verified exercise XP. There are no progression locks: every released course, module, Lab, lesson quiz, module exam and course final is open from the start, and no server action refuses work because of course progress (owner decision 2026-11-28). Labs, exercises, review, quizzes and exams still require sign-in because grading, saves and XP are server-owned; guests see a plain sign-in prompt (no lock icon), while lessons, worked examples and the playground stay open and earn nothing. A placement exam is an optional skill check and unlocks nothing. Certificates use the shared80% verified final policy and immutable random issuance/name/date/hash records; public lookup returns minimal fields.
 - Review choices require stable question identities, revision, due time and a conditional schedule update. Replays cannot advance a card.
+
+## XP ledger, seasons and leaderboards
+
+The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deploy order and rollback stance for migrations 0030 to 0034 are in docs/DATABASE_AND_MIGRATIONS.md.
+
+- `xp_ledger` is the only record of an award: positive integer amounts (zero only for the closed 0030 `legacy` key markers), a unique idempotency key, never updated, removed only by the users cascade on erasure. src/lib/xp/ledger.ts is its only writer. `user_learning_stats.xp` is the lifetime authority and changes only through the ledger insert trigger; its guard refuses any other change. Never delete, edit or offset ledger rows to correct XP, and never add a second writable XP total; repair forward with a new migration.
+- XP rewards verified learning only, with the amounts in src/lib/xp/rules.ts (XP_SEASONS_PLAN.md section 3): lesson completion once, lesson quiz correct answers and perfect bonus, module exam pass and perfect bonus, course final pass. Lab tasks, streaks, achievements and placement exams earn 0 XP. No negative XP, no penalties, no first-attempt-only rule. Change the amounts only at a season boundary, and keep pages reading XP_TABLE instead of restating numbers.
+- `xp_award_baseline` is frozen by 0031: it credits pre-switch best results so a retake pays only the improvement and nothing earned before the switch is paid again. Never insert, edit or recompute baseline rows.
+- Seasons are fixed UTC thirds (S1 January to April, S2 May to August, S3 September to December), ids `YYYY-Sn`. The ledger's `season_id` is generated from `created_at` in UTC; writers never stamp it. Compute ids, bounds and labels only with src/lib/xp/seasons.ts, never with local time or a second calendar.
+- `user_season_course_xp` and `user_season_xp` are derived by the ledger trigger and guarded to equal the ledger. They are display summaries, never a writable total; a wrong summary means a wrong ledger row.
+- Season and all-time boards read on primary, rank by XP, then lessons completed, then earliest to reach that XP, then user id, and re-read names and eligibility live for every displayed row. Eligibility (`included`, active account) and erasure are a privacy boundary: never serve a board, rank or badge from a replica or a cache that outlives a name change, exclusion or erasure.
+- The hourly maintenance run closes a season an hour after it ends (src/jobs/season-close.ts): one lease per season, one atomic batch that writes both archives and sets `closed_at`, at most two due seasons per run, oldest first. Never publish a partial archive as final standings. A closed season is final: the guards refuse reopening it, editing its archive or a late award into it. A wrong close is an incident recovered from a matched snapshot in new resources, not a row edit.
+- `season_archive` and `season_course_archive` hold user id, rank and XP only, never names or other profile fields. Names are read at display time, so renames, exclusion and erasure apply to past seasons at once. Erased learners leave through ON DELETE CASCADE and ranks below them are never renumbered.
+- Season badges are a display-time view of the course archives (top 3, top 10, top 10% by src/lib/xp/badges.ts), shown only while the learner is eligible. There is no badge table and no XP is attached; the overall board earns none.
+- Levels come from lifetime XP through src/lib/xp/levels.ts (level n at 25 * n * (n + 1) XP) and are never stored. XP toasts and level-up moments are display only: they never award, poll or claim a rank change.
+- The pre-ledger XP tables (`user_xp_events`, `user_one_time_rewards` and the other per-source records) receive no writes. Drop them only in a later migration, after one full season proves the ledger and the owner confirms.
 
 ## Python and browser boundaries
 
@@ -92,6 +108,39 @@ This is the operating manual for the hardened source release. The implementation
 - API request IDs are generated by the server. Treat input D1 bookmarks as bounded opaque consistency hints, never identity. Public liveness performs no dependency I/O; protected readiness reports ok/degraded/error and checks R2 binding presence, not a live provider write.
 - Use semantic controls, associated labels, bounded aria-live status, focus-visible styles and keyboard exit. Preserve drafts on Escape. Test browser and assistive-technology behavior without claiming unmeasured compliance.
 - Privacy/terms must match implemented retention and supported learner ages. Do not invent a verified guardian-consent flow, an institutional agreement, a mailbox or regulatory compliance. Preserve a published support channel that remains usable after account deletion.
+
+## UI and design tokens
+
+- Read docs/DESIGN_SYSTEM.md ("Rules for agents") before changing any UI. It lists the only colour tokens that exist and says which family, step, text size, spacing, radius and shadow to use where.
+- Colour: choose the family by meaning (primary, success, warning, danger, highlight, info), then the step by job (bg-X solid, text-X-foreground on it, text-X-text coloured text, bg-X-subtle tint, border-X-border). Neutrals are background, muted, card, popover, border, border-subtle, foreground, muted-foreground. Code text uses text-syn-*.
+- Never write a colour value, a Tailwind default-palette class (bg-slate-100, text-emerald-600, bg-white), an opacity modifier on a colour token (bg-primary/10; bg-scrim is the one exception), a dark: colour class, or a pixel text size (text-[11px]). tests/theme-tokens.test.ts fails on each.
+- Colour values exist only in src/app/globals.css. A new colour or a new strength is a new named token in both :root and .dark and needs owner approval; do not edit token values to restyle one screen.
+- Code is one face and one weight: `font-mono` is JetBrains Mono at weight 500 with keywords and defined names at 700, no ligatures. Code stands on `bg-code-ground` (white in light, the theme's `--background` in dark), never on `bg-muted`; its colours are the syn tokens, one hue a role, AA in light and 5.8:1 in dark, never violet.
+- Text and space come from `src/app/system.css` and nowhere else (docs/DESIGN_SYSTEM.md, Type and Space). Home is the source of the scale: never restyle Home, the header, the footer or the parts it shares without the owner. Elsewhere h1 is `text-page` (`text-headline` on Courses, a course and beside a gate), h2 `text-title`, h3 `text-subtitle`, the name of a thing in a list `text-item`; never add a weight, leading or tracking to a role. Space inside a component is 0.5, 1, 1.5, 2, 3 or 4; between things it is `panel`, `block`, `group`, `section`, `band` or `column`. A page's root is `page-stack`. Controls are 44px on touch: the kit, `row-link`, `text-link` and `press` grow by themselves, a control of your own gets `tap`.
+- Pages are laid out on `frame` (3 / 9, 6 / 6 or 8 / 4 columns, nothing else) and start with `PageHero`. Lesson text is `text-base` in ink; ledes, descriptions, help and empty states are `text-base text-muted-foreground`; `text-sm text-muted-foreground` is for metadata. The edge of a field or an outline button is `border-input`.
+
+## UI speed
+
+- docs/DESIGN_SYSTEM.md ("Speed") is binding and tests/ui-rules.test.ts holds most of it. A rule that fails means the code changes, not the rule.
+- Link with `@/components/link`, never `next/link`: every page is rendered on demand, so a prefetch is a server render and D1 reads, and it happens only when a reader reaches for the link.
+- No animation or 3D library (`motion`, `gsap`, `three`) and no `zod`, curriculum index, changelog or assessment contract in a client component at any import depth. A constant a form needs gets a file of its own.
+- What every page carries imports no menu, popover, dialog, select or toast; wrap it in `OnIntent` with one trigger component for before and after loading.
+- Snippet editors are built by `buildWhenNear` only. Never build editors in the task that loaded CodeMirror, and never mount one for code that is not editable or runnable (`PythonCode`, `.code-still`).
+- Read the scroll with `useScrollFrame` (read, then return the writes), set a scroll-driven custom property on the element that uses it, and never make `body` or `html` the subject of `:has()`. A page at rest asks for no animation frames.
+- A UI change is finished when it meets docs/DESIGN_SYSTEM.md ("Definition of done"): the rule tests, `pnpm audit:ui` on the changed pages with no new FAIL, both themes at 1366x610 and 390x844, and, for a browse page, the taste gate. Findings listed there as deliberate are not work to do.
+
+## Icons and punctuation (notice for all AI agents)
+
+- Never use the lucide `Sparkles` icon (the AI-sparkle glyph), or any similar sparkle/stars/magic-wand SVG, anywhere in the UI, content or docs. It reads as generic AI decoration. Pick the icon that names the thing: `Rocket` for new features, `Zap` for XP, `Target` for challenges, `Layers` for tiers or flashcards, `GraduationCap` for beginner level, `Search` for lookups, and so on.
+- Never write an em dash (U+2014, including its JSON escape) in code, UI copy, content, comments or docs. Use a comma, colon, period or parentheses. Use `-` for an empty table or placeholder cell.
+
+## Library documentation (Context7)
+
+- Before writing or changing code that calls a library, framework, SDK, CLI or platform API (Next, React, zod, drizzle, OpenNext, Wrangler and Workers bindings, Tailwind, radix-ui, lucide, Vitest, Playwright, Pyodide, CodeMirror and any new dependency), query Context7 for that library: resolve the library id, then query the docs with the version pinned in package.json or the lockfile. Do this even when the API looks familiar; training data trails the pinned releases.
+- Use the documented current API, not a deprecated or legacy form. When Context7 and the installed package docs disagree (for Next, `node_modules/next/dist/docs/`), the installed docs win, and the invariants in this file win over both.
+- If Context7 is unavailable, say so in the session, fall back to the installed package docs and types, and never guess an API.
+- Pure refactors, content, copy, SQL migrations and tests that touch no library API do not need a lookup.
+- Include this rule in every subagent prompt that writes code.
 
 ## Branches
 

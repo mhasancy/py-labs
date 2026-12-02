@@ -1,11 +1,8 @@
 {
   "id": "project-log-analyzer",
   "title": "Project: Server Log Analyzer",
-  "module": "projects",
-  "moduleId": "projects",
-  "summary": "Parse HTTP server access logs with regex to compute error rates and identify top client traffic.",
-  "minutes": 35,
-  "references": [],
+  "summary": "Build a log analyzer: parse web server access lines with a regular expression, stream them through generator stages, and report status codes, the error rate, the busiest clients and the slowest paths.",
+  "minutes": 10,
   "exercise": {
     "prompt": "<p>Given a list of simple log lines <code>logs = [\"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.2 - 500\", \"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.3 - 404\"]</code>, use <code>re.search()</code> with pattern <code>r\"IP: (\\S+) - (\\d{3})\"</code> to count how many requests returned status <code>\"200\"</code> and print: <code>Successful 200 requests: 2</code>.</p>",
     "starter": "import re\n\nlogs = [\"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.2 - 500\", \"IP: 10.0.1.1 - 200\", \"IP: 10.0.1.3 - 404\"]\n# Count 200 responses and print\n",
@@ -18,498 +15,632 @@
     ],
     "tests": "assert count_200 == 2, 'Should count 2 successful requests.'\nassert OUTPUT.strip() == 'Successful 200 requests: 2', 'Output must match exactly.'"
   },
-  "quiz": [
-    {
-      "q": "What is the primary role of a log analyzer tool?",
-      "options": [
-        "Deletes old computer files",
-        "Extracts, counts, and computes error rates from structured server logs",
-        "Runs web servers",
-        "Increases bandwidth"
-      ],
-      "answer": 1,
-      "explain": "Log analyzers parse access logs to uncover traffic patterns, error rates, and security issues.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-log-analyzer-q1"
-    },
-    {
-      "q": "What does this print?<pre>lines = [\"200 OK\", \"404 NOT_FOUND\", \"200 OK\"]\ncounts = {}\nfor l in lines:\n    counts[l] = counts.get(l, 0) + 1\nprint(counts[\"200 OK\"])</pre>",
-      "options": [
-        "1",
-        "2",
-        "3",
-        "0"
-      ],
-      "answer": 1,
-      "explain": "'200 OK' appears 2 times in lines.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q2"
-    },
-    {
-      "q": "In HTTP log analysis, which status code range indicates client errors?",
-      "options": [
-        "200-299",
-        "300-399",
-        "400-499",
-        "500-599"
-      ],
-      "answer": 2,
-      "explain": "4xx status codes (e.g. 400 Bad Request, 404 Not Found) indicate client errors.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "project-log-analyzer-q3"
-    },
-    {
-      "q": "What does this print?<pre>log = \"GET /api/user 200 45ms\"\nparts = log.split()\nprint(parts[1], parts[2])</pre>",
-      "options": [
-        "GET /api/user",
-        "/api/user 200",
-        "200 45ms",
-        "GET 200"
-      ],
-      "answer": 1,
-      "explain": "parts[1] is '/api/user' and parts[2] is '200'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q4"
-    },
-    {
-      "q": "What is the formula for calculating error rate percentage from total requests and error requests?",
-      "options": [
-        "(errors / total) * 100",
-        "total - errors",
-        "total / errors",
-        "(errors * total) / 100"
-      ],
-      "answer": 0,
-      "explain": "Error rate is the proportion of failed requests relative to total requests: (errors / total) * 100.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "project-log-analyzer-q5"
-    },
-    {
-      "q": "What does this print?<pre>total = 100\nerrors = 5\nrate = (errors / total) * 100\nprint(f\"{rate:.1f}%\")</pre>",
-      "options": [
-        "5.0%",
-        "0.05%",
-        "50.0%",
-        "5%"
-      ],
-      "answer": 0,
-      "explain": "(5 / 100) * 100 = 5.0%. Formatted with :.1f gives '5.0%'.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q6"
-    },
-    {
-      "q": "Which line contains a bug when reading log lines from a file path?",
-      "options": [
-        "with open('server.log') as f: lines = f.readlines()",
-        "lines = open('server.log').readlines()",
-        "with open('server.log') as f: lines = [l.strip() for l in f]",
-        "lines = open('server.log').close()"
-      ],
-      "answer": 3,
-      "explain": "Calling .close() returns None, so lines becomes None instead of reading content!",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "project-log-analyzer-q7"
-    },
-    {
-      "q": "What does this print?<pre>codes = [200, 200, 500, 404]\nerrs = sum(1 for c in codes if c >= 400)\nprint(errs)</pre>",
-      "options": [
-        "1",
-        "2",
-        "3",
-        "4"
-      ],
-      "answer": 1,
-      "explain": "500 and 404 are >= 400 (2 error codes).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q8"
-    },
-    {
-      "q": "Which method on collections.Counter returns the N most frequently observed elements?",
-      "options": [
-        "top()",
-        "most_common(N)",
-        "highest(N)",
-        "max_keys(N)"
-      ],
-      "answer": 1,
-      "explain": "Counter.most_common(N) returns a list of the N most common elements and their counts.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "project-log-analyzer-q9"
-    },
-    {
-      "q": "What does this print?<pre>from collections import Counter\npaths = [\"/home\", \"/login\", \"/home\"]\nprint(Counter(paths).most_common(1)[0][0])</pre>",
-      "options": [
-        "/home",
-        "/login",
-        "2",
-        "1"
-      ],
-      "answer": 0,
-      "explain": "Counter('/home') has frequency 2, so the most common path is '/home'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "project-log-analyzer-q10"
-    },
-    {
-      "id": "project-log-analyzer-q11",
-      "q": "Why should high-volume production server log files be processed as streaming line iterators rather than with `file.readlines()`?",
-      "options": [
-        "readlines() loads the entire file into memory at once, risking Out-Of-Memory (OOM) crashes on multi-gigabyte log files; iterating `for line in file:` maintains O(1) constant memory",
-        "readlines() skips log lines containing error codes",
-        "CPython limits file.readlines() to 1,000 lines",
-        "Line iterators automatically parallelize over GPU cores"
-      ],
-      "answer": 0,
-      "explain": "A streaming iterator reads a single buffer into memory at a time, allowing 100 GB log files to be processed effortlessly on small containers.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-log-analyzer-q12",
-      "q": "How does `re.compile()` optimize regular expression matching across millions of log records?",
-      "options": [
-        "It precompiles the regex pattern into an internal bytecode state machine once, avoiding recompilation on every loop iteration",
-        "It converts Python regex into native assembly language",
-        "It automatically discards invalid IP addresses",
-        "It forces Python to execute multithreaded"
-      ],
-      "answer": 0,
-      "explain": "Compiling with re.compile() caches the deterministic finite automaton (DFA/NFA) representation, saving significant CPU overhead during tight loops.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-log-analyzer-q13",
-      "q": "What does this print?<pre>import re\nline = 'IP: 192.168.1.1 - 404'\nmatch = re.search(r'IP: (\\S+) - (\\d{3})', line)\nprint(match.group(1), match.group(2))</pre>",
-      "options": [
-        "192.168.1.1 404",
-        "IP: 192.168.1.1 404",
-        "192.168.1.1 -",
-        "404 192.168.1.1"
-      ],
-      "answer": 0,
-      "explain": "Group 1 captures the IP (\\S+ -> '192.168.1.1') and Group 2 captures the status code (\\d{3} -> '404').",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "project-log-analyzer-q14",
-      "q": "How can you extract the top 3 most frequent client IP addresses using `collections.Counter`?",
-      "options": [
-        "ip_counter.most_common(3)",
-        "ip_counter.top(3)",
-        "sorted(ip_counter)[:3]",
-        "ip_counter.highest(3)"
-      ],
-      "answer": 0,
-      "explain": "Counter.most_common(k) uses heapq internally to return a list of the (element, count) tuples for the top k items in O(N log K) time.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-log-analyzer-q15",
-      "q": "What is the bug in this log status rate calculation?<pre>def error_rate(status_counts):\n    errors = status_counts.get('500', 0)\n    total = sum(status_counts.values())\n    return (errors / total) * 100</pre>",
-      "options": [
-        "It raises ZeroDivisionError if status_counts is empty (no logs processed)",
-        "sum(status_counts.values()) is syntax error",
-        "errors must be a float",
-        "status_counts cannot contain strings"
-      ],
-      "answer": 0,
-      "explain": "If the log file is empty, total is 0 and (errors / total) raises ZeroDivisionError. It must check `if not total: return 0.0`.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug"
-    },
-    {
-      "id": "project-log-analyzer-q16",
-      "q": "What regex pattern securely matches a standard IPv4 address without matching non-IP strings like '999.999.999.999'?",
-      "options": [
-        "r'^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$'",
-        "r'\\d+\\.\\d+\\.\\d+\\.\\d+'",
-        "r'\\S{7,15}'",
-        "r'[0-9]{4}'"
-      ],
-      "answer": 0,
-      "explain": "Validating octets 0-255 requires inspecting ranges: 25[0-5] (250-255), 2[0-4][0-9] (200-249), [01]?[0-9][0-9]? (0-199). Alternatively, ipaddress.ip_address() validates parsed candidates.",
-      "difficulty": "hard",
-      "kind": "concept"
-    }
-  ],
-  "overview": "The Web Server Log Analyzer project explores production systems telemetry, structured stream processing, and diagnostic metrics extraction. Web servers (such as Nginx, Apache, Cloudflare, and Envoy) emit millions of structured access log lines detailing client IP addresses, timestamps, HTTP methods, URI routes, status codes, and response latencies. Site Reliability Engineers (SREs) and DevOps professionals build log parsing pipelines to monitor error budgets (Service Level Objectives / SLOs), calculate 4xx/5xx incident rates, and pinpoint distributed denial-of-service (DDoS) attack vectors. In this project, you construct a resilient log processing engine using compiled regular expressions, streaming generators, and frequency aggregations.",
-  "cpython_internals": "In CPython 3.12, the `re` module delegates pattern execution to an internal C engine (`Modules/_sre/sre.c`). When `re.compile(pattern)` is called, Python compiles the regex string into a sequence of bytecode opcodes (`OP_INFO`, `OP_REPEAT_ONE`, `OP_MARK`, `OP_SUCCESS`). The compiled pattern object caches its execution state, eliminating regex parsing and AST validation on successive calls. When executing `re.search()`, matching against UTF-8 string buffers operates without intermediate string allocations until capture groups (`match.group(1)`) are accessed. For stream processing, iterating `for line in open(filepath):` utilizes CPython's file input buffer (`io.BufferedReader`), which fetches 8KB blocks into memory from the operating system and emits sliced string objects line-by-line. This design ensures that parsing a 50GB server log maintains a constant O(1) memory footprint of just a few megabytes.",
-  "syntax_breakdown": {
-    "compiled_regex": "pattern = re.compile(r'^(\\S+) - - \\[[^\\]]+\\] \"(\\S+) (\\S+) \\S+\" (\\d{3})'): precompiled regex extracting IP, method, endpoint, and status.",
-    "walrus_operator": "if (m := pattern.search(line)): assigns and tests regex match in a single expression.",
-    "group_extraction": "ip, status = m.group(1), m.group(2): unpacks captured regex subpatterns.",
-    "counter_aggregation": "status_counts[status] += 1: aggregates frequency distributions into a hash map in O(1) time.",
-    "most_common_k": "counter.most_common(3): uses heapq.nlargest to extract top-K entries in O(N log K) time."
-  },
-  "mental_model": "Think of a server log as an endless conveyor belt of factory shipping slips. Each slip contains a standardized printed line of text with an inspector stamp (IP), time stamp, item name (URI), and inspection result (HTTP status code). Instead of dumping the entire factory warehouse onto the floor (`file.readlines()`), a robotic scanner (`for line in file:`) stands over the conveyor belt. As each slip glides past, a laser template (`compiled regex`) aligns with the fields, extracts the numeric status and IP, ticks a tally sheet (`Counter`), and lets the slip fall into the recycling bin.",
-  "interactive_examples": [
-    {
-      "title": "1. Parsing Structured Common Log Format (CLF)",
-      "code": "import re\n\nraw_entry = '192.168.1.10 - - [14/Sep/2026:10:00:01 +0000] \"GET /api/v1/users HTTP/1.1\" 200 452'\nclf_pattern = re.compile(r'^(\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"([A-Z]+) (\\S+) \\S+\" (\\d{3}) (\\d+)')\n\nmatch = clf_pattern.match(raw_entry)\nif match:\n    ip, method, path, status, bytes_sent = match.groups()\n    print(f'Client IP : {ip}')\n    print(f'Request   : {method} {path}')\n    print(f'Status    : {status} ({bytes_sent} bytes)')",
-      "output": "Client IP : 192.168.1.10\nRequest   : GET /api/v1/users\nStatus    : 200 (452 bytes)",
-      "explanation": "The compiled regex cleanly extracts semantic log attributes into dedicated variables."
-    },
-    {
-      "title": "2. Computing HTTP Error Rate and Service Health",
-      "code": "from collections import Counter\n\nstatus_codes = ['200', '200', '200', '304', '404', '500', '200', '503']\ncounts = Counter(status_codes)\n\ntotal = sum(counts.values())\nserver_errors = sum(counts[c] for c in counts if c.startswith('5'))\nclient_errors = sum(counts[c] for c in counts if c.startswith('4'))\nerror_rate = ((server_errors + client_errors) / total) * 100\n\nprint(f'Total requests: {total}')\nprint(f'5xx Errors    : {server_errors}')\nprint(f'4xx Errors    : {client_errors}')\nprint(f'Error Rate    : {error_rate:.1f}%')",
-      "output": "Total requests: 8\n5xx Errors    : 2\n4xx Errors    : 1\nError Rate    : 37.5%",
-      "explanation": "Aggregating status categories allows computing operational error budgets and alerting thresholds."
-    },
-    {
-      "title": "3. Identifying Top Traffic Sources (DDoS Detection)",
-      "code": "from collections import Counter\n\nips = ['10.0.0.1', '10.0.0.2', '10.0.0.1', '10.0.0.3', '10.0.0.1', '10.0.0.2']\nip_tracker = Counter(ips)\n\nprint('Top client IP traffic ranking:')\nfor rank, (ip, count) in enumerate(ip_tracker.most_common(2), start=1):\n    print(f'{rank}. {ip:<10} -> {count} hits')",
-      "output": "Top client IP traffic ranking:\n1. 10.0.0.1   -> 3 hits\n2. 10.0.0.2   -> 2 hits",
-      "explanation": "most_common(2) quickly isolates the highest-volume client IPs without sorting the full dictionary."
-    }
-  ],
-  "anti_patterns": [
-    {
-      "bad": "with open('access.log') as f:\n    lines = f.readlines() # Consumes gigabytes of RAM on production servers",
-      "good": "with open('access.log') as f:\n    for line in f: # Constant O(1) memory streaming iterator",
-      "explanation": "Calling readlines() loads the entire file into a giant Python list of string objects, quickly leading to Out-Of-Memory termination on server instances."
-    },
-    {
-      "bad": "for line in logs:\n    m = re.search(r'IP: (\\S+) - (\\d{3})', line) # Recompiles regex on every line!",
-      "good": "pattern = re.compile(r'IP: (\\S+) - (\\d{3})')\nfor line in logs:\n    m = pattern.search(line) # Compiles pattern once before the loop",
-      "explanation": "Invoking re.search() with a raw string in a tight loop incurs internal cache lookups. Using a precompiled pattern is idiomatic and faster."
-    },
-    {
-      "bad": "def get_rate(errors, total):\n    return (errors / total) * 100 # Crashes with ZeroDivisionError on empty logs",
-      "good": "def get_rate(errors, total):\n    return (errors / total) * 100 if total > 0 else 0.0",
-      "explanation": "Production services frequently encounter empty log windows; zero division must always be guarded."
-    }
-  ],
-  "real_world_projects": [
-    {
-      "title": "Log-Based Web Application Firewall (WAF) IP Banner",
-      "description": "A security daemon that analyzes active Nginx access logs to detect rapid 401/403 brute-force login attempts and automatically adds offending IPs to an iptables blocklist.",
-      "code": "from collections import Counter\n\nclass BruteForceDetector:\n    def __init__(self, threshold=3):\n        self.threshold = threshold\n        self.failed_logins = Counter()\n\n    def inspect_log(self, ip, status, endpoint):\n        if endpoint == '/api/login' and status in ('401', '403'):\n            self.failed_logins[ip] += 1\n            if self.failed_logins[ip] >= self.threshold:\n                return True, f'BAN {ip}: exceeded {self.threshold} failed attempts'\n        return False, 'OK'\n\nwaf = BruteForceDetector(2)\nprint(waf.inspect_log('198.51.100.4', '401', '/api/login'))\nprint(waf.inspect_log('198.51.100.4', '401', '/api/login'))"
-    },
-    {
-      "title": "Real-Time Prometheus Metric Exporter for Server Logs",
-      "description": "A telemetry bridge that parses streaming application logs and formats endpoint request counts and status metrics into Prometheus text exposition format.",
-      "code": "def format_prometheus_metrics(status_counts):\n    lines = ['# HELP http_requests_total Total HTTP requests by status code.', '# TYPE http_requests_total counter']\n    for status, count in sorted(status_counts.items()):\n        lines.append(f'http_requests_total{{status=\"{status}\"}} {count}')\n    return '\\n'.join(lines)\n\nprint(format_prometheus_metrics({'200': 1500, '404': 25, '500': 2}))"
-    }
-  ],
-  "security_implications": "Log processing systems handle untrusted, externally generated user input within headers (e.g. `User-Agent`, `Referer`, `X-Forwarded-For`). Attackers exploit log processors through Log Injection (Carriage Return / Line Feed - CRLF injection) to forge fake log entries or blind SIEM systems. In 2021, the Log4Shell vulnerability demonstrated the catastrophic danger of log parsers executing dynamic evaluation on log strings. When writing Python log parsers, treat all extracted string fields as untrusted data: sanitize escape characters (`\\r`, `\\n`, `\\x1b`), validate IP addresses with the standard library `ipaddress` module, and never pass raw log strings to SQL queries or shell subprocesses.",
-  "performance_benchmarks": "Throughput analysis for processing 1,000,000 log lines in CPython 3.12:\n- Complex regex with 5 capture groups: ~1.4 seconds.\n- Pre-split fast-path (checking `line.endswith(' 200\\n')` before regex): ~420 ms (3.3x speedup).\n- Generator pipeline with `itertools`: ~1.1 seconds.\n- Peak memory with streaming iterator: 14 MB (vs 450 MB with `readlines()`).\nIn high-volume telemetry ingestion, applying simple string filters (`' 200 ' in line`) before invoking regular expressions filters out 90% of lines with minimal CPU overhead.",
-  "edge_cases": "Crucial edge cases in log analysis:\n1. IPv6 addresses: Standard regex expecting `\\d+\\.\\d+\\.\\d+\\.\\d+` misses IPv6 clients like `2001:0db8:85a3::8a2e:0370:7334`. Using `\\S+` or `ipaddress.ip_address()` handles both seamlessly.\n2. Incomplete / malformed log lines: A server crash mid-write can produce truncated lines. The parser must test `if match is None: continue` rather than assuming every line matches.\n3. Quoted request strings containing escaped quotes: Requests with embedded double quotes (`GET /search?q=\\\"hello\\\" HTTP/1.1`) require careful regex boundary delimiters.\n4. Timestamps spanning midnight or year-end boundaries: Computing time-windowed error rates requires full datetime parsing with timezone awareness.",
-  "debugging_guide": "When debugging log parsers:\n- Log unmatched lines: Maintain an unparsed lines counter and write unmatched rows to an error file (`unmatched.log`) to inspect schema drifts.\n- Test regex in isolation: Use Python's interactive REPL with `pattern.match(sample_line).groups()` to verify group capture indices.\n- Check line endings: When matching line anchors (`$`), be mindful of Windows CRLF (`\\r\\n`) vs Linux LF (`\\n`); use `.strip()` or `\\r?\\n$`.",
-  "design_patterns": "Key software patterns in this project:\n1. Pipes and Filters Pattern: Chaining independent generator stages (`filter_errors(parse_logs(read_lines(file)))`).\n2. Flyweight Pattern: Precompiling regular expression objects (`re.compile`) and sharing them across millions of invocations.\n3. Observer / Event Handler Pattern: Streaming log events to notification handlers when threshold limits are breached.",
-  "ecosystem_context": "Log analysis integrates with modern observability stacks:\n- Standard library: `re` for regular expressions, `collections.Counter` for frequency tabulation, and `ipaddress` for CIDR/IP validation.\n- Industry logging tools: Fluentd, Logstash, Vector, and Filebeat for log transportation.\n- Search engines: Elasticsearch and OpenSearch for indexed log queries and Kibana dashboards.",
-  "self_study_exercises": [
-    {
-      "prompt": "Write a generator function stream_errors(lines) that yields only lines containing HTTP status codes starting with '4' or '5'.",
-      "solution": "import re\n\ndef stream_errors(lines):\n    pat = re.compile(r'\\b([45]\\d{2})\\b')\n    for line in lines:\n        if m := pat.search(line):\n            yield line.strip(), m.group(1)\n\nsamples = ['GET / 200', 'GET /bad 404', 'POST /fail 500']\nprint(list(stream_errors(samples)))"
-    },
-    {
-      "prompt": "Validate whether an IP extracted from logs is a valid public IP using the ipaddress module.",
-      "solution": "import ipaddress\n\ndef is_public_ip(ip_str):\n    try:\n        ip = ipaddress.ip_address(ip_str)\n        return not (ip.is_private or ip.is_loopback)\n    except ValueError:\n        return False\n\nprint('8.8.8.8 public?', is_public_ip('8.8.8.8'))\nprint('192.168.1.1 public?', is_public_ip('192.168.1.1'))"
-    }
-  ],
   "lesson_id": "project-log-analyzer",
-  "module_id": "projects",
-  "prerequisites": [
-    "file-handling",
-    "regex-basics",
-    "dictionaries"
-  ],
-  "readingTime": 20,
+  "module_id": "depth-projects",
+  "module": "depth-projects",
+  "readingTime": 10,
   "enriched_content": {
-    "title": "Project: Web Server Log Analyzer - File Parsing and Statistics",
+    "title": "Project: A Web Server Log Analyzer",
     "prerequisites": [
-      "file-handling",
-      "regex-basics",
-      "dictionaries"
+      "regex-advanced",
+      "generators-yield",
+      "data-pipeline",
+      "specialized-collections",
+      "datetime-dates"
     ],
-    "time_estimate_minutes": 20,
-    "concept_explanation": "> 💡 **Prerequisites**: `file-handling`, `regex-basics`, `dictionaries`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Project: Web Server Log Analyzer?\nA security guard inspecting building entry badges: parsing visitor logs, tallying error codes, and flagging suspicious behavior.\n\nBuild a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nlog_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nmpiled regex`) aligns with the fields, extracts the numeric status and IP, ticks a tally sheet (`Counter`), and lets the slip fall into the recycling bin.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nlog_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Project: Web Server Log Analyzer requires understanding both standard syntax patterns and common operational workflows.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\n\n\n#### Enterprise Scale Context\nSIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n\n#### Enterprise Scale Context\nSIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Describe one log line as fields and capture them with a regular expression and named groups.",
+      "Stream a log file through parse, filter and count stages without loading it into memory.",
+      "Count statuses, clients and paths with Counter and rank them with most_common.",
+      "Work out an error rate and the slowest requests, guarding against an empty log.",
+      "Count lines that do not match instead of crashing on them, and print a clear report."
+    ],
+    "why_this_matters": "Every web server writes a line for each request it answers, and when a site slows down or breaks, those lines are the first place an engineer looks. Commercial monitoring tools do this at scale, but a short Python script that answers \"how many errors in the last hour, and from where?\" is something developers write again and again. This project combines the advanced regular expressions, generators, Counter and data pipeline ideas from this course into one practical tool.",
+    "time_estimate_minutes": 10,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "plan",
+        "nav": "Plan",
+        "title": "The analyzer in four parts",
+        "intro": "Log lines go in, a report comes out. Each part is one small function you can test on its own.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Parse",
+            "body": "One pattern with named groups turns a line into fields such as `ip`, `path` and `status`."
+          },
+          {
+            "icon": "repeat",
+            "title": "Stream",
+            "body": "Generator stages read one line at a time, so a huge log uses little memory."
+          },
+          {
+            "icon": "star",
+            "title": "Count",
+            "body": "A `Counter` keeps how often each status code and each client appears."
+          },
+          {
+            "icon": "brain",
+            "title": "Report",
+            "body": "Totals, the error rate, the busiest clients and the slowest paths."
+          }
+        ],
+        "more": {
+          "title": "Logs everywhere",
+          "intro": "Every website, app and game server writes lines like these.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Site dashboards",
+              "body": "Visitor counts and popular pages come from access logs."
+            },
+            {
+              "icon": "zap",
+              "title": "Outage alarms",
+              "body": "A sudden jump in 5xx errors wakes up the person on call."
+            },
+            {
+              "icon": "bug",
+              "title": "Security checks",
+              "body": "One address asking for hundreds of login pages stands out in the counts."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Game servers",
+              "body": "Slow requests show which part of the game makes players wait."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-error",
+        "nav": "Inside a line",
+        "title": "Is this line an error?",
+        "intro": "This line decides whether a request failed on the server. Tap each part to see its job.",
+        "code": "is_error = int(m[\"status\"]) // 100 == 5",
+        "parts": [
+          {
+            "text": "is_error",
+            "kind": "name",
+            "label": "flag",
+            "note": "True when the server itself failed on this request."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "int",
+            "kind": "builtin",
+            "label": "to a number",
+            "note": "The status arrives as text, such as \"503\". `int` makes it a number."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "m",
+            "kind": "name",
+            "label": "match",
+            "note": "The match object for this log line."
+          },
+          {
+            "text": "[",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"status\"",
+            "kind": "string",
+            "label": "named group",
+            "note": "Reads the status field by its name, not by its position."
+          },
+          {
+            "text": "])",
+            "kind": "punctuation"
+          },
+          {
+            "text": " // ",
+            "kind": "operator",
+            "label": "whole division",
+            "note": "503 // 100 is 5. It keeps only the hundreds digit: the status family."
+          },
+          {
+            "text": "100",
+            "kind": "number"
+          },
+          {
+            "text": " == ",
+            "kind": "operator"
+          },
+          {
+            "text": "5",
+            "kind": "number",
+            "label": "server errors",
+            "note": "Every 5xx code means the server failed, not the visitor."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "build",
+        "nav": "Build it",
+        "title": "Build the analyzer in five steps",
+        "intro": "Build the project one step at a time. Each example runs on its own: change it, then press Run.",
+        "presets": [
+          {
+            "label": "1. Parse",
+            "icon": "book",
+            "about": "One pattern, one named group per field.",
+            "code": "import re\nLINE = re.compile(r'(?P<ip>\\S+) \"(?P<method>[A-Z]+) (?P<path>\\S+)\" (?P<status>\\d{3}) (?P<seconds>[\\d.]+)')\nline = '10.0.0.1 \"GET /api/items\" 500 1.250'\nm = LINE.match(line)\nprint(m[\"ip\"], m[\"path\"], m[\"status\"], m[\"seconds\"])",
+            "task": "Print `m.groupdict()` to see every field at once."
+          },
+          {
+            "label": "2. Stream",
+            "icon": "repeat",
+            "about": "A generator hands out one parsed record at a time and quietly skips junk.",
+            "code": "import re\nLINE = re.compile(r\"(?P<ip>\\S+) (?P<path>\\S+) (?P<status>\\d{3})\")\nraw = [\"10.0.0.1 /home 200\", \"garbage line\", \"10.0.0.2 /api 500\", \"10.0.0.1 /home 404\"]\n\ndef parse(lines):\n    for line in lines:\n        m = LINE.fullmatch(line)\n        if m:\n            yield m.groupdict()\n\nfor record in parse(raw):\n    print(record)",
+            "task": "Add a second generator that keeps only the records with status 200."
+          },
+          {
+            "label": "3. Count",
+            "icon": "star",
+            "about": "A `Counter` tallies the codes. The error rate is the share of 5xx codes.",
+            "code": "from collections import Counter\nstatuses = [\"200\", \"200\", \"404\", \"500\", \"200\", \"503\"]\ncodes = Counter(statuses)\nprint(codes.most_common())\nerrors = sum(1 for s in statuses if s.startswith(\"5\"))\nprint(f\"Error rate: {errors / len(statuses):.1%}\")",
+            "task": "Also count the 4xx codes and print them as client errors."
+          },
+          {
+            "label": "4. Busiest and slowest",
+            "icon": "brain",
+            "about": "Count clients, then sort the requests by how long they took.",
+            "code": "from collections import Counter\nrecords = [\n    {\"ip\": \"10.0.0.1\", \"path\": \"/home\", \"seconds\": 0.2},\n    {\"ip\": \"10.0.0.2\", \"path\": \"/api\", \"seconds\": 1.4},\n    {\"ip\": \"10.0.0.1\", \"path\": \"/api\", \"seconds\": 0.9},\n    {\"ip\": \"10.0.0.3\", \"path\": \"/login\", \"seconds\": 2.1},\n    {\"ip\": \"10.0.0.1\", \"path\": \"/home\", \"seconds\": 0.1},\n]\nprint(\"Busiest:\", Counter(r[\"ip\"] for r in records).most_common(2))\nslowest = sorted(records, key=lambda r: r[\"seconds\"], reverse=True)[:2]\nfor r in slowest:\n    print(r[\"path\"], r[\"seconds\"])",
+            "task": "Show the three slowest requests instead of two."
+          },
+          {
+            "label": "5. From a file",
+            "icon": "zap",
+            "about": "Read the log line by line. A line that does not fit is counted, not fatal.",
+            "code": "import re\nfrom collections import Counter\n\nwith open(\"access.log\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"10.0.0.1 /home 200\\n10.0.0.2 /api 500\\nnot a log line\\n10.0.0.1 /api 200\\n\")\n\nLINE = re.compile(r\"(?P<ip>\\S+) (?P<path>\\S+) (?P<status>\\d{3})\")\nbad = 0\ncodes = Counter()\nwith open(\"access.log\", encoding=\"utf-8\") as f:\n    for line in f:\n        m = LINE.fullmatch(line.strip())\n        if m is None:\n            bad += 1\n            continue\n        codes[m[\"status\"]] += 1\nprint(codes, \"bad lines:\", bad)",
+            "task": "Add another broken line to the file. Does the program stop?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should print every status code. Run it and read Python's message.",
+            "code": "import re\nLINE = re.compile(r\"(?P<ip>\\S+) (?P<status>\\d{3})\")\nfor line in [\"10.0.0.1 200\", \"-- broken --\"]:\n    m = LINE.match(line)\n    print(m[\"status\"])",
+            "task": "Press Run, read the last line of the red message, then skip lines that do not match.",
+            "tip": "`match` returns `None` for a line that does not fit. Add `if m is None: continue` before reading a field."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch lines become a report",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "lines = [\"a 200\", \"bad\", \"b 500\"]\ncodes = []\nfor line in lines:\n    if \" \" in line:\n        codes.append(line.split()[1])\nerrors = [s for s in codes if s[0] == \"5\"]\nprint(codes, len(errors))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Three log lines. The middle one is broken.",
+            "vars": {
+              "lines": "['a 200', 'bad', 'b 500']"
+            }
+          },
+          {
+            "line": 2,
+            "note": "An empty list for the status codes.",
+            "vars": {
+              "codes": "[]"
+            }
+          },
+          {
+            "line": 3,
+            "note": "First line.",
+            "vars": {
+              "codes": "[]",
+              "line": "'a 200'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "It has a space, so it looks like a real log line.",
+            "vars": {
+              "codes": "[]",
+              "line": "'a 200'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "`split()[1]` is the second field: the status code.",
+            "vars": {
+              "codes": "['200']",
+              "line": "'a 200'"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Next line.",
+            "vars": {
+              "codes": "['200']",
+              "line": "'bad'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "No space: the broken line is skipped and the loop carries on.",
+            "vars": {
+              "codes": "['200']",
+              "line": "'bad'"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Last line.",
+            "vars": {
+              "codes": "['200']",
+              "line": "'b 500'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "This one looks fine.",
+            "vars": {
+              "codes": "['200']",
+              "line": "'b 500'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Its code joins the list.",
+            "vars": {
+              "codes": "['200', '500']",
+              "line": "'b 500'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Keep only the codes that start with 5: the server errors.",
+            "vars": {
+              "codes": "['200', '500']",
+              "errors": "['500']"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Two good lines, one of them an error. Then the program ends.",
+            "output": "['200', '500'] 1",
+            "vars": {
+              "codes": "['200', '500']",
+              "errors": "['500']"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "A line that does not fit:",
+            "code": "import re\nprint(re.match(r\"\\d{3}\", \"abc\"))",
+            "options": [
+              "None",
+              "''",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "A failed match is not an error. `match` gives back `None`, which is why the analyzer checks before reading fields."
+          },
+          {
+            "q": "Splitting the request:",
+            "code": "print('\"GET /home HTTP/1.1\"'.strip('\"').split())",
+            "options": [
+              "['GET', '/home', 'HTTP/1.1']",
+              "['\"GET', '/home', 'HTTP/1.1\"']",
+              "['GET /home HTTP/1.1']"
+            ],
+            "answer": 0,
+            "explain": "`strip('\"')` removes the quotes at both ends, then `split()` cuts at the spaces: method, path, protocol."
+          },
+          {
+            "q": "Codes as text:",
+            "code": "print(\"500\" > \"1000\")",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Text is compared letter by letter, and \"5\" comes after \"1\". Turn codes and sizes into numbers before comparing them."
+          },
+          {
+            "q": "An error rate:",
+            "code": "print(f\"{3 / 40:.1%}\")",
+            "options": [
+              "7.5%",
+              "0.075",
+              "7.50%"
+            ],
+            "answer": 0,
+            "explain": "The `%` format multiplies by 100 and adds the sign. `.1` keeps one digit after the point."
+          },
+          {
+            "q": "Adding to a Counter:",
+            "code": "from collections import Counter\nc = Counter()\nc.update([\"200\", \"500\", \"200\"])\nprint(c[\"200\"], len(c))",
+            "options": [
+              "2 2",
+              "2 3",
+              "3 2"
+            ],
+            "answer": 0,
+            "explain": "`\"200\"` was seen twice, and there are two different codes, so the Counter has two keys."
+          },
+          {
+            "q": "The two slowest:",
+            "code": "print(sorted([0.2, 1.4, 0.9], reverse=True)[:2])",
+            "options": [
+              "[1.4, 0.9]",
+              "[0.2, 0.9]",
+              "[1.4]"
+            ],
+            "answer": 0,
+            "explain": "`reverse=True` puts the biggest first, then the slice keeps the first two."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common analyzer misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "One bad line should stop the analyzer.",
+            "truth": "Real logs contain junk. Count the lines that do not match, skip them and keep going."
+          },
+          {
+            "myth": "A big log must be loaded into memory first.",
+            "truth": "Looping over an open file reads one line at a time, so a huge log needs no more memory than a small one."
+          },
+          {
+            "myth": "A 404 means the server is broken.",
+            "truth": "4xx codes mean the request was wrong, such as a missing page. Only 5xx codes are server failures."
+          },
+          {
+            "myth": "Named groups are only decoration.",
+            "truth": "`m[\"status\"]` keeps working when you add a field to the pattern. `m.group(5)` silently reads the wrong one."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Building the analyzer\n\n### The brief\n\nThe program reads a web server access log and prints a report: how many requests there were, how many lines could not be read, the count of each status code, the error rate, the three busiest client addresses and the slowest paths. It must handle a log of any size, and a single malformed line must not stop it.\n\n### One line, field by field\n\nA typical access log line looks like this:\n\n```text\n10.0.0.1 - - [27/Nov/2026:10:00:02 +0000] \"GET /api/items HTTP/1.1\" 500 87 1.250\n```\n\nReading left to right: the client address, two fields that are usually a dash, the time in square brackets, the request in double quotes (method, path and protocol), the status code, the response size in bytes, and the time the server took in seconds. Writing the fields down like this before writing any pattern is the most useful step in the whole project.\n\n### One pattern with named groups\n\nEach field becomes a piece of one regular expression. Named groups, written `(?P<name>...)`, let the code read fields by name instead of by position:\n\n```python\nimport re\n\nLINE = re.compile(\n    r'(?P<ip>\\S+) \\S+ \\S+ \\[(?P<time>[^\\]]+)\\] '\n    r'\"(?P<method>[A-Z]+) (?P<path>\\S+) [^\"]*\" '\n    r'(?P<status>\\d{3}) (?P<size>\\d+|-) (?P<seconds>[\\d.]+)$'\n)\n```\n\nNotice the careful pieces: `\\S+` means \"anything up to the next space\", `[^\\]]+` means \"anything up to the closing bracket\", and `[^\"]*` means \"anything up to the closing quote\". Each is precise about where a field ends. A lazy `.*` would also work in many places, but explicit character classes make the pattern faster and its intent clearer. Compiling the pattern once with `re.compile` avoids rebuilding it for every line.\n\n### Parsing into records\n\nA parse function turns a line into a dictionary of typed values, or returns `None` when the line does not match:\n\n```python\ndef parse(line):\n    m = LINE.search(line.strip())\n    if not m:\n        return None\n    return {\n        \"ip\": m[\"ip\"],\n        \"path\": m[\"path\"],\n        \"status\": int(m[\"status\"]),\n        \"size\": 0 if m[\"size\"] == \"-\" else int(m[\"size\"]),\n        \"seconds\": float(m[\"seconds\"]),\n    }\n```\n\nReal logs hold surprises: a dash instead of a size for a redirect, a line cut short when the disk filled up, a request from a scanner full of junk. Returning `None` lets the caller count these lines as unreadable and carry on.\n\n### Streaming the file\n\nOpening a file and looping over it reads one line at a time, so a generator stage can feed parsed records to the rest of the program while memory use stays tiny, even for a log of several gigabytes:\n\n```python\ndef records(path, bad):\n    with open(path, encoding=\"utf-8\", errors=\"replace\") as f:\n        for line in f:\n            record = parse(line)\n            if record is None:\n                bad.append(line)\n            else:\n                yield record\n```\n\n`errors=\"replace\"` keeps a stray invalid byte from stopping the whole run, as the encodings lesson explained.\n\n### Counting with Counter\n\n`collections.Counter` was made for this job. One counter per question keeps the code short:\n\n```python\nfrom collections import Counter\n\nstatuses, clients, total = Counter(), Counter(), 0\nfor r in records(\"access.log\", bad):\n    total += 1\n    statuses[r[\"status\"]] += 1\n    clients[r[\"ip\"]] += 1\n\nprint(clients.most_common(3))\n```\n\n`most_common(n)` returns the top `n` pairs, highest count first. Because everything is counted in one pass, the file is read only once.\n\n### The error rate\n\nStatus codes come in families: 2xx success, 3xx redirect, 4xx client error, 5xx server error. Integer division finds the family: `status // 100` is 5 for any code from 500 to 599. A server error rate is the share of requests in the 5xx family, and a client error rate the share in 4xx. Always check that `total` is not zero before dividing, so an empty log gives a report instead of a `ZeroDivisionError`.\n\n### The slowest requests\n\nTo find the slowest paths, keep the largest response time seen for each path, then sort by it. For a top few out of millions of lines, `heapq.nlargest(3, items, key=...)` avoids sorting everything. Average times hide spikes, so reporting the maximum, or better a high percentile, says more about what users actually felt.\n\n### Times and windows\n\nThe time field can be parsed with `datetime.strptime(text, \"%d/%b/%Y:%H:%M:%S %z\")`. Counting requests per hour with `Counter(t.strftime(\"%H:00\") for t in times)` then shows when traffic peaks, and a sudden jump in errors within one window often points straight at a bad deploy.\n\n### The report\n\nLike the word statistics project, build the report as a list of lines in one function and print it at the end. Keeping parsing, counting and printing separate means each part can be tested with a few lines typed into a list.\n\n### Ideas to extend it\n\nAccept the log path as a command-line argument, read gzip-compressed logs with the `gzip` module, filter to one time window, or write the counts to a CSV file so they can be charted.",
+    "syntax_reference": "re.compile(r\"(?P<ip>\\S+) ... (?P<status>\\d{3})\")   # one pattern, named groups\nm = LINE.search(line); m[\"status\"]                   # read a group by name\nfor line in open(path, encoding=\"utf-8\", errors=\"replace\"):   # stream the file\nCounter(); c[key] += 1; c.most_common(3)             # count and rank\nstatus // 100 == 5                                    # server error family\nerrors / total if total else 0.0                      # guard the rate\nheapq.nlargest(3, items, key=lambda p: p[1])          # top few without a full sort\ndatetime.strptime(t, \"%d/%b/%Y:%H:%M:%S %z\")         # parse the time field\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Intro to Project: Web Server Log Analyzer",
-        "difficulty": "Beginner",
-        "problem": "Write a simple script demonstrating the fundamental syntax of Project: Web Server Log Analyzer.",
-        "solution": "log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)",
-        "output": "",
-        "explanation": "This simple example proves that Project: Web Server Log Analyzer is easy to get started with."
-      },
-      {
-        "title": "🟡 Level 2 (Building Up): Practical Project: Web Server Log Analyzer Workflow",
+        "title": "The complete analyzer",
         "difficulty": "Intermediate",
-        "problem": "Build a functional data processing script using Project: Web Server Log Analyzer.",
-        "solution": "# Level 2 practical workflow\nlog_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\nprint(\"Processed successfully.\")",
-        "output": "Processed successfully.",
-        "explanation": "Intermediate implementation showing clean separation of concerns and robust logic."
+        "problem": "Write a small sample log to a file, then stream it through a parse stage, count statuses and clients, work out the error rates and print a report that also counts unreadable lines.",
+        "solution": "import re\nfrom collections import Counter\nfrom pathlib import Path\n\nLINE = re.compile(\n    r'(?P<ip>\\S+) \\S+ \\S+ \\[(?P<time>[^\\]]+)\\] '\n    r'\"(?P<method>[A-Z]+) (?P<path>\\S+) [^\"]*\" '\n    r'(?P<status>\\d{3}) (?P<size>\\d+|-) (?P<seconds>[\\d.]+)$'\n)\n\nPath(\"access.log\").write_text(\"\"\"\\\n10.0.0.1 - - [27/Nov/2026:10:00:01 +0000] \"GET / HTTP/1.1\" 200 512 0.020\n10.0.0.2 - - [27/Nov/2026:10:00:02 +0000] \"GET /api/items HTTP/1.1\" 500 87 1.250\n10.0.0.1 - - [27/Nov/2026:10:00:03 +0000] \"POST /login HTTP/1.1\" 302 - 0.110\nbroken line\n10.0.0.3 - - [27/Nov/2026:10:00:05 +0000] \"GET /missing HTTP/1.1\" 404 0 0.005\n10.0.0.1 - - [27/Nov/2026:10:00:06 +0000] \"GET /api/items HTTP/1.1\" 200 2048 0.840\n\"\"\", encoding=\"utf-8\")\n\ndef records(path, bad):\n    with open(path, encoding=\"utf-8\", errors=\"replace\") as f:\n        for number, line in enumerate(f, start=1):\n            m = LINE.search(line.strip())\n            if m:\n                yield m\n            else:\n                bad.append(number)\n\nbad = []\nstatuses, clients = Counter(), Counter()\nfor m in records(\"access.log\", bad):\n    statuses[int(m[\"status\"])] += 1\n    clients[m[\"ip\"]] += 1\n\ntotal = sum(statuses.values())\nserver = sum(n for code, n in statuses.items() if code // 100 == 5)\nclient = sum(n for code, n in statuses.items() if code // 100 == 4)\nprint(f\"Requests: {total}, unreadable lines: {bad}\")\nprint(\"Statuses:\", dict(sorted(statuses.items())))\nprint(f\"Server errors: {server / total:.0%}, client errors: {client / total:.0%}\")\nprint(\"Busiest:\", clients.most_common(2))\n",
+        "output": "Requests: 5, unreadable lines: [4]\nStatuses: {200: 2, 302: 1, 404: 1, 500: 1}\nServer errors: 20%, client errors: 20%\nBusiest: [('10.0.0.1', 3), ('10.0.0.2', 1)]",
+        "explanation": "The generator yields match objects and records the line numbers it could not read, so one broken line is reported rather than fatal. Everything is counted in a single pass. The error rates come from the status families using `// 100`, and `:.0%` formats a fraction as a whole percentage. A real version would guard `total` against zero before dividing."
       },
       {
-        "title": "🔴 Level 3 (Mastery): Enterprise Resilience for Project: Web Server Log Analyzer",
+        "title": "Slow paths and the busiest minute",
         "difficulty": "Advanced",
-        "problem": "Implement production-grade error handling and performance guardrails for Project: Web Server Log Analyzer.",
-        "solution": "try:\n    # High-reliability execution block\n    log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\n    status_code = log_line.split()[-1]\n    print(\"Response status:\", status_code)\nexcept Exception as err:\n    print(f\"Handled error safely: {err}\")",
-        "output": "",
-        "explanation": "Production pattern ensuring fail-safe execution and zero resource leaks."
+        "problem": "From parsed records, find the slowest response for each path and show the top two with heapq.nlargest, then count requests per minute from the time field.",
+        "solution": "import heapq\nfrom collections import Counter\nfrom datetime import datetime\n\nrecords = [\n    (\"27/Nov/2026:10:00:01 +0000\", \"/\", 0.020),\n    (\"27/Nov/2026:10:00:02 +0000\", \"/api/items\", 1.250),\n    (\"27/Nov/2026:10:01:03 +0000\", \"/login\", 0.110),\n    (\"27/Nov/2026:10:01:05 +0000\", \"/api/items\", 0.840),\n    (\"27/Nov/2026:10:01:09 +0000\", \"/report\", 2.400),\n]\n\nslowest = {}\nfor _, path, seconds in records:\n    slowest[path] = max(seconds, slowest.get(path, 0.0))\nfor path, seconds in heapq.nlargest(2, slowest.items(), key=lambda p: p[1]):\n    print(f\"{path:<12}{seconds:.3f}s\")\n\nminutes = Counter(\n    datetime.strptime(t, \"%d/%b/%Y:%H:%M:%S %z\").strftime(\"%H:%M\") for t, _, _ in records\n)\nprint(\"Per minute:\", dict(minutes))\n",
+        "output": "/report     2.400s\n/api/items  1.250s\nPer minute: {'10:00': 2, '10:01': 3}",
+        "explanation": "The dictionary keeps only the worst time for each path, so memory grows with the number of paths, not the number of lines. `heapq.nlargest` picks the top two without sorting everything. `strptime` turns the log's time format into a datetime, and formatting it back with `%H:%M` groups the requests into one-minute windows."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Project: Web Server Log Analyzer",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = project__web_server_log_analyzer_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "A greedy pattern swallows several fields",
+        "buggy_code": "import re\nline = '\"GET /a HTTP/1.1\" 200 \"Mozilla/5.0\"'\nprint(re.search(r'\"(.*)\"', line).group(1))",
+        "error_behavior": "Prints GET /a HTTP/1.1\" 200 \"Mozilla/5.0, running on to the last quote on the line",
+        "why_it_happens": ".* matches as much as it can, so the group stretches from the first quote to the last one.",
+        "how_to_fix": "import re\nline = '\"GET /a HTTP/1.1\" 200 \"Mozilla/5.0\"'\nprint(re.search(r'\"([^\"]*)\"', line).group(1))"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "A dash where a number should be",
+        "buggy_code": "size = '-'\nprint(int(size))",
+        "error_behavior": "ValueError: invalid literal for int() with base 10: '-'",
+        "why_it_happens": "Servers write a dash when no body was sent, for example on some redirects, so the size field is not always a number.",
+        "how_to_fix": "size = '-'\nprint(0 if size == '-' else int(size))"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "An empty log divides by zero",
+        "buggy_code": "errors, total = 0, 0\nprint(errors / total)",
+        "error_behavior": "ZeroDivisionError: division by zero",
+        "why_it_happens": "A new or rotated log file can be empty, so the number of requests is zero when the rate is worked out.",
+        "how_to_fix": "errors, total = 0, 0\nprint(errors / total if total else 0.0)"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "SIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "SIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks."
+        "title": "Spotting a bad deploy",
+        "industry": "Web operations",
+        "company_context": "An online shop deploys new code several times a day. A short script run after each deploy counts server errors per minute from the access log, so a sudden spike is noticed before customers start complaining.",
+        "code": "import re\nfrom collections import Counter\n\nLOG = [\n    '10.1.1.5 - - [27/Nov/2026:14:01:10 +0000] \"GET /cart HTTP/1.1\" 200 900 0.08',\n    '10.1.1.6 - - [27/Nov/2026:14:01:40 +0000] \"GET /cart HTTP/1.1\" 200 880 0.09',\n    '10.1.1.7 - - [27/Nov/2026:14:02:05 +0000] \"POST /checkout HTTP/1.1\" 502 0 3.01',\n    '10.1.1.5 - - [27/Nov/2026:14:02:20 +0000] \"POST /checkout HTTP/1.1\" 502 0 3.00',\n    '10.1.1.8 - - [27/Nov/2026:14:02:31 +0000] \"GET /cart HTTP/1.1\" 500 0 0.40',\n    '10.1.1.9 - - [27/Nov/2026:14:03:02 +0000] \"GET /cart HTTP/1.1\" 200 870 0.07',\n]\n\nPATTERN = re.compile(r':(?P<minute>\\d\\d:\\d\\d):\\d\\d .*\" (?P<status>\\d{3}) ')\nerrors = Counter()\nfor line in LOG:\n    m = PATTERN.search(line)\n    if m and m[\"status\"].startswith(\"5\"):\n        errors[m[\"minute\"]] += 1\n\nfor minute, count in sorted(errors.items()):\n    flag = \"  <- investigate\" if count >= 3 else \"\"\n    print(f\"{minute}  {count} server errors{flag}\")\n",
+        "output": "14:02  3 server errors  <- investigate",
+        "explanation": "This pattern captures only the two fields the check needs: the hour and minute, and the status. Counting 5xx responses per minute turns a long log into a few lines, and the threshold flags the minute right after the deploy when checkout began to fail."
       }
     ],
     "key_takeaways": [
-      "🟢 Foundation: Master core Project: Web Server Log Analyzer syntax and mental models before moving to edge cases.",
-      "🟡 Building Up: Apply idiomatic Python patterns and clean functional design to everyday tasks.",
-      "🔴 Mastery: Understand CPython execution mechanics, memory tradeoffs, and production resilience."
+      "Write the fields of one log line down first, then turn each into a precise piece of one compiled pattern.",
+      "Use named groups so code reads fields by name, and convert types, including the size dash, in one parse step.",
+      "Stream the file through generator stages and count every non-matching line instead of crashing.",
+      "Counter and most_common answer the \"how many\" and \"who most\" questions in one pass.",
+      "Use status // 100 for families, and guard every rate against an empty log."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "My server's log format is different. Does the project still work?",
+        "answer": "The structure does: only the pattern changes. Copy one real line, label its fields, and rewrite the pattern piece by piece, testing it on that line before running the whole file."
+      },
+      {
+        "question": "Should I use split() instead of a regular expression?",
+        "answer": "split() works for very simple formats, but the time and the quoted request contain spaces, so a split-based parser needs special cases. A pattern with named groups states the whole format in one place."
+      },
+      {
+        "question": "How do I read a compressed log?",
+        "answer": "Use gzip.open(path, \"rt\", encoding=\"utf-8\"), which gives the same line-by-line text as open(), so the rest of the program is unchanged."
+      },
+      {
+        "question": "Is it safe to print client addresses?",
+        "answer": "IP addresses can identify people, so treat logs as personal data: keep reports internal, and shorten or remove addresses before sharing them more widely."
+      }
+    ],
+    "summary_next_steps": "You have built a streaming analyzer that turns raw server logs into a short, useful report. Next, the Caesar cipher project returns to text, shifting letters with modular arithmetic and breaking a code by counting letters.",
+    "cheat_sheet_reference": [
+      "re.compile(r\"(?P<name>...)\")",
+      "m[\"status\"]",
+      "for line in f",
+      "Counter().most_common(3)",
+      "status // 100",
+      "x / total if total else 0.0",
+      "heapq.nlargest",
+      "datetime.strptime"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 20,
-  "concept_explanation": "> 💡 **Prerequisites**: `file-handling`, `regex-basics`, `dictionaries`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Project: Web Server Log Analyzer?\nA security guard inspecting building entry badges: parsing visitor logs, tallying error codes, and flagging suspicious behavior.\n\nBuild a command-line server log processor: parsing Nginx/Apache access logs with regex, computing HTTP error rates, and identifying top client IPs.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nlog_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nmpiled regex`) aligns with the fields, extracts the numeric status and IP, ticks a tally sheet (`Counter`), and lets the slip fall into the recycling bin.\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nlog_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\nMastering Project: Web Server Log Analyzer requires understanding both standard syntax patterns and common operational workflows.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### CPython Internals & Virtual Machine\n\n\n#### Enterprise Scale Context\nSIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks.\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n\n#### Enterprise Scale Context\nSIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Intro to Project: Web Server Log Analyzer",
-      "difficulty": "Beginner",
-      "problem": "Write a simple script demonstrating the fundamental syntax of Project: Web Server Log Analyzer.",
-      "solution": "log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)",
-      "output": "",
-      "explanation": "This simple example proves that Project: Web Server Log Analyzer is easy to get started with."
+      "id": "predict-named-groups",
+      "kind": "predict",
+      "title": "Predict the captured fields",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "import re\n\nm = re.search(r\"(?P<ip>\\S+) .* (?P<status>\\d{3})$\", \"10.0.0.7 GET /home 404\")\nprint(m[\"ip\"], m[\"status\"])\nprint(int(m[\"status\"]) // 100)\nprint(re.search(r\"\\d{3}$\", \"no status here\"))\n",
+      "expectedOutput": "10.0.0.7 404\n4\nNone",
+      "hints": [
+        "\\S+ stops at the first space.",
+        "search returns None when nothing matches."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Practical Project: Web Server Log Analyzer Workflow",
-      "difficulty": "Intermediate",
-      "problem": "Build a functional data processing script using Project: Web Server Log Analyzer.",
-      "solution": "# Level 2 practical workflow\nlog_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)\nprint(\"Processed successfully.\")",
-      "output": "Processed successfully.",
-      "explanation": "Intermediate implementation showing clean separation of concerns and robust logic."
+      "id": "write-status-family",
+      "kind": "write",
+      "title": "Name the status family",
+      "prompt": "<p>Write <code>family(code)</code> that returns <code>\"success\"</code> for 2xx codes, <code>\"redirect\"</code> for 3xx, <code>\"client error\"</code> for 4xx, <code>\"server error\"</code> for 5xx and <code>\"unknown\"</code> for anything else. Print each code and its family for <code>[200, 301, 404, 503, 99]</code>, so the program prints:</p><pre>200 success\n301 redirect\n404 client error\n503 server error\n99 unknown</pre>",
+      "starter": "# Define family(code), then print each code and its family\n",
+      "solution": "def family(code):\n    names = {2: \"success\", 3: \"redirect\", 4: \"client error\", 5: \"server error\"}\n    return names.get(code // 100, \"unknown\")\n\nfor code in [200, 301, 404, 503, 99]:\n    print(code, family(code))\n",
+      "expectedOutput": "200 success\n301 redirect\n404 client error\n503 server error\n99 unknown",
+      "hints": [
+        "code // 100 gives the first digit of a three-digit code.",
+        "A dictionary from that digit to a name, with .get(..., \"unknown\"), covers every case."
+      ],
+      "tests": "assert family(599) == \"server error\", \"599 is still a server error.\"\nassert family(600) == \"unknown\", \"600 is not a real status family.\"\nassert family(204) == \"success\", \"204 is a success code.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Enterprise Resilience for Project: Web Server Log Analyzer",
-      "difficulty": "Advanced",
-      "problem": "Implement production-grade error handling and performance guardrails for Project: Web Server Log Analyzer.",
-      "solution": "try:\n    # High-reliability execution block\n    log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\n    status_code = log_line.split()[-1]\n    print(\"Response status:\", status_code)\nexcept Exception as err:\n    print(f\"Handled error safely: {err}\")",
-      "output": "",
-      "explanation": "Production pattern ensuring fail-safe execution and zero resource leaks."
+      "id": "complete-most-common",
+      "kind": "complete",
+      "title": "Rank the busiest clients",
+      "prompt": "<p>Replace <code>___</code> with the Counter method that returns the top pairs, so the program prints <code>[('10.0.0.1', 3), ('10.0.0.2', 2)]</code>.</p>",
+      "starter": "from collections import Counter\n\nips = [\"10.0.0.1\", \"10.0.0.2\", \"10.0.0.1\", \"10.0.0.3\", \"10.0.0.1\", \"10.0.0.2\"]\ncounts = Counter(ips)\nprint(counts.___(2))\n",
+      "solution": "from collections import Counter\n\nips = [\"10.0.0.1\", \"10.0.0.2\", \"10.0.0.1\", \"10.0.0.3\", \"10.0.0.1\", \"10.0.0.2\"]\ncounts = Counter(ips)\nprint(counts.most_common(2))\n",
+      "expectedOutput": "[('10.0.0.1', 3), ('10.0.0.2', 2)]",
+      "hints": [
+        "The method name says what it returns: the most common items.",
+        "counts.most_common(2)"
+      ]
+    },
+    {
+      "id": "fix-greedy-request",
+      "kind": "fix",
+      "title": "Fix the runaway request field",
+      "prompt": "<p>The pattern should capture only the quoted request, but each printed request runs on into the status and user agent. Fix the pattern so the program prints:</p><pre>GET /index.html HTTP/1.1\nPOST /login HTTP/1.1</pre>",
+      "starter": "import re\n\nlines = [\n    '\"GET /index.html HTTP/1.1\" 200 \"Mozilla/5.0\"',\n    '\"POST /login HTTP/1.1\" 302 \"curl/8.0\"',\n]\nfor line in lines:\n    request = re.search(r'\"(.*)\"', line).group(1)\n    print(request)\n",
+      "solution": "import re\n\nlines = [\n    '\"GET /index.html HTTP/1.1\" 200 \"Mozilla/5.0\"',\n    '\"POST /login HTTP/1.1\" 302 \"curl/8.0\"',\n]\nfor line in lines:\n    request = re.search(r'\"([^\"]*)\"', line).group(1)\n    print(request)\n",
+      "expectedOutput": "GET /index.html HTTP/1.1\nPOST /login HTTP/1.1",
+      "hints": [
+        ".* is greedy and runs to the last quote on the line.",
+        "Match anything except a quote: [^\"]*"
+      ]
+    },
+    {
+      "id": "trace-error-count",
+      "kind": "trace",
+      "title": "Trace the error counter",
+      "prompt": "<p>Each row shows <code>status</code> and <code>errors</code> each time one of them changes, once both exist.</p>",
+      "starter": "errors = 0\nfor status in [200, 503, 404, 200]:\n    if status // 100 in (4, 5):\n        errors = errors + 1\n",
+      "hints": [
+        "503 // 100 is 5 and 404 // 100 is 4.",
+        "200 is a success, so errors does not change."
+      ],
+      "trace": {
+        "columns": [
+          "status",
+          "errors"
+        ],
+        "rows": [
+          [
+            "200",
+            "0"
+          ],
+          [
+            "503",
+            "0"
+          ],
+          [
+            "503",
+            "1"
+          ],
+          [
+            "404",
+            "1"
+          ],
+          [
+            "404",
+            "2"
+          ],
+          [
+            "200",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-counter",
+      "kind": "refactor",
+      "title": "Count with Counter",
+      "prompt": "<p>This loop counts status codes by hand. Replace the loop with <code>collections.Counter</code>. The output must not change.</p>",
+      "starter": "statuses = [\"200\", \"404\", \"200\", \"500\", \"200\"]\ncounts = {}\nfor s in statuses:\n    if s in counts:\n        counts[s] += 1\n    else:\n        counts[s] = 1\nprint(sorted(counts.items()))\n",
+      "solution": "from collections import Counter\n\nstatuses = [\"200\", \"404\", \"200\", \"500\", \"200\"]\ncounts = Counter(statuses)\nprint(sorted(counts.items()))\n",
+      "expectedOutput": "[('200', 3), ('404', 1), ('500', 1)]",
+      "hints": [
+        "Counter takes the whole list and counts it.",
+        "from collections import Counter, then counts = Counter(statuses)"
+      ],
+      "rule": "Build counts with Counter(statuses): no for loop.",
+      "requires": [
+        "\\bCounter\\(\\s*statuses\\s*\\)"
+      ],
+      "forbids": [
+        "^\\s*for\\b"
+      ]
+    },
+    {
+      "id": "challenge-log-report",
+      "kind": "challenge",
+      "title": "The log report",
+      "prompt": "<p>Write <code>analyze(lines)</code> that parses access log lines like those in <code>LOG</code> and returns a dict with <code>requests</code> (lines that matched), <code>bad_lines</code> (lines that did not), <code>error_rate</code> (the percentage of requests with a 4xx or 5xx status, rounded to 1 decimal place, or <code>0.0</code> when there are none), <code>top_client</code> (the most frequent address, or <code>None</code>) and <code>slowest</code> (the path of the single slowest request, or <code>None</code>). The program should print:</p><pre>requests: 5\nbad_lines: 1\nerror_rate: 40.0\ntop_client: 10.0.0.1\nslowest: /api/items</pre>",
+      "starter": "LOG = [\n    '10.0.0.1 - - [27/Nov/2026:10:00:01 +0000] \"GET /index.html HTTP/1.1\" 200 512 0.020',\n    '10.0.0.2 - - [27/Nov/2026:10:00:02 +0000] \"GET /api/items HTTP/1.1\" 500 87 1.250',\n    '10.0.0.1 - - [27/Nov/2026:10:00:03 +0000] \"POST /login HTTP/1.1\" 302 - 0.110',\n    \"garbage line from a broken proxy\",\n    '10.0.0.3 - - [27/Nov/2026:10:00:05 +0000] \"GET /missing HTTP/1.1\" 404 0 0.005',\n    '10.0.0.1 - - [27/Nov/2026:10:00:06 +0000] \"GET /api/items HTTP/1.1\" 200 2048 0.840',\n]\n\n# Define analyze(lines)\n\nfor key, value in analyze(LOG).items():\n    print(f\"{key}: {value}\")\n",
+      "solution": "import re\nfrom collections import Counter\n\nLOG = [\n    '10.0.0.1 - - [27/Nov/2026:10:00:01 +0000] \"GET /index.html HTTP/1.1\" 200 512 0.020',\n    '10.0.0.2 - - [27/Nov/2026:10:00:02 +0000] \"GET /api/items HTTP/1.1\" 500 87 1.250',\n    '10.0.0.1 - - [27/Nov/2026:10:00:03 +0000] \"POST /login HTTP/1.1\" 302 - 0.110',\n    \"garbage line from a broken proxy\",\n    '10.0.0.3 - - [27/Nov/2026:10:00:05 +0000] \"GET /missing HTTP/1.1\" 404 0 0.005',\n    '10.0.0.1 - - [27/Nov/2026:10:00:06 +0000] \"GET /api/items HTTP/1.1\" 200 2048 0.840',\n]\n\nLINE = re.compile(\n    r'(?P<ip>\\S+) \\S+ \\S+ \\[[^\\]]+\\] \"[A-Z]+ (?P<path>\\S+) [^\"]*\" '\n    r'(?P<status>\\d{3}) (?:\\d+|-) (?P<seconds>[\\d.]+)$'\n)\n\ndef analyze(lines):\n    clients = Counter()\n    requests = bad = errors = 0\n    slowest, worst = None, -1.0\n    for line in lines:\n        m = LINE.search(line.strip())\n        if not m:\n            bad += 1\n            continue\n        requests += 1\n        clients[m[\"ip\"]] += 1\n        if int(m[\"status\"]) // 100 in (4, 5):\n            errors += 1\n        seconds = float(m[\"seconds\"])\n        if seconds > worst:\n            slowest, worst = m[\"path\"], seconds\n    return {\n        \"requests\": requests,\n        \"bad_lines\": bad,\n        \"error_rate\": round(errors / requests * 100, 1) if requests else 0.0,\n        \"top_client\": clients.most_common(1)[0][0] if clients else None,\n        \"slowest\": slowest,\n    }\n\nfor key, value in analyze(LOG).items():\n    print(f\"{key}: {value}\")\n",
+      "expectedOutput": "requests: 5\nbad_lines: 1\nerror_rate: 40.0\ntop_client: 10.0.0.1\nslowest: /api/items",
+      "hints": [
+        "Compile one pattern with named groups for ip, path, status and seconds; the size can be \\d+ or a dash.",
+        "Count with Counter and plain integers, and guard the rate and the top client when nothing matched."
+      ],
+      "tests": "empty = analyze([])\nassert empty == {\"requests\": 0, \"bad_lines\": 0, \"error_rate\": 0.0, \"top_client\": None, \"slowest\": None}, \"An empty log needs a calm report.\"\nassert analyze([\"junk\", \"more junk\"])[\"bad_lines\"] == 2, \"Every unmatched line is counted.\"\nassert analyze(LOG[:1])[\"error_rate\"] == 0.0, \"A single 200 has no errors.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Project: Web Server Log Analyzer",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = project__web_server_log_analyzer_val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "log_line = '192.168.1.1 - - [18/Sep/2026:08:00:00] \"GET /api/health\" 200'\nstatus_code = log_line.split()[-1]\nprint(\"Response status:\", status_code)",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "SIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "SIEM platforms (Datadog, Elastic, Cloudflare Analytics) parse gigabytes of edge access logs per second to block DDoS attacks."
-    }
-  ],
-  "key_takeaways": [
-    "🟢 Foundation: Master core Project: Web Server Log Analyzer syntax and mental models before moving to edge cases.",
-    "🟡 Building Up: Apply idiomatic Python patterns and clean functional design to everyday tasks.",
-    "🔴 Mastery: Understand CPython execution mechanics, memory tradeoffs, and production resilience."
-  ],
-  "keyTakeaways": [
-    "🟢 Foundation: Master core Project: Web Server Log Analyzer syntax and mental models before moving to edge cases.",
-    "🟡 Building Up: Apply idiomatic Python patterns and clean functional design to everyday tasks.",
-    "🔴 Mastery: Understand CPython execution mechanics, memory tradeoffs, and production resilience."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

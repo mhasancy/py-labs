@@ -3,213 +3,178 @@
   "questions": [
     {
       "id": "errors-exceptions-q1",
-      "q": "Which exception is raised by 5 / 0?",
+      "q": "When is a SyntaxError reported?",
       "options": [
-        "TypeError",
-        "ZeroDivisionError",
-        "ValueError",
-        "KeyError"
+        "Before any line of the program runs",
+        "After the program has finished",
+        "Only when the faulty line is reached",
+        "Only inside functions"
       ],
-      "answer": 1,
-      "explain": "Division by zero raises ZeroDivisionError.",
+      "answer": 0,
+      "explain": "Python checks the whole file for valid syntax before running it, so nothing runs at all.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "errors-exceptions-q2",
-      "q": "When does a try block's else block run?",
+      "q": "Which line of a traceback should you read first?",
       "options": [
-        "Only after an exception",
-        "Before try",
-        "When no exception occurs",
-        "Never"
+        "The first line",
+        "The last line, with the exception type and message",
+        "The line in the middle",
+        "The longest line"
       ],
-      "answer": 2,
-      "explain": "The else block runs if the try block finishes without an exception.",
-      "difficulty": "medium",
+      "answer": 1,
+      "explain": "The last line names the exception and explains it; the lines above show where it happened.",
+      "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "errors-exceptions-q3",
-      "q": "What should a custom exception class inherit from?",
+      "q": "What does this print?<pre>data = {\"a\": 1}\nprint(data.get(\"b\", 0))</pre>",
       "options": [
-        "object only",
-        "Exception",
-        "str",
-        "list"
+        "None",
+        "KeyError",
+        "0",
+        "b"
       ],
-      "answer": 1,
-      "explain": "Custom exceptions normally inherit from Exception.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q4",
-      "q": "What does this print?<pre>try:\n    print(12 / 3)\nexcept ZeroDivisionError:\n    print('No division')\nelse:\n    print('Done')</pre>",
-      "options": [
-        "4.0\nDone",
-        "4\nDone",
-        "No division",
-        "Done"
-      ],
-      "answer": 0,
-      "explain": "The division succeeds, so the try block prints 4.0 and the else block runs afterwards.",
+      "answer": 2,
+      "explain": "get returns the default for a missing key instead of raising KeyError.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
+      "id": "errors-exceptions-q4",
+      "q": "True or false: int(\"7.5\") raises a ValueError.",
+      "answer": true,
+      "explain": "int accepts strings of whole numbers only; \"7.5\" has the right type but an unusable value.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
       "id": "errors-exceptions-q5",
-      "q": "What does this print?<pre>try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\nfinally:\n    print('Finished')</pre>",
+      "q": "What does this print?<pre>items = [10, 20, 30]\nprint(items[len(items) - 1])</pre>",
       "options": [
-        "Finished",
-        "Not a number",
-        "ValueError",
-        "Not a number\nFinished"
+        "IndexError: list index out of range",
+        "20",
+        "3",
+        "30"
       ],
       "answer": 3,
-      "explain": "int('cat') raises ValueError, so the except block runs. The finally block then runs whether or not an exception occurred.",
+      "explain": "len(items) - 1 is 2, the last valid position.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
       "id": "errors-exceptions-q6",
-      "q": "What does this print?<pre>class SmallNumberError(Exception):\n    pass\n\ntry:\n    raise SmallNumberError('Too small')\nexcept SmallNumberError as error:\n    print(error)</pre>",
+      "q": "What does this print?<pre>print(1 / 0)</pre>",
       "options": [
-        "Too small",
-        "SmallNumberError",
-        "Exception",
-        "Nothing"
+        "ZeroDivisionError: division by zero",
+        "inf",
+        "0",
+        "None"
       ],
       "answer": 0,
-      "explain": "The raised exception carries the message 'Too small', and printing error prints that message.",
+      "explain": "Dividing by zero raises ZeroDivisionError with the message division by zero.",
       "difficulty": "medium",
       "kind": "predict-output"
     },
     {
       "id": "errors-exceptions-q7",
-      "q": "Which line is the bug in this code for handling invalid number text?\ntry:\n    value = int('cat')\nexcept TypeError:\n    print('Bad number')",
+      "q": "This raises TypeError: can only concatenate str (not \"int\") to str. Which line is the real cause?<pre>count = len(['a', 'b'])\nlabel = 'Items: '\nprint(label + count)</pre>",
       "options": [
-        "try:",
-        "value = int('cat')",
-        "except TypeError:",
-        "print('Bad number')"
+        "count = len(['a', 'b'])",
+        "label = 'Items: '",
+        "print(label + count)",
+        "All three lines"
       ],
       "answer": 2,
-      "explain": "int('cat') raises ValueError, not TypeError. The except clause should be except ValueError:.",
+      "explain": "The last line adds a string and an int; converting with str(count) or using an f-string fixes it.",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
       "id": "errors-exceptions-q8",
-      "q": "Which statement correctly raises a custom exception named TooYoungError?",
+      "q": "Which snippet is valid Python and would not cause a SyntaxError?",
       "options": [
-        "TooYoungError('Too young')",
-        "except TooYoungError('Too young')",
-        "print TooYoungError('Too young')",
-        "raise TooYoungError('Too young')"
+        "if x > 3\n    print(x)",
+        "for i in range(3):\n    print(i)",
+        "print('hi'",
+        "def f()\n    return 1"
       ],
-      "answer": 3,
-      "explain": "raise tells Python to create and raise the exception. Merely writing the exception call does not raise it.",
+      "answer": 1,
+      "explain": "The for loop has its colon and indented body; the others miss a colon or a closing bracket.",
       "difficulty": "medium",
       "kind": "syntax"
     },
     {
       "id": "errors-exceptions-q9",
-      "q": "Why is except Exception: usually less helpful than except ValueError: when converting text with int()?",
+      "q": "Which of these raise an exception? Choose all that apply.",
       "options": [
-        "It only handles syntax errors",
-        "It runs after finally",
-        "It can hide unrelated problems",
-        "It prevents the conversion"
+        "int('42')",
+        "[1, 2][2]",
+        "{'a': 1}['a']",
+        "'abc'.upper()",
+        "len(5)"
       ],
-      "answer": 2,
-      "explain": "A broad Exception handler can catch mistakes you did not intend to handle. A specific ValueError handler keeps other bugs visible.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "answer": [
+        1,
+        4
+      ],
+      "explain": "Position 2 is out of range and len cannot measure an int; the other three work.",
+      "difficulty": "medium",
+      "kind": "multi-select"
     },
     {
       "id": "errors-exceptions-q10",
-      "q": "A try block raises an exception that its except clause does not match. What happens to the finally block?",
-      "options": [
-        "It runs only if else runs",
-        "It is skipped",
-        "It changes the exception type",
-        "It still runs"
+      "q": "Fill the blank so the program prints False instead of raising an error.",
+      "code": "stock = {\"pen\": 3}\nprint(\"ink\" ____ stock)",
+      "answer": [
+        "in"
       ],
-      "answer": 3,
-      "explain": "finally runs whether the try block succeeds or fails, including when an exception is not handled there.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "output": "False",
+      "explain": "The in operator checks for a key without looking it up, so it never raises KeyError.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "errors-exceptions-q11",
-      "q": "Which base class sits at the very root of Python's exception hierarchy?",
-      "options": [
-        "Exception",
-        "BaseException",
-        "RootError",
-        "SystemError"
+      "q": "Put the lines in order so the program prints 2.5 without dividing by zero.",
+      "lines": [
+        "values = [2, 3]",
+        "if len(values) > 0:",
+        "    mean = sum(values) / len(values)",
+        "    print(mean)"
       ],
-      "answer": 1,
-      "explain": "BaseException is the root of the entire exception hierarchy. KeyboardInterrupt, SystemExit, and Exception inherit from it.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "2.5",
+      "explain": "The list must exist before it is checked, and the division and print belong inside the guard.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "errors-exceptions-q12",
-      "q": "Why does 'except LookupError:' catch both IndexError and KeyError?",
-      "options": [
-        "Because they have the same string name",
-        "Because issubclass(IndexError, LookupError) and issubclass(KeyError, LookupError) are both True",
-        "Because Python converts all IndexErrors into KeyErrors",
-        "It only catches KeyError, not IndexError"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(type(3 / 2).__name__)",
+          "output": "float"
+        },
+        {
+          "code": "print('5' * 2)",
+          "output": "55"
+        },
+        {
+          "code": "print([1, 2, 3][-1])",
+          "output": "3"
+        },
+        {
+          "code": "print({'a': 1}.get('z'))",
+          "output": "None"
+        }
       ],
-      "answer": 1,
-      "explain": "Exception catching evaluates inheritance using issubclass(); since both inherit from LookupError, both are caught.",
+      "explain": "True division gives a float, multiplying a string repeats it, -1 is the last position, and get returns None for a missing key.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q13",
-      "q": "What dangerous side effect occurs if a finally block executes a return statement while an exception is active?",
-      "options": [
-        "It causes a SegmentationFault",
-        "It silently suppresses and swallows the active exception",
-        "It raises a FinallyReturnError",
-        "It converts the exception into a warning"
-      ],
-      "answer": 1,
-      "explain": "Executing return inside finally discards any active exception that was raised in the try or except blocks.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q14",
-      "q": "Which built-in function tests whether an exception object 'e' belongs to a specific class or tuple of classes?",
-      "options": [
-        "isinstance(e, ExceptionClass)",
-        "type(e) == ExceptionClass only",
-        "e.has_type(ExceptionClass)",
-        "check_error(e, ExceptionClass)"
-      ],
-      "answer": 0,
-      "explain": "isinstance(e, ExceptionClass) returns True if e is an instance of ExceptionClass or any subclass thereof.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q15",
-      "q": "Why should custom application exceptions inherit from Exception rather than BaseException?",
-      "options": [
-        "BaseException cannot be raised",
-        "Inheriting from BaseException bypasses standard 'except Exception:' handlers and can block SystemExit signals",
-        "Exception executes faster in Python",
-        "Custom classes are not allowed to inherit from BaseException"
-      ],
-      "answer": 1,
-      "explain": "BaseException is reserved for system-terminating events like KeyboardInterrupt; application code should inherit from Exception.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

@@ -1,0 +1,303 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join, relative, sep } from "node:path";
+import { describe, expect, it } from "vite-plus/test";
+
+/**
+ * The speed and hierarchy rules of docs/DESIGN_SYSTEM.md (Speed, Code, Headings)
+ * that a machine can hold. Each one is here because breaking it once made a page
+ * slow or wrong (docs/TASTE_AUDIT.md). When a rule fails, change the code; change
+ * the rule only together with the document, with the owner's agreement.
+ */
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const srcDir = join(root, "src");
+
+function sources(dir: string, pattern: RegExp): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return sources(full, pattern);
+    return pattern.test(entry.name) ? [full] : [];
+  });
+}
+const read = (file: string) => ({ name: relative(srcDir, file).split(sep).join("/"), text: readFileSync(file, "utf8").replace(/\r\n/g, "\n") });
+const code = sources(srcDir, /\.tsx?$/).map(read);
+const styles = sources(join(srcDir, "app"), /\.css$/).map(read);
+const client = code.filter(file => /^["']use client["']/.test(file.text));
+const find = (files: typeof code, pattern: RegExp, allowed: string[] = []) =>
+  files.filter(file => !allowed.includes(file.name) && pattern.test(file.text)).map(file => file.name);
+
+describe("what a page downloads", () => {
+  it("links through components/link.tsx, which prefetches on intent", () => {
+    expect(find(code, /from ["']next\/link["']/, ["components/link.tsx"])).toEqual([]);
+  });
+
+  it("uses no animation or 3D library", () => {
+    expect(find(code, /from ["'](?:motion|framer-motion|three|gsap|@react-three)(?:\/|["'])|import\(["'](?:motion|three|gsap)/)).toEqual([]);
+  });
+
+  it("keeps server-sized modules out of client components, however deep the import", () => {
+    const byName = new Map(code.map(file => [file.name, file]));
+    const heavy = new Set(["zod", "content/index.ts", "lib/version.ts", "lib/assessment-contract.ts", "lib/notification-validation.ts"]);
+    const resolve = (from: string, target: string) => {
+      const base = target.startsWith("@/") ? target.slice(2) : target.startsWith(".") ? join(dirname(from), target).split(sep).join("/") : null;
+      if (base === null) return target;
+      return [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find(name => byName.has(name)) ?? target;
+    };
+    /** Static value imports only: types are erased, and an action's client side is a stub. */
+    const imports = (name: string) => {
+      const file = byName.get(name);
+      if (!file || /^["']use server["']/.test(file.text)) return [];
+      return [...file.text.matchAll(/^(?:import|export) (?!type )(?:[^;"']*? from )?["']([^"']+)["']/gm)]
+        .filter(match => !/^(?:import|export) \{(?:\s*type [^,}]+,?)+\s*\}/.test(match[0]))
+        .map(match => resolve(name, match[1]));
+    };
+    const offenders: string[] = [];
+    for (const file of client) {
+      const seen = new Set<string>([file.name]);
+      const queue: string[][] = [[file.name]];
+      while (queue.length) {
+        const path = queue.shift()!;
+        const last = path[path.length - 1];
+        if (heavy.has(last)) {
+          offenders.push(path.join(" > "));
+          continue;
+        }
+        for (const next of imports(last)) if (!seen.has(next)) { seen.add(next); queue.push([...path, next]); }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("loads menus, popovers and dialogs of the shell on demand", () => {
+    const shell = ["app/layout.tsx", "components/shell/site-header.tsx", "components/shell/menus.tsx", "components/notification-bell.tsx",
+      "components/feedback-button.tsx", "components/font-size-control.tsx", "components/nav-tooltip.tsx", "components/ui.tsx"];
+    const files = code.filter(file => shell.includes(file.name));
+    expect(files.map(file => file.name).sort()).toEqual([...shell].sort());
+    expect(find(files, /components\/ui\/(?:dropdown-menu|popover|dialog|select|toast|toaster|tooltip)["']/)).toEqual([]);
+  });
+});
+
+describe("what a page does while it scrolls and rests", () => {
+  it("never makes body or html the subject of :has()", () => {
+    expect(find(styles, /(?:^|[\s,{}])(?:html|body|:root)(?:\[[^\]]*\]|\.[\w-]+)*:has\(/)).toEqual([]);
+  });
+
+  it("listens to scrolling through useScrollFrame, so a frame lays the page out once", () => {
+    const listens = /addEventListener\(\s*["']scroll["']/;
+    expect(find(code, listens, [
+      "components/flow/use-scroll-frame.ts", // the one shared listener
+      "components/flow/lesson-field.tsx", // the canvas: reads scrollY only
+      "components/nav-scroll-hide.tsx", // reads scrollY only
+      "components/back-to-top.tsx", // reads scrollY only
+      "components/nav-tooltip.tsx", // closes the label
+    ])).toEqual([]);
+  });
+
+  it("builds snippet editors one at a time, near the screen", () => {
+    const editor = code.find(file => file.name === "components/code.tsx")!.text;
+    expect(editor).toContain("buildWhenNear(");
+    expect(editor.indexOf("CodeMirror(host")).toBeGreaterThan(editor.indexOf("buildWhenNear(host"));
+  });
+});
+
+describe("type and space", () => {
+  // Home, the shell around it and the parts it shares stand as the owner approved them; the scale is taken from them.
+  const home = /^(?:app\/page|components\/(?:shell|home|flow)\/.*|components\/(?:home-logo-link|nav-xp-badge|nav-tooltip|ui\/dropdown-menu|search-typewriter|notification-bell-trigger|menu-triggers|dock-triggers|signup-benefits|python-code)|components\/run-it\/(?:section-head|code-window|minimap)|components\/ui\/button)\.tsx$/;
+  const pages = code.filter(file => !home.test(file.name)).filter(file => /^(?:app|components)\//.test(file.name) && file.name.endsWith(".tsx"));
+  /** Every class written in a string of a component, with its variants cut off. */
+  const classes = (file: { text: string }) => [...file.text.matchAll(/["`]([^"`\n]*)["`]/g)]
+    .flatMap(match => match[1].split(/[\s${}]+/))
+    .map(name => name.replace(/^(?:[a-z0-9*-]+(?:\[[^\]]*\])?(?:\/[a-z]+)?:|\[[^\]]*\]:)+/, ""));
+  const offenders = (wrong: (name: string) => boolean, allowed: string[] = []) =>
+    pages.flatMap(file => classes(file).filter(name => wrong(name) && !allowed.includes(`${file.name} ${name}`)).map(name => `${file.name} ${name}`));
+  const system = styles.find(file => file.name === "app/system.css")!.text;
+
+  it("sets every text in a role of the scale", () => {
+    // The Lab's sign-in callout keeps its staging title (owner, 2026-12-01).
+    expect(offenders(name => /^text-(?:[23]xs|md|lg|[2-9]?xl|work|hero|close)$/.test(name), ["app/lab/page.tsx text-xl", "app/lab/page.tsx text-lg", "app/cheatsheets/page.tsx text-xl", "app/search/page.tsx text-lg", "app/account/page.tsx text-xl"])).toEqual([]);
+    // A chip of code inside a sentence follows the sentence's size.
+    expect(offenders(name => /^text-\[[\d.]/.test(name), ["components/python-code.tsx text-[0.9em]"])).toEqual([]);
+  });
+  it("leaves line height and tracking to the role", () => {
+    // Courses keeps the staging "Not sure where to start?" rows (owner, 2026-12-01).
+    expect(offenders(name => /^leading-(?!none$|loose$)/.test(name), ["app/courses/page.tsx leading-relaxed", "app/lab/page.tsx leading-relaxed", "app/lab/page.tsx leading-snug", "app/cheatsheets/page.tsx leading-snug"])).toEqual([]);
+    // A one-time code is read digit by digit.
+    expect(offenders(name => /^tracking-/.test(name), ["components/forgot-form.tsx tracking-[0.4em]", "components/phone-form.tsx tracking-[0.35em]", "app/lab/page.tsx tracking-tight", "app/cheatsheets/page.tsx tracking-tight", "app/account/page.tsx tracking-tight"])).toEqual([]);
+  });
+  it("uses one emphasis weight: a title brings its own, everything else is semibold", () => {
+    expect(offenders(name => /^font-(?:bold|extrabold|black)$/.test(name), ["app/courses/page.tsx font-bold", "app/lab/page.tsx font-bold", "app/cheatsheets/page.tsx font-bold", "app/account/page.tsx font-bold"])).toEqual([]);
+  });
+  it("takes every space from the scale: 2 to 16px inside a component, a named step between things", () => {
+    const space = /^(?:gap|gap-x|gap-y|space-x|space-y|p[xytblrse]?|m[xytblrse]?)-(.+)$/;
+    const inside = new Set(["0", "px", "0.5", "1", "1.5", "2", "3", "4", "auto"]);
+    const between = new Set(["panel", "block", "group", "section", "band", "column", "affix", "gutter"]);
+    // The course card keeps the staging spacing by the owner's decision (2026-12-01).
+    const stagingCard = [
+      ...["gap-x-16", "gap-y-10", "py-12", "py-16", "sm:py-16", "gap-5", "gap-x-8"].map(name => `components/course-card.tsx ${name}`),
+      ...["gap-x-16", "gap-y-10", "gap-x-8", "py-5"].map(name => `app/courses/page.tsx ${name}`),
+      ...["p-5", "sm:p-6", "p-6", "gap-x-16", "py-8", "py-2.5", "space-y-10"].map(name => `app/lab/page.tsx ${name}`),
+      ...["space-y-10", "gap-x-16", "pl-12"].map(name => `app/search/page.tsx ${name}`),
+      "app/account/page.tsx gap-x-5",
+      // The lesson keeps its staging section rhythm (owner, 2026-12-01).
+      "components/lesson/lesson-body.tsx space-y-16",
+      "components/lesson/lesson-body.tsx pt-6",
+      "components/lesson/lesson-body.tsx sm:space-y-20",
+      "components/lesson/lesson-body.tsx space-y-20",
+      "components/lesson/lesson-body.tsx xl:pt-10",
+      "components/lesson/lesson-body.tsx pt-10",
+      // The certificate pages keep their staging spacing (owner, 2026-12-01).
+      "app/certificate/[courseId]/page.tsx space-y-10",
+      "app/certificate/[courseId]/page.tsx gap-x-16",
+      "app/certificate/[courseId]/page.tsx gap-y-8",
+      "app/certificate/[courseId]/page.tsx mt-5",
+      "app/certificate/[courseId]/page.tsx gap-2.5",
+      "app/certificate/[courseId]/page.tsx space-y-8",
+      "app/certificate/[courseId]/page.tsx gap-10",
+      "app/certificate/[courseId]/page.tsx p-6",
+      "app/certificate/[courseId]/page.tsx sm:p-12",
+      "app/certificate/[courseId]/page.tsx p-12",
+      "app/certificate/[courseId]/page.tsx gap-6",
+      "app/certificate/[courseId]/page.tsx gap-x-10",
+      "app/certificate/[courseId]/page.tsx gap-y-6",
+      "app/certificate/page.tsx space-y-8",
+      "app/certificate/page.tsx gap-6",
+      "app/certificate/verify/page.tsx space-y-5",
+      "app/certificate/verify/page.tsx gap-10",
+    ];
+    expect(offenders(name => {
+      const step = name.match(space)?.[1];
+      return step !== undefined && /^[\d[]|^[a-z]+$/.test(step) && !inside.has(step) && !between.has(step) && !/^\[(?:calc|var|env)/.test(step);
+    }, stagingCard)).toEqual([]);
+  });
+  it("takes every corner and shadow from the scale", () => {
+    // The Lab keeps its staging task ticks (owner, 2026-12-01).
+    expect(offenders(name => /^rounded(?:-[trblse]{1,2})?(?:-(?:xl|2xl|3xl|4xl)|-\[.*\])?$/.test(name) && !/^rounded-[trblse]{1,2}$/.test(name), ["app/lab/page.tsx rounded-[1px]"])).toEqual([]);
+    expect(offenders(name => /^shadow-(?!card$|none$|xs$)[a-z0-9]+$/.test(name))).toEqual([]);
+  });
+  it("switches Tailwind's own sizes off, so one off the scale cannot compile", () => {
+    for (const off of ["--text-*: initial", "--leading-*: initial", "--tracking-*: initial"]) expect(system).toContain(off);
+    const elsewhere = styles.filter(file => file.name !== "app/system.css");
+    expect(find(elsewhere, /@theme[^{]*\{[^}]*--(?:text-(?:\w+):|spacing-)/)).toEqual([]);
+    // Style sheets read the roles too. em follows the text around it; the wordmark fills its box.
+    const sizes = elsewhere.flatMap(file => [...file.text.matchAll(/(?<![-\w])font-size: ([^;]+);/g)].map(match => `${file.name} ${match[1]}`));
+    expect(sizes.filter(size => !size.startsWith("app/flow.css")).filter(size => !/var\(--text-[a-z]+\)$|em$|inherit$|cqi$|var\(--font-scale, 1\)\)$|var\(--editor-font-size, [^)]*\)+$/.test(size) || /[\d.]rem$/.test(size))).toEqual([]);
+  });
+  it("keeps each step clearly above the one under it, on a phone and on a desktop", () => {
+    const at = (token: string, width: number) => {
+      const value = system.match(new RegExp(`--${token}: ([^;]+);`))![1];
+      const rem = (text: string) => text.split("+").reduce((sum, part) => sum + (part.includes("vw") ? (parseFloat(part) * width) / 100 : parseFloat(part) * 16), 0);
+      const clamp = value.match(/^clamp\(([^,]+), ([^,]+), ([^)]+)\)$/);
+      return clamp ? Math.min(Math.max(rem(clamp[1]), rem(clamp[2])), rem(clamp[3])) : rem(value);
+    };
+    const ladder = (names: string[], width: number, ratio: number) => {
+      for (let index = 1; index < names.length; index += 1)
+        expect(at(names[index], width) / at(names[index - 1], width), `${names[index]} over ${names[index - 1]} at ${width}`).toBeGreaterThanOrEqual(ratio);
+    };
+    for (const width of [390, 1366]) {
+      ladder(["text-code", "text-sm", "text-item", "text-subtitle", "text-title", "text-page", "text-headline", "text-display"], width, 1.05);
+      ladder(["spacing-panel", "spacing-block", "spacing-group", "spacing-section", "spacing-band"], width, 1.19);
+    }
+  });
+});
+
+describe("hierarchy", () => {
+  const step = /(?<![\w:-])text-(display|page|headline|title|subtitle|item|figure|lede|base|sm|xs|code)(?![\w-])/;
+  /** What each level may be. An unclassed heading takes its own step from system.css. */
+  const LEVELS: Record<number, string[]> = { 1: ["page", "headline", "display"], 2: ["title", "headline", "subtitle", "item"], 3: ["subtitle", "item"], 4: ["item"] };
+  const ONE_OFF = [
+    "app/page.tsx h2 display", // the closing line of Home
+    "app/page.tsx h3 headline", // a course on its own sheet
+    "app/dashboard/page.tsx h2 page", // the next lesson on its field, larger than a section (owner, 2026-12-01)
+    "components/quiz-runner.tsx h1 item", // the thin bar over a running quiz: the question is the page
+  ];
+  it("gives each heading level its own steps", () => {
+    const wrong: string[] = [];
+    for (const file of code) for (const match of file.text.matchAll(/<h([1-4])\b[^>]*className="([^"]*)"/g)) {
+      const size = match[2].match(step)?.[1];
+      const name = `${file.name} h${match[1]} ${size}`;
+      if (size && !LEVELS[Number(match[1])].includes(size) && !ONE_OFF.includes(name)) wrong.push(name);
+    }
+    expect(wrong).toEqual([]);
+  });
+  it("keeps display for the pages that open on a field", () => {
+    expect(find(code, /text-display/, ["app/page.tsx", "lib/utils.ts"])).toEqual([]);
+  });
+  it("stacks every page with one space between its sections", () => {
+    const own = /page-stack|page-full|page-gate|page-center|bench-wide|bench-fit|frame-xl|LegalPage|DocsClient|NotificationsPageClient|LessonView|LessonPage|<article/;
+    expect(code.filter(file => /^app\/(?:.*\/)?page\.tsx$/.test(file.name) && !own.test(file.text)).map(file => file.name)).toEqual([]);
+  });
+});
+
+describe("frame", () => {
+  it("puts every page on one grid with three inner lines", () => {
+    // The page grid is `frame` (trace.css): 3 / 9, 6 / 6 and 8 / 4, with a 2rem gap.
+    // The course card keeps the staging 5 / 7 card by the owner's decision (2026-12-01).
+    expect(find(code, /lg:grid-cols-12|xl:grid-cols-12/, ["components/course-card.tsx", "app/courses/page.tsx", "app/lab/page.tsx"])).toEqual([]);
+    // Two grids of their own, two columns wide, inside a panel and the footer.
+    expect(find(code, /(?:lg|xl):col-span-(?:1|2|5|7|10|11)(?!\d)/, ["components/lesson/activities/turtle-draw.tsx", "components/shell/site-footer.tsx", "components/course-card.tsx", "app/courses/page.tsx", "app/course/[courseId]/page.tsx"])).toEqual([]);
+  });
+  it("sets the head of a page with PageHero, so its rhythm is one", () => {
+    expect(find(code, /className="[^"]*(?<![\w-])page-head(?![\w-])/, ["components/run-it/page-hero.tsx"])).toEqual([]);
+  });
+});
+
+describe("code", () => {
+  const css = styles.find(file => file.name === "app/globals.css")!.text;
+  function luminance(hex: string): number {
+    const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return r * 0.2126 + g * 0.7152 + b * 0.0722;
+  }
+  const contrast = (a: string, b: string) => {
+    const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (high + 0.05) / (low + 0.05);
+  };
+  /** One colour laid over another: a marked line on the code ground. */
+  const over = (ink: string, ground: string, share: number) =>
+    "#" + [1, 3, 5].map(at => Math.round(parseInt(ink.slice(at, at + 2), 16) * share + parseInt(ground.slice(at, at + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("");
+  const hue = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+    const high = Math.max(r, g, b), span = high - Math.min(r, g, b);
+    if (span < 0.12) return null; // a grey has no hue to speak of
+    const raw = high === r ? ((g - b) / span) % 6 : high === g ? (b - r) / span + 2 : (r - g) / span + 4;
+    return (raw * 60 + 360) % 360;
+  };
+  const ROLES = ["fg", "keyword", "string", "number", "comment", "operator", "def", "builtin", "meta"];
+  for (const selector of [":root", ".dark"] as const) {
+    const block = css.slice(css.indexOf(`${selector} {`)).split("\n}")[0];
+    const token = (name: string): string => {
+      const [, hex, alias] = block.match(new RegExp(`--${name}: (?:(#[0-9a-f]{6})|var\\(--([a-z-]+)\\))`))!;
+      return hex ?? token(alias);
+    };
+    // Code stands on the code ground, its active line and its marked lines, and code fields on the page,
+    // a card or a popover. Light keeps AA on them (owner, 2026-12-01, Option 1), dark a step more.
+    const floor = selector === ".dark" ? 5.8 : 4.5;
+    it(`${selector}: every role of code text is read easily on every code ground`, () => {
+      for (const ground of ["code-ground", "background", "card", "popover"]) {
+        for (const role of ROLES) expect(contrast(token(`syn-${role}`), token(ground)), `${role} on ${ground}`).toBeGreaterThanOrEqual(floor);
+        expect(contrast(token("syn-line-number"), token(ground)), `line number on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+    it(`${selector}: every role of code text is read on a marked line`, () => {
+      const share = Number(block.match(/--code-mark: (\d+)%/)![1]) / 100;
+      for (const mark of ["primary", "highlight", "danger"]) for (const role of ROLES)
+        expect(contrast(token(`syn-${role}`), over(token(mark), token("code-ground"), share)), `${role} on ${mark}`).toBeGreaterThanOrEqual(4.5);
+    });
+    it(`${selector}: code stands on the ground the owner chose`, () => {
+      expect(token("code-ground")).toBe(selector === ".dark" ? token("background") : "#ffffff");
+      // Text of code on the page's grey well would fall under AA in light.
+      expect(find(code, /bg-muted[^"`]*text-syn-(?!fg)|cm-s-PyLabs[^"`]*bg-muted|<PythonCode\b[^>]*className="[^"]*bg-/)).toEqual([]);
+    });
+    it(`${selector}: no role is violet`, () => {
+      for (const role of ROLES) {
+        const at = hue(token(`syn-${role}`));
+        if (at !== null) expect(at > 245 && at < 320, `${role} at ${at}`).toBe(false);
+      }
+    });
+  }
+  it("sets all code in one face and one weight", () => {
+    expect(css).toContain("--font-mono: var(--font-jetbrains-mono)");
+    expect(css).toMatch(/--code-weight: 500;/);
+    // Outside the stylesheet: the page that renders without it, and the canvas that measures the wordmark.
+    expect(find(code, /font-family|fontFamily/, ["app/global-error.tsx", "components/flow/wordmark-lines.tsx"])).toEqual([]);
+  });
+});

@@ -8,26 +8,27 @@ import {
   SIGNUP_EASE,
 } from "../src/components/signup-benefits";
 import { ACHIEVEMENTS } from "../src/lib/achievements";
-import { XP, signupSchema } from "../src/lib/scoring";
-import { INTERVALS, MASTERED_BOX } from "../src/lib/review";
+import { signupSchema } from "../src/lib/scoring";
+import { FINAL_PASS_RATIO } from "../src/lib/assessment-contract";
 import { MAX_FILE_BYTES } from "../src/lib/storage";
-import { STATS } from "../src/content";
 
 /**
- * The signup panels promise specific things. Several of those numbers are
- * written into the sentence rather than interpolated, because "10 XP" reads
- * better than a template hole, and a sentence is exactly the kind of thing
- * nobody updates when a constant changes. These tests fail instead.
+ * The signup panels promise specific things. The file limit is written into
+ * the sentence rather than interpolated, and a sentence is exactly the kind of
+ * thing nobody updates when a constant changes. These tests fail instead.
  */
 
 const ALL = [...ACCOUNT_BENEFITS, ...SIGNUP_EASE];
 const PROSE = ALL.map((item) => `${item.title} ${item.body}`).join("\n");
 
 describe("signup benefits copy", () => {
-  it("quotes the XP awards the scoring module actually gives", () => {
-    expect(PROSE).toContain(`${XP.lessonCompleted} XP`);
-    expect(PROSE).toContain("Browser coding practice earns no assessment XP");
-    expect(PROSE).not.toContain("passing an exercise 25");
+  it("names no XP amounts, which the XP table owns, and pays nothing for practice", () => {
+    expect(PROSE).not.toMatch(/\d+\s*XP/);
+    expect(PROSE).toContain("Lab practice earns none");
+  });
+
+  it("quotes the real certificate pass mark", () => {
+    expect(PROSE).toContain(`pass at ${Math.round(FINAL_PASS_RATIO * 100)}%`);
   });
 
   it("quotes the real per-file upload limit", () => {
@@ -35,41 +36,8 @@ describe("signup benefits copy", () => {
     expect(PROSE).toContain(`${megabytes} MB per file`);
   });
 
-  it("lists the review intervals in the order the queue uses them", () => {
-    const minute = 60_000;
-    const spoken = [
-      "ten minutes",
-      "four hours",
-      "a day",
-      "three days",
-      "a week",
-    ];
-    const expectedMs = [
-      10 * minute,
-      4 * 60 * minute,
-      24 * 60 * minute,
-      3 * 24 * 60 * minute,
-      7 * 24 * 60 * minute,
-    ];
-    // The copy names the first five boxes; the last two are deliberately left
-    // out because "sixteen days, thirty-five days" is not a selling point.
-    expect(INTERVALS.slice(0, 5)).toEqual(expectedMs);
-    expect(MASTERED_BOX).toBe(INTERVALS.length - 1);
-
-    let cursor = -1;
-    for (const phrase of spoken) {
-      const at = PROSE.indexOf(phrase, cursor + 1);
-      expect(at, `"${phrase}" missing or out of order`).toBeGreaterThan(cursor);
-      cursor = at;
-    }
-  });
-
-  it("quotes the badge count and the content totals", () => {
+  it("quotes the badge count", () => {
     expect(PROSE).toContain(`${ACHIEVEMENTS.length} badges`);
-    expect(PROSE).toContain(String(STATS.lessons));
-    expect(PROSE).toContain(String(STATS.exercises));
-    expect(PROSE).toContain(String(STATS.questions));
-    expect(PROSE).toContain(String(STATS.referenceEntries));
   });
 
   it("promises no email address, which the signup schema must honour", () => {

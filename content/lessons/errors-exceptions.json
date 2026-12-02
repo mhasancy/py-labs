@@ -1,329 +1,8 @@
 {
   "id": "errors-exceptions",
-  "title": "Syntax Errors vs Runtime Exceptions",
-  "module": "next-steps",
-  "order": 1,
-  "readingTime": 25,
-  "description": "Master error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.",
-  "prerequisites": [
-    "functions",
-    "if-else"
-  ],
-  "learningObjectives": [
-    "Distinguish compile-time SyntaxError from runtime exceptions evaluated during bytecode execution",
-    "Navigate the CPython exception class hierarchy rooted in BaseException and Exception",
-    "Understand how exception matching relies on issubclass() and polymorphic inheritance",
-    "Orchestrate deterministic error recovery using try, except, else, and finally blocks",
-    "Author expressive domain-specific custom exception classes derived from Exception",
-    "Identify and eliminate dangerous antipatterns such as bare except clauses and exception swallowing"
-  ],
-  "references": [
-    "builtin-isinstance",
-    "builtin-issubclass"
-  ],
-  "sections": [
-    {
-      "id": "syntax-errors-vs-exceptions",
-      "title": "Syntax Errors vs Runtime Exceptions",
-      "content": "<p>When Python processes a script, execution occurs in two primary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python's parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Syntax Error vs Runtime Exception",
-          "code": "# 1. Runtime Exception: valid syntax, but fails at runtime\ntry:\n    quotient = 10 / 0\nexcept ZeroDivisionError as err:\n    print(\"Runtime exception caught:\", err)\n\n# 2. Inspecting the exception type\nprint(\"Exception class name:\", type(err).__name__)\nprint(\"Is it an ArithmeticError?\", isinstance(err, ArithmeticError))",
-          "output": "Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True",
-          "explanation": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process."
-        }
-      ]
-    },
-    {
-      "id": "exception-hierarchy-issubclass",
-      "title": "The Python Exception Hierarchy & issubclass()",
-      "content": "<p>In Python, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup\n ├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</code></pre><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p>",
-      "codeExamples": [
-        {
-          "title": "Polymorphic Exception Catching with issubclass()",
-          "code": "# Demonstrating exception inheritance relationships\nprint(\"ZeroDivisionError -> ArithmeticError?\", issubclass(ZeroDivisionError, ArithmeticError))\nprint(\"KeyError -> LookupError?\", issubclass(KeyError, LookupError))\nprint(\"IndexError -> LookupError?\", issubclass(IndexError, LookupError))\n\n# Catching multiple distinct errors via their common parent\ndef safe_fetch(collection, key):\n    try:\n        return collection[key]\n    except LookupError as err:\n        return f\"Lookup failed: {type(err).__name__}\"\n\nprint(safe_fetch([10, 20, 30], 99))   # IndexError -> LookupError\nprint(safe_fetch({'a': 1}, 'missing')) # KeyError -> LookupError",
-          "output": "ZeroDivisionError -> ArithmeticError? True\nKeyError -> LookupError? True\nIndexError -> LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError",
-          "explanation": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types."
-        }
-      ]
-    },
-    {
-      "id": "try-except-else-finally",
-      "title": "The Full try / except / else / finally Lifecycle",
-      "content": "<p>Python's <code>try</code> statement provides four interconnected clauses, each with a deterministic role:</p><ul><li><strong><code>try</code>:</strong> Encloses the code block that might raise an exception. Keep this block as minimal as possible to avoid accidentally catching unintended errors.</li><li><strong><code>except ExceptionType as err</code>:</strong> Executes only if a matching exception was raised within <code>try</code>. Multiple <code>except</code> blocks can be chained from most specific to least specific.</li><li><strong><code>else</code>:</strong> Executes <strong>only if no exceptions were raised</strong> in the <code>try</code> block. Use <code>else</code> for code that must run on success, keeping the <code>try</code> block narrow.</li><li><strong><code>finally</code>:</strong> Guaranteed to execute under <strong>all circumstances</strong>—whether the <code>try</code> block succeeded, failed, returned, or raised an unhandled exception. Ideal for resource deallocation, closing database sockets, or clearing temporary locks.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Complete Flow Control Demonstration",
-          "code": "def process_transaction(amount, balance):\n    try:\n        print(\"[1] Attempting debit...\")\n        if amount <= 0:\n            raise ValueError(\"Amount must be positive\")\n        new_balance = balance - amount\n    except ValueError as err:\n        print(f\"[2] Validation failed: {err}\")\n        return None\n    else:\n        print(\"[3] Debit approved! New balance:\", new_balance)\n        return new_balance\n    finally:\n        print(\"[4] Transaction audit log entry written.\")\n\nprint(\"--- Successful Run ---\")\nprocess_transaction(50, 200)\n\nprint(\"\\n--- Erroneous Run ---\")\nprocess_transaction(-10, 200)",
-          "output": "--- Successful Run ---\n[1] Attempting debit...\n[3] Debit approved! New balance: 150\n[4] Transaction audit log entry written.\n\n--- Erroneous Run ---\n[1] Attempting debit...\n[2] Validation failed: Amount must be positive\n[4] Transaction audit log entry written.",
-          "explanation": "In both cases, finally runs reliably, ensuring audit records are written regardless of success or failure."
-        }
-      ]
-    },
-    {
-      "id": "custom-domain-exceptions",
-      "title": "Crafting Custom Domain Exceptions",
-      "content": "<p>Production applications should define custom, domain-specific exception classes rather than relying solely on generic built-ins like <code>ValueError</code> or <code>RuntimeError</code>. Custom exceptions clarify application architecture and allow client code to handle specific business failures cleanly.</p><h4>Best Practices for Custom Exceptions:</h4><ul><li><strong>Always inherit from <code>Exception</code>:</strong> Never inherit from <code>BaseException</code> directly. Inheriting from <code>BaseException</code> prevents standard <code>except Exception:</code> clauses from catching your error and can interfere with system interrupt signals.</li><li><strong>Establish an Application Base Exception:</strong> Create a top-level base class for your library (e.g. <code>class PyLabsError(Exception): pass</code>), and have all specific domain errors inherit from it. This allows consumers to catch all errors from your package with a single clause.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Hierarchical Domain Exception Design",
-          "code": "# Package base exception\nclass AppError(Exception):\n    \"\"\"Base exception for all application errors.\"\"\"\n    pass\n\nclass AuthenticationError(AppError):\n    \"\"\"Raised when token or password verification fails.\"\"\"\n    pass\n\nclass RateLimitExceeded(AppError):\n    \"\"\"Raised when API rate limit is exceeded.\"\"\"\n    def __init__(self, retry_after: int):\n        super().__init__(f\"Rate limit exceeded. Retry after {retry_after} seconds.\")\n        self.retry_after = retry_after\n\ntry:\n    raise RateLimitExceeded(retry_after=60)\nexcept AppError as err:\n    print(\"Application error caught:\", err)\n    if isinstance(err, RateLimitExceeded):\n        print(f\"Sleeping for {err.retry_after} seconds...\")",
-          "output": "Application error caught: Rate limit exceeded. Retry after 60 seconds.\nSleeping for 60 seconds...",
-          "explanation": "Custom exceptions can store structured attributes (such as retry_after) that callers inspect to make intelligent recovery decisions."
-        }
-      ]
-    },
-    {
-      "id": "antipatterns-and-pitfalls",
-      "title": "Exception Antipatterns: Bare Excepts & Masked Bugs",
-      "content": "<p>Improper exception handling is a leading cause of production bugs. Avoid these critical antipatterns:</p><ul><li><strong>Bare <code>except:</code> Clause:</strong> Writing <code>try: ... except: pass</code> catches <em>all</em> exceptions, including <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and memory errors, making it impossible to stop scripts with Ctrl+C.</li><li><strong>Exception Swallowing (Pokemon Exception Handling):</strong> Catching <code>except Exception: pass</code> without logging masks syntax typos, <code>NameError</code> bugs, and logical flaws.</li><li><strong>Returning in <code>finally</code>:</strong> If a <code>finally</code> block executes a <code>return</code> or <code>break</code> statement, any active exception currently being raised is silently discarded!</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Demonstrating the 'Returning in finally' Pitfall",
-          "code": "def dangerous_function():\n    try:\n        raise RuntimeError(\"Database connection failed!\")\n    finally:\n        # DANGEROUS: return in finally silences the active RuntimeError!\n        return \"SILENT_MASK\"\n\nresult = dangerous_function()\nprint(\"Result of dangerous call:\", result)",
-          "output": "Result of dangerous call: SILENT_MASK",
-          "explanation": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block."
-        }
-      ]
-    }
-  ],
-  "summary": "Distinguish compile-time parser errors from runtime crashes and interpret traceback callstacks.",
-  "keyTakeaways": [
-    "SyntaxError occurs at compile time; runtime exceptions occur while evaluating bytecode.",
-    "All standard application exceptions inherit from Exception, which inherits from BaseException.",
-    "Exception matching is polymorphic: except LookupError catches both IndexError and KeyError.",
-    "The else block runs only if no exception occurred; finally runs unconditionally.",
-    "Always inherit custom exceptions from Exception, never directly from BaseException.",
-    "Never use bare except: or silent except Exception: pass clauses; they mask critical bugs.",
-    "Never execute return statements inside finally blocks; doing so silently swallows exceptions."
-  ],
-  "quiz": [
-    {
-      "id": "errors-exceptions-q1",
-      "q": "Which exception is raised by 5 / 0?",
-      "options": [
-        "TypeError",
-        "ZeroDivisionError",
-        "ValueError",
-        "KeyError"
-      ],
-      "answer": 1,
-      "explain": "Division by zero raises ZeroDivisionError.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q2",
-      "q": "When does a try block's else block run?",
-      "options": [
-        "Only after an exception",
-        "Before try",
-        "When no exception occurs",
-        "Never"
-      ],
-      "answer": 2,
-      "explain": "The else block runs if the try block finishes without an exception.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q3",
-      "q": "What should a custom exception class inherit from?",
-      "options": [
-        "object only",
-        "Exception",
-        "str",
-        "list"
-      ],
-      "answer": 1,
-      "explain": "Custom exceptions normally inherit from Exception.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q4",
-      "q": "What does this print?<pre>try:\n    print(12 / 3)\nexcept ZeroDivisionError:\n    print('No division')\nelse:\n    print('Done')</pre>",
-      "options": [
-        "4.0\nDone",
-        "4\nDone",
-        "No division",
-        "Done"
-      ],
-      "answer": 0,
-      "explain": "The division succeeds, so the try block prints 4.0 and the else block runs afterwards.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "errors-exceptions-q5",
-      "q": "What does this print?<pre>try:\n    int('cat')\nexcept ValueError:\n    print('Not a number')\nfinally:\n    print('Finished')</pre>",
-      "options": [
-        "Finished",
-        "Not a number",
-        "ValueError",
-        "Not a number\nFinished"
-      ],
-      "answer": 3,
-      "explain": "int('cat') raises ValueError, so the except block runs. The finally block then runs whether or not an exception occurred.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "errors-exceptions-q6",
-      "q": "What does this print?<pre>class SmallNumberError(Exception):\n    pass\n\ntry:\n    raise SmallNumberError('Too small')\nexcept SmallNumberError as error:\n    print(error)</pre>",
-      "options": [
-        "Too small",
-        "SmallNumberError",
-        "Exception",
-        "Nothing"
-      ],
-      "answer": 0,
-      "explain": "The raised exception carries the message 'Too small', and printing error prints that message.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "errors-exceptions-q7",
-      "q": "Which line is the bug in this code for handling invalid number text?\ntry:\n    value = int('cat')\nexcept TypeError:\n    print('Bad number')",
-      "options": [
-        "try:",
-        "value = int('cat')",
-        "except TypeError:",
-        "print('Bad number')"
-      ],
-      "answer": 2,
-      "explain": "int('cat') raises ValueError, not TypeError. The except clause should be except ValueError:.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug"
-    },
-    {
-      "id": "errors-exceptions-q8",
-      "q": "Which statement correctly raises a custom exception named TooYoungError?",
-      "options": [
-        "TooYoungError('Too young')",
-        "except TooYoungError('Too young')",
-        "print TooYoungError('Too young')",
-        "raise TooYoungError('Too young')"
-      ],
-      "answer": 3,
-      "explain": "raise tells Python to create and raise the exception. Merely writing the exception call does not raise it.",
-      "difficulty": "medium",
-      "kind": "syntax"
-    },
-    {
-      "id": "errors-exceptions-q9",
-      "q": "Why is except Exception: usually less helpful than except ValueError: when converting text with int()?",
-      "options": [
-        "It only handles syntax errors",
-        "It runs after finally",
-        "It can hide unrelated problems",
-        "It prevents the conversion"
-      ],
-      "answer": 2,
-      "explain": "A broad Exception handler can catch mistakes you did not intend to handle. A specific ValueError handler keeps other bugs visible.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q10",
-      "q": "A try block raises an exception that its except clause does not match. What happens to the finally block?",
-      "options": [
-        "It runs only if else runs",
-        "It is skipped",
-        "It changes the exception type",
-        "It still runs"
-      ],
-      "answer": 3,
-      "explain": "finally runs whether the try block succeeds or fails, including when an exception is not handled there.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q11",
-      "q": "Which base class sits at the very root of Python's exception hierarchy?",
-      "options": [
-        "Exception",
-        "BaseException",
-        "RootError",
-        "SystemError"
-      ],
-      "answer": 1,
-      "explain": "BaseException is the root of the entire exception hierarchy. KeyboardInterrupt, SystemExit, and Exception inherit from it.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q12",
-      "q": "Why does 'except LookupError:' catch both IndexError and KeyError?",
-      "options": [
-        "Because they have the same string name",
-        "Because issubclass(IndexError, LookupError) and issubclass(KeyError, LookupError) are both True",
-        "Because Python converts all IndexErrors into KeyErrors",
-        "It only catches KeyError, not IndexError"
-      ],
-      "answer": 1,
-      "explain": "Exception catching evaluates inheritance using issubclass(); since both inherit from LookupError, both are caught.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q13",
-      "q": "What dangerous side effect occurs if a finally block executes a return statement while an exception is active?",
-      "options": [
-        "It causes a SegmentationFault",
-        "It silently suppresses and swallows the active exception",
-        "It raises a FinallyReturnError",
-        "It converts the exception into a warning"
-      ],
-      "answer": 1,
-      "explain": "Executing return inside finally discards any active exception that was raised in the try or except blocks.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q14",
-      "q": "Which built-in function tests whether an exception object 'e' belongs to a specific class or tuple of classes?",
-      "options": [
-        "isinstance(e, ExceptionClass)",
-        "type(e) == ExceptionClass only",
-        "e.has_type(ExceptionClass)",
-        "check_error(e, ExceptionClass)"
-      ],
-      "answer": 0,
-      "explain": "isinstance(e, ExceptionClass) returns True if e is an instance of ExceptionClass or any subclass thereof.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q15",
-      "q": "Why should custom application exceptions inherit from Exception rather than BaseException?",
-      "options": [
-        "BaseException cannot be raised",
-        "Inheriting from BaseException bypasses standard 'except Exception:' handlers and can block SystemExit signals",
-        "Exception executes faster in Python",
-        "Custom classes are not allowed to inherit from BaseException"
-      ],
-      "answer": 1,
-      "explain": "BaseException is reserved for system-terminating events like KeyboardInterrupt; application code should inherit from Exception.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "errors-exceptions-q16",
-      "q": "What does this code print?<pre>try:\n    raise KeyError('user')\nexcept (ValueError, KeyError):\n    print('Intercepted')</pre>",
-      "options": [
-        "Intercepted",
-        "KeyError",
-        "ValueError",
-        "Error: tuple not allowed in except"
-      ],
-      "answer": 0,
-      "explain": "A tuple of exception classes in an except clause catches any exception matching any type in the tuple.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    }
-  ],
+  "title": "Errors and Exceptions",
+  "summary": "Read Python's error messages with confidence: tell syntax errors from runtime exceptions, read a traceback from the bottom up, and recognise the common exception types and their causes.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Create a <code>try</code>/<code>except</code> statement that tries to convert <code>'cat'</code> with <code>int()</code>. Catch <code>ValueError</code> and print <code>Not a number</code>.</p>",
     "starter": "# Write your code below\n",
@@ -337,192 +16,614 @@
     "tests": "assert 'not a number' in OUTPUT.lower(), \"Catch the conversion error and print Not a number.\"\nassert OUTPUT.strip(), \"Your except block should print a helpful message.\""
   },
   "lesson_id": "errors-exceptions",
-  "module_id": "next-steps",
+  "module_id": "errors",
+  "module": "errors",
+  "readingTime": 9,
   "enriched_content": {
-    "title": "Errors & Exceptions: Syntax Errors vs Runtime Exceptions",
+    "title": "Errors and Exceptions: Syntax Errors, Tracebacks and Common Exception Types",
     "prerequisites": [
       "functions",
-      "if-else"
+      "lists",
+      "dictionaries",
+      "file-handling"
     ],
-    "time_estimate_minutes": 25,
-    "concept_explanation": "> 💡 **Prerequisites**: `functions`, `if-else`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Errors and Exceptions?\nAn exception is like an emergency brake on a train: rather than derailing the entire system, it safely pauses execution so you can respond.\n\nMaster error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nard step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nmary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python's parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The Python Exception Hierarchy & issubclass()\n<p>In P\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nython, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n ├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</code></pre><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p>\n\n#### The Full try / except / else / finally Lifecycle\n<p>Python's <code>try</code> statement provides four interconnected clauses, each with a deterministic role:</p><ul><li><strong><code>try</code>:</strong> Encloses the code block that might raise an exception. Keep this block as minimal as possible to avoid accidentally catching unintended errors.</li><li><strong><code>except ExceptionType as err</code>:</strong> Executes only if a matching exception was raised within <code>try</code>. Multiple <code>except</code> blocks can be chained from most specific to least specific.</li><li><strong><code>else</code>:</strong> Executes <strong>only if no exceptions were raised</strong> in the <code>try</code> block. Use <code>else</code> for code that must run on success, keeping the <code>try</code> block narrow.</li><li><strong><code>finally</code>:</strong> Guaranteed to execute under <strong>all circumstances</strong>—whether the <code>try</code> block succeeded, failed, returned, or raised an unhandled exception. Ideal for resource deallocation, closing database sockets, or clearing temporary locks.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Exception Antipatterns: Bare Excepts & Masked Bugs\n<p>Improper exception handling is a leading cause of production bugs. Avoid these critical antipatterns:</p><ul><li><strong>Bare <code>except:</code> Clause:</strong> Writing <code>try: ... except: pass</code> catches <em>all</em> exceptions, including <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and memory errors, making it impossible to stop scripts with Ctrl+C.</li><li><strong>Exception Swallowing (Pokemon Exception Handling):</strong> Catching <code>except Exception: pass</code> without logging masks syntax typos, <code>NameError</code> bugs, and logical flaws.</li><li><strong>Returning in <code>finally</code>:</strong> If a <code>finally</code> block executes a <code>return</code> or <code>break</code> statement, any active exception currently being raised is silently discarded!</li></ul>\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Tell a syntax error, found before the program runs, from an exception raised while it runs.",
+      "Read a traceback: the exception type, the message and the line that failed.",
+      "Recognise NameError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, AttributeError and FileNotFoundError.",
+      "Follow a traceback through several function calls to the real cause.",
+      "Prevent common exceptions with simple checks."
+    ],
+    "why_this_matters": "Every programmer sees errors all day, from beginners to experts. The difference is that experienced programmers read the message and fix the problem in seconds, while beginners often see a wall of red text and start changing things at random. Python's error messages are some of the most helpful of any language: they name what went wrong, where, and often suggest a fix. Learning to read them is the fastest way to become independent.",
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "When Python stops",
+        "intro": "An error is Python telling you exactly what went wrong and where. Reading it is a skill you can learn.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Two kinds",
+            "body": "A `SyntaxError` stops the program before it starts. An exception happens while it runs."
+          },
+          {
+            "icon": "star",
+            "title": "Read the bottom",
+            "body": "The last line of a traceback names the exception and says what went wrong."
+          },
+          {
+            "icon": "repeat",
+            "title": "Follow the trail",
+            "body": "The lines above it show each call that led there, oldest first."
+          },
+          {
+            "icon": "brain",
+            "title": "Prevent",
+            "body": "Check with `in`, `len()` or `.get()` before you reach for something that might be missing."
+          }
+        ],
+        "more": {
+          "title": "Errors everywhere",
+          "intro": "Every app meets problems. Good ones notice them and say something useful.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Web forms",
+              "body": "Letters typed into an age box would be a `ValueError` without a check."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Games",
+              "body": "Reading past the end of the level list is an `IndexError`."
+            },
+            {
+              "icon": "heart",
+              "title": "Contacts",
+              "body": "Looking up a name that is not saved is a `KeyError`."
+            },
+            {
+              "icon": "terminal",
+              "title": "Crash reports",
+              "body": "A traceback is the first thing developers read when an app crashes."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-risky-line",
+        "nav": "Inside a line",
+        "title": "One line, four possible errors",
+        "intro": "This short line can fail in four different ways. Tap each part to see which error it could cause.",
+        "code": "price = int(text) / count",
+        "parts": [
+          {
+            "text": "price",
+            "kind": "name",
+            "label": "result",
+            "note": "Only gets a value if everything on the right works."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "int",
+            "kind": "builtin",
+            "label": "int()",
+            "note": "Raises `ValueError` if `text` is not a whole number, such as `\"abc\"` or `\"7.5\"`."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "text",
+            "kind": "name",
+            "label": "input",
+            "note": "If this name was never given a value, Python raises `NameError` first."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " / ",
+            "kind": "operator",
+            "label": "divide",
+            "note": "Raises `ZeroDivisionError` when `count` is 0."
+          },
+          {
+            "text": "count",
+            "kind": "name",
+            "label": "divisor",
+            "note": "If it holds text instead of a number, you get `TypeError`."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Meet the exceptions",
+        "intro": "Pick an example, run it, then follow its task to make Python complain. Read the last red line each time.",
+        "presets": [
+          {
+            "label": "Read the message",
+            "icon": "book",
+            "about": "A traceback ends with the exception's name and a message. This one runs fine until you change it.",
+            "code": "ages = {\"Ana\": 12, \"Ben\": 14}\nprint(ages[\"Ana\"])\nprint(\"All fine so far\")",
+            "task": "Change `\"Ana\"` to `\"Cy\"` and run. Which exception does the last red line name?"
+          },
+          {
+            "label": "Spot the type",
+            "icon": "star",
+            "about": "Each kind of mistake has its own exception name. The lines starting with # are switched off.",
+            "code": "print(\"Remove one # at a time and run\")\n# print(10 / 0)\n# print(int(\"ten\"))\n# print([1, 2, 3][7])\n# print(len(42))\n# print(undefined_name)",
+            "task": "Switch each line on in turn and write down the exception name it gives."
+          },
+          {
+            "label": "Follow the trail",
+            "icon": "repeat",
+            "about": "When a function fails, the traceback lists every call on the way there, oldest first.",
+            "code": "def average(marks):\n    return sum(marks) / len(marks)\n\ndef report(name, marks):\n    return name + \": \" + str(average(marks))\n\nprint(report(\"Ana\", [70, 80]))",
+            "task": "Pass an empty list instead. Which line does the traceback blame, and which calls led there?"
+          },
+          {
+            "label": "Check first",
+            "icon": "brain",
+            "about": "A quick check can stop an exception before it happens.",
+            "code": "stock = {\"apple\": 5, \"pear\": 0}\nfor fruit in [\"apple\", \"pear\", \"kiwi\"]:\n    if fruit not in stock:\n        print(fruit, \"is not sold here\")\n    elif stock[fruit] == 0:\n        print(fruit, \"is sold out\")\n    else:\n        print(fruit, \"left:\", stock[fruit])",
+            "task": "Use `stock.get(fruit, 0)` to shorten the checks."
+          },
+          {
+            "label": "Safe conversions",
+            "icon": "zap",
+            "about": "`isdigit()` checks the text before `int()` ever sees it.",
+            "code": "answers = [\"12\", \"twelve\", \"7\", \"\"]\nfor text in answers:\n    if text.isdigit():\n        print(text, \"->\", int(text) * 2)\n    else:\n        print(repr(text), \"is not a whole number\")",
+            "task": "Add \"-3\" to the list. Does `isdigit()` accept it?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should print a name with a capital letter. Run it and read Python's message.",
+            "code": "name = \"ana\"\nprint(name.capitalise())",
+            "task": "Press Run, read the last line of the red message, then fix the method's name.",
+            "tip": "`AttributeError` means the value has no such method. Strings have `capitalize()`, spelt with a z."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a check prevent an error",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "scores = [8, 0, 5]\ntotal = 0\nfor s in scores:\n    if s == 0:\n        print(\"skip zero\")\n        continue\n    total += 10 / s\nprint(round(total, 2))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "One of these numbers is a trap.",
+            "vars": {
+              "scores": "[8, 0, 5]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Start the total at 0.",
+            "vars": {
+              "scores": "[8, 0, 5]",
+              "total": "0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "First number: 8.",
+            "vars": {
+              "total": "0",
+              "s": "8"
+            }
+          },
+          {
+            "line": 4,
+            "note": "8 is not zero, so dividing by it is safe.",
+            "vars": {
+              "total": "0",
+              "s": "8"
+            }
+          },
+          {
+            "line": 7,
+            "note": "10 / 8 is 1.25.",
+            "vars": {
+              "total": "1.25",
+              "s": "8"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Next number: 0.",
+            "vars": {
+              "total": "1.25",
+              "s": "0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Zero! Dividing by it would raise `ZeroDivisionError`.",
+            "vars": {
+              "total": "1.25",
+              "s": "0"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Say so instead.",
+            "output": "skip zero",
+            "vars": {
+              "total": "1.25",
+              "s": "0"
+            }
+          },
+          {
+            "line": 6,
+            "note": "`continue` jumps to the next number, so line 7 never runs with 0.",
+            "vars": {
+              "total": "1.25",
+              "s": "0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Last number: 5.",
+            "vars": {
+              "total": "1.25",
+              "s": "5"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Not zero.",
+            "vars": {
+              "total": "1.25",
+              "s": "5"
+            }
+          },
+          {
+            "line": 7,
+            "note": "10 / 5 is 2.0, added to the total.",
+            "vars": {
+              "total": "3.25",
+              "s": "5"
+            }
+          },
+          {
+            "line": 8,
+            "note": "No crash. Then the program ends.",
+            "output": "3.25",
+            "vars": {
+              "total": "3.25",
+              "s": "5"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Name that exception",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Reading past the end of a string:",
+            "code": "print(\"abc\"[5])",
+            "options": [
+              "IndexError",
+              "KeyError",
+              "ValueError"
+            ],
+            "answer": 0,
+            "explain": "Positions in a string or list that do not exist raise `IndexError`."
+          },
+          {
+            "q": "A key with the wrong case:",
+            "code": "d = {\"a\": 1}\nprint(d[\"A\"])",
+            "options": [
+              "KeyError",
+              "NameError",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "Keys must match exactly, and \"A\" is not \"a\". `d.get(\"A\")` would give None instead."
+          },
+          {
+            "q": "The length of a number:",
+            "code": "print(len(5))",
+            "options": [
+              "ValueError",
+              "TypeError",
+              "0"
+            ],
+            "answer": 1,
+            "explain": "A number has no length at all, so it is the wrong type for `len()`."
+          },
+          {
+            "q": "A method on nothing:",
+            "code": "x = None\nprint(x.upper())",
+            "options": [
+              "AttributeError",
+              "TypeError",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "`None` has no `upper()` method. This often means a function returned None when you expected text."
+          },
+          {
+            "q": "A typo in a name:",
+            "code": "total = 5\nprint(totl)",
+            "options": [
+              "5",
+              "NameError",
+              "SyntaxError"
+            ],
+            "answer": 1,
+            "explain": "`totl` was never given a value. The code is still valid Python, so it fails only when the line runs."
+          },
+          {
+            "q": "Spaces around the digits:",
+            "code": "print(int(\" 42 \"))",
+            "options": [
+              "42",
+              "ValueError",
+              "' 42 '"
+            ],
+            "answer": 0,
+            "explain": "`int()` ignores spaces around the digits. Letters or a decimal point would raise `ValueError`."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common error misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "A red error means something is broken for good.",
+            "truth": "It means one line asked for something impossible. The message says which line and why."
+          },
+          {
+            "myth": "Only beginners get exceptions.",
+            "truth": "Every program meets them: missing files, bad input, lost connections. Good code expects them."
+          },
+          {
+            "myth": "`TypeError` and `ValueError` mean the same.",
+            "truth": "`TypeError` is the wrong kind of value, like `len(5)`. `ValueError` is the right kind with a bad value, like `int(\"cat\")`."
+          },
+          {
+            "myth": "The failing line is always the mistake.",
+            "truth": "It is where Python noticed the problem. The cause may be earlier, such as a bad value passed into a function."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Two kinds of error\n\nPython reports problems at two different moments.\n\nA **syntax error** means the code is not valid Python at all: a missing colon, an unclosed bracket, a misspelled keyword. Python checks the whole file before running anything, so a syntax error stops the program before its first line runs.\n\n```python\nif score > 50\n    print(\"pass\")\n# SyntaxError: expected ':'\n```\n\nAn **exception** happens while the program is running, on code that is valid Python but cannot do what it was asked in this situation. Everything before the failing line has already run.\n\n```python\nprint(\"Starting\")\nprint(10 / 0)\nprint(\"Never reached\")\n# Starting\n# ZeroDivisionError: division by zero\n```\n\nThe distinction matters when you hunt for the cause. A syntax error points at a line that is badly written. An exception points at a line that is well written but met values it could not handle, so the real cause is often a few lines earlier, where those values came from.\n\n### Reading a traceback\n\nWhen an exception is not handled, Python prints a **traceback** and stops:\n\n```text\nTraceback (most recent call last):\n  File \"shop.py\", line 7, in <module>\n    total = add_tax(price)\n  File \"shop.py\", line 3, in add_tax\n    return price * 1.2\n           ~~~~~~^~~~~\nTypeError: can't multiply sequence by non-int of type 'float'\n```\n\nRead it **from the bottom up**:\n\n1. The last line is the most important. Before the colon is the **exception type**, `TypeError`. After it is the **message**, which explains what went wrong.\n2. Just above are the file, the line number and the code that failed, `return price * 1.2` on line 3, often with markers pointing at the exact part.\n3. Further up is how the program got there: line 7 called `add_tax`. \"Most recent call last\" means the deepest call is at the bottom.\n\nHere the message says a sequence was multiplied by a float. A sequence is a string or list, so `price` must be a string, perhaps because it came from `input()` and was never converted. The fix belongs on line 7 or earlier, not on line 3.\n\n### The exceptions you will meet most\n\n| Exception | Typical cause | Example |\n|---|---|---|\n| `NameError` | a name that does not exist: a typo, or a variable used before it is assigned | `pritn(\"hi\")` |\n| `TypeError` | an operation on the wrong type, or a wrong number of arguments | `\"age: \" + 30` |\n| `ValueError` | the right type with an unusable value | `int(\"twelve\")` |\n| `IndexError` | a list position that does not exist | `[1, 2][5]` |\n| `KeyError` | a dictionary key that does not exist | `{\"a\": 1}[\"b\"]` |\n| `ZeroDivisionError` | dividing by zero | `total / 0` |\n| `AttributeError` | a method or attribute the object does not have | `[1, 2].push(3)` |\n| `FileNotFoundError` | opening a file that is not there for reading | `open(\"nope.txt\")` |\n\nThe type alone narrows the search a lot. A `KeyError` sends you to a dictionary lookup, an `IndexError` to a list position, a `ValueError` to a conversion. The message adds the details: `KeyError: 'emial'` shows the misspelled key, and recent Python versions even add hints such as `Did you mean: 'email'?`.\n\n### A debugging routine\n\nWhen a program fails, work through the same steps every time:\n\n1. Read the last line: which exception, and what does the message say?\n2. Find the failing line in your own code. Ignore lines inside Python's own modules at first; look for the lowest line that is in a file you wrote.\n3. Ask what values the variables on that line had. If you are not sure, add a `print()` just before it, such as `print(repr(price), type(price))`. `repr` shows quotes around strings, so a string that looks like a number is easy to spot.\n4. Work backwards to where the wrong value came from, and fix it there.\n5. Run again. One fix sometimes reveals the next error further on, which is progress.\n\n### Preventing exceptions\n\nMany exceptions can be avoided by checking first: use `key in dictionary` or `dictionary.get(key)` before a lookup, check `len(items)` before indexing, check that a divisor is not zero, or use `text.isdigit()` before calling `int`. Python calls this style \"look before you leap\". The next lesson shows the other style, \"easier to ask forgiveness than permission\": try the operation and handle the exception if it happens. Both have their place.\n\n### Exceptions are objects\n\nAn exception is not just a message; it is an object of a class such as `ValueError`. Those classes form a family tree. For example, `FileNotFoundError` is a kind of `OSError`, and both `IndexError` and `KeyError` are kinds of `LookupError`. That tree is what lets you handle a whole group of related errors at once, which the next two lessons put to use.",
+    "syntax_reference": "SyntaxError         # invalid code, found before running\nNameError           # unknown name\nTypeError           # wrong type or argument count\nValueError          # right type, bad value: int(\"x\")\nIndexError          # list position out of range\nKeyError            # missing dictionary key\nZeroDivisionError   # x / 0\nAttributeError      # object has no such attribute\nFileNotFoundError   # file missing when reading\nprint(repr(value), type(value))   # inspect before the failing line\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Syntax Error vs Runtime Exception",
+        "title": "Checking before converting",
         "difficulty": "Beginner",
-        "problem": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process.",
-        "solution": "# 1. Runtime Exception: valid syntax, but fails at runtime\ntry:\n    quotient = 10 / 0\nexcept ZeroDivisionError as err:\n    print(\"Runtime exception caught:\", err)\n\n# 2. Inspecting the exception type\nprint(\"Exception class name:\", type(err).__name__)\nprint(\"Is it an ArithmeticError?\", isinstance(err, ArithmeticError))",
-        "output": "Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True",
-        "explanation": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process."
+        "problem": "A list of ages was typed by hand and some entries are not numbers. Convert only the valid ones, report the rest, and print the average age, without causing a ValueError.",
+        "solution": "entries = [\"34\", \"twenty\", \"51\", \"\", \"28\", \"4o\"]\n\nages = []\nfor entry in entries:\n    if entry.isdigit():\n        ages.append(int(entry))\n    else:\n        print(f\"Skipping {entry!r}: not a whole number\")\n\nprint(\"Valid ages:\", ages)\nprint(\"Average:\", round(sum(ages) / len(ages), 1))\n",
+        "output": "Skipping 'twenty': not a whole number\nSkipping '': not a whole number\nSkipping '4o': not a whole number\nValid ages: [34, 51, 28]\nAverage: 37.7",
+        "explanation": "Calling `int` on every entry would stop the program with `ValueError` at \"twenty\". Checking `isdigit()` first keeps only the convertible strings. The `!r` in the f-string shows the entry with quotes, so the empty string and \"4o\" (a letter o, not a zero) are easy to see."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Polymorphic Exception Catching with issubclass()",
-        "difficulty": "Intermediate",
-        "problem": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types.",
-        "solution": "# Demonstrating exception inheritance relationships\nprint(\"ZeroDivisionError -> ArithmeticError?\", issubclass(ZeroDivisionError, ArithmeticError))\nprint(\"KeyError -> LookupError?\", issubclass(KeyError, LookupError))\nprint(\"IndexError -> LookupError?\", issubclass(IndexError, LookupError))\n\n# Catching multiple distinct errors via their common parent\ndef safe_fetch(collection, key):\n    try:\n        return collection[key]\n    except LookupError as err:\n        return f\"Lookup failed: {type(err).__name__}\"\n\nprint(safe_fetch([10, 20, 30], 99))   # IndexError -> LookupError\nprint(safe_fetch({'a': 1}, 'missing')) # KeyError -> LookupError",
-        "output": "ZeroDivisionError -> ArithmeticError? True\nKeyError -> LookupError? True\nIndexError -> LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError",
-        "explanation": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Demonstrating the 'Returning in finally' Pitfall",
-        "difficulty": "Advanced",
-        "problem": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block.",
-        "solution": "def dangerous_function():\n    try:\n        raise RuntimeError(\"Database connection failed!\")\n    finally:\n        # DANGEROUS: return in finally silences the active RuntimeError!\n        return \"SILENT_MASK\"\n\nresult = dangerous_function()\nprint(\"Result of dangerous call:\", result)",
-        "output": "Result of dangerous call: SILENT_MASK",
-        "explanation": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block."
+        "title": "Avoiding KeyError and ZeroDivisionError",
+        "difficulty": "Beginner",
+        "problem": "Report each student's average from a dictionary of marks. Some students have no marks yet, and one name in the report list is not in the dictionary at all.",
+        "solution": "marks = {\"Ava\": [70, 80], \"Ben\": [], \"Cleo\": [90, 85, 95]}\nreport = [\"Ava\", \"Ben\", \"Cleo\", \"Dan\"]\n\nfor name in report:\n    scores = marks.get(name)\n    if scores is None:\n        print(f\"{name}: not enrolled\")\n    elif len(scores) == 0:\n        print(f\"{name}: no marks yet\")\n    else:\n        print(f\"{name}: {sum(scores) / len(scores):.1f}\")\n",
+        "output": "Ava: 75.0\nBen: no marks yet\nCleo: 90.0\nDan: not enrolled",
+        "explanation": "`marks[name]` would raise `KeyError` for Dan, so `get` returns None instead. Dividing Ben's empty list would raise `ZeroDivisionError`, so the length is checked first. Each possible problem gets its own clear branch and message."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Errors and Exceptions",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = errors_and_exceptions_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "Joining text and a number with +",
+        "buggy_code": "age = 30\nprint(\"Age: \" + age)",
+        "error_behavior": "TypeError: can only concatenate str (not \"int\") to str",
+        "why_it_happens": "+ joins two strings or adds two numbers, but cannot mix them.",
+        "how_to_fix": "age = 30\nprint(f\"Age: {age}\")"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Off-by-one indexing",
+        "buggy_code": "items = ['a', 'b', 'c']\nprint(items[3])",
+        "error_behavior": "IndexError: list index out of range",
+        "why_it_happens": "Positions start at 0, so a list of three items has positions 0, 1 and 2.",
+        "how_to_fix": "items = ['a', 'b', 'c']\nprint(items[-1])"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Fixing the line in the traceback instead of the cause",
+        "buggy_code": "price = \"4.50\"\ntotal = price * 2\nprint(total + 1)",
+        "error_behavior": "TypeError: can only concatenate str (not \"int\") to str, on the print line",
+        "why_it_happens": "The error appears on the last line, but the real problem is that price was a string from the start; price * 2 quietly made \"4.504.50\".",
+        "how_to_fix": "price = float(\"4.50\")\ntotal = price * 2\nprint(total + 1)"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers."
+        "title": "Validating rows before an import",
+        "industry": "Logistics",
+        "company_context": "A warehouse imports parcel weights from a supplier file. Before loading the rows into its system, a script checks each one and lists the problems, so the supplier can fix them instead of the import crashing halfway.",
+        "code": "rows = [\n    {\"id\": \"P1\", \"kg\": \"2.5\"},\n    {\"id\": \"P2\", \"kg\": \"heavy\"},\n    {\"id\": \"P3\"},\n    {\"id\": \"P4\", \"kg\": \"0\"},\n]\n\nproblems = []\nfor row in rows:\n    kg = row.get(\"kg\")\n    if kg is None:\n        problems.append(f\"{row['id']}: missing weight\")\n    elif not kg.replace(\".\", \"\", 1).isdigit():\n        problems.append(f\"{row['id']}: weight {kg!r} is not a number\")\n    elif float(kg) == 0:\n        problems.append(f\"{row['id']}: weight is zero\")\n\nprint(len(problems), \"problems\")\nfor problem in problems:\n    print(\"-\", problem)\n",
+        "output": "3 problems\n- P2: weight 'heavy' is not a number\n- P3: missing weight\n- P4: weight is zero",
+        "explanation": "Each check prevents one exception: `get` avoids `KeyError`, the digit test avoids `ValueError` from `float`, and the zero test catches a value that would cause a `ZeroDivisionError` later. Collecting the problems gives one useful report instead of a crash on the first bad row."
       }
     ],
     "key_takeaways": [
-      "SyntaxError occurs at compile time; runtime exceptions occur while evaluating bytecode.",
-      "All standard application exceptions inherit from Exception, which inherits from BaseException.",
-      "Exception matching is polymorphic: except LookupError catches both IndexError and KeyError.",
-      "The else block runs only if no exception occurred; finally runs unconditionally.",
-      "Always inherit custom exceptions from Exception, never directly from BaseException.",
-      "Never use bare except: or silent except Exception: pass clauses; they mask critical bugs.",
-      "Never execute return statements inside finally blocks; doing so silently swallows exceptions."
+      "A syntax error stops the program before it starts; an exception happens while it runs.",
+      "Read a traceback from the bottom: exception type, message, then the failing line.",
+      "The exception type tells you where to look; the message tells you what went wrong.",
+      "The real cause is often earlier than the failing line, where a value was created.",
+      "Prevent common exceptions with in, get, len and isdigit checks."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Why does the error point at the line after my mistake?",
+        "answer": "For syntax errors such as an unclosed bracket, Python only notices the problem when the next line does not fit. Check the line above the one it reports."
+      },
+      {
+        "question": "Is an exception always a bug?",
+        "answer": "Not always. A missing file or bad user input is a normal situation that a good program should expect. The next lesson shows how to handle such cases on purpose."
+      },
+      {
+        "question": "What is the difference between an error and an exception?",
+        "answer": "People use the words loosely. In Python, exceptions are the objects raised at run time, and most of their class names end in Error."
+      }
+    ],
+    "summary_next_steps": "You can now read tracebacks and recognise the common exceptions. Next, try and except shows how to catch an exception and keep the program running when something goes wrong.",
+    "cheat_sheet_reference": [
+      "read tracebacks bottom up",
+      "TypeError ValueError",
+      "KeyError IndexError",
+      "NameError AttributeError",
+      "print(repr(x), type(x))"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 25,
-  "concept_explanation": "> 💡 **Prerequisites**: `functions`, `if-else`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Errors and Exceptions?\nAn exception is like an emergency brake on a train: rather than derailing the entire system, it safely pauses execution so you can respond.\n\nMaster error handling mechanics and the exception object model in Python. Learn the distinction between compile-time syntax errors and runtime exceptions, examine the standard exception hierarchy (BaseException, Exception, LookupError, ArithmeticError), inspect types with isinstance() and issubclass(), orchestrate try/except/else/finally control flow, and author custom domain exceptions.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nard step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nmary stages: <strong>parsing/compilation</strong> and <strong>bytecode evaluation</strong>:</p><ul><li><strong>Syntax Errors (Compile-Time):</strong> Occur when Python's parser cannot tokenize or parse your source code according to the language grammar (e.g. missing colons, unbalanced brackets, invalid indentation). Python refuses to execute any part of the file, halting immediately with a <code>SyntaxError</code> or <code>IndentationError</code>.</li><li><strong>Exceptions (Runtime):</strong> Occur when syntactically valid code encounters an illegal state during execution (such as dividing by zero, accessing an out-of-bounds list index, or looking up a missing dictionary key). If unhandled, Python halts execution and unwinds the call stack, printing a traceback.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ntry:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The Python Exception Hierarchy & issubclass()\n<p>In P\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nython, exceptions are standard classes arranged in a strict single-inheritance tree rooted at <strong><code>BaseException</code></strong>. Understanding this hierarchy is the key to writing precise exception handlers:</p><pre><code>BaseException\n ├── BaseExceptionGroup\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\n ├── GeneratorExit\n ├── KeyboardInterrupt (Ctrl+C)\n ├── SystemExit (sys.exit())\n └── Exception (User and application errors)\n      ├── ArithmeticError\n      │    ├── FloatingPointError\n      │    ├── OverflowError\n      │    └── ZeroDivisionError\n      ├── LookupError\n      │    ├── IndexError\n      │    └── KeyError\n      ├── ValueError\n      ├── TypeError\n      └── OSError\n           ├── FileNotFoundError\n           └── PermissionError</code></pre><h4>How Exception Matching Works:</h4><p>When an <code>except TargetClass:</code> clause executes, Python tests whether the raised exception instance satisfies <code>isinstance(raised_exception, TargetClass)</code> (or equivalently, whether <code>issubclass(type(raised_exception), TargetClass)</code>). For example, catching <code>LookupError</code> matches both <code>IndexError</code> and <code>KeyError</code>.</p>\n\n#### The Full try / except / else / finally Lifecycle\n<p>Python's <code>try</code> statement provides four interconnected clauses, each with a deterministic role:</p><ul><li><strong><code>try</code>:</strong> Encloses the code block that might raise an exception. Keep this block as minimal as possible to avoid accidentally catching unintended errors.</li><li><strong><code>except ExceptionType as err</code>:</strong> Executes only if a matching exception was raised within <code>try</code>. Multiple <code>except</code> blocks can be chained from most specific to least specific.</li><li><strong><code>else</code>:</strong> Executes <strong>only if no exceptions were raised</strong> in the <code>try</code> block. Use <code>else</code> for code that must run on success, keeping the <code>try</code> block narrow.</li><li><strong><code>finally</code>:</strong> Guaranteed to execute under <strong>all circumstances</strong>—whether the <code>try</code> block succeeded, failed, returned, or raised an unhandled exception. Ideal for resource deallocation, closing database sockets, or clearing temporary locks.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Exception Antipatterns: Bare Excepts & Masked Bugs\n<p>Improper exception handling is a leading cause of production bugs. Avoid these critical antipatterns:</p><ul><li><strong>Bare <code>except:</code> Clause:</strong> Writing <code>try: ... except: pass</code> catches <em>all</em> exceptions, including <code>KeyboardInterrupt</code>, <code>SystemExit</code>, and memory errors, making it impossible to stop scripts with Ctrl+C.</li><li><strong>Exception Swallowing (Pokemon Exception Handling):</strong> Catching <code>except Exception: pass</code> without logging masks syntax typos, <code>NameError</code> bugs, and logical flaws.</li><li><strong>Returning in <code>finally</code>:</strong> If a <code>finally</code> block executes a <code>return</code> or <code>break</code> statement, any active exception currently being raised is silently discarded!</li></ul>\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.\n\n#### Enterprise Scale Context\nReliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Syntax Error vs Runtime Exception",
-      "difficulty": "Beginner",
-      "problem": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process.",
-      "solution": "# 1. Runtime Exception: valid syntax, but fails at runtime\ntry:\n    quotient = 10 / 0\nexcept ZeroDivisionError as err:\n    print(\"Runtime exception caught:\", err)\n\n# 2. Inspecting the exception type\nprint(\"Exception class name:\", type(err).__name__)\nprint(\"Is it an ArithmeticError?\", isinstance(err, ArithmeticError))",
-      "output": "Runtime exception caught: division by zero\nException class name: ZeroDivisionError\nIs it an ArithmeticError? True",
-      "explanation": "ZeroDivisionError is a runtime exception object that can be intercepted, inspected, and handled without crashing the process."
+      "id": "predict-repr-checks",
+      "kind": "predict",
+      "title": "Predict the checks",
+      "prompt": "<p>Type exactly what this program prints. <code>repr</code> shows strings with quotes, which is how you spot text that only looks like a number.</p>",
+      "starter": "values = [\"3\", \"x\", \"10\"]\nfor v in values:\n    print(repr(v), v.isdigit())\nprint(int(values[0]) + int(values[2]))\n",
+      "expectedOutput": "'3' True\n'x' False\n'10' True\n13",
+      "hints": [
+        "repr(\"3\") is '3', with quotes.",
+        "Only the two digit strings are converted and added: 3 + 10."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Polymorphic Exception Catching with issubclass()",
-      "difficulty": "Intermediate",
-      "problem": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types.",
-      "solution": "# Demonstrating exception inheritance relationships\nprint(\"ZeroDivisionError -> ArithmeticError?\", issubclass(ZeroDivisionError, ArithmeticError))\nprint(\"KeyError -> LookupError?\", issubclass(KeyError, LookupError))\nprint(\"IndexError -> LookupError?\", issubclass(IndexError, LookupError))\n\n# Catching multiple distinct errors via their common parent\ndef safe_fetch(collection, key):\n    try:\n        return collection[key]\n    except LookupError as err:\n        return f\"Lookup failed: {type(err).__name__}\"\n\nprint(safe_fetch([10, 20, 30], 99))   # IndexError -> LookupError\nprint(safe_fetch({'a': 1}, 'missing')) # KeyError -> LookupError",
-      "output": "ZeroDivisionError -> ArithmeticError? True\nKeyError -> LookupError? True\nIndexError -> LookupError? True\nLookup failed: IndexError\nLookup failed: KeyError",
-      "explanation": "Because both IndexError and KeyError inherit from LookupError, a single except LookupError clause safely intercepts both types."
+      "id": "write-safe-average",
+      "kind": "write",
+      "title": "A safe average",
+      "prompt": "<p>Write <code>average(numbers)</code>, which returns the mean of a list, or <code>0</code> for an empty list instead of raising ZeroDivisionError. Print <code>average([4, 6, 11])</code> and <code>average([])</code>.</p>",
+      "starter": "# Define average, then print two results\n",
+      "solution": "def average(numbers):\n    if len(numbers) == 0:\n        return 0\n    return sum(numbers) / len(numbers)\n\nprint(average([4, 6, 11]))\nprint(average([]))\n",
+      "expectedOutput": "7.0\n0",
+      "hints": [
+        "Check len(numbers) before dividing.",
+        "Return 0 straight away for an empty list."
+      ],
+      "tests": "assert average([]) == 0, \"An empty list should give 0.\"\nassert average([2, 4]) == 3, \"average([2, 4]) is 3.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Demonstrating the 'Returning in finally' Pitfall",
-      "difficulty": "Advanced",
-      "problem": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block.",
-      "solution": "def dangerous_function():\n    try:\n        raise RuntimeError(\"Database connection failed!\")\n    finally:\n        # DANGEROUS: return in finally silences the active RuntimeError!\n        return \"SILENT_MASK\"\n\nresult = dangerous_function()\nprint(\"Result of dangerous call:\", result)",
-      "output": "Result of dangerous call: SILENT_MASK",
-      "explanation": "The return statement in finally swallowed the RuntimeError completely. Always avoid returning values from inside a finally block."
+      "id": "complete-get-default",
+      "kind": "complete",
+      "title": "Avoid the KeyError",
+      "prompt": "<p>Replace <code>___</code> so a missing colour prints <code>unknown</code> instead of raising KeyError.</p>",
+      "starter": "codes = {\"red\": \"#f00\", \"blue\": \"#00f\"}\nfor name in [\"red\", \"green\", \"blue\"]:\n    print(name, ___)\n",
+      "solution": "codes = {\"red\": \"#f00\", \"blue\": \"#00f\"}\nfor name in [\"red\", \"green\", \"blue\"]:\n    print(name, codes.get(name, \"unknown\"))\n",
+      "expectedOutput": "red #f00\ngreen unknown\nblue #00f",
+      "hints": [
+        "A dictionary method returns a default for missing keys.",
+        "codes.get(name, \"unknown\")"
+      ]
+    },
+    {
+      "id": "fix-type-error",
+      "kind": "fix",
+      "title": "Fix the TypeError",
+      "prompt": "<p>The program should print <code>Total: 12.0</code> and <code>Each: 4.0</code>. It raises a TypeError because the price is text. Fix the cause, not just the print lines.</p>",
+      "starter": "price = \"4\"\nquantity = 3\ntotal = float(price) * quantity\nprint(\"Total: \" + total)\nprint(\"Each: \" + price)\n",
+      "solution": "price = float(\"4\")\nquantity = 3\ntotal = price * quantity\nprint(f\"Total: {total}\")\nprint(f\"Each: {price}\")\n",
+      "expectedOutput": "Total: 12.0\nEach: 4.0",
+      "hints": [
+        "Make price a float where it is assigned.",
+        "Use f-strings to print numbers with text."
+      ],
+      "tests": "assert isinstance(price, float), \"Convert the price to a number where it is created.\"\n"
+    },
+    {
+      "id": "trace-guarded-division",
+      "kind": "trace",
+      "title": "Trace guarded divisions",
+      "prompt": "<p>Each row shows <code>d</code> and <code>results</code> each time one of them changes, once both exist. The check skips the zero.</p>",
+      "starter": "results = []\nfor d in [4, 0, 5]:\n    if d != 0:\n        results.append(20 // d)\n",
+      "hints": [
+        "20 // 4 is 5 and 20 // 5 is 4.",
+        "Nothing is appended when d is 0."
+      ],
+      "trace": {
+        "columns": [
+          "d",
+          "results"
+        ],
+        "rows": [
+          [
+            "4",
+            "[]"
+          ],
+          [
+            "4",
+            "[5]"
+          ],
+          [
+            "0",
+            "[5]"
+          ],
+          [
+            "5",
+            "[5]"
+          ],
+          [
+            "5",
+            "[5, 4]"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-index-check",
+      "kind": "refactor",
+      "title": "Check membership with in",
+      "prompt": "<p>This code works, but it searches the list with an index loop. Rewrite the check with the <code>in</code> operator and no <code>range(</code> or index loop. The output must not change.</p>",
+      "starter": "allowed = [\"ana\", \"ben\", \"cy\"]\nuser = \"ben\"\nfound = False\nfor i in range(len(allowed)):\n    if allowed[i] == user:\n        found = True\nprint(\"Access:\", found)\n",
+      "solution": "allowed = [\"ana\", \"ben\", \"cy\"]\nuser = \"ben\"\nfound = user in allowed\nprint(\"Access:\", found)\n",
+      "expectedOutput": "Access: True",
+      "hints": [
+        "x in some_list is already True or False.",
+        "found = user in allowed"
+      ],
+      "rule": "Use the in operator for the membership check: no range( and no indexing loop.",
+      "requires": [
+        "\\buser\\s+in\\s+allowed\\b"
+      ],
+      "forbids": [
+        "range\\(",
+        "allowed\\[i\\]"
+      ]
+    },
+    {
+      "id": "row-checker",
+      "kind": "challenge",
+      "title": "Row checker",
+      "prompt": "<p>Write <code>problem(row)</code>, which returns a message for the first problem in a row dictionary, or <code>None</code> if it is fine: <code>missing qty</code> if the key is absent, <code>qty not a number</code> if it is not all digits, <code>qty is zero</code> if it is 0. Print each row's id with its problem, or <code>ok</code>. The output should be:</p><pre>A ok\nB missing qty\nC qty not a number\nD qty is zero</pre>",
+      "starter": "rows = [{\"id\": \"A\", \"qty\": \"3\"}, {\"id\": \"B\"}, {\"id\": \"C\", \"qty\": \"x2\"}, {\"id\": \"D\", \"qty\": \"0\"}]\n# Define problem, then report each row\n",
+      "solution": "rows = [{\"id\": \"A\", \"qty\": \"3\"}, {\"id\": \"B\"}, {\"id\": \"C\", \"qty\": \"x2\"}, {\"id\": \"D\", \"qty\": \"0\"}]\n\ndef problem(row):\n    if \"qty\" not in row:\n        return \"missing qty\"\n    if not row[\"qty\"].isdigit():\n        return \"qty not a number\"\n    if int(row[\"qty\"]) == 0:\n        return \"qty is zero\"\n    return None\n\nfor row in rows:\n    print(row[\"id\"], problem(row) or \"ok\")\n",
+      "expectedOutput": "A ok\nB missing qty\nC qty not a number\nD qty is zero",
+      "hints": [
+        "Check the problems in order: missing, not digits, zero.",
+        "\"qty\" not in row avoids a KeyError.",
+        "problem(row) or \"ok\" prints ok when the result is None."
+      ],
+      "tests": "assert problem({\"qty\": \"5\"}) is None, \"A good row returns None.\"\nassert problem({}) == \"missing qty\", \"A row with no qty is reported.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Errors and Exceptions",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = errors_and_exceptions_val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "try:\n    result = 10 / 2\n    print(\"Result:\", result)\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Reliable cloud backends intercept and handle unexpected network drops with automatic retry loops and circuit breakers."
-    }
-  ],
-  "key_takeaways": [
-    "SyntaxError occurs at compile time; runtime exceptions occur while evaluating bytecode.",
-    "All standard application exceptions inherit from Exception, which inherits from BaseException.",
-    "Exception matching is polymorphic: except LookupError catches both IndexError and KeyError.",
-    "The else block runs only if no exception occurred; finally runs unconditionally.",
-    "Always inherit custom exceptions from Exception, never directly from BaseException.",
-    "Never use bare except: or silent except Exception: pass clauses; they mask critical bugs.",
-    "Never execute return statements inside finally blocks; doing so silently swallows exceptions."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

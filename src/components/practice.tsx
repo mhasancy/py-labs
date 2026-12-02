@@ -4,8 +4,7 @@
  * Learner exercises themselves live in ExerciseCard so every task can be
  * written, checked, reset, hinted and completed rather than merely revealed.
  */
-import Link from "next/link";
-import { BookOpen, Lightbulb } from "lucide-react";
+import Link from "@/components/link";
 import type { LessonReference, PracticeSet } from "@/content";
 import { CodeCard } from "@/components/code";
 
@@ -20,7 +19,7 @@ export function PracticeSection({
   if (!practice.example && (!practice.references?.length || !showReferences)) return null;
 
   return (
-    <section className="my-10 space-y-8" data-testid="practice-section">
+    <section className="my-section space-y-group" data-testid="practice-section">
       {practice.example ? (
         <WorkedExampleCard example={practice.example} />
       ) : null}
@@ -39,29 +38,18 @@ export function FurtherReading({
   if (!references.length) return null;
 
   return (
-    <section
-      className="rounded-xl border border-border bg-bg-subtle/40 p-4 sm:p-5"
-      data-testid="further-reading"
-    >
-      <h2 className="flex items-center gap-2 text-base font-semibold">
-        <BookOpen size={16} className="text-primary" />
-        References &amp; Further Reading
-      </h2>
-      <p className="mt-1 text-sm text-muted-fg">
-        Related entries from PyLabs&apos;s own reference library.
-      </p>
-      <ul className="mt-3 space-y-2 text-sm">
+    <section className="frame gap-y-3" data-testid="further-reading">
+      <h2 className="text-title lg:col-span-3">Look it up</h2>
+      <ul className="border-t border-border-subtle lg:col-span-9">
         {references.map((reference) => (
-          <li key={reference.url}>
+          <li key={reference.url} className="border-b border-border-subtle">
             <Link
               href={reference.url}
-              className="font-medium text-primary hover:underline"
+              className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted"
             >
-              {reference.label}
+              <span className="font-semibold underline decoration-border underline-offset-4">{reference.label}</span>
+              {reference.note ? <span className="text-muted-foreground">{reference.note}</span> : null}
             </Link>
-            {reference.note ? (
-              <span className="text-muted-fg"> ({reference.note})</span>
-            ) : null}
           </li>
         ))}
       </ul>
@@ -77,28 +65,21 @@ function WorkedExampleCard({
   if (!example) return null;
   return (
     <div
-      className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5"
       data-testid="worked-example"
     >
-      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-        <Lightbulb size={18} className="text-primary" />
-        Worked example
-      </h2>
-      <p className="mt-2 text-md w-full max-w-none">{example.scenario}</p>
+      <h2 className="text-title">Worked example</h2>
+      <p className="measure text-base">{example.scenario}</p>
       <div className="mt-4">
         <CodeCard
           code={example.code}
           caption="Example"
           expectedOutput={example.output}
-          isWorkedExample={false}
         />
       </div>
       {example.steps?.length ? (
         <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
-            How it works, step by step
-          </p>
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm">
+          <p className="text-base font-semibold">How it works, step by step</p>
+          <ol className="measure mt-2 list-decimal space-y-1.5 pl-panel text-base">
             {example.steps.map((step, index) => (
               <li key={index}>{step}</li>
             ))}

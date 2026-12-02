@@ -1,44 +1,47 @@
 import type { Metadata } from "next";
-import { Layers3 } from "lucide-react";
 import { FlashcardDeck } from "@/components/flashcard-deck";
-import { Badge, Card, PageHeader } from "@/components/ui";
-import { MODULES } from "@/content";
+import { MODULES, moduleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { publicQuestion } from "@/lib/assessment-contract";
 
 export const metadata: Metadata = {
-  title: "Interactive Flashcards",
+  title: "Flashcards",
   description: "A self-paced flashcard deck built from PyLabs quiz questions.",
 };
 
+const KEYS: { keys: string[]; does: string }[] = [
+  { keys: ["Space", "Enter"], does: "Flip the focused card" },
+  { keys: ["←", "→"], does: "Previous or next card" },
+];
+
 export default async function FlashcardsPage() {
   const user = await currentUser();
-  const decks = MODULES.map((courseModule) => ({
+  const decks = await Promise.all(MODULES.map(async (courseModule) => ({
     id: courseModule.id,
     title: courseModule.title,
     // Answers are revealed per flipped card by a server action; the exam
     // question bank is never shipped with its keys.
-    questions: courseModule.lessons.flatMap((lesson) => lesson.quiz.map(publicQuestion)),
-  }));
+    questions: (await moduleQuestions(courseModule.id)).map(publicQuestion),
+  })));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader
-        eyebrow="Syntax & Concept Recall"
-        title="Interactive Flashcards"
-        lead="Choose a module or mix the whole course. Flip each card when you are ready to check your answer."
-      />
-      <Card className="flex items-start gap-3 border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
-        <Layers3 size={18} className="mt-0.5 shrink-0 text-primary" />
-        <p>
-          <Badge tone="primary" className="mr-2 align-middle">
-            Keyboard ready
-          </Badge>
-          Use Space or Enter to flip a focused card, then Left and Right arrows
-          to move through the deck.
-        </p>
-      </Card>
-      <FlashcardDeck decks={decks} signedIn={Boolean(user)} />
+    <div className="bench-fit">
+      <FlashcardDeck decks={decks} signedIn={Boolean(user)} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
+        <ul className="flex flex-wrap gap-x-column gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
+          {KEYS.map((item) => (
+            <li key={item.does} className="flex items-center gap-2">
+              <span className="flex shrink-0 items-center gap-1">
+                {item.keys.map((key) => (
+                  <kbd key={key} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-xs text-foreground">
+                    {key}
+                  </kbd>
+                ))}
+              </span>
+              <span className="text-muted-foreground">{item.does}</span>
+            </li>
+          ))}
+        </ul>
+      </FlashcardDeck>
     </div>
   );
 }

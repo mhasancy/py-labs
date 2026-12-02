@@ -1,330 +1,8 @@
 {
   "id": "data-pipeline",
-  "title": "ETL Pipeline Architecture",
-  "module": "files-data",
-  "order": 6,
-  "readingTime": 30,
-  "description": "Architect robust, fault-tolerant ETL (Extract, Transform, Load) data pipelines in Python. Master the 5 stages of production data processing: ingestion, schema validation, data sanitization, business transformations with sorted() and sum(), and structured output loading. Implement dead-letter error quarantining, memory-bounded generator streaming, idempotent loading, and category grouping.",
-  "prerequisites": [
-    "csv-processing",
-    "json-handling",
-    "functions"
-  ],
-  "learningObjectives": [
-    "Architect production-grade ETL pipelines with clear separation between ingestion, validation, transformation, and loading",
-    "Design fault-tolerant data ingestion with dead-letter queue isolation for corrupted or missing values",
-    "Normalize, sanitize, and validate dirty unstructured inputs into typed domain records",
-    "Compose memory-bounded transformation stages using lazy generators and itertools streaming",
-    "Perform multi-attribute sorting and ranking using sorted() with custom key extractors",
-    "Aggregate metrics and group records efficiently using sum(), dict.get(), and setdefault()"
-  ],
-  "references": [
-    "builtin-sorted",
-    "builtin-sum"
-  ],
-  "sections": [
-    {
-      "id": "etl-architecture-principles",
-      "title": "The 5 Stages of Production Data Pipelines",
-      "content": "<p>In production backend engineering, machine learning, and data analytics, raw input data is almost universally imperfect: strings have trailing whitespace, numbers are missing, dates use inconsistent formats, and records arrive duplicated. A reliable <strong>ETL (Extract, Transform, Load)</strong> architecture decouples processing into five distinct, testable phases:</p><ol><li><strong>Ingestion (Extract):</strong> Pulling raw records from disparate sources (CSV, JSON APIs, SQL/D1 databases, object storage buckets like R2).</li><li><strong>Validation &amp; Schema Enforcement:</strong> Checking for required keys, verifying types, and discarding or quarantining non-conforming records into a dead-letter queue (DLQ).</li><li><strong>Sanitization &amp; Normalization:</strong> Stripping whitespace, normalizing text casings, parsing ISO-8601 timestamps, and coercing numeric strings.</li><li><strong>Transformation &amp; Enrichment:</strong> Executing domain business logic, joining reference tables, and calculating aggregations.</li><li><strong>Loading (Export):</strong> Persisting verified, transformed results to relational tables, analytical Parquet files, or serialized JSON feeds.</li></ol>",
-      "codeExamples": [
-        {
-          "title": "Pipeline Architecture Blueprint",
-          "code": "# Modular ETL pipeline architecture in functional Python\ndef extract(raw_source):\n    \"\"\"Simulate ingestion from API or file.\"\"\"\n    return raw_source\n\ndef validate(record):\n    \"\"\"Ensure essential fields exist and are non-null.\"\"\"\n    return record.get('id') is not None and record.get('amount') is not None\n\ndef transform(record):\n    \"\"\"Sanitize and compute business metrics.\"\"\"\n    return {\n        'id': str(record['id']).strip().upper(),\n        'amount': float(record['amount']),\n        'tier': 'VIP' if float(record['amount']) >= 100 else 'STANDARD'\n    }\n\ndef load(clean_records):\n    \"\"\"Persist structured records.\"\"\"\n    return f\"Successfully loaded {len(clean_records)} records.\"\n\n# Execution orchestrator\nraw_data = [{'id': 'usr_1', 'amount': '150.00'}, {'id': None, 'amount': 10}, {'id': 'usr_2', 'amount': '45.50'}]\nclean_batch = [transform(r) for r in extract(raw_data) if validate(r)]\nprint(load(clean_batch))\nprint(\"First cleaned record:\", clean_batch[0])",
-          "output": "Successfully loaded 2 records.\nFirst cleaned record: {'id': 'USR_1', 'amount': 150.0, 'tier': 'VIP'}",
-          "explanation": "Decoupling validation and transformation guarantees that downstream business logic operates only on clean, conforming records."
-        }
-      ]
-    },
-    {
-      "id": "fault-tolerance-dlq",
-      "title": "Fault Tolerance & Dead-Letter Quarantining",
-      "content": "<p>In batch and stream processing, a pipeline should never crash because of a single corrupted row. If a batch contains 100,000 transactions and row 42,105 contains <code>\"price\": \"N/A\"</code>, crashing the process wastes compute and blocks subsequent valid data.</p><h4>The Dead-Letter Queue (DLQ) Pattern:</h4><p>Instead of raising uncaught exceptions, wrap record transformations in exception handlers. When parsing fails, divert the failed raw record along with the error reason into a quarantine list or log (the Dead-Letter Queue), while allowing the valid stream to proceed uninterrupted.</p>",
-      "codeExamples": [
-        {
-          "title": "Isolating Malformed Data with Dead-Letter Handling",
-          "code": "raw_events = [\n    {\"event_id\": \"ev_01\", \"metric\": \"42.5\"},\n    {\"event_id\": \"ev_02\", \"metric\": \"CORRUPTED_VALUE\"},\n    {\"event_id\": \"ev_03\", \"metric\": \"108.2\"},\n    {\"event_id\": \"ev_04\", \"metric\": \"\"}\n]\n\nprocessed_events = []\ndead_letter_queue = []\n\nfor raw in raw_events:\n    try:\n        metric_val = float(raw[\"metric\"])\n        processed_events.append({\n            \"event_id\": raw[\"event_id\"],\n            \"metric\": metric_val\n        })\n    except (ValueError, TypeError) as err:\n        dead_letter_queue.append({\n            \"raw\": raw,\n            \"error\": str(err)\n        })\n\nprint(f\"Successfully processed: {len(processed_events)} events\")\nprint(f\"Quarantined to DLQ: {len(dead_letter_queue)} events\")\nprint(\"Quarantine sample:\", dead_letter_queue[0])",
-          "output": "Successfully processed: 2 events\nQuarantined to DLQ: 2 events\nQuarantine sample: {'raw': {'event_id': 'ev_02', 'metric': 'CORRUPTED_VALUE'}, 'error': \"could not convert string to float: 'CORRUPTED_VALUE'\"}",
-          "explanation": "Malformed rows ev_02 and ev_04 are quarantined for investigation, while valid rows ev_01 and ev_03 process cleanly without interruption."
-        }
-      ]
-    },
-    {
-      "id": "aggregations-and-sorting",
-      "title": "Aggregations, Grouping & Sorting with sum() and sorted()",
-      "content": "<p>Data pipelines frequently aggregate metrics across categories and rank items according to performance indicators:</p><ul><li><strong>Category Grouping with <code>dict.get()</code>:</strong> When grouping counts or balances, <code>totals[cat] = totals.get(cat, 0) + val</code> accumulates values concisely without nested <code>if/else</code> checks.</li><li><strong>Totaling with <code>sum()</code>:</strong> Generator expressions passed into <code>sum(x for x in records)</code> compute summary totals with <code>O(1)</code> space complexity.</li><li><strong>Ranking with <code>sorted()</code>:</strong> The built-in <code>sorted(iterable, key=..., reverse=...)</code> uses Timsort ($O(N \\log N)$ worst-case) and accepts custom key extractors to sort dictionaries, tuples, or objects.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Grouping and Ranking Aggregated Results",
-          "code": "transactions = [\n    {\"dept\": \"Sales\", \"amount\": 1200.0},\n    {\"dept\": \"Engineering\", \"amount\": 3400.0},\n    {\"dept\": \"Sales\", \"amount\": 800.0},\n    {\"dept\": \"Marketing\", \"amount\": 1500.0},\n    {\"dept\": \"Engineering\", \"amount\": 2100.0},\n]\n\n# 1. Group totals by department\ndept_totals = {}\nfor tx in transactions:\n    d = tx[\"dept\"]\n    dept_totals[d] = dept_totals.get(d, 0.0) + tx[\"amount\"]\n\nprint(\"Department totals:\", dept_totals)\n\n# 2. Total company expenditure\ngrand_total = sum(dept_totals.values())\nprint(f\"Grand total expenditure: ${grand_total:,.2f}\")\n\n# 3. Rank departments by spend descending using sorted()\nranked_depts = sorted(dept_totals.items(), key=lambda item: item[1], reverse=True)\nprint(\"Ranked departments:\")\nfor rank, (dept, spend) in enumerate(ranked_depts, 1):\n    print(f\" {rank}. {dept}: ${spend:,.2f}\")",
-          "output": "Department totals: {'Sales': 2000.0, 'Engineering': 5500.0, 'Marketing': 1500.0}\nGrand total expenditure: $9,000.00\nRanked departments:\n 1. Engineering: $5,500.00\n 2. Sales: $2,000.00\n 3. Marketing: $1,500.00",
-          "explanation": "sum() aggregates expenditures cleanly, while sorted() with item[1] orders departments from highest to lowest expenditure."
-        }
-      ]
-    },
-    {
-      "id": "streaming-generators-memory",
-      "title": "Memory-Bounded Streaming Pipelines",
-      "content": "<p>When data volume scales to gigabytes or terabytes, materializing intermediate lists between pipeline stages crashes servers with memory exhaustion. By structuring each transformation stage as a <strong>generator</strong>, items stream one by one from disk through each processing stage directly into the final sink.</p><h4>Chaining Streaming Generators:</h4><pre><code>raw_lines = (line for line in open('huge.log'))\nparsed_records = (parse_line(l) for l in raw_lines)\nvalid_records = (r for r in parsed_records if is_valid(r))\nenriched_records = (enrich(r) for r in valid_records)</code></pre><p>Throughout this entire four-stage chain, memory consumption remains virtually constant ($O(1)$) regardless of whether the log file contains 1,000 or 100,000,000 lines.</p>",
-      "codeExamples": [
-        {
-          "title": "High-Throughput Memory-Bounded Stream Processing",
-          "code": "raw_log_stream = [\n    \"2026-09-17 10:00:00 [ERROR] Connection timeout: 504\",\n    \"2026-09-17 10:00:01 [INFO] Cache refreshed\",\n    \"2026-09-17 10:00:02 [ERROR] Database locked: 500\",\n    \"2026-09-17 10:00:03 [DEBUG] GC pause: 2ms\",\n    \"2026-09-17 10:00:04 [ERROR] Disk space critical: 507\"\n]\n\n# Stage 1: Filter error lines lazily\nerror_stream = (line for line in raw_log_stream if '[ERROR]' in line)\n\n# Stage 2: Extract status code\ncode_stream = (int(line.rsplit(':', 1)[1].strip()) for line in error_stream)\n\n# Stage 3: Aggregate count with sum\nerror_count = sum(1 for _ in code_stream)\nprint(\"Total streaming errors detected:\", error_count)",
-          "output": "Total streaming errors detected: 3",
-          "explanation": "Items pass through the pipeline one element at a time, calculating the total error count without allocating intermediate lists."
-        }
-      ]
-    },
-    {
-      "id": "idempotence-production-patterns",
-      "title": "Idempotence, Determinism & Production Patterns",
-      "content": "<p>In enterprise distributed data systems, network timeouts, job retries, and worker crashes are inevitable. A production data pipeline must be <strong>idempotent</strong>: running the pipeline multiple times over the exact same input must always produce the exact same output without creating duplicate records or side effects.</p><h4>Keys to Idempotent Design:</h4><ul><li><strong>Deduplication Keys:</strong> Maintain a set or bloom filter of unique record IDs (e.g. <code>transaction_id</code>) to discard duplicate events.</li><li><strong>Atomic Writes:</strong> Write pipeline output to a temporary staging file (e.g. <code>output.json.tmp</code>) and atomically rename it to the final destination upon successful completion (<code>os.replace()</code>).</li><li><strong>Deterministic Ordering:</strong> Always sort final exports (e.g. <code>sort_keys=True</code> in JSON, sorted output tables) to guarantee byte-identical exports across repeated runs.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Idempotent In-Memory Ingestion with Deduplication",
-          "code": "raw_events = [\n    {\"id\": \"tx_101\", \"amount\": 50},\n    {\"id\": \"tx_102\", \"amount\": 120},\n    {\"id\": \"tx_101\", \"amount\": 50},  # Duplicate delivery!\n    {\"id\": \"tx_103\", \"amount\": 75}\n]\n\nseen_ids = set()\nunique_events = []\n\nfor event in raw_events:\n    eid = event[\"id\"]\n    if eid in seen_ids:\n        continue  # Drop duplicate event\n    seen_ids.add(eid)\n    unique_events.append(event)\n\nprint(f\"Raw count: {len(raw_events)}, Deduplicated count: {len(unique_events)}\")\nprint(\"Deduplicated IDs:\", [e['id'] for e in unique_events])",
-          "output": "Raw count: 4, Deduplicated count: 3\nDeduplicated IDs: ['tx_101', 'tx_102', 'tx_103']",
-          "explanation": "Tracking processed identifiers prevents duplicate transactions from inflating downstream financial ledgers."
-        }
-      ]
-    }
-  ],
-  "summary": "Design clean data extraction, schema validation, record transformation, and loading pipelines.",
-  "keyTakeaways": [
-    "ETL stands for Extract (ingest), Transform (clean and calculate), and Load (persist).",
-    "Never let a single corrupt row crash an entire batch; isolate bad records into a dead-letter queue (DLQ).",
-    "Sanitize raw inputs early: strip whitespace, normalize casings, and cast strings to numeric types.",
-    "Use generator expressions for multi-stage pipelines to stream records with O(1) constant RAM.",
-    "Group records cleanly using dict.get(key, 0) or dict.setdefault().",
-    "Use sorted() with key=lambda x: ... to rank records efficiently.",
-    "Ensure pipeline operations are idempotent to guarantee safe retries in production."
-  ],
-  "quiz": [
-    {
-      "id": "data-pipeline-q1",
-      "q": "In data engineering, what does the acronym ETL stand for?",
-      "options": [
-        "Extract, Transform, Load",
-        "Execute, Test, Log",
-        "Evaluate, Transfer, Locate",
-        "Encrypt, Terminate, Launch"
-      ],
-      "answer": 0,
-      "explain": "ETL stands for Extract (fetch raw data), Transform (clean and normalize), and Load (save structured output).",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q2",
-      "q": "What does this print?<pre>raw = [\" 10 \", \"20\", \"  30  \"]\nclean = [int(x.strip()) for x in raw]\nprint(sum(clean))</pre>",
-      "options": [
-        "102030",
-        "60",
-        "30",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "Strips and casts to integers [10, 20, 30]. Their sum is 60.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "data-pipeline-q3",
-      "q": "What is the benefit of filtering invalid or corrupted records early in a data pipeline?",
-      "options": [
-        "Slows down execution",
-        "Uses more CPU",
-        "Prevents crashes and bad calculations downstream",
-        "Duplicates rows"
-      ],
-      "answer": 2,
-      "explain": "Early validation ensures subsequent transformations only operate on clean, conforming records.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q4",
-      "q": "What does this print?<pre>records = [{\"val\": 5}, {\"val\": None}, {\"val\": 15}]\nvalid = [r[\"val\"] for r in records if r[\"val\"] is not None]\nprint(len(valid))</pre>",
-      "options": [
-        "3",
-        "0",
-        "1",
-        "2"
-      ],
-      "answer": 3,
-      "explain": "The filter drops the record with None, leaving 2 valid entries.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "data-pipeline-q5",
-      "q": "Why use generator pipelines (generator expressions) over lists for multi-step processing of huge files?",
-      "options": [
-        "They stream one item at a time through the pipeline, requiring minimal memory",
-        "They automatically parallelize across GPUs",
-        "They write directly to disk",
-        "They bypass Python security"
-      ],
-      "answer": 0,
-      "explain": "Chained generators stream records lazily, avoiding holding massive datasets in memory at once.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q6",
-      "q": "What does this print?<pre>lines = [\"user1,SUCCESS\", \"user2,FAIL\", \"user3,SUCCESS\"]\nsuccesses = sum(1 for line in lines if \"SUCCESS\" in line)\nprint(successes)</pre>",
-      "options": [
-        "1",
-        "2",
-        "3",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "There are 2 lines containing 'SUCCESS'.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "data-pipeline-q7",
-      "q": "Which line has a bug when calculating average score from list scores if scores may be empty?",
-      "options": [
-        "avg = sum(scores) / len(scores) if scores else 0.0",
-        "avg = 0.0 if not scores else sum(scores) / len(scores)",
-        "avg = sum(scores) / len(scores)",
-        "avg = sum(scores) / max(len(scores), 1)"
-      ],
-      "answer": 2,
-      "explain": "Dividing by len(scores) without checking raises ZeroDivisionError when scores is empty.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug"
-    },
-    {
-      "id": "data-pipeline-q8",
-      "q": "What does this print?<pre>data = [\"apple\", \"banana\", \"apricot\"]\nby_letter = {}\nfor word in data:\n    by_letter.setdefault(word[0], []).append(word)\nprint(len(by_letter[\"a\"]))</pre>",
-      "options": [
-        "1",
-        "0",
-        "3",
-        "2"
-      ],
-      "answer": 3,
-      "explain": "Words starting with 'a' are 'apple' and 'apricot' (2 words).",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "data-pipeline-q9",
-      "q": "Which tool in standard library itertools helps chunk large streams into smaller batches?",
-      "options": [
-        "itertools.batched",
-        "itertools.chunk",
-        "itertools.split",
-        "itertools.group"
-      ],
-      "answer": 0,
-      "explain": "itertools.batched (introduced in Python 3.12) cleanly divides an iterable into fixed-size batches.",
-      "difficulty": "hard",
-      "kind": "syntax"
-    },
-    {
-      "id": "data-pipeline-q10",
-      "q": "What does this print?<pre>rows = [(\"A\", 10), (\"B\", 20), (\"A\", 30)]\ntotals = {}\nfor cat, val in rows:\n    totals[cat] = totals.get(cat, 0) + val\nprint(totals[\"A\"])</pre>",
-      "options": [
-        "10",
-        "40",
-        "30",
-        "20"
-      ],
-      "answer": 1,
-      "explain": "Category 'A' accumulates 10 + 30 = 40.",
-      "difficulty": "hard",
-      "kind": "predict-output"
-    },
-    {
-      "id": "data-pipeline-q11",
-      "q": "What is the purpose of a Dead-Letter Queue (DLQ) in an enterprise data pipeline?",
-      "options": [
-        "To delete expired files permanently",
-        "To quarantine corrupted or unparseable records for audit and retry without crashing the pipeline",
-        "To compress old records",
-        "To encrypt database passwords"
-      ],
-      "answer": 1,
-      "explain": "A DLQ isolates malformed records, allowing the rest of the batch to complete while capturing errors for diagnosis.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q12",
-      "q": "How can you sort a list of dictionary records in descending order by key 'revenue' using sorted()?",
-      "options": [
-        "sorted(records, key='revenue', reverse=True)",
-        "sorted(records, key=lambda r: r['revenue'], reverse=True)",
-        "records.sort(by='revenue', desc=True)",
-        "sorted(records, reverse=True)"
-      ],
-      "answer": 1,
-      "explain": "sorted() accepts key=lambda r: r['revenue'] to extract the sort metric and reverse=True for descending order.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q13",
-      "q": "What occurs if you attempt to call sum(gen) twice on the same generator expression 'gen'?",
-      "options": [
-        "Both sum calls return the identical total",
-        "The second sum(gen) evaluates to 0 because the generator is exhausted",
-        "Python raises a GeneratorExhaustedError",
-        "The generator resets automatically"
-      ],
-      "answer": 1,
-      "explain": "Generators are single-use iterators; after being exhausted by the first sum(), the second sum() yields 0.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "data-pipeline-q14",
-      "q": "Why is dict.get(key, 0) commonly used during stream aggregation?",
-      "options": [
-        "It ensures keys are stored as integers",
-        "It retrieves the existing value or provides 0 as a default if the key does not exist yet",
-        "It sorts dictionary entries",
-        "It prevents keys from being deleted"
-      ],
-      "answer": 1,
-      "explain": "dict.get(key, default) avoids KeyError exceptions by returning default (0) when a key is first seen.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q15",
-      "q": "What does it mean for a data pipeline operation to be 'idempotent'?",
-      "options": [
-        "It executes in under one second",
-        "Running the operation multiple times with the same input produces the exact same state without unintended duplicates",
-        "It only processes JSON files",
-        "It requires no CPU resources"
-      ],
-      "answer": 1,
-      "explain": "Idempotency means re-running an operation produces identical results without unwanted side effects or duplicated data.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "data-pipeline-q16",
-      "q": "Why is 'sum(1 for _ in stream)' preferred over 'len(list(stream))' when counting items in a massive stream?",
-      "options": [
-        "len() is deprecated in Python 3",
-        "sum(1 for _ in stream) counts in O(1) memory without buffering the entire stream into a list",
-        "list() fails on numbers",
-        "sum() is always multi-threaded"
-      ],
-      "answer": 1,
-      "explain": "Building a list materializes all stream elements in RAM (O(N) space), whereas sum(1 for _ in stream) counts in O(1) space.",
-      "difficulty": "hard",
-      "kind": "concept"
-    }
-  ],
+  "title": "Building a Data Pipeline",
+  "summary": "Design a data pipeline as small stages: extract records from messy input, validate them, transform them lazily with generators and load the clean results, while keeping rejected rows and counts.",
+  "minutes": 11,
   "exercise": {
     "prompt": "<p>Build a pipeline function <code>clean_users(raw_list)</code> that accepts records like <code>[{\"name\": \" ALICE \", \"active\": True}, {\"name\": \"Bob\", \"active\": False}]</code>. Keep only active users, strip spaces and convert names to uppercase. Process <code>users = [{\"name\": \" john \", \"active\": True}, {\"name\": \"dave\", \"active\": False}, {\"name\": \" sarah \", \"active\": True}]</code> and print: <code>Active users: ['JOHN', 'SARAH']</code>.</p>",
     "starter": "users = [\n    {\"name\": \" john \", \"active\": True},\n    {\"name\": \"dave\", \"active\": False},\n    {\"name\": \" sarah \", \"active\": True}\n]\n\n# Define clean_users and print result\n",
@@ -338,193 +16,605 @@
     "tests": "assert active == ['JOHN', 'SARAH'], 'Active list should be [JOHN, SARAH].'\nassert OUTPUT.strip() == \"Active users: ['JOHN', 'SARAH']\", 'Output must match exactly.'"
   },
   "lesson_id": "data-pipeline",
-  "module_id": "files-data",
+  "module_id": "text-data",
+  "module": "text-data",
+  "readingTime": 11,
   "enriched_content": {
-    "title": "ETL Data Pipelines: Extract, Transform, Load Patterns",
+    "title": "Building a Data Pipeline: Extract, Validate, Transform, Load",
     "prerequisites": [
+      "generators-yield",
+      "itertools-tools",
       "csv-processing",
       "json-handling",
-      "functions"
+      "encodings-binary"
     ],
-    "time_estimate_minutes": 30,
-    "concept_explanation": "> 💡 **Prerequisites**: `csv-processing`, `json-handling`, `functions`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is ETL Pipelines (Extract, Transform, Load)?\nAn ETL pipeline is like an industrial water purification plant: raw river water is pumped in, filtered and cleaned, and stored in reservoirs.\n\nArchitect robust, fault-tolerant ETL (Extract, Transform, Load) data pipelines in Python. Master the 5 stages of production data processing: ingestion, schema validation, data sanitization, business transformations with sorted() and sum(), and structured output loading. Implement dead-letter error quarantining, memory-bounded generator streaming, idempotent loading, and category grouping.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nraw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\neryone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nraw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n backend engineering, machine learning, and data analytics, raw input data is almost universally imperfect: strings have trailing whitespace, numbers are missing, dates use inconsistent formats, and records arrive duplicated. A reliable <strong>ETL (Extract, Transform, Load)</strong> architecture decouples processing into five distinct, testable phases:</p><ol><li><strong>Ingestion (Extract):</strong> Pulling raw records from disparate sources (CSV, JSON APIs, SQL/D1 databases, object storage buckets like R2).</li><li><strong>Validation &amp; Schema Enforcement:</strong> Checking for required keys, verifying types, and discarding or quarantining non-conforming records into a dead-letter queue (DLQ).</li><li><strong>Sanitization &amp; Normalization:</strong> Stripping whitespace, normalizing text casings, parsing ISO-8601 timestamps, and coercing numeric strings.</li><li><strong>Transformation &amp; Enrichment:</strong> Executing domain business logic, joining reference tables, and calculating aggregation\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ns.</li><li><strong>Loading (Export):</strong> Persisting verified, transformed results to relational tables, analytical Parquet files, or serialized JSON feeds.</li></ol>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nraw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Fault Tolerance & Dead-Letter Quarantining\n<p>In batch and stream processing, a pipeline should never crash because of a single corrupted row. If a batch contains 100,000 transactions and row 42,105 contains <code>\"price\": \"N/A\"</code>, crashing the process wastes compute and blocks subsequent valid data.</p><h4>The Dead-Letter Queue (DLQ) Pattern:</h4><p>Instead of raising uncaught exceptions, wrap record transformations in exception handlers. When parsing fails, divert the failed raw record along with the error reason into a quarantine list or log (the Dead-Letter Queue), while allowing the valid stream to proceed uninterrupted.</p>\n\n#### Aggregations, Grouping & Sorting with sum() and sorted()\n<p>Data pipelines frequently aggregate metrics across categories and rank items according to performance indicators:</p><ul><li><strong>Category Grouping with <code>dict.get()</code>:</strong> When grouping counts or balances, <code>totals[cat] = totals.get(cat, 0) + val</code> accumulates values concisely without nested <code>if/else</code> checks.</li><li><strong>Totaling with <code>sum()</code>:</strong> Generator expressions passed into <code>sum(x for x in records)</code> compute summary totals with <code>O(1)</code> space complexity.</li><li><strong>Ranking with <code>sorted()</code>:</strong> The built-in <code>sorted(iterable, key=..., reverse=...)</code> uses Timsort ($O(N \\log N)$ worst-case) and accepts custom key extractors to sort dictionaries, tuples, or objects.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Idempotence, Determinism & Production Patterns\n<p>In enterprise distributed data systems, network timeouts, job retries, and worker crashes are inevitable. A production data pipeline must be <strong>idempotent</strong>: running the pipeline multiple times over the exact same input must always produce the exact same output without creating duplicate records or side effects.</p><h4>Keys to Idempotent Design:</h4><ul><li><strong>Deduplication Keys:</strong> Maintain a set or bloom filter of unique record IDs (e.g. <code>transaction_id</code>) to discard duplicate events.</li><li><strong>Atomic Writes:</strong> Write pipeline output to a temporary staging file (e.g. <code>output.json.tmp</code>) and atomically rename it to the final destination upon successful completion (<code>os.replace()</code>).</li><li><strong>Deterministic Ordering:</strong> Always sort final exports (e.g. <code>sort_keys=True</code> in JSON, sorted output tables) to guarantee byte-identical exports across repeated runs.</li></ul>\n\n#### Enterprise Scale Context\nData platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.\n\n#### Enterprise Scale Context\nData platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.\n\n#### Enterprise Scale Context\nData platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Split a data job into extract, validate, transform and load stages, each a small function.",
+      "Read raw records without trusting them, remembering that CSV values are always strings.",
+      "Collect rejected rows with a line number and a reason instead of stopping at the first error.",
+      "Chain generator functions so records flow through the stages one at a time.",
+      "Count what was read, loaded and rejected, and check that the numbers add up."
+    ],
+    "why_this_matters": "Most real programs spend their time moving data from one place to another: a nightly import of sales, a sign-up export loaded into a mailing tool, sensor readings turned into a daily chart. The input is rarely clean. A pipeline built from small, honest stages can survive a bad row, tell you exactly what it skipped, handle files far larger than memory, and be tested one piece at a time. This lesson pulls together generators, itertools, files, CSV, JSON and encodings from the rest of the course into one shape you will reuse for years.",
+    "time_estimate_minutes": 11,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Small stages, clean data",
+        "intro": "A pipeline moves data through small steps: read it, check it, change it, then save it.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Extract",
+            "body": "Read raw records from a file or a list, without trusting them yet."
+          },
+          {
+            "icon": "star",
+            "title": "Validate",
+            "body": "Check each record. Keep the bad ones in a reject list instead of crashing."
+          },
+          {
+            "icon": "repeat",
+            "title": "Transform",
+            "body": "Generator stages convert, clean and add to one record at a time."
+          },
+          {
+            "icon": "brain",
+            "title": "Load",
+            "body": "Write the clean results once, at the end, and report the counts."
+          }
+        ],
+        "more": {
+          "title": "Pipelines everywhere",
+          "intro": "Most data you see online went through a pipeline first.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Weather maps",
+              "body": "Readings from many stations are checked, converted and averaged every hour."
+            },
+            {
+              "icon": "heart",
+              "title": "Bank statements",
+              "body": "Payments are cleaned, sorted and totalled before you see them."
+            },
+            {
+              "icon": "music",
+              "title": "Music charts",
+              "body": "Plays are counted, de-duplicated and ranked every week."
+            },
+            {
+              "icon": "cpu",
+              "title": "Fitness apps",
+              "body": "Raw step counts become daily totals and weekly graphs."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-stage",
+        "nav": "Inside a line",
+        "title": "One stage in one line",
+        "intro": "This line is a whole pipeline stage: check each record, then fix it. Tap each part to see its job.",
+        "code": "clean = (fix(r) for r in rows if is_valid(r))",
+        "parts": [
+          {
+            "text": "clean",
+            "kind": "name",
+            "label": "stage output",
+            "note": "A generator: nothing is processed until the next stage asks for a record."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "fix(r)",
+            "kind": "name",
+            "label": "transform",
+            "note": "Applied to each record that passes the check."
+          },
+          {
+            "text": " for ",
+            "kind": "keyword"
+          },
+          {
+            "text": "r",
+            "kind": "name"
+          },
+          {
+            "text": " in ",
+            "kind": "keyword"
+          },
+          {
+            "text": "rows",
+            "kind": "name",
+            "label": "input",
+            "note": "The records handed on by the stage before."
+          },
+          {
+            "text": " if ",
+            "kind": "keyword"
+          },
+          {
+            "text": "is_valid(r)",
+            "kind": "name",
+            "label": "validate",
+            "note": "Records that fail the check are skipped here."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Build a pipeline stage by stage",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Extract",
+            "icon": "book",
+            "about": "`DictReader` turns each CSV line into a dictionary keyed by the header.",
+            "code": "import csv, io\n\nraw = \"\"\"name,age,city\nAna,34,Paris\nBen,x,Lagos\nCai,29,\n\"\"\"\nrows = list(csv.DictReader(io.StringIO(raw)))\nfor row in rows:\n    print(row)\nprint(len(rows), \"rows\")",
+            "task": "Add a fourth person to the raw text."
+          },
+          {
+            "label": "Validate",
+            "icon": "star",
+            "about": "Bad records go into `rejects` with their line number and a reason.",
+            "code": "records = [{\"name\": \"Ana\", \"age\": \"34\"}, {\"name\": \"\", \"age\": \"20\"}, {\"name\": \"Ben\", \"age\": \"x\"}]\ngood, rejects = [], []\nfor number, rec in enumerate(records, start=2):\n    if not rec[\"name\"]:\n        rejects.append((number, \"missing name\"))\n    elif not rec[\"age\"].isdigit():\n        rejects.append((number, \"bad age\"))\n    else:\n        good.append(rec)\nprint(good)\nprint(rejects)",
+            "task": "Also reject ages over 120."
+          },
+          {
+            "label": "Transform lazily",
+            "icon": "repeat",
+            "about": "Two generator stages, each with one job. Records flow through one at a time.",
+            "code": "def to_int_age(records):\n    for rec in records:\n        yield {**rec, \"age\": int(rec[\"age\"])}\n\ndef add_group(records):\n    for rec in records:\n        group = \"adult\" if rec[\"age\"] >= 18 else \"child\"\n        yield {**rec, \"group\": group}\n\npeople = [{\"name\": \"Ana\", \"age\": \"34\"}, {\"name\": \"Dev\", \"age\": \"12\"}]\nfor person in add_group(to_int_age(people)):\n    print(person)",
+            "task": "Add a third stage that upper-cases each name."
+          },
+          {
+            "label": "Load",
+            "icon": "brain",
+            "about": "Write the clean records once, at the end, then read the file back to check.",
+            "code": "import json\n\nclean = [{\"name\": \"Ana\", \"age\": 34}, {\"name\": \"Cai\", \"age\": 29}]\nwith open(\"people.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(clean, f, indent=2)\n\nwith open(\"people.json\", encoding=\"utf-8\") as f:\n    print(f.read())",
+            "task": "Save only the names, as a list of strings."
+          },
+          {
+            "label": "Count everything",
+            "icon": "zap",
+            "about": "A run report says how much went in, how much came out and why the rest was refused.",
+            "code": "from collections import Counter\n\nresults = [\"ok\", \"ok\", \"bad age\", \"ok\", \"missing name\", \"bad age\"]\ncounts = Counter(results)\nprint(\"loaded:\", counts[\"ok\"])\nprint(\"rejected:\", sum(n for reason, n in counts.items() if reason != \"ok\"))\nprint(counts.most_common(2))",
+            "task": "Print only the most common reason for a reject."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should print every name and age. Run it and read Python's message.",
+            "code": "import csv, io\n\nraw = \"Name,Age\\nAna,34\\nBen,27\\n\"\nfor row in csv.DictReader(io.StringIO(raw)):\n    print(row[\"name\"], row[\"age\"])",
+            "task": "Press Run, read the last line of the red message, then use the exact header names.",
+            "tip": "DictReader keys are the header text exactly as written, capital letters included: `row[\"Name\"]`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch records flow through stages",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "def parse(lines):\n    for line in lines:\n        name, score = line.split(\",\")\n        yield name, score\n\ndef valid(pairs):\n    for name, score in pairs:\n        if score.isdigit():\n            yield name, int(score)\n\ndata = [\"ana,7\", \"ben,x\", \"cai,9\"]\nresult = dict(valid(parse(data)))\nprint(result)\nprint(sum(result.values()))",
+        "steps": [
+          {
+            "line": 11,
+            "note": "Three raw lines. One has a bad score.",
+            "vars": {
+              "data": "['ana,7', 'ben,x', 'cai,9']"
+            }
+          },
+          {
+            "line": 12,
+            "note": "`dict()` asks `valid` for a pair, and `valid` asks `parse` for a line. Nothing has run before this.",
+            "vars": {
+              "data": "['ana,7', 'ben,x', 'cai,9']"
+            }
+          },
+          {
+            "line": 3,
+            "note": "`parse` splits the first line.",
+            "vars": {
+              "name": "'ana'",
+              "score": "'7'"
+            }
+          },
+          {
+            "line": 9,
+            "note": "'7' is all digits, so `valid` passes ('ana', 7) on to `dict()`.",
+            "vars": {
+              "name": "'ana'",
+              "score": "'7'"
+            }
+          },
+          {
+            "line": 8,
+            "note": "Next line: 'x' is not a number, so `valid` skips it.",
+            "vars": {
+              "name": "'ben'",
+              "score": "'x'"
+            }
+          },
+          {
+            "line": 9,
+            "note": "The third line passes too.",
+            "vars": {
+              "name": "'cai'",
+              "score": "'9'"
+            }
+          },
+          {
+            "line": 12,
+            "note": "Both stages are used up, and the dictionary is complete.",
+            "vars": {
+              "result": "{'ana': 7, 'cai': 9}"
+            }
+          },
+          {
+            "line": 13,
+            "note": "The clean records.",
+            "output": "{'ana': 7, 'cai': 9}",
+            "vars": {
+              "result": "{'ana': 7, 'cai': 9}"
+            }
+          },
+          {
+            "line": 14,
+            "note": "7 + 9.",
+            "output": "16",
+            "vars": {
+              "result": "{'ana': 7, 'cai': 9}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "When do the stages run?",
+            "code": "def stage(items):\n    for x in items:\n        print(\"got\", x)\n        yield x\ns = stage([1, 2])\nprint(\"ready\")",
+            "options": [
+              "got 1, got 2, ready",
+              "ready",
+              "got 1, ready"
+            ],
+            "answer": 1,
+            "explain": "Nothing asked the stage for a record, so its loop never started."
+          },
+          {
+            "q": "Copy with one field changed:",
+            "code": "rec = {\"name\": \"Ana\", \"age\": \"34\"}\nnew = {**rec, \"age\": 34}\nprint(new[\"age\"] + 1, rec[\"age\"])",
+            "options": [
+              "35 34",
+              "35 35",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`{**rec, ...}` builds a new dictionary. The original still holds the string \"34\"."
+          },
+          {
+            "q": "Line numbers from enumerate:",
+            "code": "for n, row in enumerate([\"h\", \"a\", \"b\"], start=1):\n    pass\nprint(n)",
+            "options": [
+              "2",
+              "3",
+              "b"
+            ],
+            "answer": 1,
+            "explain": "Counting from 1, the third row gets number 3, and `n` keeps its last value."
+          },
+          {
+            "q": "Dropping blank lines:",
+            "code": "lines = [\" a \", \"\", \"  \", \"b\"]\nprint([s.strip() for s in lines if s.strip()])",
+            "options": [
+              "['a', 'b']",
+              "[' a ', 'b']",
+              "['a', '', '', 'b']"
+            ],
+            "answer": 0,
+            "explain": "A line of only spaces strips to \"\", which counts as False, so it is dropped."
+          },
+          {
+            "q": "A JSON round trip:",
+            "code": "import json\nprint(json.loads(json.dumps({\"n\": 1, \"ok\": True})))",
+            "options": [
+              "{\"n\": 1, \"ok\": true}",
+              "{'n': '1', 'ok': 'True'}",
+              "{'n': 1, 'ok': True}"
+            ],
+            "answer": 2,
+            "explain": "Numbers and booleans survive the trip to JSON text and back as real Python values."
+          },
+          {
+            "q": "Counting outcomes:",
+            "code": "from collections import Counter\nprint(Counter([\"ok\", \"bad\", \"ok\"])[\"ok\"])",
+            "options": [
+              "1",
+              "2",
+              "3"
+            ],
+            "answer": 1,
+            "explain": "A Counter keeps a count for each value. \"ok\" appears twice."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common pipeline misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "A pipeline needs special software.",
+            "truth": "Plain functions and generators are enough. Bigger tools help with huge tables, but the idea is the same."
+          },
+          {
+            "myth": "Clean data is the input's job.",
+            "truth": "Real input is always messy. A pipeline expects missing fields, typos and wrong types, and deals with them."
+          },
+          {
+            "myth": "One big loop is simpler.",
+            "truth": "Small stages are easier to test and reuse. Each one does one job and passes its results on."
+          },
+          {
+            "myth": "Saving as you go is safer.",
+            "truth": "Write the results once, at the end, so a crash halfway never leaves a half-finished file."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Pipelines as stages\n\n### Extract, transform, load\n\nA data pipeline takes records from a source, changes them and writes them somewhere else. The classic name for this is ETL: **extract** the raw data, **transform** it into the shape you need, **load** it into its destination. In practice a fourth step sits between the first two: **validate**, which decides whether each record is usable at all.\n\nThinking in stages matters because each stage has a different kind of problem. Extraction deals with files, encodings and formats. Validation deals with rules about the data. Transformation is ordinary Python logic. Loading deals with writing safely. Mixing them in one long loop makes every problem harder to find.\n\n### One stage, one job\n\nGive each stage its own function with a clear input and output:\n\n```python\ndef extract(lines):        # raw text in, dictionaries out\n    ...\n\ndef validate(rows):        # dictionaries in, only good ones out\n    ...\n\ndef transform(rows):       # good rows in, final records out\n    ...\n\ndef load(records, path):   # final records in, a file out\n    ...\n```\n\nThe top of the program then reads like the plan: `load(transform(validate(extract(lines))), \"out.json\")`. Each function can be tested on a short list typed into a test, with no files at all.\n\n### Extract: read records without trusting them\n\n`csv.DictReader` turns each line after the header into a dictionary keyed by the column names. It accepts an open file, or any iterable of strings, which makes it easy to test:\n\n```python\nimport csv\n\nlines = [\"name,age\", \"Ana,34\", \"Ben,x\"]\nfor row in csv.DictReader(lines):\n    print(row)\n# {'name': 'Ana', 'age': '34'}\n# {'name': 'Ben', 'age': 'x'}\n```\n\nNotice that `'34'` is a string. CSV has no types: every value arrives as text, and a column that is supposed to hold numbers can hold anything. When reading a real file, open it with `encoding=\"utf-8\"` and `newline=\"\"` as the CSV lesson showed, so accented names and line endings come through correctly.\n\n### Validate: reject, do not crash\n\nA validation function checks one record and reports what is wrong with it. Returning a reason, or `None` when the record is fine, keeps the rules in one place:\n\n```python\ndef problem(row):\n    if not row[\"name\"].strip():\n        return \"missing name\"\n    if not row[\"age\"].isdigit():\n        return \"age is not a number\"\n    return None\n```\n\nThe pipeline then sorts records into two piles. Good ones move on; bad ones go into a list of rejects with the line number and the reason. One malformed row among ten thousand should not throw away the other 9,999, and a reject list tells the person who owns the source exactly what to fix. Some errors should still stop the run: a missing file or a header with the wrong columns means nothing can be trusted, so raising an exception there is right.\n\n### Transform with generators\n\nA generator function processes one item and hands it on before it reads the next. Chaining generator stages builds a pipeline in which only one record is in memory at a time:\n\n```python\ndef parsed(rows):\n    for row in rows:\n        yield row[\"name\"].strip(), int(row[\"age\"])\n\ndef adults(people):\n    for name, age in people:\n        if age >= 18:\n            yield name, age\n```\n\nCalling `adults(parsed(rows))` does no work yet. Work starts when something asks for a value, such as a `for` loop or `sum`. A file of ten million lines flows through the same few objects, so memory use stays flat. Tools from `itertools`, such as `islice` to take the first few records while testing, fit straight into the chain.\n\nThe price of laziness is that a generator can be read only once. If you need the records twice, for example to count them and then to write them, make a list at that point, or count while you load.\n\n### Load: write once, at the end\n\nThe load stage should write the destination in one go, after every record has passed through. Writing to a temporary file and then renaming it with `Path.replace` means a crash halfway through never leaves a half-written output file behind for the next program to read. For JSON, build the list of records and call `json.dump` once, with `ensure_ascii=False` if the data has non-English names.\n\n### Count everything\n\nA pipeline that runs every night needs to say what it did. Count the rows read, loaded and rejected, and print or log a summary line. The numbers should always reconcile: read equals loaded plus rejected. If they do not, a stage is silently losing records, which is the worst kind of bug in data work because nothing crashes.\n\n### Run it twice safely\n\nPipelines get rerun: after a failure, after a fix, by mistake. A good pipeline is **idempotent**, meaning running it twice on the same input gives the same output as running it once. Replacing the output file instead of appending to it, and removing duplicate records by a key such as an order number, both help.\n\n### Testing the stages\n\nBecause each stage takes an iterable and returns one, tests can feed it a list and compare the result: `assert list(adults([(\"Ana\", 34), (\"Kit\", 9)])) == [(\"Ana\", 34)]`. Test the awkward cases on purpose: an empty input, a header only, a row with an extra comma, a name with an accent, a number with spaces around it.",
+    "syntax_reference": "csv.DictReader(lines)                  # rows as dicts; every value is a str\ndef stage(items):                      # a generator stage\n    for item in items:\n        yield change(item)\nrejects.append((number, \"reason\"))     # keep bad rows, do not crash\nenumerate(rows, start=2)               # line numbers after the header\nlist(gen)                              # materialize when you need two passes\njson.dump(records, f, ensure_ascii=False)\ntmp.replace(final)                     # write then rename\nassert read == loaded + rejected       # counts must reconcile\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Pipeline Architecture Blueprint",
-        "difficulty": "Beginner",
-        "problem": "Decoupling validation and transformation guarantees that downstream business logic operates only on clean, conforming records.",
-        "solution": "# Modular ETL pipeline architecture in functional Python\ndef extract(raw_source):\n    \"\"\"Simulate ingestion from API or file.\"\"\"\n    return raw_source\n\ndef validate(record):\n    \"\"\"Ensure essential fields exist and are non-null.\"\"\"\n    return record.get('id') is not None and record.get('amount') is not None\n\ndef transform(record):\n    \"\"\"Sanitize and compute business metrics.\"\"\"\n    return {\n        'id': str(record['id']).strip().upper(),\n        'amount': float(record['amount']),\n        'tier': 'VIP' if float(record['amount']) >= 100 else 'STANDARD'\n    }\n\ndef load(clean_records):\n    \"\"\"Persist structured records.\"\"\"\n    return f\"Successfully loaded {len(clean_records)} records.\"\n\n# Execution orchestrator\nraw_data = [{'id': 'usr_1', 'amount': '150.00'}, {'id': None, 'amount': 10}, {'id': 'usr_2', 'amount': '45.50'}]\nclean_batch = [transform(r) for r in extract(raw_data) if validate(r)]\nprint(load(clean_batch))\nprint(\"First cleaned record:\", clean_batch[0])",
-        "output": "Successfully loaded 2 records.\nFirst cleaned record: {'id': 'USR_1', 'amount': 150.0, 'tier': 'VIP'}",
-        "explanation": "Decoupling validation and transformation guarantees that downstream business logic operates only on clean, conforming records."
-      },
-      {
-        "title": "🟡 Level 2 (Building Up): Isolating Malformed Data with Dead-Letter Handling",
+        "title": "A complete CSV to JSON pipeline",
         "difficulty": "Intermediate",
-        "problem": "Malformed rows ev_02 and ev_04 are quarantined for investigation, while valid rows ev_01 and ev_03 process cleanly without interruption.",
-        "solution": "raw_events = [\n    {\"event_id\": \"ev_01\", \"metric\": \"42.5\"},\n    {\"event_id\": \"ev_02\", \"metric\": \"CORRUPTED_VALUE\"},\n    {\"event_id\": \"ev_03\", \"metric\": \"108.2\"},\n    {\"event_id\": \"ev_04\", \"metric\": \"\"}\n]\n\nprocessed_events = []\ndead_letter_queue = []\n\nfor raw in raw_events:\n    try:\n        metric_val = float(raw[\"metric\"])\n        processed_events.append({\n            \"event_id\": raw[\"event_id\"],\n            \"metric\": metric_val\n        })\n    except (ValueError, TypeError) as err:\n        dead_letter_queue.append({\n            \"raw\": raw,\n            \"error\": str(err)\n        })\n\nprint(f\"Successfully processed: {len(processed_events)} events\")\nprint(f\"Quarantined to DLQ: {len(dead_letter_queue)} events\")\nprint(\"Quarantine sample:\", dead_letter_queue[0])",
-        "output": "Successfully processed: 2 events\nQuarantined to DLQ: 2 events\nQuarantine sample: {'raw': {'event_id': 'ev_02', 'metric': 'CORRUPTED_VALUE'}, 'error': \"could not convert string to float: 'CORRUPTED_VALUE'\"}",
-        "explanation": "Malformed rows ev_02 and ev_04 are quarantined for investigation, while valid rows ev_01 and ev_03 process cleanly without interruption."
+        "problem": "Read sign-ups from CSV text, reject rows with a missing email or a bad age, turn the good ones into records with typed fields, write them to a JSON file and print a summary that reconciles.",
+        "solution": "import csv\nimport json\nfrom pathlib import Path\n\nRAW = \"\"\"name,email,age\nAna,ana@example.com,34\nBen,,27\nChloé,chloe@example.com,x\nDev,dev@example.com, 41\n\"\"\"\n\ndef extract(text):\n    for number, row in enumerate(csv.DictReader(text.splitlines()), start=2):\n        yield number, row\n\ndef validate(rows, rejects):\n    for number, row in rows:\n        if not row[\"email\"].strip():\n            rejects.append((number, \"missing email\"))\n        elif not row[\"age\"].strip().isdigit():\n            rejects.append((number, \"bad age\"))\n        else:\n            yield row\n\ndef transform(rows):\n    for row in rows:\n        yield {\"name\": row[\"name\"], \"email\": row[\"email\"].strip(), \"age\": int(row[\"age\"])}\n\ndef load(records, path):\n    records = list(records)\n    tmp = Path(path + \".tmp\")\n    tmp.write_text(json.dumps(records, ensure_ascii=False), encoding=\"utf-8\")\n    tmp.replace(path)\n    return len(records)\n\nrejects = []\nloaded = load(transform(validate(extract(RAW), rejects)), \"signups.json\")\nread = len(RAW.splitlines()) - 1\nprint(f\"read {read}, loaded {loaded}, rejected {len(rejects)}\")\nprint(\"rejects:\", rejects)\nprint(Path(\"signups.json\").read_text(encoding=\"utf-8\"))\nassert read == loaded + len(rejects)\n",
+        "output": "read 4, loaded 2, rejected 2\nrejects: [(3, 'missing email'), (4, 'bad age')]\n[{\"name\": \"Ana\", \"email\": \"ana@example.com\", \"age\": 34}, {\"name\": \"Dev\", \"email\": \"dev@example.com\", \"age\": 41}]",
+        "explanation": "Each stage is a generator, so the records flow through one at a time until `load` gathers them for the single write. The reject list travels alongside the stream, and `enumerate(..., start=2)` gives line numbers that match the file, because line 1 is the header. Writing to a `.tmp` file and renaming it means `signups.json` is never half written. The final assert is the reconciliation check: four rows read, two loaded, two rejected."
       },
       {
-        "title": "🔴 Level 3 (Mastery): Idempotent In-Memory Ingestion with Deduplication",
+        "title": "Removing duplicates and totalling a stream",
         "difficulty": "Advanced",
-        "problem": "Tracking processed identifiers prevents duplicate transactions from inflating downstream financial ledgers.",
-        "solution": "raw_events = [\n    {\"id\": \"tx_101\", \"amount\": 50},\n    {\"id\": \"tx_102\", \"amount\": 120},\n    {\"id\": \"tx_101\", \"amount\": 50},  # Duplicate delivery!\n    {\"id\": \"tx_103\", \"amount\": 75}\n]\n\nseen_ids = set()\nunique_events = []\n\nfor event in raw_events:\n    eid = event[\"id\"]\n    if eid in seen_ids:\n        continue  # Drop duplicate event\n    seen_ids.add(eid)\n    unique_events.append(event)\n\nprint(f\"Raw count: {len(raw_events)}, Deduplicated count: {len(unique_events)}\")\nprint(\"Deduplicated IDs:\", [e['id'] for e in unique_events])",
-        "output": "Raw count: 4, Deduplicated count: 3\nDeduplicated IDs: ['tx_101', 'tx_102', 'tx_103']",
-        "explanation": "Tracking processed identifiers prevents duplicate transactions from inflating downstream financial ledgers."
+        "problem": "An order feed sometimes sends the same order twice. Drop repeated order ids as they stream past, then total the amounts per customer, and show the first records with islice while testing.",
+        "solution": "from itertools import islice\n\norders = [\n    (\"A1\", \"maya\", 20.0),\n    (\"A2\", \"omar\", 5.5),\n    (\"A1\", \"maya\", 20.0),\n    (\"A3\", \"maya\", 4.5),\n    (\"A4\", \"omar\", 10.0),\n    (\"A2\", \"omar\", 5.5),\n]\n\ndef unique(records):\n    seen = set()\n    for record in records:\n        if record[0] in seen:\n            continue\n        seen.add(record[0])\n        yield record\n\nprint(\"first two:\", list(islice(unique(orders), 2)))\n\ntotals = {}\nfor order_id, customer, amount in unique(orders):\n    totals[customer] = totals.get(customer, 0) + amount\nfor customer in sorted(totals):\n    print(f\"{customer}: {totals[customer]:.2f}\")\n",
+        "output": "first two: [('A1', 'maya', 20.0), ('A2', 'omar', 5.5)]\nmaya: 24.50\nomar: 15.50",
+        "explanation": "The `unique` stage remembers only the ids it has seen, not whole records, and passes each new order on at once. Because it is a fresh generator each time it is called, `islice` can peek at the first two records without affecting the full run below. Dropping duplicates by a key also makes the pipeline idempotent: replaying the same feed cannot double a customer's total."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in ETL Pipelines (Extract, Transform, Load)",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = etl_pipelines__extract__transform__load__val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "Reading a generator twice",
+        "buggy_code": "rows = (int(x) for x in ['3', '4', '5'])\nprint(len(list(rows)))\nprint(sum(rows))",
+        "error_behavior": "Prints 3 and then 0: the second pass finds the generator already used up",
+        "why_it_happens": "A generator produces its values once. Counting them with list() consumed every value, so sum() sees nothing.",
+        "how_to_fix": "rows = [int(x) for x in ['3', '4', '5']]\nprint(len(rows))\nprint(sum(rows))"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "One bad row stops the whole run",
+        "buggy_code": "amounts = ['5', 'x', '7']\nprint(sum(int(a) for a in amounts))",
+        "error_behavior": "ValueError: invalid literal for int() with base 10: 'x'",
+        "why_it_happens": "The conversion runs inside one expression, so the first bad value raises and every good value is lost with it.",
+        "how_to_fix": "amounts = ['5', 'x', '7']\ngood = [int(a) for a in amounts if a.isdigit()]\nprint(sum(good), 'rejected:', len(amounts) - len(good))"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Comparing numbers that are still strings",
+        "buggy_code": "sizes = ['9', '10', '2']\nprint(max(sizes))",
+        "error_behavior": "Prints 9, because strings compare letter by letter and '9' comes after '1'",
+        "why_it_happens": "CSV and most text formats give every value as a str, and comparing strings is alphabetical, not numeric.",
+        "how_to_fix": "sizes = ['9', '10', '2']\nprint(max(int(s) for s in sizes))"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "raw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Data platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Data platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time."
+        "title": "A nightly sales import",
+        "industry": "Retail",
+        "company_context": "Each shop uploads its till export at closing time. Overnight, a pipeline totals sales per shop for the morning report and lists any rows a manager needs to correct, without letting one typo hide a whole shop's takings.",
+        "code": "import csv\n\nEXPORT = [\n    \"shop,item,amount\",\n    \"leeds,coffee,3.20\",\n    \"york,cake,2.80\",\n    \"leeds,tea,two\",\n    \"york,coffee,3.20\",\n    \",juice,2.50\",\n    \"leeds,cake,2.80\",\n]\n\ndef rows(lines):\n    yield from enumerate(csv.DictReader(lines), start=2)\n\ndef priced(records, rejects):\n    for number, row in records:\n        try:\n            amount = float(row[\"amount\"])\n        except ValueError:\n            rejects.append(f\"line {number}: amount {row['amount']!r}\")\n            continue\n        if not row[\"shop\"]:\n            rejects.append(f\"line {number}: no shop\")\n            continue\n        yield row[\"shop\"], amount\n\nrejects = []\ntotals = {}\nfor shop, amount in priced(rows(EXPORT), rejects):\n    totals[shop] = totals.get(shop, 0) + amount\nfor shop in sorted(totals):\n    print(f\"{shop:<6}{totals[shop]:>6.2f}\")\nprint(\"to fix:\", *rejects, sep=\"\\n  \")\n",
+        "output": "leeds   6.00\nyork    6.00\nto fix:\n  line 4: amount 'two'\n  line 6: no shop",
+        "explanation": "`yield from` hands on every numbered row from the reader, so the extract stage is one line. The pricing stage both converts and validates, recording a readable reason for each reject rather than crashing on `two`. The report shows the shop totals the business needs and a short to-fix list for the managers."
       }
     ],
     "key_takeaways": [
-      "ETL stands for Extract (ingest), Transform (clean and calculate), and Load (persist).",
-      "Never let a single corrupt row crash an entire batch; isolate bad records into a dead-letter queue (DLQ).",
-      "Sanitize raw inputs early: strip whitespace, normalize casings, and cast strings to numeric types.",
-      "Use generator expressions for multi-stage pipelines to stream records with O(1) constant RAM.",
-      "Group records cleanly using dict.get(key, 0) or dict.setdefault().",
-      "Use sorted() with key=lambda x: ... to rank records efficiently.",
-      "Ensure pipeline operations are idempotent to guarantee safe retries in production."
+      "Build a pipeline from extract, validate, transform and load stages, each one small function.",
+      "Treat every CSV value as untrusted text; convert and check it before using it.",
+      "Collect rejects with a line number and a reason; raise only when nothing can be trusted.",
+      "Chain generator stages so records flow one at a time, and make a list only when you need two passes.",
+      "Count read, loaded and rejected rows, check that they reconcile, and make reruns safe."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Should I use pandas for this?",
+        "answer": "For analysis of data that fits in memory, pandas is excellent. Plain Python stages are still worth knowing: they need no extra library, handle input of any size one record at a time, and make every rule explicit and easy to test."
+      },
+      {
+        "question": "When should a pipeline stop instead of rejecting a row?",
+        "answer": "When the problem affects everything: the file is missing, the header has the wrong columns, or the encoding is wrong. Rejecting rows makes sense only when each row can be judged on its own."
+      },
+      {
+        "question": "Where should the reject list go in a real system?",
+        "answer": "Usually into its own file or table next to the output, with the line number, the reason and the original text, so someone can fix the source and rerun the pipeline."
+      },
+      {
+        "question": "Are generators always faster?",
+        "answer": "Not always. Their main benefit is memory: they keep one record at a time. For a few thousand rows a list is just as good and easier to inspect while debugging."
+      }
+    ],
+    "summary_next_steps": "You can now design a pipeline that reads messy input, rejects bad records with clear reasons, transforms data lazily and loads it safely. The projects that follow put this to work: the log analyzer is a pipeline over server log lines, and the cipher and password projects reuse the text and byte skills from this course.",
+    "cheat_sheet_reference": [
+      "csv.DictReader(lines)",
+      "def stage(items): yield ...",
+      "rejects.append((line, reason))",
+      "enumerate(rows, start=2)",
+      "itertools.islice(gen, n)",
+      "json.dump(records, f)",
+      "Path.replace",
+      "read == loaded + rejected"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 30,
-  "concept_explanation": "> 💡 **Prerequisites**: `csv-processing`, `json-handling`, `functions`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is ETL Pipelines (Extract, Transform, Load)?\nAn ETL pipeline is like an industrial water purification plant: raw river water is pumped in, filtered and cleaned, and stored in reservoirs.\n\nArchitect robust, fault-tolerant ETL (Extract, Transform, Load) data pipelines in Python. Master the 5 stages of production data processing: ingestion, schema validation, data sanitization, business transformations with sorted() and sum(), and structured output loading. Implement dead-letter error quarantining, memory-bounded generator streaming, idempotent loading, and category grouping.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nraw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\neryone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nraw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n backend engineering, machine learning, and data analytics, raw input data is almost universally imperfect: strings have trailing whitespace, numbers are missing, dates use inconsistent formats, and records arrive duplicated. A reliable <strong>ETL (Extract, Transform, Load)</strong> architecture decouples processing into five distinct, testable phases:</p><ol><li><strong>Ingestion (Extract):</strong> Pulling raw records from disparate sources (CSV, JSON APIs, SQL/D1 databases, object storage buckets like R2).</li><li><strong>Validation &amp; Schema Enforcement:</strong> Checking for required keys, verifying types, and discarding or quarantining non-conforming records into a dead-letter queue (DLQ).</li><li><strong>Sanitization &amp; Normalization:</strong> Stripping whitespace, normalizing text casings, parsing ISO-8601 timestamps, and coercing numeric strings.</li><li><strong>Transformation &amp; Enrichment:</strong> Executing domain business logic, joining reference tables, and calculating aggregation\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ns.</li><li><strong>Loading (Export):</strong> Persisting verified, transformed results to relational tables, analytical Parquet files, or serialized JSON feeds.</li></ol>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nraw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Fault Tolerance & Dead-Letter Quarantining\n<p>In batch and stream processing, a pipeline should never crash because of a single corrupted row. If a batch contains 100,000 transactions and row 42,105 contains <code>\"price\": \"N/A\"</code>, crashing the process wastes compute and blocks subsequent valid data.</p><h4>The Dead-Letter Queue (DLQ) Pattern:</h4><p>Instead of raising uncaught exceptions, wrap record transformations in exception handlers. When parsing fails, divert the failed raw record along with the error reason into a quarantine list or log (the Dead-Letter Queue), while allowing the valid stream to proceed uninterrupted.</p>\n\n#### Aggregations, Grouping & Sorting with sum() and sorted()\n<p>Data pipelines frequently aggregate metrics across categories and rank items according to performance indicators:</p><ul><li><strong>Category Grouping with <code>dict.get()</code>:</strong> When grouping counts or balances, <code>totals[cat] = totals.get(cat, 0) + val</code> accumulates values concisely without nested <code>if/else</code> checks.</li><li><strong>Totaling with <code>sum()</code>:</strong> Generator expressions passed into <code>sum(x for x in records)</code> compute summary totals with <code>O(1)</code> space complexity.</li><li><strong>Ranking with <code>sorted()</code>:</strong> The built-in <code>sorted(iterable, key=..., reverse=...)</code> uses Timsort ($O(N \\log N)$ worst-case) and accepts custom key extractors to sort dictionaries, tuples, or objects.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Idempotence, Determinism & Production Patterns\n<p>In enterprise distributed data systems, network timeouts, job retries, and worker crashes are inevitable. A production data pipeline must be <strong>idempotent</strong>: running the pipeline multiple times over the exact same input must always produce the exact same output without creating duplicate records or side effects.</p><h4>Keys to Idempotent Design:</h4><ul><li><strong>Deduplication Keys:</strong> Maintain a set or bloom filter of unique record IDs (e.g. <code>transaction_id</code>) to discard duplicate events.</li><li><strong>Atomic Writes:</strong> Write pipeline output to a temporary staging file (e.g. <code>output.json.tmp</code>) and atomically rename it to the final destination upon successful completion (<code>os.replace()</code>).</li><li><strong>Deterministic Ordering:</strong> Always sort final exports (e.g. <code>sort_keys=True</code> in JSON, sorted output tables) to guarantee byte-identical exports across repeated runs.</li></ul>\n\n#### Enterprise Scale Context\nData platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.\n\n#### Enterprise Scale Context\nData platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.\n\n#### Enterprise Scale Context\nData platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Pipeline Architecture Blueprint",
-      "difficulty": "Beginner",
-      "problem": "Decoupling validation and transformation guarantees that downstream business logic operates only on clean, conforming records.",
-      "solution": "# Modular ETL pipeline architecture in functional Python\ndef extract(raw_source):\n    \"\"\"Simulate ingestion from API or file.\"\"\"\n    return raw_source\n\ndef validate(record):\n    \"\"\"Ensure essential fields exist and are non-null.\"\"\"\n    return record.get('id') is not None and record.get('amount') is not None\n\ndef transform(record):\n    \"\"\"Sanitize and compute business metrics.\"\"\"\n    return {\n        'id': str(record['id']).strip().upper(),\n        'amount': float(record['amount']),\n        'tier': 'VIP' if float(record['amount']) >= 100 else 'STANDARD'\n    }\n\ndef load(clean_records):\n    \"\"\"Persist structured records.\"\"\"\n    return f\"Successfully loaded {len(clean_records)} records.\"\n\n# Execution orchestrator\nraw_data = [{'id': 'usr_1', 'amount': '150.00'}, {'id': None, 'amount': 10}, {'id': 'usr_2', 'amount': '45.50'}]\nclean_batch = [transform(r) for r in extract(raw_data) if validate(r)]\nprint(load(clean_batch))\nprint(\"First cleaned record:\", clean_batch[0])",
-      "output": "Successfully loaded 2 records.\nFirst cleaned record: {'id': 'USR_1', 'amount': 150.0, 'tier': 'VIP'}",
-      "explanation": "Decoupling validation and transformation guarantees that downstream business logic operates only on clean, conforming records."
+      "id": "predict-lazy-stages",
+      "kind": "predict",
+      "title": "Predict when the stages run",
+      "prompt": "<p>Type exactly what this program prints. Watch when each <code>read</code> line appears.</p>",
+      "starter": "def numbers():\n    for n in [3, 8, 1]:\n        print(\"read\", n)\n        yield n\n\ndef doubled(items):\n    for n in items:\n        yield n * 2\n\nstream = doubled(numbers())\nprint(\"built\")\nprint(next(stream))\nprint(sum(stream))\n",
+      "expectedOutput": "built\nread 3\n6\nread 8\nread 1\n18",
+      "hints": [
+        "Building the chain runs no code inside the generators.",
+        "next() pulls one value through both stages; sum() pulls the rest."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Isolating Malformed Data with Dead-Letter Handling",
-      "difficulty": "Intermediate",
-      "problem": "Malformed rows ev_02 and ev_04 are quarantined for investigation, while valid rows ev_01 and ev_03 process cleanly without interruption.",
-      "solution": "raw_events = [\n    {\"event_id\": \"ev_01\", \"metric\": \"42.5\"},\n    {\"event_id\": \"ev_02\", \"metric\": \"CORRUPTED_VALUE\"},\n    {\"event_id\": \"ev_03\", \"metric\": \"108.2\"},\n    {\"event_id\": \"ev_04\", \"metric\": \"\"}\n]\n\nprocessed_events = []\ndead_letter_queue = []\n\nfor raw in raw_events:\n    try:\n        metric_val = float(raw[\"metric\"])\n        processed_events.append({\n            \"event_id\": raw[\"event_id\"],\n            \"metric\": metric_val\n        })\n    except (ValueError, TypeError) as err:\n        dead_letter_queue.append({\n            \"raw\": raw,\n            \"error\": str(err)\n        })\n\nprint(f\"Successfully processed: {len(processed_events)} events\")\nprint(f\"Quarantined to DLQ: {len(dead_letter_queue)} events\")\nprint(\"Quarantine sample:\", dead_letter_queue[0])",
-      "output": "Successfully processed: 2 events\nQuarantined to DLQ: 2 events\nQuarantine sample: {'raw': {'event_id': 'ev_02', 'metric': 'CORRUPTED_VALUE'}, 'error': \"could not convert string to float: 'CORRUPTED_VALUE'\"}",
-      "explanation": "Malformed rows ev_02 and ev_04 are quarantined for investigation, while valid rows ev_01 and ev_03 process cleanly without interruption."
+      "id": "write-validate-row",
+      "kind": "write",
+      "title": "A validation rule",
+      "prompt": "<p>Write <code>validate(row)</code> that returns a reason string or <code>None</code>. A row is a dict with <code>name</code> and <code>age</code> strings. Return <code>\"missing name\"</code> when the name is blank after stripping, <code>\"age is not a number\"</code> when the age is not all digits, <code>\"age out of range\"</code> when it is above 120, and <code>None</code> otherwise. The loop below must then print:</p><pre>Ana None\n? missing name\nBen age is not a number\nCy age out of range</pre>",
+      "starter": "# Define validate(row)\n\nrows = [\n    {\"name\": \"Ana\", \"age\": \"34\"},\n    {\"name\": \"  \", \"age\": \"20\"},\n    {\"name\": \"Ben\", \"age\": \"x1\"},\n    {\"name\": \"Cy\", \"age\": \"130\"},\n]\nfor row in rows:\n    print(row[\"name\"].strip() or \"?\", validate(row))\n",
+      "solution": "def validate(row):\n    if not row[\"name\"].strip():\n        return \"missing name\"\n    if not row[\"age\"].isdigit():\n        return \"age is not a number\"\n    if int(row[\"age\"]) > 120:\n        return \"age out of range\"\n    return None\n\nrows = [\n    {\"name\": \"Ana\", \"age\": \"34\"},\n    {\"name\": \"  \", \"age\": \"20\"},\n    {\"name\": \"Ben\", \"age\": \"x1\"},\n    {\"name\": \"Cy\", \"age\": \"130\"},\n]\nfor row in rows:\n    print(row[\"name\"].strip() or \"?\", validate(row))\n",
+      "expectedOutput": "Ana None\n? missing name\nBen age is not a number\nCy age out of range",
+      "hints": [
+        "Check the rules in the order given and return as soon as one fails.",
+        "str.isdigit() is True only when every character is a digit."
+      ],
+      "tests": "assert validate({\"name\": \"Di\", \"age\": \"0\"}) is None, \"An age of 0 is valid.\"\nassert validate({\"name\": \"Di\", \"age\": \"-5\"}) == \"age is not a number\", \"A minus sign is not a digit.\"\nassert validate({\"name\": \"\", \"age\": \"x\"}) == \"missing name\", \"Check the name first.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Idempotent In-Memory Ingestion with Deduplication",
-      "difficulty": "Advanced",
-      "problem": "Tracking processed identifiers prevents duplicate transactions from inflating downstream financial ledgers.",
-      "solution": "raw_events = [\n    {\"id\": \"tx_101\", \"amount\": 50},\n    {\"id\": \"tx_102\", \"amount\": 120},\n    {\"id\": \"tx_101\", \"amount\": 50},  # Duplicate delivery!\n    {\"id\": \"tx_103\", \"amount\": 75}\n]\n\nseen_ids = set()\nunique_events = []\n\nfor event in raw_events:\n    eid = event[\"id\"]\n    if eid in seen_ids:\n        continue  # Drop duplicate event\n    seen_ids.add(eid)\n    unique_events.append(event)\n\nprint(f\"Raw count: {len(raw_events)}, Deduplicated count: {len(unique_events)}\")\nprint(\"Deduplicated IDs:\", [e['id'] for e in unique_events])",
-      "output": "Raw count: 4, Deduplicated count: 3\nDeduplicated IDs: ['tx_101', 'tx_102', 'tx_103']",
-      "explanation": "Tracking processed identifiers prevents duplicate transactions from inflating downstream financial ledgers."
+      "id": "complete-generator-stage",
+      "kind": "complete",
+      "title": "Make the stage a generator",
+      "prompt": "<p>Replace <code>___</code> so <code>clean</code> becomes a generator stage that hands on each non-blank line in lower case, and the program prints <code>['apple', 'banana']</code>.</p>",
+      "starter": "def clean(lines):\n    for line in lines:\n        line = line.strip()\n        if line:\n            ___ line.lower()\n\nprint(list(clean([\"  Apple\", \"\", \"BANANA  \", \"   \"])))\n",
+      "solution": "def clean(lines):\n    for line in lines:\n        line = line.strip()\n        if line:\n            yield line.lower()\n\nprint(list(clean([\"  Apple\", \"\", \"BANANA  \", \"   \"])))\n",
+      "expectedOutput": "['apple', 'banana']",
+      "hints": [
+        "A generator hands values on with one keyword.",
+        "yield line.lower()"
+      ],
+      "tests": "assert hasattr(clean([]), \"__next__\"), \"clean must be a generator: use yield.\"\n"
+    },
+    {
+      "id": "fix-reused-generator",
+      "kind": "fix",
+      "title": "Fix the missing total",
+      "prompt": "<p>The program counts the records and then totals them, but it prints <code>total: 0</code>. Fix it so it prints:</p><pre>records: 3\ntotal: 10</pre>",
+      "starter": "def parse(lines):\n    for line in lines:\n        name, qty = line.split(\",\")\n        yield name, int(qty)\n\nrecords = parse([\"pens,3\", \"ink,2\", \"paper,5\"])\ncount = len(list(records))\ntotal = sum(qty for name, qty in records)\nprint(\"records:\", count)\nprint(\"total:\", total)\n",
+      "solution": "def parse(lines):\n    for line in lines:\n        name, qty = line.split(\",\")\n        yield name, int(qty)\n\nrecords = list(parse([\"pens,3\", \"ink,2\", \"paper,5\"]))\ncount = len(records)\ntotal = sum(qty for name, qty in records)\nprint(\"records:\", count)\nprint(\"total:\", total)\n",
+      "expectedOutput": "records: 3\ntotal: 10",
+      "hints": [
+        "A generator can be read only once.",
+        "Make a list from parse(...) when you need two passes over the records."
+      ]
+    },
+    {
+      "id": "trace-store-totals",
+      "kind": "trace",
+      "title": "Trace the running totals",
+      "prompt": "<p>Each row shows <code>store</code>, <code>amount</code> and <code>totals</code> each time one of them changes, once all three exist.</p>",
+      "starter": "totals = {}\nfor store, amount in [(\"A\", 5), (\"B\", 3), (\"A\", 2)]:\n    totals[store] = totals.get(store, 0) + amount\n",
+      "hints": [
+        "totals.get(store, 0) is 0 the first time a store appears.",
+        "The second A row adds 2 to the 5 already stored."
+      ],
+      "trace": {
+        "columns": [
+          "store",
+          "amount",
+          "totals"
+        ],
+        "rows": [
+          [
+            "'A'",
+            "5",
+            "{}"
+          ],
+          [
+            "'A'",
+            "5",
+            "{'A': 5}"
+          ],
+          [
+            "'B'",
+            "3",
+            "{'A': 5}"
+          ],
+          [
+            "'B'",
+            "3",
+            "{'A': 5, 'B': 3}"
+          ],
+          [
+            "'A'",
+            "2",
+            "{'A': 5, 'B': 3}"
+          ],
+          [
+            "'A'",
+            "2",
+            "{'A': 7, 'B': 3}"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-yield-stage",
+      "kind": "refactor",
+      "title": "Turn the list into a stage",
+      "prompt": "<p>This function builds a whole list before returning. Rewrite <code>valid_amounts</code> as a generator stage that yields each valid amount, with no list and no <code>append</code>. The output must not change.</p>",
+      "starter": "def valid_amounts(rows):\n    result = []\n    for row in rows:\n        if row.strip().isdigit():\n            result.append(int(row))\n    return result\n\nprint(sum(valid_amounts([\"10\", \"x\", \" 5 \", \"\", \"7\"])))\n",
+      "solution": "def valid_amounts(rows):\n    for row in rows:\n        if row.strip().isdigit():\n            yield int(row)\n\nprint(sum(valid_amounts([\"10\", \"x\", \" 5 \", \"\", \"7\"])))\n",
+      "expectedOutput": "22",
+      "hints": [
+        "Replace result.append(int(row)) with yield int(row).",
+        "Remove the result list and the return line."
+      ],
+      "rule": "Make valid_amounts a generator: use yield, and no append.",
+      "requires": [
+        "\\byield\\b"
+      ],
+      "forbids": [
+        "\\.append\\("
+      ]
+    },
+    {
+      "id": "challenge-mini-etl",
+      "kind": "challenge",
+      "title": "A small sales pipeline",
+      "prompt": "<p>Write <code>pipeline(lines)</code> that reads CSV lines with the header <code>date,store,amount</code> and returns <code>(totals, rejects)</code>. <code>totals</code> maps each store name (stripped) to the sum of its amounts. A row with a blank store is rejected with <code>\"missing store\"</code>; an amount that is not a number, or is not above zero, with <code>\"bad amount\"</code>. Each reject is a <code>(line_number, reason)</code> tuple, where the header is line 1. The program should print:</p><pre>north: 19.75\nsouth: 9.50\nrejected: [(4, 'bad amount'), (5, 'missing store')]</pre>",
+      "starter": "DATA = [\n    \"date,store,amount\",\n    \"2026-11-01,north,12.50\",\n    \"2026-11-01,south,8.00\",\n    \"2026-11-02,north,abc\",\n    \"2026-11-02,,4.00\",\n    \"2026-11-02,south,1.50\",\n    \"2026-11-03,north,7.25\",\n]\n\n# Define pipeline(lines)\n\ntotals, rejects = pipeline(DATA)\nfor store in sorted(totals):\n    print(f\"{store}: {totals[store]:.2f}\")\nprint(\"rejected:\", rejects)\n",
+      "solution": "import csv\n\nDATA = [\n    \"date,store,amount\",\n    \"2026-11-01,north,12.50\",\n    \"2026-11-01,south,8.00\",\n    \"2026-11-02,north,abc\",\n    \"2026-11-02,,4.00\",\n    \"2026-11-02,south,1.50\",\n    \"2026-11-03,north,7.25\",\n]\n\ndef records(lines):\n    yield from enumerate(csv.DictReader(lines), start=2)\n\ndef checked(rows, rejects):\n    for number, row in rows:\n        store = row[\"store\"].strip()\n        if not store:\n            rejects.append((number, \"missing store\"))\n            continue\n        try:\n            amount = float(row[\"amount\"])\n        except ValueError:\n            rejects.append((number, \"bad amount\"))\n            continue\n        if amount <= 0:\n            rejects.append((number, \"bad amount\"))\n            continue\n        yield store, amount\n\ndef pipeline(lines):\n    rejects = []\n    totals = {}\n    for store, amount in checked(records(lines), rejects):\n        totals[store] = totals.get(store, 0) + amount\n    return totals, rejects\n\ntotals, rejects = pipeline(DATA)\nfor store in sorted(totals):\n    print(f\"{store}: {totals[store]:.2f}\")\nprint(\"rejected:\", rejects)\n",
+      "expectedOutput": "north: 19.75\nsouth: 9.50\nrejected: [(4, 'bad amount'), (5, 'missing store')]",
+      "hints": [
+        "csv.DictReader accepts a list of strings; enumerate(..., start=2) numbers the data rows.",
+        "Wrap float() in try/except ValueError, and append to a rejects list instead of raising."
+      ],
+      "tests": "assert pipeline([\"date,store,amount\"]) == ({}, []), \"A header alone has nothing to load.\"\nassert pipeline([\"date,store,amount\", \"d,east,-3\"])[1] == [(2, \"bad amount\")], \"A negative amount is rejected.\"\nassert pipeline([\"date,store,amount\", \"d, west ,2\"])[0] == {\"west\": 2.0}, \"Store names are stripped.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in ETL Pipelines (Extract, Transform, Load)",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = etl_pipelines__extract__transform__load__val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "raw_data = [\" 100 \", \" 200 \", \" 350 \"]\n# Transform: clean whitespace and convert to integers\nclean_data = [int(item.strip()) for item in raw_data]\nprint(\"Cleaned data:\", clean_data)",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Data platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Data platforms at Snowflake and Databricks orchestrate petabyte-scale data pipelines delivering analytics dashboards in real time."
-    }
-  ],
-  "key_takeaways": [
-    "ETL stands for Extract (ingest), Transform (clean and calculate), and Load (persist).",
-    "Never let a single corrupt row crash an entire batch; isolate bad records into a dead-letter queue (DLQ).",
-    "Sanitize raw inputs early: strip whitespace, normalize casings, and cast strings to numeric types.",
-    "Use generator expressions for multi-stage pipelines to stream records with O(1) constant RAM.",
-    "Group records cleanly using dict.get(key, 0) or dict.setdefault().",
-    "Use sorted() with key=lambda x: ... to rank records efficiently.",
-    "Ensure pipeline operations are idempotent to guarantee safe retries in production."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

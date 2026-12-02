@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { queryFixture } from "./fixture";
+import { LESSON_XP, payLessonXp } from "../../helpers/xp";
 vi.mock("server-only", () => ({}));
 const fixture = queryFixture("analytics");
 const analytics = await import("@/db/queries/analytics");
@@ -16,6 +17,7 @@ describe("analytics domain summary contracts", () => {
     const replicaGet = vi.spyOn(client, "rawReadGet");
     try {
       await learning.markLessonViewed(6, "what-is-python", true);
+      payLessonXp(fixture.sqlite, 6, "what-is-python");
       primaryAll.mockClear(); primaryGet.mockClear();
       expect((await analytics.leaderboard()).some((row) => row.userId === 6)).toBe(true);
       expect(await analytics.rankForUser(6)).not.toBeNull();
@@ -23,7 +25,13 @@ describe("analytics domain summary contracts", () => {
       expect(primaryGet).toHaveBeenCalled();
       expect(replicaAll).not.toHaveBeenCalled();
       expect(replicaGet).not.toHaveBeenCalled();
+      const now = Date.now();
+      const frozen = await analytics.leaderboardSnapshot(now);
+      expect(frozen.rows.some((row) => row.userId === 6)).toBe(true);
+      expect(frozen.nextRefreshAt - frozen.updatedAt).toBe(analytics.LEADERBOARD_REFRESH_MS);
       await users.deleteUser(6);
+      // Same 2-hour window: frozen order is reused but erasure applies immediately.
+      expect((await analytics.leaderboardSnapshot(now)).rows.some((row) => row.userId === 6)).toBe(false);
       expect((await analytics.leaderboard()).some((row) => row.userId === 6)).toBe(false);
       expect(await analytics.rankForUser(6)).toBeNull();
     } finally {
@@ -45,12 +53,13 @@ describe("analytics domain summary contracts", () => {
   it("uses completed practice for the personal goal while preserving verified-only XP", async () => {
     await users.setDailyGoal(1, 2);
     await learning.markLessonViewed(1, "what-is-python", true);
+    payLessonXp(fixture.sqlite, 1, "what-is-python");
     fixture.sqlite.prepare("INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at,practice_completed) VALUES(1,'what-is-python',0,0,'',?,1)").run(Date.now());
     const snapshot = await analytics.progressSnapshot(1);
     expect(snapshot.lessons["what-is-python"].completed).toBe(true);
     expect(snapshot.exercises["what-is-python"]).toEqual({ passed: true, attempts: 1 });
     expect(await analytics.getUserCompletedLessons(1)).toBe(1);
-    expect(await analytics.getUserTotalXP(1)).toBe(10);
+    expect(await analytics.getUserTotalXP(1)).toBe(LESSON_XP);
     expect(await analytics.dailyGoalProgress(1)).toEqual({ goal: 2, done: 2, met: true, pct: 100 });
     expect(await analytics.streakForUser(1)).toBe(1);
     expect(await analytics.latestLessonCompletionAt(1)).toBeGreaterThan(Date.now() - 10_000);

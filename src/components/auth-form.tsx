@@ -10,10 +10,10 @@
  * A fresh document request guarantees the signed-in server layout is rendered
  * instead of leaving a stale anonymous shell after a hydrated action response.
  */
-import { useActionState, useEffect, useState } from "react";
-import Link from "next/link";
-import { Loader2, LogIn } from "lucide-react";
-import { Button, buttonClass, Card, Field, Input } from "@/components/ui";
+import { useActionState, useEffect, useRef, useState } from "react";
+import Link from "@/components/link";
+import { Loader2 } from "lucide-react";
+import { Button, buttonClass, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { GoogleMark } from "@/components/google-mark";
 import {
@@ -22,6 +22,18 @@ import {
 import type { AuthActionResult } from "@/lib/scoring";
 
 type Action = (prev: unknown, formData: FormData) => Promise<AuthActionResult>;
+
+type TurnstileApi = {
+  render: (el: HTMLElement, options: Record<string, unknown>) => string;
+  reset: (id?: string) => void;
+  remove: (id?: string) => void;
+};
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 const ERRORS: Record<string, string> = {
   "google-unconfigured":
@@ -43,12 +55,15 @@ export function AuthForm({
   action,
   next,
   googleEnabled = false,
+  turnstileSiteKey,
   error,
 }: {
   mode: "signin" | "signup";
   action: Action;
   next?: string;
   googleEnabled?: boolean;
+  /** When set, the form shows a Cloudflare Turnstile check and sends its token. */
+  turnstileSiteKey?: string;
   error?: string;
 }) {
   const [state, submit, pending] = useActionState<
@@ -57,6 +72,75 @@ export function AuthForm({
   >(action, null);
   const isSignup = mode === "signup";
   const navigating = state?.ok === true;
+  const widgetBox = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | undefined>(undefined);
+  const [verified, setVerified] = useState(!turnstileSiteKey);
+  // Why the check is not usable (script blocked, timeout, widget error). Without this the form shows an empty box and a dead button.
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  // The check shows itself only when Cloudflare needs a press; until then it takes no room.
+  const [interactive, setInteractive] = useState(false);
+  // Explicit render: the script is added once, then one widget lives inside the form so its token is posted with it.
+  useEffect(() => {
+    if (!turnstileSiteKey) return;
+    let cancelled = false;
+    const mount = () => {
+      if (cancelled || !widgetBox.current || !window.turnstile || widgetId.current) return;
+      widgetId.current = window.turnstile.render(widgetBox.current, {
+        sitekey: turnstileSiteKey,
+        // Full form width when it has to be seen, nothing at all when it does not.
+        size: "flexible",
+        appearance: "interaction-only",
+        "before-interactive-callback": () => setInteractive(true),
+        // Follow the site's own light/dark choice (the theme toggle sets .dark on <html>), not the OS.
+        theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
+        callback: () => {
+          setVerified(true);
+          setCheckError(null);
+        },
+        "expired-callback": () => setVerified(false),
+        "timeout-callback": () => setVerified(false),
+        "error-callback": (code?: unknown) => {
+          setVerified(false);
+          setCheckError(String(code ?? "widget-error"));
+          return true;
+        },
+      });
+    };
+    // A blocked or slow script never reaches mount(); say so instead of leaving an empty box.
+    const timer = window.setTimeout(() => {
+      if (!widgetId.current) setCheckError("not-loaded");
+    }, 12_000);
+    if (window.turnstile) mount();
+    else {
+      let script = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", mount);
+      script.addEventListener("error", () => {
+        // A failed tag must not stay in the page, or Retry would wait on it forever.
+        script?.remove();
+        setCheckError("script-blocked");
+      });
+    }
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (widgetId.current) window.turnstile?.remove(widgetId.current);
+      widgetId.current = undefined;
+    };
+  }, [turnstileSiteKey, attempt]);
+  // A token is single use: after every answer from the server, ask for a fresh one.
+  useEffect(() => {
+    if (state && widgetId.current) {
+      window.turnstile?.reset(widgetId.current);
+      setVerified(false);
+    }
+  }, [state]);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   // React resets the form after a server action returns, which empties any
@@ -73,6 +157,7 @@ export function AuthForm({
   // hidden field rather than changing the signup contract.
   const fullName = `${firstName} ${lastName}`.trim();
   // The checklist only shows once typing starts, so the empty form stays calm.
+  const checking = Boolean(turnstileSiteKey) && !verified && !checkError;
   const showRules = isSignup && (password.length > 0 || confirm.length > 0);
   const confirmState =
     confirm.length === 0
@@ -92,35 +177,33 @@ export function AuthForm({
   }, [state]);
 
   return (
-    <Card className="mx-auto w-full max-w-md space-y-3 px-6 py-3 sm:px-8 sm:py-4 glass-card border border-primary/20">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold">
-          {isSignup ? "Create your ID" : "Welcome back"}
-        </h1>
-        {isSignup ? null : (
-          <p className="text-sm text-muted-fg">
-            Sign in with your username or linked email to pick up where you left
-            off.
-          </p>
-        )}
+    <div className="space-y-4">
+      <div className="space-y-1">
+        <h1 className="text-page">{isSignup ? "Create your ID" : "Welcome back"}</h1>
+        <p className="text-base text-muted-foreground">
+          {isSignup ? "Already have an ID? " : "New here? "}
+          <Link href={isSignup ? "/signin" : "/signup"} className="text-link font-semibold text-foreground">
+            {isSignup ? "Sign in" : "Create a free ID"}
+          </Link>
+        </p>
       </div>
 
       {error && ERRORS[error] ? (
         <p
           role="alert"
-          className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+          className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
           data-testid="text-oauth-error"
         >
           {ERRORS[error]}
         </p>
       ) : null}
 
-      <form action={submit} className="space-y-3">
+      <form action={submit} className="space-y-4">
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         {isSignup ? (
           <>
-            <Field label="Username">
+            <Field label="Username" note="4 to 15: a-z, 0-9, . _ - (letter first)" noteId="signup-username-rule">
               <Input
                 name="username"
                 autoComplete="username"
@@ -128,28 +211,20 @@ export function AuthForm({
                 minLength={4}
                 maxLength={15}
                 required
+                title="Start with a letter. Use 4 to 15 letters, digits, dots, hyphens or underscores."
+                aria-describedby="signup-username-rule"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 data-testid="input-username"
               />
-              <p className="text-xs text-muted-fg">
-                Starts with a letter; 4–15 characters: a–z, 0–9, dot, hyphen,
-                underscore.
-              </p>
-              <p className="flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                <LogIn size={12} className="shrink-0" aria-hidden="true" />
-                This is your login name, used every time you sign in.
-              </p>
             </Field>
-            <Field
-              label="Full name"
-              hint="2–30 characters. Shown on certificates and the leaderboard."
-            >
+            <Field label="Full name" note="Shown on certificates and boards" noteId="signup-name-use">
               <input type="hidden" name="name" value={fullName} readOnly />
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   autoComplete="given-name"
                   aria-label="First name"
+                  aria-describedby="signup-name-use"
                   required
                   maxLength={30}
                   placeholder="First name"
@@ -184,7 +259,7 @@ export function AuthForm({
           </Field>
         )}
 
-        <div className={isSignup ? "grid gap-4 sm:grid-cols-2" : ""}>
+        <div className={isSignup ? "grid gap-4 sm:grid-cols-2 sm:gap-3" : "relative"}>
           <Field label="Password">
             <PasswordInput
               name="password"
@@ -201,6 +276,14 @@ export function AuthForm({
               data-testid="input-password"
             />
           </Field>
+          {/* After the field, so Tab goes from the username to the password; beside its label from sm. */}
+          {isSignup ? null : (
+            <div className="pointer-events-none mt-1.5 flex text-sm sm:absolute sm:-top-3 sm:right-0 sm:mt-0 sm:h-11 sm:items-center">
+              <Link href="/forgot" className="text-link pointer-events-auto inline-flex min-h-6 items-center font-medium text-muted-foreground" data-testid="link-forgot">
+                Forgot your password?
+              </Link>
+            </div>
+          )}
 
           {isSignup ? (
             <Field label="Confirm password">
@@ -228,7 +311,7 @@ export function AuthForm({
         {state && !state.ok ? (
           <p
             role="alert"
-            className="rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm text-bad"
+            className="rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
             data-testid="text-auth-error"
           >
             {state.message}
@@ -239,7 +322,7 @@ export function AuthForm({
           <p
             role="status"
             aria-live="polite"
-            className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm text-good"
+            className="rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text"
             data-testid="text-auth-success"
           >
             {isSignup
@@ -248,31 +331,64 @@ export function AuthForm({
           </p>
         ) : null}
 
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full"
-          disabled={pending || navigating}
-          data-testid="button-submit-auth"
-        >
-          {pending || navigating ? (
-            <Loader2 size={16} className="animate-spin" />
+        {turnstileSiteKey && checkError && !verified ? (
+          <div
+            role="alert"
+            className="space-y-2 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm"
+            data-testid="turnstile-error"
+          >
+            <p>
+              The security check could not load, so sign-in is paused. Turn off any ad or tracking blocker for this site, or try
+              another browser{googleEnabled ? ", or continue with Google below" : ""}. (Code: {checkError})
+            </p>
+            <button
+              type="button"
+              className="font-semibold text-primary-text underline underline-offset-2"
+              onClick={() => {
+                setCheckError(null);
+                if (widgetId.current) window.turnstile?.reset(widgetId.current);
+                else setAttempt((n) => n + 1);
+              }}
+            >
+              Try the check again
+            </button>
+          </div>
+        ) : null}
+
+        <div>
+          {turnstileSiteKey ? (
+            <div ref={widgetBox} data-testid="turnstile-widget" className={interactive ? "mb-4 min-h-[65px] w-full" : "w-full"} />
           ) : null}
-          {navigating
-            ? isSignup
-              ? "ID created! Signing you in…"
-              : "Signed in! Opening dashboard…"
-            : isSignup
-              ? "Create my ID"
-              : "Sign in"}
-        </Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={pending || navigating || !verified}
+            data-testid="button-submit-auth"
+          >
+            {pending || navigating || (checking && !interactive) ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : null}
+            {navigating
+              ? isSignup
+                ? "ID created. Signing you in…"
+                : "Signed in. Opening dashboard…"
+              : checking
+                ? interactive
+                  ? "Confirm the check above"
+                  : "Checking your browser…"
+                : isSignup
+                  ? "Create my ID"
+                  : "Sign in"}
+          </Button>
+        </div>
       </form>
 
       {googleEnabled ? (
         <>
-          <div className="flex items-center gap-3 text-xs text-muted-fg">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
-            or continue with
+            or
             <span className="h-px flex-1 bg-border" />
           </div>
 
@@ -289,29 +405,7 @@ export function AuthForm({
         </>
       ) : null}
 
-      {!isSignup ? (
-        <p className="text-center text-sm text-muted-fg">
-          Forgot your password?{" "}
-          <Link
-            href="/forgot"
-            className="font-medium text-primary hover:underline"
-            data-testid="link-forgot"
-          >
-            Recover your ID
-          </Link>
-        </p>
-      ) : null}
-
-      <p className="text-center text-sm text-muted-fg">
-        {isSignup ? "Already have an ID? " : "New here? "}
-        <Link
-          href={isSignup ? "/signin" : "/signup"}
-          className="font-medium text-primary hover:underline"
-        >
-          {isSignup ? "Sign in" : "Create one free"}
-        </Link>
-      </p>
-    </Card>
+    </div>
   );
 }
 

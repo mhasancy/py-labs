@@ -66,7 +66,7 @@ test.describe("signup benefits", () => {
       .poll(() => page.evaluate(() => window.location.hash))
       .toBe("");
     await expect(page).toHaveURL(/\/$/);
-    await expect(section).toContainText("What an ID Gets You");
+    await expect(section).toContainText("What an ID gets you");
     await expect(section).toContainText(/drive for your own files/i);
     await expect(section).toContainText(/progress/i);
     await expect(section).toContainText(/every device/i);
@@ -74,6 +74,13 @@ test.describe("signup benefits", () => {
     // A same-route Next.js link normally preserves scroll. The sticky logo is
     // intentionally enhanced so it still behaves like a real Home control.
     // Scrolling down slid the header away; the first upward scroll brings it back.
+    // Wait for the smooth scroll to land first: a wheel during it only joins it.
+    let last = -1;
+    await expect.poll(async () => {
+      const before = last;
+      last = await page.evaluate(() => Math.round(window.scrollY));
+      return last === before;
+    }, { intervals: [250] }).toBe(true);
     await page.mouse.wheel(0, -120);
     await expect(page.locator("#navigation")).not.toHaveAttribute("data-nav-hidden", "true");
     await page.getByTestId("link-home-logo").click();

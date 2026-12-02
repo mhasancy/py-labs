@@ -1,344 +1,8 @@
 {
   "id": "file-handling",
-  "title": "Text File I/O & Context Managers",
-  "module": "files-data",
-  "order": 1,
-  "readingTime": 25,
-  "description": "Master file input/output (I/O) mechanics and resource lifecycle management in Python. Deep-dive into operating system file descriptors, file opening modes (r, w, a, x, b, t), automatic resource cleanup with the with context manager, memory-efficient line streaming, cursor positioning with seek() and tell(), and cross-platform UTF-8 encoding hygiene.",
-  "prerequisites": [
-    "functions",
-    "input-output"
-  ],
-  "learningObjectives": [
-    "Understand how the Python runtime interfaces with operating system file descriptors via open()",
-    "Select and apply the correct file access modes (read, write, append, exclusive create, binary vs text)",
-    "Prevent resource leaks and file descriptor exhaustion using the with context manager protocol",
-    "Stream massive text files with O(1) memory complexity using line-by-line iteration",
-    "Manipulate file stream pointers using seek() and query cursor locations using tell()",
-    "Ensure cross-platform data integrity by enforcing explicit UTF-8 encodings and newline normalization"
-  ],
-  "references": [
-    "builtin-open",
-    "file-read",
-    "file-write",
-    "file-close"
-  ],
-  "sections": [
-    {
-      "id": "os-file-model",
-      "title": "The Operating System File Model & open()",
-      "content": "<p>Persistent storage is fundamentally managed by the operating system kernel. When a Python program requests access to a file via the built-in <code>open()</code> function, the operating system allocates an integer <strong>file descriptor (FD)</strong> representing an open file table entry. This FD tracks the file's inode, access permissions, and current byte position cursor.</p><h4>TextIOWrapper vs BufferedReader:</h4><p>Python's <code>open()</code> returns different stream objects depending on the requested mode:</p><ul><li><strong>Text Mode (<code>'t'</code>, default):</strong> Returns an <code>io.TextIOWrapper</code> stream that automatically decodes raw binary bytes from disk into Unicode Python <code>str</code> objects and manages newline translation.</li><li><strong>Binary Mode (<code>'b'</code>):</strong> Returns an <code>io.BufferedReader</code> or <code>io.BufferedWriter</code> that reads and writes raw <code>bytes</code> without decoding or modifying newline bytes.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Inspecting File Stream Objects",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Python Systems Programming\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as text_f:\n    print(\"Text stream type:\", type(text_f).__name__)\n    print(\"File descriptor number:\", text_f.fileno())\n    print(\"Encoding:\", text_f.encoding)\n\nwith open('demo.txt', 'rb') as bin_f:\n    print(\"Binary stream type:\", type(bin_f).__name__)",
-          "output": "Text stream type: TextIOWrapper\nFile descriptor number: 3\nEncoding: utf-8\nBinary stream type: BufferedReader",
-          "explanation": "TextIOWrapper handles character decoding and encoding, whereas BufferedReader streams raw bytes directly from the underlying OS file descriptor."
-        }
-      ]
-    },
-    {
-      "id": "file-modes-matrix",
-      "title": "The File Access Modes Matrix",
-      "content": "<p>Choosing the correct file mode is critical to data safety. Opening a file with the wrong mode can silently and irreversibly overwrite existing data:</p><table><thead><tr><th>Mode</th><th>Description</th><th>Cursor Position</th><th>If File Exists</th><th>If File Missing</th></tr></thead><tbody><tr><td><code>'r'</code></td><td>Read only (default)</td><td>Start (byte 0)</td><td>Reads existing content</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w'</code></td><td>Write only</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a'</code></td><td>Append only</td><td>End of file</td><td>Appends new data to end</td><td>Creates new file</td></tr><tr><td><code>'x'</code></td><td>Exclusive creation</td><td>Start (byte 0)</td><td>Raises <code>FileExistsError</code></td><td>Creates new file</td></tr><tr><td><code>'r+'</code></td><td>Read &amp; Write</td><td>Start (byte 0)</td><td>Overwrites bytes from start</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w+'</code></td><td>Write &amp; Read</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a+'</code></td><td>Append &amp; Read</td><td>End of file</td><td>Appends to end; reads from pos</td><td>Creates new file</td></tr></tbody></table>",
-      "codeExamples": [
-        {
-          "title": "Exclusive Creation ('x') vs Overwrite ('w')",
-          "code": "import os\n\n# Safely create a lockfile or configuration without overwriting\ntry:\n    with open('app_config.lock', 'x', encoding='utf-8') as f:\n        f.write('LOCKED: PID 4200\\n')\n    print(\"Lockfile created successfully.\")\nexcept FileExistsError:\n    print(\"Safety triggered: Lockfile already exists!\")",
-          "output": "Lockfile created successfully.",
-          "explanation": "Mode 'x' guarantees atomic creation, raising FileExistsError if the target already exists, avoiding race conditions and accidental data clobbering."
-        }
-      ]
-    },
-    {
-      "id": "context-managers-with",
-      "title": "Resource Management & The with Statement",
-      "content": "<p>Operating systems impose a strict limit on the number of open file descriptors a single process can hold (the <code>ulimit -n</code> limit, typically 1024 or 4096). In old Python code, developers called <code>f = open(...)</code> and attempted to call <code>f.close()</code> manually. If an exception occurred between opening and closing, <code>f.close()</code> was bypassed, leaking the file descriptor.</p><h4>The Context Manager Protocol:</h4><p>The <code>with</code> statement guarantees deterministic cleanup by invoking the context manager protocol:</p><ul><li>Before the block starts, Python calls <code>f.__enter__()</code>, which returns the open stream.</li><li>When the block terminates—whether by normal completion, a <code>return</code>, a <code>break</code>, or an unhandled exception—Python automatically invokes <code>f.__exit__()</code>, closing the file descriptor and flushing buffered data to disk.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Guaranteed File Cleanup with with open()",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Important transactional audit log\\n')\n\n# Outside the block, the stream is guaranteed closed\nprint(\"Is file closed?\", f.closed)\n\n# Attempting I/O on a closed file raises ValueError\ntry:\n    f.write('Extra text')\nexcept ValueError as e:\n    print(\"Caught expected error:\", e)",
-          "output": "Is file closed? True\nCaught expected error: I/O operation on closed file.",
-          "explanation": "The with statement automatically closed the file descriptor upon exiting the block, making resource leaks impossible."
-        }
-      ]
-    },
-    {
-      "id": "reading-strategies-streaming",
-      "title": "Reading Strategies: read(), readline(), and Line Streaming",
-      "content": "<p>Python provides multiple ways to consume data from a text file, each with distinct memory and performance characteristics:</p><ul><li><strong><code>file.read([size])</code>:</strong> Reads the entire remaining file (or up to <code>size</code> characters) into a single string in RAM. <em>Warning:</em> Calling <code>read()</code> on a 10 GB file will consume 10+ GB of RAM and likely crash your process.</li><li><strong><code>file.readline()</code>:</strong> Reads characters until encountering a newline (<code>\\n</code>) or EOF, returning one line at a time as a string.</li><li><strong><code>file.readlines()</code>:</strong> Reads all remaining lines into a Python <code>list[str]</code> in memory.</li><li><strong>Line-by-Line Iteration (<code>for line in file:</code>):</strong> The most Pythonic and memory-efficient strategy. The file object acts as an iterator that buffers in 8 KB chunks under the hood, yielding one line per iteration with <code>O(1)</code> constant auxiliary memory.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Comparing Reading Methods and Memory Efficiency",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Server 1: UP\\nServer 2: DOWN\\nServer 3: UP\\n')\n\n# Method 1: readline() + readlines()\nwith open('demo.txt', 'r', encoding='utf-8') as f:\n    first_line = f.readline().strip()\n    remaining = [line.strip() for line in f.readlines()]\nprint(\"First line:\", first_line)\nprint(\"Remaining lines list:\", remaining)\n\n# Method 2: High-throughput memory-safe line streaming\nwith open('demo.txt', 'r', encoding='utf-8') as f:\n    print(\"Streaming active servers:\")\n    for line in f:\n        if 'UP' in line:\n            print(\" ->\", line.strip())",
-          "output": "First line: Server 1: UP\nRemaining lines list: ['Server 2: DOWN', 'Server 3: UP']\nStreaming active servers:\n -> Server 1: UP\n -> Server 3: UP",
-          "explanation": "Iterating directly with 'for line in f:' streams line by line with zero RAM overhead, ideal for multi-gigabyte log analysis."
-        }
-      ]
-    },
-    {
-      "id": "cursor-positioning-seek-tell",
-      "title": "Stream Cursor Positioning: seek() and tell()",
-      "content": "<p>Every open file stream maintains an internal byte offset cursor indicating where the next read or write operation will take place:</p><ul><li><strong><code>file.tell()</code>:</strong> Returns an integer representing the current byte position of the cursor from the start of the file.</li><li><strong><code>file.seek(offset, whence=os.SEEK_SET)</code>:</strong> Repositions the stream cursor to a specific byte location:<ul><li><code>os.SEEK_SET</code> (or <code>0</code>, default): Offset relative to the start of the file.</li><li><code>os.SEEK_CUR</code> (or <code>1</code>): Offset relative to the current cursor position (binary mode only).</li><li><code>os.SEEK_END</code> (or <code>2</code>): Offset relative to the end of the file (binary mode only).</li></ul></li></ul>",
-      "codeExamples": [
-        {
-          "title": "Navigating File Offsets with seek() and tell()",
-          "code": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('ABCDEFGHIJKLMNOPQRSTUVWXYZ')\n\nwith open('demo.txt', 'r', encoding='utf-8') as f:\n    print(\"Initial cursor:\", f.tell())\n    first_chunk = f.read(5)\n    print(\"Read 5 chars:\", first_chunk)\n    print(\"Cursor after read:\", f.tell())\n    \n    # Rewind to the beginning\n    f.seek(0)\n    print(\"Rewound cursor:\", f.tell())\n    print(\"Re-read first 3 chars:\", f.read(3))",
-          "output": "Initial cursor: 0\nRead 5 chars: ABCDE\nCursor after read: 5\nRewound cursor: 0\nRe-read first 3 chars: ABC",
-          "explanation": "f.seek(0) rewinds the read cursor back to byte 0 without reopening the file, enabling multi-pass stream processing."
-        }
-      ]
-    },
-    {
-      "id": "encoding-cross-platform-safety",
-      "title": "Encoding Safety & Cross-Platform Best Practices",
-      "content": "<p>One of the most persistent bugs in Python programming is omitting the <code>encoding</code> parameter in <code>open()</code>. In Python 3.14 and earlier, omitting <code>encoding</code> defaults to <code>locale.getpreferredencoding()</code>, which is <code>'cp1252'</code> or <code>'windows-1252'</code> on Windows, but <code>'utf-8'</code> on Linux and macOS. A file written with Unicode symbols on Linux will fail with a <code>UnicodeDecodeError</code> when opened on Windows without an explicit encoding.</p><h4>Golden Rules of Production File I/O:</h4><ol><li><strong>Always specify <code>encoding='utf-8'</code>:</strong> Explicit is better than implicit.</li><li><strong>Handle newlines cleanly:</strong> Python automatically translates Windows CRLF (<code>\\r\\n</code>) to Unix LF (<code>\\n</code>) in text mode. When writing CSV or binary protocols, pass <code>newline=''</code> to disable unwanted translation.</li><li><strong>Use <code>os.fsync(f.fileno())</code> for durability:</strong> Python's <code>write()</code> and <code>flush()</code> push bytes into OS buffers. For critical writes (e.g. database commits, financial transactions), call <code>os.fsync()</code> to force physical disk persistence.</li></ol>",
-      "codeExamples": [
-        {
-          "title": "Encoding Multi-Lingual Unicode Characters Safely",
-          "code": "international_text = \"Python 编程 🐍 España Österreich\"\n\nwith open('intl.txt', 'w', encoding='utf-8') as f:\n    f.write(international_text)\n\nwith open('intl.txt', 'r', encoding='utf-8') as f:\n    content = f.read()\n\nprint(\"Recovered string:\", content)\nprint(\"Exact match?\", content == international_text)",
-          "output": "Recovered string: Python 编程 🐍 España Österreich\nExact match? True",
-          "explanation": "Explicitly passing encoding='utf-8' ensures Unicode code points and emojis serialize and deserialize flawlessly across all OS platforms."
-        }
-      ]
-    }
-  ],
-  "summary": "Open, read, write, and append disk files safely using the with statement and automatic resource cleanup.",
-  "keyTakeaways": [
-    "Always wrap file I/O operations in a 'with open(...) as f:' block to guarantee file closure.",
-    "Use 'w' with extreme caution: it immediately truncates the file to 0 bytes upon opening.",
-    "Use 'x' (exclusive create) to prevent accidentally clobbering existing files.",
-    "For large files, iterate directly with 'for line in file:' to process lines in O(1) memory.",
-    "Always specify encoding='utf-8' explicitly to avoid platform-dependent encoding mismatches.",
-    "seek(offset) repositions the read/write cursor; tell() returns the current byte position.",
-    "Binary mode ('rb', 'wb') bypasses Unicode encoding and newline translation, streaming raw bytes."
-  ],
-  "quiz": [
-    {
-      "id": "file-handling-q1",
-      "q": "Which mode adds text to the end of a file?",
-      "options": [
-        "'r'",
-        "'w'",
-        "'a'",
-        "'x'"
-      ],
-      "answer": 2,
-      "explain": "The a mode appends new text without replacing existing content.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q2",
-      "q": "What does file.read() return?",
-      "options": [
-        "One character",
-        "The whole file as a string",
-        "A dictionary",
-        "Only the first line"
-      ],
-      "answer": 1,
-      "explain": "read() returns all remaining file contents as one string.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q3",
-      "q": "Why use with open(...) as file?",
-      "options": [
-        "It makes files faster",
-        "It closes the file automatically",
-        "It prevents all errors",
-        "It only reads files"
-      ],
-      "answer": 1,
-      "explain": "The with block closes the file when its block finishes.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q4",
-      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q4.txt', 'w', encoding='utf-8') as file:\n    file.write('sun\\nmoon')\n\nwith open('/tmp/pylabs_file_q4.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
-      "options": [
-        "sun\nmoon",
-        "sun moon",
-        "moon",
-        "sun\\nmoon"
-      ],
-      "answer": 0,
-      "explain": "write stores the newline in the file, and read returns both lines as one string. print displays that stored newline.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "file-handling-q5",
-      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q5.txt', 'w', encoding='utf-8') as file:\n    file.write('A')\nwith open('/tmp/pylabs_file_q5.txt', 'a', encoding='utf-8') as file:\n    file.write('B')\nwith open('/tmp/pylabs_file_q5.txt', 'r', encoding='utf-8') as file:\n    print(file.read())</pre>",
-      "options": [
-        "A",
-        "B",
-        "A\nB",
-        "AB"
-      ],
-      "answer": 3,
-      "explain": "Append mode keeps the existing A and adds B at the end, so reading the file returns AB.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "file-handling-q6",
-      "q": "What does this print?<pre>with open('/tmp/pylabs_file_q6.txt', 'w', encoding='utf-8') as file:\n    file.write('one\\ntwo\\nthree\\n')\nwith open('/tmp/pylabs_file_q6.txt', 'r', encoding='utf-8') as file:\n    first = file.readline().strip()\n    rest = file.readlines()\nprint(first)\nprint(len(rest))</pre>",
-      "options": [
-        "one\n2",
-        "one\n3",
-        "two\n2",
-        "one"
-      ],
-      "answer": 0,
-      "explain": "readline gets the first line. readlines then gets the two lines that remain, so its list has length 2.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "file-handling-q7",
-      "q": "Which line is the bug if this code should add 'New task' without replacing the old text?\nwith open('tasks.txt', 'w', encoding='utf-8') as file:\n    file.write('New task\\n')",
-      "options": [
-        "file.write('New task\\n')",
-        "encoding='utf-8'",
-        "with open('tasks.txt', 'w', encoding='utf-8') as file:",
-        "No line is a bug"
-      ],
-      "answer": 2,
-      "explain": "Write mode replaces existing content. The mode should be 'a' when the program needs to keep old text and add new text.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug"
-    },
-    {
-      "id": "file-handling-q8",
-      "q": "Which line correctly reads an existing UTF-8 text file with a with block?",
-      "options": [
-        "with open('notes.txt', 'r', encoding='utf-8') as file:",
-        "open with 'notes.txt' as file:",
-        "with file.open('notes.txt'):",
-        "with read('notes.txt') as file:"
-      ],
-      "answer": 3,
-      "explain": "A with statement uses open(), the filename, a mode, and as to name the file object.",
-      "difficulty": "medium",
-      "kind": "syntax"
-    },
-    {
-      "id": "file-handling-q9",
-      "q": "After calling readline() once, what does readlines() return?",
-      "options": [
-        "The first line again",
-        "Every line as one string",
-        "The remaining lines as a list",
-        "Only the final character"
-      ],
-      "answer": 2,
-      "explain": "The file position has moved past the first line, so readlines returns the lines that remain in a list.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q10",
-      "q": "Which mode creates a new file only and avoids overwriting an existing one?",
-      "options": [
-        "'r'",
-        "'w'",
-        "'a'",
-        "'x'"
-      ],
-      "answer": 3,
-      "explain": "The x mode is for creating a new file only. It avoids silently replacing a file that already exists.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q11",
-      "q": "What exception is raised when trying to open a non-existent file in 'r' mode?",
-      "options": [
-        "FileExistsError",
-        "FileNotFoundError",
-        "PermissionError",
-        "EOFError"
-      ],
-      "answer": 1,
-      "explain": "Attempting to open a missing file in read mode ('r') raises a FileNotFoundError.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q12",
-      "q": "Why is 'for line in file:' preferred over 'file.readlines()' when processing large files?",
-      "options": [
-        "file.readlines() is deprecated in Python 3",
-        "Iterating directly over file streams lines lazily in O(1) memory without buffering the entire file into a list",
-        "file.readlines() does not preserve newlines",
-        "'for line in file:' automatically parses CSV headers"
-      ],
-      "answer": 1,
-      "explain": "Iterating over the file object directly streams one line at a time into memory, preventing Out-Of-Memory errors on massive files.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q13",
-      "q": "What does file.tell() return?",
-      "options": [
-        "The total number of lines in the file",
-        "The current byte position cursor in the file stream",
-        "The file size in megabytes",
-        "The file encoding format"
-      ],
-      "answer": 1,
-      "explain": "file.tell() returns an integer representing the current byte position offset within the open file stream.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q14",
-      "q": "What does file.seek(0) accomplish?",
-      "options": [
-        "Deletes the first line of the file",
-        "Resets the read/write stream cursor back to the beginning (byte 0) of the file",
-        "Closes the file handle",
-        "Flushes buffers to the physical disk"
-      ],
-      "answer": 1,
-      "explain": "file.seek(0) repositions the file pointer back to the start of the file, allowing contents to be read or overwritten from byte 0.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q15",
-      "q": "Why should encoding='utf-8' always be explicitly passed to open() for text files?",
-      "options": [
-        "Python refuses to compile open() without an encoding argument",
-        "It ensures cross-platform consistency and prevents platform-dependent default encodings (e.g. cp1252) from causing decode errors",
-        "It speeds up file writes by 50%",
-        "It enables binary byte reading"
-      ],
-      "answer": 1,
-      "explain": "Without an explicit encoding, Python defaults to the OS-dependent system locale (which varies between Windows, Linux, and macOS), leading to decoding errors.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "file-handling-q16",
-      "q": "What is the return type of read() when a file is opened in binary mode ('rb')?",
-      "options": [
-        "str",
-        "bytes",
-        "bytearray",
-        "memoryview"
-      ],
-      "answer": 1,
-      "explain": "In binary mode ('rb'), file.read() returns raw bytes objects rather than decoded Unicode str objects.",
-      "difficulty": "medium",
-      "kind": "concept"
-    }
-  ],
+  "title": "Reading and Writing Text Files",
+  "summary": "Keep data after a program ends: open text files with the right mode, read them whole or line by line, write and append safely, and let with close the file for you.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Write <code>Hello file!</code> followed by a newline to <code>demo.txt</code>. Then read the file and print its contents without adding an extra newline.</p>",
     "starter": "# Write your code below\n",
@@ -353,191 +17,614 @@
   },
   "lesson_id": "file-handling",
   "module_id": "files-data",
+  "module": "files-data",
+  "readingTime": 9,
   "enriched_content": {
-    "title": "File Handling: open(), with statement, and Context Managers",
+    "title": "File Handling: open, Modes, with, Reading and Writing Lines",
     "prerequisites": [
-      "functions",
-      "input-output"
+      "strings",
+      "string-methods",
+      "for-loop",
+      "lists",
+      "modules-packages"
     ],
-    "time_estimate_minutes": 25,
-    "concept_explanation": "> 💡 **Prerequisites**: `functions`, `input-output`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is File I/O & Context Managers?\nThe \"with open()\" pattern is like a revolving bank door with a security guard: it guarantees the door locks when you exit, no matter what.\n\nMaster file input/output (I/O) mechanics and resource lifecycle management in Python. Deep-dive into operating system file descriptors, file opening modes (r, w, a, x, b, t), automatic resource cleanup with the with context manager, memory-efficient line streaming, cursor positioning with seek() and tell(), and cross-platform UTF-8 encoding hygiene.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nwith open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\\n\")\nprint(\"File written and automatically closed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nSimple Foundation Example:\n```python\nwith open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\\n\")\nprint(\"File written and automatically closed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nn program requests access to a file via the built-in <code>open()</code> function, the operating system allocates an integer <strong>file descriptor (FD)</strong> representing an open file table entry. This FD tracks the file's inode, access permissions, and current byte position cursor.</p><h4>TextIOWrapper vs BufferedReader:</h4><p>Python's <code>open()</code> returns different stream objects depending on the requested mode:</p><ul><li><strong>Text Mode (<code>'t'</code>, default):</strong> Returns an <code>io.TextIOWrapper</code> stream that automatically decodes raw binary bytes from disk into Unicode Python <code>str</code> objects and manages newline translation.</li><li><strong>Binary Mode (<code>'b'</code>):</strong> Returns an <code>io.BufferedReader</code> or <code>io.BufferedWriter</code> that reads and writes raw <code>bytes</code> without decoding or modifying newline bytes.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nwith open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\\n\")\nprint(\"File written and automatically closed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The File Access Modes Matrix\n<p>Choosing the correct file mode is critical to data safety. Opening a file with the wrong mode can silently and irreversibly overw\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nrite existing data:</p><table><thead><tr><th>Mode</th><th>Description</th><th>Cursor Position</th><th>If File Exists</th><th>If File Missing</th></tr></thead><tbody><tr><td><code>'r'</code></td><td>Read only (default)</td><td>Start (byte 0)</td><td>Reads existing content</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w'</code></td><td>Write only</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a'</code></td><td>Append only</td><td>End of file</td><td>Appends new data to end</td><td>Creates new file</td></tr><tr><td><code>'x'</code></td><td>Exclusive creation</td><td>Start (byte 0)</td><td>Raises <code>FileExistsError</code></td><td>Creates new file</td></tr><tr><td><code>'r+'</code></td><td>Read &amp; Write</td><td>Start (byte 0)</td><td>Overwrites bytes from start</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w+'</code></td><td>Write &amp; Read</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a+'</code></td><td>Append &amp; Read</td><td>End of file</td><td>Appends to end; reads from pos</td><td>Creates new file</td></tr></tbody></table>\n\n#### Resource Management & The with Statement\n<p>Operating systems impose a strict limit on the number of open file descriptors a single process can hold (the <code>ulimit -n</code> limit, typically 1024 or 4096). In old Python code, developers called <code>f = open(...)</code> and attempted to call <code>f.close()</code> manually. If an exception occurred between opening and closing, <code>f.close()</code> was bypassed, leaking the file descriptor.</p><h4>The Context Manager Protocol:</h4><p>The <code>with</code> statement guarantees deterministic cleanup by invoking the context manager protocol:</p><ul><li>Before the block starts, Python calls <code>f.__enter__()</code>, which returns the open stream.</li><li>When the block terminates—whether by normal completion, a <code>return</code>, a <code>break</code>, or an unhandled exception—Python automatically invokes <code>f.__exit__()</code>, closing the file descriptor and flushing buffered data to disk.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Encoding Safety & Cross-Platform Best Practices\n<p>One of the most persistent bugs in Python programming is omitting the <code>encoding</code> parameter in <code>open()</code>. In Python 3.14 and earlier, omitting <code>encoding</code> defaults to <code>locale.getpreferredencoding()</code>, which is <code>'cp1252'</code> or <code>'windows-1252'</code> on Windows, but <code>'utf-8'</code> on Linux and macOS. A file written with Unicode symbols on Linux will fail with a <code>UnicodeDecodeError</code> when opened on Windows without an explicit encoding.</p><h4>Golden Rules of Production File I/O:</h4><ol><li><strong>Always specify <code>encoding='utf-8'</code>:</strong> Explicit is better than implicit.</li><li><strong>Handle newlines cleanly:</strong> Python automatically translates Windows CRLF (<code>\\r\\n</code>) to Unix LF (<code>\\n</code>) in text mode. When writing CSV or binary protocols, pass <code>newline=''</code> to disable unwanted translation.</li><li><strong>Use <code>os.fsync(f.fileno())</code> for durability:</strong> Python's <code>write()</code> and <code>flush()</code> push bytes into OS buffers. For critical writes (e.g. database commits, financial transactions), call <code>os.fsync()</code> to force physical disk persistence.</li></ol>\n\n#### Enterprise Scale Context\nOperating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.\n\n#### Enterprise Scale Context\nOperating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.\n\n#### Enterprise Scale Context\nOperating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Open a file with open() and choose the mode: read, write, append or exclusive create.",
+      "Use with so the file is always closed, even when something goes wrong.",
+      "Read a whole file, or loop over it one line at a time and strip the newlines.",
+      "Write and append text, adding the newlines yourself.",
+      "Always pass encoding=\"utf-8\" for text files."
+    ],
+    "why_this_matters": "Everything a program keeps in variables disappears the moment it stops. Files are the simplest way to make data last: a high-score table, a to-do list, a log of what happened overnight, settings a user chose last week. Nearly every real program reads or writes files at some point, and many bugs come from forgetting a newline, choosing the wrong mode or leaving a file open. A few habits learnt now will save you from all of them.",
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Text that outlives the program",
+        "intro": "Variables vanish when a program ends. A file keeps its text until you change it.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "open()",
+            "body": "`open(\"notes.txt\", encoding=\"utf-8\")` opens a file. The mode says what you will do with it."
+          },
+          {
+            "icon": "star",
+            "title": "Modes",
+            "body": "`\"r\"` reads, `\"w\"` starts fresh, `\"a\"` adds to the end, `\"x\"` only creates a new file."
+          },
+          {
+            "icon": "repeat",
+            "title": "Line by line",
+            "body": "`for line in f:` hands you one line at a time, newline included."
+          },
+          {
+            "icon": "brain",
+            "title": "with",
+            "body": "`with open(...) as f:` closes the file for you when the block ends."
+          }
+        ],
+        "more": {
+          "title": "Files everywhere",
+          "intro": "Anything an app remembers after you close it is saved somewhere, often in a file.",
+          "cards": [
+            {
+              "icon": "gamepad",
+              "title": "Save games",
+              "body": "Your progress is written to a file and read back next time."
+            },
+            {
+              "icon": "terminal",
+              "title": "Logs",
+              "body": "Servers append one line per event to a log file."
+            },
+            {
+              "icon": "heart",
+              "title": "Diaries",
+              "body": "A journal app adds today's entry to the end with mode `\"a\"`."
+            },
+            {
+              "icon": "globe",
+              "title": "Settings",
+              "body": "Apps read their settings from a small text file when they start."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-open",
+        "nav": "Inside a line",
+        "title": "Opening a file safely",
+        "intro": "This line opens a log so you can add to it. Tap each part to see its job.",
+        "code": "with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:",
+        "parts": [
+          {
+            "text": "with ",
+            "kind": "keyword",
+            "label": "with",
+            "note": "Starts a block. When the block ends, Python closes the file, even after an error."
+          },
+          {
+            "text": "open",
+            "kind": "builtin",
+            "label": "open",
+            "note": "Opens a file and hands back a file object."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"log.txt\"",
+            "kind": "string",
+            "label": "file name",
+            "note": "Which file. A bare name means the current folder."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"a\"",
+            "kind": "string",
+            "label": "mode",
+            "note": "`\"a\"` means append: new text goes on the end and nothing is wiped."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "encoding=\"utf-8\"",
+            "kind": "name",
+            "label": "encoding",
+            "note": "How letters become bytes. UTF-8 handles every language, accents and emoji."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " as ",
+            "kind": "keyword",
+            "label": "as",
+            "note": "Gives the file object a name for the block."
+          },
+          {
+            "text": "f",
+            "kind": "name",
+            "label": "file",
+            "note": "Use it inside the block, for example `f.write(\"done\\n\")`."
+          },
+          {
+            "text": ":",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Write and read files",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press. Each Run starts with no files, so every example writes its own.",
+        "presets": [
+          {
+            "label": "Write then read",
+            "icon": "book",
+            "about": "Mode `\"w\"` creates the file. Reading it back shows exactly what you wrote.",
+            "code": "with open(\"hello.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Hello, file!\\n\")\n    f.write(\"Second line\\n\")\n\nwith open(\"hello.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+            "task": "Add a third line, then print `len()` of the text you read back."
+          },
+          {
+            "label": "Line by line",
+            "icon": "repeat",
+            "about": "Looping over a file gives one line at a time. `strip()` removes the newline at the end.",
+            "code": "with open(\"shopping.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"milk\\neggs\\nbread\\n\")\n\nwith open(\"shopping.txt\", encoding=\"utf-8\") as f:\n    for number, line in enumerate(f, start=1):\n        print(number, line.strip())",
+            "task": "Remove `.strip()` and run again. Where do the blank lines come from?"
+          },
+          {
+            "label": "Append",
+            "icon": "star",
+            "about": "Mode `\"a\"` adds to the end. Mode `\"w\"` would wipe the file first.",
+            "code": "with open(\"diary.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Mon: rain\\n\")\nwith open(\"diary.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Tue: sun\\n\")\n    f.write(\"Wed: wind\\n\")\nwith open(\"diary.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+            "task": "Change the `\"a\"` to `\"w\"`. Which days are left?"
+          },
+          {
+            "label": "Count things",
+            "icon": "brain",
+            "about": "Once the text is in a string, every string method works on it.",
+            "code": "with open(\"poem.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"roses are red\\nviolets are blue\\nsugar is sweet\\n\")\nwith open(\"poem.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\nprint(len(text.splitlines()), \"lines\")\nprint(len(text.split()), \"words\")\nprint(text.count(\"e\"), \"letter e\")",
+            "task": "Print the longest line with `max(text.splitlines(), key=len)`."
+          },
+          {
+            "label": "Missing file",
+            "icon": "zap",
+            "about": "Reading a file that is not there raises `FileNotFoundError`. Check first, or catch the error.",
+            "code": "import os\nname = \"settings.txt\"\nif os.path.exists(name):\n    with open(name, encoding=\"utf-8\") as f:\n        print(f.read())\nelse:\n    print(name, \"not found, using defaults\")",
+            "task": "Write a `settings.txt` at the top of the program, then run again."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This saves a score to a file. Run it and read Python's message.",
+            "code": "score = 42\nwith open(\"score.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(score)",
+            "task": "Press Run, read the last line of the red message, then write the score as text.",
+            "tip": "`write()` takes text only. Turn the number into text first: `f.write(str(score) + \"\\n\")`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a file get read",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "with open(\"todo.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"wash up\\nfeed cat\\n\")\ncount = 0\nwith open(\"todo.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        count += 1\n        print(count, line.strip())\nprint(f.closed)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Mode `\"w\"` creates todo.txt, empty, and calls the file object `f`."
+          },
+          {
+            "line": 2,
+            "note": "Two lines go in. Each newline character ends a line. The block ends, so the file is closed and saved."
+          },
+          {
+            "line": 3,
+            "note": "A counter for the lines.",
+            "vars": {
+              "count": "0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Open the same file again, this time for reading.",
+            "vars": {
+              "count": "0"
+            }
+          },
+          {
+            "line": 5,
+            "note": "The first line, newline and all.",
+            "vars": {
+              "count": "0",
+              "line": "'wash up\\n'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "One line counted.",
+            "vars": {
+              "count": "1",
+              "line": "'wash up\\n'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "`strip()` removes the newline before printing.",
+            "output": "1 wash up",
+            "vars": {
+              "count": "1",
+              "line": "'wash up\\n'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "The next line.",
+            "vars": {
+              "count": "1",
+              "line": "'feed cat\\n'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Two lines counted.",
+            "vars": {
+              "count": "2",
+              "line": "'feed cat\\n'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "No lines are left, so the loop ends after this.",
+            "output": "2 feed cat",
+            "vars": {
+              "count": "2",
+              "line": "'feed cat\\n'"
+            }
+          },
+          {
+            "line": 8,
+            "note": "The `with` block ended, so the file is already closed. Then the program ends.",
+            "output": "True",
+            "vars": {
+              "count": "2",
+              "line": "'feed cat\\n'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Reading every line into a list:",
+            "code": "with open(\"pets.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"cat\\ndog\\n\")\nwith open(\"pets.txt\", encoding=\"utf-8\") as f:\n    print(f.readlines())",
+            "options": [
+              "['cat', 'dog']",
+              "['cat\\n', 'dog\\n']",
+              "cat dog"
+            ],
+            "answer": 1,
+            "explain": "`readlines()` keeps the newline at the end of each line."
+          },
+          {
+            "q": "What does write() hand back?",
+            "code": "with open(\"w.txt\", \"w\", encoding=\"utf-8\") as f:\n    print(f.write(\"hello\"))",
+            "options": [
+              "None",
+              "5",
+              "hello"
+            ],
+            "answer": 1,
+            "explain": "`write()` returns how many characters it wrote."
+          },
+          {
+            "q": "Two writes with mode \"w\":",
+            "code": "with open(\"m.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"one\")\nwith open(\"m.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"two\")\nwith open(\"m.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+            "options": [
+              "onetwo",
+              "two",
+              "one"
+            ],
+            "answer": 1,
+            "explain": "Each `\"w\"` empties the file before writing, so only the last text is left."
+          },
+          {
+            "q": "Opening a file that is not there:",
+            "code": "open(\"nope.txt\", encoding=\"utf-8\")",
+            "options": [
+              "An empty file",
+              "FileNotFoundError",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "Reading mode needs the file to exist. Modes `\"w\"` and `\"a\"` would create it."
+          },
+          {
+            "q": "How many characters were read?",
+            "code": "with open(\"c.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"hi\\n\")\nwith open(\"c.txt\", encoding=\"utf-8\") as f:\n    print(len(f.read()))",
+            "options": [
+              "2",
+              "3",
+              "1"
+            ],
+            "answer": 1,
+            "explain": "The newline at the end is a character too: h, i and the newline."
+          },
+          {
+            "q": "No newline at the very end:",
+            "code": "with open(\"l.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"a\\nb\\nc\")\nwith open(\"l.txt\", encoding=\"utf-8\") as f:\n    print(len(f.readlines()))",
+            "options": [
+              "2",
+              "3",
+              "4"
+            ],
+            "answer": 1,
+            "explain": "The last line has no newline, but it is still a line, so there are three."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common file misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Mode `\"w\"` adds to what is already there.",
+            "truth": "It empties the file first. Use `\"a\"` to add to the end."
+          },
+          {
+            "myth": "`write()` starts a new line for you.",
+            "truth": "Unlike `print()`, it writes exactly what you give it. Add `\"\\n\"` yourself."
+          },
+          {
+            "myth": "You still need `f.close()` after `with`.",
+            "truth": "The `with` block closes the file when it ends, even if an error happens inside it."
+          },
+          {
+            "myth": "You can read a file again and again.",
+            "truth": "Reading moves a position forward. After `read()`, a second `read()` gives `\"\"` unless you open the file again."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Opening a file\n\n`open()` connects your program to a file and returns a **file object** you can read from or write to. You give it the file's path and a **mode**:\n\n```python\nf = open(\"notes.txt\", \"w\", encoding=\"utf-8\")\nf.write(\"Buy milk\\n\")\nf.close()\n```\n\nA path like `\"notes.txt\"` is **relative**: Python looks for it in the current working directory, usually the folder your program was started from. The PyLabs runner gives every run its own fresh, empty folder, so a program that wants to read a file must create it first.\n\nThe common text modes are:\n\n| Mode | Meaning | If the file exists | If it does not |\n|---|---|---|---|\n| `\"r\"` | read (the default) | read from the start | FileNotFoundError |\n| `\"w\"` | write | **emptied first** | created |\n| `\"a\"` | append | add to the end | created |\n| `\"x\"` | exclusive create | FileExistsError | created |\n\nThe danger to remember is `\"w\"`: it wipes the existing contents the moment the file opens, before you write anything. Use `\"a\"` to add to a file, and `\"x\"` when you must never overwrite one.\n\n### Always pass an encoding\n\nText in a file is stored as bytes, and the **encoding** says how characters become bytes. Different computers have different defaults, so a file with an accented name or a currency symbol can come back garbled on another machine. Writing `encoding=\"utf-8\"` every time makes your files read the same everywhere. UTF-8 can store every character in every language.\n\n### with closes the file for you\n\nA file you open must be **closed**, so the data is written out and the system can release it. Calling `close()` yourself is easy to forget, and it is skipped entirely if an error happens first. The `with` statement solves both problems:\n\n```python\nwith open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Buy milk\\n\")\n    f.write(\"Call Sam\\n\")\n# Here the file is already closed.\n```\n\nThe file stays open for the indented block and is closed automatically when the block ends, however it ends. Use `with` for every file you open.\n\n### Writing text\n\n`write()` takes one string and adds it exactly as given. It does **not** add a newline, so put `\\n` at the end of each line yourself. To write a list of lines, loop over them, or join them:\n\n```python\ntasks = [\"Buy milk\", \"Call Sam\", \"Pay rent\"]\nwith open(\"tasks.txt\", \"w\", encoding=\"utf-8\") as f:\n    for task in tasks:\n        f.write(task + \"\\n\")\n```\n\n`write()` only accepts strings, so convert numbers first with `str()` or an f-string. Another option is `print(value, file=f)`, which writes to the file just as print writes to the screen, including the newline and the conversion to text.\n\n### Reading a whole file\n\n`read()` returns the entire file as one string, newlines included:\n\n```python\nwith open(\"tasks.txt\", encoding=\"utf-8\") as f:\n    text = f.read()\nprint(text.splitlines())   # ['Buy milk', 'Call Sam', 'Pay rent']\n```\n\nMode `\"r\"` is the default, so it can be left out. `splitlines()` breaks the text into a list of lines without their newline characters. Reading everything at once is simple and fine for small files.\n\n### Reading line by line\n\nA file object can be used directly in a for loop. Each pass gives you one line, **including** its trailing `\\n`:\n\n```python\nwith open(\"tasks.txt\", encoding=\"utf-8\") as f:\n    for number, line in enumerate(f, start=1):\n        print(number, line.strip())\n```\n\n`line.strip()` removes the newline and any stray spaces at either end; without it, `print` would show a blank line after every line, because the line already ends with a newline and print adds another. Looping over the file reads one line at a time, so it works even for files far larger than your computer's memory. `readline()` reads just the next line, which is useful for a header line.\n\n### Appending\n\nMode `\"a\"` adds to the end and never removes anything, which is ideal for logs:\n\n```python\nwith open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Backup finished\\n\")\n```\n\nRun that three times and the file has three lines.\n\n### When the file is missing\n\nOpening a file that does not exist for reading raises `FileNotFoundError`. A later lesson shows how to catch that error and handle it calmly. For now, make sure the program writes a file before it reads it, and check the spelling of file names: `Notes.txt` and `notes.txt` are different files on many systems.\n\n### A file is a stream\n\nBehind the scenes a file object keeps a position, like a bookmark. Each read moves the bookmark forward. That is why calling `read()` twice in the same `with` block returns the whole text the first time and an empty string the second time: the bookmark is already at the end. Open the file again if you need to read it from the start.",
+    "syntax_reference": "with open(\"f.txt\", \"w\", encoding=\"utf-8\") as f:   # write (empties first)\n    f.write(\"line\\n\")\nwith open(\"f.txt\", \"a\", encoding=\"utf-8\") as f:   # append\n    print(\"more\", file=f)\nwith open(\"f.txt\", encoding=\"utf-8\") as f:        # read\n    text = f.read()                               # whole file\nwith open(\"f.txt\", encoding=\"utf-8\") as f:\n    for line in f:                                # one line at a time\n        print(line.strip())\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Inspecting File Stream Objects",
+        "title": "Saving and loading high scores",
         "difficulty": "Beginner",
-        "problem": "TextIOWrapper handles character decoding and encoding, whereas BufferedReader streams raw bytes directly from the underlying OS file descriptor.",
-        "solution": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Python Systems Programming\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as text_f:\n    print(\"Text stream type:\", type(text_f).__name__)\n    print(\"File descriptor number:\", text_f.fileno())\n    print(\"Encoding:\", text_f.encoding)\n\nwith open('demo.txt', 'rb') as bin_f:\n    print(\"Binary stream type:\", type(bin_f).__name__)",
-        "output": "Text stream type: TextIOWrapper\nFile descriptor number: 3\nEncoding: utf-8\nBinary stream type: BufferedReader",
-        "explanation": "TextIOWrapper handles character decoding and encoding, whereas BufferedReader streams raw bytes directly from the underlying OS file descriptor."
+        "problem": "Save three name and score pairs to a file, one per line separated by a comma, then read the file back and print the best score.",
+        "solution": "scores = [(\"Ada\", 120), (\"Lin\", 95), (\"Sam\", 140)]\n\nwith open(\"scores.txt\", \"w\", encoding=\"utf-8\") as f:\n    for name, points in scores:\n        f.write(f\"{name},{points}\\n\")\n\nbest_name, best_points = \"\", -1\nwith open(\"scores.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        name, points = line.strip().split(\",\")\n        if int(points) > best_points:\n            best_name, best_points = name, int(points)\n\nprint(\"Best:\", best_name, best_points)\n",
+        "output": "Best: Sam 140",
+        "explanation": "Each line is written with an f-string that converts the number and ends with a newline. When reading, `strip()` removes the newline before `split(',')` separates the parts, and `int()` turns the score text back into a number so it can be compared."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Exclusive Creation ('x') vs Overwrite ('w')",
-        "difficulty": "Intermediate",
-        "problem": "Mode 'x' guarantees atomic creation, raising FileExistsError if the target already exists, avoiding race conditions and accidental data clobbering.",
-        "solution": "import os\n\n# Safely create a lockfile or configuration without overwriting\ntry:\n    with open('app_config.lock', 'x', encoding='utf-8') as f:\n        f.write('LOCKED: PID 4200\\n')\n    print(\"Lockfile created successfully.\")\nexcept FileExistsError:\n    print(\"Safety triggered: Lockfile already exists!\")",
-        "output": "Lockfile created successfully.",
-        "explanation": "Mode 'x' guarantees atomic creation, raising FileExistsError if the target already exists, avoiding race conditions and accidental data clobbering."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Encoding Multi-Lingual Unicode Characters Safely",
-        "difficulty": "Advanced",
-        "problem": "Explicitly passing encoding='utf-8' ensures Unicode code points and emojis serialize and deserialize flawlessly across all OS platforms.",
-        "solution": "international_text = \"Python 编程 🐍 España Österreich\"\n\nwith open('intl.txt', 'w', encoding='utf-8') as f:\n    f.write(international_text)\n\nwith open('intl.txt', 'r', encoding='utf-8') as f:\n    content = f.read()\n\nprint(\"Recovered string:\", content)\nprint(\"Exact match?\", content == international_text)",
-        "output": "Recovered string: Python 编程 🐍 España Österreich\nExact match? True",
-        "explanation": "Explicitly passing encoding='utf-8' ensures Unicode code points and emojis serialize and deserialize flawlessly across all OS platforms."
+        "title": "An append-only activity log",
+        "difficulty": "Beginner",
+        "problem": "Record three events in a log file with append mode, then report how many lines the log holds and show the last one.",
+        "solution": "events = [\"login\", \"upload report\", \"logout\"]\n\nfor event in events:\n    with open(\"activity.log\", \"a\", encoding=\"utf-8\") as log:\n        print(event, file=log)\n\nwith open(\"activity.log\", encoding=\"utf-8\") as log:\n    lines = log.read().splitlines()\n\nprint(len(lines), \"entries\")\nprint(\"Last:\", lines[-1])\n",
+        "output": "3 entries\nLast: logout",
+        "explanation": "Opening the log in append mode for each event never erases earlier entries. `print(..., file=log)` adds the newline for us. Reading the whole file and calling `splitlines()` gives a list, so `len` counts the entries and `[-1]` picks the newest."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in File I/O & Context Managers",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = file_i_o___context_managers_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "Erasing a file by opening it with w",
+        "buggy_code": "with open(\"diary.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Day 2\\n\")",
+        "error_behavior": "Day 1 is gone; the file now holds only Day 2",
+        "why_it_happens": "Mode w empties the file as soon as it opens, before anything is written.",
+        "how_to_fix": "with open(\"diary.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Day 2\\n\")"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Forgetting the newline",
+        "buggy_code": "with open(\"list.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"eggs\")\n    f.write(\"rice\")",
+        "error_behavior": "The file holds one line: eggsrice",
+        "why_it_happens": "write adds exactly the text it is given and nothing more.",
+        "how_to_fix": "with open(\"list.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"eggs\\n\")\n    f.write(\"rice\\n\")"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Writing a number",
+        "buggy_code": "with open(\"count.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(42)",
+        "error_behavior": "TypeError: write() argument must be str, not int",
+        "why_it_happens": "Text files store text, so write only accepts strings.",
+        "how_to_fix": "with open(\"count.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(42) + \"\\n\")"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "with open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\\n\")\nprint(\"File written and automatically closed.\")",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Operating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Operating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages."
+        "title": "Counting error lines in a server log",
+        "industry": "Web hosting",
+        "company_context": "A hosting company's night shift scans the day's log file to see how many requests failed, without loading the whole file into memory.",
+        "code": "with open(\"server.log\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"INFO start\\nERROR disk full\\nINFO request ok\\nERROR timeout\\nINFO stop\\n\")\n\nerrors = []\nwith open(\"server.log\", encoding=\"utf-8\") as f:\n    for line in f:\n        if line.startswith(\"ERROR\"):\n            errors.append(line.strip().removeprefix(\"ERROR \"))\n\nprint(len(errors), \"errors:\", \", \".join(errors))\n",
+        "output": "2 errors: disk full, timeout",
+        "explanation": "The first block only creates a sample log for the demonstration. The scan reads one line at a time, so it would cope with a log of millions of lines, and keeps just the messages it needs."
       }
     ],
     "key_takeaways": [
-      "Always wrap file I/O operations in a 'with open(...) as f:' block to guarantee file closure.",
-      "Use 'w' with extreme caution: it immediately truncates the file to 0 bytes upon opening.",
-      "Use 'x' (exclusive create) to prevent accidentally clobbering existing files.",
-      "For large files, iterate directly with 'for line in file:' to process lines in O(1) memory.",
-      "Always specify encoding='utf-8' explicitly to avoid platform-dependent encoding mismatches.",
-      "seek(offset) repositions the read/write cursor; tell() returns the current byte position.",
-      "Binary mode ('rb', 'wb') bypasses Unicode encoding and newline translation, streaming raw bytes."
+      "Use `with open(path, mode, encoding=\"utf-8\") as f:` so the file always closes.",
+      "`\"r\"` reads, `\"w\"` empties then writes, `\"a\"` adds to the end, `\"x\"` refuses to overwrite.",
+      "write adds no newline and accepts only strings; print(..., file=f) does both for you.",
+      "Looping over a file gives lines that still end in \\n; strip them.",
+      "Reading a missing file raises FileNotFoundError."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Where do my files go in the browser?",
+        "answer": "Into a temporary folder that belongs to that one run. It disappears when the run ends, so write and read the file in the same program. On your own computer, files stay in the folder you ran the program from."
+      },
+      {
+        "question": "Can I read and write the same file at once?",
+        "answer": "There are modes for it, such as \"r+\", but they are easy to get wrong. Beginners should read the file, change the data in a list, then write the whole file again with \"w\"."
+      },
+      {
+        "question": "What about images and other non-text files?",
+        "answer": "Add b to the mode, as in \"rb\" or \"wb\", to work with raw bytes instead of text. Binary mode takes no encoding."
+      }
+    ],
+    "summary_next_steps": "You can now save and load text files safely. Next, Paths with pathlib shows a cleaner way to build file paths, check whether files exist and list the files in a folder.",
+    "cheat_sheet_reference": [
+      "with open(p, \"r\", encoding=\"utf-8\") as f:",
+      "f.read()",
+      "for line in f:",
+      "f.write(text + \"\\n\")",
+      "print(x, file=f)",
+      "modes r w a x"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 25,
-  "concept_explanation": "> 💡 **Prerequisites**: `functions`, `input-output`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is File I/O & Context Managers?\nThe \"with open()\" pattern is like a revolving bank door with a security guard: it guarantees the door locks when you exit, no matter what.\n\nMaster file input/output (I/O) mechanics and resource lifecycle management in Python. Deep-dive into operating system file descriptors, file opening modes (r, w, a, x, b, t), automatic resource cleanup with the with context manager, memory-efficient line streaming, cursor positioning with seek() and tell(), and cross-platform UTF-8 encoding hygiene.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nwith open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\\n\")\nprint(\"File written and automatically closed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nSimple Foundation Example:\n```python\nwith open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\\n\")\nprint(\"File written and automatically closed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nn program requests access to a file via the built-in <code>open()</code> function, the operating system allocates an integer <strong>file descriptor (FD)</strong> representing an open file table entry. This FD tracks the file's inode, access permissions, and current byte position cursor.</p><h4>TextIOWrapper vs BufferedReader:</h4><p>Python's <code>open()</code> returns different stream objects depending on the requested mode:</p><ul><li><strong>Text Mode (<code>'t'</code>, default):</strong> Returns an <code>io.TextIOWrapper</code> stream that automatically decodes raw binary bytes from disk into Unicode Python <code>str</code> objects and manages newline translation.</li><li><strong>Binary Mode (<code>'b'</code>):</strong> Returns an <code>io.BufferedReader</code> or <code>io.BufferedWriter</code> that reads and writes raw <code>bytes</code> without decoding or modifying newline bytes.</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nwith open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\\n\")\nprint(\"File written and automatically closed.\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### The File Access Modes Matrix\n<p>Choosing the correct file mode is critical to data safety. Opening a file with the wrong mode can silently and irreversibly overw\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nrite existing data:</p><table><thead><tr><th>Mode</th><th>Description</th><th>Cursor Position</th><th>If File Exists</th><th>If File Missing</th></tr></thead><tbody><tr><td><code>'r'</code></td><td>Read only (default)</td><td>Start (byte 0)</td><td>Reads existing content</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w'</code></td><td>Write only</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a'</code></td><td>Append only</td><td>End of file</td><td>Appends new data to end</td><td>Creates new file</td></tr><tr><td><code>'x'</code></td><td>Exclusive creation</td><td>Start (byte 0)</td><td>Raises <code>FileExistsError</code></td><td>Creates new file</td></tr><tr><td><code>'r+'</code></td><td>Read &amp; Write</td><td>Start (byte 0)</td><td>Overwrites bytes from start</td><td>Raises <code>FileNotFoundError</code></td></tr><tr><td><code>'w+'</code></td><td>Write &amp; Read</td><td>Start (byte 0)</td><td><strong>Truncates (erases) file</strong></td><td>Creates new file</td></tr><tr><td><code>'a+'</code></td><td>Append &amp; Read</td><td>End of file</td><td>Appends to end; reads from pos</td><td>Creates new file</td></tr></tbody></table>\n\n#### Resource Management & The with Statement\n<p>Operating systems impose a strict limit on the number of open file descriptors a single process can hold (the <code>ulimit -n</code> limit, typically 1024 or 4096). In old Python code, developers called <code>f = open(...)</code> and attempted to call <code>f.close()</code> manually. If an exception occurred between opening and closing, <code>f.close()</code> was bypassed, leaking the file descriptor.</p><h4>The Context Manager Protocol:</h4><p>The <code>with</code> statement guarantees deterministic cleanup by invoking the context manager protocol:</p><ul><li>Before the block starts, Python calls <code>f.__enter__()</code>, which returns the open stream.</li><li>When the block terminates—whether by normal completion, a <code>return</code>, a <code>break</code>, or an unhandled exception—Python automatically invokes <code>f.__exit__()</code>, closing the file descriptor and flushing buffered data to disk.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Encoding Safety & Cross-Platform Best Practices\n<p>One of the most persistent bugs in Python programming is omitting the <code>encoding</code> parameter in <code>open()</code>. In Python 3.14 and earlier, omitting <code>encoding</code> defaults to <code>locale.getpreferredencoding()</code>, which is <code>'cp1252'</code> or <code>'windows-1252'</code> on Windows, but <code>'utf-8'</code> on Linux and macOS. A file written with Unicode symbols on Linux will fail with a <code>UnicodeDecodeError</code> when opened on Windows without an explicit encoding.</p><h4>Golden Rules of Production File I/O:</h4><ol><li><strong>Always specify <code>encoding='utf-8'</code>:</strong> Explicit is better than implicit.</li><li><strong>Handle newlines cleanly:</strong> Python automatically translates Windows CRLF (<code>\\r\\n</code>) to Unix LF (<code>\\n</code>) in text mode. When writing CSV or binary protocols, pass <code>newline=''</code> to disable unwanted translation.</li><li><strong>Use <code>os.fsync(f.fileno())</code> for durability:</strong> Python's <code>write()</code> and <code>flush()</code> push bytes into OS buffers. For critical writes (e.g. database commits, financial transactions), call <code>os.fsync()</code> to force physical disk persistence.</li></ol>\n\n#### Enterprise Scale Context\nOperating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.\n\n#### Enterprise Scale Context\nOperating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.\n\n#### Enterprise Scale Context\nOperating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Inspecting File Stream Objects",
-      "difficulty": "Beginner",
-      "problem": "TextIOWrapper handles character decoding and encoding, whereas BufferedReader streams raw bytes directly from the underlying OS file descriptor.",
-      "solution": "with open('demo.txt', 'w', encoding='utf-8') as f:\n    f.write('Python Systems Programming\\n')\n\nwith open('demo.txt', 'r', encoding='utf-8') as text_f:\n    print(\"Text stream type:\", type(text_f).__name__)\n    print(\"File descriptor number:\", text_f.fileno())\n    print(\"Encoding:\", text_f.encoding)\n\nwith open('demo.txt', 'rb') as bin_f:\n    print(\"Binary stream type:\", type(bin_f).__name__)",
-      "output": "Text stream type: TextIOWrapper\nFile descriptor number: 3\nEncoding: utf-8\nBinary stream type: BufferedReader",
-      "explanation": "TextIOWrapper handles character decoding and encoding, whereas BufferedReader streams raw bytes directly from the underlying OS file descriptor."
+      "id": "predict-append",
+      "kind": "predict",
+      "title": "Predict write then append",
+      "prompt": "<p>Type exactly what this program prints. Watch which mode each block uses.</p>",
+      "starter": "with open(\"pets.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"cat\\n\")\nwith open(\"pets.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"dog\\n\")\nwith open(\"pets.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"fish\\n\")\nwith open(\"pets.txt\", encoding=\"utf-8\") as f:\n    print(f.read().splitlines())\n",
+      "expectedOutput": "['dog', 'fish']",
+      "hints": [
+        "The second w block empties the file before writing dog.",
+        "Append keeps dog and adds fish."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Exclusive Creation ('x') vs Overwrite ('w')",
-      "difficulty": "Intermediate",
-      "problem": "Mode 'x' guarantees atomic creation, raising FileExistsError if the target already exists, avoiding race conditions and accidental data clobbering.",
-      "solution": "import os\n\n# Safely create a lockfile or configuration without overwriting\ntry:\n    with open('app_config.lock', 'x', encoding='utf-8') as f:\n        f.write('LOCKED: PID 4200\\n')\n    print(\"Lockfile created successfully.\")\nexcept FileExistsError:\n    print(\"Safety triggered: Lockfile already exists!\")",
-      "output": "Lockfile created successfully.",
-      "explanation": "Mode 'x' guarantees atomic creation, raising FileExistsError if the target already exists, avoiding race conditions and accidental data clobbering."
+      "id": "write-shopping",
+      "kind": "write",
+      "title": "Write a shopping list",
+      "prompt": "<p>Write each item of <code>items</code> to <code>shopping.txt</code> on its own line, using <code>with</code> and <code>encoding=\"utf-8\"</code>. Then read the file back and print its contents with <code>print(f.read(), end=\"\")</code>.</p>",
+      "starter": "items = [\"bread\", \"jam\", \"tea\"]\n# Write the items, then read the file and print it\n",
+      "solution": "items = [\"bread\", \"jam\", \"tea\"]\nwith open(\"shopping.txt\", \"w\", encoding=\"utf-8\") as f:\n    for item in items:\n        f.write(item + \"\\n\")\nwith open(\"shopping.txt\", encoding=\"utf-8\") as f:\n    print(f.read(), end=\"\")\n",
+      "expectedOutput": "bread\njam\ntea",
+      "hints": [
+        "Open with mode w inside a with block.",
+        "write does not add a newline: write(item + \"\\n\")."
+      ],
+      "tests": "with open(\"shopping.txt\", encoding=\"utf-8\") as check:\n    assert check.read() == \"bread\\njam\\ntea\\n\", \"Each item needs its own line ending in a newline.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Encoding Multi-Lingual Unicode Characters Safely",
-      "difficulty": "Advanced",
-      "problem": "Explicitly passing encoding='utf-8' ensures Unicode code points and emojis serialize and deserialize flawlessly across all OS platforms.",
-      "solution": "international_text = \"Python 编程 🐍 España Österreich\"\n\nwith open('intl.txt', 'w', encoding='utf-8') as f:\n    f.write(international_text)\n\nwith open('intl.txt', 'r', encoding='utf-8') as f:\n    content = f.read()\n\nprint(\"Recovered string:\", content)\nprint(\"Exact match?\", content == international_text)",
-      "output": "Recovered string: Python 编程 🐍 España Österreich\nExact match? True",
-      "explanation": "Explicitly passing encoding='utf-8' ensures Unicode code points and emojis serialize and deserialize flawlessly across all OS platforms."
+      "id": "complete-line-loop",
+      "kind": "complete",
+      "title": "Number the lines",
+      "prompt": "<p>Replace <code>___</code> so each line is printed with its number and without the trailing newline, as <code>1: red</code>.</p>",
+      "starter": "with open(\"colours.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"red\\ngreen\\nblue\\n\")\n\nwith open(\"colours.txt\", encoding=\"utf-8\") as f:\n    for number, line in enumerate(f, start=1):\n        print(f\"{number}: {___}\")\n",
+      "solution": "with open(\"colours.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"red\\ngreen\\nblue\\n\")\n\nwith open(\"colours.txt\", encoding=\"utf-8\") as f:\n    for number, line in enumerate(f, start=1):\n        print(f\"{number}: {line.strip()}\")\n",
+      "expectedOutput": "1: red\n2: green\n3: blue",
+      "hints": [
+        "Each line still ends with a newline character.",
+        "Use line.strip()."
+      ]
+    },
+    {
+      "id": "fix-write-number",
+      "kind": "fix",
+      "title": "Fix the counter file",
+      "prompt": "<p>The program saves a visit count and reads it back, and should print <code>Visits: 7</code>. It raises a TypeError. Fix it.</p>",
+      "starter": "visits = 7\nwith open(\"count.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(visits)\nwith open(\"count.txt\", encoding=\"utf-8\") as f:\n    print(\"Visits:\", f.read())\n",
+      "solution": "visits = 7\nwith open(\"count.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(visits))\nwith open(\"count.txt\", encoding=\"utf-8\") as f:\n    print(\"Visits:\", f.read())\n",
+      "expectedOutput": "Visits: 7",
+      "hints": [
+        "write only accepts strings.",
+        "Convert the number with str(visits)."
+      ]
+    },
+    {
+      "id": "trace-sum-lines",
+      "kind": "trace",
+      "title": "Trace a total read from a file",
+      "prompt": "<p>Each row shows <code>amount</code> and <code>total</code> each time one of them changes, once both exist.</p>",
+      "starter": "with open(\"spend.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"12\\n5\\n8\\n\")\n\ntotal = 0\nwith open(\"spend.txt\", encoding=\"utf-8\") as f:\n    for line in f:\n        amount = int(line)\n        total = total + amount\n",
+      "hints": [
+        "int() ignores the trailing newline.",
+        "total becomes 12, then 17, then 25."
+      ],
+      "trace": {
+        "columns": [
+          "amount",
+          "total"
+        ],
+        "rows": [
+          [
+            "12",
+            "0"
+          ],
+          [
+            "12",
+            "12"
+          ],
+          [
+            "5",
+            "12"
+          ],
+          [
+            "5",
+            "17"
+          ],
+          [
+            "8",
+            "17"
+          ],
+          [
+            "8",
+            "25"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-to-with",
+      "kind": "refactor",
+      "title": "Use with instead of close",
+      "prompt": "<p>This code works, but if an error happened before <code>close()</code> the file would stay open. Rewrite both parts to use <code>with</code> blocks and no <code>close()</code> calls. The output must not change.</p>",
+      "starter": "f = open(\"note.txt\", \"w\", encoding=\"utf-8\")\nf.write(\"remember the milk\\n\")\nf.close()\nf = open(\"note.txt\", encoding=\"utf-8\")\nprint(f.read().strip())\nf.close()\n",
+      "solution": "with open(\"note.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"remember the milk\\n\")\nwith open(\"note.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())\n",
+      "expectedOutput": "remember the milk",
+      "hints": [
+        "with open(...) as f: closes the file at the end of the block.",
+        "Indent the write and the print under their with lines."
+      ],
+      "rule": "Open the file only in with blocks and never call close().",
+      "requires": [
+        "^with open\\("
+      ],
+      "forbids": [
+        "\\.close\\(",
+        "^\\w+\\s*=\\s*open\\("
+      ]
+    },
+    {
+      "id": "guest-book",
+      "kind": "challenge",
+      "title": "Guest book",
+      "prompt": "<p>Write <code>sign(name)</code>, which appends the name as a new line to <code>guests.txt</code>, and <code>guests()</code>, which returns the names in the file as a list without newlines. Sign <code>Ana</code>, <code>Ben</code> and <code>Ana</code>, then print the list and the number of different guests. The output should be:</p><pre>['Ana', 'Ben', 'Ana']\n2 different guests</pre>",
+      "starter": "# Define sign and guests, sign three names, then report\n",
+      "solution": "def sign(name):\n    with open(\"guests.txt\", \"a\", encoding=\"utf-8\") as f:\n        f.write(name + \"\\n\")\n\ndef guests():\n    with open(\"guests.txt\", encoding=\"utf-8\") as f:\n        return [line.strip() for line in f]\n\nfor name in [\"Ana\", \"Ben\", \"Ana\"]:\n    sign(name)\nnames = guests()\nprint(names)\nprint(len(set(names)), \"different guests\")\n",
+      "expectedOutput": "['Ana', 'Ben', 'Ana']\n2 different guests",
+      "hints": [
+        "sign opens the file in append mode.",
+        "guests can return a comprehension over the file's lines, stripped.",
+        "A set counts the different names."
+      ],
+      "tests": "sign(\"Cy\")\nassert guests()[-1] == \"Cy\", \"sign should append, and guests should return clean names.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in File I/O & Context Managers",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = file_i_o___context_managers_val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "with open(\"example.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Safe file writing with Python!\\n\")\nprint(\"File written and automatically closed.\")",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Operating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Operating systems enforce strict file descriptor limits (ulimit -n); using context managers prevents file descriptor starvation outages."
-    }
-  ],
-  "key_takeaways": [
-    "Always wrap file I/O operations in a 'with open(...) as f:' block to guarantee file closure.",
-    "Use 'w' with extreme caution: it immediately truncates the file to 0 bytes upon opening.",
-    "Use 'x' (exclusive create) to prevent accidentally clobbering existing files.",
-    "For large files, iterate directly with 'for line in file:' to process lines in O(1) memory.",
-    "Always specify encoding='utf-8' explicitly to avoid platform-dependent encoding mismatches.",
-    "seek(offset) repositions the read/write cursor; tell() returns the current byte position.",
-    "Binary mode ('rb', 'wb') bypasses Unicode encoding and newline translation, streaming raw bytes."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

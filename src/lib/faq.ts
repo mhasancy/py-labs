@@ -1,17 +1,20 @@
 /**
  * Public FAQ pairs shown on /docs and mirrored as FAQPage structured data.
  *
- * Single-sourced on purpose: docs-client.tsx renders this list and
- * src/app/docs/page.tsx serializes the same entries for crawlers, so the
- * visible answers and the indexed answers cannot drift apart.
+ * Single-sourced on purpose: src/app/docs/page.tsx passes this list to
+ * docs-client.tsx and serializes the same entries for crawlers, so the
+ * visible answers and the indexed answers cannot drift apart. Counts come
+ * from the generated content bundle, so they follow the curriculum. Server
+ * only: the client component receives the list as a prop.
  */
+import { COURSES, STATS } from "@/content";
 
 export type FaqItem = { q: string; a: string };
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
     q: "Is PyLabs completely free?",
-    a: "Yes! All 29 lessons, 290 quiz questions, 53 practice exercises, the Python playground, and certificate generation are 100% free with no paywalls or hidden subscriptions.",
+    a: `Yes. All ${COURSES.length} courses (${STATS.modules} modules and ${STATS.lessons} lessons), ${STATS.questions} quiz questions, ${STATS.labTasks} Lab tasks, the Python playground and course certificates are free, with no paywalls or subscriptions.`,
   },
   {
     q: "Do I need to install Python on my computer?",
@@ -23,7 +26,15 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "Can I save my progress without creating an account?",
-    a: "You can read lessons and run code as a guest visitor. However, creating a free account allows you to save quiz scores, preserve exercise completions, build daily streaks, climb the leaderboard, and earn official certificates.",
+    a: "As a guest you can read lessons, run worked examples, use the playground and check lesson-quiz answers, but nothing is saved and nothing earns XP. A free account is needed for coding practice (lesson Labs, module labs and the practice hub), saved quiz and exam results, XP, season leaderboards, Drive files and certificates.",
+  },
+  {
+    q: "How do XP and seasons work?",
+    a: "XP comes only from completed lessons and server-graded quizzes and exams. Lab tasks, streaks and achievements earn 0 XP, and there are no penalties. Seasons are fixed four-month UTC periods (January to April, May to August, September to December). Each course has its own season leaderboard, and when a season closes the top 3, top 10 and top 10% of each course board earn a badge. Lifetime XP and your level never reset.",
+  },
+  {
+    q: "Can I skip a course I already know?",
+    a: "Yes. Every course is open from the start, so you can begin wherever you like. Each course builds on the one before it; its placement exam is an optional skill check and earns no XP.",
   },
   {
     q: "Can I download or share my Python scripts?",
@@ -31,10 +42,10 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "What should I do if I forget my password?",
-    a: "Visit the Forgot Password page (/forgot). If you linked Google, a phone number, or answered security questions, you can reset it immediately. If not, you can request supervised admin recovery.",
+    a: "Visit the Forgot Password page (/forgot). If you linked Google, verified a phone number, or saved two security questions, you can reset it yourself. If not, you can request supervised admin recovery.",
   },
   {
     q: "Can I use PyLabs on mobile phones and tablets?",
-    a: "Yes! PyLabs is fully responsive across mobile phones, tablets, and desktops. Tap targets meet 44px touch standards, multi-column tables scroll horizontally without breaking screen layouts, bottom activity bars automatically clear phone gesture indicators, and typography can be zoomed globally or per-page.",
+    a: "Yes. PyLabs is responsive across mobile phones, tablets, and desktops. Tap targets meet 44px touch standards, wide tables scroll horizontally without breaking the layout, bottom bars clear phone gesture indicators, and text size can be changed for every page or one page.",
   },
 ];

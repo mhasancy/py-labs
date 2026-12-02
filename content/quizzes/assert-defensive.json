@@ -2,214 +2,182 @@
   "lessonId": "assert-defensive",
   "questions": [
     {
-      "q": "What does the assert statement do in Python?",
+      "id": "assert-defensive-q1",
+      "q": "What happens when an assert's condition is False?",
       "options": [
-        "Tests an internal condition and raises AssertionError if it evaluates to False",
-        "Prints a debugging notice",
-        "Converts types strictly",
-        "Forces code to run faster"
+        "Python raises AssertionError with the message, if one is given",
+        "Nothing",
+        "The program pauses for input",
+        "The condition is set to True"
       ],
       "answer": 0,
-      "explain": "assert condition, message tests an internal assumption and raises AssertionError if False.",
+      "explain": "A failing assert raises AssertionError; a passing one does nothing.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "assert-defensive-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>x = 10\nassert x > 0\nprint(\"OK\")</pre>",
+      "id": "assert-defensive-q2",
+      "q": "Which assert is written correctly with a message?",
       "options": [
-        "AssertionError",
-        "OK",
-        "10",
-        "True"
+        "assert(x > 0, 'x must be positive')",
+        "assert x > 0, 'x must be positive'",
+        "assert x > 0: 'x must be positive'",
+        "assert 'x must be positive' if x > 0"
       ],
       "answer": 1,
-      "explain": "Since 10 > 0 is True, the assertion passes silently and prints 'OK'.",
+      "explain": "The condition and message are separated by a comma with no surrounding brackets.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "assert-defensive-q2"
+      "kind": "syntax"
     },
     {
-      "q": "Why should assert NOT be used to validate untrusted user input in production?",
+      "id": "assert-defensive-q3",
+      "q": "True or false: assert is a safe way to validate a user's typed age, because it always runs.",
+      "answer": false,
+      "explain": "Running Python with -O removes every assert; validate input with a real exception.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "assert-defensive-q4",
+      "q": "What does this print?<pre>try:\n    assert 2 + 2 == 5, 'maths is broken'\nexcept AssertionError as e:\n    print('caught:', e)</pre>",
       "options": [
-        "Assertions cannot test strings",
-        "Assertions are too slow",
-        "Assertions can be globally disabled with the Python -O optimize flag",
-        "Assertions crash the operating system"
+        "AssertionError",
+        "maths is broken",
+        "caught: maths is broken",
+        "caught:"
       ],
       "answer": 2,
-      "explain": "Running python with -O disables all assert statements, bypassing any validation checks!",
+      "explain": "The failing assert raises AssertionError whose text is the message.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "assert-defensive-q3"
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>try:\n    assert 2 + 2 == 5, \"Math failed\"\nexcept AssertionError as e:\n    print(e)</pre>",
+      "id": "assert-defensive-q5",
+      "q": "What does this print?<pre>def first(items):\n    if not items:\n        return 'empty'\n    return items[0]\n\nprint(first([]), first(['a', 'b']))</pre>",
       "options": [
-        "None",
-        "AssertionError",
-        "False",
-        "Math failed"
+        "IndexError",
+        "a a",
+        "empty empty",
+        "empty a"
       ],
       "answer": 3,
-      "explain": "2 + 2 == 5 is False, raising AssertionError with message 'Math failed'.",
+      "explain": "The guard clause returns early for the empty list; the second call reaches the main path.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "assert-defensive-q4"
+      "kind": "predict-output"
     },
     {
-      "q": "What is the primary role of assertions in software engineering?",
+      "id": "assert-defensive-q6",
+      "q": "This assert never fails, even when total is wrong. Which line is the bug?<pre>total = 3\nassert (total == 4, 'bad total')\nprint('checked')</pre>",
       "options": [
-        "Verifying internal programmer invariants and catching developer bugs early",
-        "User input validation",
-        "Handling network drops",
-        "Formatting logs"
-      ],
-      "answer": 0,
-      "explain": "Assertions check internal invariants that should NEVER be false if the code has no bugs.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "assert-defensive-q5"
-    },
-    {
-      "q": "What does this print?<pre>def divide(a, b):\n    assert b != 0, \"b cannot be zero\"\n    return a // b\nprint(divide(10, 2))</pre>",
-      "options": [
-        "10",
-        "5",
-        "2",
-        "b cannot be zero"
+        "total = 3",
+        "assert (total == 4, 'bad total')",
+        "print('checked')",
+        "There is no bug"
       ],
       "answer": 1,
-      "explain": "Since b is 2 (not zero), assertion passes. 10 // 2 = 5.",
+      "explain": "The brackets make a non-empty tuple, which is always truthy; remove them.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "assert-defensive-q6"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "Which line has a well-known assertion bug where the assertion is ALWAYS truthy?",
+      "id": "assert-defensive-q7",
+      "q": "What does this print?<pre>def add_item(item, items):\n    items = list(items)\n    items.append(item)\n    return items\n\nmine = ['a']\nprint(add_item('b', mine), mine)</pre>",
       "options": [
-        "assert x > 0",
-        "assert x > 0, \"x must be positive\"",
-        "assert (x > 0, \"x must be positive\")",
-        "if not (x > 0): raise AssertionError('msg')"
-      ],
-      "answer": 2,
-      "explain": "assert (condition, message) passes a 2-tuple. A non-empty tuple is always truthy, so it NEVER fails!",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "assert-defensive-q7"
-    },
-    {
-      "q": "What does this print?<pre>items = [1, 2, 3]\nassert len(items) == 3\nprint(items[0])</pre>",
-      "options": [
-        "True",
-        "3",
-        "AssertionError",
-        "1"
-      ],
-      "answer": 3,
-      "explain": "len(items) == 3 is True. items[0] is 1.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "assert-defensive-q8"
-    },
-    {
-      "q": "Which command line flag disables assertions in CPython?",
-      "options": [
-        "-O",
-        "-d",
-        "-no-assert",
-        "-f"
+        "['a', 'b'] ['a']",
+        "['a', 'b'] ['a', 'b']",
+        "['b'] ['a']",
+        "None ['a']"
       ],
       "answer": 0,
-      "explain": "The -O (optimize) flag instructs Python to strip all assert statements from bytecode.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "assert-defensive-q9"
+      "explain": "The defensive copy means the caller's list is left as it was.",
+      "difficulty": "medium",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>x = 5\nassert x == 5\nassert not (x == 6)\nprint(\"passed\")</pre>",
+      "id": "assert-defensive-q8",
+      "q": "Which checks should be real exceptions rather than asserts? Choose all that apply.",
       "options": [
-        "AssertionError",
-        "passed",
-        "False",
-        "None"
+        "A quantity typed into a web form",
+        "A line read from an uploaded CSV file",
+        "That a list your own function just sorted is in order",
+        "An API request's JSON body"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Outside data must always be checked; an assert suits checking your own code's result.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "assert-defensive-q9",
+      "q": "Fill the blank so the bad value raises the error type for a wrong value, and the program prints ValueError.",
+      "code": "def set_volume(v):\n    if not 0 <= v <= 10:\n        raise ____(f'volume must be 0 to 10, got {v}')\n\ntry:\n    set_volume(12)\nexcept Exception as e:\n    print(type(e).__name__)",
+      "answer": [
+        "ValueError"
+      ],
+      "output": "ValueError",
+      "explain": "ValueError is the standard exception for a value of the right type that is not allowed.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "assert-defensive-q10",
+      "q": "What does failing fast mean?",
+      "options": [
+        "Writing code quickly without tests",
+        "Stopping with a clear error at the first sign of a problem, close to its cause",
+        "Catching every exception so the program never stops",
+        "Running the program with -O"
       ],
       "answer": 1,
-      "explain": "Both assertions evaluate to True, printing 'passed'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "assert-defensive-q10"
+      "explain": "Early, loud failures point at the real cause; silent ones surface later, far away.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "assert-defensive-q11",
-      "q": "Why is writing state-mutating expressions like 'assert stack.pop() == 42' dangerous?",
-      "options": [
-        "stack.pop() returns None in assert statements",
-        "If Python runs with optimizations (-O or -OO), the assert bytecode is completely removed, meaning stack.pop() is never executed, causing silent state corruption",
-        "pop() cannot be evaluated inside a conditional expression",
-        "It causes a TypeError at compile time"
+      "q": "Put the lines in order so the program prints refused: too big.",
+      "lines": [
+        "def check(n):",
+        "    if n > 10:",
+        "        raise ValueError('too big')",
+        "try:",
+        "    check(11)",
+        "except ValueError as e:",
+        "    print('refused:', e)"
       ],
-      "answer": 1,
-      "explain": "Assertions must be free of side effects. Under -O flags, CPython strips assert statements entirely, meaning any mutation contained within the assertion is skipped, breaking program logic.",
+      "output": "refused: too big",
+      "explain": "The function and its guard come first; the call sits in try, and the except after it prints the message.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
       "id": "assert-defensive-q12",
-      "q": "What is the internal translation of 'assert test, message' in CPython?",
-      "options": [
-        "try: test except AssertionError: print(message)",
-        "if __debug__: if not test: raise AssertionError(message)",
-        "while not test: raise SystemError(message)",
-        "if bool(test) is False: raise ValueError(message)"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "assert True, 'never shown'\nprint('fine')",
+          "output": "fine"
+        },
+        {
+          "code": "try:\n    assert [], 'empty list'\nexcept AssertionError as e:\n    print(e)",
+          "output": "empty list"
+        },
+        {
+          "code": "def f(x):\n    if x < 0:\n        return 'neg'\n    return 'ok'\nprint(f(-1))",
+          "output": "neg"
+        },
+        {
+          "code": "try:\n    float('1,5')\nexcept ValueError:\n    print('bad number')",
+          "output": "bad number"
+        }
       ],
-      "answer": 1,
-      "explain": "The CPython compiler lowers 'assert test, message' directly into 'if __debug__: if not test: raise AssertionError(message)'. When __debug__ is False (-O flag), the block is eliminated.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "assert-defensive-q13",
-      "q": "Why does 'assert (x > 0, \"Must be positive\")' emit a SyntaxWarning in modern Python?",
-      "options": [
-        "Tuples are immutable and cannot be compared",
-        "A non-empty tuple (condition, message) is always truthy, so the assertion never fails even when condition is False",
-        "The message must be passed as a keyword argument",
-        "Parentheses are reserved for arithmetic operations in assert statements"
-      ],
-      "answer": 1,
-      "explain": "Passing a parenthesized pair creates a 2-tuple. Because any non-empty tuple evaluates to True in Python truth-value testing (bool((False, 'msg')) is True), the assertion will always pass silently.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "assert-defensive-q14",
-      "q": "What is the conceptual difference between defensive assertions and data validation?",
-      "options": [
-        "Data validation checks for programmer logic errors; assertions validate user inputs",
-        "Assertions document internal invariants and detect programmer bugs; data validation validates untrusted external inputs and raises standard exceptions",
-        "Assertions are for production only; validation is for testing only",
-        "There is no difference; both are interchangeable"
-      ],
-      "answer": 1,
-      "explain": "Data validation handles anticipated, untrusted runtime conditions (e.g., bad HTTP requests, invalid user inputs) and raises standard exceptions (e.g. ValueError). Assertions verify internal invariants that should mathematically never be violated unless there is a bug in the code.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "assert-defensive-q15",
-      "q": "What does this code print?<pre>def calculate_discount(price, pct):\n    assert 0 <= pct <= 1, \"Invalid discount\"\n    return price * (1 - pct)\n\ntry:\n    calculate_discount(100, 1.5)\nexcept AssertionError as e:\n    print(f\"Caught: {e}\")</pre>",
-      "options": [
-        "Caught: Invalid discount",
-        "Caught: AssertionError",
-        "-50",
-        "None"
-      ],
-      "answer": 0,
-      "explain": "Because 1.5 violates the invariant '0 <= pct <= 1', an AssertionError is raised with the provided message.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "explain": "A true assert does nothing; an empty list is falsy so the assert fails; the guard returns early; the comma makes float() raise ValueError.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

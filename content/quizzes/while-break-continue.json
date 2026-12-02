@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "while-break-continue-q3",
-      "q": "When does while else run?",
-      "options": [
-        "After a break",
-        "Before every loop",
-        "After normal loop completion",
-        "Only when the condition is true"
-      ],
-      "answer": 2,
-      "explain": "The else block runs when the while loop ends without break.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "while-break-continue-q4",
       "q": "What does this print?<pre>count = 1\nwhile count <= 3:\n    print(count)\n    count += 1</pre>",
       "options": [
@@ -114,102 +100,82 @@
       "kind": "syntax"
     },
     {
-      "id": "while-break-continue-q9",
-      "q": "What does pass do in an otherwise empty block?",
+      "id": "while-break-continue-q16",
+      "q": "True or false: a while loop's block always runs at least once.",
+      "answer": false,
+      "explain": "The condition is checked before every iteration, including the first. If it is false at the start, the block never runs.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "while-break-continue-q17",
+      "q": "Which statements about break and continue are true? Choose all that apply.",
       "options": [
-        "Stops the loop",
-        "Skips to the next repeat",
-        "Prints a blank line",
-        "Does nothing"
+        "break leaves the innermost loop",
+        "continue ends the whole program",
+        "continue skips to the next iteration",
+        "A loop's else runs after a break",
+        "break works in for loops and while loops"
       ],
-      "answer": 3,
-      "explain": "pass is a placeholder statement; it allows an empty block without producing output.",
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "break leaves the loop it is in, in either kind of loop, and continue moves on to the next iteration. A loop's else runs only when no break happened.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "while-break-continue-q18",
+      "q": "Fill the blank with a keyword so the program prints 1 then 2.",
+      "code": "n = 1\nwhile True:\n    print(n)\n    if n == 2:\n        ____\n    n += 1",
+      "answer": [
+        "break"
+      ],
+      "output": "1\n2",
+      "explain": "while True never becomes false on its own, so break is the only way out once n reaches 2.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "while-break-continue-q19",
+      "q": "Put the lines in order so the program prints 3, 2, 1 on separate lines.",
+      "lines": [
+        "n = 3",
+        "while n > 0:",
+        "    print(n)",
+        "    n -= 1"
+      ],
+      "output": "3\n2\n1",
+      "explain": "The variable is set before the loop, the body prints and then counts down, so the condition eventually becomes false.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
-      "id": "while-break-continue-q10",
-      "q": "What does this print?<pre>number = 1\nwhile number <= 2:\n    print(number)\n    number += 1\nelse:\n    print('Done')</pre>",
-      "options": [
-        "1\n2\nDone",
-        "1\n2",
-        "Done",
-        "1\n2\n3"
+      "id": "while-break-continue-q20",
+      "q": "Match each loop with what it prints.",
+      "pairs": [
+        {
+          "code": "n = 0\nwhile n < 3:\n    n += 1\nprint(n)",
+          "output": "3"
+        },
+        {
+          "code": "n = 5\nwhile n < 3:\n    n += 1\nprint(n)",
+          "output": "5"
+        },
+        {
+          "code": "for n in range(5):\n    if n == 2:\n        break\nprint(n)",
+          "output": "2"
+        },
+        {
+          "code": "for n in range(3):\n    pass\nelse:\n    print('done')",
+          "output": "done"
+        }
       ],
-      "answer": 0,
-      "explain": "The condition becomes false without break, so the while loop finishes normally and runs its else block.",
+      "explain": "The first loop runs until n is 3, the second never runs, break leaves n at 2, and with no break the else runs.",
       "difficulty": "hard",
-      "kind": "predict-output"
-    },
-    {
-      "id": "while-break-continue-q11",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "while-break-continue-q12",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "while-break-continue-q13",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "while-break-continue-q14",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "while-break-continue-q15",
-      "q": "Which statement best characterizes the core invariant of while Loops, break and continue?",
-      "options": [
-        "Valid conceptual rule for while-break-continue (Option A)",
-        "Alternative rule for while-break-continue (Option B)",
-        "Secondary property of while-break-continue (Option C)",
-        "Standard behavior in while-break-continue (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

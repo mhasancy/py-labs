@@ -1,315 +1,8 @@
 {
   "id": "type-annotations",
-  "title": "Type Hints & Static Verification",
-  "module": "protocols-advanced",
-  "order": 5,
-  "readingTime": 30,
-  "description": "Master gradual typing and static analysis in Python. Explore PEP 484/585/604 syntax, built-in generics (list[T], dict[K, V]), union operators (T | None), runtime metadata reflection via __annotations__, structural subtyping with typing.Protocol, and static type checking with mypy and pyright.",
-  "prerequisites": [
-    "functions",
-    "oop-classes"
-  ],
-  "learningObjectives": [
-    "Understand gradual typing in Python and why annotations are metadata rather than runtime guards",
-    "Use modern Python 3.9+ built-in generics (list[str], dict[str, int]) and 3.10+ union types (int | str)",
-    "Inspect runtime annotations using the __annotations__ dictionary and inspect module",
-    "Define structural interfaces using typing.Protocol and enable runtime validation with @runtime_checkable",
-    "Constrain values precisely using typing.Literal, typing.Final, and TypedDict",
-    "Integrate static type checking (mypy, pyright) into continuous integration and production workflows"
-  ],
-  "references": [
-    "builtin-type",
-    "builtin-isinstance"
-  ],
-  "sections": [
-    {
-      "id": "gradual-typing-and-pep-evolution",
-      "title": "Gradual Typing & Python's Type Hinting Evolution",
-      "content": "<p>Python is a dynamically typed language that supports <strong>gradual typing</strong> (PEP 484). Type annotations do not alter how the CPython interpreter executes bytecode; rather, they serve as machine-readable documentation and contracts verified by static analysis tools (like <strong>mypy</strong>, <strong>pyright</strong>, or IDEs).</p><h4>Modern Type Syntax Evolution:</h4><table><thead><tr><th>Feature</th><th>Legacy (Python 3.5-3.8)</th><th>Modern (Python 3.9+)</th><th>Modern (Python 3.10+)</th></tr></thead><tbody><tr><td>Generic Collections</td><td><code>from typing import List; List[int]</code></td><td><code>list[int]</code> (PEP 585)</td><td><code>list[int]</code></td></tr><tr><td>Union Types</td><td><code>Union[int, str]</code></td><td><code>Union[int, str]</code></td><td><code>int | str</code> (PEP 604)</td></tr><tr><td>Optional Values</td><td><code>Optional[str]</code></td><td><code>Optional[str]</code></td><td><code>str | None</code></td></tr></tbody></table>",
-      "codeExamples": [
-        {
-          "title": "Annotating Functions with Modern Python 3.10+ Syntax",
-          "code": "def process_transaction(\n    account_id: str,\n    amount: float,\n    tags: list[str] | None = None\n) -> dict[str, str | float]:\n    active_tags = tags or []\n    return {\n        \"account_id\": account_id,\n        \"balance_change\": amount,\n        \"tag_count\": len(active_tags)\n    }\n\nres = process_transaction(\"ACC-402\", 150.75, [\"payroll\", \"cleared\"])\nprint(\"Transaction record:\", res)\nprint(\"Type annotations:\", process_transaction.__annotations__)",
-          "output": "Transaction record: {'account_id': 'ACC-402', 'balance_change': 150.75, 'tag_count': 2}\nType annotations: {'account_id': <class 'str'>, 'amount': <class 'float'>, 'tags': list[str] | None, 'return': dict[str, str | float]}",
-          "explanation": "Annotations are cleanly recorded as first-class metadata on the function object without importing typing.List or typing.Union."
-        }
-      ]
-    },
-    {
-      "id": "runtime-reflection-annotations",
-      "title": "Runtime Reflection with __annotations__ & type()",
-      "content": "<p>Because Python attaches annotations to objects at runtime, libraries like Pydantic, FastAPI, and dataclasses inspect this metadata to generate automated serializers, input validators, and API schemas.</p><h4>Accessing Annotations:</h4><p>Every annotated function or class contains a special dictionary called <strong><code>__annotations__</code></strong>. In complex scenarios involving forward references or inheritance, the standard library function <code>inspect.get_annotations(obj)</code> evaluates type strings safely.</p>",
-      "codeExamples": [
-        {
-          "title": "Inspecting Annotations for Runtime Schema Generation",
-          "code": "class UserProfile:\n    username: str\n    age: int\n    is_verified: bool = False\n\n# Inspect class attributes and expected types\nprint(\"UserProfile annotations:\")\nfor field_name, expected_type in UserProfile.__annotations__.items():\n    print(f\"  - {field_name}: {expected_type.__name__}\")\n\ndef validate_payload(data: dict, schema_cls: type) -> bool:\n    for field, expected in schema_cls.__annotations__.items():\n        if field in data and not isinstance(data[field], expected):\n            print(f\"Validation error: {field} must be {expected.__name__}\")\n            return False\n    return True\n\nprint(\"Valid payload:\", validate_payload({\"username\": \"ada\", \"age\": 36}, UserProfile))\nprint(\"Invalid payload:\", validate_payload({\"username\": \"ada\", \"age\": \"thirty-six\"}, UserProfile))",
-          "output": "UserProfile annotations:\n  - username: str\n  - age: int\n  - is_verified: bool\nValid payload: True\nValidation error: age must be int\nInvalid payload: False",
-          "explanation": "Runtime reflection allows using type annotations for dynamic validation without duplicate schema declarations."
-        }
-      ]
-    },
-    {
-      "id": "structural-subtyping-protocols",
-      "title": "Structural Subtyping with typing.Protocol",
-      "content": "<p>Nominal typing requires classes to explicitly inherit from base classes (<code>class Dog(Animal):</code>). Python's native philosophy is duck typing: behavior matters more than lineage.</p><h4>Protocols (PEP 544):</h4><p>A <strong><code>Protocol</code></strong> defines an interface based on methods and attributes. Any class that implements those methods satisfies the Protocol <strong>without inheriting from it</strong>. Decorating the Protocol with <strong><code>@runtime_checkable</code></strong> allows <code>isinstance(obj, MyProtocol)</code> checks at runtime!</p>",
-      "codeExamples": [
-        {
-          "title": "Static and Runtime Duck Typing via Protocols",
-          "code": "from typing import Protocol, runtime_checkable\n\n@runtime_checkable\nclass Renderable(Protocol):\n    def render(self) -> str:\n        \"\"\"Render the object as a string.\"\"\"\n        ...\n\n# Unrelated classes that satisfy the protocol structurally\nclass Button:\n    def render(self) -> str:\n        return \"<button>Click Me</button>\"\n\nclass Image:\n    def render(self) -> str:\n        return \"<img src='hero.png' />\"\n\nclass RawText:\n    pass\n\ndef display_component(component: Renderable) -> str:\n    assert isinstance(component, Renderable), f\"{type(component).__name__} is not renderable!\"\n    return component.render()\n\nprint(display_component(Button()))\nprint(display_component(Image()))\nprint(\"Is Button instance of Renderable?\", isinstance(Button(), Renderable))\nprint(\"Is RawText instance of Renderable?\", isinstance(RawText(), Renderable))",
-          "output": "<button>Click Me</button>\n<img src='hero.png' />\nIs Button instance of Renderable? True\nIs RawText instance of Renderable? False",
-          "explanation": "Button and Image satisfy Renderable through pure structure without sharing an inheritance ancestor."
-        }
-      ]
-    },
-    {
-      "id": "literal-final-typeddict",
-      "title": "Constrained Types: Literal, Final, & TypedDict",
-      "content": "<p>The <code>typing</code> module provides specialized constraints to prevent invalid configurations:</p><ul><li><strong><code>Literal[...]</code>:</strong> Enforces that a value must match exact literal constants (e.g. <code>Literal['GET', 'POST']</code>).</li><li><strong><code>Final</code>:</strong> Declares that a variable, method, or attribute cannot be reassigned or overridden.</li><li><strong><code>TypedDict</code>:</strong> Defines exact type contracts for dictionary keys and values.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Enforcing Precise Contracts with Literal and TypedDict",
-          "code": "from typing import Literal, TypedDict\n\nHTTPMethod = Literal[\"GET\", \"POST\", \"PUT\", \"DELETE\"]\n\nclass RequestConfig(TypedDict):\n    url: str\n    method: HTTPMethod\n    timeout: int\n\ndef execute_request(config: RequestConfig) -> str:\n    return f\"Executing {config['method']} to {config['url']} (timeout={config['timeout']}s)\"\n\ncfg: RequestConfig = {\n    \"url\": \"https://api.pylabs.dev/v1/health\",\n    \"method\": \"GET\",\n    \"timeout\": 5\n}\n\nprint(execute_request(cfg))",
-          "output": "Executing GET to https://api.pylabs.dev/v1/health (timeout=5s)",
-          "explanation": "Literal restricts method choices to valid HTTP verbs, and TypedDict guarantees expected dictionary structure."
-        }
-      ]
-    }
-  ],
-  "summary": "Annotate function signatures, express union generics, and validate codebase correctness with mypy.",
-  "keyTakeaways": [
-    "Python type hints are non-enforcing metadata verified by static analysis tools (mypy, pyright).",
-    "Python 3.9+ supports built-in generic collections (list[int], dict[str, int]) without typing imports.",
-    "Python 3.10+ supports pipe union syntax (int | str, str | None).",
-    "Annotations are stored in the __annotations__ dictionary for runtime introspection.",
-    "typing.Protocol enables formal structural typing ('static duck typing') verified with @runtime_checkable.",
-    "typing.Literal and TypedDict provide fine-grained validation for domain constraints."
-  ],
-  "quiz": [
-    {
-      "q": "What PEP introduced function type annotations to Python?",
-      "options": [
-        "PEP 484",
-        "PEP 8",
-        "PEP 257",
-        "PEP 634"
-      ],
-      "answer": 0,
-      "explain": "PEP 484 (Python 3.5) standardized type hints and annotations.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "type-annotations-q1"
-    },
-    {
-      "q": "Does CPython enforce type annotations at runtime and crash on type mismatches?",
-      "options": [
-        "Yes, Python is now statically compiled",
-        "No, type hints are purely informational metadata ignored by CPython at runtime",
-        "Only in functions with return",
-        "Only for integers"
-      ],
-      "answer": 1,
-      "explain": "Python remains dynamically typed; type hints are metadata used by linters/IDEs (mypy, pyright).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "type-annotations-q2"
-    },
-    {
-      "q": "What does this print?<pre>def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))</pre>",
-      "options": [
-        "23",
-        "int",
-        "5",
-        "None"
-      ],
-      "answer": 2,
-      "explain": "add(2, 3) executes normally, returning 5.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "type-annotations-q3"
-    },
-    {
-      "q": "In Python 3.10+, which operator represents union types (e.g. integer OR string)?",
-      "options": [
-        "int || str",
-        "Union[int, str] only",
-        "int or str",
-        "int | str"
-      ],
-      "answer": 3,
-      "explain": "Python 3.10 introduced the pipe syntax for unions: int | str.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "type-annotations-q4"
-    },
-    {
-      "q": "What attribute on a function stores its defined type annotations dictionary?",
-      "options": [
-        "func.__annotations__",
-        "func.__types__",
-        "func.__hints__",
-        "func.__doc__"
-      ],
-      "answer": 0,
-      "explain": "Python stores type annotations in the __annotations__ dictionary attribute.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "type-annotations-q5"
-    },
-    {
-      "q": "What does this print?<pre>def greet(name: str) -> str:\n    return f\"Hi {name}\"\nprint(greet.__annotations__[\"return\"])</pre>",
-      "options": [
-        "str",
-        "<class 'str'>",
-        "name",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "greet.__annotations__['return'] evaluates to the str class object (<class 'str'>).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "type-annotations-q6"
-    },
-    {
-      "q": "Which line has a bug when annotating an optional value in Python 3.9 using the typing module?",
-      "options": [
-        "from typing import Optional; x: Optional[int] = None",
-        "from typing import Union; x: Union[int, None] = None",
-        "from typing import Maybe; x: Maybe[int] = None",
-        "x: int | None = None"
-      ],
-      "answer": 2,
-      "explain": "The typing module has Optional, not Maybe.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "type-annotations-q7"
-    },
-    {
-      "q": "What does this print?<pre>def square(n: float) -> float:\n    return n * n\nprint(square(4))</pre>",
-      "options": [
-        "None",
-        "16.0",
-        "square",
-        "16"
-      ],
-      "answer": 3,
-      "explain": "Passing int 4 returns 4 * 4 = 16 (Python does not force float conversion at runtime).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "type-annotations-q8"
-    },
-    {
-      "q": "Which type from the typing module represents a function signature taking two ints and returning bool?",
-      "options": [
-        "Callable[[int, int], bool]",
-        "Function[[int, int], bool]",
-        "Callback(int, int, bool)",
-        "Method[int, int, bool]"
-      ],
-      "answer": 0,
-      "explain": "Callable[[ParamTypes...], ReturnType] annotates callable objects.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "type-annotations-q9"
-    },
-    {
-      "q": "What does this print?<pre>x: int = 10\nx = \"ten\"\nprint(x)</pre>",
-      "options": [
-        "TypeError",
-        "ten",
-        "10",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "CPython does not enforce variable annotations at runtime; reassigning to string prints 'ten'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "type-annotations-q10"
-    },
-    {
-      "id": "type-annotations-q11",
-      "q": "Does CPython validate or enforce type annotations during program execution?",
-      "options": [
-        "Yes, passing an incorrect type immediately raises a TypeError",
-        "No, CPython treats type annotations as non-enforcing metadata stored in __annotations__; static type checkers like mypy or pyright must be used for verification",
-        "Only in production mode (-O)",
-        "Only if the typing module is imported"
-      ],
-      "answer": 1,
-      "explain": "Python remains a dynamically typed language. CPython compiles annotations into metadata without executing runtime type enforcement.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q12",
-      "q": "What does @typing.runtime_checkable accomplish when decorating a typing.Protocol class?",
-      "options": [
-        "It compiles the Protocol to C code",
-        "It allows isinstance() and issubclass() to inspect whether an object structurally satisfies the methods defined in the Protocol at runtime",
-        "It prevents subclasses from overriding methods",
-        "It disables duck typing"
-      ],
-      "answer": 1,
-      "explain": "@runtime_checkable enables runtime structural checking: isinstance(obj, MyProtocol) verifies that obj defines all required methods.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q13",
-      "q": "What is the modern Python 3.10+ syntax for typing.Optional[str]?",
-      "options": [
-        "str or None",
-        "str | None",
-        "Optional(str)",
-        "?str"
-      ],
-      "answer": 1,
-      "explain": "PEP 604 introduced the union operator | in Python 3.10, allowing str | None as a clean alternative to Optional[str].",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q14",
-      "q": "How did PEP 585 in Python 3.9 modernize collection generics?",
-      "options": [
-        "It deprecated all collections",
-        "It allowed using standard built-in types (list[int], dict[str, int]) as generics without importing List or Dict from typing",
-        "It forced all lists to be statically sized",
-        "It removed tuples from the language"
-      ],
-      "answer": 1,
-      "explain": "PEP 585 enabled built-in collection types (list, dict, set, tuple) to support direct generic subscripting.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q15",
-      "q": "What does this code print?<pre>def compute(a: int) -> int:\n    return a * 2\nprint(compute.__annotations__['a'] is int)</pre>",
-      "options": [
-        "False",
-        "True",
-        "TypeError",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "The __annotations__ dictionary maps parameter names and 'return' to their annotated type objects, so compute.__annotations__['a'] is int evaluates to True.",
-      "difficulty": "easy",
-      "kind": "predict-output"
-    },
-    {
-      "id": "type-annotations-q16",
-      "q": "What is the primary role of typing.Literal?",
-      "options": [
-        "To force variables to be string primitives",
-        "To constrain a value to specific exact literal constants (e.g. Literal['read', 'write'])",
-        "To define regular expression literals",
-        "To optimize bytecode compilation"
-      ],
-      "answer": 1,
-      "explain": "Literal['a', 'b'] restricts parameters or variables to specific exact values, enabling precise static validation of configuration flags.",
-      "difficulty": "medium",
-      "kind": "concept"
-    }
-  ],
+  "title": "Type Annotations",
+  "summary": "Describe the types your code expects with annotations: parameters, return values and variables, list[int] and dict[str, float], X | None, Callable and generics, and how type checkers use them while Python itself does not enforce them.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Define a function <code>format_price(cents: int, currency: str = \"$\") -> str:</code> that converts cents to dollars and returns <code>f\"{currency}{cents / 100:.2f}\"</code>. Test with <code>format_price(1999)</code> and print: <code>Price: $19.99</code>.</p>",
     "starter": "# Define format_price with type hints\n# Call with 1999 and print result\n",
@@ -323,190 +16,599 @@
     "tests": "assert format_price(1999) == '$19.99', 'Should format 1999 to $19.99.'\nassert format_price.__annotations__['cents'] is int, 'cents must be annotated int.'\nassert OUTPUT.strip() == 'Price: $19.99', 'Output must match exactly.'"
   },
   "lesson_id": "type-annotations",
-  "module_id": "protocols-advanced",
+  "module_id": "robust-code",
+  "module": "robust-code",
+  "readingTime": 9,
   "enriched_content": {
-    "title": "Type Hints & Generics: Static Typing with mypy and typing module",
+    "title": "Type Annotations: Hints for Functions, Collections, Optional Values, Callables and Generics",
     "prerequisites": [
       "functions",
-      "oop-classes"
+      "function-arguments",
+      "oop-classes",
+      "dunder-methods"
     ],
-    "time_estimate_minutes": 30,
-    "concept_explanation": "> 💡 **Prerequisites**: `functions`, `oop-classes`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Type Hints & Generics (typing)?\nType hints are like blueprint specifications in engineering: they tell the construction crew exactly what materials to expect.\n\nMaster gradual typing and static analysis in Python. Explore PEP 484/585/604 syntax, built-in generics (list[T], dict[K, V]), union operators (T | None), runtime metadata reflection via __annotations__, structural subtyping with typing.Protocol, and static type checking with mypy and pyright.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom typing import List\n\ndef get_longest_word(words: List[str]) -> str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\necutes bytecode; rather, they serve as machine-readable documentation and contracts verified by static analysis tools (like <strong>mypy</strong>, <strong>pyright</strong>, or IDEs).</p><h4>Modern Type Syntax Evolution:</h4><table><thead><tr><th>Feature</th><th>Legacy (Python 3.5-3.8)</th><th>Modern (Python 3.9+)</th><th>Modern (Python 3.10+)</th></tr></thead><tbody><tr><td>Generic Collections</td><td><code>from typing import List; List[int]</code></td><td><code>list[int]</code> (PEP 585)</td><td><code>list[int]</code></td></tr><tr><td>Union Types</td><td><code>Union[int, str]</code></td><td><code>Union[int, str]</code></td><td><code>int | str</code> (PEP 604)</td></tr><tr><td>Optional Values</td><td><code>Optional[str]</code></td><td><code>Optional[str]</code></td><td><code>str | None</code></td></tr></tbody></table>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom typing import List\n\ndef get_longest_word(words: List[str]) -> str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Runtime Reflection with __annotations__ & type()\n<p>Because Python attaches annotations to objects at runtime, libraries like Pydantic, FastAPI, and dataclasses inspect this metadata to generate automated serializers, \n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ninput validators, and API schemas.</p><h4>Accessing Annotations:</h4><p>Every annotated function or class contains a special dictionary called <strong><code>__annotations__</code></strong>. In complex scenarios involving forward references or inheritance, the standard library function <code>inspect.get_annotations(obj)</code> evaluates type strings safely.</p>\n\n#### Structural Subtyping with typing.Protocol\n<p>Nominal typing requires classes to explicitly inherit from base classes (<code>class Dog(Animal):</code>). Python's native philosophy is duck typing: behavior matters more than lineage.</p><h4>Protocols (PEP 544):</h4><p>A <strong><code>Protocol</code></strong> defines an interface based on methods and attributes. Any class that implements those methods satisfies the Protocol <strong>without inheriting from it</strong>. Decorating the Protocol with <strong><code>@runtime_checkable</code></strong> allows <code>isinstance(obj, MyProtocol)</code> checks at runtime!</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Constrained Types: Literal, Final, & TypedDict\n<p>The <code>typing</code> module provides specialized constraints to prevent invalid configurations:</p><ul><li><strong><code>Literal[...]</code>:</strong> Enforces that a value must match exact literal constants (e.g. <code>Literal['GET', 'POST']</code>).</li><li><strong><code>Final</code>:</strong> Declares that a variable, method, or attribute cannot be reassigned or overridden.</li><li><strong><code>TypedDict</code>:</strong> Defines exact type contracts for dictionary keys and values.</li></ul>\n\n#### Enterprise Scale Context\nCompanies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.\n\n#### Enterprise Scale Context\nCompanies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Annotate parameters, return values and variables, and read annotated code fluently.",
+      "Write types for collections such as list[str], dict[str, int] and tuple[int, int].",
+      "Express values that may be missing with X | None, and handle the None case.",
+      "Annotate functions that take other functions with Callable, and write a simple generic function.",
+      "Explain that Python does not enforce annotations at runtime, and what type checkers do with them."
+    ],
+    "why_this_matters": "In a small script you can remember that price is a number and names is a list. In a project with hundreds of functions, written by several people over years, nobody can. Annotations write that knowledge into the code itself. Editors use them to offer better completions and to flag a string passed where a number is expected, before you even run the program. Type checkers such as mypy and pyright scan a whole codebase for such mistakes, and tools such as dataclasses read annotations to generate code. Most modern Python libraries are annotated, so reading them is a daily skill.",
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Say what types you mean",
+        "intro": "Annotations describe what a function expects and returns. Python stores them; tools check them.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Parameters",
+            "body": "`def greet(name: str) -> str:` says a string goes in and a string comes out."
+          },
+          {
+            "icon": "star",
+            "title": "Collections",
+            "body": "`list[int]`, `dict[str, float]` and `tuple[int, str]` describe what is inside."
+          },
+          {
+            "icon": "repeat",
+            "title": "Maybe missing",
+            "body": "`str | None` warns everyone that the answer might be None."
+          },
+          {
+            "icon": "brain",
+            "title": "Hints, not rules",
+            "body": "Python does not check them while running. A type checker such as mypy does."
+          }
+        ],
+        "more": {
+          "title": "Annotations everywhere",
+          "intro": "Big code bases lean on annotations to stay readable.",
+          "cards": [
+            {
+              "icon": "terminal",
+              "title": "Editors",
+              "body": "Your editor uses them to suggest methods and spot mistakes as you type."
+            },
+            {
+              "icon": "globe",
+              "title": "Web APIs",
+              "body": "Some frameworks read annotations to check and convert incoming data."
+            },
+            {
+              "icon": "cpu",
+              "title": "Dataclasses",
+              "body": "`@dataclass` builds `__init__` from the annotated fields of a class."
+            },
+            {
+              "icon": "heart",
+              "title": "Team work",
+              "body": "A typed signature tells a teammate how to call your function without reading it."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-signature",
+        "nav": "Inside a line",
+        "title": "Reading an annotated signature",
+        "intro": "This first line of a function says what goes in and what comes out. Tap each part to see its job.",
+        "code": "def price(qty: int, each: float = 1.5) -> float:",
+        "parts": [
+          {
+            "text": "def",
+            "kind": "keyword"
+          },
+          {
+            "text": " ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "price",
+            "kind": "name"
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "qty",
+            "kind": "name"
+          },
+          {
+            "text": ": ",
+            "kind": "punctuation",
+            "label": "colon",
+            "note": "Separates a parameter's name from its type."
+          },
+          {
+            "text": "int",
+            "kind": "builtin",
+            "label": "parameter type",
+            "note": "`qty` is meant to be a whole number."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "each",
+            "kind": "name"
+          },
+          {
+            "text": ": ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "float",
+            "kind": "builtin",
+            "label": "type and default",
+            "note": "The type comes first, then the default after `=`."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "1.5",
+            "kind": "number"
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " -> ",
+            "kind": "operator",
+            "label": "arrow",
+            "note": "What follows is the type of the value the function returns."
+          },
+          {
+            "text": "float",
+            "kind": "builtin",
+            "label": "return type",
+            "note": "The function promises to give back a float."
+          },
+          {
+            "text": ":",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Describe your types",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Annotate a function",
+            "icon": "book",
+            "about": "Annotations sit in the first line. The body is ordinary Python.",
+            "code": "def welcome(name: str, visits: int = 1) -> str:\n    return f\"Welcome back, {name}! Visit number {visits}.\"\n\nprint(welcome(\"Ana\"))\nprint(welcome(\"Ben\", 5))\nprint(welcome(\"Cai\", visits=2))",
+            "task": "Add a third parameter `vip: bool = False` and use it in the message."
+          },
+          {
+            "label": "Hints, not checks",
+            "icon": "star",
+            "about": "Python runs every call, even the ones that break the annotation.",
+            "code": "def double(n: int) -> int:\n    return n * 2\n\nprint(double(4))\nprint(double(\"ha\"))\nprint(double([1]))",
+            "task": "Python ran all three. Which calls would a type checker complain about?"
+          },
+          {
+            "label": "Collections",
+            "icon": "repeat",
+            "about": "Square brackets say what a list or dictionary holds.",
+            "code": "def average(scores: list[float]) -> float:\n    return sum(scores) / len(scores)\n\ndef by_name(rows: list[tuple[str, int]]) -> dict[str, int]:\n    return {name: age for name, age in rows}\n\nprint(average([7.5, 9.0, 6.0]))\nprint(by_name([(\"ana\", 31), (\"ben\", 27)]))",
+            "task": "Add a function `longest(words: list[str]) -> str`."
+          },
+          {
+            "label": "Maybe None",
+            "icon": "brain",
+            "about": "`int | None` warns the caller to check before using the answer.",
+            "code": "def first_even(nums: list[int]) -> int | None:\n    for n in nums:\n        if n % 2 == 0:\n            return n\n    return None\n\nfor data in [[3, 8, 5], [1, 7]]:\n    found = first_even(data)\n    if found is None:\n        print(data, \"has no even number\")\n    else:\n        print(data, \"first even:\", found * 10)",
+            "task": "Remove the `is None` check. What happens for `[1, 7]`?"
+          },
+          {
+            "label": "Name a type",
+            "icon": "zap",
+            "about": "Give a long type a short name, then use it like any other type.",
+            "code": "Point = tuple[float, float]\n\ndef distance(a: Point, b: Point) -> float:\n    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5\n\ndef midpoint(a: Point, b: Point) -> Point:\n    return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)\n\nprint(distance((0, 0), (3, 4)))\nprint(midpoint((0, 0), (3, 4)))",
+            "task": "Add `Route = list[Point]` and a function that adds up the length of a route."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should start an empty list of scores. Run it and read Python's message.",
+            "code": "scores: list[int]\nscores.append(5)\nprint(scores)",
+            "task": "Press Run, read the last line of the red message, then give `scores` a value.",
+            "tip": "An annotation on its own only describes the name; it creates nothing. Write `scores: list[int] = []`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch annotated code run",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "def total(prices: list[float], tax: float = 0.2) -> float:\n    subtotal = sum(prices)\n    return round(subtotal * (1 + tax), 2)\n\nbill = total([4.0, 6.0])\nprint(bill)\nprint(total([10.0], tax=0))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Python stores the function with its annotations. Nothing is checked.",
+            "vars": {
+              "total": "<function total>"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Called with a list of floats, as the annotation describes. `tax` takes its default.",
+            "vars": {
+              "prices": "[4.0, 6.0]",
+              "tax": "0.2"
+            }
+          },
+          {
+            "line": 2,
+            "note": "An ordinary line: the annotations play no part in running it.",
+            "vars": {
+              "prices": "[4.0, 6.0]",
+              "tax": "0.2",
+              "subtotal": "10.0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "10.0 times 1.2, rounded to two places, is 12.0.",
+            "vars": {
+              "subtotal": "10.0"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The returned float.",
+            "output": "12.0",
+            "vars": {
+              "bill": "12.0"
+            }
+          },
+          {
+            "line": 7,
+            "note": "`tax=0` means no tax at all.",
+            "output": "10.0",
+            "vars": {
+              "bill": "12.0"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "The annotation says int:",
+            "code": "def half(n: int) -> int:\n    return n / 2\nprint(half(5))",
+            "options": [
+              "2",
+              "2.5",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "The annotation promises an int, but Python runs the code as written. `/` gives a float; a type checker would flag it."
+          },
+          {
+            "q": "A mismatched variable:",
+            "code": "count: int = \"zero\"\nprint(count)",
+            "options": [
+              "zero",
+              "0",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Python stores the string anyway. Only a type checker would point out the mismatch."
+          },
+          {
+            "q": "Passing True as an int:",
+            "code": "def f(n: int) -> int:\n    return n + 1\nprint(f(True))",
+            "options": [
+              "2",
+              "True",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`bool` is a kind of int, so even a checker accepts it, and True counts as 1."
+          },
+          {
+            "q": "An optional answer:",
+            "code": "def pick(d: dict[str, int], k: str) -> int | None:\n    return d.get(k)\nprint(pick({\"a\": 1}, \"b\"))",
+            "options": [
+              "0",
+              "None",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`.get()` returns None for a missing key, which is exactly what `int | None` warns about."
+          },
+          {
+            "q": "A union in isinstance:",
+            "code": "print(isinstance(3.5, int | float))",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`int | float` works in `isinstance` too: 3.5 is a float, so the answer is True."
+          },
+          {
+            "q": "A tuple of any length:",
+            "code": "def total(nums: tuple[int, ...]) -> int:\n    return sum(nums)\nprint(total((1, 2, 3, 4)))",
+            "options": [
+              "An error",
+              "10",
+              "1"
+            ],
+            "answer": 1,
+            "explain": "`tuple[int, ...]` means a tuple of ints of any length. The four numbers add up to 10."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common annotation misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Annotations are only for big companies.",
+            "truth": "Even a small script gains: your editor can suggest methods and catch typos as you type."
+          },
+          {
+            "myth": "`list[int]` makes an empty list.",
+            "truth": "It only describes a list of ints. You still need `= []` to create one."
+          },
+          {
+            "myth": "`-> None` means the function is broken.",
+            "truth": "It means the function does its work and gives back nothing useful, like `print()`."
+          },
+          {
+            "myth": "Annotate one thing and you must annotate everything.",
+            "truth": "Add them where they help most, starting with function signatures. Python is happy with a mix."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Annotations are hints\n\nAn **annotation** is a note about the type a value is expected to have. You write it after a colon for parameters and variables, and after an arrow for a function's return value:\n\n```python\ndef format_price(cents: int, currency: str = \"$\") -> str:\n    return f\"{currency}{cents / 100:.2f}\"\n\ndiscount: float = 0.15\n```\n\nRead the first line as \"format_price takes an int called cents and an optional str called currency, and returns a str\". The default value goes after the annotation.\n\nThe single most important fact about annotations: **Python does not check them when the program runs.** They are stored and can be read, but nothing stops you passing the wrong type:\n\n```python\ndef double(n: int) -> int:\n    return n * 2\n\nprint(double(\"ab\"))      # abab, no error\n```\n\nTheir job is to inform people and tools. Editors and **type checkers**, programs like mypy and pyright that read your code without running it, compare each call with the annotations and report mismatches such as `double(\"ab\")` before the code ever runs. That is how annotations catch bugs: early, and across the whole project.\n\n### Basic types\n\nAny class can be an annotation: `int`, `float`, `str`, `bool`, `bytes`, and your own classes, such as `def pay(account: Account) -> None:`. A function that returns nothing useful is annotated `-> None`. As a convenience, checkers accept an `int` wherever a `float` is expected.\n\n### Collections\n\nFor containers, put the type of the items in square brackets:\n\n```python\nnames: list[str] = [\"ana\", \"ben\"]\nstock: dict[str, int] = {\"mug\": 4}\npoint: tuple[float, float] = (2.5, -1.0)      # exactly two floats\nreadings: tuple[float, ...] = (1.0, 2.5, 3.0)  # any length\ntags: set[str] = {\"new\", \"sale\"}\n```\n\nA `dict` takes two types, the keys' and the values'. A tuple lists the type of each position, or one type followed by `...` for \"any number of these\". Collections can nest: `dict[str, list[int]]` maps names to lists of numbers.\n\n### Unions and missing values\n\nWhen a value can be one of several types, join them with `|`:\n\n```python\ndef to_cents(amount: int | float | str) -> int:\n    return round(float(amount) * 100)\n```\n\nThe most common union is \"a value or nothing\". `str | None` means \"a string, or None\":\n\n```python\ndef find_email(name: str, book: dict[str, str]) -> str | None:\n    return book.get(name)\n```\n\nThis annotation is a warning to callers: the result might be None, so check before using it. Type checkers enforce exactly that: calling `.lower()` on the result without an `if email is not None:` check is reported as an error. In older code you will see the same idea written as `Optional[str]`, imported from `typing`.\n\n### Functions as values: Callable\n\nHigher-order functions take other functions. `Callable` from `collections.abc` describes them by their parameter types and return type:\n\n```python\nfrom collections.abc import Callable\n\ndef apply(values: list[float], rule: Callable[[float], float]) -> list[float]:\n    return [rule(v) for v in values]\n```\n\n`Callable[[float], float]` means \"something you can call with one float that returns a float\". In the same module, `Iterable[str]` accepts any iterable of strings (a list, a set, a generator) and `Iterator[int]` describes what a generator function returns.\n\n### Generic functions\n\nSome functions work for any type but keep it consistent, like \"return the first item of a list, whatever the items are\". A **type parameter** in square brackets after the name expresses that:\n\n```python\ndef first[T](items: list[T]) -> T:\n    return items[0]\n```\n\nFor a checker, `first([\"a\", \"b\"])` is a `str` and `first([1, 2])` is an `int`. This bracket syntax arrived in Python 3.12; older code uses `T = TypeVar(\"T\")` from `typing` for the same thing.\n\n### Naming complex types\n\nLong types can be given a name, a **type alias**, so they are written once:\n\n```python\ntype Scores = dict[str, list[int]]\n\ndef best(scores: Scores) -> str: ...\n```\n\nThe `type` statement is new in 3.12; a plain assignment `Scores = dict[str, list[int]]` also works.\n\n### Annotations at runtime\n\nAnnotations are stored in a function's `__annotations__` dictionary, and some tools read them. The best-known example is `dataclasses`, which uses the annotated class attributes to write `__init__`, `__repr__` and `__eq__`:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Product:\n    name: str\n    price: float = 0.0\n\nprint(Product(\"pen\", 1.5))   # Product(name='pen', price=1.5)\n```\n\nEven here the types are not enforced: `Product(3, \"x\")` is accepted. When data arrives from outside your program (user input, files, network requests) you still need real checks, with `isinstance` or `int(...)` conversions, at the point where it enters.\n\n### How much to annotate\n\nAnnotate the boundaries first: the parameters and return types of functions that other code calls. Local variables rarely need annotations, because checkers work out their types from the assigned values. An annotation that lies is worse than none, so keep them accurate when the code changes, and let a checker in your editor or test run tell you when they drift.",
+    "syntax_reference": "def f(x: int, name: str = \"a\") -> bool: ...   # parameters and return\ncount: int = 0                                 # variable\ndef log(msg: str) -> None: ...                 # returns nothing\n\nlist[str]   dict[str, int]   set[int]          # collections\ntuple[int, str]   tuple[float, ...]            # fixed / any length\nint | str          str | None                  # unions, optional\n\nfrom collections.abc import Callable, Iterable, Iterator\nCallable[[int, int], int]                      # takes two ints, returns int\n\ndef first[T](xs: list[T]) -> T: ...            # generic (3.12+)\ntype Scores = dict[str, list[int]]             # alias (3.12+)\n\nf.__annotations__                              # stored, not enforced",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Annotating Functions with Modern Python 3.10+ Syntax",
+        "title": "An annotated invoice, and what annotations do not do",
         "difficulty": "Beginner",
-        "problem": "Annotations are cleanly recorded as first-class metadata on the function object without importing typing.List or typing.Union.",
-        "solution": "def process_transaction(\n    account_id: str,\n    amount: float,\n    tags: list[str] | None = None\n) -> dict[str, str | float]:\n    active_tags = tags or []\n    return {\n        \"account_id\": account_id,\n        \"balance_change\": amount,\n        \"tag_count\": len(active_tags)\n    }\n\nres = process_transaction(\"ACC-402\", 150.75, [\"payroll\", \"cleared\"])\nprint(\"Transaction record:\", res)\nprint(\"Type annotations:\", process_transaction.__annotations__)",
-        "output": "Transaction record: {'account_id': 'ACC-402', 'balance_change': 150.75, 'tag_count': 2}\nType annotations: {'account_id': <class 'str'>, 'amount': <class 'float'>, 'tags': list[str] | None, 'return': dict[str, str | float]}",
-        "explanation": "Annotations are cleanly recorded as first-class metadata on the function object without importing typing.List or typing.Union."
+        "problem": "Write annotated functions that total an invoice from (item, cents, quantity) lines and format the result. Then show that a wrong type is not caught at runtime, and add a real check where outside data enters.",
+        "solution": "def line_total(cents: int, quantity: int) -> int:\n    return cents * quantity\n\ndef invoice_total(lines: list[tuple[str, int, int]]) -> int:\n    return sum(line_total(cents, qty) for _, cents, qty in lines)\n\ndef format_cents(cents: int) -> str:\n    return f\"${cents // 100}.{cents % 100:02}\"\n\nlines = [(\"notebook\", 349, 2), (\"pen\", 120, 5)]\nprint(format_cents(invoice_total(lines)))\nprint(line_total.__annotations__)\n\nprint(repr(line_total(\"12\", 3)))\n\ndef parse_quantity(text: str) -> int:\n    if not text.strip().isdigit():\n        raise ValueError(f\"not a quantity: {text!r}\")\n    return int(text)\n\nprint(line_total(349, parse_quantity(\" 3 \")))\n",
+        "output": "$12.98\n{'cents': <class 'int'>, 'quantity': <class 'int'>, 'return': <class 'int'>}\n'121212'\n1047",
+        "explanation": "The annotations document every function at a glance and are stored in `__annotations__`. Yet `line_total(\"12\", 3)` runs and repeats the string, because Python does not enforce them. A type checker would flag that call; at runtime, `parse_quantity` does the real checking where text from outside becomes a number."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Inspecting Annotations for Runtime Schema Generation",
+        "title": "A typed lookup that may find nothing",
         "difficulty": "Intermediate",
-        "problem": "Runtime reflection allows using type annotations for dynamic validation without duplicate schema declarations.",
-        "solution": "class UserProfile:\n    username: str\n    age: int\n    is_verified: bool = False\n\n# Inspect class attributes and expected types\nprint(\"UserProfile annotations:\")\nfor field_name, expected_type in UserProfile.__annotations__.items():\n    print(f\"  - {field_name}: {expected_type.__name__}\")\n\ndef validate_payload(data: dict, schema_cls: type) -> bool:\n    for field, expected in schema_cls.__annotations__.items():\n        if field in data and not isinstance(data[field], expected):\n            print(f\"Validation error: {field} must be {expected.__name__}\")\n            return False\n    return True\n\nprint(\"Valid payload:\", validate_payload({\"username\": \"ada\", \"age\": 36}, UserProfile))\nprint(\"Invalid payload:\", validate_payload({\"username\": \"ada\", \"age\": \"thirty-six\"}, UserProfile))",
-        "output": "UserProfile annotations:\n  - username: str\n  - age: int\n  - is_verified: bool\nValid payload: True\nValidation error: age must be int\nInvalid payload: False",
-        "explanation": "Runtime reflection allows using type annotations for dynamic validation without duplicate schema declarations."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Enforcing Precise Contracts with Literal and TypedDict",
-        "difficulty": "Advanced",
-        "problem": "Literal restricts method choices to valid HTTP verbs, and TypedDict guarantees expected dictionary structure.",
-        "solution": "from typing import Literal, TypedDict\n\nHTTPMethod = Literal[\"GET\", \"POST\", \"PUT\", \"DELETE\"]\n\nclass RequestConfig(TypedDict):\n    url: str\n    method: HTTPMethod\n    timeout: int\n\ndef execute_request(config: RequestConfig) -> str:\n    return f\"Executing {config['method']} to {config['url']} (timeout={config['timeout']}s)\"\n\ncfg: RequestConfig = {\n    \"url\": \"https://api.pylabs.dev/v1/health\",\n    \"method\": \"GET\",\n    \"timeout\": 5\n}\n\nprint(execute_request(cfg))",
-        "output": "Executing GET to https://api.pylabs.dev/v1/health (timeout=5s)",
-        "explanation": "Literal restricts method choices to valid HTTP verbs, and TypedDict guarantees expected dictionary structure."
+        "problem": "Write a function that looks up a product's price and returns int | None, a generic helper that returns the first item of a list or a default, and a caller that handles the None case properly.",
+        "solution": "def price_of(name: str, prices: dict[str, int]) -> int | None:\n    return prices.get(name.lower())\n\ndef first_or[T](items: list[T], default: T) -> T:\n    return items[0] if items else default\n\nprices = {\"tea\": 275, \"cake\": 410}\nfor wanted in [\"Tea\", \"scone\"]:\n    price = price_of(wanted, prices)\n    if price is None:\n        print(f\"{wanted}: not on the menu\")\n    else:\n        print(f\"{wanted}: {price} cents\")\n\nprint(first_or([\"espresso\", \"latte\"], \"water\"))\nprint(first_or([], \"water\"))\nprint(first_or([3, 5], 0) + 1)\n",
+        "output": "Tea: 275 cents\nscone: not on the menu\nespresso\nwater\n4",
+        "explanation": "`int | None` tells every caller that a missing product is a normal outcome, and the caller checks `is None` before using the number, which is exactly what a type checker would insist on. `first_or` is generic: with a list of strings it returns a string, and with a list of ints an int, so the `+ 1` on the last line is known to be valid."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Type Hints & Generics (typing)",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = type_hints___generics__typing__val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "Expecting annotations to convert or check values",
+        "buggy_code": "def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add('4', '5'))",
+        "error_behavior": "Prints 45 instead of 9, with no error",
+        "why_it_happens": "Annotations are hints for tools; Python runs the function with the strings it was given.",
+        "how_to_fix": "def add(a: int, b: int) -> int:\n    return a + b\n\nprint(add(int('4'), int('5')))"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Ignoring the None in X | None",
+        "buggy_code": "def nickname(name: str) -> str | None:\n    return {'robert': 'bob'}.get(name)\n\nprint(nickname('alice').upper())",
+        "error_behavior": "AttributeError: 'NoneType' object has no attribute 'upper'",
+        "why_it_happens": "The annotation said the result could be None, and the caller used it without checking.",
+        "how_to_fix": "def nickname(name: str) -> str | None:\n    return {'robert': 'bob'}.get(name)\n\nnick = nickname('alice')\nprint(nick.upper() if nick is not None else 'no nickname')"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "An annotated mutable default",
+        "buggy_code": "def add_tag(tag: str, tags: list[str] = []) -> list[str]:\n    tags.append(tag)\n    return tags\n\nprint(add_tag('a'), add_tag('b'))",
+        "error_behavior": "Prints ['a', 'b'] ['a', 'b']: both calls share one list",
+        "why_it_happens": "The default list is created once when the function is defined; the annotation changes nothing about that.",
+        "how_to_fix": "def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags\n\nprint(add_tag('a'), add_tag('b'))"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "from typing import List\n\ndef get_longest_word(words: List[str]) -> str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Companies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Companies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages."
+        "title": "Checking incoming settings against annotations",
+        "industry": "Backend services",
+        "company_context": "A service loads its settings from a JSON-like dictionary. The team already annotates a settings class, so instead of writing a separate list of expected types they read the annotations at startup with typing.get_type_hints and refuse to start on a mismatch.",
+        "code": "from dataclasses import dataclass\nfrom typing import get_type_hints\n\n@dataclass\nclass Settings:\n    host: str\n    port: int\n    debug: bool = False\n\ndef load(raw: dict[str, object]) -> Settings:\n    hints = get_type_hints(Settings)\n    problems = []\n    for name, expected in hints.items():\n        if name in raw and not isinstance(raw[name], expected):\n            problems.append(f\"{name} should be {expected.__name__}, got {type(raw[name]).__name__}\")\n    unknown = set(raw) - set(hints)\n    if unknown:\n        problems.append(f\"unknown keys {sorted(unknown)}\")\n    if problems:\n        raise TypeError(\"; \".join(problems))\n    return Settings(**raw)\n\nprint(load({\"host\": \"api.local\", \"port\": 8080}))\ntry:\n    load({\"host\": \"api.local\", \"port\": \"8080\", \"colour\": \"red\"})\nexcept TypeError as error:\n    print(\"refused:\", error)\n",
+        "output": "Settings(host='api.local', port=8080, debug=False)\nrefused: port should be int, got str; unknown keys ['colour']",
+        "explanation": "`get_type_hints` returns the annotated fields and their types, so the check always matches the class. The loader turns the hints into a real runtime check at the one place where untrusted data enters; inside the program, the dataclass and its annotations can then be trusted, and a type checker covers the rest."
       }
     ],
     "key_takeaways": [
-      "Python type hints are non-enforcing metadata verified by static analysis tools (mypy, pyright).",
-      "Python 3.9+ supports built-in generic collections (list[int], dict[str, int]) without typing imports.",
-      "Python 3.10+ supports pipe union syntax (int | str, str | None).",
-      "Annotations are stored in the __annotations__ dictionary for runtime introspection.",
-      "typing.Protocol enables formal structural typing ('static duck typing') verified with @runtime_checkable.",
-      "typing.Literal and TypedDict provide fine-grained validation for domain constraints."
+      "Annotate parameters with name: type and return values with -> type.",
+      "Collections take item types: list[str], dict[str, int], tuple[int, ...].",
+      "X | None warns that a value may be missing; check for None before using it.",
+      "Callable[[args], result] describes functions; def f[T](...) writes generic functions.",
+      "Python stores annotations but never enforces them; checkers use them, and outside data still needs real checks."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Do annotations make my program slower or faster?",
+        "answer": "Neither, in practice. They are stored, not executed as checks, so they cost almost nothing at runtime and do not speed anything up."
+      },
+      {
+        "question": "How do I run a type checker?",
+        "answer": "Install one, for example with `pip install mypy`, and run `mypy myfile.py`. Many editors run pyright or a similar checker automatically and underline problems as you type."
+      },
+      {
+        "question": "What is the Any type?",
+        "answer": "`Any`, from `typing`, switches checking off for a value: anything is allowed in and out. It is useful when moving old code to annotations, but each `Any` is a place where the checker cannot help you."
+      },
+      {
+        "question": "Should I annotate every variable?",
+        "answer": "No. Annotate function signatures and class attributes; checkers infer most local variable types. Add a variable annotation when the type is not obvious, such as an empty list that will hold strings: `names: list[str] = []`."
+      }
+    ],
+    "summary_next_steps": "You can now describe the types your code expects and read annotated libraries. Next, Structural Pattern Matching introduces match and case, which pick apart data by its shape and type in a way that pairs naturally with these annotations.",
+    "cheat_sheet_reference": [
+      "def f(x: int) -> str:",
+      "list[str] / dict[str, int]",
+      "tuple[int, ...]",
+      "str | None",
+      "Callable[[int], int]",
+      "def f[T](x: list[T]) -> T:"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 30,
-  "concept_explanation": "> 💡 **Prerequisites**: `functions`, `oop-classes`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Type Hints & Generics (typing)?\nType hints are like blueprint specifications in engineering: they tell the construction crew exactly what materials to expect.\n\nMaster gradual typing and static analysis in Python. Explore PEP 484/585/604 syntax, built-in generics (list[T], dict[K, V]), union operators (T | None), runtime metadata reflection via __annotations__, structural subtyping with typing.Protocol, and static type checking with mypy and pyright.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom typing import List\n\ndef get_longest_word(words: List[str]) -> str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\necutes bytecode; rather, they serve as machine-readable documentation and contracts verified by static analysis tools (like <strong>mypy</strong>, <strong>pyright</strong>, or IDEs).</p><h4>Modern Type Syntax Evolution:</h4><table><thead><tr><th>Feature</th><th>Legacy (Python 3.5-3.8)</th><th>Modern (Python 3.9+)</th><th>Modern (Python 3.10+)</th></tr></thead><tbody><tr><td>Generic Collections</td><td><code>from typing import List; List[int]</code></td><td><code>list[int]</code> (PEP 585)</td><td><code>list[int]</code></td></tr><tr><td>Union Types</td><td><code>Union[int, str]</code></td><td><code>Union[int, str]</code></td><td><code>int | str</code> (PEP 604)</td></tr><tr><td>Optional Values</td><td><code>Optional[str]</code></td><td><code>Optional[str]</code></td><td><code>str | None</code></td></tr></tbody></table>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nfrom typing import List\n\ndef get_longest_word(words: List[str]) -> str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Runtime Reflection with __annotations__ & type()\n<p>Because Python attaches annotations to objects at runtime, libraries like Pydantic, FastAPI, and dataclasses inspect this metadata to generate automated serializers, \n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ninput validators, and API schemas.</p><h4>Accessing Annotations:</h4><p>Every annotated function or class contains a special dictionary called <strong><code>__annotations__</code></strong>. In complex scenarios involving forward references or inheritance, the standard library function <code>inspect.get_annotations(obj)</code> evaluates type strings safely.</p>\n\n#### Structural Subtyping with typing.Protocol\n<p>Nominal typing requires classes to explicitly inherit from base classes (<code>class Dog(Animal):</code>). Python's native philosophy is duck typing: behavior matters more than lineage.</p><h4>Protocols (PEP 544):</h4><p>A <strong><code>Protocol</code></strong> defines an interface based on methods and attributes. Any class that implements those methods satisfies the Protocol <strong>without inheriting from it</strong>. Decorating the Protocol with <strong><code>@runtime_checkable</code></strong> allows <code>isinstance(obj, MyProtocol)</code> checks at runtime!</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Constrained Types: Literal, Final, & TypedDict\n<p>The <code>typing</code> module provides specialized constraints to prevent invalid configurations:</p><ul><li><strong><code>Literal[...]</code>:</strong> Enforces that a value must match exact literal constants (e.g. <code>Literal['GET', 'POST']</code>).</li><li><strong><code>Final</code>:</strong> Declares that a variable, method, or attribute cannot be reassigned or overridden.</li><li><strong><code>TypedDict</code>:</strong> Defines exact type contracts for dictionary keys and values.</li></ul>\n\n#### Enterprise Scale Context\nCompanies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.\n\n#### Enterprise Scale Context\nCompanies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Annotating Functions with Modern Python 3.10+ Syntax",
-      "difficulty": "Beginner",
-      "problem": "Annotations are cleanly recorded as first-class metadata on the function object without importing typing.List or typing.Union.",
-      "solution": "def process_transaction(\n    account_id: str,\n    amount: float,\n    tags: list[str] | None = None\n) -> dict[str, str | float]:\n    active_tags = tags or []\n    return {\n        \"account_id\": account_id,\n        \"balance_change\": amount,\n        \"tag_count\": len(active_tags)\n    }\n\nres = process_transaction(\"ACC-402\", 150.75, [\"payroll\", \"cleared\"])\nprint(\"Transaction record:\", res)\nprint(\"Type annotations:\", process_transaction.__annotations__)",
-      "output": "Transaction record: {'account_id': 'ACC-402', 'balance_change': 150.75, 'tag_count': 2}\nType annotations: {'account_id': <class 'str'>, 'amount': <class 'float'>, 'tags': list[str] | None, 'return': dict[str, str | float]}",
-      "explanation": "Annotations are cleanly recorded as first-class metadata on the function object without importing typing.List or typing.Union."
+      "id": "predict-annotations-not-enforced",
+      "kind": "predict",
+      "title": "Predict unenforced hints",
+      "prompt": "<p>Type exactly what this program prints. Remember what Python does, and does not do, with annotations.</p>",
+      "starter": "def repeat(word: str, times: int) -> str:\n    return word * times\n\nprint(repeat(\"ha\", 3))\nprint(repeat(3, 2))\nprint(repeat.__annotations__[\"times\"].__name__)\nprint(\"return\" in repeat.__annotations__)\n",
+      "expectedOutput": "hahaha\n6\nint\nTrue",
+      "hints": [
+        "Python runs repeat(3, 2) as 3 * 2.",
+        "The return annotation is stored under the key \"return\"."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Inspecting Annotations for Runtime Schema Generation",
-      "difficulty": "Intermediate",
-      "problem": "Runtime reflection allows using type annotations for dynamic validation without duplicate schema declarations.",
-      "solution": "class UserProfile:\n    username: str\n    age: int\n    is_verified: bool = False\n\n# Inspect class attributes and expected types\nprint(\"UserProfile annotations:\")\nfor field_name, expected_type in UserProfile.__annotations__.items():\n    print(f\"  - {field_name}: {expected_type.__name__}\")\n\ndef validate_payload(data: dict, schema_cls: type) -> bool:\n    for field, expected in schema_cls.__annotations__.items():\n        if field in data and not isinstance(data[field], expected):\n            print(f\"Validation error: {field} must be {expected.__name__}\")\n            return False\n    return True\n\nprint(\"Valid payload:\", validate_payload({\"username\": \"ada\", \"age\": 36}, UserProfile))\nprint(\"Invalid payload:\", validate_payload({\"username\": \"ada\", \"age\": \"thirty-six\"}, UserProfile))",
-      "output": "UserProfile annotations:\n  - username: str\n  - age: int\n  - is_verified: bool\nValid payload: True\nValidation error: age must be int\nInvalid payload: False",
-      "explanation": "Runtime reflection allows using type annotations for dynamic validation without duplicate schema declarations."
+      "id": "write-annotated-average",
+      "kind": "write",
+      "title": "An annotated average",
+      "prompt": "<p>Write <code>average(scores: list[float]) -&gt; float</code>, which returns the mean of the scores rounded to 1 decimal place, or <code>0.0</code> for an empty list. Print <code>average([7.5, 9.0, 6.0])</code> and <code>average([])</code>.</p>",
+      "starter": "# Define average with annotations, then print the two results\n",
+      "solution": "def average(scores: list[float]) -> float:\n    if not scores:\n        return 0.0\n    return round(sum(scores) / len(scores), 1)\n\nprint(average([7.5, 9.0, 6.0]))\nprint(average([]))\n",
+      "expectedOutput": "7.5\n0.0",
+      "hints": [
+        "The parameter is scores: list[float] and the return is -> float.",
+        "Check for an empty list first, to avoid dividing by zero."
+      ],
+      "tests": "assert average.__annotations__ == {\"scores\": list[float], \"return\": float}, \"Annotate scores as list[float] and the return as float.\"\nassert average([1, 2]) == 1.5, \"average([1, 2]) is 1.5.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Enforcing Precise Contracts with Literal and TypedDict",
-      "difficulty": "Advanced",
-      "problem": "Literal restricts method choices to valid HTTP verbs, and TypedDict guarantees expected dictionary structure.",
-      "solution": "from typing import Literal, TypedDict\n\nHTTPMethod = Literal[\"GET\", \"POST\", \"PUT\", \"DELETE\"]\n\nclass RequestConfig(TypedDict):\n    url: str\n    method: HTTPMethod\n    timeout: int\n\ndef execute_request(config: RequestConfig) -> str:\n    return f\"Executing {config['method']} to {config['url']} (timeout={config['timeout']}s)\"\n\ncfg: RequestConfig = {\n    \"url\": \"https://api.pylabs.dev/v1/health\",\n    \"method\": \"GET\",\n    \"timeout\": 5\n}\n\nprint(execute_request(cfg))",
-      "output": "Executing GET to https://api.pylabs.dev/v1/health (timeout=5s)",
-      "explanation": "Literal restricts method choices to valid HTTP verbs, and TypedDict guarantees expected dictionary structure."
+      "id": "complete-optional-return",
+      "kind": "complete",
+      "title": "Complete the return type",
+      "prompt": "<p>Replace <code>___</code> with the return annotation saying the function gives a string or None, so the program prints <code>str | None</code>, <code>ana@shop.com</code> and <code>None</code>.</p>",
+      "starter": "def email_for(name: str) -> ___:\n    return {\"ana\": \"ana@shop.com\"}.get(name)\n\nprint(email_for.__annotations__[\"return\"])\nprint(email_for(\"ana\"))\nprint(email_for(\"zed\"))\n",
+      "solution": "def email_for(name: str) -> str | None:\n    return {\"ana\": \"ana@shop.com\"}.get(name)\n\nprint(email_for.__annotations__[\"return\"])\nprint(email_for(\"ana\"))\nprint(email_for(\"zed\"))\n",
+      "expectedOutput": "str | None\nana@shop.com\nNone",
+      "hints": [
+        "dict.get returns None when the key is missing.",
+        "Join the two types with |."
+      ]
+    },
+    {
+      "id": "fix-string-arguments",
+      "kind": "fix",
+      "title": "Fix the unchecked call",
+      "prompt": "<p>The two quantities come from a form as text. <code>total_items</code> is annotated for ints, but nothing converts them, so the program prints <code>35</code>. Fix the call so it prints <code>8</code>.</p>",
+      "starter": "def total_items(a: int, b: int) -> int:\n    return a + b\n\nform = {\"apples\": \"3\", \"pears\": \"5\"}\nprint(total_items(form[\"apples\"], form[\"pears\"]))\n",
+      "solution": "def total_items(a: int, b: int) -> int:\n    return a + b\n\nform = {\"apples\": \"3\", \"pears\": \"5\"}\nprint(total_items(int(form[\"apples\"]), int(form[\"pears\"])))\n",
+      "expectedOutput": "8",
+      "hints": [
+        "Annotations do not convert values.",
+        "Convert each value with int() before passing it."
+      ]
+    },
+    {
+      "id": "trace-typed-total",
+      "kind": "trace",
+      "title": "Trace an annotated loop",
+      "prompt": "<p>Each row shows <code>price</code> and <code>total</code> each time one of them changes, once both exist.</p>",
+      "starter": "prices: list[float] = [2.5, 4.0, 1.5]\ntotal: float = 0.0\nfor price in prices:\n    total = total + price\n",
+      "hints": [
+        "Annotations change nothing about how the loop runs.",
+        "total goes 2.5, 6.5, 8.0."
+      ],
+      "trace": {
+        "columns": [
+          "price",
+          "total"
+        ],
+        "rows": [
+          [
+            "2.5",
+            "0.0"
+          ],
+          [
+            "2.5",
+            "2.5"
+          ],
+          [
+            "4.0",
+            "2.5"
+          ],
+          [
+            "4.0",
+            "6.5"
+          ],
+          [
+            "1.5",
+            "6.5"
+          ],
+          [
+            "1.5",
+            "8.0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-add-annotations",
+      "kind": "refactor",
+      "title": "Annotate the function",
+      "prompt": "<p>This code works, but <code>label</code> has no annotations. Annotate it: <code>name</code> is a <code>str</code>, <code>count</code> an <code>int</code>, <code>unit</code> a <code>str</code> with default <code>\"item\"</code>, and it returns a <code>str</code>. The output must not change.</p>",
+      "starter": "def label(name, count, unit=\"item\"):\n    plural = unit if count == 1 else unit + \"s\"\n    return f\"{name}: {count} {plural}\"\n\nprint(label(\"pens\", 1))\nprint(label(\"boxes\", 3, \"crate\"))\n",
+      "solution": "def label(name: str, count: int, unit: str = \"item\") -> str:\n    plural = unit if count == 1 else unit + \"s\"\n    return f\"{name}: {count} {plural}\"\n\nprint(label(\"pens\", 1))\nprint(label(\"boxes\", 3, \"crate\"))\n",
+      "expectedOutput": "pens: 1 item\nboxes: 3 crates",
+      "hints": [
+        "A default goes after the annotation: unit: str = \"item\".",
+        "The return type goes after -> and before the colon."
+      ],
+      "rule": "label is fully annotated: name: str, count: int, unit: str = \"item\", -> str.",
+      "requires": [
+        "def label\\(name: str, count: int, unit: str = \\\"item\\\"\\) -> str:"
+      ],
+      "forbids": [
+        "def label\\(name,"
+      ]
+    },
+    {
+      "id": "typed-gradebook",
+      "kind": "challenge",
+      "title": "A typed gradebook",
+      "prompt": "<p>Write two fully annotated functions. <code>parse(lines: list[str]) -&gt; dict[str, list[int]]</code> turns lines like <code>\"ana 7\"</code> into a dictionary of each name's marks, skipping lines that do not have a name and a whole number. <code>top(book: dict[str, list[int]]) -&gt; tuple[str, float] | None</code> returns the name with the highest average and that average rounded to 1 place, or None for an empty book. The program should print:</p><pre>{'ana': [7, 9], 'ben': [8], 'cai': [6, 10]}\n('ana', 8.0)\nNone</pre>",
+      "starter": "lines = [\"ana 7\", \"ben 8\", \"oops\", \"cai 6\", \"ana 9\", \"ben x\", \"cai 10\"]\n# Define parse and top with annotations\n\nbook = parse(lines)\nprint(book)\nprint(top(book))\nprint(top({}))\n",
+      "solution": "lines = [\"ana 7\", \"ben 8\", \"oops\", \"cai 6\", \"ana 9\", \"ben x\", \"cai 10\"]\n\ndef parse(lines: list[str]) -> dict[str, list[int]]:\n    book: dict[str, list[int]] = {}\n    for line in lines:\n        parts = line.split()\n        if len(parts) == 2 and parts[1].isdigit():\n            book.setdefault(parts[0], []).append(int(parts[1]))\n    return book\n\ndef top(book: dict[str, list[int]]) -> tuple[str, float] | None:\n    if not book:\n        return None\n    name = max(book, key=lambda n: sum(book[n]) / len(book[n]))\n    return name, round(sum(book[name]) / len(book[name]), 1)\n\nbook = parse(lines)\nprint(book)\nprint(top(book))\nprint(top({}))\n",
+      "expectedOutput": "{'ana': [7, 9], 'ben': [8], 'cai': [6, 10]}\n('ana', 8.0)\nNone",
+      "hints": [
+        "setdefault(name, []) creates each list the first time a name appears.",
+        "max(book, key=...) picks the name with the best average; ana and cai tie on 8.0 and max keeps the first.",
+        "Return None before computing anything when the book is empty."
+      ],
+      "tests": "assert parse.__annotations__ == {\"lines\": list[str], \"return\": dict[str, list[int]]}, \"Annotate parse as described.\"\nassert top.__annotations__[\"return\"] == (tuple[str, float] | None), \"top returns tuple[str, float] | None.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Type Hints & Generics (typing)",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = type_hints___generics__typing__val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "from typing import List\n\ndef get_longest_word(words: List[str]) -> str:\n    return max(words, key=len)\n\nprint(\"Longest:\", get_longest_word([\"python\", \"typescript\", \"rust\"]))",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Companies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Companies with tens of thousands of developers (Meta, Dropbox, Microsoft) rely on strict typing to prevent runtime production outages."
-    }
-  ],
-  "key_takeaways": [
-    "Python type hints are non-enforcing metadata verified by static analysis tools (mypy, pyright).",
-    "Python 3.9+ supports built-in generic collections (list[int], dict[str, int]) without typing imports.",
-    "Python 3.10+ supports pipe union syntax (int | str, str | None).",
-    "Annotations are stored in the __annotations__ dictionary for runtime introspection.",
-    "typing.Protocol enables formal structural typing ('static duck typing') verified with @runtime_checkable.",
-    "typing.Literal and TypedDict provide fine-grained validation for domain constraints."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

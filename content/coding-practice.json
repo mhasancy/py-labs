@@ -71,7 +71,7 @@
         "expectedOutput": "5 x 1 = 5\n5 x 2 = 10\n5 x 3 = 15",
         "hints": [
           "An f-string can hold expressions: f\"{i} times\" prints the value of i.",
-          "The loop variable runs 1, 2, 3 \u2014 never 4."
+          "The loop variable runs 1, 2, 3, never 4."
         ]
       },
       {
@@ -99,12 +99,12 @@
       }
     ]
   },
-  "data-structures": {
+  "sequences": {
     "labs": [
       {
         "id": "data-structures-lab-basket",
         "title": "Shopping basket",
-        "prompt": "<p>Starting from <code>[\"rice\", \"oil\"]</code>, append <code>\"dates\"</code>, then print the whole list followed by its length on one line \u2014 like <code>['rice', 'oil', 'dates'] 3</code>.</p>",
+        "prompt": "<p>Starting from <code>[\"rice\", \"oil\"]</code>, append <code>\"dates\"</code>, then print the whole list followed by its length on one line, like <code>['rice', 'oil', 'dates'] 3</code>.</p>",
         "starter": "basket = [\"rice\", \"oil\"]\n# append dates, then print list and length\n",
         "solution": "basket = [\"rice\", \"oil\"]\nbasket.append(\"dates\")\nprint(basket, len(basket))\n",
         "expectedOutput": "['rice', 'oil', 'dates'] 3",
@@ -115,168 +115,12 @@
       {
         "id": "data-structures-lab-top-score",
         "title": "Top score",
-        "prompt": "<p>Cricket scores: <code>[88, 101, 45]</code>. Print the highest score without sorting the list manually \u2014 there is a built-in for that.</p>",
+        "prompt": "<p>Cricket scores: <code>[88, 101, 45]</code>. Print the highest score without sorting the list manually, there is a built-in for that.</p>",
         "starter": "scores = [88, 101, 45]\n# print the highest\n",
         "solution": "scores = [88, 101, 45]\nprint(max(scores))\n",
         "expectedOutput": "101",
         "hints": [
           "max() works on any list of numbers."
-        ]
-      },
-      {
-        "id": "data-structures-lab-unique-visitors",
-        "title": "Unique visitors",
-        "prompt": "<p>The log <code>[\"Mim\", \"Rafi\", \"Mim\"]</code> has repeats. Print how many UNIQUE visitors there are.</p>",
-        "starter": "log = [\"Mim\", \"Rafi\", \"Mim\"]\n# count unique names\n",
-        "solution": "log = [\"Mim\", \"Rafi\", \"Mim\"]\nprint(len(set(log)))\n",
-        "expectedOutput": "2",
-        "hints": [
-          "set() throws away duplicates before len() counts."
-        ]
-      },
-      {
-        "id": "data-structures-lab-marks-lookup",
-        "title": "Safe marks lookup",
-        "prompt": "<p>With <code>marks = {\"Mim\": 78}</code>, print Mim's marks AND Rafi's using <code>.get()</code> with default <code>0</code> \u2014 expecting <code>78 0</code>.</p>",
-        "starter": "marks = {\"Mim\": 78}\n# print both lookups safely\n",
-        "solution": "marks = {\"Mim\": 78}\nprint(marks.get(\"Mim\", 0), marks.get(\"Rafi\", 0))\n",
-        "expectedOutput": "78 0",
-        "hints": [
-          ".get(key, fallback) never raises KeyError."
-        ]
-      }
-    ]
-  },
-  "functions": {
-    "labs": [
-      {
-        "id": "functions-lab-double",
-        "title": "Write double()",
-        "prompt": "<p>Write a function <code>double(n)</code> that RETURNS n multiplied by 2, then print <code>double(21)</code>.</p>",
-        "starter": "def double(n):\n    # return the doubled value\n\nprint(double(21))\n",
-        "solution": "def double(n):\n    return n * 2\n\nprint(double(21))\n",
-        "expectedOutput": "42",
-        "hints": [
-          "Functions that RETURN can be printed by the caller."
-        ]
-      },
-      {
-        "id": "functions-lab-celsius",
-        "title": "Celsius to Fahrenheit",
-        "prompt": "<p>Write <code>to_f(c)</code> returning c \u00d7 9/5 + 32, rounded to 1 decimal. Print <code>to_f(37)</code>.</p>",
-        "starter": "def to_f(c):\n    # convert and round\n\nprint(to_f(37))\n",
-        "solution": "def to_f(c):\n    return round(c * 9 / 5 + 32, 1)\n\nprint(to_f(37))\n",
-        "expectedOutput": "98.6",
-        "hints": [
-          "round(value, 1) keeps one decimal place."
-        ]
-      },
-      {
-        "id": "functions-lab-greet-default",
-        "title": "Greeting with a default",
-        "prompt": "<p>Write <code>greet(name, greeting=\"Assalamu alaikum\")</code> returning <code>\"greeting, name!\"</code>. Print <code>greet(\"Mim\")</code> and then <code>greet(\"Rafi\", \"Hello\")</code> \u2014 two lines.</p>",
-        "starter": "def greet(name, greeting=\"Assalamu alaikum\"):\n    # return the combined string\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
-        "solution": "def greet(name, greeting=\"Assalamu alaikum\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
-        "expectedOutput": "Assalamu alaikum, Mim!\nHello, Rafi!",
-        "hints": [
-          "Default parameters kick in only when the caller omits them."
-        ]
-      },
-      {
-        "id": "functions-lab-sum-all",
-        "title": "Sum any number of bills",
-        "prompt": "<p>Write <code>total(*bills)</code> that accepts ANY count of amounts and returns their sum. Print <code>total(120, 80.5, 60)</code>.</p>",
-        "starter": "def total(*bills):\n    # return the sum\n\nprint(total(120, 80.5, 60))\n",
-        "solution": "def total(*bills):\n    return sum(bills)\n\nprint(total(120, 80.5, 60))\n",
-        "expectedOutput": "260.5",
-        "hints": [
-          "*bills collects arguments into a tuple; sum() adds it up."
-        ]
-      }
-    ]
-  },
-  "next-steps": {
-    "labs": [
-      {
-        "id": "next-steps-lab-safe-divide",
-        "title": "Divide without crashing",
-        "prompt": "<p>Divide <code>900</code> by <code>people = 0</code> inside try/except so that instead of a crash it prints <code>People must be more than zero</code>.</p>",
-        "starter": "total = 900\npeople = 0\n# try the division, catch ZeroDivisionError\n",
-        "solution": "total = 900\npeople = 0\ntry:\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
-        "expectedOutput": "People must be more than zero",
-        "hints": [
-          "except ZeroDivisionError: catches exactly this failure."
-        ]
-      },
-      {
-        "id": "next-steps-lab-parse-guard",
-        "title": "Parse a number safely",
-        "prompt": "<p>The text <code>\"abc\"</code> should become a number. Convert it inside try/except ValueError; on failure print <code>not a number</code>.</p>",
-        "starter": "text = \"abc\"\n# int(text) will raise \u2014 handle it\n",
-        "solution": "text = \"abc\"\ntry:\n    print(int(text))\nexcept ValueError:\n    print(\"not a number\")\n",
-        "expectedOutput": "not a number",
-        "hints": [
-          "int(\"abc\") raises ValueError, not TypeError."
-        ]
-      },
-      {
-        "id": "next-steps-lab-dog-class",
-        "title": "A Dog class",
-        "prompt": "<p>Create a class <code>Dog</code> whose <code>__init__</code> takes <code>name</code>, with a method <code>bark()</code> returning <code>\"{name} says Woof\"</code>. Print <code>Dog(\"Rex\").bark()</code>.</p>",
-        "starter": "class Dog:\n    def __init__(self, name):\n        # store name\n\n    def bark(self):\n        # return the sentence\n\nprint(Dog(\"Rex\").bark())\n",
-        "solution": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        return f\"{self.name} says Woof\"\n\nprint(Dog(\"Rex\").bark())\n",
-        "expectedOutput": "Rex says Woof",
-        "hints": [
-          "self.name belongs to each individual dog.",
-          "f-strings drop attributes straight into text."
-        ]
-      },
-      {
-        "id": "next-steps-lab-animal-speak",
-        "title": "Inherit and override",
-        "prompt": "<p><code>Animal.speak()</code> returns <code>\"...\"</code>. Make <code>Cat(Animal)</code> override it to return <code>\"Meow\"</code>, then print <code>Cat().speak()</code>.</p>",
-        "starter": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    # override speak\n\nprint(Cat().speak())\n",
-        "solution": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nprint(Cat().speak())\n",
-        "expectedOutput": "Meow",
-        "hints": [
-          "Defining the method again in the child overrides the parent version."
-        ]
-      }
-    ]
-  },
-  "projects": {
-    "labs": [
-      {
-        "id": "projects-lab-tip-split",
-        "title": "Tip and split",
-        "prompt": "<p>Dinner is <code>2400</code> taka with a 10% service charge, shared by 4 people. Print each person's share rounded to 2 decimals.</p>",
-        "starter": "bill = 2400\nservice_pct = 10\npeople = 4\n# compute total, then per-head share\n",
-        "solution": "bill = 2400\nservice_pct = 10\npeople = 4\ntotal = bill + bill * service_pct / 100\nprint(round(total / people, 2))\n",
-        "expectedOutput": "660.0",
-        "hints": [
-          "Service charge: bill * pct / 100 added to the bill."
-        ]
-      },
-      {
-        "id": "projects-lab-word-count",
-        "title": "Word counter",
-        "prompt": "<p>Count the words in <code>\"practice makes perfect every day\"</code>.</p>",
-        "starter": "text = \"practice makes perfect every day\"\n# print the number of words\n",
-        "solution": "text = \"practice makes perfect every day\"\nprint(len(text.split()))\n",
-        "expectedOutput": "5",
-        "hints": [
-          "split() cuts on whitespace and returns a list."
-        ]
-      },
-      {
-        "id": "projects-lab-pending-tasks",
-        "title": "Pending tasks",
-        "prompt": "<p>Given the tasks list below, print how many are NOT done.</p>",
-        "starter": "tasks = [\n    {\"title\": \"Homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n    {\"title\": \"Call aunt\", \"done\": False},\n]\n# print the pending count\n",
-        "solution": "tasks = [\n    {\"title\": \"Homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n    {\"title\": \"Call aunt\", \"done\": False},\n]\npending = [task for task in tasks if not task[\"done\"]]\nprint(len(pending))\n",
-        "expectedOutput": "2",
-        "hints": [
-          "A comprehension with `if not task[\"done\"]` filters for you."
         ]
       },
       {
@@ -340,10 +184,106 @@
           "Use counts[c] = counts.get(c, 0) + 1.",
           "Print with f's: {counts[\"s\"]}'."
         ]
+      },
+      {
+        "id": "data-structures-lab-unique-visitors",
+        "title": "Unique visitors",
+        "prompt": "<p>The log <code>[\"Mim\", \"Rafi\", \"Mim\"]</code> has repeats. Print how many UNIQUE visitors there are.</p>",
+        "starter": "log = [\"Mim\", \"Rafi\", \"Mim\"]\n# count unique names\n",
+        "solution": "log = [\"Mim\", \"Rafi\", \"Mim\"]\nprint(len(set(log)))\n",
+        "expectedOutput": "2",
+        "hints": [
+          "set() throws away duplicates before len() counts."
+        ]
+      },
+      {
+        "id": "data-structures-lab-marks-lookup",
+        "title": "Safe marks lookup",
+        "prompt": "<p>With <code>marks = {\"Mim\": 78}</code>, print Mim's marks AND Rafi's using <code>.get()</code> with default <code>0</code>, expecting <code>78 0</code>.</p>",
+        "starter": "marks = {\"Mim\": 78}\n# print both lookups safely\n",
+        "solution": "marks = {\"Mim\": 78}\nprint(marks.get(\"Mim\", 0), marks.get(\"Rafi\", 0))\n",
+        "expectedOutput": "78 0",
+        "hints": [
+          ".get(key, fallback) never raises KeyError."
+        ]
       }
     ]
   },
-  "functional-python": {
+  "functions": {
+    "labs": [
+      {
+        "id": "functions-lab-double",
+        "title": "Write double()",
+        "prompt": "<p>Write a function <code>double(n)</code> that RETURNS n multiplied by 2, then print <code>double(21)</code>.</p>",
+        "starter": "def double(n):\n    # return the doubled value\n\nprint(double(21))\n",
+        "solution": "def double(n):\n    return n * 2\n\nprint(double(21))\n",
+        "expectedOutput": "42",
+        "hints": [
+          "Functions that RETURN can be printed by the caller."
+        ]
+      },
+      {
+        "id": "functions-lab-celsius",
+        "title": "Celsius to Fahrenheit",
+        "prompt": "<p>Write <code>to_f(c)</code> returning c × 9/5 + 32, rounded to 1 decimal. Print <code>to_f(37)</code>.</p>",
+        "starter": "def to_f(c):\n    # convert and round\n\nprint(to_f(37))\n",
+        "solution": "def to_f(c):\n    return round(c * 9 / 5 + 32, 1)\n\nprint(to_f(37))\n",
+        "expectedOutput": "98.6",
+        "hints": [
+          "round(value, 1) keeps one decimal place."
+        ]
+      },
+      {
+        "id": "functions-lab-greet-default",
+        "title": "Greeting with a default",
+        "prompt": "<p>Write <code>greet(name, greeting=\"Assalamu alaikum\")</code> returning <code>\"greeting, name!\"</code>. Print <code>greet(\"Mim\")</code> and then <code>greet(\"Rafi\", \"Hello\")</code>, two lines.</p>",
+        "starter": "def greet(name, greeting=\"Assalamu alaikum\"):\n    # return the combined string\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
+        "solution": "def greet(name, greeting=\"Assalamu alaikum\"):\n    return f\"{greeting}, {name}!\"\n\nprint(greet(\"Mim\"))\nprint(greet(\"Rafi\", \"Hello\"))\n",
+        "expectedOutput": "Assalamu alaikum, Mim!\nHello, Rafi!",
+        "hints": [
+          "Default parameters kick in only when the caller omits them."
+        ]
+      },
+      {
+        "id": "functions-lab-sum-all",
+        "title": "Sum any number of bills",
+        "prompt": "<p>Write <code>total(*bills)</code> that accepts ANY count of amounts and returns their sum. Print <code>total(120, 80.5, 60)</code>.</p>",
+        "starter": "def total(*bills):\n    # return the sum\n\nprint(total(120, 80.5, 60))\n",
+        "solution": "def total(*bills):\n    return sum(bills)\n\nprint(total(120, 80.5, 60))\n",
+        "expectedOutput": "260.5",
+        "hints": [
+          "*bills collects arguments into a tuple; sum() adds it up."
+        ]
+      }
+    ]
+  },
+  "foundations-projects": {
+    "labs": [
+      {
+        "id": "projects-lab-tip-split",
+        "title": "Tip and split",
+        "prompt": "<p>Dinner is <code>2400</code> taka with a 10% service charge, shared by 4 people. Print each person's share rounded to 2 decimals.</p>",
+        "starter": "bill = 2400\nservice_pct = 10\npeople = 4\n# compute total, then per-head share\n",
+        "solution": "bill = 2400\nservice_pct = 10\npeople = 4\ntotal = bill + bill * service_pct / 100\nprint(round(total / people, 2))\n",
+        "expectedOutput": "660.0",
+        "hints": [
+          "Service charge: bill * pct / 100 added to the bill."
+        ]
+      },
+      {
+        "id": "projects-lab-pending-tasks",
+        "title": "Pending tasks",
+        "prompt": "<p>Given the tasks list below, print how many are NOT done.</p>",
+        "starter": "tasks = [\n    {\"title\": \"Homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n    {\"title\": \"Call aunt\", \"done\": False},\n]\n# print the pending count\n",
+        "solution": "tasks = [\n    {\"title\": \"Homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n    {\"title\": \"Call aunt\", \"done\": False},\n]\npending = [task for task in tasks if not task[\"done\"]]\nprint(len(pending))\n",
+        "expectedOutput": "2",
+        "hints": [
+          "A comprehension with `if not task[\"done\"]` filters for you."
+        ]
+      }
+    ]
+  },
+  "functional-tools": {
     "labs": [
       {
         "id": "fp-lab-square-map",
@@ -380,14 +320,14 @@
         ]
       },
       {
-        "id": "fp-lab-reduce-product",
-        "title": "Reduce product",
-        "prompt": "<p>Use <code>functools.reduce</code> and a lambda to calculate the product of <code>[2, 3, 4, 5]</code>. Print: <code>Product: 120</code>.</p>",
-        "starter": "from functools import reduce\n\nnums = [2, 3, 4, 5]\n# Compute product with reduce and print\n",
-        "solution": "from functools import reduce\n\nnums = [2, 3, 4, 5]\nprod = reduce(lambda a, b: a * b, nums)\nprint(f\"Product: {prod}\")\n",
-        "expectedOutput": "Product: 120",
+        "id": "stdlib-lab-stats-mean",
+        "title": "Statistics mean",
+        "prompt": "<p>Compute the arithmetic mean of <code>[10, 20, 30, 40]</code> using <code>statistics.mean()</code>. Print: <code>Average: 25.0</code>.</p>",
+        "starter": "import statistics\n\n# Calculate mean of [10, 20, 30, 40] and print\n",
+        "solution": "import statistics\n\navg = statistics.mean([10, 20, 30, 40])\nprint(f\"Average: {avg:.1f}\")\n",
+        "expectedOutput": "Average: 25.0",
         "hints": [
-          "reduce(lambda a, b: a * b, nums)"
+          "statistics.mean([10, 20, 30, 40])"
         ]
       }
     ]
@@ -427,17 +367,31 @@
         "hints": [
           "print(json.dumps(data, indent=2))"
         ]
+      }
+    ]
+  },
+  "errors": {
+    "labs": [
+      {
+        "id": "next-steps-lab-safe-divide",
+        "title": "Divide without crashing",
+        "prompt": "<p>Divide <code>900</code> by <code>people = 0</code> inside try/except so that instead of a crash it prints <code>People must be more than zero</code>.</p>",
+        "starter": "total = 900\npeople = 0\n# try the division, catch ZeroDivisionError\n",
+        "solution": "total = 900\npeople = 0\ntry:\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
+        "expectedOutput": "People must be more than zero",
+        "hints": [
+          "except ZeroDivisionError: catches exactly this failure."
+        ]
       },
       {
-        "id": "files-lab-utf8-bytes",
-        "title": "UTF-8 byte length",
-        "prompt": "<p>Encode the string <code>\"Python \ud83d\udc0d\"</code> to UTF-8 bytes. Print: <code>Byte length: 11</code>.</p>",
-        "starter": "text = \"Python \ud83d\udc0d\"\n# Encode and print byte length\n",
-        "solution": "text = \"Python \ud83d\udc0d\"\nb = text.encode(\"utf-8\")\nprint(f\"Byte length: {len(b)}\")\n",
-        "expectedOutput": "Byte length: 11",
+        "id": "next-steps-lab-parse-guard",
+        "title": "Parse a number safely",
+        "prompt": "<p>The text <code>\"abc\"</code> should become a number. Convert it inside try/except ValueError; on failure print <code>not a number</code>.</p>",
+        "starter": "text = \"abc\"\n# int(text) will raise, handle it\n",
+        "solution": "text = \"abc\"\ntry:\n    print(int(text))\nexcept ValueError:\n    print(\"not a number\")\n",
+        "expectedOutput": "not a number",
         "hints": [
-          "b = text.encode('utf-8')",
-          "len(b) gives the byte length."
+          "int(\"abc\") raises ValueError, not TypeError."
         ]
       }
     ]
@@ -455,6 +409,127 @@
           "def area(self): return self.width * self.height"
         ]
       },
+      {
+        "id": "next-steps-lab-dog-class",
+        "title": "A Dog class",
+        "prompt": "<p>Create a class <code>Dog</code> whose <code>__init__</code> takes <code>name</code>, with a method <code>bark()</code> returning <code>\"{name} says Woof\"</code>. Print <code>Dog(\"Rex\").bark()</code>.</p>",
+        "starter": "class Dog:\n    def __init__(self, name):\n        # store name\n\n    def bark(self):\n        # return the sentence\n\nprint(Dog(\"Rex\").bark())\n",
+        "solution": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def bark(self):\n        return f\"{self.name} says Woof\"\n\nprint(Dog(\"Rex\").bark())\n",
+        "expectedOutput": "Rex says Woof",
+        "hints": [
+          "self.name belongs to each individual dog.",
+          "f-strings drop attributes straight into text."
+        ]
+      },
+      {
+        "id": "next-steps-lab-animal-speak",
+        "title": "Inherit and override",
+        "prompt": "<p><code>Animal.speak()</code> returns <code>\"...\"</code>. Make <code>Cat(Animal)</code> override it to return <code>\"Meow\"</code>, then print <code>Cat().speak()</code>.</p>",
+        "starter": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    # override speak\n\nprint(Cat().speak())\n",
+        "solution": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow\"\n\nprint(Cat().speak())\n",
+        "expectedOutput": "Meow",
+        "hints": [
+          "Defining the method again in the child overrides the parent version."
+        ]
+      }
+    ]
+  },
+  "stdlib": {
+    "labs": [
+      {
+        "id": "stdlib-lab-regex-digits",
+        "title": "Extract digits",
+        "prompt": "<p>Use <code>re.findall(r\"\\d+\", \"Item 42 costs 150 taka\")</code>. Print the extracted list of digit strings: <code>['42', '150']</code>.</p>",
+        "starter": "import re\n\ntext = \"Item 42 costs 150 taka\"\n# Extract all digit sequences and print\n",
+        "solution": "import re\n\ntext = \"Item 42 costs 150 taka\"\nprint(re.findall(r\"\\d+\", text))\n",
+        "expectedOutput": "['42', '150']",
+        "hints": [
+          "re.findall(r'\\d+', text)"
+        ]
+      },
+      {
+        "id": "stdlib-lab-date-diff",
+        "title": "Days difference",
+        "prompt": "<p>Calculate the days between <code>date(2026, 1, 1)</code> and <code>date(2026, 1, 10)</code>. Print: <code>Days: 9</code>.</p>",
+        "starter": "from datetime import date\n\n# Calculate difference between the two dates and print\n",
+        "solution": "from datetime import date\n\nd1 = date(2026, 1, 1)\nd2 = date(2026, 1, 10)\nprint(f\"Days: {(d2 - d1).days}\")\n",
+        "expectedOutput": "Days: 9",
+        "hints": [
+          "(d2 - d1).days gives integer days."
+        ]
+      },
+      {
+        "id": "stdlib-lab-random-sample",
+        "title": "Sample without replacement",
+        "prompt": "<p>Set <code>random.seed(5)</code>. Sample <code>2</code> items from <code>['cat', 'dog', 'bird', 'fish']</code> using <code>random.sample()</code>. Print: <code>Sampled 2 items: True</code>.</p>",
+        "starter": "import random\n\n# Set seed 5, sample 2 items, and verify length is 2\n",
+        "solution": "import random\n\nrandom.seed(5)\npicks = random.sample([\"cat\", \"dog\", \"bird\", \"fish\"], 2)\nprint(f\"Sampled 2 items: {len(picks) == 2}\")\n",
+        "expectedOutput": "Sampled 2 items: True",
+        "hints": [
+          "random.seed(5)",
+          "picks = random.sample(...)"
+        ]
+      }
+    ]
+  },
+  "practical-projects": {
+    "labs": [
+      {
+        "id": "projects-lab-word-count",
+        "title": "Word counter",
+        "prompt": "<p>Count the words in <code>\"practice makes perfect every day\"</code>.</p>",
+        "starter": "text = \"practice makes perfect every day\"\n# print the number of words\n",
+        "solution": "text = \"practice makes perfect every day\"\nprint(len(text.split()))\n",
+        "expectedOutput": "5",
+        "hints": [
+          "split() cuts on whitespace and returns a list."
+        ]
+      }
+    ]
+  },
+  "iteration": {
+    "labs": [
+      {
+        "id": "proto-lab-countdown-gen",
+        "title": "Generator countdown",
+        "prompt": "<p>Write a generator function <code>down_to_zero(n)</code> that yields numbers from <code>n</code> down to <code>0</code>. Print: <code>[3, 2, 1, 0]</code>.</p>",
+        "starter": "# Define down_to_zero generator and print list for 3\n",
+        "solution": "def down_to_zero(n):\n    while n >= 0:\n        yield n\n        n -= 1\n\nprint(list(down_to_zero(3)))\n",
+        "expectedOutput": "[3, 2, 1, 0]",
+        "hints": [
+          "while n >= 0: yield n; n -= 1"
+        ]
+      },
+      {
+        "id": "proto-lab-itertools-cycle",
+        "title": "Itertools cycle & islice",
+        "prompt": "<p>Use <code>itertools.cycle([1, 2])</code> and <code>itertools.islice</code> to take the first <code>5</code> elements. Print: <code>[1, 2, 1, 2, 1]</code>.</p>",
+        "starter": "import itertools\n\n# Use cycle and islice to get 5 items\n",
+        "solution": "import itertools\n\nstream = itertools.cycle([1, 2])\nres = list(itertools.islice(stream, 5))\nprint(res)\n",
+        "expectedOutput": "[1, 2, 1, 2, 1]",
+        "hints": [
+          "list(itertools.islice(itertools.cycle([1, 2]), 5))"
+        ]
+      }
+    ]
+  },
+  "functions-resources": {
+    "labs": [
+      {
+        "id": "proto-lab-context-manager",
+        "title": "Header context manager",
+        "prompt": "<p>Using <code>@contextlib.contextmanager</code>, create a manager <code>bracket(name)</code> that prints <code>[{name}]</code> before and <code>[/{name}]</code> after. Test with <code>with bracket(\"AUDIT\"): print(\"logged\")</code>.</p>",
+        "starter": "from contextlib import contextmanager\n\n# Define bracket contextmanager and test\n",
+        "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef bracket(name):\n    print(f\"[{name}]\")\n    try:\n        yield\n    finally:\n        print(f\"[/{name}]\")\n\nwith bracket(\"AUDIT\"):\n    print(\"logged\")\n",
+        "expectedOutput": "[AUDIT]\nlogged\n[/AUDIT]",
+        "hints": [
+          "print before yield, print after yield in finally."
+        ]
+      }
+    ]
+  },
+  "classes-in-depth": {
+    "labs": [
       {
         "id": "oop-lab-str-repr",
         "title": "Custom __str__",
@@ -490,41 +565,8 @@
       }
     ]
   },
-  "protocols-advanced": {
+  "robust-code": {
     "labs": [
-      {
-        "id": "proto-lab-countdown-gen",
-        "title": "Generator countdown",
-        "prompt": "<p>Write a generator function <code>down_to_zero(n)</code> that yields numbers from <code>n</code> down to <code>0</code>. Print: <code>[3, 2, 1, 0]</code>.</p>",
-        "starter": "# Define down_to_zero generator and print list for 3\n",
-        "solution": "def down_to_zero(n):\n    while n >= 0:\n        yield n\n        n -= 1\n\nprint(list(down_to_zero(3)))\n",
-        "expectedOutput": "[3, 2, 1, 0]",
-        "hints": [
-          "while n >= 0: yield n; n -= 1"
-        ]
-      },
-      {
-        "id": "proto-lab-context-manager",
-        "title": "Header context manager",
-        "prompt": "<p>Using <code>@contextlib.contextmanager</code>, create a manager <code>bracket(name)</code> that prints <code>[{name}]</code> before and <code>[/{name}]</code> after. Test with <code>with bracket(\"AUDIT\"): print(\"logged\")</code>.</p>",
-        "starter": "from contextlib import contextmanager\n\n# Define bracket contextmanager and test\n",
-        "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef bracket(name):\n    print(f\"[{name}]\")\n    try:\n        yield\n    finally:\n        print(f\"[/{name}]\")\n\nwith bracket(\"AUDIT\"):\n    print(\"logged\")\n",
-        "expectedOutput": "[AUDIT]\nlogged\n[/AUDIT]",
-        "hints": [
-          "print before yield, print after yield in finally."
-        ]
-      },
-      {
-        "id": "proto-lab-itertools-cycle",
-        "title": "Itertools cycle & islice",
-        "prompt": "<p>Use <code>itertools.cycle([1, 2])</code> and <code>itertools.islice</code> to take the first <code>5</code> elements. Print: <code>[1, 2, 1, 2, 1]</code>.</p>",
-        "starter": "import itertools\n\n# Use cycle and islice to get 5 items\n",
-        "solution": "import itertools\n\nstream = itertools.cycle([1, 2])\nres = list(itertools.islice(stream, 5))\nprint(res)\n",
-        "expectedOutput": "[1, 2, 1, 2, 1]",
-        "hints": [
-          "list(itertools.islice(itertools.cycle([1, 2]), 5))"
-        ]
-      },
       {
         "id": "proto-lab-type-hints",
         "title": "Annotate divider",
@@ -538,51 +580,18 @@
       }
     ]
   },
-  "stdlib-tools": {
+  "text-data": {
     "labs": [
       {
-        "id": "stdlib-lab-regex-digits",
-        "title": "Extract digits",
-        "prompt": "<p>Use <code>re.findall(r\"\\d+\", \"Item 42 costs 150 taka\")</code>. Print the extracted list of digit strings: <code>['42', '150']</code>.</p>",
-        "starter": "import re\n\ntext = \"Item 42 costs 150 taka\"\n# Extract all digit sequences and print\n",
-        "solution": "import re\n\ntext = \"Item 42 costs 150 taka\"\nprint(re.findall(r\"\\d+\", text))\n",
-        "expectedOutput": "['42', '150']",
+        "id": "files-lab-utf8-bytes",
+        "title": "UTF-8 byte length",
+        "prompt": "<p>Encode the string <code>\"Python 🐍\"</code> to UTF-8 bytes. Print: <code>Byte length: 11</code>.</p>",
+        "starter": "text = \"Python 🐍\"\n# Encode and print byte length\n",
+        "solution": "text = \"Python 🐍\"\nb = text.encode(\"utf-8\")\nprint(f\"Byte length: {len(b)}\")\n",
+        "expectedOutput": "Byte length: 11",
         "hints": [
-          "re.findall(r'\\d+', text)"
-        ]
-      },
-      {
-        "id": "stdlib-lab-date-diff",
-        "title": "Days difference",
-        "prompt": "<p>Calculate the days between <code>date(2026, 1, 1)</code> and <code>date(2026, 1, 10)</code>. Print: <code>Days: 9</code>.</p>",
-        "starter": "from datetime import date\n\n# Calculate difference between the two dates and print\n",
-        "solution": "from datetime import date\n\nd1 = date(2026, 1, 1)\nd2 = date(2026, 1, 10)\nprint(f\"Days: {(d2 - d1).days}\")\n",
-        "expectedOutput": "Days: 9",
-        "hints": [
-          "(d2 - d1).days gives integer days."
-        ]
-      },
-      {
-        "id": "stdlib-lab-random-sample",
-        "title": "Sample without replacement",
-        "prompt": "<p>Set <code>random.seed(5)</code>. Sample <code>2</code> items from <code>['cat', 'dog', 'bird', 'fish']</code> using <code>random.sample()</code>. Print: <code>Sampled 2 items: True</code>.</p>",
-        "starter": "import random\n\n# Set seed 5, sample 2 items, and verify length is 2\n",
-        "solution": "import random\n\nrandom.seed(5)\npicks = random.sample([\"cat\", \"dog\", \"bird\", \"fish\"], 2)\nprint(f\"Sampled 2 items: {len(picks) == 2}\")\n",
-        "expectedOutput": "Sampled 2 items: True",
-        "hints": [
-          "random.seed(5)",
-          "picks = random.sample(...)"
-        ]
-      },
-      {
-        "id": "stdlib-lab-stats-mean",
-        "title": "Statistics mean",
-        "prompt": "<p>Compute the arithmetic mean of <code>[10, 20, 30, 40]</code> using <code>statistics.mean()</code>. Print: <code>Average: 25.0</code>.</p>",
-        "starter": "import statistics\n\n# Calculate mean of [10, 20, 30, 40] and print\n",
-        "solution": "import statistics\n\navg = statistics.mean([10, 20, 30, 40])\nprint(f\"Average: {avg:.1f}\")\n",
-        "expectedOutput": "Average: 25.0",
-        "hints": [
-          "statistics.mean([10, 20, 30, 40])"
+          "b = text.encode('utf-8')",
+          "len(b) gives the byte length."
         ]
       }
     ]

@@ -4,11 +4,10 @@
  * Add, replace or clear the optional recovery number. A number is not written
  * to the account until its one-time verification code is confirmed.
  */
-import { useEffect, useActionState } from "react";
+import { useActionState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
-import { emitXpToast } from "@/components/xp-toast";
 import type { FormResult } from "@/lib/scoring";
 import {
   confirmPhoneVerification,
@@ -51,19 +50,10 @@ export function PhoneForm({
   const showConfirmSuccess = useAutoDismiss(confirm?.ok ? confirm : null);
   const showRemoved = useAutoDismiss(removed);
 
-  useEffect(() => {
-    if (confirm?.ok && (confirm as { xpAwarded?: number }).xpAwarded) {
-      const xp = (confirm as { xpAwarded?: number }).xpAwarded;
-      if (xp && xp > 0) {
-        emitXpToast(xp, "Phone number verified");
-      }
-    }
-  }, [confirm]);
-
   return (
     <div className="space-y-4">
       {currentPhone ? (
-        <p className="flex items-center gap-1.5 text-sm font-medium text-good">
+        <p className="flex items-center gap-1.5 text-sm font-medium text-success-text">
           <CheckCircle2 size={15} /> Verified recovery number
         </p>
       ) : null}
@@ -82,8 +72,8 @@ export function PhoneForm({
             data-testid="input-phone"
           />
         </Field>
-        <p className="-mt-2 text-xs text-muted-fg">
-          Use an international number such as <span className="font-mono">+880 1712-345678</span>.
+        <p className="-mt-2 text-sm text-muted-foreground">
+          Use an international number such as <span className="font-mono whitespace-nowrap">+880 1712-345678</span>.
           Standard SMS charges from your operator may apply.
         </p>
         <Button
@@ -98,7 +88,7 @@ export function PhoneForm({
       </form>
 
       {!currentPhone && unverifiedPhone ? (
-        <p className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-xs font-medium text-warn">
+        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm font-medium text-warning-text">
           A number from an older version is on this profile but is not trusted
           for recovery. Send and confirm a code to verify it.
         </p>
@@ -109,8 +99,8 @@ export function PhoneForm({
           role={start.ok ? "status" : "alert"}
           className={
             start.ok
-              ? "rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-              : "rounded-lg border border-bad/35 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+              ? "rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           data-testid="text-phone-status"
         >
@@ -121,7 +111,7 @@ export function PhoneForm({
       {confirm?.ok && showConfirmSuccess ? (
         <p
           role="status"
-          className="rounded-lg border border-good/35 bg-good/10 px-3 py-2 text-sm font-medium text-good"
+          className="rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
           data-testid="text-phone-verify-status"
         >
           {confirm.message}
@@ -129,7 +119,7 @@ export function PhoneForm({
       ) : null}
 
       {confirm?.ok ? null : start?.ok && start.stage === "code" ? (
-        <form action={confirmSubmit} className="space-y-3 rounded-lg border border-border bg-bg-subtle/40 p-4">
+        <form action={confirmSubmit} className="space-y-3 rounded-md border border-border-subtle bg-muted p-4">
           <Field
             label="Verification code"
             hint={`Six digits sent to ${start.maskedPhone}. The code expires in ten minutes.`}
@@ -148,7 +138,7 @@ export function PhoneForm({
           {confirm && !confirm.ok ? (
             <p
               role="alert"
-              className="text-sm font-medium text-bad"
+              className="text-sm font-medium text-danger-text"
               data-testid="text-phone-verify-status"
             >
               {confirm.message}
@@ -186,7 +176,7 @@ export function PhoneForm({
       {removed && showRemoved ? (
         <p
           role={removed.ok ? "status" : "alert"}
-          className={removed.ok ? "text-sm font-medium text-good" : "text-sm font-medium text-bad"}
+          className={removed.ok ? "text-sm font-medium text-success-text" : "text-sm font-medium text-danger-text"}
           data-testid="text-phone-remove-status"
         >
           {removed.message}

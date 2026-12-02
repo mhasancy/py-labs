@@ -1,12 +1,13 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { expect, test, type Browser, type Cookie, type Page, type TestInfo } from "@playwright/test";
-import { GOOD_PASSWORD, signInAsAdmin, signUp } from "../e2e/helpers";
+import { expect, test, type Cookie, type Page } from "@playwright/test";
+import {
+  ADMIN_ROUTES, LEARNER_ROUTES, PUBLIC_ROUTES, THEMES, adminCookies, detailRoutes, learnerCookies, openRoute, type Theme,
+} from "../verification/routes";
 
 /**
  * Full-page screenshots of every route in both themes, at desktop and phone
  * sizes (the projects in playwright.config.ts). Used to prove a CSS or component
- * refactor is pixel-identical; see playwright.visual.config.ts.
+ * refactor is pixel-identical; see playwright.visual.config.ts. The route lists
+ * are shared with the other R7 passes in tests/verification/routes.ts.
  *
  * Each run starts from a fresh seeded database, so content is the same between
  * runs. What still moves on its own is frozen: the page clock is paused (the
@@ -15,36 +16,8 @@ import { GOOD_PASSWORD, signInAsAdmin, signUp } from "../e2e/helpers";
  * footer brand word are masked. /admin/activity is left out: it is a live event feed of this run.
  */
 
-const THEMES = ["light", "dark"] as const;
-
-const PUBLIC = [
-  "/", "/course", "/module/basics", "/lesson/first-program", "/quiz/first-program",
-  "/playground", "/practice", "/cheatsheets", "/reference", "/docs", "/quizzes",
-  "/exam/final", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
-  "/privacy", "/terms", "/certificate/verify", "/no-such-page",
-];
-
-const LEARNER = [
-  "/dashboard", "/account", "/achievements", "/xp", "/notes", "/files", "/bookmarks",
-  "/saved", "/review", "/flashcards", "/notifications",
-];
-
-const ADMIN = [
-  "/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications",
-  "/admin/recovery", "/admin/reports",
-];
-
-/** The first detail route linked from an index page, so no content id is hard-coded. */
-async function firstLink(page: Page, index: string, pattern: RegExp): Promise<string> {
-  await page.goto(index);
-  const hrefs = await page.locator("a[href]").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
-  const href = hrefs.find(value => pattern.test(value));
-  if (!href) throw new Error(`No link matching ${pattern} on ${index}`);
-  return href;
-}
-
-function snapshotName(theme: string, path: string): string {
-  return `${theme}${path === "/" ? "-home" : path.replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "")}.png`;
+function snapshotName(theme: string, path: string, kind = ""): string {
+  return `${theme}${kind}${path === "/" ? "-home" : path.replace(/[^a-z0-9]+/gi, "-").replace(/-$/, "")}.png`;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -66,34 +39,25 @@ test.beforeEach(async ({ page }) => {
   await page.clock.pauseAt(now + 1_000);
 });
 
-async function capture(page: Page, baseURL: string, theme: string, path: string, cookies: Cookie[] = []) {
-  await page.context().addCookies([...cookies, { name: "MahadiLabs_theme", value: theme, url: baseURL }]);
-  // Not "networkidle": some pages hold a request open and never reach it.
-  // toHaveScreenshot already waits until two consecutive captures match.
-  await page.goto(path, { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page).toHaveScreenshot(snapshotName(theme, path), {
+async function capture(page: Page, baseURL: string, theme: Theme, path: string, cookies: Cookie[] = [], kind = "") {
+  await openRoute(page, baseURL, path, theme, cookies, true);
+  // toHaveScreenshot waits until two consecutive captures match.
+  await expect(page).toHaveScreenshot(snapshotName(theme, path, kind), {
     fullPage: true,
     // The footer's "PyLabs" word rasterises differently on phone pages that
-    // resize while loading (admin reports, dashboard); nothing else moves.
+    // resize while loading (admin reports, dashboard).
     mask: [page.locator("time"), page.getByText(/^Session ID:/), page.locator("footer").getByText("PyLabs", { exact: true })],
   });
 }
 
 test.describe("public pages", () => {
-  const details: string[] = [];
+  let details: string[] = [];
   test.beforeAll(async ({ browser }, testInfo) => {
-    const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL });
-    details.push(
-      await firstLink(page, "/cheatsheets", /^\/cheatsheet\/[^/]+$/),
-      await firstLink(page, "/reference", /^\/reference\/[^/]+$/),
-      await firstLink(page, "/reference", /^\/reference\/[^/]+\/[^/]+$/),
-    );
-    await page.close();
+    details = await detailRoutes(browser, testInfo);
   });
 
   for (const theme of THEMES) {
-    for (const path of PUBLIC) {
+    for (const path of PUBLIC_ROUTES) {
       test(`${theme} ${path}`, async ({ page, baseURL }) => capture(page, baseURL!, theme, path));
     }
     test(`${theme} detail pages`, async ({ page, baseURL }) => {
@@ -102,36 +66,16 @@ test.describe("public pages", () => {
   }
 });
 
-/**
- * Signs in once per project per run and keeps the cookies in the run's output
- * folder (emptied when a run starts). Playwright restarts the worker after a
- * failed test and reruns beforeAll; a second login would add a session row and
- * change the account and dashboard pages for every later test.
- */
-async function signedIn(browser: Browser, testInfo: TestInfo, kind: string, login: (page: Page) => Promise<void>) {
-  const file = join(testInfo.project.outputDir, `visual-${kind}-${testInfo.project.name}.json`);
-  if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as Cookie[];
-  const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL });
-  await login(await context.newPage());
-  const cookies = await context.cookies();
-  await context.close();
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(cookies));
-  return cookies;
-}
-
 test.describe("signed-in learner", () => {
   let cookies: Cookie[] = [];
   test.beforeAll(async ({ browser }, testInfo) => {
-    // A fixed username per project keeps pages identical between runs; each run
-    // has a fresh database.
-    cookies = await signedIn(browser, testInfo, "learner", page =>
-      signUp(page, `vis${testInfo.project.name}`.slice(0, 15), GOOD_PASSWORD));
+    cookies = await learnerCookies(browser, testInfo);
   });
 
   for (const theme of THEMES) {
-    for (const path of LEARNER) {
-      test(`${theme} ${path}`, async ({ page, baseURL }) => capture(page, baseURL!, theme, path, cookies));
+    for (const path of LEARNER_ROUTES) {
+      test(`${theme} ${path}`, async ({ page, baseURL }) =>
+        capture(page, baseURL!, theme, path, cookies, path === "/" ? "-learner" : ""));
     }
   }
 });
@@ -139,11 +83,11 @@ test.describe("signed-in learner", () => {
 test.describe("admin", () => {
   let cookies: Cookie[] = [];
   test.beforeAll(async ({ browser }, testInfo) => {
-    cookies = await signedIn(browser, testInfo, "admin", signInAsAdmin);
+    cookies = await adminCookies(browser, testInfo);
   });
 
   for (const theme of THEMES) {
-    for (const path of ADMIN) {
+    for (const path of ADMIN_ROUTES) {
       test(`${theme} ${path}`, async ({ page, baseURL }) => capture(page, baseURL!, theme, path, cookies));
     }
   }

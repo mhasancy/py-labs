@@ -1,0 +1,14 @@
+{
+  "module": {
+    "id": "iteration",
+    "course": "python-in-depth-v1",
+    "title": "Iterators and Generators",
+    "blurb": "See how a for loop really works, and produce values lazily with generators and itertools."
+  },
+  "lessons": [
+    "iterators-generators",
+    "generator-expressions",
+    "generators-yield",
+    "itertools-tools"
+  ]
+}

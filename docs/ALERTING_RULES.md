@@ -16,6 +16,7 @@ Use native Workers HTTP request metrics for traffic/error denominators. Logs are
 | Warning | Rate-limit responses exceed 5× the same-hour baseline for 5 minutes | Distinguish abuse from a school's shared IP; adjust edge protection without removing application limits. |
 | Warning | Upload failures >2% for 5 minutes, at least 50 upload attempts | Check admission conflicts, quota/baseline gates, bucket errors and client connectivity separately. |
 | Warning | No completed maintenance event for >2 hours | Inspect Cron configuration, secret validity and job lease/backlog state. |
+| Warning | `maintenance.failed` with `component` `season_close_deferred`, any `season.close_failed`, or readiness `seasons.overdue` >0 (an ended season still open a day after its end) | Read `season.close_deferred` (`code` `ROW_LIMIT` or `LEASE_OR_ROW_LIMIT`) and the `seasons` row. Never edit archive or `seasons` rows by hand; a closed season is final. Raise the bounded close procedure with the owner if a season is over its row limit. |
 
 These are initial thresholds, to be calibrated from hosted staging and institutional SLOs. A warning does not authorize destructive cleanup or automatic account bans.
 

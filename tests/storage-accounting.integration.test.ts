@@ -180,4 +180,44 @@ describe("durable storage security boundary",()=>{
    expect(await storageUsed(userId)).toBe(0);
   });
 
+  it("admitAndSaveFile validates policy, sanitizes name, and reserves storage atomically", async () => {
+    const content = new TextEncoder().encode("print('hello world')");
+    const result = await store.admitAndSaveFile({
+      userId,
+      rawName: "  test file../script.py  ",
+      size: content.byteLength,
+      body: content,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error("Expected success");
+    expect(result.name).toBe("script.py");
+    expect(result.file.id).toBeGreaterThan(0);
+    expect(result.file.version).toBe(1);
+    expect(put).toHaveBeenCalledWith(expect.stringMatching(/^pq-/), expect.anything(), {
+      httpMetadata: { contentType: "text/x-python" },
+    });
+  });
+
+  it("admitAndSaveFile refuses disallowed extensions and oversized inputs before reserving", async () => {
+    const invalidExt = await store.admitAndSaveFile({
+      userId,
+      rawName: "malicious.sh",
+      size: 10,
+      body: new Uint8Array(10),
+    });
+    expect(invalidExt.ok).toBe(false);
+    if (invalidExt.ok) throw new Error("Expected refusal");
+    expect(invalidExt.status).toBe(415);
+    expect(put).not.toHaveBeenCalled();
+
+    const oversized = await store.admitAndSaveFile({
+      userId,
+      rawName: "huge.csv",
+      size: 11 * 1024 * 1024,
+      body: new Uint8Array(10),
+    });
+    expect(oversized.ok).toBe(false);
+    if (oversized.ok) throw new Error("Expected refusal");
+    expect(oversized.status).toBe(413);
+  });
 });

@@ -3,213 +3,180 @@
   "questions": [
     {
       "id": "oop-classes-q1",
-      "q": "What runs when you create a new object?",
+      "q": "What is the relationship between a class and an object?",
       "options": [
-        "__str__",
-        "__init__",
-        "print",
-        "return"
+        "They are two words for the same thing",
+        "A class is a blueprint; an object is one thing made from it",
+        "An object is a blueprint for classes",
+        "A class is a kind of list"
       ],
       "answer": 1,
-      "explain": "Python calls __init__ when a new object is created.",
+      "explain": "Calling a class creates an object (an instance) that follows the class's design.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "oop-classes-q2",
-      "q": "Which attribute belongs to each separate object?",
+      "q": "When does __init__ run?",
       "options": [
-        "An instance attribute",
-        "A class attribute",
-        "A module attribute",
-        "A built-in attribute"
+        "Only when you call obj.__init__()",
+        "When the program ends",
+        "Automatically each time a new object is created",
+        "Once, when the class is defined"
       ],
-      "answer": 0,
-      "explain": "Each object can have its own instance attributes.",
+      "answer": 2,
+      "explain": "Python calls __init__ for every new object, right after creating it, to set it up.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "oop-classes-q3",
-      "q": "What does __str__ provide?",
+      "q": "What does this print?<pre>class Cat:\n    def __init__(self, name):\n        self.name = name\n\nc = Cat(\"Tom\")\nprint(c.name)</pre>",
       "options": [
-        "A number only",
-        "A readable string for an object",
-        "A new class",
-        "A file name"
+        "name",
+        "Cat",
+        "self.name",
+        "Tom"
       ],
-      "answer": 1,
-      "explain": "__str__ returns the string used by print() for an object.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "oop-classes-q4",
-      "q": "What does this print?<pre>class Lamp:\n    def __init__(self, colour):\n        self.colour = colour\n\nlamp = Lamp('blue')\nprint(lamp.colour)</pre>",
-      "options": [
-        "Lamp",
-        "colour",
-        "blue",
-        "None"
-      ],
-      "answer": 2,
-      "explain": "__init__ stores 'blue' in this object's colour attribute, which is then printed.",
+      "answer": 3,
+      "explain": "__init__ stored the argument on the object as the attribute name.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
+      "id": "oop-classes-q4",
+      "q": "True or false: when you call rex.describe(), Python passes rex as the self argument automatically.",
+      "answer": true,
+      "explain": "obj.method() is shorthand for Class.method(obj), so self is the object before the dot.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
       "id": "oop-classes-q5",
-      "q": "What does this print?<pre>class Counter:\n    total = 0\n\n    def __init__(self):\n        Counter.total += 1\n\nCounter()\nCounter()\nprint(Counter.total)</pre>",
+      "q": "What does this print?<pre>class Box:\n    def __init__(self, size):\n        self.size = size\n\na = Box(2)\nb = Box(5)\na.size = 3\nprint(a.size + b.size)</pre>",
       "options": [
-        "0",
-        "1",
-        "3",
-        "2"
+        "8",
+        "7",
+        "10",
+        "6"
       ],
-      "answer": 3,
-      "explain": "total is a class attribute. Each of the two new Counter objects increases the shared value by one.",
+      "answer": 0,
+      "explain": "Each object has its own size; a becomes 3 while b stays 5.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
       "id": "oop-classes-q6",
-      "q": "What does this print?<pre>class Card:\n    def __init__(self, value):\n        self.value = value\n\n    def show(self):\n        return f'Card: {self.value}'\n\ncard = Card(7)\nprint(card.show())</pre>",
+      "q": "Which method definition is correct inside a class?",
       "options": [
-        "Card: 7",
-        "7",
-        "Card",
-        "None"
+        "def area():\n    return self.w * self.h",
+        "def area(self):\n    return self.w * self.h",
+        "def self.area():\n    return w * h",
+        "method area(self):\n    return self.w * self.h"
       ],
-      "answer": 0,
-      "explain": "show uses the current object's value and returns the formatted string for print to display.",
+      "answer": 1,
+      "explain": "A method is a def whose first parameter is self, and attributes are read through self.",
       "difficulty": "medium",
-      "kind": "predict-output"
+      "kind": "syntax"
     },
     {
       "id": "oop-classes-q7",
-      "q": "Which line is the bug in this constructor?\nclass Bird:\n    def __init__(self, name):\n        name = self.name",
+      "q": "Printing p.name raises AttributeError. Which line is the bug?<pre>class Player:\n    def __init__(self, name):\n        name = name\np = Player('Ana')\nprint(p.name)</pre>",
       "options": [
-        "class Bird:",
-        "def __init__(self, name):",
-        "name = self.name",
-        "No line is a bug"
+        "class Player:",
+        "    def __init__(self, name):",
+        "        name = name",
+        "print(p.name)"
       ],
       "answer": 2,
-      "explain": "The assignment is backwards. To store the supplied name on the object, write self.name = name.",
+      "explain": "name = name only assigns a local variable; it must be self.name = name to create the attribute.",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
       "id": "oop-classes-q8",
-      "q": "Which method definition can use the current object's title attribute?",
+      "q": "What does this print?<pre>class Counter:\n    def __init__(self):\n        self.n = 0\n    def up(self):\n        self.n += 1\n\na = Counter()\nb = a\nb.up()\na.up()\nprint(a.n, b.n)</pre>",
       "options": [
-        "def show(title):",
-        "def show():",
-        "def show(object):",
-        "def show(self):"
+        "1 1",
+        "1 0",
+        "2 2",
+        "0 2"
       ],
-      "answer": 3,
-      "explain": "Instance methods receive self, which refers to the current object and gives access to its attributes.",
+      "answer": 2,
+      "explain": "b = a makes a second name for the same object, so both calls change one counter.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "predict-output"
     },
     {
       "id": "oop-classes-q9",
-      "q": "What is shared by all objects when it is written directly inside a class, outside __init__?",
+      "q": "Which statements about methods are true? Choose all that apply.",
       "options": [
-        "A local variable",
-        "An instance attribute",
-        "A class attribute",
-        "A method argument"
+        "A method is a function defined inside a class",
+        "A method's first parameter receives the object",
+        "You must pass self yourself when calling a method",
+        "A method can change the object's attributes"
       ],
-      "answer": 2,
-      "explain": "An attribute assigned in the class body belongs to the class and can be used by all of its objects.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Python passes self automatically, so the caller writes obj.method() with only the other arguments.",
+      "difficulty": "medium",
+      "kind": "multi-select"
     },
     {
       "id": "oop-classes-q10",
-      "q": "Why must __str__ return a string rather than print the description itself?",
-      "options": [
-        "It can only use numbers",
-        "It creates another object",
-        "It changes class attributes",
-        "print() uses the returned string"
+      "q": "Fill the blank so the program prints True.",
+      "code": "class Car:\n    pass\n\nmine = Car()\nprint(____(mine, Car))",
+      "answer": [
+        "isinstance"
       ],
-      "answer": 3,
-      "explain": "Python asks __str__ for a string representation. print() then displays the string it receives.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "output": "True",
+      "explain": "isinstance(obj, Class) asks whether an object was made from that class.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "oop-classes-q11",
-      "q": "What is the relationship between user-defined classes and the built-in type object?",
-      "options": [
-        "Classes and type are completely unrelated",
-        "Every user-defined class is an instance of the built-in metaclass type (type(MyClass) is type)",
-        "Classes only inherit from object, never from type",
-        "type is only a function for inspecting primitives"
+      "q": "Put the lines in order so the program prints 16.",
+      "lines": [
+        "class Square:",
+        "    def __init__(self, side):",
+        "        self.side = side",
+        "s = Square(3)",
+        "s.side = s.side + 1",
+        "print(4 * s.side)"
       ],
-      "answer": 1,
-      "explain": "In Python's object model, classes are first-class objects created as instances of the built-in metaclass type.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "16",
+      "explain": "The class must exist before an object is made from it, __init__ sits inside the class with its body indented again, and the attribute is changed before the result is printed.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "oop-classes-q12",
-      "q": "In standard attribute lookup (obj.x), where does Python check first?",
-      "options": [
-        "The class's __dict__",
-        "The instance's __dict__",
-        "The global module scope",
-        "The built-in namespace"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "class A:\n    def hi(self):\n        return \"hi\"\nprint(A().hi())",
+          "output": "hi"
+        },
+        {
+          "code": "class A:\n    pass\nprint(type(A()).__name__)",
+          "output": "A"
+        },
+        {
+          "code": "class A:\n    def __init__(self):\n        self.x = [1]\na, b = A(), A()\na.x.append(2)\nprint(b.x)",
+          "output": "[1]"
+        },
+        {
+          "code": "class A:\n    pass\nprint(isinstance(3, A))",
+          "output": "False"
+        }
       ],
-      "answer": 1,
-      "explain": "For non-data descriptors, Python first checks the instance dictionary (obj.__dict__) before traversing the class hierarchy.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "oop-classes-q13",
-      "q": "What is the primary advantage of using getattr(obj, attr, default) over direct dot access obj.attr?",
-      "options": [
-        "getattr runs faster than dot access",
-        "getattr allows safe attribute lookup with an optional fallback value instead of crashing with an AttributeError",
-        "getattr bypasses class properties",
-        "getattr works only with private attributes"
-      ],
-      "answer": 1,
-      "explain": "getattr(obj, name, default) returns the default value if the requested attribute does not exist on the target object, avoiding unhandled AttributeError exceptions.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "oop-classes-q14",
-      "q": "Why is placing a mutable object like 'tags = []' at the class definition level considered an antipattern?",
-      "options": [
-        "It raises a TypeError when instantiating the class",
-        "Class attributes are shared across all instances; mutating tags from one instance will alter the list for every instance",
-        "Lists cannot be declared inside class definitions",
-        "It prevents garbage collection of the module"
-      ],
-      "answer": 1,
-      "explain": "Class attributes belong to the class object itself. If a class attribute is mutable (like a list or dict), mutations through any instance alter the shared state across all instances.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "oop-classes-q15",
-      "q": "What does this code print?<pre>class Model:\n    table = 'base'\nm1 = Model()\nm2 = Model()\nm1.table = 'users'\nprint(m1.table, m2.table, Model.table)</pre>",
-      "options": [
-        "users users users",
-        "users base base",
-        "users users base",
-        "base base base"
-      ],
-      "answer": 1,
-      "explain": "Assigning m1.table = 'users' creates an instance attribute 'table' in m1.__dict__. It does not alter the shared class attribute Model.table, so m2 still resolves to 'base'.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "Calling the method returns hi, the type of an A object is A, each object gets its own list from __init__, and 3 is not an A.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

@@ -2,214 +2,180 @@
   "lessonId": "random-module",
   "questions": [
     {
-      "q": "What does random.randint(a, b) do?",
+      "id": "random-module-q1",
+      "q": "Which values can random.randint(1, 6) return?",
       "options": [
-        "Generates random integer N such that a <= N <= b (inclusive of both a and b)",
-        "Generates random float between 0 and 1",
-        "Excludes b like range()",
-        "Picks a random item from a list"
+        "1 to 6",
+        "1 to 5",
+        "0 to 5",
+        "0 to 6"
       ],
       "answer": 0,
-      "explain": "random.randint(a, b) includes both endpoints: a <= N <= b.",
+      "explain": "randint includes both of its ends.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "random-module-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>import random\nrandom.seed(42)\nprint(random.randint(1, 10))</pre>",
-      "options": [
-        "1",
-        "2",
-        "6",
-        "10"
-      ],
-      "answer": 1,
-      "explain": "With seed 42 in CPython 3.12, random.randint(1, 10) deterministically produces 2.",
+      "id": "random-module-q2",
+      "q": "True or false: random.shuffle returns a new shuffled list.",
+      "answer": false,
+      "explain": "shuffle changes the list in place and returns None.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "random-module-q2"
+      "kind": "true-false"
     },
     {
-      "q": "Which function picks a single random element from a non-empty sequence?",
-      "options": [
-        "random.pick()",
-        "random.choice()",
-        "random.select()",
-        "random.sample()"
-      ],
-      "answer": 1,
-      "explain": "random.choice(seq) returns a randomly selected element from the sequence.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "random-module-q3"
-    },
-    {
-      "q": "What does this print?<pre>import random\nrandom.seed(1)\nitems = [\"A\", \"B\", \"C\"]\nprint(random.choice(items))</pre>",
-      "options": [
-        "A",
-        "B",
-        "C",
-        "None"
-      ],
-      "answer": 0,
-      "explain": "With seed 1, random.choice(['A', 'B', 'C']) returns 'A'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "random-module-q4"
-    },
-    {
-      "q": "Why is random.seed() used in testing and simulations?",
-      "options": [
-        "To make random results completely reproducible across runs",
-        "To encrypt data",
-        "To speed up execution by 50%",
-        "To prevent crashes"
-      ],
-      "answer": 0,
-      "explain": "Seeding the pseudo-random number generator ensures identical output sequences on each run.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "random-module-q5"
-    },
-    {
-      "q": "What does this print?<pre>import random\nrandom.seed(42)\nnums = [1, 2, 3]\nrandom.shuffle(nums)\nprint(len(nums))</pre>",
-      "options": [
-        "0",
-        "1",
-        "3",
-        "Error"
-      ],
-      "answer": 2,
-      "explain": "random.shuffle rearranges the list in place without changing its length (3).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "random-module-q6"
-    },
-    {
-      "q": "Which line has a bug when picking 2 unique random items from a list with sample?",
-      "options": [
-        "items = random.sample([1, 2, 3], 2)",
-        "items = random.sample([1, 2], 5)",
-        "items = random.sample(range(10), 3)",
-        "items = random.sample(('a', 'b'), 1)"
-      ],
-      "answer": 1,
-      "explain": "random.sample raises ValueError if the requested sample size exceeds sequence length (5 > 2).",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "random-module-q7"
-    },
-    {
-      "q": "What does this print?<pre>import random\nrandom.seed(99)\nprint(round(random.random(), 1) in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])</pre>",
+      "id": "random-module-q3",
+      "q": "What does this print?<pre>import random\nrandom.seed(1)\na = random.random()\nrandom.seed(1)\nb = random.random()\nprint(a == b)</pre>",
       "options": [
         "False",
         "True",
         "None",
-        "Error"
+        "0.5"
       ],
       "answer": 1,
-      "explain": "random.random() produces a float in [0.0, 1.0), so its 1-decimal round is always in that list.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "random-module-q8"
+      "explain": "Resetting the same seed restarts the same sequence, so both values are equal.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "Which module in Python standard library should be used for cryptographic security (passwords, tokens)?",
+      "id": "random-module-q4",
+      "q": "Which line picks one random item from a list called names?",
       "options": [
-        "random",
-        "secrets",
-        "crypto",
-        "hashlib_random"
+        "random.pick(names)",
+        "names.random()",
+        "random.choice(names)",
+        "random.sample(names)"
       ],
-      "answer": 1,
-      "explain": "The 'secrets' module is designed for generating cryptographically strong random numbers.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "random-module-q9"
+      "answer": 2,
+      "explain": "choice returns one item; sample needs a count and returns a list.",
+      "difficulty": "easy",
+      "kind": "syntax"
     },
     {
-      "q": "What does this print?<pre>import random\nrandom.seed(7)\nprint(random.sample([10, 20, 30], 1)[0] in [10, 20, 30])</pre>",
+      "id": "random-module-q5",
+      "q": "What does this print?<pre>import random\nitems = [1, 2, 3, 4]\nprint(len(random.sample(items, 2)))</pre>",
       "options": [
-        "False",
+        "1",
+        "[1, 2]",
+        "4",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "sample returns a list of exactly k items.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "random-module-q6",
+      "q": "What does this print?<pre>import random\nrandom.seed(0)\npicks = random.sample(range(10), 10)\nprint(sorted(picks) == list(range(10)))</pre>",
+      "options": [
         "True",
-        "10",
-        "None"
+        "False",
+        "None",
+        "ValueError: Sample larger than population or is negative"
+      ],
+      "answer": 0,
+      "explain": "Sampling every item gives each one exactly once, in a random order.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "random-module-q7",
+      "q": "This should simulate a six-sided die but never rolls a 6. Which part is the bug?<pre>import random\nroll = random.randrange(1, 6)\nprint(roll)</pre>",
+      "options": [
+        "import random",
+        "randrange(1, 6), which leaves out 6",
+        "print(roll)",
+        "There is no bug"
       ],
       "answer": 1,
-      "explain": "Sampling 1 item always returns an element from the original list.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "random-module-q10"
+      "explain": "randrange stops before its stop value; use randint(1, 6) or randrange(1, 7).",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "random-module-q8",
+      "q": "Which tasks should use the secrets module instead of random? Choose all that apply.",
+      "options": [
+        "A password reset code",
+        "Rolling dice in a board game",
+        "A login session token",
+        "Shuffling quiz questions",
+        "A one-time invitation link"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "Anything an attacker must not guess needs secrets; games and quizzes are fine with random.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "random-module-q9",
+      "q": "Fill the blank so the program prints True: three picks where repeats are allowed.",
+      "code": "import random\nrandom.seed(3)\npicks = random.____(['a', 'b'], k=3)\nprint(len(picks) == 3)",
+      "answer": [
+        "choices"
+      ],
+      "output": "True",
+      "explain": "choices draws with replacement, so it can return more items than the list holds.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "random-module-q10",
+      "q": "Why would you set a seed in a test?",
+      "options": [
+        "To make the numbers more random",
+        "So the same random values appear on every run",
+        "To make the program faster",
+        "Because random does not work without one"
+      ],
+      "answer": 1,
+      "explain": "A seed fixes the sequence, so a test sees the same values each time and can check exact results.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "random-module-q11",
-      "q": "Why is the standard random module unsuitable for generating passwords, session tokens, or API keys?",
-      "options": [
-        "It is too slow for production workloads",
-        "It uses the Mersenne Twister PRNG, which is completely deterministic and reversible after observing 624 outputs, allowing attackers to predict future tokens",
-        "It requires internet access to fetch entropy",
-        "It only generates floating-point numbers"
+      "q": "Put the lines in order so the program prints 6 True: six lottery numbers, sorted.",
+      "lines": [
+        "import random",
+        "picks = random.sample(range(1, 50), 6)",
+        "picks.sort()",
+        "print(len(picks), picks == sorted(picks))"
       ],
-      "answer": 1,
-      "explain": "The Mersenne Twister algorithm underlying random is designed for modeling and simulations, not security. Its internal state can be reconstructed after observing 624 consecutive outputs.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "6 True",
+      "explain": "random is imported before sample is called, the picks must exist before they are sorted, and the check comes last, after the sort.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "random-module-q12",
-      "q": "Which standard library module must be used in Python for cryptographically secure random numbers?",
-      "options": [
-        "crypto",
-        "secrets",
-        "security",
-        "hashlib"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import random\nprint(type(random.random()).__name__)",
+          "output": "float"
+        },
+        {
+          "code": "import random\nprint(random.shuffle([1, 2]))",
+          "output": "None"
+        },
+        {
+          "code": "import random\nprint(len(random.choices('ab', k=5)))",
+          "output": "5"
+        },
+        {
+          "code": "import random\nprint(random.randint(4, 4))",
+          "output": "4"
+        }
       ],
-      "answer": 1,
-      "explain": "The secrets module (introduced in PEP 506) sources entropy directly from the operating system CSPRNG (/dev/urandom or BCryptGenRandom) for security-sensitive operations.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "random-module-q13",
-      "q": "What is the key difference between random.choices() and random.sample()?",
-      "options": [
-        "choices() samples with replacement (can pick duplicates); sample() samples without replacement (guarantees distinct elements)",
-        "sample() allows probability weights; choices() does not",
-        "choices() only works on dictionaries",
-        "There is no difference"
-      ],
-      "answer": 0,
-      "explain": "choices() allows replacement (and supports relative weights); sample() guarantees that no item is picked more than once.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "random-module-q14",
-      "q": "What security vulnerability does secrets.compare_digest(a, b) mitigate?",
-      "options": [
-        "SQL Injection",
-        "Timing attacks, by comparing two strings in constant time rather than short-circuiting on the first mismatch",
-        "Buffer overflows",
-        "Cross-Site Scripting (XSS)"
-      ],
-      "answer": 1,
-      "explain": "Standard equality (==) returns False as soon as a mismatched character is found, leaking timing information. compare_digest evaluates in constant time.",
+      "explain": "random returns a float, shuffle returns None, choices can return five picks from two letters, and a range from 4 to 4 has only one value.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "random-module-q15",
-      "q": "How does random.randint(1, 10) differ from random.randrange(1, 10)?",
-      "options": [
-        "randint is inclusive of 10 ([1, 10]); randrange excludes 10 ([1, 10))",
-        "randrange is inclusive; randint is exclusive",
-        "randint only produces even numbers",
-        "randrange accepts negative numbers only"
-      ],
-      "answer": 0,
-      "explain": "random.randint(a, b) includes both endpoints [a, b]. random.randrange(a, b) mirrors range() and excludes the stop boundary [a, b).",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

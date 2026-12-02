@@ -64,12 +64,12 @@ export function AdminUserActions({
   const handleConfirmToggleActive = () => invoke(() => updateActive(userId, !active));
 
 
-  // Single compact identity row — shown once inside each modal body
+  // Single compact identity row, shown once inside each modal body
   const learnerIdentityTarget = (
-    <div className="rounded-lg bg-bg-subtle border border-border/70 px-3 py-2.5 text-sm flex items-center justify-between gap-3 my-1 min-w-0">
-      <span className="font-sans text-sm text-fg/90 truncate">{name}</span>
+    <div className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-border-subtle bg-muted px-3 py-2">
+      <span className="truncate font-semibold">{name}</span>
       {activeUsername ? (
-        <span className="font-sans text-xs text-fg/90 shrink-0">@{activeUsername}</span>
+        <span className="shrink-0 text-sm text-muted-foreground">@{activeUsername}</span>
       ) : null}
     </div>
   );
@@ -77,7 +77,7 @@ export function AdminUserActions({
   const modals = (
     <>
       {message ? (
-        <span className="text-xs text-muted-fg" role="status">
+        <span className="text-xs text-muted-foreground" role="status">
           {message}
         </span>
       ) : null}
@@ -111,7 +111,7 @@ export function AdminUserActions({
       <AdminConfirmModal
         open={confirmBanOpen}
         onOpenChange={setConfirmBanOpen}
-        title={active ? "Ban Account?" : "Unban Account?"}
+        title={active ? "Ban this account?" : "Unban this account?"}
         description={
           active
             ? "This learner will be immediately signed out and blocked from logging in."
@@ -128,7 +128,7 @@ export function AdminUserActions({
       <AdminConfirmModal
         open={confirmSignOutOpen}
         onOpenChange={setConfirmSignOutOpen}
-        title="Sign Out?"
+        title="Sign out everywhere?"
         description="This will immediately terminate all active sessions and cookies across every phone, tablet, and browser."
         confirmLabel="Sign out"
         tone="warn"
@@ -141,7 +141,7 @@ export function AdminUserActions({
       <AdminConfirmModal
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}
-        title="Delete Account?"
+        title="Delete this account?"
         description="This cannot be undone. All learning progress, quiz scores, exercise submissions, notes, and uploaded files will be permanently deleted."
         confirmLabel="Delete Account"
         tone="danger"
@@ -153,17 +153,23 @@ export function AdminUserActions({
     </>
   );
 
+  // In the table the actions are one cell of icons, so a whole row fits a
+  // laptop screen; each keeps its name in a title and for readers.
+  const cells = mode === "cells";
+  const label = (text: string) => <span className={cells ? "sr-only" : undefined}>{text}</span>;
+  const cellSize = cells ? "size-9 p-0" : undefined;
+
   const viewButton = showView ? (
     <ButtonLink
       href={`/admin/users/${userId}`}
       size="sm"
-      variant="outline"
-      className="cursor-pointer"
+      variant={cells ? "ghost" : "outline"}
+      className={cellSize}
       title="View learner profile"
       data-testid={`link-user-${userId}`}
     >
-      <Eye size={14} />
-      View
+      <Eye aria-hidden="true" />
+      {label("View")}
     </ButtonLink>
   ) : null;
 
@@ -171,15 +177,15 @@ export function AdminUserActions({
     <Button
       type="button"
       size="sm"
-      variant="ghost"
+      variant={cells ? "ghost" : "outline"}
       disabled={pending}
       onClick={() => setConfirmBanOpen(true)}
-      className="cursor-pointer"
+      className={cellSize}
       title={active ? "Ban learner account" : "Unban learner account"}
       data-testid={`button-active-${userId}`}
     >
-      <Power size={14} />
-      {active ? "Ban" : "Unban"}
+      <Power aria-hidden="true" />
+      {label(active ? "Ban" : "Unban")}
     </Button>
   );
 
@@ -187,15 +193,15 @@ export function AdminUserActions({
     <Button
       type="button"
       size="sm"
-      variant="ghost"
+      variant={cells ? "ghost" : "outline"}
       disabled={pending}
       onClick={() => setConfirmSignOutOpen(true)}
-      className="cursor-pointer"
+      className={cellSize}
       title="Sign out of every device"
       data-testid={`button-revoke-${userId}`}
     >
-      <LogOut size={14} />
-      Sign out
+      <LogOut aria-hidden="true" />
+      {label("Sign out")}
     </Button>
   );
 
@@ -203,15 +209,15 @@ export function AdminUserActions({
     <Button
       type="button"
       size="sm"
-      variant="ghost"
+      variant={cells ? "ghost" : "outline"}
       disabled={pending}
       onClick={() => setEditUsernameOpen(true)}
-      className="cursor-pointer"
+      className={cellSize}
       data-testid={`button-edit-username-${userId}`}
       title="Change learner's username"
     >
-      <AtSign size={14} />
-      Edit ID
+      <AtSign aria-hidden="true" />
+      {label("Edit ID")}
     </Button>
   );
 
@@ -219,18 +225,19 @@ export function AdminUserActions({
     <Button
       type="button"
       size="sm"
-      variant="ghost"
+      variant={cells ? "ghost" : "outline"}
       disabled={pending}
       onClick={() => setEditNameOpen(true)}
-      className="cursor-pointer relative inline-flex items-center gap-1"
+      className={cellSize}
       data-testid={`button-edit-name-${userId}`}
-      title="Change learner's name or force name update"
+      title={activeForceName ? "Name change requested. Change learner's name" : "Change learner's name or force name update"}
     >
-      <User size={14} />
-      <span>Edit Name</span>
       {activeForceName ? (
-        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Force name change active" />
-      ) : null}
+        <span className="pointer shrink-0 text-warning-text" aria-hidden="true" />
+      ) : (
+        <User aria-hidden="true" />
+      )}
+      {label(activeForceName ? "Edit name (change requested)" : "Edit name")}
     </Button>
   );
 
@@ -238,46 +245,36 @@ export function AdminUserActions({
     <Button
       type="button"
       size="sm"
-      variant="danger"
+      variant={cells ? "ghost" : "danger"}
       disabled={pending}
       onClick={() => setConfirmDeleteOpen(true)}
-      className="cursor-pointer"
+      className={cells ? "size-9 p-0 text-danger-text" : undefined}
       title="Delete learner and all progress"
       data-testid={`button-delete-${userId}`}
     >
-      <Trash2 size={14} />
-      Delete
+      <Trash2 aria-hidden="true" />
+      {label("Delete")}
     </Button>
   );
 
-  if (mode === "cells") {
+  if (cells) {
     return (
-      <>
-        <td className="px-2 py-3 whitespace-nowrap text-center">
+      <td>
+        <div className="flex items-center">
           {viewButton}
-        </td>
-        <td className="px-2 py-3 whitespace-nowrap text-center">
           {banButton}
-        </td>
-        <td className="px-2 py-3 whitespace-nowrap text-center">
           {signOutButton}
-        </td>
-        <td className="px-2 py-3 whitespace-nowrap text-center">
           {editIdButton}
-        </td>
-        <td className="px-2 py-3 whitespace-nowrap text-center">
           {editNameButton}
-        </td>
-        <td className="px-2 py-3 whitespace-nowrap text-center">
           {deleteButton}
-          {modals}
-        </td>
-      </>
+        </div>
+        {modals}
+      </td>
     );
   }
 
   return (
-    <div className="flex items-center gap-1.5 whitespace-nowrap">
+    <div className="flex flex-wrap items-center gap-2">
       {viewButton}
       {banButton}
       {signOutButton}

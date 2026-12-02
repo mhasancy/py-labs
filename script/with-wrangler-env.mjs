@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 const root = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
-const vars = process.env.CLOUDFLARE_ENV === "staging" ? { ...root.vars, ...root.env.staging.vars } : root.vars;
+const vars = { ...root.vars, ...root.env[process.env.CLOUDFLARE_ENV]?.vars };
 const env = { ...process.env };
 for (const key of ["NEXT_PUBLIC_APP_URL", "NEXT_PUBLIC_PYTHON_RUNNER_URL"]) env[key] ||= vars[key];
 const [command, ...args] = process.argv.slice(2);

@@ -2,214 +2,179 @@
   "lessonId": "encodings-binary",
   "questions": [
     {
-      "q": "What is the standard character encoding used by Python 3 for strings and source files?",
+      "id": "encodings-binary-q1",
+      "q": "What does str.encode(\"utf-8\") return?",
       "options": [
-        "ASCII",
-        "UTF-8",
-        "Latin-1",
-        "UTF-16"
-      ],
-      "answer": 1,
-      "explain": "Python 3 uses UTF-8 by default, supporting all world languages and symbols.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "encodings-binary-q1"
-    },
-    {
-      "q": "What does this print?<pre>b = b\"hello\"\nprint(type(b).__name__)</pre>",
-      "options": [
-        "str",
         "bytes",
-        "bytearray",
-        "ascii"
-      ],
-      "answer": 1,
-      "explain": "Prefixing quotes with b (b'hello') creates a bytes object.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "encodings-binary-q2"
-    },
-    {
-      "q": "Which method converts a str into a bytes object?",
-      "options": [
-        ".decode()",
-        ".encode()",
-        ".tobytes()",
-        ".bytes()"
-      ],
-      "answer": 1,
-      "explain": "str.encode(encoding='utf-8') translates human text into raw machine bytes.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "encodings-binary-q3"
-    },
-    {
-      "q": "What does this print?<pre>text = \"Py\"\nb = text.encode(\"utf-8\")\nprint(len(b))</pre>",
-      "options": [
-        "1",
-        "2",
-        "4",
-        "16"
-      ],
-      "answer": 1,
-      "explain": "Each ASCII letter ('P' and 'y') occupies exactly 1 byte in UTF-8. 2 bytes total.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "encodings-binary-q4"
-    },
-    {
-      "q": "Which method converts a bytes object back into a human-readable str?",
-      "options": [
-        ".decode()",
-        ".encode()",
-        ".tostr()",
-        ".str()"
+        "A str with escaped characters",
+        "A list of code points",
+        "An int"
       ],
       "answer": 0,
-      "explain": "bytes.decode(encoding='utf-8') reconstructs text from bytes.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "encodings-binary-q5"
+      "explain": "Encoding turns text into bytes; decoding turns bytes back into text.",
+      "difficulty": "easy",
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>raw = b\"world\"\nprint(raw.decode(\"utf-8\"))</pre>",
+      "id": "encodings-binary-q2",
+      "q": "Which line opens a text file for writing with an explicit encoding?",
       "options": [
-        "b'world'",
-        "world",
-        "WORLD",
-        "None"
+        "open('a.txt', 'w', 'utf-8')",
+        "open('a.txt', 'w', encoding='utf-8')",
+        "open('a.txt', 'wb', encoding='utf-8')",
+        "open('a.txt', encoding='w')"
       ],
       "answer": 1,
-      "explain": "Decoding converts bytes b'world' into string 'world' without quotes or prefix.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "encodings-binary-q6"
+      "explain": "encoding is a keyword argument; binary mode takes no encoding.",
+      "difficulty": "easy",
+      "kind": "syntax"
     },
     {
-      "q": "Which line has a bug when opening a binary file for reading?",
-      "options": [
-        "open('image.png', 'rb')",
-        "open('image.png', 'r', encoding='binary')",
-        "open('data.bin', 'wb')",
-        "open('archive.zip', 'rb')"
-      ],
-      "answer": 1,
-      "explain": "Binary mode is specified via mode='rb', not with an encoding argument.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "encodings-binary-q7"
+      "id": "encodings-binary-q3",
+      "q": "True or false: in UTF-8, every character takes exactly one byte.",
+      "answer": false,
+      "explain": "Only ASCII characters take one byte; others take two to four.",
+      "difficulty": "easy",
+      "kind": "true-false"
     },
     {
-      "q": "What does this print?<pre>b = b\"ABC\"\nprint(b[0])</pre>",
+      "id": "encodings-binary-q4",
+      "q": "What does this print?<pre>print(len('café'), len('café'.encode('utf-8')))</pre>",
       "options": [
-        "A",
-        "b'A'",
-        "65",
-        "0"
+        "5 5",
+        "4 4",
+        "4 5",
+        "5 4"
       ],
       "answer": 2,
-      "explain": "Indexing a bytes object yields the integer byte value (ASCII for 'A' is 65).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "encodings-binary-q8"
+      "explain": "Four characters, but é needs two bytes, so five bytes.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What error occurs if decode fails to parse bytes using the requested encoding?",
+      "id": "encodings-binary-q5",
+      "q": "What does this print?<pre>data = b'AB'\nprint(data[0], data[1:])</pre>",
       "options": [
-        "UnicodeDecodeError",
-        "ValueError",
-        "TypeError",
-        "EncodingMismatchError"
+        "65 66",
+        "A b'B'",
+        "b'A' b'B'",
+        "65 b'B'"
       ],
-      "answer": 0,
-      "explain": "Python raises UnicodeDecodeError when byte sequences are invalid in that encoding.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "encodings-binary-q9"
+      "answer": 3,
+      "explain": "Indexing bytes gives an int (65 is A); slicing gives bytes.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>b = bytearray(b\"abc\")\nb[0] = ord(\"z\")\nprint(b.decode())</pre>",
+      "id": "encodings-binary-q6",
+      "q": "This should print the decoded name, but it prints MÃ¼ller. Which line is the bug?<pre>raw = 'Müller'.encode('utf-8')\nname = raw.decode('latin-1')\nprint(name)</pre>",
       "options": [
-        "abc",
-        "zbc",
-        "ord(z)bc",
-        "Error"
+        "raw = 'Müller'.encode('utf-8')",
+        "name = raw.decode('latin-1')",
+        "print(name)",
+        "There is no bug"
       ],
       "answer": 1,
-      "explain": "bytearray is mutable. Changing index 0 to ASCII of 'z' produces 'zbc'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "encodings-binary-q10"
+      "explain": "UTF-8 bytes must be decoded as UTF-8; Latin-1 turns them into mojibake.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "encodings-binary-q7",
+      "q": "What does this print?<pre>print(b'caf\\xe9'.decode('utf-8', errors='replace'))</pre>",
+      "options": [
+        "caf�",
+        "café",
+        "caf",
+        "UnicodeDecodeError"
+      ],
+      "answer": 0,
+      "explain": "e9 is not valid UTF-8 here, so it becomes the replacement character.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "encodings-binary-q8",
+      "q": "Which statements are true? Choose all that apply.",
+      "options": [
+        "bytes values are immutable",
+        "bytearray values can be changed in place",
+        "b'a' + 'b' works",
+        "Opening a file with 'rb' gives bytes"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "bytes and str cannot be joined; encode or decode one side first.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "encodings-binary-q9",
+      "q": "Fill the blank so the program prints 258.",
+      "code": "data = (258).to_bytes(2, 'big')\nprint(int.____(data, 'big'))",
+      "answer": [
+        "from_bytes"
+      ],
+      "output": "258",
+      "explain": "int.from_bytes reads the integer back using the same byte order.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "encodings-binary-q10",
+      "q": "Why should you always pass encoding= when opening a text file?",
+      "options": [
+        "Python refuses to open files without it",
+        "Otherwise Python uses a platform default that can differ between computers",
+        "It makes files smaller",
+        "It is only needed for binary files"
+      ],
+      "answer": 1,
+      "explain": "The default encoding depends on the system, so the same code can read a file differently elsewhere.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "encodings-binary-q11",
-      "q": "What is the primary difference between a bytes object and a bytearray object in Python?",
-      "options": [
-        "bytes can store text; bytearray stores numbers",
-        "bytes is immutable, whereas bytearray is mutable and supports in-place modifications",
-        "bytearray is limited to 256 bytes",
-        "bytes only supports ASCII characters"
+      "q": "Put the lines in order so the program prints 2 é.",
+      "lines": [
+        "text = 'é'",
+        "data = text.encode('utf-8')",
+        "back = data.decode('utf-8')",
+        "print(len(data), back)"
       ],
-      "answer": 1,
-      "explain": "A bytearray is a mutable sequence of integers (0-255) that can be modified in place, while bytes is immutable.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "2 é",
+      "explain": "The text is encoded to two bytes, those bytes are decoded back, and only then can both be printed.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "encodings-binary-q12",
-      "q": "How many bytes does an emoji character like 🚀 take when encoded in UTF-8?",
-      "options": [
-        "1 byte",
-        "2 bytes",
-        "4 bytes",
-        "8 bytes"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(ord('A'))",
+          "output": "65"
+        },
+        {
+          "code": "print(chr(97))",
+          "output": "a"
+        },
+        {
+          "code": "print(bytes.fromhex('4f4b'))",
+          "output": "b'OK'"
+        },
+        {
+          "code": "print(len('日'.encode('utf-8')))",
+          "output": "3"
+        }
       ],
-      "answer": 2,
-      "explain": "In UTF-8, characters from the Supplementary Multilingual Plane (such as emojis) require 4 bytes.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "encodings-binary-q13",
-      "q": "What does the errors='replace' parameter do when passed to bytes.decode()?",
-      "options": [
-        "Replaces the entire file with empty bytes",
-        "Substitutes invalid byte sequences with the Unicode replacement character (\\ufffd)",
-        "Silently removes corrupted bytes",
-        "Translates bytes into ASCII"
-      ],
-      "answer": 1,
-      "explain": "The 'replace' error handler inserts the official replacement character (\\ufffd, ) whenever an invalid byte sequence is encountered.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "encodings-binary-q14",
-      "q": "Which built-in object provides zero-copy slicing over binary buffers?",
-      "options": [
-        "memoryview",
-        "buffer_slice",
-        "ptr",
-        "rawview"
-      ],
-      "answer": 0,
-      "explain": "memoryview allows Python code to access the internal data of an object that supports the buffer protocol without copying memory.",
+      "explain": "ord gives the code point 65; chr(97) is a; the hex 4f 4b are the bytes of OK; a Japanese character takes three bytes in UTF-8.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "encodings-binary-q15",
-      "q": "What does bytes.fromhex('48656c6c6f') return?",
-      "options": [
-        "b'Hello'",
-        "\"Hello\"",
-        "['48', '65']",
-        "None"
-      ],
-      "answer": 0,
-      "explain": "bytes.fromhex parses pairs of hexadecimal digits into raw bytes: 0x48 ('H'), 0x65 ('e'), etc., returning b'Hello'.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

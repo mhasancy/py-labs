@@ -61,7 +61,7 @@ export function getMonthlyResetInfo() {
 
 /**
  * Extensions allowed. An allow-list, not a block-list: anything not named here
- * is refused. The list covers what a Python learner actually needs to keep —
+ * is refused. The list covers what a Python learner actually needs to keep
  * source, web files, notebooks, data, notes, office documents, images and
  * archives. Downloads are always served as attachments; nothing uploaded here
  * is executed or rendered by MahadiLabs.
@@ -133,7 +133,7 @@ export const ALLOWED_EXTENSIONS = [...ALLOWED.keys()].sort();
 /**
  * Strips a submitted filename down to something safe to show and to send in a
  * Content-Disposition header. Path separators go, control characters go, and the
- * result is length-capped. The name is only ever metadata — it never touches the
+ * result is length-capped. The name is only ever metadata, it never touches the
  * filesystem, because the file on disk is named by its random key.
  */
 export function sanitizeName(input: string): string {

@@ -1,10 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, HelpCircle, Lightbulb, RotateCcw } from "lucide-react";
-import { Badge, Button, Card, Field, Select } from "@/components/ui";
+import Link from "@/components/link";
+import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { RotateCcw } from "lucide-react";
+import { Pointer } from "@/components/run-it/section-head";
+import { Button } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { QuizPrompt, QuizText } from "@/components/python-code";
+import { QuestionExtras } from "@/components/quiz-answer";
 import { cn } from "@/lib/utils";
 import type { PublicQuestion } from "@/lib/assessment-contract";
 import { revealFlashcardAnswer } from "@/app/actions/learn";
@@ -23,6 +26,10 @@ type CardBack =
 type FlashcardDeckProps = {
   decks: Deck[];
   signedIn: boolean;
+  /** The page's h1, beside the deck picker so both take one row. */
+  heading: ReactNode;
+  /** The shortcut list, under the card. */
+  children?: ReactNode;
 };
 
 const ALL_DECKS = "all";
@@ -48,7 +55,7 @@ function shuffle<T>(items: T[]): T[] {
   return cards;
 }
 
-export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
+export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardDeckProps) {
   const allQuestions = useMemo(
     () => decks.flatMap((deck) => deck.questions),
     [decks],
@@ -119,7 +126,8 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   function handleCardKeys(event: React.KeyboardEvent<HTMLDivElement>) {
     // Let controls inside the card (deck select, Previous/Flip/Next) own their
     // own keys; otherwise Space on the select would flip the card too.
-    if ((event.target as HTMLElement).closest("button, a, select, input")) return;
+    // A code pane keeps its arrow keys, to scroll a long line.
+    if ((event.target as HTMLElement).closest("button, a, select, input, pre[tabindex]")) return;
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       flip();
@@ -143,189 +151,118 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   }
 
   if (!currentCard) {
-    return (
-      <Card className="p-6 text-center">
-        <p className="font-medium">This deck has no cards yet.</p>
-      </Card>
-    );
+    return <p className="py-2 text-lede">This deck has no cards yet.</p>;
   }
 
   return (
-    <div className="space-y-5">
-      {!signedIn ? (
-        <Card className="border-primary/30 bg-primary/5 p-4 text-sm text-muted-fg">
-          Flashcards work without an account.{" "}
-          <Link
-            href="/signin"
-            className="font-medium text-primary underline underline-offset-2"
-          >
-            Sign in
-          </Link>{" "}
-          to save quiz results, review cards, and course progress.
-        </Card>
-      ) : null}
-
-      <Card className="p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <Field label="Deck" htmlFor="flashcard-deck">
-            <Select
-              id="flashcard-deck"
-              value={deckId}
-              onValueChange={resetDeck}
-              aria-label="Choose a deck"
-              data-testid="select-deck"
-              className="sm:w-72"
-              options={[
-                { value: ALL_DECKS, label: "All modules" },
-                ...decks.map((deck) => ({ value: deck.id, label: deck.title })),
-              ]}
-            />
-          </Field>
-          <div className="flex items-center gap-2">
-            <Badge tone="primary">{deckTitle}</Badge>
-            <span className="text-sm tabular-nums text-muted-fg">
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-block gap-y-3">
+        {heading}
+        <div className="flex min-w-0 items-center gap-4 max-sm:w-full max-sm:justify-between">
+          <Select
+            id="flashcard-deck"
+            value={deckId}
+            onValueChange={resetDeck}
+            aria-label="Choose a deck"
+            data-testid="select-deck"
+            className="w-72 max-w-full min-w-0"
+            options={[
+              { value: ALL_DECKS, label: "All modules" },
+              ...decks.map((deck) => ({ value: deck.id, label: deck.title })),
+            ]}
+          />
+          <p className="shrink-0 text-base text-muted-foreground">
+            <span className="sr-only">{deckTitle}, card </span>
+            <span className="tabular-nums">
               {cardIndex + 1}/{cards.length}
             </span>
-          </div>
+          </p>
         </div>
-      </Card>
+      </div>
 
-      <div className="flashcard-perspective relative">
-        {/* Offset layers behind the active card sell the "stack of cards" look. */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-6 -bottom-2.5 h-full rounded-3xl border border-border/50 bg-bg-subtle/70"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-3 -bottom-1.5 h-full rounded-3xl border border-border/70 bg-card/80"
-        />
-
+      <div className="bench-work flashcard-perspective">
+        {/* The card turns over: question on the page ground, answer on the brand field.
+            A long question scrolls inside it; its controls stay at its foot. */}
         <div
           className={cn(
-            "flashcard-surface group relative overflow-hidden rounded-3xl border bg-card p-5 shadow-[var(--shadow-card)] outline-none transition-all sm:p-8",
-            "cursor-pointer focus-visible:ring-2 focus-visible:ring-primary/30",
-            flipped ? "border-good/30" : "border-primary/25",
+            "flex h-full min-h-88 cursor-pointer flex-col overflow-y-auto rounded-lg border px-panel transition-colors duration-(--motion-base) ease-crisp sm:px-column",
+            flipped ? "field border-primary" : "border-border bg-popover",
           )}
           tabIndex={0}
           onKeyDown={handleCardKeys}
           onClick={handleCardClick}
           aria-label="Flashcard. Click, or press space or enter to flip. Use arrow keys to move between cards."
         >
-          {/* Accent bar doubles as the state cue: question vs. answer. */}
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-x-0 top-0 h-1 transition-colors",
-              flipped
-                ? "bg-gradient-to-r from-good/0 via-good/70 to-good/0"
-                : "bg-gradient-to-r from-primary/0 via-primary/70 to-primary/0",
-            )}
-          />
-
-          <div className="flex items-center justify-between gap-3">
-            <Badge tone={flipped ? "good" : "primary"} className="gap-1.5">
-              {flipped ? <Lightbulb size={13} /> : <HelpCircle size={13} />}
-              {flipped ? "Answer" : "Question"}
-            </Badge>
-            <span className="hidden items-center gap-1.5 text-xs text-muted-fg sm:inline-flex">
-              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs font-semibold text-fg">
-                Space
-              </kbd>
-              or
-              <kbd className="rounded-md border border-border/60 bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs font-semibold text-fg">
-                Enter
-              </kbd>
-              to flip
-            </span>
-          </div>
-
-          <div className="flashcard-perspective mt-6">
+          <div className="flex shrink-0 grow flex-col py-panel">
             {flipped ? (
-              <div
-                key="answer"
-                className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
-                data-testid="text-card-back"
-              >
-                <p className="text-2xs font-bold tracking-[0.2em] text-good uppercase">
-                  Correct answer
-                </p>
+              <div key="answer" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-back">
+                <p className="text-base font-semibold">Correct answer</p>
                 {currentBack?.status === "ready" ? (
                   <>
-                    <div className="mt-3 text-xl font-semibold break-words text-fg leading-relaxed sm:text-2xl">
+                    <div className="mt-2 text-title break-words">
                       <QuizText text={currentBack.answer} />
                     </div>
-                    <div className="mt-6 rounded-2xl border border-border/60 bg-bg-subtle/50 p-4">
-                      <p className="text-2xs font-bold tracking-[0.2em] text-muted-fg uppercase">
-                        Explanation
-                      </p>
-                      <div className="mt-2 text-sm leading-relaxed text-muted-fg">
+                    <div className="mt-block border-t-2 border-primary-foreground pt-4">
+                      <p className="text-base font-semibold">Explanation</p>
+                      <div className="measure mt-1 text-base">
                         <QuizText text={currentBack.explain} />
                       </div>
                     </div>
                   </>
                 ) : currentBack?.status === "error" ? (
-                  <p role="alert" className="mt-3 text-sm font-medium text-bad" data-testid="text-card-error">
+                  <p role="alert" className="mt-3 text-item" data-testid="text-card-error">
                     {currentBack.message}
                   </p>
                 ) : (
-                  <p role="status" className="mt-3 text-sm text-muted-fg">
+                  <p role="status" className="mt-3 text-base">
                     Loading answer…
                   </p>
                 )}
               </div>
             ) : (
-              <div
-                key="question"
-                className="flashcard-face-in flex min-h-[15rem] flex-col justify-center sm:min-h-[17rem]"
-                data-testid="text-card-front"
-              >
-                <p className="text-center text-2xs font-bold tracking-[0.2em] text-primary uppercase">
-                  Prompt
-                </p>
+              <div key="question" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-front">
                 {/*
-                  Prompts are authored HTML in the content bundle — some embed a
-                  <pre> code block — so QuizPrompt keeps the same trust boundary
+                  Prompts are authored HTML in the content bundle, some embed a
+                  <pre> code block, so QuizPrompt keeps the same trust boundary
                   while rendering each snippet as a numbered, highlighted block.
                 */}
-                <div className="mt-4 text-left text-xl font-semibold tracking-wide leading-relaxed text-fg sm:text-2xl">
+                <div className="text-left text-title text-foreground">
                   <QuizPrompt html={currentCard.q} />
                 </div>
-                <p className="mt-6 text-center text-xs text-muted-fg/80">
-                  Click the card or press Space to reveal the answer
-                </p>
+                {currentCard.kind === "fill-blank" ? (
+                  <div className="mt-4 space-y-3 text-left">
+                    <QuestionExtras question={currentCard} />
+                  </div>
+                ) : null}
               </div>
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => moveCard(-1)}
-              aria-label="Previous card"
-            >
-              <ArrowLeft size={16} /> Previous
+          <div className={cn("sticky bottom-0 z-10 grid grid-cols-2 items-center gap-2 border-t bg-inherit py-3 sm:flex sm:justify-between", flipped ? "border-primary-foreground" : "border-border-subtle")}>
+            <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={() => moveCard(-1)} aria-label="Previous card">
+              Previous
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={flip}
-              data-testid="button-flip"
-              className="font-medium"
-            >
-              <RotateCcw size={16} /> {flipped ? "Show question" : "Flip to answer"}
+            <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={flip} className="max-sm:order-first max-sm:col-span-2" data-testid="button-flip">
+              <RotateCcw aria-hidden="true" /> {flipped ? "Show question" : "Flip to answer"}
             </Button>
-            <Button
-              type="button"
-              onClick={() => moveCard(1)}
-              data-testid="button-next-card"
-            >
-              Next card <ArrowRight size={16} />
+            <Button type="button" variant={flipped ? "inverse" : "primary"} onClick={() => moveCard(1)} data-testid="button-next-card">
+              <Pointer /> Next card
             </Button>
           </div>
         </div>
       </div>
-    </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-column gap-y-2 text-sm text-muted-foreground">
+        {children}
+        {!signedIn ? (
+          <p>
+            <Link href="/signin?next=/flashcards" className="font-semibold text-foreground underline underline-offset-4">
+              Sign in
+            </Link>{" "}
+            to save quiz results and course progress.
+          </p>
+        ) : null}
+      </div>
+    </>
   );
 }

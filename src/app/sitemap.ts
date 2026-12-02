@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
-import { CHEATSHEETS, LESSONS, MODULES, REFERENCE } from "@/content";
+import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE, getCourse, moduleForLesson } from "@/content";
+import { courseHref, finalExamHref, labModuleHref } from "@/lib/course-url";
+import { labLessonHref } from "@/lib/lab-tasks";
+import { lessonHref } from "@/lib/lesson-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net";
@@ -8,8 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Static core routes
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}`, lastModified, changeFrequency: "daily", priority: 1.0 },
-    { url: `${baseUrl}/course`, lastModified, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/practice`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/courses`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/lab`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/playground`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/quizzes`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/reference`, lastModified, changeFrequency: "weekly", priority: 0.8 },
@@ -22,6 +25,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/search`, lastModified, changeFrequency: "monthly", priority: 0.5 },
   ];
 
+  // Released course pages (unreleased ids are a 404)
+  const courseRoutes: MetadataRoute.Sitemap = COURSES.filter((course) => course.released).map((course) => ({
+    url: `${baseUrl}${courseHref(course.id)}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.9,
+  }));
+
   // Module routes
   const moduleRoutes: MetadataRoute.Sitemap = MODULES.map((mod) => ({
     url: `${baseUrl}/module/${mod.id}`,
@@ -30,17 +41,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // Practice module routes
-  const practiceRoutes: MetadataRoute.Sitemap = MODULES.map((mod) => ({
-    url: `${baseUrl}/practice/${mod.id}`,
+  // Module Lab routes
+  const labRoutes: MetadataRoute.Sitemap = MODULES.map((mod) => ({
+    url: `${baseUrl}${labModuleHref(mod.id)}`,
     lastModified,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
+  // Lesson Lab routes (only lessons with Lab tasks in a released course have a page)
+  const lessonLabRoutes: MetadataRoute.Sitemap = LESSONS.filter(
+    (lesson) => lesson.labIndex && getCourse(moduleForLesson(lesson.id)?.course ?? "")?.released,
+  ).map((lesson) => ({
+    url: `${baseUrl}${labLessonHref(lesson.id)}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: 0.75,
+  }));
+
   // Lesson routes
   const lessonRoutes: MetadataRoute.Sitemap = LESSONS.map((lesson) => ({
-    url: `${baseUrl}/lesson/${lesson.id}`,
+    url: `${baseUrl}${lessonHref(lesson.id)}`,
     lastModified,
     changeFrequency: "weekly",
     priority: 0.8,
@@ -82,7 +103,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Exam routes
   const examRoutes: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/exam/final`, lastModified, changeFrequency: "monthly", priority: 0.75 },
+    ...COURSES.filter((course) => course.released).map((course) => ({
+      url: `${baseUrl}${finalExamHref(course.id)}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    })),
     ...MODULES.map((mod) => ({
       url: `${baseUrl}/exam/module/${mod.id}`,
       lastModified,
@@ -93,8 +119,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticRoutes,
+    ...courseRoutes,
     ...moduleRoutes,
-    ...practiceRoutes,
+    ...labRoutes,
+    ...lessonLabRoutes,
     ...lessonRoutes,
     ...quizRoutes,
     ...cheatsheetRoutes,

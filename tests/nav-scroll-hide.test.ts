@@ -15,7 +15,7 @@ const island = readFileSync(
   "utf8",
 );
 const nav = readFileSync(
-  new URL("../src/components/nav.tsx", import.meta.url),
+  new URL("../src/components/shell/site-header.tsx", import.meta.url),
   "utf8",
 );
 

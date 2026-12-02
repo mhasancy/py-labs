@@ -1,6 +1,17 @@
 import "server-only";
 import { rawBatch, rawGet, rawRun } from "@/db/client";
-import { deleteObject, isEmergencyStoragePaused, MAX_FILE_BYTES, putObjectAtKey } from "@/lib/storage";
+import {
+  ALLOWED_EXTENSIONS,
+  deleteObject,
+  describeExtension,
+  formatBytes,
+  isEmergencyStoragePaused,
+  MAX_FILE_BYTES,
+  putObjectAtKey,
+  sanitizeName,
+  uploadPolicy,
+} from "@/lib/storage";
+import { boundedUploadStream, type UploadRefused } from "@/lib/upload-stream";
 
 export type StorageWrite = {
   userId: number; name: string; mimeType: string; kind: string; size: number;
@@ -8,6 +19,10 @@ export type StorageWrite = {
   fileId?: number; expectedVersion?: number;
 };
 export class StorageError extends Error {}
+
+export type StorageAdmissionResult =
+  | { ok: true; file: { id: number; version: number }; name: string }
+  | { ok: false; message: string; status: number };
 
 export function storageErrorMessage(error: unknown): string {
   let message = "";
@@ -48,6 +63,92 @@ export async function writeFileWithReservation(input: StorageWrite): Promise<{ i
   }
 }
 
+/**
+ * Unified Storage Admission boundary.
+ *
+ * Enforces emergency pause, name sanitization, the operator-approved 56-extension
+ * allowlist, size limits, and stream bounding before delegating to atomic capacity
+ * reservation and durable storage PUT.
+ */
+export async function admitAndSaveFile(
+  input: {
+    userId: number;
+    rawName: string;
+    size: number;
+    body: Uint8Array | ReadableStream<Uint8Array> | (() => ReadableStream<Uint8Array>);
+    fileId?: number;
+    expectedVersion?: number;
+  },
+  writer: (params: StorageWrite) => Promise<{ id: number; version: number }> = writeFileWithReservation,
+): Promise<StorageAdmissionResult> {
+  if (isEmergencyStoragePaused()) {
+    return { ok: false, message: "Storage has been paused by an administrator.", status: 503 };
+  }
+
+  let name: string;
+  try {
+    name = sanitizeName(input.rawName);
+  } catch {
+    return { ok: false, message: "Invalid filename.", status: 400 };
+  }
+
+  const description = describeExtension(name);
+  const policy = uploadPolicy(name);
+  if (!description || !policy.allowed) {
+    return {
+      ok: false,
+      message: policy.reason ?? `That file type is not accepted. Allowed: ${ALLOWED_EXTENSIONS.join(" ")}`,
+      status: 415,
+    };
+  }
+
+  if (!Number.isSafeInteger(input.size) || input.size < 1 || input.size > MAX_FILE_BYTES) {
+    return {
+      ok: false,
+      message: `That file is ${formatBytes(input.size || 0)}. The limit is ${formatBytes(MAX_FILE_BYTES)} per file.`,
+      status: 413,
+    };
+  }
+
+  let refusal: UploadRefused | undefined;
+  let streamBody: Uint8Array | (() => ReadableStream<Uint8Array>);
+  if (input.body instanceof Uint8Array) {
+    streamBody = input.body;
+  } else {
+    streamBody = () => {
+      const raw = typeof input.body === "function" ? input.body() : input.body;
+      if (raw instanceof Uint8Array) {
+        throw new Error("Unexpected byte array in stream intake");
+      }
+      return boundedUploadStream(raw, input.size, (refused) => {
+        refusal = refused;
+      });
+    };
+  }
+
+  try {
+    const file = await writer({
+      userId: input.userId,
+      name,
+      mimeType: description.mime,
+      kind: description.kind,
+      size: input.size,
+      body: streamBody,
+      fileId: input.fileId,
+      expectedVersion: input.expectedVersion,
+    });
+    return { ok: true, file, name };
+  } catch (error) {
+    if (typeof input.body !== "function" && !(input.body instanceof Uint8Array)) {
+      await input.body.cancel().catch(() => undefined);
+    }
+    if (refusal) {
+      return { ok: false, message: refusal.userMessage, status: 409 };
+    }
+    return { ok: false, message: storageErrorMessage(error), status: 409 };
+  }
+}
+
 /** Durable trigger queues the key before the row or a parent account disappears. */
 export async function deleteFileWithReconciliation(userId: number, fileId: number): Promise<boolean> {
   const deleted = await rawGet<{ id: number; storage_key: string }>("DELETE FROM files WHERE id=? AND user_id=? RETURNING id,storage_key",fileId,userId);
@@ -55,7 +156,7 @@ export async function deleteFileWithReconciliation(userId: number, fileId: numbe
   // The BEFORE DELETE trigger already queued durable hourly cleanup. Release
   // the storage and the quota immediately when the bucket cooperates, so a
   // user-visible delete is not held hostage to the next sweep. Any failure
-  // leaves the queued row unreconciled for the cron path — never a false
+  // leaves the queued row unreconciled for the cron path, never a false
   // success, and no database work is held across the object deletion.
   try {
     await deleteObject(deleted.storage_key);

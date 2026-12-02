@@ -1,314 +1,8 @@
 {
   "id": "methods-class-static",
-  "title": "Class Methods vs Static Methods",
-  "module": "oop",
-  "order": 3,
-  "readingTime": 30,
-  "description": "Master Python's method trinity: Instance methods, Class methods (@classmethod), and Static methods (@staticmethod). Deep-dive into descriptor mechanics under the hood, polymorphic factory patterns (alternative constructors), class-level state management, and utility namespacing.",
-  "prerequisites": [
-    "init-self-attributes"
-  ],
-  "learningObjectives": [
-    "Differentiate between the three method types: instance (self), class (cls), and static (none)",
-    "Understand descriptor binding (__get__) and how functions become bound methods at runtime",
-    "Implement polymorphic alternative constructors (factories) using @classmethod and cls(*args)",
-    "Manage shared class state and configuration safely across class hierarchies",
-    "Use @staticmethod to namespace cohesive domain utilities without polluting the module scope",
-    "Avoid common pitfall: hardcoding class names inside class methods that break inheritance"
-  ],
-  "references": [
-    "builtin-classmethod",
-    "builtin-staticmethod"
-  ],
-  "sections": [
-    {
-      "id": "the-method-trinity",
-      "title": "The Method Trinity: Instance vs Class vs Static",
-      "content": "<p>In Python object-oriented design, methods fall into three distinct architectural categories based on their binding target and access scope:</p><table><thead><tr><th>Method Type</th><th>Decorator</th><th>First Parameter</th><th>Can Access Instance State (<code>self</code>)?</th><th>Can Access Class State (<code>cls</code>)?</th></tr></thead><tbody><tr><td><strong>Instance Method</strong></td><td>None (default)</td><td><code>self</code></td><td><strong>Yes</strong> (via <code>self</code>)</td><td><strong>Yes</strong> (via <code>type(self)</code>)</td></tr><tr><td><strong>Class Method</strong></td><td><code>@classmethod</code></td><td><code>cls</code></td><td><strong>No</strong></td><td><strong>Yes</strong> (via <code>cls</code>)</td></tr><tr><td><strong>Static Method</strong></td><td><code>@staticmethod</code></td><td>None (explicit)</td><td><strong>No</strong></td><td><strong>No</strong></td></tr></tbody></table><p>Choosing the correct method type conveys developer intent and enforces clean architectural boundaries across the codebase.</p>",
-      "codeExamples": [
-        {
-          "title": "Comparing All Three Method Flavors in a Single Class",
-          "code": "class ServerNode:\n    default_cluster = \"us-east\"\n\n    def __init__(self, node_id, ip_address):\n        self.node_id = node_id\n        self.ip_address = ip_address\n\n    # 1. Instance method: reads/mutates self\n    def get_details(self):\n        return f\"Node {self.node_id} ({self.ip_address}) in {self.default_cluster}\"\n\n    # 2. Class method: receives class object cls\n    @classmethod\n    def set_cluster(cls, cluster_name):\n        cls.default_cluster = cluster_name\n\n    # 3. Static method: pure utility, no self or cls\n    @staticmethod\n    def is_valid_ip(ip):\n        parts = ip.split(\".\")\n        return len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts)\n\nnode = ServerNode(1, \"10.0.0.1\")\nprint(node.get_details())\nprint(\"IP Valid:\", ServerNode.is_valid_ip(\"10.0.0.1\"))\n\nServerNode.set_cluster(\"eu-west\")\nprint(\"After cluster update:\", node.get_details())",
-          "output": "Node 1 (10.0.0.1) in us-east\nIP Valid: True\nAfter cluster update: Node 1 (10.0.0.1) in eu-west",
-          "explanation": "Instance methods operate on specific objects, class methods update shared class state, and static methods execute self-contained helper logic."
-        }
-      ]
-    },
-    {
-      "id": "alternative-constructors-classmethod",
-      "title": "Alternative Constructors & Factory Patterns (@classmethod)",
-      "content": "<p>Unlike languages like C++ or Java, Python does not support multiple constructors or method overloading based on signature types. The canonical Pythonic pattern for providing multiple ways to construct an object is using <strong><code>@classmethod</code> alternative constructors</strong>.</p><h4>Why <code>cls()</code> Instead of Hardcoded Class Names?</h4><p>When writing a factory method, always call <code>cls(...)</code> rather than <code>MyClass(...)</code>. If a subclass inherits the factory method, calling <code>SubClass.from_dict(...)</code> will pass <code>SubClass</code> as the <code>cls</code> argument, creating an instance of the derived class rather than the parent class. Hardcoding the parent class name breaks polymorphic inheritance.</p>",
-      "codeExamples": [
-        {
-          "title": "Polymorphic Factory Methods across Subclasses",
-          "code": "class Record:\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n\n    @classmethod\n    def from_csv_line(cls, line):\n        parts = [p.strip() for p in line.split(\",\")]\n        # Dynamically instantiate cls: supports subclasses!\n        return cls(parts[0], parts[1])\n\nclass TimestampedRecord(Record):\n    def __init__(self, key, value, timestamp=None):\n        super().__init__(key, value)\n        self.timestamp = timestamp or 1600000000\n\n# Invoking base factory from derived class\nrec = TimestampedRecord.from_csv_line(\"SESSION_ID, abc123xyz\")\n\nprint(\"Instance type:\", type(rec).__name__)\nprint(\"Is TimestampedRecord:\", isinstance(rec, TimestampedRecord))\nprint(f\"Key: {rec.key}, Value: {rec.value}, Timestamp: {rec.timestamp}\")",
-          "output": "Instance type: TimestampedRecord\nIs TimestampedRecord: True\nKey: SESSION_ID, Value: abc123xyz, Timestamp: 1600000000",
-          "explanation": "Because from_csv_line called cls() rather than Record(), calling it from TimestampedRecord properly constructed a TimestampedRecord instance."
-        }
-      ]
-    },
-    {
-      "id": "staticmethod-namespacing",
-      "title": "Static Methods (@staticmethod) & Namespacing Best Practices",
-      "content": "<p>A <strong><code>@staticmethod</code></strong> is simply a function that lives inside a class namespace. It does not receive an automatic first parameter (neither <code>self</code> nor <code>cls</code>).</p><h4>When to Use <code>@staticmethod</code>:</h4><ul><li>When a utility function logically belongs to the domain model represented by the class (e.g. <code>Date.is_leap_year(year)</code> or <code>Cipher.hash_token(token)</code>).</li><li>When code readability benefits from grouping the utility with related methods rather than leaving it as a loose module function.</li><li>When you want the function to be overridable by subclasses without requiring an instance.</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Encapsulating Validation and Transformation Helpers",
-          "code": "class Metric:\n    def __init__(self, name, value_bytes):\n        self.name = name\n        self.value_bytes = value_bytes\n\n    @property\n    def human_readable(self):\n        return self.format_bytes(self.value_bytes)\n\n    @staticmethod\n    def format_bytes(size):\n        \"\"\"Convert raw byte counts to human-readable strings.\"\"\"\n        for unit in [\"B\", \"KB\", \"MB\", \"GB\", \"TB\"]:\n            if size < 1024:\n                return f\"{size:.1f} {unit}\"\n            size /= 1024\n        return f\"{size:.1f} PB\"\n\n# 1. Accessible via Class directly\nprint(\"1048576 B:\", Metric.format_bytes(1048576))\nprint(\"500 B:\", Metric.format_bytes(500))\n\n# 2. Accessible via instances seamlessly\nm = Metric(\"memory_usage\", 536870912)\nprint(f\"Metric {m.name}: {m.human_readable}\")",
-          "output": "1048576 B: 1.0 MB\n500 B: 500.0 B\nMetric memory_usage: 512.0 MB",
-          "explanation": "format_bytes is a cohesive helper that works both standalone on the class and internally within instance methods."
-        }
-      ]
-    },
-    {
-      "id": "descriptor-mechanics-under-the-hood",
-      "title": "Descriptor Mechanics Under the Hood",
-      "content": "<p>Why do instance methods automatically receive <code>self</code> while static methods do not? The answer lies in Python's <strong>Descriptor Protocol</strong>.</p><h4>Functions are Descriptors:</h4><p>Standard Python functions implement the <code>__get__</code> method. When you access an ordinary function through an instance (<code>instance.func</code>), the function's <code>__get__</code> descriptor wraps the function in a <code>MethodType</code> object with <code>instance</code> bound as the first argument.</p><h4><code>@classmethod</code> and <code>@staticmethod</code> Descriptors:</h4><p>The <code>@classmethod</code> descriptor's <code>__get__</code> binds the class (<code>type(instance)</code> or the class itself). The <code>@staticmethod</code> descriptor's <code>__get__</code> returns the underlying plain function unmodified, with no bound arguments.</p>",
-      "codeExamples": [
-        {
-          "title": "Introspecting Method Binding Types at Runtime",
-          "code": "class Inspector:\n    def instance_method(self):\n        pass\n\n    @classmethod\n    def class_method(cls):\n        pass\n\n    @staticmethod\n    def static_method():\n        pass\n\nobj = Inspector()\n\nprint(\"Instance method accessed on class:\", type(Inspector.instance_method).__name__)\nprint(\"Instance method accessed on obj:\", type(obj.instance_method).__name__)\nprint(\"Class method accessed on class:\", type(Inspector.class_method).__name__)\nprint(\"Class method accessed on obj:\", type(obj.class_method).__name__)\nprint(\"Static method accessed on class:\", type(Inspector.static_method).__name__)\nprint(\"Static method accessed on obj:\", type(obj.static_method).__name__)",
-          "output": "Instance method accessed on class: function\nInstance method accessed on obj: method\nClass method accessed on class: method\nClass method accessed on obj: method\nStatic method accessed on class: function\nStatic method accessed on obj: function",
-          "explanation": "obj.instance_method creates a bound method, whereas static_method always returns an unbound plain function."
-        }
-      ]
-    }
-  ],
-  "summary": "Build alternative constructors with @classmethod and encapsulate pure helper routines with @staticmethod.",
-  "keyTakeaways": [
-    "Instance methods take self and operate on specific object instance state.",
-    "Class methods (@classmethod) take cls and can mutate class state or serve as alternative constructors.",
-    "Always construct instances using cls(*args) in class methods to support derived subclass inheritance.",
-    "Static methods (@staticmethod) take no implicit first argument and act as cohesive namespace helpers.",
-    "Both class methods and static methods can be called on either the class directly or on an instance.",
-    "Python's descriptor protocol (__get__) dynamically transforms functions into bound methods."
-  ],
-  "quiz": [
-    {
-      "q": "What decorator creates a class method that receives the class 'cls' instead of an instance 'self'?",
-      "options": [
-        "@staticmethod",
-        "@classmethod",
-        "@instancemethod",
-        "@property"
-      ],
-      "answer": 1,
-      "explain": "@classmethod designates a method that receives the class object as its first argument (cls).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "methods-class-static-q1"
-    },
-    {
-      "q": "What does this print?<pre>class Math:\n    @staticmethod\n    def add(a, b):\n        return a + b\nprint(Math.add(3, 7))</pre>",
-      "options": [
-        "10",
-        "add",
-        "None",
-        "Error"
-      ],
-      "answer": 0,
-      "explain": "A @staticmethod does not take self or cls, and can be called directly on the class.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "methods-class-static-q2"
-    },
-    {
-      "q": "When is @classmethod most commonly used in real-world Python applications?",
-      "options": [
-        "To define alternative constructors (e.g. from_json, from_dict)",
-        "To delete classes from memory",
-        "To encrypt data",
-        "To speed up integer addition"
-      ],
-      "answer": 0,
-      "explain": "Class methods are widely used as factory methods / alternative constructors (e.g., cls.from_string()).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "methods-class-static-q3"
-    },
-    {
-      "q": "What does this print?<pre>class Pizza:\n    @classmethod\n    def margherita(cls):\n        return [\"cheese\", \"tomato\"]\nprint(len(Pizza.margherita()))</pre>",
-      "options": [
-        "1",
-        "2",
-        "Pizza",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "Pizza.margherita() returns a 2-item list ['cheese', 'tomato'].",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "methods-class-static-q4"
-    },
-    {
-      "q": "Does a @staticmethod have access to instance attributes (self) or class attributes (cls)?",
-      "options": [
-        "Yes, to both",
-        "No, it behaves like a regular standalone function scoped within the class namespace",
-        "Only to self",
-        "Only to cls"
-      ],
-      "answer": 1,
-      "explain": "Static methods are self-contained and receive neither self nor cls.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "methods-class-static-q5"
-    },
-    {
-      "q": "What does this print?<pre>class User:\n    count = 0\n    def __init__(self):\n        User.count += 1\nUser()\nUser()\nprint(User.count)</pre>",
-      "options": [
-        "0",
-        "1",
-        "2",
-        "None"
-      ],
-      "answer": 2,
-      "explain": "Each instantiation increments class attribute User.count, resulting in 2.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "methods-class-static-q6"
-    },
-    {
-      "q": "Which line has a bug when defining a @classmethod?",
-      "options": [
-        "@classmethod\ndef create(cls): return cls()",
-        "@classmethod\ndef create(self): return self()",
-        "@classmethod\ndef from_val(cls, v): return cls(v)",
-        "@classmethod\ndef info(cls): return cls.__name__"
-      ],
-      "answer": 1,
-      "explain": "Class methods should accept 'cls' as the first parameter by convention, not 'self'.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "methods-class-static-q7"
-    },
-    {
-      "q": "What does this print?<pre>class Calc:\n    factor = 2\n    @classmethod\n    def mul(cls, x):\n        return x * cls.factor\nprint(Calc.mul(5))</pre>",
-      "options": [
-        "5",
-        "10",
-        "2",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "cls.factor is 2. 5 * 2 = 10.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "methods-class-static-q8"
-    },
-    {
-      "q": "Which syntax correctly defines a static method?",
-      "options": [
-        "@static\ndef f():",
-        "@staticmethod\ndef f():",
-        "def static f():",
-        "static def f():"
-      ],
-      "answer": 1,
-      "explain": "The standard Python decorator is @staticmethod.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "methods-class-static-q9"
-    },
-    {
-      "q": "What does this print?<pre>class Helper:\n    @staticmethod\n    def clean(s):\n        return s.strip()\nprint(Helper.clean(\"  hi  \"))</pre>",
-      "options": [
-        "hi",
-        "\"  hi  \"",
-        "HI",
-        "None"
-      ],
-      "answer": 0,
-      "explain": "Helper.clean strips the spaces and returns 'hi'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "methods-class-static-q10"
-    },
-    {
-      "id": "methods-class-static-q11",
-      "q": "Why is using 'cls(...)' inside a @classmethod factory preferred over hardcoding the class name like 'MyClass(...)'?",
-      "options": [
-        "cls runs faster than MyClass",
-        "Using cls(...) ensures that subclasses calling the factory instantiate instances of the subclass rather than the parent class",
-        "MyClass is not accessible inside @classmethod",
-        "Python syntax forbids referencing class names inside their own methods"
-      ],
-      "answer": 1,
-      "explain": "Using cls(...) preserves polymorphic inheritance. If SubClass inherits the factory method, SubClass.factory() passes SubClass as cls, returning a SubClass instance.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "methods-class-static-q12",
-      "q": "What argument is automatically passed as the first parameter to a method decorated with @staticmethod?",
-      "options": [
-        "self (the instance)",
-        "cls (the class)",
-        "None: static methods receive no implicit first argument",
-        "The module object"
-      ],
-      "answer": 2,
-      "explain": "Unlike instance methods (which receive self) or class methods (which receive cls), static methods receive no implicit first argument; they behave like ordinary functions residing in the class namespace.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "methods-class-static-q13",
-      "q": "What happens if you invoke a @classmethod through an instance rather than through the class directly (e.g., instance.my_class_method())?",
-      "options": [
-        "It raises an AttributeError",
-        "It raises a TypeError because instance cannot call class methods",
-        "Python automatically passes type(instance) as the cls parameter, executing normally",
-        "The instance is passed as self instead of cls"
-      ],
-      "answer": 2,
-      "explain": "When called through an instance, the descriptor protocol extracts type(instance) and binds it as the first parameter (cls).",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "methods-class-static-q14",
-      "q": "What error occurs if an instance method is called directly on the class without passing an instance (e.g., MyClass.do_work())?",
-      "options": [
-        "AttributeError: 'MyClass' has no attribute 'do_work'",
-        "TypeError: MyClass.do_work() missing 1 required positional argument: 'self'",
-        "SyntaxError: invalid call syntax",
-        "It executes with self set to None"
-      ],
-      "answer": 1,
-      "explain": "Instance methods require an instance as their first argument. Calling MyClass.do_work() without passing an instance leaves self unbound, raising a TypeError.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "methods-class-static-q15",
-      "q": "What does this code print?<pre>class Base:\n    @classmethod\n    def create(cls):\n        return cls.__name__\nclass Derived(Base):\n    pass\nprint(Derived.create())</pre>",
-      "options": [
-        "Base",
-        "Derived",
-        "cls",
-        "TypeError"
-      ],
-      "answer": 1,
-      "explain": "Derived.create() invokes the inherited classmethod with cls bound to Derived, so cls.__name__ outputs 'Derived'.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "methods-class-static-q16",
-      "q": "When should a function be declared as a @staticmethod inside a class rather than as a top-level module function?",
-      "options": [
-        "Whenever the function uses math operations",
-        "When the function has a close conceptual relationship to the class (e.g. validating input formats) but does not need access to instance or class state",
-        "Only when called from another class",
-        "Never, static methods are deprecated"
-      ],
-      "answer": 1,
-      "explain": "Static methods serve as logical namespaces for utility operations closely tied to the domain of the class without requiring self or cls.",
-      "difficulty": "easy",
-      "kind": "concept"
-    }
-  ],
+  "title": "Class Methods and Static Methods",
+  "summary": "Know the three kinds of method: instance methods with self, class methods with cls for alternative constructors and class-wide state, and static methods for helpers, plus class attributes and their traps.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Create a class <code>Temperature</code> with <code>__init__(self, celsius)</code> storing <code>self.celsius</code>. Add a <code>@classmethod def from_fahrenheit(cls, f):</code> that calculates <code>c = (f - 32) * 5 / 9</code> and returns a new instance. Instantiate with <code>t = Temperature.from_fahrenheit(212)</code> and print: <code>Celsius: 100.0</code>.</p>",
     "starter": "# Define Temperature with from_fahrenheit\n# Instantiate with 212F and print result\n",
@@ -321,189 +15,561 @@
     "tests": "assert t.celsius == 100.0, '212F should be 100C.'\nassert OUTPUT.strip() == 'Celsius: 100.0', 'Output must match exactly.'"
   },
   "lesson_id": "methods-class-static",
-  "module_id": "oop",
+  "module_id": "classes-in-depth",
+  "module": "classes-in-depth",
+  "readingTime": 9,
   "enriched_content": {
-    "title": "Class/Static Methods: @classmethod, @staticmethod, and When to Use",
+    "title": "Class Methods and Static Methods: self, cls, Alternative Constructors and Class Attributes",
     "prerequisites": [
-      "init-self-attributes"
+      "oop-classes",
+      "init-self-attributes",
+      "inheritance",
+      "decorators"
     ],
-    "time_estimate_minutes": 30,
-    "concept_explanation": "> 💡 **Prerequisites**: `init-self-attributes`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Instance, Class & Static Methods?\nInstance methods affect one specific car; class methods affect all cars from that factory; static methods are utility tools in the glovebox.\n\nMaster Python's method trinity: Instance methods, Class methods (@classmethod), and Static methods (@staticmethod). Deep-dive into descriptor mechanics under the hood, polymorphic factory patterns (alternative constructors), class-level state management, and utility namespacing.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\ntr><th>Method Type</th><th>Decorator</th><th>First Parameter</th><th>Can Access Instance State (<code>self</code>)?</th><th>Can Access Class State (<code>cls</code>)?</th></tr></thead><tbody><tr><td><strong>Instance Method</strong></td><td>None (default)</td><td><code>self</code></td><td><strong>Yes</strong> (via <code>self</code>)</td><td><strong>Yes</strong> (via <code>type(self)</code>)</td></tr><tr><td><strong>Class Method</strong></td><td><code>@classmethod</code></td><td><code>cls</code></td><td><strong>No</strong></td><td><strong>Yes</strong> (via <code>cls</code>)</td></tr><tr><td><strong>Static Method</strong></td><td><code>@staticmethod</code></td><td>None (explicit)</td><td><strong>No</strong></td><td><strong>No</strong></td></tr></tbody></table><p>Choosing the correct method type conveys developer intent and enforces clean architectural boundaries across the codebase.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n#### Alternative Constructors & Factory Patterns (@classmethod)\n<p>Unlike languages like C++ or Java, Python does not support multiple constructors or method overloading based on signature typ\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nes. The canonical Pythonic pattern for providing multiple ways to construct an object is using <strong><code>@classmethod</code> alternative constructors</strong>.</p><h4>Why <code>cls()</code> Instead of Hardcoded Class Names?</h4><p>When writing a factory method, always call <code>cls(...)</code> rather than <code>MyClass(...)</code>. If a subclass inherits the factory method, calling <code>SubClass.from_dict(...)</code> will pass <code>SubClass</code> as the <code>cls</code> argument, creating an instance of the derived class rather than the parent class. Hardcoding the parent class name breaks polymorphic inheritance.</p>\n\n#### Static Methods (@staticmethod) & Namespacing Best Practices\n<p>A <strong><code>@staticmethod</code></strong> is simply a function that lives inside a class namespace. It does not receive an automatic first parameter (neither <code>self</code> nor <code>cls</code>).</p><h4>When to Use <code>@staticmethod</code>:</h4><ul><li>When a utility function logically belongs to the domain model represented by the class (e.g. <code>Date.is_leap_year(year)</code> or <code>Cipher.hash_token(token)</code>).</li><li>When code readability benefits from grouping the utility with related methods rather than leaving it as a loose module function.</li><li>When you want the function to be overridable by subclasses without requiring an instance.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Descriptor Mechanics Under the Hood\n<p>Why do instance methods automatically receive <code>self</code> while static methods do not? The answer lies in Python's <strong>Descriptor Protocol</strong>.</p><h4>Functions are Descriptors:</h4><p>Standard Python functions implement the <code>__get__</code> method. When you access an ordinary function through an instance (<code>instance.func</code>), the function's <code>__get__</code> descriptor wraps the function in a <code>MethodType</code> object with <code>instance</code> bound as the first argument.</p><h4><code>@classmethod</code> and <code>@staticmethod</code> Descriptors:</h4><p>The <code>@classmethod</code> descriptor's <code>__get__</code> binds the class (<code>type(instance)</code> or the class itself). The <code>@staticmethod</code> descriptor's <code>__get__</code> returns the underlying plain function unmodified, with no bound arguments.</p>\n\n#### Enterprise Scale Context\nORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.\n\n#### Enterprise Scale Context\nORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.\n\n#### Enterprise Scale Context\nORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Tell class attributes apart from instance attributes, and predict which one a lookup finds.",
+      "Write a class method that receives cls, and use it as an alternative constructor.",
+      "Explain why cls(...) keeps alternative constructors working in subclasses.",
+      "Write a static method for a helper that needs neither the object nor the class.",
+      "Choose between an instance method, a class method, a static method and a plain function."
+    ],
+    "why_this_matters": "So far every method you wrote worked on one object through self. Real classes also need behaviour that belongs to the class as a whole: building an object from a line of text or a dictionary, counting how many objects exist, keeping a shared registry, or a small helper that checks input. Python's datetime has date.today() and date.fromisoformat(); dict has dict.fromkeys(). These are class methods, and knowing when to write one, and when a static method or plain function is better, keeps your classes tidy and easy to extend.",
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Three kinds of method",
+        "intro": "A method can work on one object, on the whole class, or on neither.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Instance method",
+            "body": "Gets `self`, the one object it was called on."
+          },
+          {
+            "icon": "star",
+            "title": "Class method",
+            "body": "`@classmethod` gets `cls`, the class itself. Ideal for other ways to build an object."
+          },
+          {
+            "icon": "repeat",
+            "title": "Static method",
+            "body": "`@staticmethod` gets nothing extra: a helper that lives in the class."
+          },
+          {
+            "icon": "brain",
+            "title": "Class attributes",
+            "body": "Set in the class body and shared by every object."
+          }
+        ],
+        "more": {
+          "title": "Class methods everywhere",
+          "intro": "The standard library uses class methods as friendly constructors.",
+          "cards": [
+            {
+              "icon": "cpu",
+              "title": "Dates",
+              "body": "`date.fromisoformat(\"2026-11-28\")` builds a date from text."
+            },
+            {
+              "icon": "globe",
+              "title": "Dictionaries",
+              "body": "`dict.fromkeys([\"a\", \"b\"], 0)` builds a dictionary of zeros."
+            },
+            {
+              "icon": "heart",
+              "title": "Fractions",
+              "body": "`Fraction.from_float(0.5)` turns a decimal into a fraction."
+            },
+            {
+              "icon": "terminal",
+              "title": "Counters",
+              "body": "A class attribute can count how many objects have been made."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-classmethod",
+        "nav": "Inside a line",
+        "title": "Building an object another way",
+        "intro": "This line builds a Rect from text instead of two numbers. Tap each part to see its job.",
+        "code": "box = Rect.from_text(\"4x6\")",
+        "parts": [
+          {
+            "text": "box",
+            "kind": "name",
+            "label": "new object",
+            "note": "A normal Rect, built by the class method."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "Rect",
+            "kind": "name",
+            "label": "class",
+            "note": "Called on the class itself. No object exists yet."
+          },
+          {
+            "text": ".",
+            "kind": "punctuation"
+          },
+          {
+            "text": "from_text",
+            "kind": "name",
+            "label": "class method",
+            "note": "Marked `@classmethod`, so it receives the class as `cls` and returns `cls(...)`."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"4x6\"",
+            "kind": "string",
+            "label": "input",
+            "note": "Text in another shape. The method splits it and calls the normal constructor."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Choose the right kind of method",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Shared attribute",
+            "icon": "book",
+            "about": "`sound` lives on the class, so every cat can read it. `name` belongs to each cat.",
+            "code": "class Cat:\n    sound = \"meow\"\n\n    def __init__(self, name):\n        self.name = name\n\na, b = Cat(\"Tom\"), Cat(\"Kit\")\nprint(a.name, a.sound)\nprint(b.name, b.sound)\nprint(Cat.sound)",
+            "task": "Add a second class attribute, `legs = 4`, and print it from both cats."
+          },
+          {
+            "label": "Count every object",
+            "icon": "star",
+            "about": "`__init__` adds one to a count that lives on the class.",
+            "code": "class Ticket:\n    issued = 0\n\n    def __init__(self):\n        Ticket.issued += 1\n        self.number = Ticket.issued\n\nt1, t2, t3 = Ticket(), Ticket(), Ticket()\nprint(t1.number, t3.number)\nprint(\"issued:\", Ticket.issued)",
+            "task": "Make one more ticket and print its number."
+          },
+          {
+            "label": "Another way in",
+            "icon": "repeat",
+            "about": "Each class method is a different way to build a Rect. All of them end with `cls(...)`.",
+            "code": "class Rect:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n\n    @classmethod\n    def square(cls, side):\n        return cls(side, side)\n\n    @classmethod\n    def from_text(cls, text):\n        w, h = text.split(\"x\")\n        return cls(int(w), int(h))\n\n    def __repr__(self):\n        return f\"Rect({self.w}, {self.h})\"\n\nprint(Rect(2, 5))\nprint(Rect.square(3))\nprint(Rect.from_text(\"4x6\"))",
+            "task": "Add `Rect.from_pair((7, 8))` that takes a tuple."
+          },
+          {
+            "label": "Static helper",
+            "icon": "brain",
+            "about": "A static method is a plain function kept in the class. It gets no `self`.",
+            "code": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @staticmethod\n    def to_f(c):\n        return c * 9 / 5 + 32\n\n    def describe(self):\n        return f\"{self.celsius} C is {self.to_f(self.celsius)} F\"\n\nprint(Temperature.to_f(100))\nprint(Temperature(20).describe())",
+            "task": "Add a static method `to_c(f)` that converts the other way."
+          },
+          {
+            "label": "All three side by side",
+            "icon": "zap",
+            "about": "Each kind of method receives something different.",
+            "code": "class Demo:\n    def normal(self):\n        return f\"normal gets a {type(self).__name__} object\"\n\n    @classmethod\n    def by_class(cls):\n        return f\"class method gets the class {cls.__name__}\"\n\n    @staticmethod\n    def plain():\n        return \"static method gets nothing\"\n\nd = Demo()\nprint(d.normal())\nprint(Demo.by_class())\nprint(d.by_class())\nprint(Demo.plain())",
+            "task": "Call `Demo.normal()` with no object. What does the error say?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should describe the shop. Run it and read Python's message.",
+            "code": "class Shop:\n    def __init__(self, name):\n        self.name = name\n\n    @classmethod\n    def describe(cls):\n        return \"Shop called \" + cls.name\n\nprint(Shop(\"Corner\").describe())",
+            "task": "Press Run, read the last line of the red message, then make `describe` an ordinary method.",
+            "tip": "A class method gets only the class, not the object, so it cannot see `self.name`. Remove `@classmethod` and use `self`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a class count its objects",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "class Counter:\n    made = 0\n\n    def __init__(self, label):\n        Counter.made += 1\n        self.label = label\n\n    @classmethod\n    def total(cls):\n        return cls.made\n\na = Counter(\"a\")\nb = Counter(\"b\")\nprint(Counter.total())\nprint(a.made, b.label)",
+        "steps": [
+          {
+            "line": 2,
+            "note": "A class attribute: one value, stored on the class.",
+            "vars": {
+              "Counter.made": "0"
+            }
+          },
+          {
+            "line": 12,
+            "note": "`__init__` runs: the shared count goes up to 1, and `a` gets its own label.",
+            "vars": {
+              "Counter.made": "1",
+              "a.label": "'a'"
+            }
+          },
+          {
+            "line": 13,
+            "note": "A second object: the count is now 2.",
+            "vars": {
+              "Counter.made": "2",
+              "a.label": "'a'",
+              "b.label": "'b'"
+            }
+          },
+          {
+            "line": 10,
+            "note": "`total` is called on the class, so `cls` is Counter. It returns the shared count.",
+            "vars": {
+              "cls.made": "2"
+            }
+          },
+          {
+            "line": 14,
+            "note": "The count of objects made so far.",
+            "output": "2",
+            "vars": {
+              "Counter.made": "2"
+            }
+          },
+          {
+            "line": 15,
+            "note": "`a.made` finds no attribute on `a` itself, so it reads the class's.",
+            "output": "2 b",
+            "vars": {
+              "Counter.made": "2",
+              "b.label": "'b'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "A class method called on an object:",
+            "code": "class A:\n    @classmethod\n    def who(cls):\n        return cls.__name__\nprint(A().who())",
+            "options": [
+              "A",
+              "An error",
+              "None"
+            ],
+            "answer": 0,
+            "explain": "An object can call a class method too. It still receives the class, not the object."
+          },
+          {
+            "q": "A static method called on an object:",
+            "code": "class M:\n    @staticmethod\n    def add(a, b):\n        return a + b\nprint(M().add(2, 3))",
+            "options": [
+              "An error",
+              "5",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "The object is not passed in, so `add` gets exactly the 2 and the 3."
+          },
+          {
+            "q": "The long way to call a method:",
+            "code": "class Q:\n    def hi(self):\n        return \"hi\"\nprint(Q.hi(Q()))",
+            "options": [
+              "An error",
+              "hi",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "`Q.hi(Q())` is the long form of `Q().hi()`: the object is passed in as `self`."
+          },
+          {
+            "q": "A class attribute inside a static method:",
+            "code": "class P:\n    x = 3\n    @staticmethod\n    def show():\n        return x\nprint(P.show())",
+            "options": [
+              "3",
+              "An error",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "Class attributes are not plain names inside methods. A static method has no `cls`, so it would need `P.x`."
+          },
+          {
+            "q": "A class method on a built-in:",
+            "code": "print(dict.fromkeys(\"ab\", 0))",
+            "options": [
+              "{'a': 0, 'b': 0}",
+              "{'ab': 0}",
+              "[('a', 0), ('b', 0)]"
+            ],
+            "answer": 0,
+            "explain": "`fromkeys` is a class method of `dict`: it builds a dictionary with each letter as a key."
+          },
+          {
+            "q": "Another built-in constructor:",
+            "code": "from datetime import date\nd = date.fromisoformat(\"2026-11-28\")\nprint(d.year)",
+            "options": [
+              "2026",
+              "'2026-11-28'",
+              "28"
+            ],
+            "answer": 0,
+            "explain": "`fromisoformat` is a class method that builds a real date, so `.year` is the number 2026."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common method misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Class methods are a rare, advanced trick.",
+            "truth": "They are the standard way to offer a second constructor, like `date.fromisoformat()`."
+          },
+          {
+            "myth": "`cls` is just another name for `self`.",
+            "truth": "`self` is one object, `cls` is the class. A class method can build new objects with `cls(...)`."
+          },
+          {
+            "myth": "Only the class can call a class method.",
+            "truth": "An object can call it too. It still receives the class, not the object."
+          },
+          {
+            "myth": "Every method needs `self`.",
+            "truth": "Only instance methods. `@classmethod` gets `cls` and `@staticmethod` gets nothing extra."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Class attributes and instance attributes\n\nAttributes set on `self` belong to one object. Attributes written directly in the class body belong to the **class** and are shared by every object:\n\n```python\nclass Ticket:\n    price = 12            # class attribute, shared\n\n    def __init__(self, seat):\n        self.seat = seat  # instance attribute, one per object\n\na = Ticket(\"A1\")\nb = Ticket(\"B7\")\nprint(a.price, b.price)   # 12 12\nTicket.price = 15\nprint(a.price, b.price)   # 15 15\n```\n\nWhen you read `a.price`, Python looks on the object first and then on its class. That lookup rule explains a common surprise: **assigning** through an object creates a new instance attribute that hides the class one, just for that object:\n\n```python\na.price = 10              # only a has its own price now\nprint(a.price, b.price)   # 10 15\n```\n\nUse class attributes for constants and genuinely shared data, and change shared values through the class name, not through `self`.\n\n## Three kinds of method\n\n### Instance methods\n\nThe ordinary methods you already write. Python passes the object as the first argument, called `self`, so the method can read and change that object.\n\n### Class methods\n\nPut `@classmethod` above a method and Python passes the **class** as the first argument instead, by convention named `cls`:\n\n```python\nclass Ticket:\n    issued = 0\n\n    def __init__(self, seat):\n        self.seat = seat\n        Ticket.issued += 1\n\n    @classmethod\n    def how_many(cls):\n        return cls.issued\n```\n\nYou can call it on the class, `Ticket.how_many()`, or on any object, and either way it receives the class. Class methods are for behaviour that concerns the class rather than one object.\n\n### Alternative constructors\n\nThe most common use of a class method is an extra way to build objects. `__init__` can only have one signature, but you can add as many named constructors as you like:\n\n```python\nclass Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @classmethod\n    def from_fahrenheit(cls, f):\n        return cls((f - 32) * 5 / 9)\n\n    @classmethod\n    def from_text(cls, text):           # \"21.5C\" or \"70F\"\n        value, unit = float(text[:-1]), text[-1].upper()\n        return cls(value) if unit == \"C\" else cls.from_fahrenheit(value)\n\nboiling = Temperature.from_fahrenheit(212)\nprint(boiling.celsius)                  # 100.0\n```\n\nNames like `from_fahrenheit`, `from_text` or `from_dict` say exactly how the object is being made, which is clearer than an `__init__` full of optional arguments and `if` branches.\n\n### Why cls and not the class name\n\nInside a class method, create objects with `cls(...)` rather than writing `Temperature(...)`. When a subclass inherits the method, `cls` is the subclass, so the constructor builds the right type:\n\n```python\nclass Reading(Temperature):\n    pass\n\nr = Reading.from_fahrenheit(50)\nprint(type(r).__name__)                 # Reading\n```\n\nHad the method written `Temperature(...)`, `Reading.from_fahrenheit` would quietly return a plain Temperature. The same goes for class-wide data: `cls.issued` follows the class it was called on.\n\n### Static methods\n\nA method marked `@staticmethod` receives **no** automatic first argument, neither the object nor the class. It is an ordinary function that lives inside the class because it belongs with it:\n\n```python\nclass Password:\n    def __init__(self, text):\n        if not Password.is_strong(text):\n            raise ValueError(\"password too weak\")\n        self.text = text\n\n    @staticmethod\n    def is_strong(text):\n        return len(text) >= 10 and any(c.isdigit() for c in text)\n\nprint(Password.is_strong(\"hunter2\"))    # False\n```\n\nStatic methods suit small helpers such as validation, parsing or unit conversion that are clearly part of the class's job but need no state. Callers can use them before any object exists, as above.\n\n### Choosing\n\nAsk what the method needs:\n\n- It reads or changes **one object's data**: an instance method with `self`.\n- It needs the **class**, to build objects or reach class-wide data, and should work for subclasses: a class method with `cls`.\n- It needs **neither**, but belongs with the class: a static method.\n- It needs neither and is useful **on its own**, not just for this class: a plain function in the module. Python does not force everything into classes, and a module-level function is often the simplest choice.\n\n### Mutable class attributes\n\nOne trap deserves its own warning. A list or dictionary written in the class body is a **single object shared by all instances**:\n\n```python\nclass Basket:\n    items = []                 # shared by every basket!\n    def add(self, item):\n        self.items.append(item)\n```\n\nAdding to one basket adds to all of them, because `self.items.append` finds the class list and changes it in place (no assignment, so no new instance attribute is created). Create per-object lists in `__init__` with `self.items = []`. Keep mutable class attributes only when sharing is the point, such as a registry of every object created, and then access them through `cls` or the class name so the intent is clear.",
+    "syntax_reference": "class Thing:\n    shared = 0                      # class attribute\n\n    def __init__(self, x):\n        self.x = x                  # instance attribute\n\n    def method(self):               # instance method: gets the object\n        return self.x\n\n    @classmethod\n    def from_text(cls, text):       # class method: gets the class\n        return cls(int(text))       # cls(...) works for subclasses\n\n    @staticmethod\n    def helper(value):              # static method: gets nothing extra\n        return value > 0\n\nThing.from_text(\"5\")                # call on the class\nThing.helper(3)                     # or on an instance\nobj.shared = 1                      # creates an instance attribute!\nThing.shared = 1                    # changes the shared one",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Comparing All Three Method Flavors in a Single Class",
+        "title": "Several ways to create a booking",
         "difficulty": "Beginner",
-        "problem": "Instance methods operate on specific objects, class methods update shared class state, and static methods execute self-contained helper logic.",
-        "solution": "class ServerNode:\n    default_cluster = \"us-east\"\n\n    def __init__(self, node_id, ip_address):\n        self.node_id = node_id\n        self.ip_address = ip_address\n\n    # 1. Instance method: reads/mutates self\n    def get_details(self):\n        return f\"Node {self.node_id} ({self.ip_address}) in {self.default_cluster}\"\n\n    # 2. Class method: receives class object cls\n    @classmethod\n    def set_cluster(cls, cluster_name):\n        cls.default_cluster = cluster_name\n\n    # 3. Static method: pure utility, no self or cls\n    @staticmethod\n    def is_valid_ip(ip):\n        parts = ip.split(\".\")\n        return len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts)\n\nnode = ServerNode(1, \"10.0.0.1\")\nprint(node.get_details())\nprint(\"IP Valid:\", ServerNode.is_valid_ip(\"10.0.0.1\"))\n\nServerNode.set_cluster(\"eu-west\")\nprint(\"After cluster update:\", node.get_details())",
-        "output": "Node 1 (10.0.0.1) in us-east\nIP Valid: True\nAfter cluster update: Node 1 (10.0.0.1) in eu-west",
-        "explanation": "Instance methods operate on specific objects, class methods update shared class state, and static methods execute self-contained helper logic."
+        "problem": "Bookings arrive as objects, as text lines such as \"Ana;3;2025-06-01\" and as dictionaries from a web form. Give Booking one __init__ and two named class-method constructors, and count every booking created.",
+        "solution": "class Booking:\n    created = 0\n\n    def __init__(self, name, guests, date):\n        self.name = name\n        self.guests = guests\n        self.date = date\n        Booking.created += 1\n\n    def __repr__(self):\n        return f\"Booking({self.name!r}, {self.guests}, {self.date!r})\"\n\n    @classmethod\n    def from_line(cls, line):\n        name, guests, date = line.split(\";\")\n        return cls(name.strip(), int(guests), date.strip())\n\n    @classmethod\n    def from_form(cls, form):\n        return cls(form[\"name\"], int(form.get(\"guests\", 1)), form[\"date\"])\n\nbookings = [\n    Booking(\"Ben\", 2, \"2025-06-01\"),\n    Booking.from_line(\"Ana; 3; 2025-06-01\"),\n    Booking.from_form({\"name\": \"Cai\", \"date\": \"2025-06-02\"}),\n]\nfor booking in bookings:\n    print(booking)\nprint(\"Bookings created:\", Booking.created)\n",
+        "output": "Booking('Ben', 2, '2025-06-01')\nBooking('Ana', 3, '2025-06-01')\nBooking('Cai', 1, '2025-06-02')\nBookings created: 3",
+        "explanation": "Each class method only translates its input format and then calls `cls(...)`, so all the real setup, including the counter, stays in `__init__`. The form constructor fills in a default of one guest. The counter is a class attribute changed through the class name, so every booking adds to the same number."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Polymorphic Factory Methods across Subclasses",
+        "title": "Constructors that respect subclasses",
         "difficulty": "Intermediate",
-        "problem": "Because from_csv_line called cls() rather than Record(), calling it from TimestampedRecord properly constructed a TimestampedRecord instance.",
-        "solution": "class Record:\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n\n    @classmethod\n    def from_csv_line(cls, line):\n        parts = [p.strip() for p in line.split(\",\")]\n        # Dynamically instantiate cls: supports subclasses!\n        return cls(parts[0], parts[1])\n\nclass TimestampedRecord(Record):\n    def __init__(self, key, value, timestamp=None):\n        super().__init__(key, value)\n        self.timestamp = timestamp or 1600000000\n\n# Invoking base factory from derived class\nrec = TimestampedRecord.from_csv_line(\"SESSION_ID, abc123xyz\")\n\nprint(\"Instance type:\", type(rec).__name__)\nprint(\"Is TimestampedRecord:\", isinstance(rec, TimestampedRecord))\nprint(f\"Key: {rec.key}, Value: {rec.value}, Timestamp: {rec.timestamp}\")",
-        "output": "Instance type: TimestampedRecord\nIs TimestampedRecord: True\nKey: SESSION_ID, Value: abc123xyz, Timestamp: 1600000000",
-        "explanation": "Because from_csv_line called cls() rather than Record(), calling it from TimestampedRecord properly constructed a TimestampedRecord instance."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Introspecting Method Binding Types at Runtime",
-        "difficulty": "Advanced",
-        "problem": "obj.instance_method creates a bound method, whereas static_method always returns an unbound plain function.",
-        "solution": "class Inspector:\n    def instance_method(self):\n        pass\n\n    @classmethod\n    def class_method(cls):\n        pass\n\n    @staticmethod\n    def static_method():\n        pass\n\nobj = Inspector()\n\nprint(\"Instance method accessed on class:\", type(Inspector.instance_method).__name__)\nprint(\"Instance method accessed on obj:\", type(obj.instance_method).__name__)\nprint(\"Class method accessed on class:\", type(Inspector.class_method).__name__)\nprint(\"Class method accessed on obj:\", type(obj.class_method).__name__)\nprint(\"Static method accessed on class:\", type(Inspector.static_method).__name__)\nprint(\"Static method accessed on obj:\", type(obj.static_method).__name__)",
-        "output": "Instance method accessed on class: function\nInstance method accessed on obj: method\nClass method accessed on class: method\nClass method accessed on obj: method\nStatic method accessed on class: function\nStatic method accessed on obj: function",
-        "explanation": "obj.instance_method creates a bound method, whereas static_method always returns an unbound plain function."
+        "problem": "A Shape base class has a class method from_size that builds a shape from one number, and a static method that checks the number. Show that subclasses inherit both and get objects of their own type.",
+        "solution": "class Shape:\n    sides = 0\n\n    def __init__(self, size):\n        self.size = size\n\n    @staticmethod\n    def check(size):\n        if size <= 0:\n            raise ValueError(f\"size must be positive, got {size}\")\n        return size\n\n    @classmethod\n    def from_size(cls, size):\n        return cls(cls.check(size))\n\n    def describe(self):\n        return f\"{type(self).__name__} with {self.sides} sides of {self.size}\"\n\nclass Triangle(Shape):\n    sides = 3\n\nclass Square(Shape):\n    sides = 4\n\nfor kind in [Triangle, Square]:\n    print(kind.from_size(5).describe())\n\ntry:\n    Square.from_size(-1)\nexcept ValueError as error:\n    print(\"rejected:\", error)\n",
+        "output": "Triangle with 3 sides of 5\nSquare with 4 sides of 5\nrejected: size must be positive, got -1",
+        "explanation": "`from_size` is written once in Shape, but `cls` is Triangle or Square depending on how it is called, so each call builds the right subclass, and `self.sides` finds each subclass's own class attribute. The static method needs no object or class, so it can run before anything is built."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Instance, Class & Static Methods",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = instance__class___static_methods_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "A shared list as a class attribute",
+        "buggy_code": "class Team:\n    members = []\n    def add(self, name):\n        self.members.append(name)\n\nred, blue = Team(), Team()\nred.add('ana')\nprint(blue.members)",
+        "error_behavior": "Prints ['ana']: the name appears in every team",
+        "why_it_happens": "members is one list stored on the class, and append changes that one list.",
+        "how_to_fix": "class Team:\n    def __init__(self):\n        self.members = []\n    def add(self, name):\n        self.members.append(name)\n\nred, blue = Team(), Team()\nred.add('ana')\nprint(blue.members)"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Hard-coding the class in an alternative constructor",
+        "buggy_code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n    @classmethod\n    def named(cls, name):\n        return Animal(name)\n\nclass Dog(Animal):\n    pass\n\nprint(type(Dog.named('rex')).__name__)",
+        "error_behavior": "Prints Animal: the subclass constructor builds the wrong type",
+        "why_it_happens": "The method always calls Animal, ignoring the cls it was given.",
+        "how_to_fix": "class Animal:\n    def __init__(self, name):\n        self.name = name\n    @classmethod\n    def named(cls, name):\n        return cls(name)\n\nclass Dog(Animal):\n    pass\n\nprint(type(Dog.named('rex')).__name__)"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Forgetting the decorator",
+        "buggy_code": "class Maths:\n    def double(n):\n        return n * 2\n\nprint(Maths().double(4))",
+        "error_behavior": "TypeError: Maths.double() takes 1 positional argument but 2 were given",
+        "why_it_happens": "Without @staticmethod, calling through an object passes the object as the first argument too.",
+        "how_to_fix": "class Maths:\n    @staticmethod\n    def double(n):\n        return n * 2\n\nprint(Maths().double(4))"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "class MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "ORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "ORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models."
+        "title": "Loading application settings",
+        "industry": "Software configuration",
+        "company_context": "A service reads its settings from a key=value file in production and from a dictionary in tests. Defaults live in one class attribute, a static method parses yes/no values, and two class methods build the same Settings object from either source.",
+        "code": "class Settings:\n    DEFAULTS = {\"debug\": False, \"workers\": 2, \"region\": \"eu\"}\n\n    def __init__(self, **values):\n        unknown = set(values) - set(self.DEFAULTS)\n        if unknown:\n            raise ValueError(f\"unknown settings: {sorted(unknown)}\")\n        self.values = {**self.DEFAULTS, **values}\n\n    def __repr__(self):\n        return f\"Settings({self.values})\"\n\n    @staticmethod\n    def parse_value(text):\n        if text.lower() in (\"yes\", \"true\", \"on\"):\n            return True\n        if text.lower() in (\"no\", \"false\", \"off\"):\n            return False\n        return int(text) if text.isdigit() else text\n\n    @classmethod\n    def from_lines(cls, text):\n        values = {}\n        for line in text.splitlines():\n            line = line.strip()\n            if line and not line.startswith(\"#\"):\n                key, raw = (part.strip() for part in line.split(\"=\", 1))\n                values[key] = cls.parse_value(raw)\n        return cls(**values)\n\n    @classmethod\n    def for_tests(cls):\n        return cls(debug=True, workers=1)\n\nconfig_file = \"\"\"# production\nworkers = 8\ndebug = off\nregion = us\"\"\"\n\nprint(Settings.from_lines(config_file))\nprint(Settings.for_tests())\ntry:\n    Settings.from_lines(\"colour = blue\")\nexcept ValueError as error:\n    print(\"rejected:\", error)\n",
+        "output": "Settings({'debug': False, 'workers': 8, 'region': 'us'})\nSettings({'debug': True, 'workers': 1, 'region': 'eu'})\nrejected: unknown settings: ['colour']",
+        "explanation": "`__init__` is the single place where values are merged with the defaults and checked, so every constructor gets the same validation. The static `parse_value` is a pure helper that turns text into a bool, int or string. `for_tests` gives tests a ready-made configuration with a descriptive name instead of copied arguments."
       }
     ],
     "key_takeaways": [
-      "Instance methods take self and operate on specific object instance state.",
-      "Class methods (@classmethod) take cls and can mutate class state or serve as alternative constructors.",
-      "Always construct instances using cls(*args) in class methods to support derived subclass inheritance.",
-      "Static methods (@staticmethod) take no implicit first argument and act as cohesive namespace helpers.",
-      "Both class methods and static methods can be called on either the class directly or on an instance.",
-      "Python's descriptor protocol (__get__) dynamically transforms functions into bound methods."
+      "Class attributes are shared; assigning through self or an object creates an instance attribute that hides them.",
+      "@classmethod passes the class as cls; use it for alternative constructors and class-wide data.",
+      "Build objects with cls(...) so subclasses get objects of their own type.",
+      "@staticmethod passes nothing extra; use it for helpers that belong with the class.",
+      "Keep mutable data per object in __init__, and prefer a plain function when the class adds nothing."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Can a class method change instance attributes?",
+        "answer": "Not of an existing object directly, because it receives the class, not an object. It can create new objects with `cls(...)` and change class attributes. To change one object, use an instance method."
+      },
+      {
+        "question": "Why not just use a module-level function instead of a static method?",
+        "answer": "Often you should. A static method is worth it when the helper is clearly part of the class's job, such as validating that class's input, so that it travels with the class and can be overridden in a subclass."
+      },
+      {
+        "question": "Can I call a class method from an instance method?",
+        "answer": "Yes: `self.from_text(...)` or `type(self).from_text(...)` both work, and using them rather than the class name keeps subclasses working."
+      },
+      {
+        "question": "Are class methods the same as methods in other languages called static?",
+        "answer": "Not quite. Python's static methods match Java's or C#'s static methods. Class methods are extra: they receive the class, which makes inheritable alternative constructors possible."
+      }
+    ],
+    "summary_next_steps": "You can now organise behaviour at the object level and the class level. Next, Encapsulation and Properties shows how to protect an object's data with naming conventions and @property, so attributes can be validated or computed without changing how callers use them.",
+    "cheat_sheet_reference": [
+      "self: the object",
+      "@classmethod def m(cls)",
+      "return cls(...)",
+      "@staticmethod def m(x)",
+      "Class.attr = v  # shared",
+      "self.items = []  # per object"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 30,
-  "concept_explanation": "> 💡 **Prerequisites**: `init-self-attributes`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Instance, Class & Static Methods?\nInstance methods affect one specific car; class methods affect all cars from that factory; static methods are utility tools in the glovebox.\n\nMaster Python's method trinity: Instance methods, Class methods (@classmethod), and Static methods (@staticmethod). Deep-dive into descriptor mechanics under the hood, polymorphic factory patterns (alternative constructors), class-level state management, and utility namespacing.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\ntr><th>Method Type</th><th>Decorator</th><th>First Parameter</th><th>Can Access Instance State (<code>self</code>)?</th><th>Can Access Class State (<code>cls</code>)?</th></tr></thead><tbody><tr><td><strong>Instance Method</strong></td><td>None (default)</td><td><code>self</code></td><td><strong>Yes</strong> (via <code>self</code>)</td><td><strong>Yes</strong> (via <code>type(self)</code>)</td></tr><tr><td><strong>Class Method</strong></td><td><code>@classmethod</code></td><td><code>cls</code></td><td><strong>No</strong></td><td><strong>Yes</strong> (via <code>cls</code>)</td></tr><tr><td><strong>Static Method</strong></td><td><code>@staticmethod</code></td><td>None (explicit)</td><td><strong>No</strong></td><td><strong>No</strong></td></tr></tbody></table><p>Choosing the correct method type conveys developer intent and enforces clean architectural boundaries across the codebase.</p>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n#### Alternative Constructors & Factory Patterns (@classmethod)\n<p>Unlike languages like C++ or Java, Python does not support multiple constructors or method overloading based on signature typ\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nes. The canonical Pythonic pattern for providing multiple ways to construct an object is using <strong><code>@classmethod</code> alternative constructors</strong>.</p><h4>Why <code>cls()</code> Instead of Hardcoded Class Names?</h4><p>When writing a factory method, always call <code>cls(...)</code> rather than <code>MyClass(...)</code>. If a subclass inherits the factory method, calling <code>SubClass.from_dict(...)</code> will pass <code>SubClass</code> as the <code>cls</code> argument, creating an instance of the derived class rather than the parent class. Hardcoding the parent class name breaks polymorphic inheritance.</p>\n\n#### Static Methods (@staticmethod) & Namespacing Best Practices\n<p>A <strong><code>@staticmethod</code></strong> is simply a function that lives inside a class namespace. It does not receive an automatic first parameter (neither <code>self</code> nor <code>cls</code>).</p><h4>When to Use <code>@staticmethod</code>:</h4><ul><li>When a utility function logically belongs to the domain model represented by the class (e.g. <code>Date.is_leap_year(year)</code> or <code>Cipher.hash_token(token)</code>).</li><li>When code readability benefits from grouping the utility with related methods rather than leaving it as a loose module function.</li><li>When you want the function to be overridable by subclasses without requiring an instance.</li></ul>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Descriptor Mechanics Under the Hood\n<p>Why do instance methods automatically receive <code>self</code> while static methods do not? The answer lies in Python's <strong>Descriptor Protocol</strong>.</p><h4>Functions are Descriptors:</h4><p>Standard Python functions implement the <code>__get__</code> method. When you access an ordinary function through an instance (<code>instance.func</code>), the function's <code>__get__</code> descriptor wraps the function in a <code>MethodType</code> object with <code>instance</code> bound as the first argument.</p><h4><code>@classmethod</code> and <code>@staticmethod</code> Descriptors:</h4><p>The <code>@classmethod</code> descriptor's <code>__get__</code> binds the class (<code>type(instance)</code> or the class itself). The <code>@staticmethod</code> descriptor's <code>__get__</code> returns the underlying plain function unmodified, with no bound arguments.</p>\n\n#### Enterprise Scale Context\nORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.\n\n#### Enterprise Scale Context\nORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.\n\n#### Enterprise Scale Context\nORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Comparing All Three Method Flavors in a Single Class",
-      "difficulty": "Beginner",
-      "problem": "Instance methods operate on specific objects, class methods update shared class state, and static methods execute self-contained helper logic.",
-      "solution": "class ServerNode:\n    default_cluster = \"us-east\"\n\n    def __init__(self, node_id, ip_address):\n        self.node_id = node_id\n        self.ip_address = ip_address\n\n    # 1. Instance method: reads/mutates self\n    def get_details(self):\n        return f\"Node {self.node_id} ({self.ip_address}) in {self.default_cluster}\"\n\n    # 2. Class method: receives class object cls\n    @classmethod\n    def set_cluster(cls, cluster_name):\n        cls.default_cluster = cluster_name\n\n    # 3. Static method: pure utility, no self or cls\n    @staticmethod\n    def is_valid_ip(ip):\n        parts = ip.split(\".\")\n        return len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts)\n\nnode = ServerNode(1, \"10.0.0.1\")\nprint(node.get_details())\nprint(\"IP Valid:\", ServerNode.is_valid_ip(\"10.0.0.1\"))\n\nServerNode.set_cluster(\"eu-west\")\nprint(\"After cluster update:\", node.get_details())",
-      "output": "Node 1 (10.0.0.1) in us-east\nIP Valid: True\nAfter cluster update: Node 1 (10.0.0.1) in eu-west",
-      "explanation": "Instance methods operate on specific objects, class methods update shared class state, and static methods execute self-contained helper logic."
+      "id": "predict-class-attribute",
+      "kind": "predict",
+      "title": "Predict class and instance attributes",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "class Lamp:\n    watts = 40\n\na = Lamp()\nb = Lamp()\na.watts = 60\nprint(a.watts, b.watts)\nLamp.watts = 25\nprint(a.watts, b.watts)\nprint(\"watts\" in vars(a), \"watts\" in vars(b))\n",
+      "expectedOutput": "60 40\n60 25\nTrue False",
+      "hints": [
+        "a.watts = 60 creates an attribute on a only.",
+        "b still finds the class attribute, so it sees the change to Lamp.watts."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Polymorphic Factory Methods across Subclasses",
-      "difficulty": "Intermediate",
-      "problem": "Because from_csv_line called cls() rather than Record(), calling it from TimestampedRecord properly constructed a TimestampedRecord instance.",
-      "solution": "class Record:\n    def __init__(self, key, value):\n        self.key = key\n        self.value = value\n\n    @classmethod\n    def from_csv_line(cls, line):\n        parts = [p.strip() for p in line.split(\",\")]\n        # Dynamically instantiate cls: supports subclasses!\n        return cls(parts[0], parts[1])\n\nclass TimestampedRecord(Record):\n    def __init__(self, key, value, timestamp=None):\n        super().__init__(key, value)\n        self.timestamp = timestamp or 1600000000\n\n# Invoking base factory from derived class\nrec = TimestampedRecord.from_csv_line(\"SESSION_ID, abc123xyz\")\n\nprint(\"Instance type:\", type(rec).__name__)\nprint(\"Is TimestampedRecord:\", isinstance(rec, TimestampedRecord))\nprint(f\"Key: {rec.key}, Value: {rec.value}, Timestamp: {rec.timestamp}\")",
-      "output": "Instance type: TimestampedRecord\nIs TimestampedRecord: True\nKey: SESSION_ID, Value: abc123xyz, Timestamp: 1600000000",
-      "explanation": "Because from_csv_line called cls() rather than Record(), calling it from TimestampedRecord properly constructed a TimestampedRecord instance."
+      "id": "write-rectangle-methods",
+      "kind": "write",
+      "title": "Rectangle constructors",
+      "prompt": "<p>Write a class <code>Rectangle(width, height)</code> with an <code>area()</code> method, a class method <code>square(side)</code> that builds a rectangle with equal sides, and a static method <code>is_valid(width, height)</code> that returns True when both are positive. Print <code>Rectangle.square(3).area()</code>, <code>Rectangle(2, 5).area()</code>, <code>Rectangle.is_valid(2, 0)</code> and <code>Rectangle.is_valid(1, 1)</code>.</p>",
+      "starter": "# Define Rectangle, then print the four values\n",
+      "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    @classmethod\n    def square(cls, side):\n        return cls(side, side)\n\n    @staticmethod\n    def is_valid(width, height):\n        return width > 0 and height > 0\n\nprint(Rectangle.square(3).area())\nprint(Rectangle(2, 5).area())\nprint(Rectangle.is_valid(2, 0))\nprint(Rectangle.is_valid(1, 1))\n",
+      "expectedOutput": "9\n10\nFalse\nTrue",
+      "hints": [
+        "square is a @classmethod that returns cls(side, side).",
+        "is_valid is a @staticmethod with no self or cls."
+      ],
+      "tests": "class Tile(Rectangle):\n    pass\n\nassert type(Tile.square(2)) is Tile, \"square should use cls so subclasses get their own type.\"\nassert Rectangle(1, 1).is_valid(3, 4), \"is_valid should also work when called on an object.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Introspecting Method Binding Types at Runtime",
-      "difficulty": "Advanced",
-      "problem": "obj.instance_method creates a bound method, whereas static_method always returns an unbound plain function.",
-      "solution": "class Inspector:\n    def instance_method(self):\n        pass\n\n    @classmethod\n    def class_method(cls):\n        pass\n\n    @staticmethod\n    def static_method():\n        pass\n\nobj = Inspector()\n\nprint(\"Instance method accessed on class:\", type(Inspector.instance_method).__name__)\nprint(\"Instance method accessed on obj:\", type(obj.instance_method).__name__)\nprint(\"Class method accessed on class:\", type(Inspector.class_method).__name__)\nprint(\"Class method accessed on obj:\", type(obj.class_method).__name__)\nprint(\"Static method accessed on class:\", type(Inspector.static_method).__name__)\nprint(\"Static method accessed on obj:\", type(obj.static_method).__name__)",
-      "output": "Instance method accessed on class: function\nInstance method accessed on obj: method\nClass method accessed on class: method\nClass method accessed on obj: method\nStatic method accessed on class: function\nStatic method accessed on obj: function",
-      "explanation": "obj.instance_method creates a bound method, whereas static_method always returns an unbound plain function."
+      "id": "complete-classmethod",
+      "kind": "complete",
+      "title": "Complete the constructor",
+      "prompt": "<p>Replace <code>___</code> with the decorator that makes <code>from_pair</code> receive the class, so the program prints <code>3:45</code>.</p>",
+      "starter": "class Clock:\n    def __init__(self, minutes):\n        self.minutes = minutes\n\n    ___\n    def from_pair(cls, hours, minutes):\n        return cls(hours * 60 + minutes)\n\n    def show(self):\n        return f\"{self.minutes // 60}:{self.minutes % 60:02}\"\n\nprint(Clock.from_pair(3, 45).show())\n",
+      "solution": "class Clock:\n    def __init__(self, minutes):\n        self.minutes = minutes\n\n    @classmethod\n    def from_pair(cls, hours, minutes):\n        return cls(hours * 60 + minutes)\n\n    def show(self):\n        return f\"{self.minutes // 60}:{self.minutes % 60:02}\"\n\nprint(Clock.from_pair(3, 45).show())\n",
+      "expectedOutput": "3:45",
+      "hints": [
+        "The first parameter is cls, so the method must receive the class.",
+        "@classmethod"
+      ]
+    },
+    {
+      "id": "fix-hardcoded-class",
+      "kind": "fix",
+      "title": "Fix the subclass constructor",
+      "prompt": "<p><code>Member.from_email</code> should build a <code>Member</code>, so the program prints <code>Member ana</code>, but it prints <code>User ana</code>. Fix the class method.</p>",
+      "starter": "class User:\n    def __init__(self, name):\n        self.name = name\n\n    @classmethod\n    def from_email(cls, email):\n        return User(email.split(\"@\")[0])\n\nclass Member(User):\n    pass\n\nm = Member.from_email(\"ana@example.com\")\nprint(type(m).__name__, m.name)\n",
+      "solution": "class User:\n    def __init__(self, name):\n        self.name = name\n\n    @classmethod\n    def from_email(cls, email):\n        return cls(email.split(\"@\")[0])\n\nclass Member(User):\n    pass\n\nm = Member.from_email(\"ana@example.com\")\nprint(type(m).__name__, m.name)\n",
+      "expectedOutput": "Member ana",
+      "hints": [
+        "cls is the class the method was called on.",
+        "return cls(...) instead of User(...)."
+      ]
+    },
+    {
+      "id": "trace-class-counter",
+      "kind": "trace",
+      "title": "Trace a class-wide counter",
+      "prompt": "<p>Each row shows <code>name</code> and <code>count</code> each time one of them changes, once both exist.</p>",
+      "starter": "class Ticket:\n    issued = 0\n\n    def __init__(self, name):\n        self.name = name\n        Ticket.issued += 1\n\nfor name in [\"ana\", \"ben\", \"cai\"]:\n    ticket = Ticket(name)\n    count = Ticket.issued\n",
+      "hints": [
+        "count first exists after the first ticket is made.",
+        "Every ticket adds one to the same class attribute."
+      ],
+      "trace": {
+        "columns": [
+          "name",
+          "count"
+        ],
+        "rows": [
+          [
+            "'ana'",
+            "1"
+          ],
+          [
+            "'ben'",
+            "1"
+          ],
+          [
+            "'ben'",
+            "2"
+          ],
+          [
+            "'cai'",
+            "2"
+          ],
+          [
+            "'cai'",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-to-classmethod",
+      "kind": "refactor",
+      "title": "Move the helper into the class",
+      "prompt": "<p>This code works, but building a <code>Product</code> from a CSV line lives in a separate function. Replace <code>make_product</code> with a class method <code>Product.from_csv(line)</code> that uses <code>cls</code>, and call it instead. The output must not change.</p>",
+      "starter": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\ndef make_product(line):\n    name, price = line.split(\",\")\n    return Product(name, float(price))\n\nfor line in [\"pen,1.5\", \"ink,4.25\"]:\n    p = make_product(line)\n    print(p.name, p.price)\n",
+      "solution": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    @classmethod\n    def from_csv(cls, line):\n        name, price = line.split(\",\")\n        return cls(name, float(price))\n\nfor line in [\"pen,1.5\", \"ink,4.25\"]:\n    p = Product.from_csv(line)\n    print(p.name, p.price)\n",
+      "expectedOutput": "pen 1.5\nink 4.25",
+      "hints": [
+        "Indent the function into the class and add @classmethod.",
+        "Its first parameter becomes cls, and Product(...) becomes cls(...)."
+      ],
+      "rule": "A @classmethod from_csv builds the product with cls; there is no make_product function.",
+      "requires": [
+        "@classmethod",
+        "def from_csv\\(cls,",
+        "return cls\\(",
+        "Product\\.from_csv\\("
+      ],
+      "forbids": [
+        "make_product"
+      ]
+    },
+    {
+      "id": "price-catalog",
+      "kind": "challenge",
+      "title": "A product catalogue",
+      "prompt": "<p>Write a class <code>Item(name, cents)</code> with a class attribute <code>catalog</code> (a dictionary from name to item, filled in <code>__init__</code>), a static method <code>parse_price(text)</code> that turns <code>\"$3.50\"</code> into <code>350</code>, a class method <code>from_label(label)</code> for labels like <code>\"tea: $2.75\"</code>, and a class method <code>cheapest()</code> returning the item with the fewest cents. The program should print:</p><pre>3 items\ncheapest: gum 95\ntea 275</pre>",
+      "starter": "# Define Item\n\nfor label in [\"tea: $2.75\", \"cake: $4.10\", \"gum: $0.95\"]:\n    Item.from_label(label)\nprint(len(Item.catalog), \"items\")\nbest = Item.cheapest()\nprint(\"cheapest:\", best.name, best.cents)\nprint(\"tea\", Item.catalog[\"tea\"].cents)\n",
+      "solution": "class Item:\n    catalog = {}\n\n    def __init__(self, name, cents):\n        self.name = name\n        self.cents = cents\n        Item.catalog[name] = self\n\n    @staticmethod\n    def parse_price(text):\n        dollars, cents = text.strip().lstrip(\"$\").split(\".\")\n        return int(dollars) * 100 + int(cents)\n\n    @classmethod\n    def from_label(cls, label):\n        name, price = label.split(\":\")\n        return cls(name.strip(), cls.parse_price(price))\n\n    @classmethod\n    def cheapest(cls):\n        return min(cls.catalog.values(), key=lambda item: item.cents)\n\nfor label in [\"tea: $2.75\", \"cake: $4.10\", \"gum: $0.95\"]:\n    Item.from_label(label)\nprint(len(Item.catalog), \"items\")\nbest = Item.cheapest()\nprint(\"cheapest:\", best.name, best.cents)\nprint(\"tea\", Item.catalog[\"tea\"].cents)\n",
+      "expectedOutput": "3 items\ncheapest: gum 95\ntea 275",
+      "hints": [
+        "catalog is shared on purpose here, so a class attribute is right.",
+        "parse_price: strip the $, split on the dot, and combine dollars * 100 + cents.",
+        "cheapest can use min with key=lambda item: item.cents."
+      ],
+      "tests": "assert Item.parse_price(\"$10.05\") == 1005, \"parse_price should handle two-digit dollars.\"\nassert isinstance(Item.from_label(\"pen: $1.00\"), Item), \"from_label should return the new item.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Instance, Class & Static Methods",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = instance__class___static_methods_val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "class MathHelper:\n    @staticmethod\n    def is_even(number):\n        return number % 2 == 0\n\nprint(\"Is 10 even?\", MathHelper.is_even(10))",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "ORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "ORM libraries (SQLAlchemy, Django ORM) use @classmethod factory constructors to parse database rows into typed models."
-    }
-  ],
-  "key_takeaways": [
-    "Instance methods take self and operate on specific object instance state.",
-    "Class methods (@classmethod) take cls and can mutate class state or serve as alternative constructors.",
-    "Always construct instances using cls(*args) in class methods to support derived subclass inheritance.",
-    "Static methods (@staticmethod) take no implicit first argument and act as cohesive namespace helpers.",
-    "Both class methods and static methods can be called on either the class directly or on an instance.",
-    "Python's descriptor protocol (__get__) dynamically transforms functions into bound methods."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

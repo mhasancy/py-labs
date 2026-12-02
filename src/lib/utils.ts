@@ -1,6 +1,20 @@
 import { clsx } from "clsx";
 import type { ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * The app's own type and space steps (app/system.css). Without this list
+ * tailwind-merge takes `text-title` for a colour and drops it as soon as a
+ * real text colour follows in the same `cn()` call.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["code", "item", "figure", "lede", "subtitle", "title", "headline", "page", "display", "hero", "close", "md", "2xs", "3xs"],
+      spacing: ["panel", "block", "group", "section", "band", "column", "affix", "gutter"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

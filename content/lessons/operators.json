@@ -1,613 +1,580 @@
 {
+  "id": "operators",
+  "title": "Operators & Expressions",
+  "summary": "Calculate with arithmetic operators, compare values, combine conditions with and, or and not, check membership with in, and know the order Python applies them in.",
+  "minutes": 8,
+  "exercise": {
+    "prompt": "<p>Set <code>apples</code> to 23 and <code>boxes</code> to 5. Print how many whole apples go in each box, then print the number left over.</p><p>Expected output:</p><p><code>4<br>3</code></p>",
+    "starter": "# Write your code below\n",
+    "solution": "apples = 23\nboxes = 5\nprint(apples // boxes)\nprint(apples % boxes)\n",
+    "expectedOutput": "4\n3",
+    "hints": [
+      "Whole-number division and remainders use two different operators.",
+      "Use // for the whole apples per box and % for what remains.",
+      "Print apples // boxes, then print apples % boxes."
+    ],
+    "tests": "assert globals().get(\"apples\") == 23, \"Set apples to 23 before doing the division.\"\nassert globals().get(\"boxes\") == 5, \"Set boxes to 5 before doing the division.\"\nassert LINES == [\"4\", \"3\"], \"Print 4 first for the whole apples per box, then 3 for the apples left over.\"\n"
+  },
   "lesson_id": "operators",
   "module_id": "flow",
-  "title": "Operators & Expressions",
+  "module": "flow",
+  "readingTime": 8,
   "enriched_content": {
-    "learning_objectives": [
-      "Master the 7 Python arithmetic operators (+, -, *, /, //, %, **), understanding the critical distinction between true float division and integer floor division.",
-      "Apply augmented assignment operators (+=, -=, *=, /=, //=, %=, **=) to update variables in place cleanly without code duplication.",
-      "Formulate relational comparisons (==, !=, <, >, <=, >=) and chained comparison syntax (e.g. 18 <= age < 65) to express multi-boundary constraints.",
-      "Analyze short-circuit evaluation semantics for logical operators (and, or, not), predicting exact return values for non-boolean truthy and falsy operands.",
-      "Distinguish between value equality (==) and object identity (is), using 'is' and 'is not' exclusively for singleton checks like None.",
-      "Employ membership operators (in, not in) to query sequences (strings, lists, tuples) and hash tables (dictionaries, sets)."
+    "title": "Arithmetic, Assignment & Bitwise Operators: Complete Guide",
+    "prerequisites": [
+      "data-types-conversion"
     ],
-    "why_this_matters": "Operators are the computational lifeblood of every software application on Earth. From financial transaction fraud evaluation at Visa and algorithmic market risk hedging on Wall Street to autonomous obstacle avoidance at Tesla, operators compute measurements, enforce business constraints, and direct control flow. Misunderstanding operator nuances—such as floor division with negative numbers, floating-point equality comparisons, or short-circuit evaluation return values—leads to subtle production bugs that evade unit test suites. Essential for Backend Software Engineers, Quantitative Developers, and Systems Programmers.",
-    "time_estimate_minutes": 15,
-    "concept_explanation": "### 1.1 What Are Python Operators?\nIn computer programming, an **operator** is a specialized symbol or keyword that instructs the interpreter to perform a specific mathematical, relational, or logical computation upon one or more inputs. The data inputs passed to an operator are called **operands**.\n\nPython organizes operators into distinct semantic families:\n1. **Arithmetic Operators:** Perform mathematical calculations (`+`, `-`, `*`, `/`, `//`, `%`, `**`).\n2. **Assignment & Augmented Operators:** Assign and update variable bindings in place (`=`, `+=`, `-=`, `*=`, etc.).\n3. **Comparison Operators:** Test relational boundaries between values, evaluating strictly to `True` or `False` (`==`, `!=`, `<`, `>`, `<=`, `>=`).\n4. **Logical Operators:** Combine multiple conditional propositions with short-circuiting logic (`and`, `or`, `not`).\n5. **Identity Operators:** Check whether two references point to the exact same physical memory location (`is`, `is not`).\n6. **Membership Operators:** Test whether an element exists within an iterable container (`in`, `not in`).\n\n### 1.2 How It Works (Under the Hood)\nPython's object-oriented architecture implements operators through a mechanism called **special method dispatch** (often called *dunder* or *magic* methods):\n\n1. **Operator Overloading Protocol:** When you write `a + b`, CPython does not hard-code integer addition at the parser level. Instead, the runtime evaluates `type(a).__add__(a, b)`. If `a` does not implement `__add__` for `b`'s type (returning `NotImplemented`), CPython flips the operands and tries `type(b).__radd__(b, a)`. If neither operand knows how to add the two types, Python raises a `TypeError`.\n2. **Floor Division & Modulo Floor Rule:** In Python, integer floor division (`//`) and modulus (`%`) follow **Knuth's floored division rule**, rounding towards negative infinity ($-\\\\infty$), rather than truncating towards zero as in C or Java. The fundamental invariant is always preserved: `a == (a // b) * b + (a % b)`. This is why `-7 // 2` evaluates to `-4` (since $-4 \\times 2 = -8$, with a positive remainder of `1`), ensuring that `a % b` always has the same sign as the divisor `b`.\n3. **Short-Circuit Evaluation Bytecode:** Logical operators `and` and `or` do not invoke dunder methods; they are compiled directly into conditional jump bytecodes: `JUMP_IF_FALSE_OR_POP` and `JUMP_IF_TRUE_OR_POP`. If the left operand of an `or` is truthy, CPython immediately returns that operand without evaluating the right operand at all! This is why `val = cache_data or fetch_from_db()` works as an idiomatic fallback.\n4. **Chained Comparisons:** When you write `0 < x < 100`, Python translates the expression into `(0 < x) and (x < 100)`, with one crucial guarantee: the middle operand `x` is evaluated **only once**.\n\n### 1.3 When to Use It\n- Use `//` and `%` together for chunking, pagination offsets, circular grid navigation, and time unit conversions (converting total seconds into hours, minutes, and seconds).\n- Use chained comparisons (e.g. `10 <= temperature <= 35`) for concise range validation.\n- Use short-circuiting `or` for clean fallback defaults: `timeout = user_timeout or DEFAULT_TIMEOUT`.\n- Use `is None` and `is not None` for checking optional function arguments and database query returns.\n- Use `in` to verify key presence in dictionaries before querying, avoiding `KeyError`.\n\n### 1.4 When NOT to Use It\n- **Never Use == to Compare with None:** Always write `if x is None:`, never `if x == None:`. Custom classes can override `__eq__` to return false positives, but `is` checks physical object identity.\n- **Never Use == to Compare Floating-Point Numbers:** Because of binary floating-point representation, expressions like `0.1 + 0.2 == 0.3` evaluate to `False`. Use `math.isclose()` instead.\n- **Avoid Confusing 'is' with '==':** Never write `if name is \"admin\":` or `if count is 1000:`. While small integers and interned strings may happen to share IDs, `is` checks memory address, not value equality.\n\n### 1.5 Visual Diagram\n```\nArithmetic Dispatch Mechanism:\nUser Code: x + y\n       |\n       v\n+-------------------------------------------------------------+\n| 1. Try: type(x).__add__(x, y)                               |\n|    Returns value? -> Done!                                  |\n|    Returns NotImplemented? -> Fall through to step 2        |\n+-------------------------------------------------------------+\n       |\n       v\n+-------------------------------------------------------------+\n| 2. Try: type(y).__radd__(y, x)                              |\n|    Returns value? -> Done!                                  |\n|    Returns NotImplemented? -> Raise TypeError               |\n+-------------------------------------------------------------+\n\nShort-Circuit Bytecode Execution (a or b):\n[ Evaluate Expression 'a' ]\n            |\n     Is 'a' Truthy?\n     /          \\\n   YES           NO\n   /              \\\n[ Return 'a' ]   [ Evaluate and Return 'b' ]\n(b is NEVER run) \n```",
-    "syntax_reference": "```python\n# 1. Standard arithmetic operations\nadd = 10 + 5       # 15\nsub = 20 - 8       # 12\nmul = 6 * 7        # 42\nexp = 2 ** 8       # 256 (power)\n\n# 2. Division: true float vs floor integer\ntrue_div = 15 / 4  # 3.75 (always float)\nfloor_div = 15 // 4 # 3 (integer quotient, rounded towards -inf)\nmod = 15 % 4       # 3 (remainder)\n\n# 3. Floor division with negative numbers (rounds down towards -inf)\nneg_floor = -7 // 2  # -4 (NOT -3!)\nneg_mod = -7 % 2    # 1\n\n# 4. Augmented assignments\ncount = 10\ncount += 5   # 15\ncount *= 2   # 30\ncount //= 4  # 7\ncount %= 3   # 1\ncount **= 4  # 1\n\n# 5. Relational comparison operators\nprint(10 == 10)  # True (equal value)\nprint(10 != 5)   # True (not equal)\nprint(15 > 10)   # True (greater than)\nprint(8 <= 8)    # True (less than or equal)\n\n# 6. Chained comparison (evaluated once from left to right)\nage = 28\nprint(18 <= age < 65)  # True\n\n# 7. Logical operators with short-circuiting\nis_active = True\nhas_permission = False\nprint(is_active and has_permission)  # False\nprint(is_active or has_permission)   # True\nprint(not is_active)                 # False\n\n# 8. Short-circuit returning non-boolean operands\nusername = \"\" or \"guest_user\"  # \"guest_user\" (first truthy)\nuser_id = 1042 or \"guest\"     # 1042\nverified = \"Alex\" and 200      # 200 (both truthy, returns second)\n\n# 9. Membership testing (in, not in)\nvalid_roles = [\"admin\", \"editor\", \"viewer\"]\nprint(\"editor\" in valid_roles)       # True\nprint(\"superuser\" not in valid_roles) # True\nprint(\"py\" in \"python\")              # True (substring check)\n\n# 10. Identity checking (is, is not)\nresult = None\nprint(result is None)      # True (correct singleton check)\nprint(result is not None)  # False\n```",
+    "learning_objectives": [
+      "Use the arithmetic operators, including floor division //, remainder % and power **.",
+      "Compare values with ==, !=, <, >, <= and >= and read the True or False result.",
+      "Combine conditions with and, or and not, and test membership with in.",
+      "Predict the order of operations and use parentheses to control it."
+    ],
+    "why_this_matters": "Operators are the verbs of a program. Splitting a bill, checking whether someone is old enough to sign up, or finding out whether a number is even all come down to one or two operators. Knowing exactly which one runs first is what separates a correct answer from one that is almost right.",
+    "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Python as a calculator",
+        "intro": "Operators are the symbols that do the work: they calculate, compare and combine values.",
+        "cards": [
+          {
+            "icon": "cpu",
+            "title": "Calculate",
+            "body": "`+ - * /` work like on a calculator. `//` keeps the whole part, `%` gives the leftover and `**` is a power."
+          },
+          {
+            "icon": "brain",
+            "title": "Compare",
+            "body": "`== != < > <= >=` ask a question and answer `True` or `False`."
+          },
+          {
+            "icon": "zap",
+            "title": "Combine",
+            "body": "`and`, `or` and `not` join several True-or-False answers into one."
+          },
+          {
+            "icon": "book",
+            "title": "Order",
+            "body": "Brackets first, then `**`, then `* / // %`, then `+ -`, then comparisons. Same idea as in maths."
+          }
+        ],
+        "more": {
+          "title": "Operators at work",
+          "intro": "A few symbols do a surprising amount of everyday work.",
+          "cards": [
+            {
+              "icon": "repeat",
+              "title": "Clocks",
+              "body": "`%` wraps time around: 26 hours is 2 o'clock the next day, because `26 % 24` is 2."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Games",
+              "body": "`score >= 100` decides when the next world unlocks."
+            },
+            {
+              "icon": "heart",
+              "title": "Shops",
+              "body": "`price * quantity` fills the basket total, and a comparison checks for free delivery."
+            },
+            {
+              "icon": "globe",
+              "title": "Search boxes",
+              "body": "`\"cat\" in title` checks whether a word appears in the text you are searching."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-expression",
+        "nav": "Inside a line",
+        "title": "Which part goes first?",
+        "intro": "One line, three operators. Tap each part to see the order Python works in.",
+        "code": "print(7 + 3 * 2 > 12)",
+        "output": "True",
+        "parts": [
+          {
+            "text": "print",
+            "kind": "builtin",
+            "label": "show",
+            "note": "Shows the final answer, after everything inside the brackets is worked out."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "7 ",
+            "kind": "number"
+          },
+          {
+            "text": "+ ",
+            "kind": "operator",
+            "label": "second",
+            "note": "Adding waits for the multiplying: 7 + 6 is 13."
+          },
+          {
+            "text": "3 ",
+            "kind": "number"
+          },
+          {
+            "text": "* ",
+            "kind": "operator",
+            "label": "first",
+            "note": "Multiplying comes before adding, so 3 * 2 is worked out first and makes 6."
+          },
+          {
+            "text": "2 ",
+            "kind": "number"
+          },
+          {
+            "text": "> ",
+            "kind": "operator",
+            "label": "last",
+            "note": "Comparisons come after all the maths. Is 13 bigger than 12? Yes, so the answer is `True`."
+          },
+          {
+            "text": "12",
+            "kind": "number"
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Calculate, compare, combine",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Calculator",
+            "icon": "cpu",
+            "about": "The four everyday operators. Notice `/` always gives a decimal.",
+            "code": "print(7 + 2)\nprint(7 - 2)\nprint(7 * 2)\nprint(7 / 2)",
+            "task": "Work out how many seconds are in a day with one line of `*`."
+          },
+          {
+            "label": "Share sweets",
+            "icon": "heart",
+            "about": "`//` says how many each person gets, `%` says how many are left over.",
+            "code": "sweets = 23\nchildren = 4\nprint(\"Each gets\", sweets // children)\nprint(\"Left over\", sweets % children)",
+            "task": "Change the number of children so that nothing is left over."
+          },
+          {
+            "label": "Powers",
+            "icon": "rocket",
+            "about": "`**` multiplies a number by itself again and again.",
+            "code": "print(2 ** 10)\nprint(10 ** 3)\nprint(5 ** 2)",
+            "task": "Find the smallest power of 2 that is bigger than one million."
+          },
+          {
+            "label": "Compare",
+            "icon": "brain",
+            "about": "Each comparison answers `True` or `False`.",
+            "code": "age = 12\nprint(age > 10)\nprint(age == 12)\nprint(age != 12)\nprint(age <= 9)",
+            "task": "Change `age` so that every line prints the opposite answer."
+          },
+          {
+            "label": "Combine",
+            "icon": "zap",
+            "about": "`and` needs both sides True, `or` needs at least one, `not` flips the answer.",
+            "code": "has_ticket = True\nage = 12\nprint(has_ticket and age >= 12)\nprint(has_ticket or age >= 18)\nprint(not has_ticket)",
+            "task": "Set `has_ticket` to `False`. Predict all three lines before you run."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This program shares a pizza between friends. Run it and read Python's message.",
+            "code": "slices = 8\nfriends = 0\nprint(slices / friends)",
+            "task": "Press Run, read the last line of the red message, then fix the number of friends.",
+            "tip": "Sharing between nobody has no answer, so Python stops with `ZeroDivisionError`. Any number of friends above 0 works."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch apples go into bags",
+        "intro": "Press Step to run one line at a time. Each bag holds 5 apples.",
+        "code": "apples = 17\nbags = apples // 5\nleft = apples % 5\nfull = bags * 5 + left == apples\nprint(bags, \"bags,\", left, \"left\")\nprint(full)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Start with 17 apples.",
+            "vars": {
+              "apples": "17"
+            }
+          },
+          {
+            "line": 2,
+            "note": "`//` keeps only the whole part: 17 // 5 is 3 full bags.",
+            "vars": {
+              "apples": "17",
+              "bags": "3"
+            }
+          },
+          {
+            "line": 3,
+            "note": "`%` keeps only the leftover: 17 % 5 is 2.",
+            "vars": {
+              "apples": "17",
+              "bags": "3",
+              "left": "2"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Maths first, comparison last: 3 * 5 + 2 is 17, and 17 == 17 is `True`.",
+            "vars": {
+              "apples": "17",
+              "bags": "3",
+              "left": "2",
+              "full": "True"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Shows the bags and the leftover.",
+            "output": "3 bags, 2 left",
+            "vars": {
+              "apples": "17",
+              "bags": "3",
+              "left": "2",
+              "full": "True"
+            }
+          },
+          {
+            "line": 6,
+            "note": "`True`: no apples went missing. Then the program ends.",
+            "output": "True",
+            "vars": {
+              "apples": "17",
+              "bags": "3",
+              "left": "2",
+              "full": "True"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Odd or even?",
+            "code": "print(9 % 2)",
+            "options": [
+              "0",
+              "1",
+              "4.5"
+            ],
+            "answer": 1,
+            "explain": "9 split into twos leaves 1 over. Any odd number gives 1 here, any even number gives 0."
+          },
+          {
+            "q": "What does this print?",
+            "code": "print(1 + 2 * 5)",
+            "options": [
+              "15",
+              "11",
+              "13"
+            ],
+            "answer": 1,
+            "explain": "`*` goes before `+`: 2 * 5 is 10, then 1 + 10 is 11. Write `(1 + 2) * 5` to get 15."
+          },
+          {
+            "q": "Are these equal?",
+            "code": "print(5 == 5.0)",
+            "options": [
+              "True",
+              "False"
+            ],
+            "answer": 0,
+            "explain": "`==` compares the values, and 5 and 5.0 are the same amount."
+          },
+          {
+            "q": "Is the word inside?",
+            "code": "print(\"cat\" in \"concatenate\")",
+            "options": [
+              "True",
+              "False"
+            ],
+            "answer": 0,
+            "explain": "`in` looks for the letters anywhere in the text: con-cat-enate."
+          },
+          {
+            "q": "What does this print?",
+            "code": "print(not 3 > 5)",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`3 > 5` is `False` first, then `not` flips it to `True`."
+          },
+          {
+            "q": "Can you chain comparisons?",
+            "code": "print(1 < 5 < 10)",
+            "options": [
+              "True",
+              "False",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "Python reads it like maths: 1 is less than 5, and 5 is less than 10."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common operator misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "`%` means percent.",
+            "truth": "In Python `%` gives the remainder after dividing. For a percentage, divide by 100 yourself."
+          },
+          {
+            "myth": "Dividing whole numbers gives a whole number.",
+            "truth": "`/` always gives a decimal, so `8 / 2` is 4.0. Use `//` when you want a whole number."
+          },
+          {
+            "myth": "Python works left to right, like reading.",
+            "truth": "It follows an order like maths: `**`, then `* / // %`, then `+ -`. Brackets beat everything."
+          },
+          {
+            "myth": "`True` and `False` are just words.",
+            "truth": "They are real values that every comparison makes. You can store them in a name, like `is_open = 5 > 3`."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Calculating, comparing and combining\n\nAn **expression** is any piece of code that Python can work out to a value, such as `3 + 4` or `price * 2`. The symbols that do the work are **operators**, and the values they work on are **operands**.\n\n### Arithmetic\n\nYou already know `+`, `-`, `*` and `/`. Python adds three more that turn out to be surprisingly useful.\n\n```python\nprint(17 / 5)    # 3.4   true division, always a float\nprint(17 // 5)   # 3     floor division, whole number of times\nprint(17 % 5)    # 2     remainder after dividing\nprint(2 ** 5)    # 32    power: 2 to the 5th\n```\n\nThink of `//` and `%` as a pair. If you share 17 sweets among 5 children, each child gets `17 // 5`, which is 3, and `17 % 5`, which is 2, are left over. The remainder operator is also the standard way to test whether a number is even: `n % 2` is 0 for even numbers and 1 for odd ones. It is handy for converting units too: 135 minutes is `135 // 60` hours and `135 % 60` minutes.\n\nIf either operand is a float, the result of `+`, `-`, `*`, `//` and `%` is a float as well, so `7.0 // 2` is `3.0`.\n\n### Comparisons\n\nA **comparison** asks a question and answers with a bool, `True` or `False`.\n\n```python\nage = 15\nprint(age == 15)   # equal to\nprint(age != 15)   # not equal to\nprint(age >= 18)   # greater than or equal to\nprint(3 < age < 20)\n```\n\nThis prints `True`, `False`, `False` and `True`. The last line shows a Python nicety: comparisons can be chained, so `3 < age < 20` means \"age is between 3 and 20\". Remember that `=` assigns and `==` compares; mixing them up is one of the most common early mistakes.\n\nStrings can be compared too. `==` checks that two strings are exactly the same, including capital letters, so `\"Yes\" == \"yes\"` is `False`. `<` and `>` compare strings in dictionary order, letter by letter, so `\"apple\" < \"banana\"` is `True`. Be careful: every capital letter sorts before every lowercase one, so `\"Zebra\" < \"apple\"` is also `True`. Comparing a number with a string using `<` is a `TypeError`, because Python has no sensible order between them, while `==` simply answers `False`.\n\n### Operators with assignment\n\nEvery arithmetic operator has an augmented form you met in the variables lesson: `+=`, `-=`, `*=`, `/=`, `//=`, `%=` and `**=`. Each one reads the variable, applies the operator with the value on the right and stores the result back, so `pages //= 2` halves a page count and keeps it whole.\n\n### Combining conditions\n\nThree **logical operators** combine bools.\n\n- `a and b` is `True` only when both are true.\n- `a or b` is `True` when at least one is true.\n- `not a` flips `True` to `False` and back.\n\n```python\nage = 20\nhas_ticket = True\nprint(age >= 18 and has_ticket)\nprint(age < 12 or age > 65)\nprint(not has_ticket)\n```\n\nOutput: `True`, `False`, `False`. Python is lazy in a helpful way: with `and`, if the left side is already false it does not look at the right side, and with `or`, if the left side is already true it stops there. This is called **short-circuit** evaluation.\n\n### Membership and identity\n\n`in` checks whether one value is inside another. For strings it looks for a piece of text: `\"cat\" in \"concatenate\"` is `True`. You will use `in` with lists and dictionaries later. `not in` is the opposite.\n\n`is` checks whether two names refer to the very same object, which is different from being equal. Its everyday use is checking for the special value `None`, which means \"no value\": write `result is None`, not `result == None`. For numbers and strings, always compare with `==`.\n\n### Order of operations\n\nWhen an expression mixes operators, Python applies them in a fixed order called **precedence**. From first to last:\n\n1. Parentheses `( )`\n2. Power `**`\n3. Multiplication and division: `*`, `/`, `//`, `%`\n4. Addition and subtraction: `+`, `-`\n5. Comparisons: `==`, `!=`, `<`, `>`, `<=`, `>=`, `in`, `is`\n6. `not`, then `and`, then `or`\n\nOperators at the same level run left to right, so `10 - 4 - 3` is `3`. Power is the one exception: it runs right to left, so `2 ** 3 ** 2` is `2 ** 9`, which is 512.\n\n```python\nprint(2 + 3 * 4)       # 14: * before +\nprint((2 + 3) * 4)     # 20: parentheses first\nprint(-3 ** 2)         # -9: ** before the minus sign\n```\n\nThe order of logical operators matters as well. `not` binds tighter than `and`, and `and` binds tighter than `or`, so `True or False and False` is `True`, because the `and` runs first. When an expression mixes several operators, add parentheses even when they are not strictly needed. They cost nothing and make the intended order obvious to every reader, including you in a month.\n\nA classic precedence bug is the average of two numbers. `a + b / 2` divides only `b` by two. The correct version is `(a + b) / 2`.",
+    "syntax_reference": "+  -  *  /         # add, subtract, multiply, divide (float)\n//  %  **          # floor division, remainder, power\n==  !=  <  >  <=  >=   # comparisons give True or False\nand  or  not       # combine bools\n\"a\" in \"cat\"       # membership\nx is None          # identity, for None checks\n(a + b) / 2        # parentheses control the order\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): E-Commerce Catalog Pagination and Remainder Partition Engine",
+        "title": "Converting minutes to hours and minutes",
         "difficulty": "Beginner",
-        "problem": "Create a catalog pagination engine that takes a total item count and page size limit. Compute total full pages, remaining items on the final partial page, and the total page count using floor division and modulus.",
-        "solution": "# E-commerce pagination and cart partition\ntotal_items = 53\nitems_per_page = 10\n\n# Calculate total pages needed\nfull_pages = total_items // items_per_page\nremainder_items = total_items % items_per_page\ntotal_pages = full_pages + (1 if remainder_items > 0 else 0)\n\nprint(\"Total Items in Catalog:\", total_items)\nprint(\"Full Pages:\", full_pages)\nprint(\"Remainder Items on Last Page:\", remainder_items)\nprint(\"Total Pages to Render:\", total_pages)\n",
-        "output": "Total Items in Catalog: 53\nFull Pages: 5\nRemainder Items on Last Page: 3\nTotal Pages to Render: 6\n",
-        "explanation": "Pagination is a classic application of arithmetic operators in web backends. The floor division operator `total_items // items_per_page` computes the exact number of completely saturated pages (5 pages of 10 items).\n\nThe modulus operator `total_items % items_per_page` computes the remainder of the division. If the remainder is greater than zero, one additional partial page is required to display the remaining 3 items.\n\nCombining `//` and `%` ensures that database pagination queries (`LIMIT 10 OFFSET 50`) never omit trailing records or produce out-of-range empty pages."
+        "problem": "A film lasts 135 minutes. Show it as hours and minutes, and say whether the length in minutes is an even number.",
+        "solution": "film = 135\nhours = film // 60\nminutes = film % 60\nprint(hours, \"h\", minutes, \"min\")\nprint(\"Even length:\", film % 2 == 0)\n",
+        "output": "2 h 15 min\nEven length: False",
+        "explanation": "`//` counts whole hours and `%` gives the minutes left over, the same pair you would use for sweets and children. `film % 2 == 0` is a comparison, so it prints a bool. Because `%` runs before `==`, no parentheses are needed, though adding them would not hurt."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Financial Loan Eligibility Rules Engine with Chained Comparisons",
-        "difficulty": "Intermediate",
-        "problem": "Build an automated loan qualification function that enforces multi-variable lending rules: applicant age must be between 21 and 65, credit score at least 680, income at least $45,000, and no prior bankruptcies. Leverage chained comparisons and short-circuit logic.",
-        "solution": "def evaluate_loan_application(age: int, credit_score: int, income: float, has_bankruptcies: bool) -> bool:\n    \"\"\"Evaluate applicant eligibility using chained comparisons and short-circuit logic.\"\"\"\n    # Eligible if age is between 21 and 65 (chained), score >= 680, income >= 45k, and no bankruptcies\n    return (\n        21 <= age <= 65 and\n        credit_score >= 680 and\n        income >= 45_000.0 and\n        not has_bankruptcies\n    )\n\napp1 = evaluate_loan_application(28, 720, 65000.0, False)\napp2 = evaluate_loan_application(19, 750, 80000.0, False)  # Age check fails immediately\napp3 = evaluate_loan_application(45, 650, 90000.0, False)  # Score check fails\n\nprint(\"Applicant 1 Approved:\", app1)\nprint(\"Applicant 2 Approved (Underage):\", app2)\nprint(\"Applicant 3 Approved (Low Credit):\", app3)\n",
-        "output": "Applicant 1 Approved: True\nApplicant 2 Approved (Underage): False\nApplicant 3 Approved (Low Credit): False\n",
-        "explanation": "This example highlights the power of chained relational comparisons in Python. Writing `21 <= age <= 65` replaces verbose boolean logic (`age >= 21 and age <= 65`) with clean mathematical syntax.\n\nFurthermore, because of short-circuit evaluation, CPython evaluates expressions from left to right and stops as soon as a condition fails. For Applicant 2 (`age = 19`), the chained age check evaluates to `False`, allowing Python to abort immediately without checking credit score, income, or bankruptcy records.\n\nIn production systems where secondary checks might involve expensive database queries or third-party credit bureau API calls, placing fast numerical operator checks first saves significant CPU cycles and network latency."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Multi-Tier Cache Lookup with Short-Circuit Fallback & Identity Checking",
-        "difficulty": "Advanced",
-        "problem": "Construct a multi-layer cache resolver that attempts to retrieve data from an L1 memory cache, falling back to L2 Redis cache, and finally falling back to a database query using short-circuit 'or' logic and strict 'is not None' identity checks.",
-        "solution": "# Multi-tier cache lookup with short-circuit fallback & identity checking\nl1_cache = None\nl2_cache = \"Redis Cached Payload: User #4912\"\ndatabase_fallback = \"Database Query Result: User #4912\"\n\n# Short-circuit resolution: picks first truthy/non-None value\nresolved_payload = l1_cache or l2_cache or database_fallback\nsource = \"L1\" if l1_cache is not None else (\"L2\" if l2_cache is not None else \"DB\")\n\nprint(\"Resolved Payload:\", resolved_payload)\nprint(\"Cache Tier Source:\", source)\n",
-        "output": "Resolved Payload: Redis Cached Payload: User #4912\nCache Tier Source: L2\n",
-        "explanation": "Advanced backend architectures rely on tiered caching. The expression `l1_cache or l2_cache or database_fallback` leverages Python's short-circuit return semantics: rather than returning a raw boolean `True`, `or` returns the actual operand that satisfied truthiness.\n\nBecause `l1_cache` is `None` (falsy), CPython advances to `l2_cache`. Since `l2_cache` is a non-empty string (truthy), the evaluation immediately terminates and binds `resolved_payload` to the Redis string, completely skipping the expensive `database_fallback`.\n\nNotice the strict use of `is not None` when inspecting cache tiers. This guarantees that valid empty payloads (such as an empty list `[]` or zero `0`) are not mistakenly treated as cache misses."
+        "title": "Checking a cinema discount",
+        "difficulty": "Beginner",
+        "problem": "A cinema gives a discount to children under 12, adults over 65, and anyone with a student card, but only on weekdays. Work out whether a 70 year old on a Saturday gets the discount.",
+        "solution": "age = 70\nstudent = False\nweekday = False\neligible = (age < 12 or age > 65 or student) and weekday\nprint(\"Discount:\", eligible)\n",
+        "output": "Discount: False",
+        "explanation": "The parentheses group the three ways to qualify, and `and weekday` then applies to the whole group. Without parentheses, `and` would bind to `student` only, so a 70 year old would get the discount on Saturday. Parentheses turned a rule written in words into exactly the right expression."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Confusing Single '=' (Assignment) with Double '==' (Equality)",
-        "buggy_code": "user_role = \"viewer\"\nif user_role = \"admin\":\n    print(\"Access granted\")",
-        "error_behavior": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
-        "why_it_happens": "In Python, a single = is an assignment statement, which cannot be used as an expression inside an if statement condition.",
-        "how_to_fix": "user_role = \"viewer\"\nif user_role == \"admin\":\n    print(\"Access granted\")"
+        "name": "Using = instead of ==",
+        "buggy_code": "score = 10\nprint(score = 10)",
+        "error_behavior": "TypeError, because print() has no keyword argument called score",
+        "why_it_happens": "A single `=` inside a call is read as setting a keyword argument, not as a comparison.",
+        "how_to_fix": "score = 10\nprint(score == 10)"
       },
       {
-        "name": "🟢 Beginner Pitfall: Misusing 'is' Instead of '==' for Value Comparison",
-        "buggy_code": "a = 1000\nb = 1000\nif a is b:\n    print(\"Same number\")",
-        "error_behavior": "May evaluate to False unpredictably depending on CPython integer caching boundaries!",
-        "why_it_happens": "'is' checks memory addresses (object identity), not mathematical values. For numbers beyond 256, CPython may allocate distinct PyLongObject instances with different IDs.",
-        "how_to_fix": "a = 1000\nb = 1000\nif a == b:  # Always use == for value equality\n    print(\"Same number\")"
+        "name": "Forgetting the order of operations",
+        "buggy_code": "a = 8\nb = 4\nprint(a + b / 2)",
+        "error_behavior": "Prints 10.0 instead of the average 6.0",
+        "why_it_happens": "`/` runs before `+`, so only `b` is divided by 2.",
+        "how_to_fix": "a = 8\nb = 4\nprint((a + b) / 2)"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Assuming Floor Division (//) Truncates Towards Zero for Negative Numbers",
-        "buggy_code": "val = -7 // 2  # Expecting -3",
-        "error_behavior": "Evaluates to -4 instead of -3!",
-        "why_it_happens": "Python's floor division operator rounds towards negative infinity (-inf), not towards zero.",
-        "how_to_fix": "# If truncation towards zero is required:\nval = int(-7 / 2)  # -3"
-      },
-      {
-        "name": "🟡 Intermediate Pitfall: Operator Precedence Confusion Between 'not', 'and', and 'or'",
-        "buggy_code": "is_admin = False\nis_staff = True\nis_owner = True\n# Intended: allow if is_owner, or if (is_admin and is_staff)\nif is_admin and is_staff or is_owner:\n    pass",
-        "error_behavior": "Logical bugs in complex conditional branches.",
-        "why_it_happens": "'and' has higher precedence than 'or'. When mixing 'and' and 'or', implicit evaluation can surprise developers.",
-        "how_to_fix": "# Always use explicit parentheses to remove ambiguity:\nif (is_admin and is_staff) or is_owner:\n    pass"
-      },
-      {
-        "name": "🔴 Advanced Pitfall: Checking Membership on a Dictionary Value Instead of Keys",
-        "buggy_code": "user = {\"id\": 42, \"role\": \"admin\"}\nif \"admin\" in user:\n    print(\"Authorized\")",
-        "error_behavior": "Condition evaluates to False! Block never executes.",
-        "why_it_happens": "By default, 'in' queries the keys of a dictionary, not its values.",
-        "how_to_fix": "user = {\"id\": 42, \"role\": \"admin\"}\nif \"admin\" in user.values():\n    print(\"Authorized\")"
-      },
-      {
-        "name": "🔴 Advanced Pitfall: Unexpected Truthy Value When Using 'or' with Zero",
-        "buggy_code": "discount = 0  # Customer has 0% discount\nfinal_discount = discount or 10  # Intended fallback\nprint(final_discount)  # Outputs 10 instead of 0!",
-        "error_behavior": "Valid zero values are overwritten by the fallback default.",
-        "why_it_happens": "In Python, the integer 0 is falsy, so 'or' skips 0 and returns the right operand.",
-        "how_to_fix": "discount = 0\nfinal_discount = discount if discount is not None else 10\nprint(final_discount)  # Outputs 0"
+        "name": "Writing a range check like English",
+        "buggy_code": "colour = \"blue\"\nprint(colour == \"red\" or \"green\")",
+        "error_behavior": "Prints green instead of False",
+        "why_it_happens": "Each side of `or` is its own condition. `\"green\"` on its own is a non-empty string, which counts as true, so `or` returns it.",
+        "how_to_fix": "colour = \"blue\"\nprint(colour == \"red\" or colour == \"green\")"
       }
     ],
     "real_world_examples": [
       {
-        "industry": "FinTech & Banking",
-        "title": "🟢 Simple Script: ATM Cash Dispenser Denomination Breakdown Engine",
-        "company_context": "Banking ATMs use integer floor division and modulus to calculate the exact number of $50, $20, and $10 bills to dispense.",
-        "code": "withdrawal_amount = 280\n\nbills_50 = withdrawal_amount // 50\nremaining_after_50 = withdrawal_amount % 50\n\nbills_20 = remaining_after_50 // 20\nremaining_after_20 = remaining_after_50 % 20\n\nbills_10 = remaining_after_20 // 10\n\nprint(f\"Dispensing for ${withdrawal_amount}:\")\nprint(f\"  $50 Bills: {bills_50}\")\nprint(f\"  $20 Bills: {bills_20}\")\nprint(f\"  $10 Bills: {bills_10}\")\n",
-        "output": "Dispensing for $280:\n  $50 Bills: 5\n  $20 Bills: 1\n  $10 Bills: 1\n",
-        "explanation": "The cash dispenser breaks down the requested amount through successive applications of `//` and `%`. For $280, 50 goes in 5 times with a remainder of $30. Then 20 goes into $30 once with a remainder of $10, and 10 goes into $10 once with 0 remainder. This greedy denomination algorithm is standard across ATM hardware controllers."
-      },
-      {
-        "industry": "Cybersecurity & Cloud IAM",
-        "title": "🟡 Scaled Service: Cloud RBAC Permission Boundary Evaluator",
-        "company_context": "Security gateways verify whether an API key possesses necessary operational scopes using membership and logical operators.",
-        "code": "granted_scopes = [\"read:users\", \"write:orders\", \"delete:drafts\"]\nrequested_scope = \"write:orders\"\nis_mfa_authenticated = True\nis_account_suspended = False\n\nis_authorized = (\n    requested_scope in granted_scopes and\n    is_mfa_authenticated and\n    not is_account_suspended\n)\n\nprint(\"Access Grant Status:\", is_authorized)\n",
-        "output": "Access Grant Status: True\n",
-        "explanation": "Cloud security evaluators combine membership checking (`in`) with boolean assertions (`and`, `not`). Short-circuiting ensures that suspended accounts are immediately rejected before deeper permission evaluations occur."
-      },
-      {
-        "industry": "Gaming & Geospatial Simulation",
-        "title": "🔴 Enterprise Production: Toroidal Grid Coordinate Wrap-Around Engine",
-        "company_context": "Game engines and satellite trackers wrap player or orbital coordinates around map borders using modulus arithmetic.",
-        "code": "GRID_WIDTH = 100\nGRID_HEIGHT = 100\n\n# Player moves beyond the right and top borders\nraw_x = 105\nraw_y = -3\n\nwrapped_x = raw_x % GRID_WIDTH\nwrapped_y = raw_y % GRID_HEIGHT\n\nprint(f\"Player Position: ({raw_x}, {raw_y}) -> Wrapped: ({wrapped_x}, {wrapped_y})\")\n",
-        "output": "Player Position: (105, -3) -> Wrapped: (5, 97)\n",
-        "explanation": "Because Python's modulus operator `%` strictly follows the sign of the divisor (`100`), negative coordinates wrap around smoothly: `-3 % 100` evaluates directly to `97`. This enables seamless boundary wrapping without requiring complex conditional if/else blocks."
-      },
-      {
-        "industry": "Web Development & Databases",
-        "title": "🔴 Enterprise Production: SQL Query Limit and Offset Cursor Calculator",
-        "company_context": "RESTful API servers convert page index and page size parameters into SQL LIMIT and OFFSET clauses.",
-        "code": "page_number = 4  # 1-indexed\npage_size = 25\n\noffset = (page_number - 1) * page_size\nlimit = page_size\n\nprint(f\"SQL Query Parameters -> LIMIT {limit} OFFSET {offset}\")\n",
-        "output": "SQL Query Parameters -> LIMIT 25 OFFSET 75\n",
-        "explanation": "API servers translate human page numbers (page 4) into database row offsets using arithmetic multiplication. Page 4 skips the first 75 records (`(4 - 1) * 25`), fetching items 76 through 100."
-      }
-    ],
-    "industry_case_study": {
-      "company": "Uber",
-      "scale": "Tens of millions of trip dispatches processed per day across hundreds of global metropolitan areas.",
-      "how_they_use_it": "Uber's dispatch and pricing infrastructure uses Python extensively for marketplace balancing and surge calculation. When matching available drivers to rider pickup requests, spatial partitioning algorithms divide cities into hexagonal geographic cells using Uber's H3 spatial index.\n\nTo balance computational loads across distributed Redis clusters, Uber uses hash modulus operators (`hash(driver_id) % CLUSTER_NODES`) for consistent worker routing. Furthermore, driver matching filters apply chained comparisons to assert that driver distances fall within acceptable arrival radii (`0.5 <= eta_minutes <= 8.0`) while checking driver vehicle classification (`vehicle_type in requested_tiers`).",
-      "code_pattern": "# Marketplace dispatch filter pattern inspired by Uber H3 routing\ndef filter_driver_candidate(eta_minutes: float, rating: float, vehicle_class: str, eligible_classes: list[str]) -> bool:\n    \"\"\"Validate driver candidate suitability using chained comparisons and membership checks.\"\"\"\n    return (\n        0.5 <= eta_minutes <= 10.0 and\n        rating >= 4.75 and\n        vehicle_class in eligible_classes\n    )\n\nis_match = filter_driver_candidate(4.2, 4.92, \"XL\", [\"Comfort\", \"XL\", \"Black\"])\nprint(\"Driver Match Eligible:\", is_match)\n",
-      "key_takeaways": [
-        "Use modulus operations to distribute requests uniformly across distributed database and worker shards.",
-        "Leverage chained comparison syntax to formulate multi-dimensional geometric and temporal constraints cleanly.",
-        "Structure composite boolean checks with fast scalar comparisons first to maximize short-circuit efficiency."
-      ]
-    },
-    "exercises": [
-      {
-        "title": "ATM Cash Dispenser Denominations",
-        "type": "Code Completion",
-        "difficulty": "Beginner",
-        "xp_reward": 5,
-        "starter_code": "# Calculate the number of $20 bills and remainder from an amount\namount = 95\n\n# 1. Use // to find how many $20 bills fit into amount\n# 2. Use % to find the remaining dollars\n# Your code here:\n\nprint(\"Bills:\", bills_20, \"| Remainder:\", remainder)\n",
-        "instructions": "Assign bills_20 using floor division (//) by 20, and remainder using modulus (%) by 20. Print the results.",
-        "hints": [
-          "Use bills_20 = amount // 20",
-          "Use remainder = amount % 20",
-          "Print both variables."
-        ],
-        "test_cases": "assert globals().get(\"bills_20\") == 4, \"bills_20 must equal 4\"\nassert globals().get(\"remainder\") == 15, \"remainder must equal 15\"\nassert OUTPUT.strip() == \"Bills: 4 | Remainder: 15\", \"Output must match.\"\n",
-        "solution": "amount = 95\nbills_20 = amount // 20\nremainder = amount % 20\nprint(\"Bills:\", bills_20, \"| Remainder:\", remainder)\n",
-        "expected_output": "Bills: 4 | Remainder: 15\n",
-        "common_mistakes": [
-          "Using true division / instead of floor division //.",
-          "Swapping the roles of // and %."
-        ]
-      },
-      {
-        "title": "Chained Comparison Eligibility Checker",
-        "type": "Code Completion",
-        "difficulty": "Intermediate",
-        "xp_reward": 5,
-        "starter_code": "# Complete the function using a chained comparison\ndef is_valid_temperature(temp_celsius: float) -> bool:\n    \"\"\"Return True if temperature is between -10.0 and 40.0 inclusive.\"\"\"\n    # Your code here:\n    pass\n\nprint(is_valid_temperature(22.5))\nprint(is_valid_temperature(45.0))\n",
-        "instructions": "Return True if temp_celsius is greater than or equal to -10.0 and less than or equal to 40.0 using Python's chained comparison syntax.",
-        "hints": [
-          "Write return -10.0 <= temp_celsius <= 40.0",
-          "Do not use separate 'and' operators; use the single chained expression."
-        ],
-        "test_cases": "assert is_valid_temperature(22.5) is True, \"22.5 must return True\"\nassert is_valid_temperature(45.0) is False, \"45.0 must return False\"\nassert is_valid_temperature(-10.0) is True, \"-10.0 must return True\"\n",
-        "solution": "def is_valid_temperature(temp_celsius: float) -> bool:\n    \"\"\"Return True if temperature is between -10.0 and 40.0 inclusive.\"\"\"\n    return -10.0 <= temp_celsius <= 40.0\n\nprint(is_valid_temperature(22.5))\nprint(is_valid_temperature(45.0))\n",
-        "expected_output": "True\nFalse\n",
-        "common_mistakes": [
-          "Using < instead of <= at the boundary limits.",
-          "Writing verbose logic like if temp >= -10.0 and temp <= 40.0: return True else: return False."
-        ]
-      },
-      {
-        "title": "Default Configuration Extractor with Short-Circuiting",
-        "type": "Mini-Project",
-        "difficulty": "Intermediate",
-        "xp_reward": 10,
-        "starter_code": "# Use short-circuit 'or' logic to resolve configuration values\nenv_host = \"\"\ndefault_host = \"127.0.0.1\"\n\nenv_port = 0\ndefault_port = 8080\n\n# 1. Resolve host using env_host or default_host\n# 2. Resolve port safely (note: if env_port is 0, use default_port)\n# Your code here:\n\nprint(\"Target:\", resolved_host, resolved_port)\n",
-        "instructions": "Assign resolved_host using 'env_host or default_host'. Assign resolved_port using 'env_port or default_port'. Print 'Target:', resolved_host, resolved_port.",
-        "hints": [
-          "resolved_host = env_host or default_host",
-          "resolved_port = env_port or default_port",
-          "Print both resolved variables."
-        ],
-        "test_cases": "assert globals().get(\"resolved_host\") == \"127.0.0.1\", \"resolved_host must fallback to 127.0.0.1\"\nassert globals().get(\"resolved_port\") == 8080, \"resolved_port must fallback to 8080\"\nassert \"Target: 127.0.0.1 8080\" in OUTPUT, \"Output must display Target: 127.0.0.1 8080\"\n",
-        "solution": "env_host = \"\"\ndefault_host = \"127.0.0.1\"\nenv_port = 0\ndefault_port = 8080\n\nresolved_host = env_host or default_host\nresolved_port = env_port or default_port\n\nprint(\"Target:\", resolved_host, resolved_port)\n",
-        "expected_output": "Target: 127.0.0.1 8080\n",
-        "common_mistakes": [
-          "Using ternary expressions where simple 'or' short-circuiting is sufficient.",
-          "Hardcoding the strings instead of evaluating the variables."
-        ]
-      }
-    ],
-    "practice_tasks": [
-      {
-        "title": "Time Duration Normalizer (Seconds to H:M:S)",
-        "description": "Develop a time conversion function that accepts a total number of integer seconds and calculates hours, minutes, and remaining seconds using floor division and modulus.",
-        "requirements": [
-          "total_seconds = 7384.",
-          "Compute hours = total_seconds // 3600.",
-          "Compute remaining seconds after hours using modulus % 3600.",
-          "Compute minutes = remaining // 60, and final seconds = remaining % 60.",
-          "Print formatted 'Formatted Time: 2h 3m 4s'."
-        ],
-        "starter_code": "total_seconds = 7384\n# Calculate hours, minutes, and seconds\n",
-        "test_cases": "assert \"Formatted Time: 2h 3m 4s\" in OUTPUT, \"7384 seconds must equal 2h 3m 4s\"\n",
-        "solution": "total_seconds = 7384\n\nhours = total_seconds // 3600\nremainder_sec = total_seconds % 3600\nminutes = remainder_sec // 60\nseconds = remainder_sec % 60\n\nprint(f\"Formatted Time: {hours}h {minutes}m {seconds}s\")\n",
-        "estimated_time_minutes": 15
-      },
-      {
-        "title": "Credit Card Transaction Fraud Risk Filter",
-        "description": "Write a transaction risk filter evaluating whether an online credit card charge exceeds risk thresholds using membership and compound comparisons.",
-        "requirements": [
-          "FLAGGED_COUNTRIES = ['XX', 'YY', 'ZZ'].",
-          "amount = 450.00, country_code = 'YY', is_first_time_buyer = True.",
-          "is_suspicious evaluates to True if amount > 500.0 OR (country_code in FLAGGED_COUNTRIES and is_first_time_buyer).",
-          "Print 'TRANSACTION_HOLD: Review required' if is_suspicious is True."
-        ],
-        "starter_code": "FLAGGED_COUNTRIES = [\"XX\", \"YY\", \"ZZ\"]\namount = 450.00\ncountry_code = \"YY\"\nis_first_time_buyer = True\n# Evaluate suspicion status\n",
-        "test_cases": "assert \"TRANSACTION_HOLD: Review required\" in OUTPUT, \"Transaction must be flagged as review required.\"\n",
-        "solution": "FLAGGED_COUNTRIES = [\"XX\", \"YY\", \"ZZ\"]\namount = 450.00\ncountry_code = \"YY\"\nis_first_time_buyer = True\n\nis_suspicious = (\n    amount > 500.0 or\n    (country_code in FLAGGED_COUNTRIES and is_first_time_buyer)\n)\n\nif is_suspicious:\n    print(\"TRANSACTION_HOLD: Review required\")\n",
-        "estimated_time_minutes": 15
-      }
-    ],
-    "additional_quiz_questions": [
-      {
-        "id": "operators-q11",
-        "q": "What underlying protocol does CPython invoke when executing the expression a + b?",
-        "options": [
-          "It invokes type(a).__add__(a, b), falling back to type(b).__radd__(b, a)",
-          "It compiles the expression directly into x86 ADD machine instructions without object methods",
-          "It searches the global dictionary for an 'add' function",
-          "It casts both objects to float and adds them"
-        ],
-        "answer": 0,
-        "explain": "CPython uses the dunder method protocol: it invokes __add__ on the left operand, falling back to __radd__ on the right operand if NotImplemented is returned.",
-        "difficulty": "hard",
-        "kind": "concept"
-      },
-      {
-        "id": "operators-q12",
-        "q": "What does this print?<pre>x = 17 // 4\ny = 17 % 4\nz = 2 ** 3\nprint(x, y, z)</pre>",
-        "options": [
-          "4.25 1 6",
-          "4 1 8",
-          "4 1 6",
-          "4.0 1 8"
-        ],
-        "answer": 1,
-        "explain": "17 // 4 is 4 (integer floor division), 17 % 4 is 1 (remainder), and 2 ** 3 is 8 (2 cubed).",
-        "difficulty": "easy",
-        "kind": "predict-output"
-      },
-      {
-        "id": "operators-q13",
-        "q": "Which operator comparison should be used exclusively to test if a variable is bound to None?",
-        "options": [
-          "var == None",
-          "var is None",
-          "var in None",
-          "var != None"
-        ],
-        "answer": 1,
-        "explain": "Always use 'is None' or 'is not None'. 'is' checks object identity with the singleton None, avoiding custom __eq__ bugs.",
-        "difficulty": "easy",
-        "kind": "concept"
-      },
-      {
-        "id": "operators-q14",
-        "q": "What does this print?<pre>val = \"apple\" or \"banana\"\nempty_check = \"\" or \"default_user\"\nprint(val, empty_check)</pre>",
-        "options": [
-          "apple default_user",
-          "True True",
-          "banana default_user",
-          "apple \"\""
-        ],
-        "answer": 0,
-        "explain": "Python's 'or' returns the first truthy operand. 'apple' is non-empty (truthy), so it is returned immediately. '' is falsy, so 'default_user' is returned.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "operators-q15",
-        "q": "How does Python evaluate chained comparisons like 10 < x <= 50?",
-        "options": [
-          "It compares 10 < x first, gets True (1), then compares 1 <= 50",
-          "It evaluates as (10 < x) and (x <= 50), evaluating x only once",
-          "It raises a SyntaxError because chaining is invalid in Python",
-          "It evaluates from right to left"
-        ],
-        "answer": 1,
-        "explain": "Python chains comparisons mathematically, testing both conditions with short-circuiting while evaluating the middle expression only once.",
-        "difficulty": "medium",
-        "kind": "concept"
-      },
-      {
-        "id": "operators-q16",
-        "q": "What does this print?<pre>score = 85\nprint(80 <= score < 90)</pre>",
-        "options": [
-          "True",
-          "False",
-          "85",
-          "SyntaxError"
-        ],
-        "answer": 0,
-        "explain": "85 is between 80 and 90, satisfying both 80 <= 85 and 85 < 90, evaluating to True.",
-        "difficulty": "easy",
-        "kind": "predict-output"
-      },
-      {
-        "id": "operators-q17",
-        "q": "What does this print?<pre>print(-7 // 2, -7 % 2)</pre>",
-        "options": [
-          "-3 -1",
-          "-4 1",
-          "-3 1",
-          "-4 -1"
-        ],
-        "answer": 1,
-        "explain": "Python floor division rounds towards -infinity, so -7 // 2 is -4. By the invariant a == (a // b) * b + (a % b), remainder is 1 (-7 == -4 * 2 + 1).",
-        "difficulty": "hard",
-        "kind": "predict-output"
+        "title": "Packing eggs into boxes",
+        "industry": "Farming",
+        "company_context": "A small farm collects eggs every morning and packs them into boxes of six. The farmer wants to know how many full boxes there are and how many eggs are left for the kitchen.",
+        "code": "EGGS_PER_BOX = 6\ncollected = 83\nfull_boxes = collected // EGGS_PER_BOX\nspare = collected % EGGS_PER_BOX\nprint(\"Full boxes:\", full_boxes)\nprint(\"Spare eggs:\", spare)\nprint(\"Enough for market:\", full_boxes >= 12)\n",
+        "output": "Full boxes: 13\nSpare eggs: 5\nEnough for market: True",
+        "explanation": "Floor division and remainder answer the two packing questions in one line each, and a comparison turns the result into a yes or no decision."
       }
     ],
     "key_takeaways": [
-      "Python provides 7 arithmetic operators; true division '/' always produces a float, while floor division '//' truncates towards negative infinity.",
-      "The modulus operator '%' computes the division remainder and always shares the sign of the divisor.",
-      "Augmented assignment operators (+=, -=, *=, //=) update variables cleanly in place via in-place dunder methods (__iadd__).",
-      "Python supports mathematical chained comparisons (e.g. 0 <= x <= 100), evaluating intermediate expressions only once.",
-      "Logical operators (and, or, not) execute short-circuit evaluation, returning the actual satisfying operand rather than just a boolean.",
-      "Always use 'is' and 'is not' for singleton identity comparisons like None; reserve '==' for value equality checks.",
-      "The 'in' operator performs membership testing across strings (substrings), lists, sets, and dictionary keys."
-    ],
-    "summary_next_steps": "You have mastered Python's full suite of operators, their underlying dunder method dispatch mechanisms, short-circuit return semantics, and mathematical division invariants. Next, proceed to Lesson 2: Operator Precedence and Expressions, where you will explore operator hierarchy (PEMDAS), bitwise operations, and complex boolean expression evaluation.",
-    "cheat_sheet_reference": [
-      "a // b — Floor division (rounds towards -inf).",
-      "a % b — Modulus (remainder of floor division).",
-      "a ** b — Exponentiation (a raised to the power of b).",
-      "x += y — Augmented assignment (in-place update).",
-      "min_val <= val <= max_val — Chained comparison range test.",
-      "x is None — Identity comparison against singleton None.",
-      "item in container — Membership testing in iterables."
+      "`//` gives the whole number of times, `%` the remainder and `**` the power.",
+      "Comparisons such as `==` and `>=` produce True or False and can be chained: `0 < x < 10`.",
+      "`and`, `or` and `not` combine conditions; each side of `or` must be a full condition.",
+      "Use `in` to look inside text and `is` only for checks such as `x is None`.",
+      "Precedence runs parentheses, `**`, `* / // %`, `+ -`, comparisons, then `not`, `and`, `or`; add parentheses when in doubt."
     ],
     "faq": [
       {
-        "question": "Why does -7 // 2 evaluate to -4 instead of -3 in Python?",
-        "answer": "Python uses Knuth's floored division, which rounds down towards negative infinity. -3.5 rounded down towards negative infinity is -4. This design ensures that the modulus operation a % b always produces a result with the same sign as the divisor b."
+        "question": "What does // do with negative numbers?",
+        "answer": "It rounds down towards negative infinity, so `-7 // 2` is `-4`, not `-3`. The matching remainder `-7 % 2` is `1`."
       },
       {
-        "question": "What is the difference between '==' and 'is'?",
-        "answer": "'==' checks for value equality by invoking the object's __eq__() method. 'is' checks for object identity—whether both variables point to the exact same physical memory address (id). Always use 'is' for None, and '==' for data values."
+        "question": "Why is 0.1 + 0.2 == 0.3 False?",
+        "answer": "Floats are stored approximately, so the sum is 0.30000000000000004. Compare rounded values, as in `round(0.1 + 0.2, 2) == 0.3`."
       },
       {
-        "question": "Why does 'hello' or 'world' return 'hello' instead of True?",
-        "answer": "Python's logical operators (and, or) perform short-circuiting and return the actual operand that determined the outcome, rather than coercing the result to a boolean. Since 'hello' is non-empty (truthy), 'or' returns it immediately."
-      },
-      {
-        "question": "Can I use 'in' to check if a value exists inside a Python dictionary?",
-        "answer": "By default, 'val in dict' checks whether val is a KEY in the dictionary. To check whether a value exists among the dictionary's values, use 'val in dict.values()'."
+        "question": "Should I use and or the & symbol?",
+        "answer": "Use `and` for conditions. `&` is a different operator that works on the bits of numbers, which you will rarely need."
       }
+    ],
+    "summary_next_steps": "You can now calculate, compare and combine conditions. Next, Input and Output shows how to read what a user types and how to format results neatly with f-strings.",
+    "cheat_sheet_reference": [
+      "17 // 5 is 3, 17 % 5 is 2",
+      "2 ** 3 is 8",
+      "a and b, a or b, not a",
+      "(a + b) / 2"
     ],
     "related_reference_entries": [
       "builtin-pow",
       "builtin-abs",
       "builtin-round"
-    ],
-    "title": "Arithmetic, Assignment & Bitwise Operators: Complete Guide",
-    "prerequisites": [
-      "data-types-conversion"
     ]
   },
-  "id": "operators",
-  "prerequisites": [
-    "data-types-conversion"
-  ],
-  "readingTime": 15,
-  "module": "flow",
-  "time_estimate_minutes": 15,
-  "concept_explanation": "> 💡 **Prerequisites**: `data-types-conversion`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Arithmetic & Logical Operators?\nOperators are the mathematical and logical verbs of your code: they combine, transform, and compare nouns (values).\n\nIn computer programming, an **operator** is a specialized symbol or keyword that instructs the interpreter to perform a specific mathematical, relatio\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nsubtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(\"Total:\", total)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nnal, or logical computation upon one or more inputs. The data inputs passed to an operator are called **operands**.\n\nPython organizes operators into distinct semantic families:\n1. **Arithmetic Operators:** Perform mathematical calculations (`+`, `-`, `*`, `/`, `//`, `%`, `**`).\n2. **Assignment & Augmented Operators:** Assig\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nsubtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(\"Total:\", total)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nn and update variable bindings in place (`=`, `+=`, `-=`, `*=`, etc.).\n3. **Comparison Operators:** Test relational boundaries between values, evaluating strictly to `True` or `False` (`==`, `!=`, `<`, `>`, `<=`, `>=`).\n4. **Logical Operators:** Combine multiple conditional propositions with short-circuiting logic (`and`, `or`, `not`).\n5. **Identity Operators:** Check whether two references point to the exact same physical memory location (`is`, `is not`).\n6. **Membership Operators:** Test whether an element exists within an iterable container (`in`, `not in`).\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nsubtotal = 50\ntax = subtotal * 0.08\ntotal = subtotal + tax\nprint(\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n\"Total:\", total)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### How It Works Under the Hood\nPython's object-oriented architecture implements operators through a mechanism called **special method dispatch** (often called *dunder* or *magic* methods):\n\n1. **Operator Overloading Protocol:** When you write `a + b`, CPython does not hard-code integer addition at the parser level. Instead, the runtime evaluates `type(a).__add__(a, b)`. If `a` does not implement `__add__` for `b`'s type (returning `NotImplemented`), CPython flips the operands and tries `type(b).__radd__(b, a)`. If neither operand knows how to add the \n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ntwo types, Python raises a `TypeError`.\n2. **Floor Division & Modulo Floor Rule:** In Python, integer floor division (`//`) and modulus (`%`) follow **Knuth's floored division rule**, rounding towards negative infinity ($-\\\\infty$), rather than truncating towards zero as in C or Java. The fundamental invariant is always preserved: `a == (a // b) * b + (a % b)`. This is why `-7 // 2` evaluates to `-4` (since $-4 \\times 2 = -8$, with a positive remainder of `1`), ensuring that `a % b` always has the same sign as the divisor `b`.\n3. **Short-Circuit Evaluation Bytecode:** Logical operators `and` and `or` do not invoke dunder methods; they are compiled directly into conditional jump bytecodes: `JUMP_IF_FALSE_OR_POP` and `JUMP_IF_TRUE_OR_POP`. If the left operand of an `or` is truthy, CPython immediately returns that operand without evaluating the right operand at all! This is why `val = cache_data or fetch_from_db()` works as an idiomatic fallback.\n4. **Chained Comparisons:** When you write `0 < x < 100`, Python translates the expression into `(0 < x) and (x < 100)`, with one crucial guarantee: the middle operand `x` is evaluated **only once**.\n\n#### Practical Applications & When to Use It\n- Use `//` and `%` together for chunking, pagination offsets, circular grid navigation, and time unit conversions (converting total seconds into hours, minutes, and seconds).\n- Use chained comparisons (e.g. `10 <= temperature <= 35`) for concise range validation.\n- Use short-circuiting `or` for clean fallback defaults: `timeout = user_timeout or DEFAULT_TIMEOUT`.\n- Use `is None` and `is not None` for checking optional function arguments and database query returns.\n- Use `in` to verify key presence in dictionaries before querying, avoiding `KeyError`.\n\n#### Architecture & Execution Flow\n```\nArithmetic Dispatch Mechanism:\nUser Code: x + y\n       |\n       v\n+-------------------------------------------------------------+\n| 1. Try: type(x).__add__(x, y)                               |\n|    Returns value? -> Done!                                  |\n|    Returns NotImplemented? -> Fall through to step 2        |\n+-------------------------------------------------------------+\n       |\n       v\n+-------------------------------------------------------------+\n| 2. Try: type(y).__radd__(y, x)                              |\n|    Returns value? -> Done!                                  |\n|    Returns NotImplemented? -> Raise TypeError               |\n+-------------------------------------------------------------+\n\nShort-Circuit Bytecode Execution (a or b):\n[ Evaluate Expression 'a' ]\n            |\n     Is 'a' Truthy?\n     /          \\\n   YES           NO\n   /              \\\n[ Return 'a' ]   [ Evaluate and Return 'b' ]\n(b is NEVER run) \n```\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Edge Cases, Gotchas & When NOT to Use It\n- **Never Use == to Compare with None:** Always write `if x is None:`, never `if x == None:`. Custom classes can override `__eq__` to return false positives, but `is` checks physical object identity.\n- **Never Use == to Compare Floating-Point Numbers:** Because of binary floating-point representation, expressions like `0.1 + 0.2 == 0.3` evaluate to `False`. Use `math.isclose()` instead.\n- **Avoid Confusing 'is' with '==':** Never write `if name is \"admin\":` or `if count is 1000:`. While small integers and interned strings may happen to share IDs, `is` checks memory address, not value equality.\n\n#### Enterprise Scale Context\nFinancial ledger systems at PayPal use exact operator arithmetic with decimal types to prevent floating-point rounding discrepancies.\n\n#### Enterprise Scale Context\nFinancial ledger systems at PayPal use exact operator arithmetic with decimal types to prevent floating-point rounding discrepancies.\n\n#### Enterprise Scale Context\nFinancial ledger systems at PayPal use exact operator arithmetic with decimal types to prevent floating-point rounding discrepancies.",
-  "syntax_reference": "```python\n# 1. Standard arithmetic operations\nadd = 10 + 5       # 15\nsub = 20 - 8       # 12\nmul = 6 * 7        # 42\nexp = 2 ** 8       # 256 (power)\n\n# 2. Division: true float vs floor integer\ntrue_div = 15 / 4  # 3.75 (always float)\nfloor_div = 15 // 4 # 3 (integer quotient, rounded towards -inf)\nmod = 15 % 4       # 3 (remainder)\n\n# 3. Floor division with negative numbers (rounds down towards -inf)\nneg_floor = -7 // 2  # -4 (NOT -3!)\nneg_mod = -7 % 2    # 1\n\n# 4. Augmented assignments\ncount = 10\ncount += 5   # 15\ncount *= 2   # 30\ncount //= 4  # 7\ncount %= 3   # 1\ncount **= 4  # 1\n\n# 5. Relational comparison operators\nprint(10 == 10)  # True (equal value)\nprint(10 != 5)   # True (not equal)\nprint(15 > 10)   # True (greater than)\nprint(8 <= 8)    # True (less than or equal)\n\n# 6. Chained comparison (evaluated once from left to right)\nage = 28\nprint(18 <= age < 65)  # True\n\n# 7. Logical operators with short-circuiting\nis_active = True\nhas_permission = False\nprint(is_active and has_permission)  # False\nprint(is_active or has_permission)   # True\nprint(not is_active)                 # False\n\n# 8. Short-circuit returning non-boolean operands\nusername = \"\" or \"guest_user\"  # \"guest_user\" (first truthy)\nuser_id = 1042 or \"guest\"     # 1042\nverified = \"Alex\" and 200      # 200 (both truthy, returns second)\n\n# 9. Membership testing (in, not in)\nvalid_roles = [\"admin\", \"editor\", \"viewer\"]\nprint(\"editor\" in valid_roles)       # True\nprint(\"superuser\" not in valid_roles) # True\nprint(\"py\" in \"python\")              # True (substring check)\n\n# 10. Identity checking (is, is not)\nresult = None\nprint(result is None)      # True (correct singleton check)\nprint(result is not None)  # False\n```",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): E-Commerce Catalog Pagination and Remainder Partition Engine",
-      "difficulty": "Beginner",
-      "problem": "Create a catalog pagination engine that takes a total item count and page size limit. Compute total full pages, remaining items on the final partial page, and the total page count using floor division and modulus.",
-      "solution": "# E-commerce pagination and cart partition\ntotal_items = 53\nitems_per_page = 10\n\n# Calculate total pages needed\nfull_pages = total_items // items_per_page\nremainder_items = total_items % items_per_page\ntotal_pages = full_pages + (1 if remainder_items > 0 else 0)\n\nprint(\"Total Items in Catalog:\", total_items)\nprint(\"Full Pages:\", full_pages)\nprint(\"Remainder Items on Last Page:\", remainder_items)\nprint(\"Total Pages to Render:\", total_pages)\n",
-      "output": "Total Items in Catalog: 53\nFull Pages: 5\nRemainder Items on Last Page: 3\nTotal Pages to Render: 6\n",
-      "explanation": "Pagination is a classic application of arithmetic operators in web backends. The floor division operator `total_items // items_per_page` computes the exact number of completely saturated pages (5 pages of 10 items).\n\nThe modulus operator `total_items % items_per_page` computes the remainder of the division. If the remainder is greater than zero, one additional partial page is required to display the remaining 3 items.\n\nCombining `//` and `%` ensures that database pagination queries (`LIMIT 10 OFFSET 50`) never omit trailing records or produce out-of-range empty pages."
-    },
-    {
-      "title": "🟡 Level 2 (Building Up): Financial Loan Eligibility Rules Engine with Chained Comparisons",
-      "difficulty": "Intermediate",
-      "problem": "Build an automated loan qualification function that enforces multi-variable lending rules: applicant age must be between 21 and 65, credit score at least 680, income at least $45,000, and no prior bankruptcies. Leverage chained comparisons and short-circuit logic.",
-      "solution": "def evaluate_loan_application(age: int, credit_score: int, income: float, has_bankruptcies: bool) -> bool:\n    \"\"\"Evaluate applicant eligibility using chained comparisons and short-circuit logic.\"\"\"\n    # Eligible if age is between 21 and 65 (chained), score >= 680, income >= 45k, and no bankruptcies\n    return (\n        21 <= age <= 65 and\n        credit_score >= 680 and\n        income >= 45_000.0 and\n        not has_bankruptcies\n    )\n\napp1 = evaluate_loan_application(28, 720, 65000.0, False)\napp2 = evaluate_loan_application(19, 750, 80000.0, False)  # Age check fails immediately\napp3 = evaluate_loan_application(45, 650, 90000.0, False)  # Score check fails\n\nprint(\"Applicant 1 Approved:\", app1)\nprint(\"Applicant 2 Approved (Underage):\", app2)\nprint(\"Applicant 3 Approved (Low Credit):\", app3)\n",
-      "output": "Applicant 1 Approved: True\nApplicant 2 Approved (Underage): False\nApplicant 3 Approved (Low Credit): False\n",
-      "explanation": "This example highlights the power of chained relational comparisons in Python. Writing `21 <= age <= 65` replaces verbose boolean logic (`age >= 21 and age <= 65`) with clean mathematical syntax.\n\nFurthermore, because of short-circuit evaluation, CPython evaluates expressions from left to right and stops as soon as a condition fails. For Applicant 2 (`age = 19`), the chained age check evaluates to `False`, allowing Python to abort immediately without checking credit score, income, or bankruptcy records.\n\nIn production systems where secondary checks might involve expensive database queries or third-party credit bureau API calls, placing fast numerical operator checks first saves significant CPU cycles and network latency."
-    },
-    {
-      "title": "🔴 Level 3 (Mastery): Multi-Tier Cache Lookup with Short-Circuit Fallback & Identity Checking",
-      "difficulty": "Advanced",
-      "problem": "Construct a multi-layer cache resolver that attempts to retrieve data from an L1 memory cache, falling back to L2 Redis cache, and finally falling back to a database query using short-circuit 'or' logic and strict 'is not None' identity checks.",
-      "solution": "# Multi-tier cache lookup with short-circuit fallback & identity checking\nl1_cache = None\nl2_cache = \"Redis Cached Payload: User #4912\"\ndatabase_fallback = \"Database Query Result: User #4912\"\n\n# Short-circuit resolution: picks first truthy/non-None value\nresolved_payload = l1_cache or l2_cache or database_fallback\nsource = \"L1\" if l1_cache is not None else (\"L2\" if l2_cache is not None else \"DB\")\n\nprint(\"Resolved Payload:\", resolved_payload)\nprint(\"Cache Tier Source:\", source)\n",
-      "output": "Resolved Payload: Redis Cached Payload: User #4912\nCache Tier Source: L2\n",
-      "explanation": "Advanced backend architectures rely on tiered caching. The expression `l1_cache or l2_cache or database_fallback` leverages Python's short-circuit return semantics: rather than returning a raw boolean `True`, `or` returns the actual operand that satisfied truthiness.\n\nBecause `l1_cache` is `None` (falsy), CPython advances to `l2_cache`. Since `l2_cache` is a non-empty string (truthy), the evaluation immediately terminates and binds `resolved_payload` to the Redis string, completely skipping the expensive `database_fallback`.\n\nNotice the strict use of `is not None` when inspecting cache tiers. This guarantees that valid empty payloads (such as an empty list `[]` or zero `0`) are not mistakenly treated as cache misses."
-    }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Confusing Single '=' (Assignment) with Double '==' (Equality)",
-      "buggy_code": "user_role = \"viewer\"\nif user_role = \"admin\":\n    print(\"Access granted\")",
-      "error_behavior": "SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
-      "why_it_happens": "In Python, a single = is an assignment statement, which cannot be used as an expression inside an if statement condition.",
-      "how_to_fix": "user_role = \"viewer\"\nif user_role == \"admin\":\n    print(\"Access granted\")"
-    },
-    {
-      "name": "🟢 Beginner Pitfall: Misusing 'is' Instead of '==' for Value Comparison",
-      "buggy_code": "a = 1000\nb = 1000\nif a is b:\n    print(\"Same number\")",
-      "error_behavior": "May evaluate to False unpredictably depending on CPython integer caching boundaries!",
-      "why_it_happens": "'is' checks memory addresses (object identity), not mathematical values. For numbers beyond 256, CPython may allocate distinct PyLongObject instances with different IDs.",
-      "how_to_fix": "a = 1000\nb = 1000\nif a == b:  # Always use == for value equality\n    print(\"Same number\")"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Assuming Floor Division (//) Truncates Towards Zero for Negative Numbers",
-      "buggy_code": "val = -7 // 2  # Expecting -3",
-      "error_behavior": "Evaluates to -4 instead of -3!",
-      "why_it_happens": "Python's floor division operator rounds towards negative infinity (-inf), not towards zero.",
-      "how_to_fix": "# If truncation towards zero is required:\nval = int(-7 / 2)  # -3"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Operator Precedence Confusion Between 'not', 'and', and 'or'",
-      "buggy_code": "is_admin = False\nis_staff = True\nis_owner = True\n# Intended: allow if is_owner, or if (is_admin and is_staff)\nif is_admin and is_staff or is_owner:\n    pass",
-      "error_behavior": "Logical bugs in complex conditional branches.",
-      "why_it_happens": "'and' has higher precedence than 'or'. When mixing 'and' and 'or', implicit evaluation can surprise developers.",
-      "how_to_fix": "# Always use explicit parentheses to remove ambiguity:\nif (is_admin and is_staff) or is_owner:\n    pass"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Checking Membership on a Dictionary Value Instead of Keys",
-      "buggy_code": "user = {\"id\": 42, \"role\": \"admin\"}\nif \"admin\" in user:\n    print(\"Authorized\")",
-      "error_behavior": "Condition evaluates to False! Block never executes.",
-      "why_it_happens": "By default, 'in' queries the keys of a dictionary, not its values.",
-      "how_to_fix": "user = {\"id\": 42, \"role\": \"admin\"}\nif \"admin\" in user.values():\n    print(\"Authorized\")"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Unexpected Truthy Value When Using 'or' with Zero",
-      "buggy_code": "discount = 0  # Customer has 0% discount\nfinal_discount = discount or 10  # Intended fallback\nprint(final_discount)  # Outputs 10 instead of 0!",
-      "error_behavior": "Valid zero values are overwritten by the fallback default.",
-      "why_it_happens": "In Python, the integer 0 is falsy, so 'or' skips 0 and returns the right operand.",
-      "how_to_fix": "discount = 0\nfinal_discount = discount if discount is not None else 10\nprint(final_discount)  # Outputs 0"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "industry": "FinTech & Banking",
-      "title": "🟢 Simple Script: ATM Cash Dispenser Denomination Breakdown Engine",
-      "company_context": "Banking ATMs use integer floor division and modulus to calculate the exact number of $50, $20, and $10 bills to dispense.",
-      "code": "withdrawal_amount = 280\n\nbills_50 = withdrawal_amount // 50\nremaining_after_50 = withdrawal_amount % 50\n\nbills_20 = remaining_after_50 // 20\nremaining_after_20 = remaining_after_50 % 20\n\nbills_10 = remaining_after_20 // 10\n\nprint(f\"Dispensing for ${withdrawal_amount}:\")\nprint(f\"  $50 Bills: {bills_50}\")\nprint(f\"  $20 Bills: {bills_20}\")\nprint(f\"  $10 Bills: {bills_10}\")\n",
-      "output": "Dispensing for $280:\n  $50 Bills: 5\n  $20 Bills: 1\n  $10 Bills: 1\n",
-      "explanation": "The cash dispenser breaks down the requested amount through successive applications of `//` and `%`. For $280, 50 goes in 5 times with a remainder of $30. Then 20 goes into $30 once with a remainder of $10, and 10 goes into $10 once with 0 remainder. This greedy denomination algorithm is standard across ATM hardware controllers."
-    },
-    {
-      "industry": "Cybersecurity & Cloud IAM",
-      "title": "🟡 Scaled Service: Cloud RBAC Permission Boundary Evaluator",
-      "company_context": "Security gateways verify whether an API key possesses necessary operational scopes using membership and logical operators.",
-      "code": "granted_scopes = [\"read:users\", \"write:orders\", \"delete:drafts\"]\nrequested_scope = \"write:orders\"\nis_mfa_authenticated = True\nis_account_suspended = False\n\nis_authorized = (\n    requested_scope in granted_scopes and\n    is_mfa_authenticated and\n    not is_account_suspended\n)\n\nprint(\"Access Grant Status:\", is_authorized)\n",
-      "output": "Access Grant Status: True\n",
-      "explanation": "Cloud security evaluators combine membership checking (`in`) with boolean assertions (`and`, `not`). Short-circuiting ensures that suspended accounts are immediately rejected before deeper permission evaluations occur."
-    },
-    {
-      "industry": "Gaming & Geospatial Simulation",
-      "title": "🔴 Enterprise Production: Toroidal Grid Coordinate Wrap-Around Engine",
-      "company_context": "Game engines and satellite trackers wrap player or orbital coordinates around map borders using modulus arithmetic.",
-      "code": "GRID_WIDTH = 100\nGRID_HEIGHT = 100\n\n# Player moves beyond the right and top borders\nraw_x = 105\nraw_y = -3\n\nwrapped_x = raw_x % GRID_WIDTH\nwrapped_y = raw_y % GRID_HEIGHT\n\nprint(f\"Player Position: ({raw_x}, {raw_y}) -> Wrapped: ({wrapped_x}, {wrapped_y})\")\n",
-      "output": "Player Position: (105, -3) -> Wrapped: (5, 97)\n",
-      "explanation": "Because Python's modulus operator `%` strictly follows the sign of the divisor (`100`), negative coordinates wrap around smoothly: `-3 % 100` evaluates directly to `97`. This enables seamless boundary wrapping without requiring complex conditional if/else blocks."
-    },
-    {
-      "industry": "Web Development & Databases",
-      "title": "🔴 Enterprise Production: SQL Query Limit and Offset Cursor Calculator",
-      "company_context": "RESTful API servers convert page index and page size parameters into SQL LIMIT and OFFSET clauses.",
-      "code": "page_number = 4  # 1-indexed\npage_size = 25\n\noffset = (page_number - 1) * page_size\nlimit = page_size\n\nprint(f\"SQL Query Parameters -> LIMIT {limit} OFFSET {offset}\")\n",
-      "output": "SQL Query Parameters -> LIMIT 25 OFFSET 75\n",
-      "explanation": "API servers translate human page numbers (page 4) into database row offsets using arithmetic multiplication. Page 4 skips the first 75 records (`(4 - 1) * 25`), fetching items 76 through 100."
-    }
-  ],
-  "key_takeaways": [
-    "Python provides 7 arithmetic operators; true division '/' always produces a float, while floor division '//' truncates towards negative infinity.",
-    "The modulus operator '%' computes the division remainder and always shares the sign of the divisor.",
-    "Augmented assignment operators (+=, -=, *=, //=) update variables cleanly in place via in-place dunder methods (__iadd__).",
-    "Python supports mathematical chained comparisons (e.g. 0 <= x <= 100), evaluating intermediate expressions only once.",
-    "Logical operators (and, or, not) execute short-circuit evaluation, returning the actual satisfying operand rather than just a boolean.",
-    "Always use 'is' and 'is not' for singleton identity comparisons like None; reserve '==' for value equality checks.",
-    "The 'in' operator performs membership testing across strings (substrings), lists, sets, and dictionary keys."
-  ],
-  "keyTakeaways": [
-    "Python provides 7 arithmetic operators; true division '/' always produces a float, while floor division '//' truncates towards negative infinity.",
-    "The modulus operator '%' computes the division remainder and always shares the sign of the divisor.",
-    "Augmented assignment operators (+=, -=, *=, //=) update variables cleanly in place via in-place dunder methods (__iadd__).",
-    "Python supports mathematical chained comparisons (e.g. 0 <= x <= 100), evaluating intermediate expressions only once.",
-    "Logical operators (and, or, not) execute short-circuit evaluation, returning the actual satisfying operand rather than just a boolean.",
-    "Always use 'is' and 'is not' for singleton identity comparisons like None; reserve '==' for value equality checks.",
-    "The 'in' operator performs membership testing across strings (substrings), lists, sets, and dictionary keys."
-  ],
-  "faq": [
-    {
-      "question": "Why does -7 // 2 evaluate to -4 instead of -3 in Python?",
-      "answer": "Python uses Knuth's floored division, which rounds down towards negative infinity. -3.5 rounded down towards negative infinity is -4. This design ensures that the modulus operation a % b always produces a result with the same sign as the divisor b."
-    },
-    {
-      "question": "What is the difference between '==' and 'is'?",
-      "answer": "'==' checks for value equality by invoking the object's __eq__() method. 'is' checks for object identity—whether both variables point to the exact same physical memory address (id). Always use 'is' for None, and '==' for data values."
-    },
-    {
-      "question": "Why does 'hello' or 'world' return 'hello' instead of True?",
-      "answer": "Python's logical operators (and, or) perform short-circuiting and return the actual operand that determined the outcome, rather than coercing the result to a boolean. Since 'hello' is non-empty (truthy), 'or' returns it immediately."
-    },
-    {
-      "question": "Can I use 'in' to check if a value exists inside a Python dictionary?",
-      "answer": "By default, 'val in dict' checks whether val is a KEY in the dictionary. To check whether a value exists among the dictionary's values, use 'val in dict.values()'."
-    }
-  ],
-  "exercises": [
-    {
-      "title": "ATM Cash Dispenser Denominations",
-      "type": "Code Completion",
-      "difficulty": "Beginner",
-      "xp_reward": 5,
-      "starter_code": "# Calculate the number of $20 bills and remainder from an amount\namount = 95\n\n# 1. Use // to find how many $20 bills fit into amount\n# 2. Use % to find the remaining dollars\n# Your code here:\n\nprint(\"Bills:\", bills_20, \"| Remainder:\", remainder)\n",
-      "instructions": "Assign bills_20 using floor division (//) by 20, and remainder using modulus (%) by 20. Print the results.",
+      "id": "predict-division",
+      "kind": "predict",
+      "title": "Predict the division family",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "print(20 / 6)\nprint(20 // 6)\nprint(20 % 6)\nprint(3 ** 2)\n",
+      "expectedOutput": "3.3333333333333335\n3\n2\n9",
       "hints": [
-        "Use bills_20 = amount // 20",
-        "Use remainder = amount % 20",
-        "Print both variables."
-      ],
-      "test_cases": "assert globals().get(\"bills_20\") == 4, \"bills_20 must equal 4\"\nassert globals().get(\"remainder\") == 15, \"remainder must equal 15\"\nassert OUTPUT.strip() == \"Bills: 4 | Remainder: 15\", \"Output must match.\"\n",
-      "solution": "amount = 95\nbills_20 = amount // 20\nremainder = amount % 20\nprint(\"Bills:\", bills_20, \"| Remainder:\", remainder)\n",
-      "expected_output": "Bills: 4 | Remainder: 15\n",
-      "common_mistakes": [
-        "Using true division / instead of floor division //.",
-        "Swapping the roles of // and %."
+        "/ always gives a float with all its decimals.",
+        "6 goes into 20 three whole times with 2 left over."
       ]
     },
     {
-      "title": "Chained Comparison Eligibility Checker",
-      "type": "Code Completion",
-      "difficulty": "Intermediate",
-      "xp_reward": 5,
-      "starter_code": "# Complete the function using a chained comparison\ndef is_valid_temperature(temp_celsius: float) -> bool:\n    \"\"\"Return True if temperature is between -10.0 and 40.0 inclusive.\"\"\"\n    # Your code here:\n    pass\n\nprint(is_valid_temperature(22.5))\nprint(is_valid_temperature(45.0))\n",
-      "instructions": "Return True if temp_celsius is greater than or equal to -10.0 and less than or equal to 40.0 using Python's chained comparison syntax.",
+      "id": "minutes-to-hours",
+      "kind": "write",
+      "title": "Hours and minutes",
+      "prompt": "<p>The variable <code>total_minutes</code> is <code>200</code>. Print <code>3 hours 20 minutes</code> using <code>//</code> and <code>%</code>, not typed numbers.</p>",
+      "starter": "total_minutes = 200\n# Work out the hours and the minutes left over\n",
+      "solution": "total_minutes = 200\nhours = total_minutes // 60\nminutes = total_minutes % 60\nprint(hours, \"hours\", minutes, \"minutes\")\n",
+      "expectedOutput": "3 hours 20 minutes",
       "hints": [
-        "Write return -10.0 <= temp_celsius <= 40.0",
-        "Do not use separate 'and' operators; use the single chained expression."
+        "There are 60 minutes in an hour.",
+        "total_minutes // 60 is the hours; total_minutes % 60 is the minutes left."
       ],
-      "test_cases": "assert is_valid_temperature(22.5) is True, \"22.5 must return True\"\nassert is_valid_temperature(45.0) is False, \"45.0 must return False\"\nassert is_valid_temperature(-10.0) is True, \"-10.0 must return True\"\n",
-      "solution": "def is_valid_temperature(temp_celsius: float) -> bool:\n    \"\"\"Return True if temperature is between -10.0 and 40.0 inclusive.\"\"\"\n    return -10.0 <= temp_celsius <= 40.0\n\nprint(is_valid_temperature(22.5))\nprint(is_valid_temperature(45.0))\n",
-      "expected_output": "True\nFalse\n",
-      "common_mistakes": [
-        "Using < instead of <= at the boundary limits.",
-        "Writing verbose logic like if temp >= -10.0 and temp <= 40.0: return True else: return False."
+      "tests": "assert total_minutes == 200, \"Keep total_minutes as 200.\"\nassert LINES == [\"3 hours 20 minutes\"], \"Print the sentence exactly.\"\n"
+    },
+    {
+      "id": "complete-ride-check",
+      "kind": "complete",
+      "title": "Complete the ride check",
+      "prompt": "<p>A ride needs riders to be at least 120 cm tall and at least 8 years old. Replace each <code>___</code> so the program prints <code>True</code>, then <code>False</code>.</p>",
+      "starter": "height = 130\nage = 9\nprint(height >= 120 ___ age >= 8)\nprint(___ (height >= 120))\n",
+      "solution": "height = 130\nage = 9\nprint(height >= 120 and age >= 8)\nprint(not (height >= 120))\n",
+      "expectedOutput": "True\nFalse",
+      "hints": [
+        "Both rules must hold, so use and.",
+        "The second line flips the result of a true condition."
+      ],
+      "tests": "assert LINES == [\"True\", \"False\"], \"Print True, then False.\"\n"
+    },
+    {
+      "id": "fix-average",
+      "kind": "fix",
+      "title": "Fix the average",
+      "prompt": "<p>This program should print the average of three test scores, <code>Average: 80.0</code>, but it prints the wrong number. Fix the expression.</p>",
+      "starter": "test1 = 70\ntest2 = 85\ntest3 = 85\naverage = test1 + test2 + test3 / 3\nprint(\"Average:\", average)\n",
+      "solution": "test1 = 70\ntest2 = 85\ntest3 = 85\naverage = (test1 + test2 + test3) / 3\nprint(\"Average:\", average)\n",
+      "expectedOutput": "Average: 80.0",
+      "hints": [
+        "Division runs before addition.",
+        "Group the sum with parentheses before dividing by 3."
+      ],
+      "tests": "assert average == 80.0, \"The average of 70, 85 and 85 is 80.0.\"\n"
+    },
+    {
+      "id": "trace-digits",
+      "kind": "trace",
+      "title": "Trace digit splitting",
+      "prompt": "<p>This program takes a number apart. Each row shows <code>number</code> and <code>last</code> each time either changes, once both exist.</p>",
+      "starter": "number = 472\nlast = number % 10\nnumber = number // 10\nlast = number % 10\nnumber = number // 10\n",
+      "hints": [
+        "% 10 gives the last digit.",
+        "// 10 removes the last digit: 472 becomes 47."
+      ],
+      "trace": {
+        "columns": [
+          "number",
+          "last"
+        ],
+        "rows": [
+          [
+            "472",
+            "2"
+          ],
+          [
+            "47",
+            "2"
+          ],
+          [
+            "47",
+            "7"
+          ],
+          [
+            "4",
+            "7"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "use-power",
+      "kind": "refactor",
+      "title": "Use the power operator",
+      "prompt": "<p>The program multiplies <code>side</code> by itself to get a square and a cube. Rewrite both calculations with <code>**</code>. The output must stay the same.</p>",
+      "starter": "side = 5\nprint(\"Area:\", side * side)\nprint(\"Volume:\", side * side * side)\n",
+      "solution": "side = 5\nprint(\"Area:\", side ** 2)\nprint(\"Volume:\", side ** 3)\n",
+      "expectedOutput": "Area: 25\nVolume: 125",
+      "hints": [
+        "side * side is side ** 2.",
+        "side * side * side is side ** 3."
+      ],
+      "rule": "Use ** instead of multiplying side by itself.",
+      "requires": [
+        "\\*\\*\\s*2",
+        "\\*\\*\\s*3"
+      ],
+      "forbids": [
+        "side\\s*\\*\\s*side"
       ]
     },
     {
-      "title": "Default Configuration Extractor with Short-Circuiting",
-      "type": "Mini-Project",
-      "difficulty": "Intermediate",
-      "xp_reward": 10,
-      "starter_code": "# Use short-circuit 'or' logic to resolve configuration values\nenv_host = \"\"\ndefault_host = \"127.0.0.1\"\n\nenv_port = 0\ndefault_port = 8080\n\n# 1. Resolve host using env_host or default_host\n# 2. Resolve port safely (note: if env_port is 0, use default_port)\n# Your code here:\n\nprint(\"Target:\", resolved_host, resolved_port)\n",
-      "instructions": "Assign resolved_host using 'env_host or default_host'. Assign resolved_port using 'env_port or default_port'. Print 'Target:', resolved_host, resolved_port.",
+      "id": "leap-years",
+      "kind": "challenge",
+      "title": "Leap year rule",
+      "prompt": "<p>A year is a leap year if it divides by 4, except years that divide by 100, unless they also divide by 400. Store each year in <code>year</code> and print the year and a bool for 2024, 1900 and 2000, giving:</p><p><code>2024 True</code><br><code>1900 False</code><br><code>2000 True</code></p><p>Use one expression with <code>%</code>, <code>and</code> and <code>or</code>; do not type the answers.</p>",
+      "starter": "# Write the leap year expression once and reuse it for each year\n",
+      "solution": "year = 2024\nprint(year, year % 4 == 0 and (year % 100 != 0 or year % 400 == 0))\nyear = 1900\nprint(year, year % 4 == 0 and (year % 100 != 0 or year % 400 == 0))\nyear = 2000\nprint(year, year % 4 == 0 and (year % 100 != 0 or year % 400 == 0))\n",
+      "expectedOutput": "2024 True\n1900 False\n2000 True",
       "hints": [
-        "resolved_host = env_host or default_host",
-        "resolved_port = env_port or default_port",
-        "Print both resolved variables."
+        "\"divides by 4\" is year % 4 == 0.",
+        "The exception and its exception go together in parentheses: (year % 100 != 0 or year % 400 == 0)."
       ],
-      "test_cases": "assert globals().get(\"resolved_host\") == \"127.0.0.1\", \"resolved_host must fallback to 127.0.0.1\"\nassert globals().get(\"resolved_port\") == 8080, \"resolved_port must fallback to 8080\"\nassert \"Target: 127.0.0.1 8080\" in OUTPUT, \"Output must display Target: 127.0.0.1 8080\"\n",
-      "solution": "env_host = \"\"\ndefault_host = \"127.0.0.1\"\nenv_port = 0\ndefault_port = 8080\n\nresolved_host = env_host or default_host\nresolved_port = env_port or default_port\n\nprint(\"Target:\", resolved_host, resolved_port)\n",
-      "expected_output": "Target: 127.0.0.1 8080\n",
-      "common_mistakes": [
-        "Using ternary expressions where simple 'or' short-circuiting is sufficient.",
-        "Hardcoding the strings instead of evaluating the variables."
-      ]
-    }
-  ],
-  "practice_tasks": [
-    {
-      "title": "Time Duration Normalizer (Seconds to H:M:S)",
-      "description": "Develop a time conversion function that accepts a total number of integer seconds and calculates hours, minutes, and remaining seconds using floor division and modulus.",
-      "requirements": [
-        "total_seconds = 7384.",
-        "Compute hours = total_seconds // 3600.",
-        "Compute remaining seconds after hours using modulus % 3600.",
-        "Compute minutes = remaining // 60, and final seconds = remaining % 60.",
-        "Print formatted 'Formatted Time: 2h 3m 4s'."
-      ],
-      "starter_code": "total_seconds = 7384\n# Calculate hours, minutes, and seconds\n",
-      "test_cases": "assert \"Formatted Time: 2h 3m 4s\" in OUTPUT, \"7384 seconds must equal 2h 3m 4s\"\n",
-      "solution": "total_seconds = 7384\n\nhours = total_seconds // 3600\nremainder_sec = total_seconds % 3600\nminutes = remainder_sec // 60\nseconds = remainder_sec % 60\n\nprint(f\"Formatted Time: {hours}h {minutes}m {seconds}s\")\n",
-      "estimated_time_minutes": 15
-    },
-    {
-      "title": "Credit Card Transaction Fraud Risk Filter",
-      "description": "Write a transaction risk filter evaluating whether an online credit card charge exceeds risk thresholds using membership and compound comparisons.",
-      "requirements": [
-        "FLAGGED_COUNTRIES = ['XX', 'YY', 'ZZ'].",
-        "amount = 450.00, country_code = 'YY', is_first_time_buyer = True.",
-        "is_suspicious evaluates to True if amount > 500.0 OR (country_code in FLAGGED_COUNTRIES and is_first_time_buyer).",
-        "Print 'TRANSACTION_HOLD: Review required' if is_suspicious is True."
-      ],
-      "starter_code": "FLAGGED_COUNTRIES = [\"XX\", \"YY\", \"ZZ\"]\namount = 450.00\ncountry_code = \"YY\"\nis_first_time_buyer = True\n# Evaluate suspicion status\n",
-      "test_cases": "assert \"TRANSACTION_HOLD: Review required\" in OUTPUT, \"Transaction must be flagged as review required.\"\n",
-      "solution": "FLAGGED_COUNTRIES = [\"XX\", \"YY\", \"ZZ\"]\namount = 450.00\ncountry_code = \"YY\"\nis_first_time_buyer = True\n\nis_suspicious = (\n    amount > 500.0 or\n    (country_code in FLAGGED_COUNTRIES and is_first_time_buyer)\n)\n\nif is_suspicious:\n    print(\"TRANSACTION_HOLD: Review required\")\n",
-      "estimated_time_minutes": 15
+      "tests": "assert LINES == [\"2024 True\", \"1900 False\", \"2000 True\"], \"Print each year and its leap-year bool.\"\n"
     }
   ]
 }

@@ -1,8 +1,8 @@
-# Deployment checklist — v1.9.0
+# Deployment checklist, v2.0.0
 
 This checklist is the operator's acceptance record for the P0/P1 security implementation, all 12 P2 engineering areas, and the v1.9.0 multi-device, legal, and operational enhancements. The repository does not provision your account, rotate live credentials, certify WCAG/legal conformance or establish 10,000-user capacity. Link each completed gate to actual evidence. Current measured results belong in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md).
 
-The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging is configured as the separate `pylabs-staging` and `pylabs-python-runner-staging` Workers on `workers.dev` origins, with `mahadi-labs-staging` D1 and R2; confirm those against your account too. Apply **migrations through 0027 before starting the current app**. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
+The configured production Worker/domain/database retain the original `pylabs` / `mahadi.net` / `mahadi-labs` values. Confirm them against your account. Staging is configured as the separate `pylabs-staging` and `pylabs-python-runner-staging` Workers on `workers.dev` origins, with `mahadi-labs-staging` D1 and R2; confirm those against your account too. Follow the migration planner and apply the outstanding migrations through **0035_session_device.sql** before starting this revision. Sign-in writes the session device columns added by 0035. See [Database and migrations](DATABASE_AND_MIGRATIONS.md#deploy-order-and-rollback) for the separate 0029 contract step. Both components retain **`pylabs-python-v3`** for continuing input. Deploy the runner and app in the same change window, then hard-reload clients; see [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md).
 
 ## v1.9.0 accessibility, legal, feedback & notification acceptance
 
@@ -91,6 +91,7 @@ pnpm runner:build
 pnpm test:runner:assets
 pnpm exec playwright install chromium
 pnpm test:a11y
+pnpm test:verification
 pnpm test:runner
 pnpm build:cf
 pnpm verify:bundle
@@ -118,12 +119,11 @@ pnpm release:check
 
 ## Staging deployment
 
-Apply migrations explicitly. Deployment does not imply migration application. Configure selected-environment public build values to exactly match Wrangler; these values are build inputs, not secrets.
+The app deploy applies pending migrations in the safe order (expand before the Worker, contract such as 0029 after it, with the dropped tables archived to `backups/` first); see [CLOUDFLARE_DEPLOYMENT.md](CLOUDFLARE_DEPLOYMENT.md). Do not run `pnpm db:migrate:d1:staging` before it while a contract migration is pending. Configure selected-environment public build values to exactly match Wrangler; these values are build inputs, not secrets.
 
 Schedule the runner and app deployment commands below in the same change window. Protocol v3 is not compatible with a v2 app/runner pairing; hard-reload previously open client tabs after promotion. Keep both matching previous versions available for rollback.
 
 ```bash
-pnpm db:migrate:d1:staging
 pnpm runner:deploy:staging
 pnpm deploy:cf:staging
 ```
@@ -171,14 +171,14 @@ For authenticated reads, use a restricted array of distinct synthetic session-co
 ## Production rollout and first 24 hours
 
 - [ ] Repeat environment-specific credentials, hosted password validation, backups, migrations, runner deployment, storage baseline and replication decisions for production. Use reviewed origins/bindings and a matching client/server action build.
-- [ ] Apply outstanding production migrations using `pnpm db:migrate:d1`. Deploy the matching runner with `pnpm runner:deploy`, then the app with `pnpm deploy:cf` in the same change window, and hard-reload existing clients. Verify both use protocol v3. The deploy script's local checks are a subset of the complete acceptance above; attach the reviewed CI evidence separately.
+- [ ] Let `pnpm deploy:cf` apply outstanding production migrations (do not pre-apply a contract migration such as 0029 with `pnpm db:migrate:d1`), and move the archive it writes to `backups/` into access-controlled storage. Deploy the matching runner with `pnpm runner:deploy`, then the app with `pnpm deploy:cf` in the same change window, and hard-reload existing clients. Verify both use protocol v3. The deploy script's local checks are a subset of the complete acceptance above; attach the reviewed CI evidence separately.
 - [ ] Observe errors, latency, CPU, authentication, quota denial, cleanup and summary backlog continuously for at least 15 minutes before increasing traffic, then through the first school-session peak and first 24 hours.
 - [ ] Verify a synthetic critical journey after each traffic step, including private headers, certificate verification and immediate share/session revocation. Inspect overnight daily stats and catch-up, feedback retention and physical deletion results.
 - [ ] Confirm real monitor ownership, alert delivery and provider log/backup retention. Keep a compatible hardened Worker and matching runner ready. Never roll back to the vulnerable audited release.
 - [ ] Record deployed Worker/runner versions, migration ledger, manifest/SBOM hashes, benchmark/test evidence and remaining operational actions. Only completed measured gates justify a launch decision.
 - [ ] After the release carrying the 2026-09-24 audit's F003 fix, run the read-only certificate review in `docs/audit/production-readiness-audit-2026-09-24.md` ("Operator follow-up: certificate review"). Record the outcome; any revocation is a separate, per-certificate decision.
 
-## Retained upload-format policy checks — 2026-09-08
+## Retained upload-format policy checks, 2026-09-08
 
 - [ ] Apply the complete changed files from the upload-format patch or use the updated repository. Preserve local environment and runtime data.
 - [ ] Review `UPLOAD_FORMATS_UPDATE.md`: all 56 requested types remain enabled for new uploads. The upload policy itself adds no migration or secret; the current release still requires migration 0017 for quiz award receipts.

@@ -16,34 +16,6 @@
       "kind": "concept"
     },
     {
-      "id": "project-tip-calculator-q2",
-      "q": "What should a total function return?",
-      "options": [
-        "The final calculated value",
-        "Only its own name",
-        "A printed table only",
-        "A random number"
-      ],
-      "answer": 0,
-      "explain": "A return statement sends a calculated value back to the code that called the function.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-tip-calculator-q3",
-      "q": "How do you find an equal share for three people?",
-      "options": [
-        "total * 3",
-        "total - 3",
-        "total / 3",
-        "3 / total"
-      ],
-      "answer": 2,
-      "explain": "Dividing the total by the number of people gives one equal share.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "project-tip-calculator-q4",
       "q": "What does this print?<pre>bill = 20.0\ntip_rate = 0.15\ntip = bill * tip_rate\nprint(f'Tip: ${tip:.2f}')</pre>",
       "options": [
@@ -70,6 +42,42 @@
       "explain": "The function adds a 20% tip of 2.0 to 10. round keeps the numerical result at 12.0.",
       "difficulty": "easy",
       "kind": "predict-output"
+    },
+    {
+      "id": "project-tip-calculator-q8",
+      "q": "Which f-string formats a number named total as money with two decimal places?",
+      "options": [
+        "f'${total:.2f}'",
+        "f'${total:2}'",
+        "f'${total}'",
+        "f'${total:.0f}'"
+      ],
+      "answer": 0,
+      "explain": "The .2f format specification displays a fixed-point number with exactly two digits after the decimal point.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "project-tip-calculator-q16",
+      "q": "True or false: f\"{41.4:.2f}\" shows 41.40.",
+      "answer": true,
+      "explain": ":.2f always shows exactly two digits after the decimal point, so the trailing zero appears.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "project-tip-calculator-q3",
+      "q": "How do you find an equal share for three people?",
+      "options": [
+        "total * 3",
+        "total - 3",
+        "total / 3",
+        "3 / total"
+      ],
+      "answer": 2,
+      "explain": "Dividing the total by the number of people gives one equal share.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "project-tip-calculator-q6",
@@ -100,116 +108,74 @@
       "kind": "spot-the-bug"
     },
     {
-      "id": "project-tip-calculator-q8",
-      "q": "Which f-string formats a number named total as money with two decimal places?",
+      "id": "project-tip-calculator-q17",
+      "q": "Which of these help shares add up exactly to the total? Choose all that apply.",
       "options": [
-        "f'${total:.2f}'",
-        "f'${total:2}'",
-        "f'${total}'",
-        "f'${total:.0f}'"
+        "Working in whole cents",
+        "Rounding each share down and ignoring the rest",
+        "Giving leftover cents to the first people",
+        "Using cents % people to find the leftover",
+        "Printing more decimal places"
       ],
-      "answer": 0,
-      "explain": "The .2f format specification displays a fixed-point number with exactly two digits after the decimal point.",
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "Whole cents are exact, % finds the leftover cents, and handing them out one each keeps the sum right. Rounding down loses cents, and more decimals only change the display.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "multi-select"
     },
     {
-      "id": "project-tip-calculator-q9",
-      "q": "Why can a function use return tip, total?",
-      "options": [
-        "It prints both values automatically",
-        "It turns both values into strings",
-        "It sends two values back for unpacking",
-        "It creates two functions"
+      "id": "project-tip-calculator-q18",
+      "q": "Fill the blank so the program prints the cents left over, 1.",
+      "code": "cents = 1000\npeople = 3\nprint(cents ____ people)",
+      "answer": [
+        "%"
       ],
-      "answer": 1,
-      "explain": "Python returns the two values together, allowing code such as tip, total = total_with_tip(...).",
+      "output": "1",
+      "explain": "1000 cents shared by 3 is 333 each with 1 cent left, and % gives the remainder.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "project-tip-calculator-q19",
+      "q": "Put the lines in order so the program prints Total: 23.00.",
+      "lines": [
+        "bill = 20.0",
+        "tip = round(bill * 0.15, 2)",
+        "total = bill + tip",
+        "print(f\"Total: {total:.2f}\")"
+      ],
+      "output": "Total: 23.00",
+      "explain": "The bill comes first, the tip depends on the bill, the total depends on both, and printing comes last.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
-      "id": "project-tip-calculator-q10",
-      "q": "Why is round(value, 2) useful before splitting a calculated bill in this project?",
-      "options": [
-        "It chooses a random tip",
-        "It adds two people",
-        "It removes the currency sign",
-        "It keeps stored money values at two decimal places"
+      "id": "project-tip-calculator-q20",
+      "q": "Match each line with what it prints.",
+      "pairs": [
+        {
+          "code": "print(round(100 / 3, 2) * 3)",
+          "output": "99.99"
+        },
+        {
+          "code": "print(10001 // 4, 10001 % 4)",
+          "output": "2500 1"
+        },
+        {
+          "code": "print(f\"{5:.2f}\")",
+          "output": "5.00"
+        },
+        {
+          "code": "print(round(41.4 * 100))",
+          "output": "4140"
+        }
       ],
-      "answer": 3,
-      "explain": "Rounding keeps the calculation aligned with cents before the results are displayed and divided.",
+      "explain": "Rounding each share loses a cent, // and % split cents into shares and leftovers, :.2f pads to two decimals, and round turns a money amount into whole cents.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "project-tip-calculator-q11",
-      "q": "Why does splitting a $100.00 total among 3 people using naive round(total / 3, 2) cause an accounting discrepancy?",
-      "options": [
-        "Python does not support dividing integers by floats",
-        "100 / 3 rounds to $33.33 per person, which sums to $99.99 across 3 people, losing 1 cent of the total bill",
-        "round() always rounds down to zero",
-        "It causes a FloatingPointError"
-      ],
-      "answer": 1,
-      "explain": "Naive float division creates penny rounding loss ($33.33 * 3 = $99.99). Real financial applications distribute remainder cents explicitly.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-tip-calculator-q12",
-      "q": "How do robust billing systems allocate remainder pennies when splitting an amount?",
-      "options": [
-        "By converting everything to integer cents, calculating base share and remainder (total % count), and adding 1 cent to the first remainder payers",
-        "By throwing away the remainder",
-        "By using random allocation",
-        "By adding 5% surcharge"
-      ],
-      "answer": 0,
-      "explain": "Working in integer cents with divmod() guarantees that the sum of distributed shares strictly matches the total invoice to the exact penny.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "project-tip-calculator-q13",
-      "q": "What exception is raised if the number of people to split the bill is entered as 0?",
-      "options": [
-        "ValueError",
-        "ZeroDivisionError",
-        "ArithmeticError",
-        "TypeError"
-      ],
-      "answer": 1,
-      "explain": "Dividing any number by 0 in Python triggers an immediate ZeroDivisionError.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-tip-calculator-q14",
-      "q": "How does the format specification f'${amount:,.2f}' format the float 12500.5?",
-      "options": [
-        "$12500.50",
-        "$12,500.50",
-        "12,500.5",
-        "$12.500,50"
-      ],
-      "answer": 1,
-      "explain": "The comma (,) adds thousands separator commas and .2f ensures exactly two decimal places.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "project-tip-calculator-q15",
-      "q": "What does this code print?<pre>bill = 50.0\ntip = round(bill * 0.20, 2)\nprint(f'${tip:.2f}')</pre>",
-      "options": [
-        "$10.0",
-        "$10.00",
-        "$10",
-        "$10.20"
-      ],
-      "answer": 1,
-      "explain": "50.0 * 0.20 is 10.0. Formatted with :.2f, it prints with two decimal places as '$10.00'.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

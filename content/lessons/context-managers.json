@@ -1,315 +1,8 @@
 {
   "id": "context-managers",
-  "title": "Custom Context Managers",
-  "module": "protocols-advanced",
-  "order": 3,
-  "readingTime": 30,
-  "description": "Master Python's Context Management Protocol and the with statement. Learn the mechanics of __enter__ and __exit__, exception suppression protocols, generator-based context managers with @contextlib.contextmanager, and programmatic multi-resource lifecycle management using ExitStack.",
-  "prerequisites": [
-    "dunder-methods",
-    "file-handling"
-  ],
-  "learningObjectives": [
-    "Implement custom class-based context managers using __enter__ and __exit__",
-    "Master exception suppression semantics by selectively returning True or False from __exit__",
-    "Build concise, expressive context managers using the @contextlib.contextmanager generator decorator",
-    "Manage dynamic numbers of resources safely using contextlib.ExitStack and programmatic unwind callbacks",
-    "Guarantee resource reclamation across network sockets, database locks, and temporary files",
-    "Understand why __exit__ is skipped when __enter__ raises an exception and design around it"
-  ],
-  "references": [
-    "file-close",
-    "builtin-open"
-  ],
-  "sections": [
-    {
-      "id": "context-management-protocol",
-      "title": "The Context Management Protocol: __enter__ & __exit__",
-      "content": "<p>In production software, resource leaks (unclosed file handles, orphaned database transactions, retained thread locks) cause catastrophic server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code>__enter__()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code>__exit__(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol>",
-      "codeExamples": [
-        {
-          "title": "Implementing a Transactional File Swap Context Manager",
-          "code": "class AtomicFileSwap:\n    def __init__(self, filename):\n        self.filename = filename\n        self.temp_filename = f\"{filename}.tmp\"\n        self.committed = False\n\n    def __enter__(self):\n        print(f\"[SETUP] Preparing atomic write for {self.filename}\")\n        self.file = open(self.temp_filename, \"w\", encoding=\"utf-8\")\n        return self.file\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.file.close()\n        if exc_type is None:\n            # Success: atomically replace file\n            import os\n            os.replace(self.temp_filename, self.filename)\n            self.committed = True\n            print(f\"[SUCCESS] {self.filename} updated atomically\")\n            return False\n        else:\n            # Failure: discard temporary file\n            import os\n            if os.path.exists(self.temp_filename):\n                os.remove(self.temp_filename)\n            print(f\"[ROLLBACK] Discarded temporary file due to {exc_type.__name__}\")\n            return False  # Propagate exception\n\n# Simulating clean execution\nwith AtomicFileSwap(\"app_config.json\") as f:\n    f.write('{\"status\": \"active\"}')",
-          "output": "[SETUP] Preparing atomic write for app_config.json\n[SUCCESS] app_config.json updated atomically",
-          "explanation": "__exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs."
-        }
-      ]
-    },
-    {
-      "id": "exception-suppression-semantics",
-      "title": "Exception Handling & Suppression Semantics in __exit__",
-      "content": "<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.</li><li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></ul><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p>",
-      "codeExamples": [
-        {
-          "title": "Selective Exception Suppression",
-          "code": "class IgnoreExceptions:\n    def __init__(self, *ignorable):\n        self.ignorable = ignorable\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None and issubclass(exc_type, self.ignorable):\n            print(f\"[SUPPRESSED] Safely caught and suppressed {exc_type.__name__}: {exc_val}\")\n            return True  # Suppress!\n        return False     # Propagate unexpected errors!\n\n# 1. Ignored error: suppresses FileNotFoundError\nwith IgnoreExceptions(FileNotFoundError, KeyError):\n    print(\"Attempting risky operation...\")\n    raise FileNotFoundError(\"Missing cache file\")\n\nprint(\"Code successfully resumed after suppressed error!\")",
-          "output": "Attempting risky operation...\n[SUPPRESSED] Safely caught and suppressed FileNotFoundError: Missing cache file\nCode successfully resumed after suppressed error!",
-          "explanation": "Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread."
-        }
-      ]
-    },
-    {
-      "id": "contextlib-contextmanager-decorator",
-      "title": "Generator Context Managers with @contextmanager",
-      "content": "<p>Creating an entire class with <code>__enter__</code> and <code>__exit__</code> can feel verbose for simple setup and teardown tasks. The standard library provides <strong><code>contextlib.contextmanager</code></strong> to turn generator functions into full context managers.</p><h4>Structure of a Generator Context Manager:</h4><pre><code>@contextmanager\ndef managed_resource():\n    # 1. Setup code (equivalent to __enter__)\n    resource = acquire()\n    try:\n        yield resource  # Caller's with block executes here\n    finally:\n        # 2. Teardown code (equivalent to __exit__)\n        release(resource)</code></pre><p>Wrapping <code>yield</code> in a <code>try/finally</code> block guarantees that teardown occurs even if the caller's block raises an unhandled exception.</p>",
-      "codeExamples": [
-        {
-          "title": "Benchmarking Execution Time with @contextmanager",
-          "code": "import time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef performance_timer(label):\n    start_time = time.perf_counter()\n    print(f\"[START] Timer '{label}' running...\")\n    try:\n        yield\n    finally:\n        elapsed_ms = (time.perf_counter() - start_time) * 1000\n        print(f\"[STOP] Timer '{label}' finished in {elapsed_ms:.2f} ms\")\n\nwith performance_timer(\"Array Allocation\"):\n    data = [x ** 2 for x in range(100_000)]\n\nprint(\"Allocated elements:\", len(data))",
-          "output": "[START] Timer 'Array Allocation' running...\n[STOP] Timer 'Array Allocation' finished in ... ms\nAllocated elements: 100000",
-          "explanation": "Code before yield runs on entry; code in finally executes automatically on exit."
-        }
-      ]
-    },
-    {
-      "id": "dynamic-composition-exitstack",
-      "title": "Dynamic Resource Management with ExitStack",
-      "content": "<p>When opening multiple files or acquiring a variable number of locks, nesting multiple <code>with</code> statements becomes unmanageable: <code>with open(f1), open(f2), open(f3):</code> fails if the list of files is dynamic.</p><h4>The <code>contextlib.ExitStack</code> Solution:</h4><p>An <strong><code>ExitStack</code></strong> is a context manager designed to programmatically collaborate with other context managers and cleanup callbacks. Context managers are entered sequentially via <code>stack.enter_context(cm)</code> and unwound in <strong>LIFO (Last-In, First-Out)</strong> order. If any manager fails during acquisition, the stack immediately unwinds previously acquired resources, preventing partial acquisition leaks.</p>",
-      "codeExamples": [
-        {
-          "title": "Managing Dynamic Resource Pools with ExitStack",
-          "code": "from contextlib import ExitStack, contextmanager\n\n@contextmanager\ndef mock_lock(resource_id):\n    print(f\"Acquiring lock: {resource_id}\")\n    try:\n        yield resource_id\n    finally:\n        print(f\"Releasing lock: {resource_id}\")\n\ndef synchronize_nodes(node_ids):\n    with ExitStack() as stack:\n        # Dynamically acquire an arbitrary list of locks\n        locks = [stack.enter_context(mock_lock(n)) for n in node_ids]\n        # Register an arbitrary cleanup callback\n        stack.callback(print, \"All nodes synchronized successfully\")\n        print(\"Active locks held:\", locks)\n\nsynchronize_nodes([\"NODE_A\", \"NODE_B\", \"NODE_C\"])",
-          "output": "Acquiring lock: NODE_A\nAcquiring lock: NODE_B\nAcquiring lock: NODE_C\nActive locks held: ['NODE_A', 'NODE_B', 'NODE_C']\nAll nodes synchronized successfully\nReleasing lock: NODE_C\nReleasing lock: NODE_B\nReleasing lock: NODE_A",
-          "explanation": "ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup."
-        }
-      ]
-    }
-  ],
-  "summary": "Guarantee file and lock cleanup using the __enter__ and __exit__ protocol or contextlib decorators.",
-  "keyTakeaways": [
-    "Context managers eliminate resource leaks by coupling resource release to lexical block scope.",
-    "__enter__() prepares the resource and returns the object bound to 'as target'.",
-    "__exit__() receives exception details and can suppress errors by returning True.",
-    "If __enter__() raises an exception, __exit__() is never called.",
-    "@contextlib.contextmanager allows building context managers with generator functions and try/finally.",
-    "contextlib.ExitStack manages dynamic, runtime-determined collections of context managers in LIFO order."
-  ],
-  "quiz": [
-    {
-      "q": "Which two special methods must a class implement to support the 'with' statement?",
-      "options": [
-        "__start__ and __stop__",
-        "__enter__ and __exit__",
-        "__open__ and __close__",
-        "__init__ and __del__"
-      ],
-      "answer": 1,
-      "explain": "Context managers implement __enter__() (setup) and __exit__() (teardown/cleanup).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "context-managers-q1"
-    },
-    {
-      "q": "What does this print?<pre>class Greeter:\n    def __enter__(self):\n        return \"hello\"\n    def __exit__(self, *args):\n        pass\nwith Greeter() as msg:\n    print(msg)</pre>",
-      "options": [
-        "hello",
-        "Greeter",
-        "None",
-        "Error"
-      ],
-      "answer": 0,
-      "explain": "The value returned by __enter__ is bound to the target 'msg' after 'as'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "context-managers-q2"
-    },
-    {
-      "q": "Which standard library decorator allows defining context managers using simple generator functions?",
-      "options": [
-        "@contextlib.contextmanager",
-        "@functools.context",
-        "@context.manager",
-        "@sys.context"
-      ],
-      "answer": 0,
-      "explain": "@contextlib.contextmanager lets you write a context manager with a single yield.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "context-managers-q3"
-    },
-    {
-      "q": "What does this print?<pre>log = []\nclass CM:\n    def __enter__(self): log.append(\"in\")\n    def __exit__(self, *args): log.append(\"out\")\nwith CM(): pass\nprint(\"-\".join(log))</pre>",
-      "options": [
-        "in",
-        "out",
-        "in-out",
-        "out-in"
-      ],
-      "answer": 2,
-      "explain": "__enter__ runs before the body, and __exit__ runs immediately after, giving 'in-out'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "context-managers-q4"
-    },
-    {
-      "q": "How does __exit__ signal to Python that an exception should be suppressed (not propagated)?",
-      "options": [
-        "By returning True",
-        "By raising SuppressError",
-        "By returning False",
-        "By calling sys.clear_exc()"
-      ],
-      "answer": 0,
-      "explain": "If __exit__ returns a truthy value (like True), Python suppresses the active exception.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "context-managers-q5"
-    },
-    {
-      "q": "What does this print?<pre>from contextlib import contextmanager\n@contextmanager\ndef sample():\n    yield 42\nwith sample() as val:\n    print(val)</pre>",
-      "options": [
-        "None",
-        "42",
-        "sample",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "The yielded value (42) is bound to val inside the with block.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "context-managers-q6"
-    },
-    {
-      "q": "Which line has a bug in __exit__ parameter count?",
-      "options": [
-        "def __exit__(self, exc_type, exc_val, exc_tb): pass",
-        "def __exit__(self): pass",
-        "def __exit__(self, *args): pass",
-        "def __exit__(self, t, v, b): return False"
-      ],
-      "answer": 1,
-      "explain": "__exit__ must accept 3 arguments (exc_type, exc_val, exc_tb) in addition to self.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "context-managers-q7"
-    },
-    {
-      "q": "What does this print?<pre>class Suppress:\n    def __enter__(self): pass\n    def __exit__(self, t, v, b): return True\nwith Suppress():\n    raise ValueError(\"ignored\")\nprint(\"survived\")</pre>",
-      "options": [
-        "ValueError",
-        "ignored",
-        "survived",
-        "Error"
-      ],
-      "answer": 2,
-      "explain": "__exit__ returns True, suppressing the ValueError so execution continues to 'survived'.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "context-managers-q8"
-    },
-    {
-      "q": "Which module provides contextlib.ExitStack for dynamically combining multiple context managers?",
-      "options": [
-        "os",
-        "sys",
-        "contextlib",
-        "itertools"
-      ],
-      "answer": 2,
-      "explain": "contextlib.ExitStack programmatically manages a variable number of context managers.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "context-managers-q9"
-    },
-    {
-      "q": "What does this print?<pre>from contextlib import nullcontext\nwith nullcontext(100) as val:\n    print(val)</pre>",
-      "options": [
-        "100",
-        "None",
-        "nullcontext",
-        "0"
-      ],
-      "answer": 0,
-      "explain": "nullcontext(enter_result) is a no-op context manager that yields its argument (100).",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "context-managers-q10"
-    },
-    {
-      "id": "context-managers-q11",
-      "q": "What exact three arguments are passed to __exit__ when an uncaught exception occurs inside a with block?",
-      "options": [
-        "self, error_message, line_number",
-        "exc_type (the exception class), exc_val (the instance), exc_tb (the traceback object)",
-        "error_code, status, stack",
-        "args, kwargs, exception"
-      ],
-      "answer": 1,
-      "explain": "__exit__(self, exc_type, exc_val, exc_tb) receives the exception class, instance, and traceback.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "context-managers-q12",
-      "q": "What values are passed to __exit__(self, exc_type, exc_val, exc_tb) when the with block executes cleanly without error?",
-      "options": [
-        "(True, True, True)",
-        "(None, None, None)",
-        "(0, 0, None)",
-        "__exit__ is not called when there are no errors"
-      ],
-      "answer": 1,
-      "explain": "When no exception occurs, Python invokes __exit__(self, None, None, None) to guarantee cleanup before exiting the block.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "context-managers-q13",
-      "q": "What happens if an exception is raised inside the __enter__ method itself?",
-      "options": [
-        "__exit__ executes to clean up partial state",
-        "__exit__ is NOT called, and the exception propagates outward immediately",
-        "Python suppresses the exception and returns None",
-        "It causes a deadlock"
-      ],
-      "answer": 1,
-      "explain": "If __enter__() fails, the context was never established, so Python does not invoke __exit__(). Resources acquired prior to __enter__ must be protected separately.",
-      "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "context-managers-q14",
-      "q": "Which tool from the contextlib module is designed for managing a dynamic, variable number of context managers at runtime?",
-      "options": [
-        "contextlib.nested",
-        "contextlib.ExitStack",
-        "contextlib.suppress",
-        "contextlib.closing"
-      ],
-      "answer": 1,
-      "explain": "contextlib.ExitStack allows programmatic, dynamic entry and guaranteed LIFO unwinding of arbitrary numbers of context managers.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "context-managers-q15",
-      "q": "What does this code print?<pre>class Silence:\n    def __enter__(self): return self\n    def __exit__(self, t, v, tb): return True\nwith Silence():\n    raise ValueError('Oops')\nprint('Resumed')</pre>",
-      "options": [
-        "ValueError: Oops",
-        "Resumed",
-        "Oops Resumed",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "Because __exit__ returned True, the ValueError was suppressed, allowing execution to resume normally after the with block.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "context-managers-q16",
-      "q": "In a generator context manager decorated with @contextlib.contextmanager, where is cleanup logic placed?",
-      "options": [
-        "Before the yield statement",
-        "In a finally block wrapping the yield statement",
-        "In a separate __exit__ method inside the function",
-        "In an except GeneratorExit block only"
-      ],
-      "answer": 1,
-      "explain": "Wrapping yield inside 'try: yield ... finally: cleanup()' guarantees that cleanup executes regardless of whether the caller's block completed normally or raised an exception.",
-      "difficulty": "easy",
-      "kind": "concept"
-    }
-  ],
+  "title": "Context Managers and the with Statement",
+  "summary": "Guarantee clean-up with the with statement: how __enter__ and __exit__ work, what happens on an error, writing managers as classes or with contextlib.contextmanager, and the ready-made ones in contextlib.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Create a context manager class <code>TimerSession</code> with <code>__enter__(self)</code> printing <code>Session started</code> and <code>__exit__(self, exc_type, exc_val, exc_tb)</code> printing <code>Session closed</code>. Use it in a <code>with TimerSession():</code> block printing <code>Working...</code>.</p>",
     "starter": "# Define TimerSession class\n# Use with TimerSession() and print Working...\n",
@@ -323,190 +16,594 @@
     "tests": "assert OUTPUT.strip() == 'Session started\\nWorking...\\nSession closed', 'Output must match exactly.'"
   },
   "lesson_id": "context-managers",
-  "module_id": "protocols-advanced",
+  "module_id": "functions-resources",
+  "module": "functions-resources",
+  "readingTime": 9,
   "enriched_content": {
-    "title": "Custom Context Managers: __enter__(), __exit__(), and Resource Management",
+    "title": "Context Managers: with, __enter__ and __exit__, Errors, contextmanager and suppress",
     "prerequisites": [
-      "dunder-methods",
-      "file-handling"
+      "file-handling",
+      "try-except-blocks",
+      "generators-yield",
+      "decorators"
     ],
-    "time_estimate_minutes": 30,
-    "concept_explanation": "> 💡 **Prerequisites**: `dunder-methods`, `file-handling`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Custom Context Managers (__enter__, __exit__)?\nA context manager is like a personal assistant who turns on the lights when you enter a meeting room and turns them off when you leave.\n\nMaster Python's Context Management Protocol and the with statement. Learn the mechanics of __enter__ and __exit__, exception suppression protocols, generator-based context managers with @contextlib.contextmanager, and programmatic multi-resource lifecycle management using ExitStack.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nc server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code>__enter__()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code>__exit__(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Exception Handling & Suppression Semantics in __exit__\n<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.</li><li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></ul><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p>\n\n#### Generator Context Managers with @contextmanager\n<p>Creating an entire class with <code>__enter__</code> and <code>__exit__</code> can feel verbose for simple setup and teardown tasks. The standard library provides <strong><code>contextlib.contextmanager</code></strong> to turn generator functions into full context managers.</p><h4>Structure of a Generator Context Manager:</h4><pre><code>@contextmanager\ndef managed_resource():\n    # 1. Setup code (equivalent to __enter__)\n    resource = acquire()\n    try:\n        yield resource  # Caller's with block executes here\n    finally:\n        # 2. Teardown code (equivalent to __exit__)\n        release(resource)</code></pre><p>Wrapping <code>yield</code> in a <code>try/finally</code> block guarantees that teardown occurs even if the caller's block raises an unhandled exception.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Dynamic Resource Management with ExitStack\n<p>When opening multiple files or acquiring a variable number of locks, nesting multiple <code>with</code> statements becomes unmanageable: <code>with open(f1), open(f2), open(f3):</code> fails if the list of files is dynamic.</p><h4>The <code>contextlib.ExitStack</code> Solution:</h4><p>An <strong><code>ExitStack</code></strong> is a context manager designed to programmatically collaborate with other context managers and cleanup callbacks. Context managers are entered sequentially via <code>stack.enter_context(cm)</code> and unwound in <strong>LIFO (Last-In, First-Out)</strong> order. If any manager fails during acquisition, the stack immediately unwinds previously acquired resources, preventing partial acquisition leaks.</p>\n\n#### Enterprise Scale Context\nDistributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.\n\n#### Enterprise Scale Context\nDistributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Explain what the with statement guarantees and when __enter__ and __exit__ run.",
+      "Write a context manager class, including what __enter__ returns to the as name.",
+      "Describe what __exit__ receives when the block raises, and why it should rarely suppress errors.",
+      "Write a context manager as a generator with contextlib.contextmanager and try/finally.",
+      "Use ready-made managers such as open, contextlib.suppress and several managers in one with."
+    ],
+    "why_this_matters": "Lots of work comes in pairs: open a file and close it, take a lock and release it, start a database transaction and commit or undo it, change a setting and put it back. Forgetting the second half causes leaked files, frozen programs and corrupted data, and it is easiest to forget precisely when an error interrupts the code. The with statement ties the two halves together so the clean-up always happens. Writing your own context managers lets you give that guarantee to any setup and clean-up your programs need.",
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Set up, then always clean up",
+        "intro": "A with block runs your code between a set-up step and a clean-up step that is guaranteed to happen.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "with",
+            "body": "`with open(...) as f:` closes the file when the block ends, even after an error."
+          },
+          {
+            "icon": "star",
+            "title": "__enter__",
+            "body": "Runs at the start. What it returns is the name after `as`."
+          },
+          {
+            "icon": "repeat",
+            "title": "__exit__",
+            "body": "Runs at the end, every time, and is told about any error."
+          },
+          {
+            "icon": "brain",
+            "title": "contextmanager",
+            "body": "A generator with one `yield`, plus `@contextmanager`, makes a manager."
+          }
+        ],
+        "more": {
+          "title": "Clean-up everywhere",
+          "intro": "Anything you must hand back afterwards is a good fit for a with block.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Connections",
+              "body": "Close the network connection when the download ends, or when it fails."
+            },
+            {
+              "icon": "cpu",
+              "title": "Locks",
+              "body": "`with lock:` lets one thread at a time into a block, and always lets go."
+            },
+            {
+              "icon": "terminal",
+              "title": "Temporary folders",
+              "body": "`tempfile.TemporaryDirectory()` deletes its folder when the block ends."
+            },
+            {
+              "icon": "heart",
+              "title": "Database saves",
+              "body": "Keep the changes if the block worked, undo them if it failed."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-with",
+        "nav": "Inside a line",
+        "title": "Reading a with line",
+        "intro": "This line opens a file for writing, inside a managed block. Tap each part to see its job.",
+        "code": "with open(\"notes.txt\", \"w\") as f:",
+        "parts": [
+          {
+            "text": "with",
+            "kind": "keyword",
+            "label": "with",
+            "note": "Starts a managed block. Clean-up is promised when the block ends."
+          },
+          {
+            "text": " ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "open",
+            "kind": "builtin",
+            "label": "manager",
+            "note": "`open()` returns a file object, which knows how to set itself up and clean up."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"notes.txt\"",
+            "kind": "string"
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"w\"",
+            "kind": "string",
+            "label": "mode",
+            "note": "\"w\" means write: make the file, or empty it first."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": " as ",
+            "kind": "keyword",
+            "label": "as",
+            "note": "Names whatever `__enter__` returns. For a file, that is the file itself."
+          },
+          {
+            "text": "f",
+            "kind": "name",
+            "label": "value",
+            "note": "Use `f` inside the block. Once the block ends, the file is closed."
+          },
+          {
+            "text": ":",
+            "kind": "punctuation",
+            "label": "colon",
+            "note": "The indented lines below are the block."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Blocks that clean up after themselves",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "with and a file",
+            "icon": "book",
+            "about": "The file is open inside the block and closed straight after it.",
+            "code": "with open(\"diary.txt\", \"w\") as f:\n    f.write(\"Dear diary\\n\")\n    print(\"inside, closed?\", f.closed)\nprint(\"after, closed?\", f.closed)\n\nwith open(\"diary.txt\") as f:\n    print(f.read())",
+            "task": "Write a second line to the diary, then read both back."
+          },
+          {
+            "label": "Enter and exit",
+            "icon": "star",
+            "about": "`__enter__` runs first and gives the `as` name its value. `__exit__` runs last.",
+            "code": "class Lights:\n    def __enter__(self):\n        print(\"lights on\")\n        return \"stage\"\n\n    def __exit__(self, exc_type, exc_value, tb):\n        print(\"lights off\")\n        return False\n\nwith Lights() as place:\n    print(\"acting on the\", place)\nprint(\"show over\")",
+            "task": "Make `__enter__` return a different word. Where does it show up?"
+          },
+          {
+            "label": "After an error",
+            "icon": "repeat",
+            "about": "`__exit__` still runs, and it is told what went wrong. Then the error carries on.",
+            "code": "class Lights:\n    def __enter__(self):\n        print(\"lights on\")\n\n    def __exit__(self, exc_type, exc_value, tb):\n        name = exc_type.__name__ if exc_type else None\n        print(\"lights off, error was\", name)\n        return False\n\ntry:\n    with Lights():\n        print(\"acting\")\n        1 / 0\nexcept ZeroDivisionError:\n    print(\"the error still reached us\")",
+            "task": "Remove the `1 / 0` line. What does `__exit__` report now?"
+          },
+          {
+            "label": "contextmanager",
+            "icon": "brain",
+            "about": "Code before `yield` is the set-up, code after it is the clean-up.",
+            "code": "from contextlib import contextmanager\n\n@contextmanager\ndef tag(name):\n    print(f\"<{name}>\")\n    try:\n        yield\n    finally:\n        print(f\"</{name}>\")\n\nwith tag(\"p\"):\n    print(\"hello\")",
+            "task": "Put a `with tag(\"b\"):` block inside the first one."
+          },
+          {
+            "label": "Time a block",
+            "icon": "zap",
+            "about": "A small manager that measures how long its block took.",
+            "code": "import time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timed(label):\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        took = time.perf_counter() - start\n        print(label, \"took under a second:\", took < 1)\n\nwith timed(\"sum\"):\n    total = sum(range(100000))\nprint(total)",
+            "task": "Time `sorted(range(100000), reverse=True)` as well."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This class should work in a with block. Run it and read Python's message.",
+            "code": "class Door:\n    def __exit__(self, exc_type, exc_value, tb):\n        print(\"door closed\")\n\nwith Door():\n    print(\"walking through\")",
+            "task": "Press Run, read the last line of the red message, then add the missing method.",
+            "tip": "A with block calls `__enter__` first, then `__exit__`. Add `def __enter__(self): print(\"door open\")` to the class."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch set-up and clean-up run",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "from contextlib import contextmanager\n\n@contextmanager\ndef visit(place):\n    print(\"arrive at\", place)\n    yield place.upper()\n    print(\"leave\", place)\n\nwith visit(\"park\") as p:\n    print(\"enjoying the\", p)\nprint(\"home\")",
+        "steps": [
+          {
+            "line": 3,
+            "note": "`@contextmanager` turns the generator function into a context manager.",
+            "vars": {
+              "visit": "<function visit>"
+            }
+          },
+          {
+            "line": 9,
+            "note": "The with line starts the manager: the function runs up to its `yield`.",
+            "vars": {
+              "visit": "<function visit>"
+            }
+          },
+          {
+            "line": 5,
+            "note": "First, the set-up part.",
+            "output": "arrive at park",
+            "vars": {
+              "place": "'park'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "`yield` hands 'PARK' to the name after `as`, and the function pauses.",
+            "vars": {
+              "place": "'park'"
+            }
+          },
+          {
+            "line": 10,
+            "note": "The block runs with `p` set.",
+            "output": "enjoying the PARK",
+            "vars": {
+              "p": "'PARK'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The block ended, so the function carries on after the yield: the clean-up part.",
+            "output": "leave park",
+            "vars": {
+              "place": "'park'"
+            }
+          },
+          {
+            "line": 11,
+            "note": "Back outside the block.",
+            "output": "home",
+            "vars": {
+              "p": "'PARK'"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "What kind of object is f?",
+            "code": "with open(\"a.txt\", \"w\") as f:\n    pass\nprint(type(f).__name__)",
+            "options": [
+              "str",
+              "TextIOWrapper",
+              "NoneType"
+            ],
+            "answer": 1,
+            "explain": "For a file, `__enter__` returns the file object itself: a TextIOWrapper for text files."
+          },
+          {
+            "q": "After the block:",
+            "code": "with open(\"b.txt\", \"w\") as f:\n    f.write(\"hi\")\nprint(f.closed)",
+            "options": [
+              "False",
+              "True",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "The name `f` still exists, but the with block has closed the file."
+          },
+          {
+            "q": "In what order?",
+            "code": "class Note:\n    def __enter__(self):\n        print(\"A\")\n    def __exit__(self, *details):\n        print(\"C\")\nwith Note():\n    print(\"B\")",
+            "options": [
+              "A B C",
+              "A C B",
+              "B A C"
+            ],
+            "answer": 0,
+            "explain": "Enter first, then the block, then exit."
+          },
+          {
+            "q": "An __exit__ that returns True:",
+            "code": "class Hush:\n    def __enter__(self):\n        return self\n    def __exit__(self, *details):\n        return True\nwith Hush():\n    print(\"one\")\n    int(\"x\")\n    print(\"two\")\nprint(\"three\")",
+            "options": [
+              "one, then three",
+              "one, two, three",
+              "one, then an error"
+            ],
+            "answer": 0,
+            "explain": "The error ends the block, so \"two\" is skipped. Returning True tells Python to swallow the error."
+          },
+          {
+            "q": "Two managers on one line:",
+            "code": "from contextlib import contextmanager\n@contextmanager\ndef say(word):\n    print(\"open\", word)\n    yield\n    print(\"close\", word)\nwith say(\"a\"), say(\"b\"):\n    pass",
+            "options": [
+              "open a, open b, close a, close b",
+              "open a, open b, close b, close a",
+              "open a, close a, open b, close b"
+            ],
+            "answer": 1,
+            "explain": "They open left to right and close in reverse, like nested blocks."
+          },
+          {
+            "q": "A manager that does nothing:",
+            "code": "from contextlib import nullcontext\nwith nullcontext(42) as n:\n    print(n + 1)",
+            "options": [
+              "42",
+              "43",
+              "None"
+            ],
+            "answer": 1,
+            "explain": "`nullcontext(42)` simply hands 42 to the `as` name, so this prints 43."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common with misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "with is only for files.",
+            "truth": "Any object with `__enter__` and `__exit__` works: locks, connections, timers, temporary folders."
+          },
+          {
+            "myth": "The clean-up runs only if the block succeeds.",
+            "truth": "`__exit__` runs every time: after success, after an error, even after a `return` inside the block."
+          },
+          {
+            "myth": "The name after `as` is the manager itself.",
+            "truth": "It is whatever `__enter__` returns. For files that is the file, but it can be anything, or None."
+          },
+          {
+            "myth": "Writing a manager needs a class.",
+            "truth": "`@contextmanager` and one `yield` do the same job in a few lines."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## What with guarantees\n\nYou met `with` when reading files:\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"hello\")\n# the file is closed here, even if write() had failed\n```\n\nThe promise is simple: when the indented block ends, for any reason (it finished normally, it hit `return` or `break`, or an exception was raised), the clean-up runs. Without `with` you would need `try` and `finally`:\n\n```python\nf = open(\"notes.txt\", \"w\")\ntry:\n    f.write(\"hello\")\nfinally:\n    f.close()\n```\n\n`with` is the shorter and safer form of that pattern. The object after `with` is a **context manager**: any object that knows how to set up and how to clean up.\n\n### The protocol: __enter__ and __exit__\n\nA context manager is an object with two special methods:\n\n- `__enter__(self)` runs when the block starts. Whatever it **returns** is assigned to the name after `as`.\n- `__exit__(self, exc_type, exc_value, traceback)` runs when the block ends, every time.\n\n```python\nclass Section:\n    def __init__(self, title):\n        self.title = title\n\n    def __enter__(self):\n        print(f\"== {self.title} ==\")\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        print(f\"== end of {self.title} ==\")\n        return False\n\nwith Section(\"Report\") as s:\n    print(\"inside\", s.title)\n```\n\nThis prints the opening line, then `inside Report`, then the closing line. `__enter__` often returns `self`, but it can return anything useful: `open()` returns the file object, and a database connection might return a cursor.\n\n### When the block raises\n\nIf an exception escapes the block, Python still calls `__exit__`, and passes it details of the problem: the exception's class, the exception object and a traceback. If the block finished normally, all three are `None`.\n\nThe value `__exit__` returns decides what happens next:\n\n- **False or None** (the normal case): the exception carries on travelling up to the caller, after the clean-up has run.\n- **True**: the exception is **suppressed**, as if it never happened, and the program continues after the `with` block.\n\nSuppressing is rarely what you want. A manager that returns `True` hides every error, including bugs you would need to see. Return `False` unless the manager exists specifically to handle one kind of error, and then check `exc_type` first.\n\n```python\nclass Ignore:\n    def __init__(self, error_type):\n        self.error_type = error_type\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc_value, traceback):\n        return exc_type is not None and issubclass(exc_type, self.error_type)\n```\n\n### The generator shortcut: contextmanager\n\nWriting a class is clear but long. The `contextlib` module turns a generator function into a context manager with a decorator:\n\n```python\nfrom contextlib import contextmanager\n\n@contextmanager\ndef section(title):\n    print(f\"== {title} ==\")\n    try:\n        yield title\n    finally:\n        print(f\"== end of {title} ==\")\n\nwith section(\"Report\") as name:\n    print(\"inside\", name)\n```\n\nEverything before `yield` is the setup, like `__enter__`. The yielded value goes to the `as` name. Everything after `yield` is the clean-up, like `__exit__`. If the block raises, the exception reappears **at the yield line** inside the generator. That is why the clean-up belongs in a `finally`: without it, an error in the block skips the clean-up entirely, which defeats the point of a context manager. The decorator and the `yield` come from the decorators and generators lessons, used together.\n\n### Ready-made managers\n\nYou do not have to write everything yourself. Some useful ones:\n\n- `open(...)` closes the file.\n- `contextlib.suppress(FileNotFoundError)` ignores exactly the listed exception types, a clear, deliberate version of \"it is fine if this fails\".\n- `contextlib.redirect_stdout(buffer)` temporarily sends `print` output somewhere else, handy in tests.\n- Locks from `threading`, database connections and many library objects support `with`.\n\n```python\nimport contextlib, os\n\nwith contextlib.suppress(FileNotFoundError):\n    os.remove(\"old-cache.tmp\")    # fine if it was never there\n```\n\n### Several managers at once\n\nOne `with` can hold several managers, separated by commas. They are entered left to right and exited in the **reverse** order, like closing nested boxes from the inside out:\n\n```python\nwith open(\"in.txt\") as source, open(\"out.txt\", \"w\") as target:\n    target.write(source.read().upper())\n```\n\nLong lists of managers can be wrapped in brackets across several lines.\n\n### Choosing a style\n\nUse a class when the manager has state or methods the block uses, such as a timer you can ask for its elapsed time, or when you want explicit control over exceptions in `__exit__`. Use `@contextmanager` for short setup and clean-up pairs: it reads top to bottom and needs only a `try`, a `yield` and a `finally`. In both styles the rule is the same: whatever happens in the block, the clean-up runs.",
+    "syntax_reference": "with manager as value:       # value = manager.__enter__()\n    ...                       # manager.__exit__(...) always runs\n\nclass Manager:\n    def __enter__(self):\n        return self           # what \"as\" receives\n    def __exit__(self, exc_type, exc_value, tb):\n        return False          # False: let errors through\n\nfrom contextlib import contextmanager, suppress\n\n@contextmanager\ndef manager():\n    # setup\n    try:\n        yield value           # the block runs here\n    finally:\n        pass                  # clean-up, even on errors\n\nwith suppress(KeyError):      # ignore exactly KeyError\n    ...\n\nwith a() as x, b() as y:      # enter a, b; exit b, a\n    ...",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Implementing a Transactional File Swap Context Manager",
+        "title": "An undo-able change to a shopping basket",
         "difficulty": "Beginner",
-        "problem": "__exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs.",
-        "solution": "class AtomicFileSwap:\n    def __init__(self, filename):\n        self.filename = filename\n        self.temp_filename = f\"{filename}.tmp\"\n        self.committed = False\n\n    def __enter__(self):\n        print(f\"[SETUP] Preparing atomic write for {self.filename}\")\n        self.file = open(self.temp_filename, \"w\", encoding=\"utf-8\")\n        return self.file\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.file.close()\n        if exc_type is None:\n            # Success: atomically replace file\n            import os\n            os.replace(self.temp_filename, self.filename)\n            self.committed = True\n            print(f\"[SUCCESS] {self.filename} updated atomically\")\n            return False\n        else:\n            # Failure: discard temporary file\n            import os\n            if os.path.exists(self.temp_filename):\n                os.remove(self.temp_filename)\n            print(f\"[ROLLBACK] Discarded temporary file due to {exc_type.__name__}\")\n            return False  # Propagate exception\n\n# Simulating clean execution\nwith AtomicFileSwap(\"app_config.json\") as f:\n    f.write('{\"status\": \"active\"}')",
-        "output": "[SETUP] Preparing atomic write for app_config.json\n[SUCCESS] app_config.json updated atomically",
-        "explanation": "__exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs."
+        "problem": "Write a context manager class Transaction for a dictionary of stock. Changes made inside the block are kept if the block finishes, and undone if it raises. Show one successful order and one that fails halfway.",
+        "solution": "class Transaction:\n    def __init__(self, data):\n        self.data = data\n\n    def __enter__(self):\n        self.backup = dict(self.data)\n        return self.data\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if exc_type is not None:\n            self.data.clear()\n            self.data.update(self.backup)\n            print(\"rolled back:\", exc_value)\n        return False\n\nstock = {\"mug\": 5, \"lamp\": 2}\n\nwith Transaction(stock) as s:\n    s[\"mug\"] -= 2\nprint(\"after order 1:\", stock)\n\ntry:\n    with Transaction(stock) as s:\n        s[\"mug\"] -= 1\n        if s[\"lamp\"] < 3:\n            raise ValueError(\"not enough lamps\")\n        s[\"lamp\"] -= 3\nexcept ValueError:\n    print(\"order 2 refused\")\nprint(\"after order 2:\", stock)\n",
+        "output": "after order 1: {'mug': 3, 'lamp': 2}\nrolled back: not enough lamps\norder 2 refused\nafter order 2: {'mug': 3, 'lamp': 2}",
+        "explanation": "`__enter__` saves a copy and hands the real dictionary to the block. When the block raises, `__exit__` restores the copy, so the mug taken before the failure comes back. Returning False lets the ValueError carry on to the caller, which reports that the order was refused."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Selective Exception Suppression",
+        "title": "Temporarily changing a setting",
         "difficulty": "Intermediate",
-        "problem": "Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread.",
-        "solution": "class IgnoreExceptions:\n    def __init__(self, *ignorable):\n        self.ignorable = ignorable\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None and issubclass(exc_type, self.ignorable):\n            print(f\"[SUPPRESSED] Safely caught and suppressed {exc_type.__name__}: {exc_val}\")\n            return True  # Suppress!\n        return False     # Propagate unexpected errors!\n\n# 1. Ignored error: suppresses FileNotFoundError\nwith IgnoreExceptions(FileNotFoundError, KeyError):\n    print(\"Attempting risky operation...\")\n    raise FileNotFoundError(\"Missing cache file\")\n\nprint(\"Code successfully resumed after suppressed error!\")",
-        "output": "Attempting risky operation...\n[SUPPRESSED] Safely caught and suppressed FileNotFoundError: Missing cache file\nCode successfully resumed after suppressed error!",
-        "explanation": "Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Managing Dynamic Resource Pools with ExitStack",
-        "difficulty": "Advanced",
-        "problem": "ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup.",
-        "solution": "from contextlib import ExitStack, contextmanager\n\n@contextmanager\ndef mock_lock(resource_id):\n    print(f\"Acquiring lock: {resource_id}\")\n    try:\n        yield resource_id\n    finally:\n        print(f\"Releasing lock: {resource_id}\")\n\ndef synchronize_nodes(node_ids):\n    with ExitStack() as stack:\n        # Dynamically acquire an arbitrary list of locks\n        locks = [stack.enter_context(mock_lock(n)) for n in node_ids]\n        # Register an arbitrary cleanup callback\n        stack.callback(print, \"All nodes synchronized successfully\")\n        print(\"Active locks held:\", locks)\n\nsynchronize_nodes([\"NODE_A\", \"NODE_B\", \"NODE_C\"])",
-        "output": "Acquiring lock: NODE_A\nAcquiring lock: NODE_B\nAcquiring lock: NODE_C\nActive locks held: ['NODE_A', 'NODE_B', 'NODE_C']\nAll nodes synchronized successfully\nReleasing lock: NODE_C\nReleasing lock: NODE_B\nReleasing lock: NODE_A",
-        "explanation": "ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup."
+        "problem": "A program keeps its options in a dictionary. Write a generator-based context manager that sets an option for the length of a block and always restores the old value, even when the block fails, including the case where the option did not exist before.",
+        "solution": "from contextlib import contextmanager\n\nsettings = {\"verbose\": False}\nMISSING = object()\n\n@contextmanager\ndef option(name, value):\n    old = settings.get(name, MISSING)\n    settings[name] = value\n    try:\n        yield\n    finally:\n        if old is MISSING:\n            del settings[name]\n        else:\n            settings[name] = old\n\nwith option(\"verbose\", True):\n    print(\"inside:\", settings)\nprint(\"after:\", settings)\n\ntry:\n    with option(\"colour\", \"blue\"):\n        print(\"inside:\", settings)\n        raise RuntimeError(\"crash in the block\")\nexcept RuntimeError as error:\n    print(\"caught:\", error)\nprint(\"after:\", settings)\n",
+        "output": "inside: {'verbose': True}\nafter: {'verbose': False}\ninside: {'verbose': False, 'colour': 'blue'}\ncaught: crash in the block\nafter: {'verbose': False}",
+        "explanation": "The setup remembers the old value, using a unique MISSING object to tell \"absent\" apart from any real value, even None. The `finally` puts things back on both paths: after a normal block, and after the RuntimeError, which reappears at the `yield` and then continues to the caller."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Custom Context Managers (__enter__, __exit__)",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = custom_context_managers____enter______exit____val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "No finally in a contextmanager",
+        "buggy_code": "from contextlib import contextmanager\n\n@contextmanager\ndef connected():\n    print('connect')\n    yield\n    print('disconnect')\n\ntry:\n    with connected():\n        raise ValueError('bad query')\nexcept ValueError:\n    print('error handled')",
+        "error_behavior": "Prints connect and error handled, but never disconnect",
+        "why_it_happens": "The error is raised again at the yield, so the lines after it are skipped.",
+        "how_to_fix": "from contextlib import contextmanager\n\n@contextmanager\ndef connected():\n    print('connect')\n    try:\n        yield\n    finally:\n        print('disconnect')\n\ntry:\n    with connected():\n        raise ValueError('bad query')\nexcept ValueError:\n    print('error handled')"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "__exit__ that swallows every error",
+        "buggy_code": "class Quiet:\n    def __enter__(self):\n        return self\n    def __exit__(self, *details):\n        return True\n\nwith Quiet():\n    total = 10 / 0\nprint('finished, total is', total)",
+        "error_behavior": "The ZeroDivisionError is hidden, then NameError: name 'total' is not defined",
+        "why_it_happens": "Returning True from __exit__ suppresses any exception, so the real problem disappears and a confusing one follows.",
+        "how_to_fix": "class Quiet:\n    def __enter__(self):\n        return self\n    def __exit__(self, *details):\n        return False"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "Using a file after its with block",
+        "buggy_code": "with open('log.txt', 'w') as f:\n    f.write('first line\\n')\nf.write('second line\\n')",
+        "error_behavior": "ValueError: I/O operation on closed file.",
+        "why_it_happens": "The with block closed the file when it ended; the name f still exists but refers to a closed file.",
+        "how_to_fix": "with open('log.txt', 'w') as f:\n    f.write('first line\\n')\n    f.write('second line\\n')"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "class Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Distributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Distributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers."
+        "title": "Capturing output in a test",
+        "industry": "Software testing",
+        "company_context": "A team tests a command-line report function that prints its results. Their test needs to check exactly what was printed, and must also prove that a temporary working folder is always removed afterwards. Two context managers from the standard library and one of their own handle it.",
+        "code": "import contextlib, io, os, shutil, tempfile\n\ndef print_report(rows):\n    for name, total in rows:\n        print(f\"{name:<6}{total:>6}\")\n\n@contextlib.contextmanager\ndef scratch_folder():\n    path = tempfile.mkdtemp()\n    try:\n        yield path\n    finally:\n        shutil.rmtree(path)\n\nbuffer = io.StringIO()\nwith scratch_folder() as folder, contextlib.redirect_stdout(buffer):\n    print_report([(\"north\", 120), (\"south\", 95)])\n    with open(os.path.join(folder, \"report.txt\"), \"w\") as f:\n        f.write(\"saved\")\n\nprinted = buffer.getvalue().splitlines()\nprint(\"captured lines:\", printed)\nprint(\"first line correct:\", printed[0] == \"north    120\")\nprint(\"folder removed:\", not os.path.exists(folder))\n",
+        "output": "captured lines: ['north    120', 'south     95']\nfirst line correct: True\nfolder removed: True",
+        "explanation": "`redirect_stdout` sends the report's prints into a StringIO buffer for the length of the block, so the test can inspect them. The home-made `scratch_folder` manager creates a temporary folder and removes it in `finally`. Both are entered on one `with` line and exited in reverse order, and the checks after the block run on normal output again."
       }
     ],
     "key_takeaways": [
-      "Context managers eliminate resource leaks by coupling resource release to lexical block scope.",
-      "__enter__() prepares the resource and returns the object bound to 'as target'.",
-      "__exit__() receives exception details and can suppress errors by returning True.",
-      "If __enter__() raises an exception, __exit__() is never called.",
-      "@contextlib.contextmanager allows building context managers with generator functions and try/finally.",
-      "contextlib.ExitStack manages dynamic, runtime-determined collections of context managers in LIFO order."
+      "with runs a manager's clean-up whenever the block ends: normally, by return or by an exception.",
+      "__enter__ runs first and its return value goes to the as name; __exit__ runs at the end.",
+      "__exit__ receives the exception details; returning True suppresses the error, so usually return False.",
+      "@contextmanager turns a generator into a manager: setup, try, yield, finally clean-up.",
+      "Several managers in one with are exited in reverse order; contextlib has ready-made ones like suppress."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Do I still need try and except inside a with block?",
+        "answer": "Yes, if you want to handle the error. The with statement guarantees clean-up, not recovery. An exception still travels to the caller unless something catches it."
+      },
+      {
+        "question": "Can a with block return a value from a function?",
+        "answer": "Yes. `return` inside a with block works normally, and the manager's clean-up runs before the function actually returns."
+      },
+      {
+        "question": "Is a context manager reusable?",
+        "answer": "It depends. Many class-based managers can be entered again, but a manager made with `@contextmanager` is a generator, so it can be used for only one with block. Call the function again for a new one."
+      },
+      {
+        "question": "What does the as part do if __enter__ returns None?",
+        "answer": "The name simply becomes None. You can also leave out `as` entirely when the block does not need the value, as in `with suppress(KeyError):`."
+      }
+    ],
+    "summary_next_steps": "You can now guarantee clean-up with with, and write your own managers in both styles. Next, Itertools introduces the standard library's toolbox of fast, lazy building blocks for combining, slicing and grouping iterators.",
+    "cheat_sheet_reference": [
+      "with m as x:",
+      "__enter__(self)",
+      "__exit__(self, t, v, tb)",
+      "@contextmanager + try/yield/finally",
+      "contextlib.suppress(Error)",
+      "with a() as x, b() as y:"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 30,
-  "concept_explanation": "> 💡 **Prerequisites**: `dunder-methods`, `file-handling`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Custom Context Managers (__enter__, __exit__)?\nA context manager is like a personal assistant who turns on the lights when you enter a meeting room and turns them off when you leave.\n\nMaster Python's Context Management Protocol and the with statement. Learn the mechanics of __enter__ and __exit__, exception suppression protocols, generator-based context managers with @contextlib.contextmanager, and programmatic multi-resource lifecycle management using ExitStack.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nc server instability. Python's <strong>Context Management Protocol</strong> eliminates manual cleanup by binding resource lifecycles directly to block scope via the <strong><code>with</code></strong> statement.</p><h4>Protocol Lifecycle:</h4><ol><li><strong>Setup:</strong> Python evaluates the context expression and invokes <strong><code>__enter__()</code></strong>. The return value is bound to the target in the <code>as &lt;target&gt;</code> clause.</li><li><strong>Execution:</strong> The enclosed block executes.</li><li><strong>Teardown:</strong> When execution exits the block (whether normally or via return, break, or exception), Python guarantees that <strong><code>__exit__(exc_type, exc_val, exc_tb)</code></strong> is invoked.</li></ol>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nclass Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Exception Handling & Suppression Semantics in __exit__\n<p>The return value of <code>__exit__</code> controls exception propagation:</p><ul><li><strong>Return <code>True</code>:</strong> Informs the Python interpreter that the exception was safely\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n handled. Python <strong>suppresses</strong> (swallows) the exception, and execution resumes immediately after the <code>with</code> block.</li><li><strong>Return <code>False</code> or <code>None</code>:</strong> The exception continues propagating outward to enclosing exception handlers.</li></ul><h4>Inspection Parameters:</h4><p>When an exception occurs, <code>exc_type</code> is the exception class (e.g. <code>KeyError</code>), <code>exc_val</code> is the exception instance, and <code>exc_tb</code> is the traceback object. When no error occurs, all three arguments are <code>None</code>.</p>\n\n#### Generator Context Managers with @contextmanager\n<p>Creating an entire class with <code>__enter__</code> and <code>__exit__</code> can feel verbose for simple setup and teardown tasks. The standard library provides <strong><code>contextlib.contextmanager</code></strong> to turn generator functions into full context managers.</p><h4>Structure of a Generator Context Manager:</h4><pre><code>@contextmanager\ndef managed_resource():\n    # 1. Setup code (equivalent to __enter__)\n    resource = acquire()\n    try:\n        yield resource  # Caller's with block executes here\n    finally:\n        # 2. Teardown code (equivalent to __exit__)\n        release(resource)</code></pre><p>Wrapping <code>yield</code> in a <code>try/finally</code> block guarantees that teardown occurs even if the caller's block raises an unhandled exception.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Dynamic Resource Management with ExitStack\n<p>When opening multiple files or acquiring a variable number of locks, nesting multiple <code>with</code> statements becomes unmanageable: <code>with open(f1), open(f2), open(f3):</code> fails if the list of files is dynamic.</p><h4>The <code>contextlib.ExitStack</code> Solution:</h4><p>An <strong><code>ExitStack</code></strong> is a context manager designed to programmatically collaborate with other context managers and cleanup callbacks. Context managers are entered sequentially via <code>stack.enter_context(cm)</code> and unwound in <strong>LIFO (Last-In, First-Out)</strong> order. If any manager fails during acquisition, the stack immediately unwinds previously acquired resources, preventing partial acquisition leaks.</p>\n\n#### Enterprise Scale Context\nDistributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.\n\n#### Enterprise Scale Context\nDistributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Implementing a Transactional File Swap Context Manager",
-      "difficulty": "Beginner",
-      "problem": "__exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs.",
-      "solution": "class AtomicFileSwap:\n    def __init__(self, filename):\n        self.filename = filename\n        self.temp_filename = f\"{filename}.tmp\"\n        self.committed = False\n\n    def __enter__(self):\n        print(f\"[SETUP] Preparing atomic write for {self.filename}\")\n        self.file = open(self.temp_filename, \"w\", encoding=\"utf-8\")\n        return self.file\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.file.close()\n        if exc_type is None:\n            # Success: atomically replace file\n            import os\n            os.replace(self.temp_filename, self.filename)\n            self.committed = True\n            print(f\"[SUCCESS] {self.filename} updated atomically\")\n            return False\n        else:\n            # Failure: discard temporary file\n            import os\n            if os.path.exists(self.temp_filename):\n                os.remove(self.temp_filename)\n            print(f\"[ROLLBACK] Discarded temporary file due to {exc_type.__name__}\")\n            return False  # Propagate exception\n\n# Simulating clean execution\nwith AtomicFileSwap(\"app_config.json\") as f:\n    f.write('{\"status\": \"active\"}')",
-      "output": "[SETUP] Preparing atomic write for app_config.json\n[SUCCESS] app_config.json updated atomically",
-      "explanation": "__exit__ ensures the temporary file is closed and either committed or cleanly removed if an error occurs."
+      "id": "predict-enter-exit",
+      "kind": "predict",
+      "title": "Predict enter and exit",
+      "prompt": "<p>Type exactly what this program prints, including what happens when the block raises.</p>",
+      "starter": "class Door:\n    def __enter__(self):\n        print(\"open\")\n        return \"key\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        print(\"close\", exc_type.__name__ if exc_type else None)\n        return False\n\nwith Door() as k:\n    print(\"using\", k)\n\ntry:\n    with Door():\n        raise KeyError(\"lost\")\n        print(\"never\")\nexcept KeyError:\n    print(\"caught\")\n",
+      "expectedOutput": "open\nusing key\nclose None\nopen\nclose KeyError\ncaught",
+      "hints": [
+        "as receives what __enter__ returns.",
+        "__exit__ runs before the except outside the with block."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Selective Exception Suppression",
-      "difficulty": "Intermediate",
-      "problem": "Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread.",
-      "solution": "class IgnoreExceptions:\n    def __init__(self, *ignorable):\n        self.ignorable = ignorable\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        if exc_type is not None and issubclass(exc_type, self.ignorable):\n            print(f\"[SUPPRESSED] Safely caught and suppressed {exc_type.__name__}: {exc_val}\")\n            return True  # Suppress!\n        return False     # Propagate unexpected errors!\n\n# 1. Ignored error: suppresses FileNotFoundError\nwith IgnoreExceptions(FileNotFoundError, KeyError):\n    print(\"Attempting risky operation...\")\n    raise FileNotFoundError(\"Missing cache file\")\n\nprint(\"Code successfully resumed after suppressed error!\")",
-      "output": "Attempting risky operation...\n[SUPPRESSED] Safely caught and suppressed FileNotFoundError: Missing cache file\nCode successfully resumed after suppressed error!",
-      "explanation": "Returning True from __exit__ silences FileNotFoundError without interrupting the main application thread."
+      "id": "write-tag-manager",
+      "kind": "write",
+      "title": "An HTML tag manager",
+      "prompt": "<p>Write a context manager class <code>Tag(name)</code> that prints <code>&lt;name&gt;</code> when the block starts and <code>&lt;/name&gt;</code> when it ends, even if the block raises. Use it to print:</p><pre>&lt;ul&gt;\n&lt;li&gt;\ntea\n&lt;/li&gt;\n&lt;/ul&gt;</pre>",
+      "starter": "# Define Tag, then nest two with blocks\n",
+      "solution": "class Tag:\n    def __init__(self, name):\n        self.name = name\n\n    def __enter__(self):\n        print(f\"<{self.name}>\")\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        print(f\"</{self.name}>\")\n        return False\n\nwith Tag(\"ul\"):\n    with Tag(\"li\"):\n        print(\"tea\")\n",
+      "expectedOutput": "<ul>\n<li>\ntea\n</li>\n</ul>",
+      "hints": [
+        "__enter__ prints the opening tag and __exit__ the closing one.",
+        "Return False from __exit__ so errors are not hidden.",
+        "Nest one with inside the other."
+      ],
+      "tests": "import contextlib, io\nbuf = io.StringIO()\ntry:\n    with contextlib.redirect_stdout(buf):\n        with Tag(\"b\"):\n            raise ValueError\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"Tag must not suppress errors.\")\nassert buf.getvalue().split() == [\"<b>\", \"</b>\"], \"The closing tag must print even when the block raises.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Managing Dynamic Resource Pools with ExitStack",
-      "difficulty": "Advanced",
-      "problem": "ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup.",
-      "solution": "from contextlib import ExitStack, contextmanager\n\n@contextmanager\ndef mock_lock(resource_id):\n    print(f\"Acquiring lock: {resource_id}\")\n    try:\n        yield resource_id\n    finally:\n        print(f\"Releasing lock: {resource_id}\")\n\ndef synchronize_nodes(node_ids):\n    with ExitStack() as stack:\n        # Dynamically acquire an arbitrary list of locks\n        locks = [stack.enter_context(mock_lock(n)) for n in node_ids]\n        # Register an arbitrary cleanup callback\n        stack.callback(print, \"All nodes synchronized successfully\")\n        print(\"Active locks held:\", locks)\n\nsynchronize_nodes([\"NODE_A\", \"NODE_B\", \"NODE_C\"])",
-      "output": "Acquiring lock: NODE_A\nAcquiring lock: NODE_B\nAcquiring lock: NODE_C\nActive locks held: ['NODE_A', 'NODE_B', 'NODE_C']\nAll nodes synchronized successfully\nReleasing lock: NODE_C\nReleasing lock: NODE_B\nReleasing lock: NODE_A",
-      "explanation": "ExitStack acquires resources dynamically and unwinds them in reverse order (LIFO), guaranteeing cleanup."
+      "id": "complete-contextmanager",
+      "kind": "complete",
+      "title": "Complete the generator manager",
+      "prompt": "<p>Replace <code>___</code> so the block runs between the two prints and receives the list, and the program prints <code>start</code>, <code>['a']</code> and <code>stop</code>.</p>",
+      "starter": "from contextlib import contextmanager\n\n@contextmanager\ndef recording():\n    items = []\n    print(\"start\")\n    try:\n        ___\n    finally:\n        print(\"stop\")\n\nwith recording() as log:\n    log.append(\"a\")\n    print(log)\n",
+      "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef recording():\n    items = []\n    print(\"start\")\n    try:\n        yield items\n    finally:\n        print(\"stop\")\n\nwith recording() as log:\n    log.append(\"a\")\n    print(log)\n",
+      "expectedOutput": "start\n['a']\nstop",
+      "hints": [
+        "The with block runs where the generator pauses.",
+        "yield items, so as log receives the list."
+      ]
+    },
+    {
+      "id": "fix-missing-finally",
+      "kind": "fix",
+      "title": "Fix the skipped clean-up",
+      "prompt": "<p>The lock must always be released, but when the block fails, <code>released</code> never prints. Fix <code>locked</code> so the program prints:</p><pre>acquired\nreleased\ncaught: disk full</pre>",
+      "starter": "from contextlib import contextmanager\n\n@contextmanager\ndef locked():\n    print(\"acquired\")\n    yield\n    print(\"released\")\n\ntry:\n    with locked():\n        raise OSError(\"disk full\")\nexcept OSError as error:\n    print(\"caught:\", error)\n",
+      "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef locked():\n    print(\"acquired\")\n    try:\n        yield\n    finally:\n        print(\"released\")\n\ntry:\n    with locked():\n        raise OSError(\"disk full\")\nexcept OSError as error:\n    print(\"caught:\", error)\n",
+      "expectedOutput": "acquired\nreleased\ncaught: disk full",
+      "hints": [
+        "The error is raised again at the yield line.",
+        "Wrap the yield in try, and put the release in finally."
+      ]
+    },
+    {
+      "id": "trace-nested-indent",
+      "kind": "trace",
+      "title": "Trace nested managers",
+      "prompt": "<p>Each row shows <code>level</code> and <code>steps</code> each time one of them changes, once both exist. <code>indent</code> raises the level on entry and lowers it on exit.</p>",
+      "starter": "from contextlib import contextmanager\n\nlevel = 0\n\n@contextmanager\ndef indent():\n    global level\n    level = level + 1\n    try:\n        yield\n    finally:\n        level = level - 1\n\nsteps = 0\nwith indent():\n    steps = steps + 1\n    with indent():\n        steps = steps + 1\nsteps = steps + 1\n",
+      "hints": [
+        "Each with raises level by one, and leaving it lowers level again.",
+        "The last step happens after both blocks have ended."
+      ],
+      "trace": {
+        "columns": [
+          "level",
+          "steps"
+        ],
+        "rows": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "1",
+            "2"
+          ],
+          [
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-try-finally",
+      "kind": "refactor",
+      "title": "Replace try/finally with a manager",
+      "prompt": "<p>This code works, but it repeats the same <code>try</code> and <code>finally</code> around every job. Write a context manager <code>job(name)</code> with <code>@contextmanager</code> that prints the start and finish lines, and use <code>with job(...)</code> for both jobs, with no <code>try</code> outside the manager. The output must not change.</p>",
+      "starter": "print(\"start backup\")\ntry:\n    print(\"copying files\")\nfinally:\n    print(\"finish backup\")\n\nprint(\"start cleanup\")\ntry:\n    print(\"deleting temp files\")\nfinally:\n    print(\"finish cleanup\")\n",
+      "solution": "from contextlib import contextmanager\n\n@contextmanager\ndef job(name):\n    print(\"start\", name)\n    try:\n        yield\n    finally:\n        print(\"finish\", name)\n\nwith job(\"backup\"):\n    print(\"copying files\")\n\nwith job(\"cleanup\"):\n    print(\"deleting temp files\")\n",
+      "expectedOutput": "start backup\ncopying files\nfinish backup\nstart cleanup\ndeleting temp files\nfinish cleanup",
+      "hints": [
+        "The manager's setup prints start, and its finally prints finish.",
+        "Indent each job's work inside a with job(...): block."
+      ],
+      "rule": "Both jobs use with job(...); the only try is inside the manager.",
+      "requires": [
+        "@contextmanager",
+        "^with\\s+job\\(\\\"backup\\\"\\)",
+        "^with\\s+job\\(\\\"cleanup\\\"\\)"
+      ],
+      "forbids": [
+        "^try:"
+      ]
+    },
+    {
+      "id": "budget-manager",
+      "kind": "challenge",
+      "title": "A step budget manager",
+      "prompt": "<p>Write a context manager class <code>Budget(limit)</code>. Inside the block, the code calls <code>b.spend(n)</code>, which adds <code>n</code> to <code>b.used</code> and raises <code>RuntimeError(\"over budget\")</code> if <code>used</code> goes above <code>limit</code>. On exit, it always prints <code>used U of L</code>, and it suppresses <strong>only</strong> RuntimeError, so the program carries on; any other error passes through. The program should print:</p><pre>used 7 of 10\nused 12 of 10\nafter the second block\nused 1 of 5\nKeyError passed through</pre>",
+      "starter": "# Define Budget(limit)\n\nwith Budget(10) as b:\n    b.spend(3)\n    b.spend(4)\n\nwith Budget(10) as b:\n    b.spend(6)\n    b.spend(6)\n    b.spend(1)\nprint(\"after the second block\")\n\ntry:\n    with Budget(5) as b:\n        b.spend(1)\n        {}[\"missing\"]\nexcept KeyError:\n    print(\"KeyError passed through\")\n",
+      "solution": "class Budget:\n    def __init__(self, limit):\n        self.limit = limit\n        self.used = 0\n\n    def spend(self, n):\n        self.used += n\n        if self.used > self.limit:\n            raise RuntimeError(\"over budget\")\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        print(f\"used {self.used} of {self.limit}\")\n        return exc_type is RuntimeError\n\nwith Budget(10) as b:\n    b.spend(3)\n    b.spend(4)\n\nwith Budget(10) as b:\n    b.spend(6)\n    b.spend(6)\n    b.spend(1)\nprint(\"after the second block\")\n\ntry:\n    with Budget(5) as b:\n        b.spend(1)\n        {}[\"missing\"]\nexcept KeyError:\n    print(\"KeyError passed through\")\n",
+      "expectedOutput": "used 7 of 10\nused 12 of 10\nafter the second block\nused 1 of 5\nKeyError passed through",
+      "hints": [
+        "__enter__ returns self so the block can call b.spend.",
+        "The second block stops at the second spend, so the third never runs.",
+        "Return True from __exit__ only when exc_type is RuntimeError."
+      ],
+      "tests": "b = Budget(2)\nwith b:\n    b.spend(2)\nassert b.used == 2, \"Spending exactly the limit is allowed.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in Custom Context Managers (__enter__, __exit__)",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = custom_context_managers____enter______exit____val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "class Timer:\n    def __enter__(self):\n        print(\"Timer started\")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print(\"Timer stopped\")\n\nwith Timer():\n    print(\"Running critical task...\")",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Distributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Distributed database connection pools, thread locks, and AWS S3 upload streams manage resource leases with custom context managers."
-    }
-  ],
-  "key_takeaways": [
-    "Context managers eliminate resource leaks by coupling resource release to lexical block scope.",
-    "__enter__() prepares the resource and returns the object bound to 'as target'.",
-    "__exit__() receives exception details and can suppress errors by returning True.",
-    "If __enter__() raises an exception, __exit__() is never called.",
-    "@contextlib.contextmanager allows building context managers with generator functions and try/finally.",
-    "contextlib.ExitStack manages dynamic, runtime-determined collections of context managers in LIFO order."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

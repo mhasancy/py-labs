@@ -1,13 +1,14 @@
 /** Server-only sessions data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { sessionTokenHash } from "@/lib/auth-security";
-import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
-import { sessions } from "@/db/schema";
+import { rawRun, rawAll, rawBatch, getDb, type RawStatement } from "@/db/client";
+import { sessions, users } from "@/db/schema";
 import type { User } from "@/lib/scoring";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { now, DAY } from "./shared";
 import { getUserById } from "./user-record";
 import { isAdminEmail } from "@/lib/roles";
+import type { DeviceInfo } from "@/lib/device";
 
 /* --------------------------------------------------------------- sessions */
 
@@ -33,28 +34,61 @@ export async function createSession(
   token: string,
   ttlDays = 3650,
   verifiedPasswordHash?: string,
+  device?: DeviceInfo,
 ): Promise<void> {
   const stamp = now();
   const user = await getUserById(userId);
   if (!user || user.active !== 1) throw new Error("Account is unavailable");
   const duration = isAdminEmail(user.email) ? Math.min(ttlDays * DAY, ADMIN_SESSION_MS) : ttlDays * DAY;
-  const created = await rawRun(`INSERT INTO sessions (token, user_id, created_at, expires_at, last_seen_at)
-    SELECT ?, id, ?, ?, ? FROM users WHERE id = ? AND active = 1
-    AND (? IS NULL OR password_hash = ?)`, sessionTokenHash(token), stamp, stamp + duration, stamp, userId, verifiedPasswordHash ?? null, verifiedPasswordHash ?? null);
+  // Device labels are display only (see lib/device.ts); the raw User-Agent is never stored.
+  const created = await rawRun(`INSERT INTO sessions (token, user_id, created_at, expires_at, last_seen_at, device_name, device_type, device_os, device_browser)
+    SELECT ?, id, ?, ?, ?, ?, ?, ?, ? FROM users WHERE id = ? AND active = 1
+    AND (? IS NULL OR password_hash = ?)`, sessionTokenHash(token), stamp, stamp + duration, stamp,
+    device?.name ?? null, device?.type ?? null, device?.os ?? null, device?.browser ?? null,
+    userId, verifiedPasswordHash ?? null, verifiedPasswordHash ?? null);
   if (created !== 1) throw new Error("Credentials changed during sign-in");
 }
 
+/** Activity stamps (session and account) are written at most this often. */
+const ACTIVITY_THROTTLE_MS = 300_000;
+
+/**
+ * The signed-in user for a session token, on primary. One JOIN reads the
+ * session and its user (every signed-in request waits on this lookup, so two
+ * sequential round trips were on its critical path). The session and account
+ * activity stamps are throttled to five minutes and written in one batch.
+ */
 export async function getSessionUser(token: string): Promise<User | undefined> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return undefined;
   const hash = sessionTokenHash(token);
-  const row = await rawGet<{ user_id: number; created_at: number; last_seen_at: number }>(
-    "SELECT user_id, created_at, last_seen_at FROM sessions WHERE token = ? AND expires_at > ? AND last_seen_at > ?",
-    hash, now(), now() - SESSION_IDLE_DAYS * DAY);
+  const stamp = now();
+  const row = await (await getDb()).select({
+    user: users,
+    sessionCreatedAt: sessions.createdAt,
+    // last_seen_at exists in the database (migrations own the schema) but not in the Drizzle table definition.
+    sessionLastSeenAt: sql<number>`"sessions"."last_seen_at"`,
+  })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .where(and(
+      eq(sessions.token, hash),
+      gt(sessions.expiresAt, stamp),
+      sql`"sessions"."last_seen_at" > ${stamp - SESSION_IDLE_DAYS * DAY}`,
+    ))
+    .get();
   if (!row) return undefined;
-  const user = await getUserById(row.user_id);
-  if (!user || user.active !== 1) return undefined;
-  if (isAdminEmail(user.email) && (row.last_seen_at <= now() - ADMIN_IDLE_MS || row.created_at <= now() - ADMIN_SESSION_MS)) return undefined;
-  if (row.last_seen_at < now() - 300_000) await rawRun("UPDATE sessions SET last_seen_at = ? WHERE token = ? AND last_seen_at < ?", now(), hash, now() - 300_000);
+  const { user, sessionCreatedAt, sessionLastSeenAt } = row;
+  if (user.active !== 1) return undefined;
+  if (isAdminEmail(user.email) && (sessionLastSeenAt <= stamp - ADMIN_IDLE_MS || sessionCreatedAt <= stamp - ADMIN_SESSION_MS)) return undefined;
+  const cutoff = stamp - ACTIVITY_THROTTLE_MS;
+  const touches: RawStatement[] = [];
+  if (sessionLastSeenAt < cutoff) {
+    touches.push({ sql: "UPDATE sessions SET last_seen_at = ? WHERE token = ? AND last_seen_at < ?", params: [stamp, hash, cutoff] });
+  }
+  if (!user.lastSeenAt || user.lastSeenAt < cutoff) {
+    touches.push({ sql: "UPDATE users SET last_seen_at = ? WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < ?)", params: [stamp, user.id, cutoff] });
+  }
+  if (touches.length) await rawBatch(touches);
   return user;
 }
 
@@ -72,6 +106,11 @@ export type UserSessionInfo = {
   createdAt: number;
   lastSeenAt: number;
   expiresAt: number;
+  /** Null for a session created before migration 0035. */
+  deviceName: string | null;
+  deviceType: string | null;
+  deviceOs: string | null;
+  deviceBrowser: string | null;
 };
 
 export async function getActiveSessionsForUser(
@@ -88,8 +127,12 @@ export async function getActiveSessionsForUser(
     created_at: number;
     last_seen_at: number;
     expires_at: number;
+    device_name: string | null;
+    device_type: string | null;
+    device_os: string | null;
+    device_browser: string | null;
   }>(
-    "SELECT token, created_at, last_seen_at, expires_at FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC",
+    "SELECT token, created_at, last_seen_at, expires_at, device_name, device_type, device_os, device_browser FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC",
     userId,
     now(),
   );
@@ -100,6 +143,10 @@ export async function getActiveSessionsForUser(
     createdAt: r.created_at,
     lastSeenAt: r.last_seen_at,
     expiresAt: r.expires_at,
+    deviceName: r.device_name,
+    deviceType: r.device_type,
+    deviceOs: r.device_os,
+    deviceBrowser: r.device_browser,
   }));
 }
 

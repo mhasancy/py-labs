@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PyLabs application HTTP API and Server Action catalog
-  version: 1.9.0
+  version: 2.0.0
   description: 'Actual Next route handlers only are listed under paths. Server Actions are compiled Next transport, not
     invented REST endpoints: their complete export catalog is x-next-server-actions with contracts in docs/API_REFERENCE.md.
     Cookie authorization uses the primary database; replicas/bookmarks never grant access. No API key for third-party
@@ -435,7 +435,9 @@ paths:
         yesterday UTC only. Partial earlier steps may commit before a503; retries are safe. Inspect individual storage
         failures even with200. Hourly catchUp processes at most two missing or stale closed UTC dates from the prior31
         days after current-day aggregation. Inspect remaining; an over-limit aggregation returns503 rather than publishing
-        truncated totals.
+        truncated totals. Hourly seasons closes at most two ended leaderboard seasons, oldest first, an hour or more
+        after their end, writing each season's final standings and closed_at in one atomic batch; a close over its row
+        limit or deferred returns503 with step season_close_deferred, and a closed season is never rewritten.
       tags:
       - Operations
       security:
@@ -469,14 +471,54 @@ paths:
                     description: Number of old metric rows deleted.
                   abandonedAssessments:
                     description: Number of expired unfinalized attempts deleted.
-                  namePenalties:
-                    description: Number of accounts charged today's non-meaningful name penalty.
                   leaderboard:
                     description: Bounded rebuild result.
                   daily:
                     description: Daily summary status and processed rows.
                   summaryLeases:
                     description: Number of expired job leases pruned.
+                  seasons:
+                    type: object
+                    description: Leaderboard season close for this run.
+                    required:
+                    - seasons
+                    - remaining
+                    - attention
+                    additionalProperties: false
+                    properties:
+                      seasons:
+                        type: array
+                        maxItems: 2
+                        items:
+                          type: object
+                          required:
+                          - seasonId
+                          - status
+                          - rows
+                          additionalProperties: false
+                          properties:
+                            seasonId:
+                              type: string
+                              pattern: ^[0-9]{4}-S[1-3]$
+                            status:
+                              type: string
+                              enum:
+                              - closed
+                              - already-closed
+                              - not-ended
+                              - busy
+                              - over-limit
+                              - deferred
+                            rows:
+                              type: integer
+                              minimum: 0
+                      remaining:
+                        type: integer
+                        minimum: 0
+                        description: Ended seasons, past the one-hour grace, still open after this run.
+                      attention:
+                        type: boolean
+                        description: Always false in a200; true fails the run with step season_close_deferred.
                   catchUp:
                     type: object
                     required:
@@ -756,17 +798,35 @@ components:
       - role
       - createdAt
       additionalProperties: false
+    QuizKind:
+      type: string
+      description: >-
+        Question kind (src/lib/quiz-kinds.ts). concept, predict-output, syntax and
+        spot-the-bug are single choice; the other five each have their own shapes.
+      enum:
+      - concept
+      - predict-output
+      - syntax
+      - spot-the-bug
+      - true-false
+      - multi-select
+      - fill-blank
+      - order-lines
+      - match-output
     PublicQuestion:
       type: object
+      description: >-
+        An issued question without its key or explanation. Fields beyond id, q,
+        difficulty and kind depend on the kind: options (single choice and
+        multi-select); code with one ____ blank and output (fill-blank); lines as
+        {id,text} in a shuffled display order, plus output (order-lines); snippets
+        {id,code} and shuffled outputs {id,text} (match-output); none (true-false).
+        Line and output ids are opaque and reveal no order.
       properties:
         id:
           type: string
         q:
           type: string
-        options:
-          type: array
-          items:
-            type: string
         difficulty:
           type: string
           enum:
@@ -774,19 +834,137 @@ components:
           - medium
           - hard
         kind:
+          $ref: '#/components/schemas/QuizKind'
+        options:
+          type: array
+          items:
+            type: string
+        code:
           type: string
-          enum:
-          - concept
-          - predict-output
-          - spot-the-bug
-          - syntax
+        output:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizItem'
+        snippets:
+          type: array
+          items:
+            type: object
+            required: [id, code]
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+              code:
+                type: string
+        outputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuizItem'
       required:
       - id
       - q
-      - options
       - difficulty
       - kind
       additionalProperties: false
+    QuizItem:
+      type: object
+      required: [id, text]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+    QuizResponse:
+      description: >-
+        One answer, exactly one shape per kind. Single choice: chosenOptionId
+        (`<question-id>:<zero-based-index>`). true-false: truth. multi-select:
+        chosenOptionIds, graded as an exact set. fill-blank: text, compared after
+        trimming surrounding whitespace only. order-lines: order, every line id once,
+        compared by id. match-output: matches, each snippet at most once; correct
+        only when every snippet has its own output.
+      oneOf:
+      - type: object
+        required: [chosenOptionId]
+        properties:
+          chosenOptionId:
+            type: string
+            minLength: 1
+            maxLength: 160
+      - type: object
+        required: [truth]
+        properties:
+          truth:
+            type: boolean
+      - type: object
+        required: [chosenOptionIds]
+        properties:
+          chosenOptionIds:
+            type: array
+            maxItems: 12
+            items:
+              type: string
+              minLength: 1
+              maxLength: 160
+      - type: object
+        required: [text]
+        properties:
+          text:
+            type: string
+            maxLength: 200
+      - type: object
+        required: [order]
+        properties:
+          order:
+            type: array
+            maxItems: 20
+            items:
+              type: string
+              minLength: 1
+              maxLength: 40
+      - type: object
+        required: [matches]
+        properties:
+          matches:
+            type: array
+            maxItems: 12
+            items:
+              type: object
+              required: [snippetId, outputId]
+              additionalProperties: false
+              properties:
+                snippetId:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                outputId:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+    ReviewSubmission:
+      description: >-
+        One due review card: its identity and revision plus one QuizResponse shape
+        (strict; no other fields).
+      allOf:
+      - type: object
+        required: [id, questionId, revision, curriculumRevision]
+        properties:
+          id:
+            type: integer
+            minimum: 1
+          questionId:
+            type: string
+            minLength: 1
+            maxLength: 120
+          revision:
+            type: integer
+            minimum: 0
+          curriculumRevision:
+            type: string
+            pattern: '^[a-f0-9]{64}$'
+      - $ref: '#/components/schemas/QuizResponse'
     QuizAttempt:
       type: object
       properties:
@@ -813,21 +991,17 @@ components:
           format: uuid
         selections:
           type: array
+          description: Each entry is a questionId plus one QuizResponse shape (strict; no other fields).
           items:
-            type: object
-            properties:
-              questionId:
-                type: string
-                minLength: 1
-                maxLength: 120
-              chosenOptionId:
-                type: string
-                minLength: 1
-                maxLength: 160
-            required:
-            - questionId
-            - chosenOptionId
-            additionalProperties: false
+            allOf:
+            - type: object
+              required: [questionId]
+              properties:
+                questionId:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+            - $ref: '#/components/schemas/QuizResponse'
           maxItems: 100
       required:
       - attemptId
@@ -837,9 +1011,10 @@ components:
       type: object
       description: >-
         Finalized server-scored result returned inside successful submitQuiz action data.
-        Requires migration 0017. xpEarned is the immutable incremental award at commit;
-        retries return the original receipt without another award. Historical unrecorded
-        awards are null and must not be estimated from today's best score.
+        Requires migration 0031. xpEarned is the immutable incremental award at commit,
+        read from the attempt's xp_ledger rows; retries return the original receipt
+        without another award. Historical unrecorded awards are null and must not be
+        estimated from today's best score.
       required:
       - attemptId
       - score
@@ -868,8 +1043,10 @@ components:
           nullable: true
           minimum: 0
           description: >-
-            Actual saved XP added by this attempt: five per newly improved best-score
-            correct answer plus 15 for the first perfect result at this scope/target.
+            Actual saved XP added by this attempt (XP_SEASONS_PLAN.md X2): a lesson quiz pays
+            2 per correct answer of the best score beyond what is already credited, plus 6
+            once for a perfect score; a module exam pays 40 once for a pass (80%) and 20 once
+            for a perfect score; a course final pays 150 once for a pass; placement pays 0.
             Zero means no additional award; null means no historical receipt exists.
         answers:
           type: array
@@ -884,9 +1061,13 @@ components:
               chosen:
                 type: integer
                 minimum: -1
-                description: Zero-based chosen option; -1 means unanswered.
+                description: >-
+                  Zero-based chosen option for single choice (0 True, 1 False for
+                  true-false); -1 for the other kinds or when unanswered.
               correct:
                 type: boolean
+              response:
+                $ref: '#/components/schemas/QuizResponse'
         questions:
           type: array
           minItems: 1
@@ -895,8 +1076,13 @@ components:
             $ref: '#/components/schemas/FinalizedQuestion'
     FinalizedQuestion:
       type: object
-      description: Issued question with answer key and explanation, returned only after finalization.
-      required: [id, q, options, difficulty, kind, answer, explain]
+      description: >-
+        Issued question with answer key and explanation, returned only after
+        finalization. The key depends on the kind: answer is an option index (single
+        choice), a boolean (true-false), ascending option indexes (multi-select) or
+        the accepted tokens (fill-blank); order-lines carries lines in the correct
+        order and match-output its {code, output} pairs.
+      required: [id, q, difficulty, kind, explain]
       additionalProperties: false
       properties:
         id:
@@ -911,12 +1097,37 @@ components:
           type: string
           enum: [easy, medium, hard]
         kind:
-          type: string
-          enum: [concept, predict-output, spot-the-bug, syntax]
+          $ref: '#/components/schemas/QuizKind'
         answer:
-          type: integer
-          minimum: 0
-          description: Zero-based correct option index.
+          oneOf:
+          - type: integer
+            minimum: 0
+          - type: boolean
+          - type: array
+            items:
+              oneOf:
+              - type: integer
+                minimum: 0
+              - type: string
+        code:
+          type: string
+        output:
+          type: string
+        lines:
+          type: array
+          items:
+            type: string
+        pairs:
+          type: array
+          items:
+            type: object
+            required: [code, output]
+            additionalProperties: false
+            properties:
+              code:
+                type: string
+              output:
+                type: string
         explain:
           type: string
     PracticeSubmission:
@@ -934,9 +1145,42 @@ components:
           type: integer
           minimum: 0
           maximum: 10
+        solutionViewed:
+          type: boolean
+        difficulty:
+          type: string
+          enum:
+          - easy
+          - medium
+          - hard
+          - very_hard
+        prediction:
+          type: string
+          maxLength: 20000
+          description: Typed prediction for a "predict" Lab task (lessonId lab:<lessonId>:<taskId>), compared with the expected output on the server.
       required:
       - lessonId
       - code
+      additionalProperties: false
+    TraceSubmission:
+      type: object
+      properties:
+        taskId:
+          type: string
+          maxLength: 120
+          description: Progress id of a "trace" Lab task, lab:<lessonId>:<taskId>.
+        cells:
+          type: array
+          maxItems: 40
+          items:
+            type: array
+            maxItems: 6
+            items:
+              type: string
+              maxLength: 80
+      required:
+      - taskId
+      - cells
       additionalProperties: false
     CertificateVerification:
       type: object
@@ -1008,6 +1252,17 @@ components:
             oldestDue:
               type: integer
               nullable: true
+        seasons:
+          type: object
+          description: Leaderboard season close. overdue counts ended seasons with awards that are still open a day
+            after their end; any overdue season reports degraded.
+          properties:
+            overdue:
+              type: integer
+              minimum: 0
+          required:
+          - overdue
+          additionalProperties: false
       additionalProperties: false
     HealthError:
       type: object
@@ -1177,7 +1432,7 @@ x-next-server-actions:
     $ref: '#/components/schemas/QuizAttempt'
 - module: src/actions/quiz-submit.ts
   name: submitQuiz
-  arguments: ({attemptId,selections:[{questionId,chosenOptionId}]})
+  arguments: ({attemptId,selections:[{questionId,...QuizResponse}]})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
@@ -1187,16 +1442,6 @@ x-next-server-actions:
 - module: src/app/actions/admin.ts
   name: updateRole
   arguments: (userId,role)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/admin.ts
-  name: setLessonTimer
-  arguments: (userId,lessonId,timerOn)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/admin.ts
-  name: setLessonTimers
-  arguments: (userId,lessonIds,timerOn)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/admin.ts
@@ -1286,6 +1531,11 @@ x-next-server-actions:
   inputSchema:
     $ref: '#/components/schemas/SignInForm'
 - module: src/app/actions/auth.ts
+  name: signOut
+  arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/sign-out.ts
   name: signOut
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
@@ -1431,15 +1681,20 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
+  name: viewLesson
+  arguments: (lessonId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
   name: submitExercise
-  arguments: ({lessonId,code,reportedOutput?,hintsUsed?})
+  arguments: ({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
     $ref: '#/components/schemas/PracticeSubmission'
 - module: src/app/actions/learn.ts
   name: submitQuiz
-  arguments: ({attemptId,selections:[{questionId,chosenOptionId}]})
+  arguments: ({attemptId,selections:[{questionId,...QuizResponse}]})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
@@ -1448,17 +1703,14 @@ x-next-server-actions:
     $ref: '#/components/schemas/AssessmentResult'
 - module: src/app/actions/learn.ts
   name: submitReview
-  arguments: ({id,questionId,chosenOptionId,revision,curriculumRevision})
+  arguments: ({id,questionId,revision,curriculumRevision,...QuizResponse})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/ReviewSubmission'
 - module: src/app/actions/learn.ts
   name: updateNote
   arguments: (lessonId,body)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
-  name: toggleSaved
-  arguments: (kind:lesson|reference|cheatsheet,targetId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
@@ -1477,6 +1729,13 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
+  name: checkLabTrace
+  arguments: ({taskId,cells})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/TraceSubmission'
+- module: src/app/actions/learn.ts
   name: revealFlashcardAnswer
   arguments: (questionId)
   transport: Next.js Server Action; no stable REST URL
@@ -1487,18 +1746,8 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
-  name: submitWorkedExample
-  arguments: ({lessonId,originalCode,currentCode,output,starterOutput?,expectedOutput?})
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
   name: logPlaygroundRun
   arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
-  name: recordPageVisit
-  arguments: (rewardKey)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/notifications.ts
@@ -1566,16 +1815,6 @@ x-next-server-actions:
 - module: src/app/actions/theme.ts
   name: setThemeCookieAction
   arguments: (next:light|dark)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/timer.ts
-  name: checkTimerSession
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/timer.ts
-  name: submitTimerCompletion
-  arguments: (timerKey, activeSeconds)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 x-user-schema:

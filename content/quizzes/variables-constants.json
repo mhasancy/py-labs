@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "variables-constants-q3",
-      "q": "What convention signals a constant?",
-      "options": [
-        "Write the name in ALL_CAPS",
-        "Start it with a number",
-        "Add a dash",
-        "Use quotation marks"
-      ],
-      "answer": 0,
-      "explain": "Python programmers commonly use ALL_CAPS names for values that should stay unchanged.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "variables-constants-q4",
       "q": "What does this print?<pre>score = 7\nprint(score)</pre>",
       "options": [
@@ -114,102 +100,83 @@
       "kind": "syntax"
     },
     {
-      "id": "variables-constants-q9",
-      "q": "Which statement about score and Score is true?",
+      "id": "variables-constants-q16",
+      "q": "True or false: in Python, MAX_SPEED = 100 makes a value that the program cannot change.",
+      "answer": false,
+      "explain": "UPPER_CASE is only a convention that tells readers not to change it. Python still allows a new assignment.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "variables-constants-q17",
+      "q": "Which of these are valid variable names? Choose all that apply.",
       "options": [
-        "They are always the same name",
-        "Only Score can store a number",
-        "Neither can be printed",
-        "They are two different names"
+        "total_cost",
+        "2for1",
+        "_count",
+        "my-name",
+        "player2",
+        "for"
       ],
-      "answer": 3,
-      "explain": "Python names are case-sensitive, so changing a capital letter creates a different name.",
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "Names may use letters, digits and underscores but cannot start with a digit, cannot contain a dash, and cannot be a keyword such as for.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "variables-constants-q18",
+      "q": "Fill the blank so the program prints 15.",
+      "code": "total = 10\ntotal ____ 5\nprint(total)",
+      "answer": [
+        "+="
+      ],
+      "output": "15",
+      "explain": "total += 5 adds 5 to the current value of total and stores the result.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "variables-constants-q19",
+      "q": "Put the lines in order so the program prints 2 1.",
+      "lines": [
+        "x = 1",
+        "y = 2",
+        "x, y = y, x",
+        "print(x, y)"
+      ],
+      "output": "2 1",
+      "explain": "Both names must exist before the swap, and the print must come after it.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
-      "id": "variables-constants-q10",
-      "q": "What does this print?<pre>name, age = \"Asha\", 12\nprint(name, age)</pre>",
-      "options": [
-        "Asha 12",
-        "name age",
-        "\"Asha\", 12",
-        "12 Asha"
+      "id": "variables-constants-q20",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "n = 4\nn += 1\nprint(n)",
+          "output": "5"
+        },
+        {
+          "code": "n = 4\nn *= 3\nprint(n)",
+          "output": "12"
+        },
+        {
+          "code": "n = 4\nm = n\nn = 9\nprint(m)",
+          "output": "4"
+        },
+        {
+          "code": "a, b = 4, 7\na, b = b, a\nprint(a)",
+          "output": "7"
+        }
       ],
-      "answer": 0,
-      "explain": "Multiple assignment gives the first value to name and the second value to age.",
+      "explain": "Augmented operators update in place, m kept the value it was given before n changed, and the swap gives a the old value of b.",
       "difficulty": "hard",
-      "kind": "predict-output"
-    },
-    {
-      "id": "variables-constants-q11",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "variables-constants-q12",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "variables-constants-q13",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "variables-constants-q14",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "variables-constants-q15",
-      "q": "Which statement best characterizes the core invariant of Variables and Constants?",
-      "options": [
-        "Valid conceptual rule for variables-constants (Option A)",
-        "Alternative rule for variables-constants (Option B)",
-        "Secondary property of variables-constants (Option C)",
-        "Standard behavior in variables-constants (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

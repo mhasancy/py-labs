@@ -4,10 +4,21 @@ import { NextRequest, NextResponse } from "next/server";
 import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
 import { isNoIndexPath } from "@/lib/seo";
 import { aliasRedirect } from "@/lib/canonical-host";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export function middleware(request: NextRequest) {
   const canonical = aliasRedirect(request.nextUrl, process.env.NEXT_PUBLIC_APP_URL, process.env.ALIAS_HOSTS);
   if (canonical) return NextResponse.redirect(canonical, 308);
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/login" || pathname === "/sign-in") {
+    return NextResponse.redirect(new URL("/signin", request.nextUrl.origin), 308);
+  }
+  if (pathname === "/register") {
+    return NextResponse.redirect(new URL("/signup", request.nextUrl.origin), 308);
+  }
+  if (pathname === "/forgot-password" || pathname === "/reset-password") {
+    return NextResponse.redirect(new URL("/forgot", request.nextUrl.origin), 308);
+  }
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const policy = contentSecurityPolicy(nonce, {
     development: process.env.NODE_ENV !== "production",
@@ -17,6 +28,11 @@ export function middleware(request: NextRequest) {
     embedOrigins: ["/playground", "/reference", "/cheatsheets"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
       ? process.env.PUBLIC_EMBED_ORIGINS : undefined,
     webAnalytics: Boolean(webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN)),
+    // A document keeps the CSP it was first loaded with, and Next navigates client-side. Opening
+    // /signin from any other page therefore runs under THAT page's policy, so the challenge origin
+    // must be allowed everywhere while a site key is configured (restricting it to /signin and
+    // /signup left a blank widget and a dead button for anyone arriving by link).
+    turnstile: Boolean(turnstileSiteKey()),
   });
   const headers = new Headers(request.headers);
   // Ignore user-supplied trace IDs/nonces; establish a fresh request boundary.

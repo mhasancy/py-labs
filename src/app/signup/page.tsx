@@ -6,6 +6,7 @@ import { signUp } from "@/app/actions/auth";
 import { currentUser } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
 import { safeInternalDestination } from "@/lib/auth-navigation";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export const metadata: Metadata = {
   title: "Create your ID",
@@ -20,24 +21,24 @@ export default async function SignUpPage({
 }) {
   const { next, error } = await searchParams;
   if (await currentUser()) {
-    redirect(safeInternalDestination(next, "/account"));
+    redirect(safeInternalDestination(next, "/dashboard"));
   }
 
   return (
-    <div className="page-center slide-up">
-      <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1fr_28rem] lg:items-center lg:gap-10">
-        <div className="order-2 lg:order-1">
-          <SignupBenefits variant="aside" />
-        </div>
-        <div className="order-1 lg:order-2">
-          <AuthForm
-            mode="signup"
-            action={signUp}
-            next={next}
-            googleEnabled={googleEnabled()}
-            error={error}
-          />
-        </div>
+    <div className="page-gate">
+      <div className="gate-form">
+        <AuthForm
+          mode="signup"
+          action={signUp}
+          next={next}
+          googleEnabled={googleEnabled()}
+          turnstileSiteKey={turnstileSiteKey()}
+          error={error}
+        />
+      </div>
+      {/* After the form in the DOM so the form's h1 comes first; the left half from lg. */}
+      <div className="gate-side field">
+        <SignupBenefits variant="aside" />
       </div>
     </div>
   );

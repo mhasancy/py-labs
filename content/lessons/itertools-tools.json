@@ -1,315 +1,8 @@
 {
   "id": "itertools-tools",
-  "title": "Itertools Stream Combinators",
-  "module": "protocols-advanced",
-  "order": 4,
-  "readingTime": 30,
-  "description": "Master high-performance streaming with Python's built-in itertools module. Explore infinite iterators (count, cycle, repeat), lazy slicing with islice, stream concatenation with chain.from_iterable, consecutive aggregation with groupby, and combinatoric generators (product, permutations, combinations).",
-  "prerequisites": [
-    "generators-yield"
-  ],
-  "learningObjectives": [
-    "Leverage C-optimized itertools primitives for zero-overhead, memory-efficient data processing",
-    "Construct infinite generators safely with count, cycle, and repeat paired with terminating slices",
-    "Slice arbitrary lazy streams without intermediate memory copying using itertools.islice",
-    "Flatten massive nested batch streams using itertools.chain.from_iterable",
-    "Perform consecutive key aggregation correctly with itertools.groupby and understand sorting requirements",
-    "Compute mathematical Cartesian products, permutations, and combinations efficiently"
-  ],
-  "references": [
-    "builtin-iter",
-    "builtin-next",
-    "builtin-slice"
-  ],
-  "sections": [
-    {
-      "id": "itertools-architecture-and-infinite",
-      "title": "Itertools Architecture & Infinite Streams",
-      "content": "<p>The <strong><code>itertools</code></strong> module provides a suite of fast, memory-efficient tools implemented in compiled C. Because these functions avoid Python bytecode evaluation loop overhead, they can process millions of data points significantly faster than pure Python loops.</p><h4>Infinite Iterators:</h4><ul><li><strong><code>count(start=0, step=1)</code>:</strong> Generates an unbounded arithmetic progression of numbers.</li><li><strong><code>cycle(iterable)</code>:</strong> Saves a copy of elements and endlessly loops through them in round-robin fashion.</li><li><strong><code>repeat(object[, times])</code>:</strong> Yields the same object repeatedly (infinitely or up to <code>times</code>).</li></ul>",
-      "codeExamples": [
-        {
-          "title": "Generating Sequence IDs and Round-Robin Work Allocation",
-          "code": "import itertools\n\n# 1. Monotonic ID generator\nid_gen = itertools.count(start=1001, step=1)\nprint(\"ID 1:\", next(id_gen))\nprint(\"ID 2:\", next(id_gen))\n\n# 2. Round-robin server load balancing with cycle\nservers = [\"srv-east\", \"srv-west\", \"srv-central\"]\nbalancer = itertools.cycle(servers)\n\nrequests = [\"req_1\", \"req_2\", \"req_3\", \"req_4\"]\nfor req in requests:\n    assigned = next(balancer)\n    print(f\"Routing {req} -> {assigned}\")",
-          "output": "ID 1: 1001\nID 2: 1002\nRouting req_1 -> srv-east\nRouting req_2 -> srv-west\nRouting req_3 -> srv-central\nRouting req_4 -> srv-east",
-          "explanation": "cycle endlessly rotates through the servers list without tracking manual index counters."
-        }
-      ]
-    },
-    {
-      "id": "lazy-slicing-and-concatenation",
-      "title": "Lazy Slicing with islice & Stream Chaining",
-      "content": "<p>Standard Python slice syntax (<code>data[start:stop:step]</code>) requires objects to support random access and creates an immediate copy of the slice in memory. For generators or multi-gigabyte files, this is impossible or prohibitively expensive.</p><h4>Lazy Slicing with <code>islice</code>:</h4><p><code>itertools.islice(iterable, [start,] stop[, step])</code> consumes elements lazily, yielding only the requested window with <strong>O(1) memory overhead</strong>.</p><h4>Stream Flattening with <code>chain.from_iterable</code>:</h4><p><code>itertools.chain(*iterables)</code> links multiple streams end-to-end. When processing an unknown or dynamic number of batches, <strong><code>chain.from_iterable(batch_stream)</code></strong> flattens nested streams without loading all batches into memory at once.</p>",
-      "codeExamples": [
-        {
-          "title": "Paginating Infinite Streams and Flattening Batches",
-          "code": "import itertools\n\n# 1. Paginating an infinite sequence with islice\neven_numbers = itertools.count(0, 2)\npage_1 = list(itertools.islice(even_numbers, 0, 5))    # First 5 items\npage_2 = list(itertools.islice(even_numbers, 0, 5))    # Next 5 items\n\nprint(\"Page 1:\", page_1)\nprint(\"Page 2:\", page_2)\n\n# 2. Lazy stream flattening\nraw_batches = (range(i, i + 3) for i in (10, 20, 30))\nflattened = list(itertools.chain.from_iterable(raw_batches))\nprint(\"Flattened Stream:\", flattened)",
-          "output": "Page 1: [0, 2, 4, 6, 8]\nPage 2: [10, 12, 14, 16, 18]\nFlattened Stream: [10, 11, 12, 20, 21, 22, 30, 31, 32]",
-          "explanation": "islice seamlessly paginates forward-only streams, and chain.from_iterable flattens batches lazily."
-        }
-      ]
-    },
-    {
-      "id": "filtering-and-groupby",
-      "title": "Stream Filtering & Grouping with groupby",
-      "content": "<p>Itertools provides specialized filtering tools:</p><ul><li><strong><code>takewhile(predicate, iterable)</code>:</strong> Yields items until the predicate evaluates to False, then halts immediately.</li><li><strong><code>dropwhile(predicate, iterable)</code>:</strong> Discards items until the predicate evaluates to False, then yields all remaining items.</li></ul><h4>The <code>groupby</code> Sorting Prerequisite:</h4><p><code>itertools.groupby(iterable, keyfunc)</code> groups <strong>consecutive</strong> elements that share the same key. Unlike a SQL database, it does <strong>not</strong> scan the entire dataset. To group all matching elements together, <strong>the input must be sorted by the key function first</strong>.</p>",
-      "codeExamples": [
-        {
-          "title": "Aggregating Telemetry Logs with groupby",
-          "code": "import itertools\n\nlogs = [\n    {\"level\": \"INFO\", \"msg\": \"Server started\"},\n    {\"level\": \"ERROR\", \"msg\": \"DB timeout\"},\n    {\"level\": \"INFO\", \"msg\": \"User login\"},\n    {\"level\": \"ERROR\", \"msg\": \"Disk full\"}\n]\n\n# Step 1: Sort by grouping key\nlogs_sorted = sorted(logs, key=lambda entry: entry[\"level\"])\n\n# Step 2: Group consecutive keys\nprint(\"Grouped Log Summary:\")\nfor level, group in itertools.groupby(logs_sorted, key=lambda entry: entry[\"level\"]):\n    messages = [e[\"msg\"] for e in group]\n    print(f\"  [{level}] ({len(messages)} events): {messages}\")",
-          "output": "Grouped Log Summary:\n  [ERROR] (2 events): ['DB timeout', 'Disk full']\n  [INFO] (2 events): ['Server started', 'User login']",
-          "explanation": "Sorting logs by 'level' ensured groupby aggregated all matching events into cohesive groups."
-        }
-      ]
-    },
-    {
-      "id": "combinatoric-generators",
-      "title": "Combinatoric Generators: product, permutations, combinations",
-      "content": "<p>Writing nested loops to compute permutations, combinations, or Cartesian coordinate products is tedious and prone to algorithmic mistakes. Itertools provides native combinatoric iterators:</p><table><thead><tr><th>Function</th><th>Order Matters?</th><th>Duplicates Allowed?</th><th>Formula</th></tr></thead><tbody><tr><td><code>product(p, q...)</code></td><td>Yes</td><td>Cartesian product</td><td>Cartesian product equivalent to nested loops</td></tr><tr><td><code>permutations(p, r)</code></td><td><strong>Yes</strong></td><td>No</td><td>n! / (n-r)!</td></tr><tr><td><code>combinations(p, r)</code></td><td><strong>No</strong></td><td>No</td><td>n! / (r! * (n-r)!)</td></tr><tr><td><code>combinations_with_replacement(p, r)</code></td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>(n + r - 1)! / (r! * (n-1)!)</td></tr></tbody></table>",
-      "codeExamples": [
-        {
-          "title": "Evaluating Combinatoric Possibilities",
-          "code": "import itertools\n\n# 1. Cartesian product (Grid generation)\nranks = [\"A\", \"K\"]\nsuits = [\"♠\", \"♥\"]\ndeck = list(itertools.product(ranks, suits))\nprint(\"Cartesian Product:\", deck)\n\n# 2. Permutations: Order matters\nperms = list(itertools.permutations([1, 2, 3], 2))\nprint(\"Permutations (n=3, r=2):\", perms)\n\n# 3. Combinations: Order does not matter\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(\"Combinations (n=3, r=2):\", combs)",
-          "output": "Cartesian Product: [('A', '♠'), ('A', '♥'), ('K', '♠'), ('K', '♥')]\nPermutations (n=3, r=2): [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]\nCombinations (n=3, r=2): [(1, 2), (1, 3), (2, 3)]",
-          "explanation": "itertools combinatorics replace complex recursive algorithms with fast C-level iterators."
-        }
-      ]
-    }
-  ],
-  "summary": "Combine, slice, group, and cycle infinite or large data streams with zero memory duplication.",
-  "keyTakeaways": [
-    "Itertools functions run at compiled C speed inside CPython without Python loop overhead.",
-    "count, cycle, and repeat generate infinite sequences that can be bounded with islice.",
-    "islice provides O(1) memory slicing on forward-only iterators without copying data.",
-    "chain.from_iterable flattens streams of collections lazily without star-unpacking.",
-    "groupby requires pre-sorted data because it only aggregates consecutive matching keys.",
-    "product, permutations, and combinations solve complex combinatoric problems declaratively."
-  ],
-  "quiz": [
-    {
-      "q": "What does itertools.chain(*iterables) do?",
-      "options": [
-        "Treats multiple iterables as a single continuous sequence",
-        "Encrypts strings together",
-        "Sorts sequences",
-        "Calculates hashes"
-      ],
-      "answer": 0,
-      "explain": "itertools.chain('ABC', 'DEF') iterates over A, B, C, D, E, F sequentially.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "itertools-tools-q1"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\nres = list(itertools.chain([1, 2], [3, 4]))\nprint(res)</pre>",
-      "options": [
-        "[[1, 2], [3, 4]]",
-        "[1, 2, 3, 4]",
-        "[4, 3, 2, 1]",
-        "10"
-      ],
-      "answer": 1,
-      "explain": "chain combines the two lists into [1, 2, 3, 4].",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "itertools-tools-q2"
-    },
-    {
-      "q": "What does itertools.cycle(iterable) do?",
-      "options": [
-        "Deletes the sequence",
-        "Reverses elements",
-        "Cycles through the elements of the iterable infinitely",
-        "Computes permutation cycles"
-      ],
-      "answer": 2,
-      "explain": "itertools.cycle saves elements and repeats them endlessly in order.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "itertools-tools-q3"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\nres = list(itertools.islice(range(10), 3))\nprint(res)</pre>",
-      "options": [
-        "[3]",
-        "[1, 2, 3]",
-        "[0, 1, 2, 3]",
-        "[0, 1, 2]"
-      ],
-      "answer": 3,
-      "explain": "itertools.islice(range(10), 3) slices the first 3 items: [0, 1, 2].",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "itertools-tools-q4"
-    },
-    {
-      "q": "What does itertools.permutations(p, r) produce?",
-      "options": [
-        "All possible r-length ordered arrangements of elements from p",
-        "Combinations where order does not matter",
-        "Random shuffles",
-        "Product of primes"
-      ],
-      "answer": 0,
-      "explain": "permutations generates all order-sensitive arrangements of length r.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "itertools-tools-q5"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\nperms = list(itertools.permutations([1, 2]))\nprint(len(perms))</pre>",
-      "options": [
-        "1",
-        "2",
-        "4",
-        "0"
-      ],
-      "answer": 1,
-      "explain": "Permutations of 2 elements are (1, 2) and (2, 1) — 2 total.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "itertools-tools-q6"
-    },
-    {
-      "q": "Which line has a bug when importing combinations from itertools?",
-      "options": [
-        "from itertools import combinations",
-        "import itertools; c = itertools.combinations",
-        "from itertools import combo",
-        "from itertools import combinations, permutations"
-      ],
-      "answer": 2,
-      "explain": "The tool name is combinations, not combo.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "itertools-tools-q7"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(len(combs))</pre>",
-      "options": [
-        "2",
-        "9",
-        "6",
-        "3"
-      ],
-      "answer": 3,
-      "explain": "Combinations of 3 items taken 2 at a time: (1, 2), (1, 3), (2, 3) — 3 total.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "itertools-tools-q8"
-    },
-    {
-      "q": "Which itertools function computes Cartesian product of input iterables (like nested for loops)?",
-      "options": [
-        "itertools.product",
-        "itertools.cartesian",
-        "itertools.cross",
-        "itertools.matrix"
-      ],
-      "answer": 0,
-      "explain": "itertools.product(*iterables) computes the Cartesian product.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "itertools-tools-q9"
-    },
-    {
-      "q": "What does this print?<pre>import itertools\np = list(itertools.product([\"A\"], [1, 2]))\nprint(p[0])</pre>",
-      "options": [
-        "('A', 2)",
-        "('A', 1)",
-        "['A', 1]",
-        "A1"
-      ],
-      "answer": 1,
-      "explain": "The first Cartesian product pair is ('A', 1).",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "itertools-tools-q10"
-    },
-    {
-      "id": "itertools-tools-q11",
-      "q": "Why must input data be sorted by the key function before calling itertools.groupby()?",
-      "options": [
-        "groupby raises a ValueError if input is not sorted",
-        "groupby only groups consecutive elements that share the same key; if identical keys are separated by other keys, separate groups will be produced",
-        "Sorting optimizes CPU branch prediction",
-        "groupby requires random access indexing"
-      ],
-      "answer": 1,
-      "explain": "itertools.groupby() aggregates consecutive items sharing a key. It does not perform a global hash-based grouping like SQL GROUP BY; sorting is mandatory to group all matching keys together.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q12",
-      "q": "What is the memory advantage of itertools.islice(stream, start, stop) over standard list slicing stream[start:stop]?",
-      "options": [
-        "islice compiles the slice into GPU memory",
-        "islice streams elements lazily without allocating or copying an intermediate list in memory",
-        "islice mutates the original list in place",
-        "There is no difference in memory"
-      ],
-      "answer": 1,
-      "explain": "Standard list slicing creates a full copy of the slice in memory. islice() returns an iterator that consumes elements on the fly with O(1) memory overhead.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q13",
-      "q": "What does itertools.chain.from_iterable(iterable_of_iterables) do?",
-      "options": [
-        "It merges lists in parallel like zip",
-        "It flattens a nested stream of iterables into a single continuous stream without requiring memory-heavy star-unpacking",
-        "It removes duplicate elements across lists",
-        "It reverses the outer iterable"
-      ],
-      "answer": 1,
-      "explain": "chain.from_iterable() lazily flattens an iterable of iterables (such as a generator of batches) without loading all batches into memory at once.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q14",
-      "q": "How does itertools.combinations('ABC', 2) differ from itertools.permutations('ABC', 2)?",
-      "options": [
-        "combinations considers element order, yielding 6 elements; permutations yields 3",
-        "permutations considers element ordering distinct ('AB' != 'BA'), yielding 6 pairs; combinations ignores ordering, yielding 3 pairs ('AB', 'AC', 'BC')",
-        "combinations allows replacement of elements",
-        "permutations works only on numerical lists"
-      ],
-      "answer": 1,
-      "explain": "Permutations treat different orderings as unique (n! / (n-r)!); combinations treat ordering as irrelevant (n! / (r!(n-r)!)).",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "itertools-tools-q15",
-      "q": "What does this code print?<pre>import itertools\nres = list(itertools.takewhile(lambda x: x < 5, [1, 3, 5, 2, 4]))\nprint(res)</pre>",
-      "options": [
-        "[1, 3, 2, 4]",
-        "[1, 3]",
-        "[5]",
-        "[1, 3, 5]"
-      ],
-      "answer": 1,
-      "explain": "takewhile yields elements as long as the predicate is True; as soon as it encounters 5 (which is not < 5), it terminates immediately, ignoring subsequent matching elements.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "itertools-tools-q16",
-      "q": "What sequence does list(itertools.islice(itertools.count(10, 5), 3)) produce?",
-      "options": [
-        "[10, 11, 12]",
-        "[10, 15, 20]",
-        "[15, 20, 25]",
-        "[0, 5, 10]"
-      ],
-      "answer": 1,
-      "explain": "itertools.count(10, 5) generates an infinite stream starting at 10 incrementing by 5. islice consumes the first 3 values: 10, 15, and 20.",
-      "difficulty": "easy",
-      "kind": "concept"
-    }
-  ],
+  "title": "itertools: Building Blocks for Iterators",
+  "summary": "Use the itertools module's fast, lazy tools: endless count and cycle, islice, chain, accumulate, pairwise and batched, grouping with groupby, and combinations, permutations and product.",
+  "minutes": 9,
   "exercise": {
     "prompt": "<p>Use <code>itertools.chain</code> to combine <code>['alpha', 'beta']</code> and <code>['gamma', 'delta']</code>. Use <code>itertools.islice</code> to extract the first <code>3</code> elements, and print the resulting list: <code>['alpha', 'beta', 'gamma']</code>.</p>",
     "starter": "import itertools\n\n# Chain the two lists, islice the first 3, and print\n",
@@ -323,189 +16,586 @@
     "tests": "assert res == ['alpha', 'beta', 'gamma'], 'Should match first 3 items.'\nassert OUTPUT.strip() == \"['alpha', 'beta', 'gamma']\", 'Output must match exactly.'"
   },
   "lesson_id": "itertools-tools",
-  "module_id": "protocols-advanced",
+  "module_id": "iteration",
+  "module": "iteration",
+  "readingTime": 9,
   "enriched_content": {
-    "title": "itertools Power Tools: chain(), cycle(), islice(), groupby()",
+    "title": "itertools: count, cycle, islice, chain, accumulate, groupby, batched and Combinatorics",
     "prerequisites": [
-      "generators-yield"
+      "generators-yield",
+      "generator-expressions",
+      "lambda-builtins"
     ],
-    "time_estimate_minutes": 30,
-    "concept_explanation": "> 💡 **Prerequisites**: `generators-yield`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is itertools: High-Speed Iteration Tools?\nitertools is an industrial conveyor belt hub: splitting, pairing, cycling, and combining infinite product streams at maximum speed.\n\nMaster high-performance streaming with Python's built-in itertools module. Explore infinite iterators (count, cycle, repeat), lazy slicing with islice, stream concatenation with chain.from_iterable, consecutive aggregation with groupby, and combinatoric generators (product, permutations, combinations).\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nunctions avoid Python bytecode evaluation loop overhead, they can process millions of data points significantly faster than pure Python loops.</p><h4>Infinite Iterators:</h4><ul><li><strong><code>count(start=0, step=1)</code>:</strong> Generates an unbounded arithmetic progression of numbers.</li><li><strong><code>cycle(iterable)</code>:</strong> Saves a copy of elements and endlessly loops through them in round-robin fashion.</li><li><strong><code>repeat(object[, times])</code>:</strong> Yields the same object repeatedly (infinitely or up to <code>times</code>).</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Lazy Slicing with islice & Stream Chaining\n<p>Standard Python slice syntax (<code>data[start:stop:step]</code>) requires objects to support random access and creates an immediate copy of the slice in memory. For generators or multi-gigabyte files, this is impossible or prohibitively expensive.</p><h4>Lazy Slicing with <code>islice</code>:</h4><p><code>itertools.islice(iterable, [start,] stop[, step])</code> consumes elements lazily, yielding only the requested window with <strong>O(1) memory overhead<\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n/strong>.</p><h4>Stream Flattening with <code>chain.from_iterable</code>:</h4><p><code>itertools.chain(*iterables)</code> links multiple streams end-to-end. When processing an unknown or dynamic number of batches, <strong><code>chain.from_iterable(batch_stream)</code></strong> flattens nested streams without loading all batches into memory at once.</p>\n\n#### Stream Filtering & Grouping with groupby\n<p>Itertools provides specialized filtering tools:</p><ul><li><strong><code>takewhile(predicate, iterable)</code>:</strong> Yields items until the predicate evaluates to False, then halts immediately.</li><li><strong><code>dropwhile(predicate, iterable)</code>:</strong> Discards items until the predicate evaluates to False, then yields all remaining items.</li></ul><h4>The <code>groupby</code> Sorting Prerequisite:</h4><p><code>itertools.groupby(iterable, keyfunc)</code> groups <strong>consecutive</strong> elements that share the same key. Unlike a SQL database, it does <strong>not</strong> scan the entire dataset. To group all matching elements together, <strong>the input must be sorted by the key function first</strong>.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Combinatoric Generators: product, permutations, combinations\n<p>Writing nested loops to compute permutations, combinations, or Cartesian coordinate products is tedious and prone to algorithmic mistakes. Itertools provides native combinatoric iterators:</p><table><thead><tr><th>Function</th><th>Order Matters?</th><th>Duplicates Allowed?</th><th>Formula</th></tr></thead><tbody><tr><td><code>product(p, q...)</code></td><td>Yes</td><td>Cartesian product</td><td>Cartesian product equivalent to nested loops</td></tr><tr><td><code>permutations(p, r)</code></td><td><strong>Yes</strong></td><td>No</td><td>n! / (n-r)!</td></tr><tr><td><code>combinations(p, r)</code></td><td><strong>No</strong></td><td>No</td><td>n! / (r! * (n-r)!)</td></tr><tr><td><code>combinations_with_replacement(p, r)</code></td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>(n + r - 1)! / (r! * (n-1)!)</td></tr></tbody></table>\n\n#### Enterprise Scale Context\nRecommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.\n\n#### Enterprise Scale Context\nRecommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.",
-    "syntax_reference": "",
+    "learning_objectives": [
+      "Create endless iterators with count, cycle and repeat, and limit them with islice.",
+      "Join, pair up and split streams with chain, pairwise, zip_longest and batched.",
+      "Compute running results with accumulate.",
+      "Group consecutive items with groupby, sorting first when needed.",
+      "Generate combinations, permutations and products, and estimate how many items they produce."
+    ],
+    "why_this_matters": "Generators let you write any lazy loop yourself, but many loops are the same few patterns over and over: number things, take the first n, glue lists together, group by a key, try every pair. The itertools module packages those patterns as small, well-tested and fast building blocks. Using them makes code shorter and its intent obvious: a reader who sees combinations(team, 2) knows at once what is happening, while a pair of nested loops with index checks has to be studied. They also return lazy iterators, so they work on large and endless streams.",
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Ready-made loop tools",
+        "intro": "itertools gives fast, lazy building blocks, so many loops become one line.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Endless",
+            "body": "`count()` and `cycle()` go on for ever. `islice()` takes just the part you need."
+          },
+          {
+            "icon": "star",
+            "title": "Join and pair",
+            "body": "`chain()` joins streams. `pairwise()` gives each item with the next one."
+          },
+          {
+            "icon": "repeat",
+            "title": "Running results",
+            "body": "`accumulate()` gives running totals, or a running maximum with `max`."
+          },
+          {
+            "icon": "brain",
+            "title": "Pick and group",
+            "body": "`combinations()`, `product()` and `groupby()` for choosing and grouping."
+          }
+        ],
+        "more": {
+          "title": "itertools everywhere",
+          "intro": "These tools turn up wherever data is paired, grouped or repeated.",
+          "cards": [
+            {
+              "icon": "gamepad",
+              "title": "Turn order",
+              "body": "`cycle(players)` hands out whose turn it is, round and round."
+            },
+            {
+              "icon": "heart",
+              "title": "Bank balances",
+              "body": "`accumulate(payments)` shows the balance after each payment."
+            },
+            {
+              "icon": "palette",
+              "title": "Outfit picker",
+              "body": "`product(shirts, trousers)` lists every pair you could wear."
+            },
+            {
+              "icon": "globe",
+              "title": "Trip legs",
+              "body": "`pairwise(stops)` gives each leg of a journey: this stop to the next."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-islice",
+        "nav": "Inside a line",
+        "title": "Taking a few from for ever",
+        "intro": "This line takes three numbers from an endless count. Tap each part to see its job.",
+        "code": "first = list(islice(count(10, 5), 3))",
+        "parts": [
+          {
+            "text": "first",
+            "kind": "name",
+            "label": "result",
+            "note": "A real list: [10, 15, 20]."
+          },
+          {
+            "text": " = ",
+            "kind": "operator"
+          },
+          {
+            "text": "list",
+            "kind": "builtin",
+            "label": "list()",
+            "note": "Asks for every item `islice` hands out, and keeps them."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "islice",
+            "kind": "name",
+            "label": "islice()",
+            "note": "Hands out only the first few items, then stops."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "count",
+            "kind": "name",
+            "label": "count()",
+            "note": "Counts for ever: 10, 15, 20, 25 and on."
+          },
+          {
+            "text": "(",
+            "kind": "punctuation"
+          },
+          {
+            "text": "10",
+            "kind": "number",
+            "label": "start",
+            "note": "Where counting begins."
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "5",
+            "kind": "number",
+            "label": "step",
+            "note": "How much to add each time."
+          },
+          {
+            "text": ")",
+            "kind": "punctuation"
+          },
+          {
+            "text": ", ",
+            "kind": "punctuation"
+          },
+          {
+            "text": "3",
+            "kind": "number",
+            "label": "how many",
+            "note": "`islice` stops after 3 items, so the endless count is safe."
+          },
+          {
+            "text": "))",
+            "kind": "punctuation"
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Loops in one line",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Endless, safely",
+            "icon": "book",
+            "about": "Endless tools are safe as long as you only take what you need.",
+            "code": "from itertools import count, cycle, islice\n\nprint(list(islice(count(1), 5)))\nturns = cycle([\"Ana\", \"Ben\", \"Cai\"])\nfor _ in range(5):\n    print(\"turn:\", next(turns))",
+            "task": "Make `count` go up in tens. Then share the turns between four players."
+          },
+          {
+            "label": "chain and pairwise",
+            "icon": "star",
+            "about": "`chain` joins two lists into one stream. `pairwise` walks it two at a time.",
+            "code": "from itertools import chain, pairwise\n\nmorning = [\"email\", \"standup\"]\nafternoon = [\"code\", \"review\"]\nday = list(chain(morning, afternoon))\nprint(day)\nfor a, b in pairwise(day):\n    print(a, \"->\", b)",
+            "task": "Add an evening list to the chain."
+          },
+          {
+            "label": "Running totals",
+            "icon": "repeat",
+            "about": "`accumulate` keeps a running result. Give it `max` for a running best.",
+            "code": "from itertools import accumulate\n\npayments = [50, -20, 30, -10]\nprint(list(accumulate(payments)))\nprint(list(accumulate([3, 1, 4, 1, 5], max)))",
+            "task": "Start from an opening balance: `accumulate(payments, initial=100)`."
+          },
+          {
+            "label": "Group in runs",
+            "icon": "brain",
+            "about": "`groupby` groups items that sit next to each other and share a key.",
+            "code": "from itertools import groupby\n\nwords = [\"apple\", \"avocado\", \"banana\", \"blueberry\", \"cherry\"]\nfor letter, group in groupby(words, key=lambda w: w[0]):\n    print(letter, list(group))",
+            "task": "Add \"apricot\" at the end of the list. Why does `a` appear twice now?"
+          },
+          {
+            "label": "Choose and combine",
+            "icon": "zap",
+            "about": "Pick some, order some, or pair everything with everything.",
+            "code": "from itertools import combinations, permutations, product\n\nsnacks = [\"tea\", \"cake\", \"jam\"]\nprint(list(combinations(snacks, 2)))\nprint(len(list(permutations(snacks, 2))))\nprint(list(product(\"AB\", [1, 2])))",
+            "task": "Choose 3 snacks with `combinations`. How many ways are there?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "This should list every pair of players. Run it and read Python's message.",
+            "code": "from itertools import combinations\n\nplayers = [\"ana\", \"ben\", \"cai\", \"dev\"]\nfor pair in combinations(players):\n    print(pair)",
+            "task": "Press Run, read the last line of the red message, then ask for pairs.",
+            "tip": "`combinations` needs to know how many to pick each time: `combinations(players, 2)`."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch steps become totals",
+        "intro": "Press Step to run one line at a time. Watch the names box change.",
+        "code": "from itertools import accumulate, pairwise\n\nwalks = [2000, 3500, 1500]\ntotals = list(accumulate(walks))\ngaps = [b - a for a, b in pairwise(totals)]\nprint(totals)\nprint(gaps)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Load the two tools."
+          },
+          {
+            "line": 3,
+            "note": "Steps walked on three days.",
+            "vars": {
+              "walks": "[2000, 3500, 1500]"
+            }
+          },
+          {
+            "line": 4,
+            "note": "`accumulate` adds as it goes: 2000, then 5500, then 7000.",
+            "vars": {
+              "walks": "[2000, 3500, 1500]",
+              "totals": "[2000, 5500, 7000]"
+            }
+          },
+          {
+            "line": 5,
+            "note": "`pairwise` gives (2000, 5500) and (5500, 7000). Each gap is the later total minus the earlier.",
+            "vars": {
+              "walks": "[2000, 3500, 1500]",
+              "totals": "[2000, 5500, 7000]",
+              "gaps": "[3500, 1500]"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The running totals.",
+            "output": "[2000, 5500, 7000]",
+            "vars": {
+              "totals": "[2000, 5500, 7000]",
+              "gaps": "[3500, 1500]"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The gaps are the daily steps again, after the first day.",
+            "output": "[3500, 1500]",
+            "vars": {
+              "totals": "[2000, 5500, 7000]",
+              "gaps": "[3500, 1500]"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "repeat with a limit:",
+            "code": "from itertools import repeat\nprint(list(repeat(\"hi\", 3)))",
+            "options": [
+              "['hi', 'hi', 'hi']",
+              "hihihi",
+              "['h', 'i']"
+            ],
+            "answer": 0,
+            "explain": "`repeat` hands out the same value, here exactly 3 times."
+          },
+          {
+            "q": "Cycling a word:",
+            "code": "from itertools import cycle, islice\nprint(\"\".join(islice(cycle(\"ab\"), 5)))",
+            "options": [
+              "ababa",
+              "abab",
+              "aaabb"
+            ],
+            "answer": 0,
+            "explain": "`cycle` goes a, b, a, b, a and on, and `islice` keeps the first five."
+          },
+          {
+            "q": "Pairs from three items:",
+            "code": "from itertools import pairwise\nprint(len(list(pairwise([1, 2, 3]))))",
+            "options": [
+              "3",
+              "2",
+              "1"
+            ],
+            "answer": 1,
+            "explain": "Only (1, 2) and (2, 3): the last item has nothing after it."
+          },
+          {
+            "q": "How many pairs does product make?",
+            "code": "from itertools import product\nprint(len(list(product(\"abc\", \"xy\"))))",
+            "options": [
+              "6",
+              "5",
+              "9"
+            ],
+            "answer": 0,
+            "explain": "Each of the 3 letters pairs with each of the 2, so 3 times 2 is 6."
+          },
+          {
+            "q": "Take while it holds:",
+            "code": "from itertools import takewhile\nprint(list(takewhile(lambda n: n < 5, [1, 3, 6, 2])))",
+            "options": [
+              "[1, 3, 2]",
+              "[1, 3]",
+              "[6, 2]"
+            ],
+            "answer": 1,
+            "explain": "`takewhile` stops for good at the first item that fails, so the 2 after the 6 is never reached."
+          },
+          {
+            "q": "Zipping uneven lists:",
+            "code": "from itertools import zip_longest\nprint(list(zip_longest(\"ab\", \"x\", fillvalue=\"-\")))",
+            "options": [
+              "[('a', 'x')]",
+              "[('a', 'x'), ('b', '-')]",
+              "[('a', 'x'), ('b', None)]"
+            ],
+            "answer": 1,
+            "explain": "`zip_longest` keeps going to the longer one and fills the gap with the `fillvalue`."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common itertools misconceptions",
+        "intro": "Each card is something learners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "itertools tools return lists.",
+            "truth": "They return lazy iterators. Wrap one in `list()` to see everything, or loop over it."
+          },
+          {
+            "myth": "count() and cycle() will hang your program.",
+            "truth": "Only if you ask for everything. Take a few with `islice()` or `next()` and they are safe."
+          },
+          {
+            "myth": "You need itertools for anything clever.",
+            "truth": "Plain loops can do all of it. itertools gives tested, fast names to patterns you would otherwise rewrite."
+          },
+          {
+            "myth": "itertools is something you install.",
+            "truth": "It ships with Python. `from itertools import ...` works wherever Python runs."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## One import, many tools\n\nEverything here lives in one module, usually imported whole or by name:\n\n```python\nimport itertools\nfrom itertools import islice, chain, groupby\n```\n\nAlmost every itertools function returns a **lazy iterator**, so all the rules from the generator lessons apply: nothing is computed until you consume it, and each result can be consumed only once. Wrap a result in `list()` to see it or to keep it.\n\n### Endless iterators and islice\n\nThree tools never stop on their own:\n\n```python\nfrom itertools import count, cycle, repeat, islice\n\nprint(list(islice(count(100, 10), 4)))     # [100, 110, 120, 130]\nprint(list(islice(cycle(\"AB\"), 5)))        # ['A', 'B', 'A', 'B', 'A']\nprint(list(repeat(\"-\", 3)))                 # ['-', '-', '-']\n```\n\n`count(start, step)` counts for ever; `cycle(items)` repeats a sequence for ever; `repeat(x)` gives the same value for ever, or `n` times if you pass a count. To take a slice of any iterator use `islice(it, stop)` or `islice(it, start, stop)`. It works like list slicing, but on iterators, which have no `[ ]`.\n\nEndless iterators shine when paired with something finite. `zip` stops at its shortest input, so `zip(count(1), names)` numbers the names, and `zip(names, cycle([\"red\", \"blue\"]))` alternates two teams.\n\n### Joining and pairing streams\n\n```python\nfrom itertools import chain, pairwise, zip_longest, batched\n\nprint(list(chain([1, 2], (3, 4), \"ab\")))               # [1, 2, 3, 4, 'a', 'b']\nprint(list(chain.from_iterable([[1, 2], [3]])))        # [1, 2, 3]\nprint(list(pairwise([10, 13, 19])))                     # [(10, 13), (13, 19)]\nprint(list(zip_longest(\"abc\", [1], fillvalue=0)))       # [('a', 1), ('b', 0), ('c', 0)]\nprint(list(batched(range(7), 3)))                       # [(0, 1, 2), (3, 4, 5), (6,)]\n```\n\n- `chain` reads several iterables one after another, without building a combined list.\n- `chain.from_iterable` does the same for an iterable of iterables, which is a quick way to flatten one level.\n- `pairwise` gives each item with the next one: perfect for differences between readings.\n- `zip_longest` is `zip` that carries on to the **longest** input, filling gaps.\n- `batched` cuts a stream into tuples of a fixed size, the last one possibly shorter (added in Python 3.12).\n\n### Running results: accumulate\n\n`accumulate` gives running totals, or running results of any two-argument function:\n\n```python\nfrom itertools import accumulate\nimport operator\n\nprint(list(accumulate([5, 3, 2])))                 # [5, 8, 10]\nprint(list(accumulate([3, 1, 4, 1], max)))         # [3, 3, 4, 4]\nprint(list(accumulate([1, 2, 3, 4], operator.mul)))  # [1, 2, 6, 24]\n```\n\nA bank balance after each transaction, the highest score so far and compound growth are all one `accumulate` call.\n\n### Grouping with groupby\n\n`groupby(items, key)` walks through the items and starts a new group **every time the key changes**. It yields pairs of the key and an iterator over that group's items:\n\n```python\nfrom itertools import groupby\n\nwords = [\"apple\", \"avocado\", \"banana\", \"blueberry\", \"cherry\"]\nfor letter, group in groupby(words, key=lambda w: w[0]):\n    print(letter, list(group))\n# a ['apple', 'avocado']\n# b ['banana', 'blueberry']\n# c ['cherry']\n```\n\nThe important word is **consecutive**. groupby does not look ahead or collect matching items from elsewhere: in `[\"a1\", \"b1\", \"a2\"]` the two `a` items end up in separate groups. To group by a key across the whole collection, **sort by the same key first**: `groupby(sorted(items, key=k), key=k)`.\n\nEach group is itself an iterator that shares the underlying stream with groupby. Use it (for example with `list(group)`) before moving on to the next key, because once groupby advances, the previous group is gone.\n\nFor counting rather than listing, `collections.Counter` is often simpler. groupby is the right tool when the data is already in order, such as log lines by date or rows sorted by customer.\n\n### Combinatorics\n\nThree functions generate arrangements:\n\n```python\nfrom itertools import combinations, permutations, product\n\nteam = [\"ana\", \"ben\", \"cai\"]\nprint(list(combinations(team, 2)))\n# [('ana', 'ben'), ('ana', 'cai'), ('ben', 'cai')]\nprint(len(list(permutations(team, 2))))    # 6: order matters\nprint(list(product(\"ab\", [1, 2])))\n# [('a', 1), ('a', 2), ('b', 1), ('b', 2)]\n```\n\n- `combinations(items, r)`: every group of `r` items where order does not matter, such as pairs of people for a meeting.\n- `permutations(items, r)`: every ordered arrangement, such as first and second place.\n- `product(a, b, ...)`: every way to pick one item from each input, which replaces nested for loops. `product(range(3), repeat=2)` is all pairs from one input.\n\nThese grow very fast. Ten items have 45 pairs, but 3,628,800 permutations. Because the results are lazy you can still loop over a huge number of them and stop early, but calling `list()` on one can exhaust memory.\n\n### Filtering helpers\n\n`takewhile(test, items)` yields items while the test is true and stops at the first failure; `dropwhile(test, items)` skips items while the test is true and then yields everything after. They suit sorted or time-ordered data: \"readings until the first error\", \"lines after the header\".\n\n### Reading itertools code\n\nWhen you see a loop with a counter, a flag or an index that peeks at the next item, ask whether an itertools function already expresses it. The resulting code is usually one line, but keep it readable: a chain of five nested itertools calls can be harder to follow than a plain loop. Name the intermediate iterators, as in the pipelines of the previous lessons, when a line gets long.",
+    "syntax_reference": "from itertools import (count, cycle, repeat, islice, chain, pairwise,\n    zip_longest, batched, accumulate, groupby, combinations,\n    permutations, product, takewhile, dropwhile)\n\nislice(count(1), 5)              # 1 2 3 4 5\ncycle(\"AB\")                      # A B A B ... for ever\nchain(a, b)                      # a's items, then b's\nchain.from_iterable(lists)       # flatten one level\npairwise(xs)                     # (x0, x1), (x1, x2), ...\nbatched(xs, 3)                   # tuples of 3 (3.12+)\naccumulate(xs)                   # running totals\ngroupby(sorted(xs, key=k), key=k)   # (key, group iterator)\ncombinations(xs, 2)              # unordered pairs\npermutations(xs, 2)              # ordered pairs\nproduct(a, b)                    # nested-loop pairs\ntakewhile(test, xs)              # until the first failure",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Generating Sequence IDs and Round-Robin Work Allocation",
+        "title": "A weekly washing-up rota",
         "difficulty": "Beginner",
-        "problem": "cycle endlessly rotates through the servers list without tracking manual index counters.",
-        "solution": "import itertools\n\n# 1. Monotonic ID generator\nid_gen = itertools.count(start=1001, step=1)\nprint(\"ID 1:\", next(id_gen))\nprint(\"ID 2:\", next(id_gen))\n\n# 2. Round-robin server load balancing with cycle\nservers = [\"srv-east\", \"srv-west\", \"srv-central\"]\nbalancer = itertools.cycle(servers)\n\nrequests = [\"req_1\", \"req_2\", \"req_3\", \"req_4\"]\nfor req in requests:\n    assigned = next(balancer)\n    print(f\"Routing {req} -> {assigned}\")",
-        "output": "ID 1: 1001\nID 2: 1002\nRouting req_1 -> srv-east\nRouting req_2 -> srv-west\nRouting req_3 -> srv-central\nRouting req_4 -> srv-east",
-        "explanation": "cycle endlessly rotates through the servers list without tracking manual index counters."
+        "problem": "Four flatmates take turns washing up, one per day, starting on Monday. Print the first ten days of the rota with day numbers, and show who has washed up most often in those ten days.",
+        "solution": "from itertools import count, cycle, islice\nfrom collections import Counter\n\nflatmates = [\"Ana\", \"Ben\", \"Cai\", \"Dee\"]\ndays = cycle([\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"])\nturns = cycle(flatmates)\n\nrota = list(islice(zip(count(1), days, turns), 10))\nfor number, day, person in rota:\n    print(f\"day {number:>2} {day}: {person}\")\n\ncounts = Counter(person for _, _, person in rota)\nprint(\"Most turns:\", counts.most_common(2))\n",
+        "output": "day  1 Mon: Ana\nday  2 Tue: Ben\nday  3 Wed: Cai\nday  4 Thu: Dee\nday  5 Fri: Ana\nday  6 Sat: Ben\nday  7 Sun: Cai\nday  8 Mon: Dee\nday  9 Tue: Ana\nday 10 Wed: Ben\nMost turns: [('Ana', 3), ('Ben', 3)]",
+        "explanation": "`count`, and both `cycle` calls are endless, but `zip` pulls one item from each at a time and `islice` stops after ten, so the program finishes. Because the week has seven days and there are four people, the pattern of who washes up on Monday changes every week. The rota is stored in a list because it is used twice."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Paginating Infinite Streams and Flattening Batches",
+        "title": "Sales per region with running totals",
         "difficulty": "Intermediate",
-        "problem": "islice seamlessly paginates forward-only streams, and chain.from_iterable flattens batches lazily.",
-        "solution": "import itertools\n\n# 1. Paginating an infinite sequence with islice\neven_numbers = itertools.count(0, 2)\npage_1 = list(itertools.islice(even_numbers, 0, 5))    # First 5 items\npage_2 = list(itertools.islice(even_numbers, 0, 5))    # Next 5 items\n\nprint(\"Page 1:\", page_1)\nprint(\"Page 2:\", page_2)\n\n# 2. Lazy stream flattening\nraw_batches = (range(i, i + 3) for i in (10, 20, 30))\nflattened = list(itertools.chain.from_iterable(raw_batches))\nprint(\"Flattened Stream:\", flattened)",
-        "output": "Page 1: [0, 2, 4, 6, 8]\nPage 2: [10, 12, 14, 16, 18]\nFlattened Stream: [10, 11, 12, 20, 21, 22, 30, 31, 32]",
-        "explanation": "islice seamlessly paginates forward-only streams, and chain.from_iterable flattens batches lazily."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Evaluating Combinatoric Possibilities",
-        "difficulty": "Advanced",
-        "problem": "itertools combinatorics replace complex recursive algorithms with fast C-level iterators.",
-        "solution": "import itertools\n\n# 1. Cartesian product (Grid generation)\nranks = [\"A\", \"K\"]\nsuits = [\"♠\", \"♥\"]\ndeck = list(itertools.product(ranks, suits))\nprint(\"Cartesian Product:\", deck)\n\n# 2. Permutations: Order matters\nperms = list(itertools.permutations([1, 2, 3], 2))\nprint(\"Permutations (n=3, r=2):\", perms)\n\n# 3. Combinations: Order does not matter\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(\"Combinations (n=3, r=2):\", combs)",
-        "output": "Cartesian Product: [('A', '♠'), ('A', '♥'), ('K', '♠'), ('K', '♥')]\nPermutations (n=3, r=2): [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]\nCombinations (n=3, r=2): [(1, 2), (1, 3), (2, 3)]",
-        "explanation": "itertools combinatorics replace complex recursive algorithms with fast C-level iterators."
+        "problem": "Sales arrive as (region, amount) records in no particular order. Group them by region, print each region's total, and print the running total across the regions in alphabetical order.",
+        "solution": "from itertools import groupby, accumulate\n\nsales = [(\"north\", 120), (\"south\", 80), (\"north\", 45), (\"east\", 60), (\"south\", 20), (\"east\", 15)]\n\nby_region = sorted(sales, key=lambda sale: sale[0])\ntotals = []\nfor region, group in groupby(by_region, key=lambda sale: sale[0]):\n    amount = sum(value for _, value in group)\n    totals.append((region, amount))\n    print(f\"{region:<6} {amount:>4}\")\n\nrunning = list(accumulate(amount for _, amount in totals))\nprint(\"Running total:\", running)\n",
+        "output": "east     75\nnorth   165\nsouth   100\nRunning total: [75, 240, 340]",
+        "explanation": "Sorting by region first puts every record of a region next to each other, which is what groupby needs. Each group is consumed straight away by `sum`, before groupby moves on. `accumulate` then turns the per-region totals 75, 165 and 100 into the running totals 75, 240 and 340."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: Syntax or Name Typos in itertools: High-Speed Iteration Tools",
-        "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = itertools__high_speed_iteration_tools_val",
-        "error_behavior": "NameError: name is not defined",
-        "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-        "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
+        "name": "groupby on unsorted data",
+        "buggy_code": "from itertools import groupby\nitems = ['apple', 'banana', 'avocado']\nfor letter, group in groupby(items, key=lambda w: w[0]):\n    print(letter, list(group))",
+        "error_behavior": "Prints a group for a twice: a ['apple'], b ['banana'], a ['avocado']",
+        "why_it_happens": "groupby only joins consecutive items with the same key; it never looks further ahead.",
+        "how_to_fix": "from itertools import groupby\nitems = sorted(['apple', 'banana', 'avocado'], key=lambda w: w[0])\nfor letter, group in groupby(items, key=lambda w: w[0]):\n    print(letter, list(group))"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-        "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-        "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-        "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-        "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
+        "name": "Saving groupby groups for later",
+        "buggy_code": "from itertools import groupby\ngroups = {k: g for k, g in groupby('aabbb')}\nprint({k: list(g) for k, g in groups.items()})",
+        "error_behavior": "Prints {'a': [], 'b': []}: the groups are empty",
+        "why_it_happens": "Each group shares groupby's stream, so it is used up as soon as groupby moves on to the next key.",
+        "how_to_fix": "from itertools import groupby\ngroups = {k: list(g) for k, g in groupby('aabbb')}\nprint(groups)"
       },
       {
-        "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-        "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-        "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-        "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-        "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
+        "name": "zip silently dropping the leftovers",
+        "buggy_code": "names = ['ana', 'ben', 'cai']\nscores = [7, 9]\nprint(list(zip(names, scores)))",
+        "error_behavior": "Prints [('ana', 7), ('ben', 9)]: cai disappears without any warning",
+        "why_it_happens": "zip stops at the shortest input.",
+        "how_to_fix": "from itertools import zip_longest\nnames = ['ana', 'ben', 'cai']\nscores = [7, 9]\nprint(list(zip_longest(names, scores, fillvalue=None)))"
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "import itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "Recommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "Recommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed."
+        "title": "Building a browser test matrix",
+        "industry": "Quality assurance",
+        "company_context": "Before each release, a web team runs its checkout tests on every combination of browser, screen size and language. Some combinations are known to be unsupported. Writing the list by hand is error-prone, so they generate it, skip the exclusions, and split the rest into batches for their three test machines.",
+        "code": "from itertools import product, batched, count\n\nbrowsers = [\"chrome\", \"firefox\", \"safari\"]\nscreens = [\"phone\", \"desktop\"]\nlanguages = [\"en\", \"de\"]\nunsupported = {(\"safari\", \"phone\", \"de\")}\n\nruns = [combo for combo in product(browsers, screens, languages) if combo not in unsupported]\nprint(\"Total runs:\", len(runs))\n\nfor machine, batch in zip(count(1), batched(runs, 4)):\n    print(f\"machine {machine}:\", \", \".join(\"/\".join(combo) for combo in batch))\n",
+        "output": "Total runs: 11\nmachine 1: chrome/phone/en, chrome/phone/de, chrome/desktop/en, chrome/desktop/de\nmachine 2: firefox/phone/en, firefox/phone/de, firefox/desktop/en, firefox/desktop/de\nmachine 3: safari/phone/en, safari/desktop/en, safari/desktop/de",
+        "explanation": "`product` replaces three nested loops and produces all 12 combinations in a predictable order; one is filtered out. `batched` cuts the 11 remaining runs into groups of four for the machines, and `count(1)` numbers them. Adding a fourth browser is a one-word change."
       }
     ],
     "key_takeaways": [
-      "Itertools functions run at compiled C speed inside CPython without Python loop overhead.",
-      "count, cycle, and repeat generate infinite sequences that can be bounded with islice.",
-      "islice provides O(1) memory slicing on forward-only iterators without copying data.",
-      "chain.from_iterable flattens streams of collections lazily without star-unpacking.",
-      "groupby requires pre-sorted data because it only aggregates consecutive matching keys.",
-      "product, permutations, and combinations solve complex combinatoric problems declaratively."
+      "itertools functions return lazy, one-shot iterators; wrap them in list() to keep the results.",
+      "count, cycle and repeat are endless: pair them with zip or limit them with islice.",
+      "chain joins streams, pairwise pairs neighbours, batched cuts fixed-size chunks, accumulate keeps running results.",
+      "groupby groups consecutive items only: sort by the same key first, and use each group before moving on.",
+      "combinations, permutations and product generate arrangements and grow very quickly."
     ],
-    "faq": [],
-    "exercises": [],
-    "practice_tasks": []
+    "faq": [
+      {
+        "question": "Why use islice instead of slicing a list?",
+        "answer": "Iterators such as generators, files and itertools results do not support `[2:5]`. `islice` slices any iterator lazily, without converting it to a list first."
+      },
+      {
+        "question": "What is the difference between combinations and permutations?",
+        "answer": "Combinations ignore order: (ana, ben) and (ben, ana) are the same pair, counted once. Permutations treat them as different, so there are more of them."
+      },
+      {
+        "question": "Is batched available everywhere?",
+        "answer": "It was added in Python 3.12. On older versions, a short generator that collects items into a list and yields it when full does the same job, as in the generators lesson."
+      },
+      {
+        "question": "Are itertools functions faster than writing loops?",
+        "answer": "They are written in C and are usually at least as fast as an equivalent Python loop. The bigger win is clarity: a well-named tool says what the loop is for."
+      }
+    ],
+    "summary_next_steps": "You can now build lazy iterator pipelines from ready-made parts. Next, Special (Dunder) Methods shows how your own classes can join in with Python's built-in behaviour: printing, comparing, adding, measuring and iterating.",
+    "cheat_sheet_reference": [
+      "islice(it, n)",
+      "count / cycle / repeat",
+      "chain(a, b)",
+      "pairwise / batched(xs, n)",
+      "accumulate(xs)",
+      "groupby(sorted(xs, key=k), key=k)",
+      "combinations / permutations / product"
+    ],
+    "related_reference_entries": []
   },
-  "time_estimate_minutes": 30,
-  "concept_explanation": "> 💡 **Prerequisites**: `generators-yield`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is itertools: High-Speed Iteration Tools?\nitertools is an industrial conveyor belt hub: splitting, pairing, cycling, and combining infinite product streams at maximum speed.\n\nMaster high-performance streaming with Python's built-in itertools module. Explore infinite iterators (count, cycle, repeat), lazy slicing with islice, stream concatenation with chain.from_iterable, consecutive aggregation with groupby, and combinatoric generators (product, permutations, combinations).\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nunctions avoid Python bytecode evaluation loop overhead, they can process millions of data points significantly faster than pure Python loops.</p><h4>Infinite Iterators:</h4><ul><li><strong><code>count(start=0, step=1)</code>:</strong> Generates an unbounded arithmetic progression of numbers.</li><li><strong><code>cycle(iterable)</code>:</strong> Saves a copy of elements and endlessly loops through them in round-robin fashion.</li><li><strong><code>repeat(object[, times])</code>:</strong> Yields the same object repeatedly (infinitely or up to <code>times</code>).</li></ul>\n\n> *\"You can do this! Take it step-by-step from beginner to advanced.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nimport itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Lazy Slicing with islice & Stream Chaining\n<p>Standard Python slice syntax (<code>data[start:stop:step]</code>) requires objects to support random access and creates an immediate copy of the slice in memory. For generators or multi-gigabyte files, this is impossible or prohibitively expensive.</p><h4>Lazy Slicing with <code>islice</code>:</h4><p><code>itertools.islice(iterable, [start,] stop[, step])</code> consumes elements lazily, yielding only the requested window with <strong>O(1) memory overhead<\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n/strong>.</p><h4>Stream Flattening with <code>chain.from_iterable</code>:</h4><p><code>itertools.chain(*iterables)</code> links multiple streams end-to-end. When processing an unknown or dynamic number of batches, <strong><code>chain.from_iterable(batch_stream)</code></strong> flattens nested streams without loading all batches into memory at once.</p>\n\n#### Stream Filtering & Grouping with groupby\n<p>Itertools provides specialized filtering tools:</p><ul><li><strong><code>takewhile(predicate, iterable)</code>:</strong> Yields items until the predicate evaluates to False, then halts immediately.</li><li><strong><code>dropwhile(predicate, iterable)</code>:</strong> Discards items until the predicate evaluates to False, then yields all remaining items.</li></ul><h4>The <code>groupby</code> Sorting Prerequisite:</h4><p><code>itertools.groupby(iterable, keyfunc)</code> groups <strong>consecutive</strong> elements that share the same key. Unlike a SQL database, it does <strong>not</strong> scan the entire dataset. To group all matching elements together, <strong>the input must be sorted by the key function first</strong>.</p>\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Combinatoric Generators: product, permutations, combinations\n<p>Writing nested loops to compute permutations, combinations, or Cartesian coordinate products is tedious and prone to algorithmic mistakes. Itertools provides native combinatoric iterators:</p><table><thead><tr><th>Function</th><th>Order Matters?</th><th>Duplicates Allowed?</th><th>Formula</th></tr></thead><tbody><tr><td><code>product(p, q...)</code></td><td>Yes</td><td>Cartesian product</td><td>Cartesian product equivalent to nested loops</td></tr><tr><td><code>permutations(p, r)</code></td><td><strong>Yes</strong></td><td>No</td><td>n! / (n-r)!</td></tr><tr><td><code>combinations(p, r)</code></td><td><strong>No</strong></td><td>No</td><td>n! / (r! * (n-r)!)</td></tr><tr><td><code>combinations_with_replacement(p, r)</code></td><td><strong>No</strong></td><td><strong>Yes</strong></td><td>(n + r - 1)! / (r! * (n-1)!)</td></tr></tbody></table>\n\n#### Enterprise Scale Context\nRecommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.\n\n#### Enterprise Scale Context\nRecommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.",
-  "syntax_reference": "",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Generating Sequence IDs and Round-Robin Work Allocation",
-      "difficulty": "Beginner",
-      "problem": "cycle endlessly rotates through the servers list without tracking manual index counters.",
-      "solution": "import itertools\n\n# 1. Monotonic ID generator\nid_gen = itertools.count(start=1001, step=1)\nprint(\"ID 1:\", next(id_gen))\nprint(\"ID 2:\", next(id_gen))\n\n# 2. Round-robin server load balancing with cycle\nservers = [\"srv-east\", \"srv-west\", \"srv-central\"]\nbalancer = itertools.cycle(servers)\n\nrequests = [\"req_1\", \"req_2\", \"req_3\", \"req_4\"]\nfor req in requests:\n    assigned = next(balancer)\n    print(f\"Routing {req} -> {assigned}\")",
-      "output": "ID 1: 1001\nID 2: 1002\nRouting req_1 -> srv-east\nRouting req_2 -> srv-west\nRouting req_3 -> srv-central\nRouting req_4 -> srv-east",
-      "explanation": "cycle endlessly rotates through the servers list without tracking manual index counters."
+      "id": "predict-itertools-mix",
+      "kind": "predict",
+      "title": "Predict the iterators",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "from itertools import islice, count, accumulate, pairwise, chain\n\nprint(list(islice(count(10, 5), 3)))\nprint(list(accumulate([2, 3, 4])))\nprint(list(pairwise(\"abc\")))\nprint(list(chain(\"xy\", [1])))\n",
+      "expectedOutput": "[10, 15, 20]\n[2, 5, 9]\n[('a', 'b'), ('b', 'c')]\n['x', 'y', 1]",
+      "hints": [
+        "count(10, 5) counts 10, 15, 20 and on; islice keeps three.",
+        "pairwise gives each item with the one after it."
+      ]
     },
     {
-      "title": "🟡 Level 2 (Building Up): Paginating Infinite Streams and Flattening Batches",
-      "difficulty": "Intermediate",
-      "problem": "islice seamlessly paginates forward-only streams, and chain.from_iterable flattens batches lazily.",
-      "solution": "import itertools\n\n# 1. Paginating an infinite sequence with islice\neven_numbers = itertools.count(0, 2)\npage_1 = list(itertools.islice(even_numbers, 0, 5))    # First 5 items\npage_2 = list(itertools.islice(even_numbers, 0, 5))    # Next 5 items\n\nprint(\"Page 1:\", page_1)\nprint(\"Page 2:\", page_2)\n\n# 2. Lazy stream flattening\nraw_batches = (range(i, i + 3) for i in (10, 20, 30))\nflattened = list(itertools.chain.from_iterable(raw_batches))\nprint(\"Flattened Stream:\", flattened)",
-      "output": "Page 1: [0, 2, 4, 6, 8]\nPage 2: [10, 12, 14, 16, 18]\nFlattened Stream: [10, 11, 12, 20, 21, 22, 30, 31, 32]",
-      "explanation": "islice seamlessly paginates forward-only streams, and chain.from_iterable flattens batches lazily."
+      "id": "write-meeting-pairs",
+      "kind": "write",
+      "title": "Every pair meets once",
+      "prompt": "<p>Every pair of people in <code>team</code> must have one meeting. Use <code>itertools.combinations</code> to store all pairs in a list <code>pairs</code>, print each as <code>ana &amp; ben</code>, then print <code>6 meetings</code>.</p>",
+      "starter": "from itertools import combinations\n\nteam = [\"ana\", \"ben\", \"cai\", \"dee\"]\n# Build pairs, print each meeting and the count\n",
+      "solution": "from itertools import combinations\n\nteam = [\"ana\", \"ben\", \"cai\", \"dee\"]\npairs = list(combinations(team, 2))\nfor a, b in pairs:\n    print(a, \"&\", b)\nprint(len(pairs), \"meetings\")\n",
+      "expectedOutput": "ana & ben\nana & cai\nana & dee\nben & cai\nben & dee\ncai & dee\n6 meetings",
+      "hints": [
+        "combinations(team, 2) gives every pair once.",
+        "Store it with list() so you can loop and count."
+      ],
+      "tests": "assert len(pairs) == 6 and (\"ana\", \"ben\") in pairs, \"pairs should hold the six combinations of two.\"\nassert (\"ben\", \"ana\") not in pairs, \"Order does not matter: each pair appears once.\"\n"
     },
     {
-      "title": "🔴 Level 3 (Mastery): Evaluating Combinatoric Possibilities",
-      "difficulty": "Advanced",
-      "problem": "itertools combinatorics replace complex recursive algorithms with fast C-level iterators.",
-      "solution": "import itertools\n\n# 1. Cartesian product (Grid generation)\nranks = [\"A\", \"K\"]\nsuits = [\"♠\", \"♥\"]\ndeck = list(itertools.product(ranks, suits))\nprint(\"Cartesian Product:\", deck)\n\n# 2. Permutations: Order matters\nperms = list(itertools.permutations([1, 2, 3], 2))\nprint(\"Permutations (n=3, r=2):\", perms)\n\n# 3. Combinations: Order does not matter\ncombs = list(itertools.combinations([1, 2, 3], 2))\nprint(\"Combinations (n=3, r=2):\", combs)",
-      "output": "Cartesian Product: [('A', '♠'), ('A', '♥'), ('K', '♠'), ('K', '♥')]\nPermutations (n=3, r=2): [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]\nCombinations (n=3, r=2): [(1, 2), (1, 3), (2, 3)]",
-      "explanation": "itertools combinatorics replace complex recursive algorithms with fast C-level iterators."
+      "id": "complete-groupby-length",
+      "kind": "complete",
+      "title": "Complete the grouping",
+      "prompt": "<p>Replace <code>___</code> so the words are grouped by their length, and the program prints <code>3 ['cat', 'dog']</code>, <code>4 ['bird', 'fish']</code> and <code>5 ['horse']</code>.</p>",
+      "starter": "from itertools import groupby\n\nwords = sorted([\"horse\", \"cat\", \"bird\", \"dog\", \"fish\"], key=len)\nfor size, group in groupby(words, key=___):\n    print(size, list(group))\n",
+      "solution": "from itertools import groupby\n\nwords = sorted([\"horse\", \"cat\", \"bird\", \"dog\", \"fish\"], key=len)\nfor size, group in groupby(words, key=len):\n    print(size, list(group))\n",
+      "expectedOutput": "3 ['cat', 'dog']\n4 ['bird', 'fish']\n5 ['horse']",
+      "hints": [
+        "The key must be the same function used for sorting.",
+        "key=len"
+      ]
+    },
+    {
+      "id": "fix-unsorted-groupby",
+      "kind": "fix",
+      "title": "Fix the split groups",
+      "prompt": "<p>The program should print one line per team with all its points added up, but <code>red</code> appears twice. Fix it so it prints:</p><pre>blue 7\nred 9</pre>",
+      "starter": "from itertools import groupby\n\nscores = [(\"red\", 4), (\"blue\", 7), (\"red\", 5)]\nfor team, group in groupby(scores, key=lambda s: s[0]):\n    print(team, sum(points for _, points in group))\n",
+      "solution": "from itertools import groupby\n\nscores = [(\"red\", 4), (\"blue\", 7), (\"red\", 5)]\nscores = sorted(scores, key=lambda s: s[0])\nfor team, group in groupby(scores, key=lambda s: s[0]):\n    print(team, sum(points for _, points in group))\n",
+      "expectedOutput": "blue 7\nred 9",
+      "hints": [
+        "groupby only joins items that are next to each other.",
+        "Sort by the team name first, with the same key."
+      ]
+    },
+    {
+      "id": "trace-accumulate-balance",
+      "kind": "trace",
+      "title": "Trace a running balance",
+      "prompt": "<p>Each row shows <code>change</code> and <code>balance</code> each time one of them changes, once both exist.</p>",
+      "starter": "from itertools import accumulate\n\nchanges = [50, -20, 35, -10]\nfor change, balance in zip(changes, accumulate(changes)):\n    pass\n",
+      "hints": [
+        "accumulate gives running totals: 50, 30, 65, 55.",
+        "zip pairs each change with the balance after it."
+      ],
+      "trace": {
+        "columns": [
+          "change",
+          "balance"
+        ],
+        "rows": [
+          [
+            "50",
+            "50"
+          ],
+          [
+            "-20",
+            "30"
+          ],
+          [
+            "35",
+            "65"
+          ],
+          [
+            "-10",
+            "55"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-to-product",
+      "kind": "refactor",
+      "title": "Replace nested loops with product",
+      "prompt": "<p>This code works, but it uses two nested loops. Rewrite it with <code>itertools.product</code> and a single loop. The output must not change.</p>",
+      "starter": "sizes = [\"S\", \"M\"]\ncolours = [\"red\", \"blue\", \"black\"]\nfor size in sizes:\n    for colour in colours:\n        print(f\"{size}-{colour}\")\n",
+      "solution": "from itertools import product\n\nsizes = [\"S\", \"M\"]\ncolours = [\"red\", \"blue\", \"black\"]\nfor size, colour in product(sizes, colours):\n    print(f\"{size}-{colour}\")\n",
+      "expectedOutput": "S-red\nS-blue\nS-black\nM-red\nM-blue\nM-black",
+      "hints": [
+        "product(sizes, colours) gives (size, colour) pairs in the same order as the nested loops.",
+        "Unpack them in the for line."
+      ],
+      "rule": "One loop over itertools.product; no nested for loop.",
+      "requires": [
+        "product\\(\\s*sizes\\s*,\\s*colours\\s*\\)"
+      ],
+      "forbids": [
+        "^\\s+for\\b"
+      ]
+    },
+    {
+      "id": "top-customers",
+      "kind": "challenge",
+      "title": "Top customers report",
+      "prompt": "<p>Using <code>groupby</code> (after sorting), work out each customer's total spend from <code>orders</code>. Then print the customers from highest to lowest total with their rank, but stop as soon as a total is below 50, using <code>itertools.takewhile</code>. Finally print the running total of the listed customers with <code>accumulate</code>. The output should be:</p><pre>1. cara 140\n2. ana 95\n3. dev 60\nrunning: [140, 235, 295]</pre>",
+      "starter": "from itertools import groupby, takewhile, accumulate\n\norders = [(\"ana\", 30), (\"ben\", 20), (\"cara\", 100), (\"ana\", 65), (\"dev\", 60), (\"ben\", 15), (\"cara\", 40), (\"eli\", 49)]\n# Total per customer, then the ranked report\n",
+      "solution": "from itertools import groupby, takewhile, accumulate\n\norders = [(\"ana\", 30), (\"ben\", 20), (\"cara\", 100), (\"ana\", 65), (\"dev\", 60), (\"ben\", 15), (\"cara\", 40), (\"eli\", 49)]\n\nby_name = sorted(orders, key=lambda order: order[0])\ntotals = [(name, sum(amount for _, amount in group)) for name, group in groupby(by_name, key=lambda order: order[0])]\nranked = sorted(totals, key=lambda pair: pair[1], reverse=True)\nbig = list(takewhile(lambda pair: pair[1] >= 50, ranked))\n\nfor rank, (name, total) in enumerate(big, start=1):\n    print(f\"{rank}. {name} {total}\")\nprint(\"running:\", list(accumulate(total for _, total in big)))\n",
+      "expectedOutput": "1. cara 140\n2. ana 95\n3. dev 60\nrunning: [140, 235, 295]",
+      "hints": [
+        "Sort by name, then groupby name and sum each group straight away.",
+        "Sort the totals by amount with reverse=True before takewhile.",
+        "enumerate(big, start=1) gives the rank."
+      ],
+      "tests": "assert (\"ben\", 35) in totals, \"totals should include ben with 35.\"\nassert len(big) == 3, \"takewhile should stop at the first total below 50.\"\n"
     }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: Syntax or Name Typos in itertools: High-Speed Iteration Tools",
-      "buggy_code": "# Mistyped variable or missing closing parenthesis\nresult = itertools__high_speed_iteration_tools_val",
-      "error_behavior": "NameError: name is not defined",
-      "why_it_happens": "Beginners frequently encounter typos or forgotten definitions before using an identifier.",
-      "how_to_fix": "# Declare and verify variables before execution\nval = 10\nprint(\"Defined correctly:\", val)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Unintended State Mutation or Scope Leakage",
-      "buggy_code": "# Modifying shared state or unexpected variable shadowing\ndef update_state(data=[]):\n    data.append(1)\n    return data",
-      "error_behavior": "Default mutable argument accumulates values across separate function calls.",
-      "why_it_happens": "Default arguments in Python are evaluated once at function definition time, not at invocation time.",
-      "how_to_fix": "def update_state(data=None):\n    if data is None:\n        data = []\n    data.append(1)\n    return data"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Resource Leaks & High-Scale Performance Regressions",
-      "buggy_code": "# Opening resources in a tight loop without closing or bounding memory\nfiles = [open(f\"log_{i}.txt\", \"w\") for i in range(5000)]",
-      "error_behavior": "OSError: [Errno 24] Too many open files (file descriptor exhaustion)",
-      "why_it_happens": "Failing to release system resources leads to process termination under heavy production workloads.",
-      "how_to_fix": "for i in range(5):\n    with open(f\"log_{i}.txt\", \"w\") as f:\n        f.write(\"Safe\")"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "import itertools\ncolors = [\"red\", \"blue\"]\ncycles = list(itertools.islice(itertools.cycle(colors), 4))\nprint(\"Cycled sequence:\", cycles)",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "Recommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "Recommendation engines combine product candidate pairs and permutations using itertools.product at compiled C speed."
-    }
-  ],
-  "key_takeaways": [
-    "Itertools functions run at compiled C speed inside CPython without Python loop overhead.",
-    "count, cycle, and repeat generate infinite sequences that can be bounded with islice.",
-    "islice provides O(1) memory slicing on forward-only iterators without copying data.",
-    "chain.from_iterable flattens streams of collections lazily without star-unpacking.",
-    "groupby requires pre-sorted data because it only aggregates consecutive matching keys.",
-    "product, permutations, and combinations solve complex combinatoric problems declaratively."
-  ],
-  "faq": [],
-  "exercises": [],
-  "practice_tasks": []
+  ]
 }

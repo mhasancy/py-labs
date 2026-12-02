@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
 import { NotesList } from "@/components/notes-list";
 import { getLesson } from "@/content";
 import { listNotes } from "@/db/queries/learning";
@@ -24,11 +24,16 @@ export default async function NotesPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <PageHeader
-        eyebrow="Notebook"
+    <div className="page-stack">
+      <PageHero
+        id="notes-title"
         title="Your notes"
-        lead="Every note you save while studying, in the order you last updated it."
+        lede={
+          <p data-testid="notes-count">
+            {notes.length ? `${notes.length} ${notes.length === 1 ? "note" : "notes"}, the one you changed last on top. ` : ""}
+            Write a note from any lesson page and it is saved to your ID.
+          </p>
+        }
       />
       <NotesList notes={notes} />
     </div>

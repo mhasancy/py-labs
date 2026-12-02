@@ -1,13 +1,13 @@
 > Historical snapshot of platform versions v1.0–v1.9.0, last updated for v1.9.0 (2026-09-14). Preserved for context only. It does not cover the 2026-09-24 audit remediation, migrations 0026–0027 or later work, and its measurements are not current acceptance evidence. Use the [changelog](../CHANGELOG.md), [testing evidence](TESTING_EVIDENCE.md) and [deployment checklist](DEPLOYMENT_CHECKLIST.md).
 
-# PyLabs — Internal Version History & Platform Log (v1.0 – v1.9)
+# PyLabs, Internal Version History & Platform Log (v1.0 – v1.9)
 
 > **Internal Operator Documentation Only**
 > This log records platform milestones, architectural evolutions, and functional versions from initial release to present. It is kept internal and not published to end-user changelogs. The footer displays the current active release `v1.9`.
 
 ---
 
-## [v1.9.0] — 2026-09-14
+## [v1.9.0], 2026-09-14
 ### Focus: Server Optimization, Scroll-Safe Viewport Centering, High-Fidelity Skeletons & Device Accessibility
 - **Server D1 Database & CPU Optimization**:
   - Comprehensive D1 row-read audit confirmed 99.993% scan reduction on leaderboard queries (15 rows read vs legacy 225,403 rows) via materialized `user_learning_stats` summaries.
@@ -31,7 +31,7 @@
 
 ---
 
-## [v1.8.0] — 2026-09-13
+## [v1.8.0], 2026-09-13
 ### Focus: Learner Retention, Multi-Session Security & Administrative Moderation
 - **Session Persistence & Multi-Device Control**:
   - Implemented persistent 10-year session tokens so learners remain logged in across tab closures and inactivity.
@@ -52,7 +52,7 @@
 
 ---
 
-## [v1.7.6] — 2026-09-12
+## [v1.7.6], 2026-09-12
 ### Focus: Touch-Ready Interface & Unified Theme Tokens
 - Unified button variants (`primary`, `secondary`, `outline`, `ghost`, `warning`, `danger`) into a standardized design system.
 - Standardized tap targets (minimum 44px) for mobile and tablet touch usability.
@@ -62,7 +62,7 @@
 
 ---
 
-## [v1.7.0 – v1.7.5] — 2026-09-08
+## [v1.7.0 – v1.7.5], 2026-09-08
 ### Focus: Isolated Python Runner, Live Stdin & Output Streaming
 - Sandboxed Python runner executed in isolated module worker within sandboxed iframe.
 - Implemented JSPI (JavaScript Promise Integration) for continuous interactive Python `input()` without restarting execution.
@@ -72,7 +72,7 @@
 
 ---
 
-## [v1.6.0] — 2026-09-07
+## [v1.6.0], 2026-09-07
 ### Focus: P2 Database Performance, Replicas & Summary Leases
 - Added performance indexes (`0014_performance_indexes.sql`) and rollup summary tables (`0015_summary_tables.sql`).
 - Distributed transactional leases for background daily and hourly learner XP aggregation.
@@ -81,7 +81,7 @@
 
 ---
 
-## [v1.5.0] — 2026-09-01
+## [v1.5.0], 2026-09-01
 ### Focus: Cloudflare Edge Hardening & OpenNext Migration
 - Migrated production deployment to OpenNext on Cloudflare Workers with native D1, R2, and Assets bindings.
 - Security audit remediation: upgraded password hashing to PBKDF2 600,000 iterations with credential CAS.
@@ -90,7 +90,7 @@
 
 ---
 
-## [v1.4.0] — 2026-08-20
+## [v1.4.0], 2026-08-20
 ### Focus: Account Security, Recovery & Multi-Channel Auth
 - Added SMS-based phone verification and password recovery.
 - Implemented dual security questions with normalized answers.
@@ -99,7 +99,7 @@
 
 ---
 
-## [v1.3.0] — 2026-08-05
+## [v1.3.0], 2026-08-05
 ### Focus: Assessment Engine & Cryptographic Certificates
 - Built comprehensive final examination module with 80% passing threshold.
 - Immutable digital certificate generation with unique SHA-256 verification hashes.
@@ -107,7 +107,7 @@
 
 ---
 
-## [v1.2.0] — 2026-07-15
+## [v1.2.0], 2026-07-15
 ### Focus: Gamification, Streaks & XP System
 - Canonical learning XP tracker and leaderboard with rank lookups.
 - Daily learning streaks with timezone-aware midnight boundaries.
@@ -115,7 +115,7 @@
 
 ---
 
-## [v1.1.0] — 2026-07-01
+## [v1.1.0], 2026-07-01
 ### Focus: Cloudflare R2 Cloud Storage & PyLabs Drive
 - PyLabs Drive: cloud workspace allowing learners to save, autosave, and open Python scripts.
 - Quota reservations, versioning, and secure attachment downloads.
@@ -123,7 +123,7 @@
 
 ---
 
-## [v1.0.0] — 2026-06-15
+## [v1.0.0], 2026-06-15
 ### Focus: Initial PyLabs Platform Launch
 - Interactive Python curriculum covering introductory to intermediate programming concepts.
 - In-browser CodeMirror editor with client-side Pyodide execution.

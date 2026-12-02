@@ -10,42 +10,45 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { recordLessonProgress } from "@/lib/lesson-completion";
 import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
-import type { AssessmentResult } from "@/lib/assessment-contract";
-import { getReferenceEntry, getCheatSheet } from "@/content";
+import type { AssessmentResult, ReviewResult } from "@/lib/assessment-contract";
+import { answerText } from "@/lib/quiz-kinds";
 import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { markLessonViewed, lessonTimerOffIds, logActivity, syncAchievements, saveNote, toggleBookmark, lessonsAndQuizzesComplete } from "@/db/queries/learning";
+import { logActivity, syncAchievements, saveNote } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
-import type { BookmarkKind } from "@/db/queries/learning";
 import { currentUser } from "@/lib/session";
 import {
+  findQuestion,
   getLesson,
-  LESSONS,
   moduleForLesson,
-  type QuizQuestion,
 } from "@/content";
 import {
-  awardOneTimeReward,
-  recordLessonCompletionXp,
   recordExerciseAttempt,
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
-  recordWorkedExampleRun,
 } from "@/lib/xp/service";
-import { exerciseDifficulty, findExercise, labModule } from "@/lib/exercise-projection";
-import { LAB_LOCKED_MESSAGE } from "@/lib/practice-lock";
-import {
-  ONE_TIME_REWARDS,
-  lessonCompletionXp,
-  type OneTimeRewardKey,
-} from "@/lib/xp/contracts";
+import { findExercise, isLabTask, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
+import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
+import { badgeTargets } from "@/lib/achievements";
+import { getPlaygroundRunCount } from "@/db/summary-queries";
 
+const PLAYGROUND_TARGETS = badgeTargets("playgroundRuns");
 const GUEST = "Sign in to save this to your progress.";
+
+/** The curriculum lesson and its module for a progress request, or undefined for an unknown lesson. */
+function lessonTarget(lessonId: unknown, completed?: boolean) {
+  const parsed = progressSchema.safeParse({ lessonId, completed });
+  if (!parsed.success) return undefined;
+  const lesson = getLesson(parsed.data.lessonId);
+  const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
+  return lesson && courseModule ? { lessonId: lesson.id, moduleId: courseModule.id, completed: parsed.data.completed } : undefined;
+}
 
 export async function touchLesson(
   lessonId: string,
@@ -54,47 +57,35 @@ export async function touchLesson(
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-  const parsed = progressSchema.safeParse({ lessonId, completed });
-  if (!parsed.success) return { ok: false, message: "Unknown lesson." };
-  const lesson = getLesson(parsed.data.lessonId);
-  const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
-  if (!lesson || !courseModule)
-    return { ok: false, message: "Unknown lesson." };
+  const target = lessonTarget(lessonId, completed);
+  if (!target) return { ok: false, message: "Unknown lesson." };
 
-  const becameCompleted = await markLessonViewed(
-    me.id,
-    parsed.data.lessonId,
-    parsed.data.completed,
-  );
-  // The transition above is the atomic exactly-once gate (conditional RETURNING
-  // on completed=0), so the award below runs only for the winning call.
-  // An admin-disabled timer means no lesson XP for this learner and lesson.
-  const timerOff = becameCompleted && (await lessonTimerOffIds(me.id)).includes(parsed.data.lessonId);
-  const completionAward = becameCompleted && !timerOff
-    ? await recordLessonCompletionXp(me.id, parsed.data.lessonId, lessonCompletionXp(parsed.data.lessonId))
-    : { awarded: false, xpAwarded: 0 };
-  if (becameCompleted) {
-    await logActivity(me.id, "lesson-complete", parsed.data.lessonId);
-    await syncAchievements(me.id);
-  }
-  if (parsed.data.completed) {
-    // Refresh every surface that displays lesson progress. The literal lesson
-    // path also refreshes its header badge in the same Server Action response.
-    revalidatePath(`/lesson/${lesson.id}`);
-    revalidatePath(`/module/${courseModule.id}`);
-    revalidatePath("/course");
-    revalidatePath("/practice");
-    revalidatePath("/practice/[moduleId]", "page");
-    revalidatePath("/");
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-    revalidatePath("/achievements");
-  }
+  const xpAwarded = await recordLessonProgress(me.id, target.lessonId, target.moduleId, target.completed);
   const snapshot = await progressSnapshot(me.id);
-  return { ok: true, data: { ...snapshot, xpAwarded: completionAward.xpAwarded } };
+  return { ok: true, data: { ...snapshot, xpAwarded } };
 }
 
-export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; earnedXp?: number }>> {
+/**
+ * Records a lesson view for the daily streak. Returns no snapshot: the page
+ * already rendered this learner's progress, and the view changes none of it.
+ */
+export async function viewLesson(lessonId: string): Promise<ActionResult> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const target = lessonTarget(lessonId);
+  if (!target) return { ok: false, message: "Unknown lesson." };
+  await recordLessonProgress(me.id, target.lessonId, target.moduleId);
+  return { ok: true };
+}
+
+/**
+ * Saves one practice attempt: a lesson exercise, a module lab or a lesson Lab
+ * task. `passed` is the server's view of the attempt; `verdict` is set when
+ * the server's own check of a Lab task (prediction or refactor rule) decides
+ * differently from what the browser could see, so the card can show it.
+ */
+export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; passed?: boolean; verdict?: { ok: boolean; message: string } }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -105,42 +96,39 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
       hintsUsed?: number;
       reportedOutput?: string;
       solutionViewed?: boolean;
+      prediction?: string;
     };
-    // A module lab stays locked until that module's lessons and lesson quizzes
-    // are done; the pages only hide it, so the rule is enforced here too.
-    const lockedBy = typeof raw.lessonId === "string" ? labModule(raw.lessonId) : undefined;
-    // Work in a lesson (or a lab whose module has a lesson) with its timer
-    // turned off by an admin is saved but earns no XP.
-    const timerOff = await lessonTimerOffIds(me.id);
-    const noXp = timerOff.includes(raw.lessonId) || Boolean(lockedBy?.lessons.some((lesson) => timerOff.includes(lesson.id)));
-    if (lockedBy && !await lessonsAndQuizzesComplete(me.id, lockedBy.lessons.map((lesson) => lesson.id))) {
-      return { ok: false, message: LAB_LOCKED_MESSAGE };
-    }
-    // recordPractice validates the payload shape and exercise id first. The
-    // difficulty (and so the XP value) is curriculum-owned; any client value is
-    // ignored, and hint/solution reveals recorded by the server still apply.
+    // recordPractice validates the payload shape and exercise id first. Practice
+    // never earns XP (browser output proves nothing), so this only stores the
+    // self-reported status; hint/solution reveals recorded by the server apply.
     await recordPractice(me.id, input);
-    const difficulty = exerciseDifficulty(raw.lessonId);
-    const exercise = findExercise(raw.lessonId);
-    const passed = Boolean(exercise && exercise.expectedOutput !== undefined && raw.reportedOutput?.trim() === exercise.expectedOutput.trim());
+    const exercise = await findExercise(raw.lessonId);
+    const passed = Boolean(exercise && practicePassed(exercise, {
+      code: raw.code,
+      reportedOutput: raw.reportedOutput ?? "",
+      prediction: raw.prediction,
+    }));
+    const verdict = isLabTask(exercise) && !passed ? labVerdict(exercise.kind, exercise.rule) : undefined;
 
-    const xpResult = await recordExerciseAttempt(me.id, {
+    const practice = await recordExerciseAttempt(me.id, {
       exerciseId: raw.lessonId,
       hintsUsed: raw.hintsUsed ?? 0,
       solutionViewed: Boolean(raw.solutionViewed),
       code: raw.code,
       passed,
-      difficulty,
-      noXp,
     });
 
+    // A first solve is the only practice write that can move a practice badge.
+    if (practice.status === "solved" && !practice.alreadySolved) {
+      try { await syncAchievements(me.id); } catch { console.error("practice.achievements.failed"); }
+    }
     const snapshot = await progressSnapshot(me.id);
     return {
       ok: true,
-      data: { ...snapshot, xpAwarded: 0, status: xpResult.status, earnedXp: xpResult.xpAwarded },
-      message: xpResult.xpAwarded > 0
-        ? `Practice complete! +${xpResult.xpAwarded} XP earned.`
-        : xpResult.alreadySolved
+      data: { ...snapshot, xpAwarded: 0, status: practice.status, passed, ...(verdict ? { verdict } : {}) },
+      message: practice.status === "solved" && !practice.alreadySolved
+        ? "Practice complete."
+        : practice.alreadySolved
         ? "Practice saved. Already completed."
         : "Practice saved.",
     };
@@ -150,12 +138,19 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
   }
 }
 
+/** Server wording for a Lab task the server did not pass. Never includes the expected answer. */
+function labVerdict(kind: string, rule?: string): { ok: boolean; message: string } | undefined {
+  if (kind === "predict") return { ok: false, message: "Your prediction does not match what the program prints. Compare the two and try again." };
+  if (kind === "refactor") return { ok: false, message: `The output is checked, but the code does not follow the rule yet: ${rule ?? "see the task"}` };
+  return undefined;
+}
+
 const exerciseIdSchema = z.string().min(1).max(120);
 
 /**
  * Returns hint `index` of an exercise after recording that `index + 1` hints
- * were used. The hint text is never shipped with the exercise, so the XP
- * penalty cannot be skipped by reading it from the page.
+ * were used. The hint text is never shipped with the exercise, so a hint
+ * cannot be read from the page without being recorded.
  */
 export async function revealExerciseHint(
   exerciseId: unknown,
@@ -165,7 +160,7 @@ export async function revealExerciseHint(
   if (!me) return { ok: false, message: "Sign in to view exercise hints." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const id = exerciseIdSchema.safeParse(exerciseId);
-  const exercise = id.success ? findExercise(id.data) : undefined;
+  const exercise = id.success ? await findExercise(id.data) : undefined;
   const position = z.number().int().min(0).max(9).safeParse(index);
   if (!id.success || !exercise || !position.success || position.data >= exercise.hints.length) {
     return { ok: false, message: "Unknown hint." };
@@ -174,27 +169,54 @@ export async function revealExerciseHint(
   return { ok: true, data: { hint: exercise.hints[position.data] } };
 }
 
-/** Returns the reference solution after recording the 0-XP reveal. */
+/** Returns the reference solution after recording the reveal. */
 export async function revealExerciseSolution(
   exerciseId: unknown,
-): Promise<ActionResult<{ solution: string }>> {
+): Promise<ActionResult<{ solution: string; rows?: string[][] }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: "Sign in to reveal solutions." };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const id = exerciseIdSchema.safeParse(exerciseId);
-  const exercise = id.success ? findExercise(id.data) : undefined;
+  const exercise = id.success ? await findExercise(id.data) : undefined;
   if (!id.success || !exercise) return { ok: false, message: "Unknown exercise." };
   await recordExerciseSolutionReveal(me.id, id.data);
-  return { ok: true, data: { solution: exercise.solution } };
+  return { ok: true, data: revealedAnswer(exercise) };
 }
 
-const questionsById = new Map<string, QuizQuestion>();
-function findQuizQuestion(questionId: string): QuizQuestion | undefined {
-  if (questionsById.size === 0) {
-    for (const lesson of LESSONS) for (const question of lesson.quiz) questionsById.set(question.id, question);
+const traceSubmissionSchema = z.strictObject({
+  taskId: z.string().min(1).max(120),
+  cells: z.array(z.array(z.string().max(TRACE_LIMITS.cell)).max(TRACE_LIMITS.columns)).max(TRACE_LIMITS.rows),
+});
+
+/**
+ * Checks a "Trace it" table against the authored trace (verified against a
+ * real CPython line trace by script/validate-labs.mjs). Only the coordinates
+ * of wrong cells are returned, never the expected values. A right table is
+ * saved as solved practice, unless the answer was revealed first; no XP.
+ */
+export async function checkLabTrace(input: unknown): Promise<ActionResult<{ passed: boolean; wrong: [number, number][]; status: string }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const parsed = traceSubmissionSchema.safeParse(input);
+  const ids = parsed.success ? parseLabTaskId(parsed.data.taskId) : undefined;
+  const task = parsed.success && ids ? await findExercise(parsed.data.taskId) : undefined;
+  if (!parsed.success || !ids || !isLabTask(task) || !task.trace) return { ok: false, message: "Unknown trace task." };
+
+  const wrong = traceMistakes(task.trace.rows, parsed.data.cells);
+  const practice = await recordExerciseAttempt(me.id, {
+    exerciseId: parsed.data.taskId,
+    hintsUsed: 0,
+    solutionViewed: false,
+    code: JSON.stringify(parsed.data.cells),
+    passed: wrong.length === 0,
+  });
+  if (practice.status === "solved" && !practice.alreadySolved) {
+    try { await syncAchievements(me.id); } catch { console.error("practice.achievements.failed"); }
   }
-  return questionsById.get(questionId);
+  return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status } };
 }
+
 
 /**
  * Reveals one flashcard's answer when it is flipped. Answer keys are never
@@ -210,73 +232,9 @@ export async function revealFlashcardAnswer(
   if (!await enforceRateLimit("flashcards", me ? String(me.id) : undefined)) {
     return { ok: false, message: "Too many cards flipped. Please try again later." };
   }
-  const question = findQuizQuestion(parsed.data);
+  const question = await findQuestion(parsed.data);
   if (!question) return { ok: false, message: "Unknown card." };
-  return { ok: true, data: { answer: question.options[question.answer], explain: question.explain } };
-}
-
-/**
- * Worked-example XP is keyed by `${lessonId}#${caption ?? index}`, the ID
- * Blocks gives each runnable code block. Only an ID naming a real runnable
- * block may earn it; otherwise every invented string would be a fresh award.
- */
-function isWorkedExampleId(id: unknown): id is string {
-  if (typeof id !== "string" || id.length > 300) return false;
-  const hash = id.indexOf("#");
-  if (hash < 1) return false;
-  const lesson = getLesson(id.slice(0, hash));
-  const key = id.slice(hash + 1);
-  return Boolean(lesson?.blocks.some((block, index) =>
-    block.type === "code" && block.runnable !== false && String(block.caption ?? index) === key));
-}
-
-export async function submitWorkedExample(input: {
-  lessonId: string;
-  originalCode: string;
-  currentCode: string;
-  output: string;
-  starterOutput?: string;
-  expectedOutput?: string;
-}): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  if (!isWorkedExampleId(input?.lessonId)) return { ok: false, message: "Unknown example." };
-  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-  const res = await recordWorkedExampleRun(me.id, input);
-  if (res.awarded) {
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-  }
-  return { ok: true, data: res };
-}
-
-export async function recordPageVisit(
-  rewardKey:
-    | "first_playground"
-    | "first_reference"
-    | "first_privacy"
-    | "first_terms"
-    | "first_bookmarks_visit"
-    | "first_xp_tracker",
-): Promise<ActionResult<{ awarded: boolean; xpAwarded: number }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  const validKeys: Record<string, OneTimeRewardKey> = {
-    first_playground: ONE_TIME_REWARDS.FIRST_PLAYGROUND,
-    first_reference: ONE_TIME_REWARDS.FIRST_REFERENCE,
-    first_privacy: ONE_TIME_REWARDS.FIRST_PRIVACY,
-    first_terms: ONE_TIME_REWARDS.FIRST_TERMS,
-    first_bookmarks_visit: ONE_TIME_REWARDS.FIRST_BOOKMARKS_VISIT,
-    first_xp_tracker: ONE_TIME_REWARDS.FIRST_XP_TRACKER,
-  };
-  const key = validKeys[rewardKey];
-  if (!key) return { ok: false, message: "Invalid reward key" };
-  const res = await awardOneTimeReward(me.id, key, 5);
-  if (res.awarded) {
-    revalidatePath("/dashboard");
-    revalidatePath("/leaderboard");
-  }
-  return { ok: true, data: res };
+  return { ok: true, data: { answer: answerText(question), explain: question.explain } };
 }
 
 /** Compatibility action name; the old client-score payload is rejected. */
@@ -287,7 +245,7 @@ export async function submitQuiz(input: unknown): Promise<ActionResult<Assessmen
 /* ------------------------------------------------------ review, notes, saves */
 
 /** Grades one review card and reschedules it. */
-export async function submitReview(input: unknown): Promise<ActionResult<{ correct: boolean; answer: number; explain: string }>> {
+export async function submitReview(input: unknown): Promise<ActionResult<ReviewResult>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -306,57 +264,29 @@ export async function submitReview(input: unknown): Promise<ActionResult<{ corre
 export async function updateNote(
   lessonId: string,
   body: string,
-): Promise<ActionResult<{ xpAwarded?: number }>> {
+): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   if (typeof lessonId !== "string" || !getLesson(lessonId) || typeof body !== "string" || body.length > 8000)
     return { ok: false, message: "Notes are capped at 8,000 characters." };
 
-  await saveNote(me.id, lessonId, body);
-  let xpAwarded = 0;
-  if (body.trim().length >= 3) {
-    const res = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_NOTE, 5);
-    xpAwarded = res.xpAwarded;
-  }
-  await syncAchievements(me.id);
+  // Autosave runs while typing; only a new note can move the notes badge.
+  if (await saveNote(me.id, lessonId, body) === "created") await syncAchievements(me.id);
   revalidatePath("/notes");
-  return { ok: true, data: { xpAwarded } };
+  return { ok: true };
 }
 
-export async function toggleSaved(
-  kind: BookmarkKind,
-  targetId: string,
-): Promise<ActionResult<{ saved: boolean; xpAwarded?: number }>> {
-  const me = await currentUser();
-  if (!me) return { ok: false, message: GUEST };
-  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-
-  const parsed = z.object({ kind: z.enum(["lesson", "reference", "cheatsheet"]), targetId: z.string().min(1).max(100) }).safeParse({kind, targetId});
-  if (!parsed.success || !(kind === "lesson" ? getLesson(targetId) : kind === "reference" ? getReferenceEntry(targetId) : getCheatSheet(targetId))) return { ok: false, message: "Unknown saved item." };
-  const saved = await toggleBookmark(me.id, kind, targetId);
-  let xpAwarded = 0;
-  if (saved) {
-    const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_BOOKMARK, 5);
-    xpAwarded = reward.xpAwarded;
-  }
-  revalidatePath("/bookmarks");
-  revalidatePath("/saved");
-  revalidatePath("/dashboard");
-  return { ok: true, data: { saved, xpAwarded } };
-}
-
-export async function updateDailyGoal(goal: number): Promise<ActionResult<{ xpAwarded?: number }>> {
+export async function updateDailyGoal(goal: number): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
 
   if (!Number.isInteger(goal) || goal < 1 || goal > 10) return { ok: false, message: "Choose a daily goal from 1 to 10." };
   await setDailyGoal(me.id, goal);
-  const reward = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.FIRST_GOAL, 5, "Daily goal set");
   revalidatePath("/dashboard");
   revalidatePath("/account");
-  return { ok: true, data: { xpAwarded: reward.xpAwarded } };
+  return { ok: true };
 }
 
 /**
@@ -368,6 +298,8 @@ export async function logPlaygroundRun(): Promise<void> {
   if (!me || !await enforceRateLimit("playground", String(me.id))) return;
   try {
     await logActivity(me.id, "playground");
-    await syncAchievements(me.id);
+    // A Run moves only the Playground counter, so the full badge sync (about
+    // ten queries) runs only when the new count reaches a badge target.
+    if (PLAYGROUND_TARGETS.includes(await getPlaygroundRunCount(me.id))) await syncAchievements(me.id);
   } catch { console.error("playground.activity.failed"); }
 }

@@ -1,4 +1,4 @@
-# Built Worker runtime verification — v1.9
+# Built Worker runtime verification, v2.0
 
 Run after installing locked dependencies:
 

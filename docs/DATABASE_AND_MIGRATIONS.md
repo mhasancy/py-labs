@@ -1,5 +1,54 @@
 # Database and migrations
 
-The v1.9 release extends the P0/P1 security implementation with the P2 operations and performance changes. Use [Database and migrations runbook](MIGRATION_RUNBOOK.md) for current configuration, complete source paths, migration steps and validation gates.
+The v2.0 release extends the P0/P1 security implementation with the P2 operations and performance changes. Use [Database and migrations runbook](MIGRATION_RUNBOOK.md) for current configuration, complete source paths, migration steps and validation gates.
 
 Developer invariants are in [AGENTS.md](../AGENTS.md). Read the [deployment checklist](DEPLOYMENT_CHECKLIST.md), [actual testing evidence](TESTING_EVIDENCE.md), [API contracts](API_CONTRACTS.md) and [security fix register](SECURITY_AUDIT_SUMMARY.md) before deploying. Older audit/test reports describe historical snapshots, not the state of this release.
+
+## XP ledger and seasons (migrations 0030 to 0034)
+
+The XP rewrite and leaderboard seasons ([XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md), phases X1 to X5) live in five migrations. The per-migration deploy notes are rows 30 to 34 of the [runbook](MIGRATION_RUNBOOK.md); the rollback stance is in the same runbook and in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md#0030-to-0034-xp-ledger-and-seasons). The invariants are the "XP ledger, seasons and leaderboards" section of [AGENTS.md](../AGENTS.md#xp-ledger-seasons-and-leaderboards).
+
+### Tables
+
+| Table | Migration | Holds | Written by | Erasure |
+|---|---|---|---|---|
+| `xp_ledger` | 0030 | One row per award: user, positive amount, source (`lesson`, `quiz`, `quiz_perfect`, `module_exam`, `module_exam_perfect`, `course_final`; the closed `legacy` and `event` sources hold history), target, course, unique idempotency key, `created_at` in ms and a `season_id` generated from it in UTC (NULL for `legacy`) | `src/lib/xp/ledger.ts` only, inside the batch that earns the award | Users cascade |
+| `user_learning_stats.xp` | 0018, guarded since 0030 | Lifetime XP, the authority | The ledger insert trigger only; a guard refuses any change that does not equal the ledger sum | Users cascade |
+| `xp_award_baseline` | 0031 | Frozen credit for each learner's best verified result before the switch, per source and target, net of bridged ledger rows | The migration, once; inserts, updates and deletes are refused | Users cascade |
+| `quiz_attempts.xp_in_ledger` | 0031 | Marks a receipt whose XP is the sum of its ledger keys (pre-0031 attempts keep their immutable `xp_earned`) | Quiz finalization | With the attempt |
+| `user_season_course_xp` | 0032 | Per learner, season and course: season XP, lessons completed that season, latest award time | The ledger insert trigger; guards refuse any other write | Users cascade |
+| `user_season_xp` | 0032 | The same per learner and season, across courses (the overall board) | The ledger insert trigger; guards refuse any other write | Users cascade |
+| `seasons` | 0033 | One row per season the close job has seen: bounds checked against the id, `closed_at` set once and never before the end, `archived_rows` | `src/jobs/season-close.ts` | No user data; never deleted |
+| `season_archive` | 0033 | Overall board final standings: season, user id, rank, XP | The close batch, only for an ended unclosed season, equal to the season summary | Users cascade; no other delete after the close |
+| `season_course_archive` | 0033 | Course board final standings: season, course, user id, rank, XP | As above | As above |
+
+Migration 0034 adds only the learner-first indexes `season_archive_user` and `season_course_archive_user`, used by badge reads and by the users cascade.
+
+### How an award flows
+
+1. The request that earns XP (lesson completion, lesson quiz, module exam, course final) builds one atomic batch: the completion or finalization write plus a conditional ledger insert keyed by its idempotency key (`<source>:<user>:<target>` for a once-only award such as `lesson:<user>:<lesson>`, `attempt:<user>:<attempt>` for an attempt and `attempt:<user>:<attempt>:perfect` for its bonus). A replay hits the unique key and pays nothing. Results are read by RETURNING or by key, never by D1 change counts.
+2. Retakes pay `min(earned, cap)` minus the baseline credit and every ledger row already paid for the same target, so only an improvement pays.
+3. The ledger insert trigger adds the amount to `user_learning_stats.xp` and to both season summaries. A second trigger aborts the insert if its season is already closed.
+4. Nothing is held open across network or R2 work, and every statement stays within D1's 100-parameter budget.
+
+### Reads
+
+All XP, season and archive reads that rank learners or show their names run on primary: `leaderboardSnapshot`, `seasonLeaderboard`, `seasonRankForUser`, `seasonLeaderboardSnapshot` (frozen top 20 per 2-hour window, names and eligibility re-read live), `closedSeasons`, `seasonArchiveBoard`, `seasonArchiveRankForUser`, `seasonXpForUser` and `seasonBadgesForUser`, all in `src/db/queries/analytics.ts`. Boards rank by XP, then lessons completed, then earliest to reach that XP, then user id, among eligible learners (`user_learning_stats.eligible`: an active account the operator has not excluded). Levels (`src/lib/xp/levels.ts`) and badge tiers (`src/lib/xp/badges.ts`) are computed at display time and never stored.
+
+### Season close
+
+The hourly maintenance run calls `closeEndedSeasons`. A season is due one hour after its UTC end. Each close claims the `summary_job_leases` lease `season-close:<id>` and runs one batch that clears any unfinished rows of its own, writes both archives in live board order among learners eligible at close time, and sets `closed_at`; every statement re-checks the lease and the 100,000-row bound. Catch-up closes at most two due seasons per run, oldest first. An over-limit or deferred close fails the run with step `season_close_deferred` (HTTP 503), an error logs `season.close_failed`, and readiness reports degraded while an ended season with awards is still open a day after its end ([ALERTING_RULES.md](ALERTING_RULES.md)).
+
+### Privacy and retention
+
+Archives store user ids, ranks and XP only. Names come from the live profile at display time, so a rename, an operator exclusion or an erasure applies to every past season at once. Account erasure removes the learner's ledger rows, baseline, season summaries and archive rows through `ON DELETE CASCADE`; ranks below an erased learner are not renumbered, and badge reads use the board's highest remaining final rank, so erasure can only make the top 10% line stricter. Ledger and archive rows have no automatic expiry while the account exists ([DATA_RETENTION.md](DATA_RETENTION.md)). The learner-facing summary is section 6 of the privacy page (`src/app/privacy/page.tsx`).
+
+### Deploy order and rollback
+
+- 0030 requires 0029 to be applied first; the planner refuses a pending set that mixes the 0029 contract migration with expand migrations.
+- 0031 to 0034 are expand migrations, applied by `pnpm deploy:cf` after the deploy gates and before the Worker deploy. None is in `CONTRACT_MIGRATIONS`.
+- 0030 to 0033 have no inverse script. Leave them installed during a Worker rollback and repair forward with a new migration. Never delete or edit ledger, baseline, summary or archive rows to correct XP; the guards refuse it.
+- 0034 is index-only; `migrations/rollback/0034_season_badge_indexes.sql` drops both indexes and is safe to retain.
+- 0035 (`0035_session_device.sql`) adds nullable `device_name`, `device_type`, `device_os` and `device_browser` to `sessions` for the Active Logins & Sessions list. The values are coarse labels from `src/lib/device.ts`, never the raw User-Agent, and leave with their session row. It is an expand migration: older code ignores the columns, so leave it installed during a Worker rollback.
+- A season closed in error is recovered from a matched D1/R2 snapshot restored into new resources, then the erasure and revocation replay in [MIGRATION_ROLLBACK.md](MIGRATION_ROLLBACK.md#data-recovery-after-rollback).
+- The pre-ledger XP tables (`user_xp_events`, `user_one_time_rewards` and the other per-source records) receive no writes and are kept. A later migration drops them only after one full season proves the ledger and the owner confirms.

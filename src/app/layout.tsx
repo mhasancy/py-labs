@@ -1,17 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
-import { Nav, Footer } from "@/components/nav";
+import { SmoothScroll } from "@/components/flow/smooth-scroll";
+import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
+import { MOTION_COOKIE, motionPausedFromCookie } from "@/lib/motion-preference";
 import { BackToTop } from "@/components/back-to-top";
 import { CanonicalUrl } from "@/components/canonical-url";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
 import { XpToastContainer } from "@/components/xp-toast";
-import { ActiveTimerBar } from "@/components/active-timer-bar";
-import { Toaster } from "@/components/ui/toaster";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
 import { ForceNameChangeBanner } from "@/components/force-name-change-banner";
 import { FontSizeProvider } from "@/components/font-size-provider";
@@ -19,8 +20,12 @@ import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
+import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
+import { STATS } from "@/content/stats";
 import "./globals.css";
+
+const COURSE_COUNTS = `${STATS.lessons} lessons across ${STATS.modules} modules, ${STATS.questions} quiz questions, ${STATS.exercises} graded coding exercises`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net"),
@@ -29,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s · PyLabs",
   },
   description:
-    "A complete beginner-to-advanced Python course: 72 lessons across 12 modules, 1080 interactive quiz questions, 120 graded coding exercises and a full method reference, running real CPython in your browser.",
+    `Three Python courses from beginner to advanced: ${COURSE_COUNTS} and a full method reference, running real CPython in your browser.`,
   applicationName: "PyLabs",
   keywords: [
     "Python",
@@ -61,13 +66,13 @@ export const metadata: Metadata = {
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 72 lessons across 12 modules, 1080 quizzes, 120 graded coding exercises, and instant execution.",
+      `Interactive in-browser Python courses with ${COURSE_COUNTS}, and instant execution.`,
   },
   twitter: {
     card: "summary_large_image",
     title: "PyLabs | Learn Python by Writing It",
     description:
-      "Interactive in-browser Python course with 72 lessons across 12 modules, 1080 quizzes, 120 graded coding exercises, and instant execution.",
+      `Interactive in-browser Python courses with ${COURSE_COUNTS}, and instant execution.`,
     creator: "@MahadiHasan",
   },
   robots: {
@@ -84,9 +89,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // --background, light and dark. A meta tag cannot read CSS variables.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#05050a" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1f10" },
   ],
 };
 
@@ -99,7 +105,7 @@ const jsonLd = {
       "url": "https://pylabs.mahadi.net",
       "name": "PyLabs",
       "description":
-        "Learn Python by Writing It — 72 interactive lessons, 1080 quizzes, and instant in-browser code execution.",
+        `Learn Python by Writing It, ${STATS.lessons} interactive lessons, ${STATS.questions} quiz questions, and instant in-browser code execution.`,
       "publisher": {
         "@type": "Person",
         "name": "Mahadi Hasan",
@@ -141,17 +147,20 @@ export default async function RootLayout({
     currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // "Pause motion" (footer) rides in a cookie so the first byte already rests.
+  const motionPaused = motionPausedFromCookie((await cookies()).get(MOTION_COOKIE)?.value);
   // Read at runtime from Wrangler vars; the middleware opens the CSP for it with the same check.
   const analyticsToken = webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN);
   return (
     <html
       lang="en"
-      className={theme === "dark" ? "dark" : undefined}
+      className={`${recursiveSans.variable} ${jetbrainsMono.variable} ${recursiveCasual.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
         fontSize: `${Math.round(initialScale * 100)}%`,
       } as React.CSSProperties}
       data-scroll-behavior="smooth"
+      data-motion={motionPaused ? "off" : undefined}
     >
       <head>
         <script
@@ -160,8 +169,10 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
+      {/* Browser extensions stamp attributes on <body> before hydration; this ignores only body's own attributes. */}
       <body
-        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
+        className="flex min-h-dvh flex-col antialiased"
+        suppressHydrationWarning
       >
         <Script
           id="pylabs-font-preferences"
@@ -188,34 +199,36 @@ export default async function RootLayout({
         >
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
           >
             Skip to content
           </a>
           <a
             href="#navigation"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
           >
             Skip to navigation
           </a>
           <NavigationProgress />
           <CanonicalUrl />
           <LearningRefresh />
-          <Nav />
+          <SmoothScroll />
+          <SiteHeader />
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10"
+            className="flex-1"
           >
             {children}
           </main>
-          <Footer />
-          <FeedbackButton />
-          <BackToTop />
-          <FontSizeControl variant="floating" />
+          <SiteFooter motionPaused={motionPaused} />
+          {/* In the footer's flow on small screens, in the right margin from desktop width. */}
+          <div className="tool-dock">
+            <FontSizeControl variant="floating" />
+            <FeedbackButton />
+            <BackToTop />
+          </div>
           <XpToastContainer />
-          {user ? <ActiveTimerBar /> : null}
-          <Toaster />
           <ForcePasswordChangeModal />
           <ForceNameChangeBanner
             forceRequired={Boolean(user?.forceNameChange)}

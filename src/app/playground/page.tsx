@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
-import { PageVisitTracker } from "@/components/page-visit-tracker";
 
 export const metadata: Metadata = {
   title: "Python playground",
   description:
     "Write and run Python in your browser: code on the left, output on the right, resizable panes, and fullscreen.",
 };
+
+/** The keys the playground answers to (`playground-client.tsx`); shown, never bound here. */
+const KEYS: { keys: string[]; does: string }[] = [
+  { keys: ["Ctrl", "Enter"], does: "Run" },
+  { keys: ["Ctrl", "S"], does: "Save to Drive" },
+  { keys: ["F"], does: "Fullscreen" },
+  { keys: ["Esc"], does: "Leave fullscreen" },
+];
 
 export default async function PlaygroundPage({
   searchParams,
@@ -27,17 +33,33 @@ export default async function PlaygroundPage({
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4">
-      <PageHeader
-        eyebrow="Playground"
-        title="A blank file and a Run button"
-        lead="Code on the left, output on the right. If your program calls input(), it asks you for the value in the output pane. Drag the divider to resize, or press F for fullscreen."
-      />
+    <div className="bench-wide">
+      <h1 id="playground-title" className="sr-only">
+        Python playground
+      </h1>
       <PlaygroundClient
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
       />
-      <PageVisitTracker rewardKey="first_playground" />
+      <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <p className="text-sm text-muted-foreground">
+          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane.
+        </p>
+        <ul className="flex flex-wrap gap-x-block gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
+          {KEYS.map((item) => (
+            <li key={item.does} className="flex items-center gap-2 text-sm">
+              <span className="flex items-center gap-1">
+                {item.keys.map((key) => (
+                  <kbd key={key} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-xs text-foreground">
+                    {key}
+                  </kbd>
+                ))}
+              </span>
+              <span className="text-muted-foreground">{item.does}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

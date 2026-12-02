@@ -568,4 +568,14 @@ describe("Python execution isolation", () => {
     expect(await html.text()).toContain('src="/frame.mjs"');
     expect((await runner.fetch(new Request(`${RUNNER}/python-runner.html`), { ...env, RUNNER_ALLOWED_ORIGINS: RUNNER })).status).toBe(503);
   });
+
+  it("builds the interpreter Worker as one file, so worker-src 'none' does not refuse its imports in Firefox or WebKit", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const built = await readFile(new URL("../runner/public/runtime.mjs", import.meta.url), "utf8");
+    // Static imports in a module Worker are fetched as worker scripts; only Pyodide's dynamic import() may remain.
+    expect(built).not.toMatch(/^\s*import\s[^(]/m);
+    expect(built).not.toMatch(/^\s*export\s/m);
+    expect(built).toContain("createOutputBuffer");
+    expect(built).toContain("validRequest");
+  });
 });

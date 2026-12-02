@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "data-types-conversion-q3",
-      "q": "Why can 0.1 + 0.2 print as 0.30000000000000004?",
-      "options": [
-        "Python adds incorrectly",
-        "The computer stores many decimals approximately in binary",
-        "0.1 is an integer",
-        "print() changes numbers"
-      ],
-      "answer": 1,
-      "explain": "Many decimal fractions cannot be represented exactly by binary floating-point values.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "data-types-conversion-q4",
       "q": "What does this print?<pre>print(type(3.0))</pre>",
       "options": [
@@ -100,20 +86,6 @@
       "kind": "spot-the-bug"
     },
     {
-      "id": "data-types-conversion-q8",
-      "q": "What does bool(\"\") produce?",
-      "options": [
-        "False",
-        "True",
-        "\"\"",
-        "0"
-      ],
-      "answer": 0,
-      "explain": "An empty string is falsy, so bool() converts it to False.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "data-types-conversion-q9",
       "q": "Which snippet correctly makes the text \"2.5\" into a float?",
       "options": [
@@ -124,92 +96,90 @@
       ],
       "answer": 2,
       "explain": "float() converts numeric text containing a decimal point into a floating-point number.",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "kind": "syntax"
     },
     {
-      "id": "data-types-conversion-q10",
-      "q": "Which character is used for the imaginary part of a complex number in Python?",
+      "id": "data-types-conversion-q16",
+      "q": "True or false: int(3.9) gives 4.",
+      "answer": false,
+      "explain": "int() cuts off the decimal part instead of rounding, so int(3.9) is 3. Use round(3.9) to get 4.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "data-types-conversion-q17",
+      "q": "Which of these give False? Choose all that apply.",
       "options": [
-        "j",
-        "i",
-        "k",
-        "c"
+        "bool(0)",
+        "bool(\"\")",
+        "bool(\"False\")",
+        "bool(0.0)",
+        "bool(-1)"
       ],
-      "answer": 0,
-      "explain": "Python writes complex-number imaginary parts with j, as in 2 + 3j.",
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Zero and empty values are False. The text \"False\" is not empty and -1 is not zero, so both are True.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "data-types-conversion-q18",
+      "q": "Fill the blank so the program prints 10.",
+      "code": "text = \"4\"\nprint(____(text) + 6)",
+      "answer": [
+        "int"
+      ],
+      "output": "10",
+      "explain": "int(\"4\") turns the text into the number 4, so adding 6 gives 10.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "data-types-conversion-q19",
+      "q": "Put the lines in order so the program prints Total: 12.",
+      "lines": [
+        "quantity = \"3\"",
+        "count = int(quantity)",
+        "total = count * 4",
+        "print(\"Total: \" + str(total))"
+      ],
+      "output": "Total: 12",
+      "explain": "The text must be converted before the multiplication, and the number must be converted back to text before it is joined to the label.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
-      "id": "data-types-conversion-q11",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
+      "id": "data-types-conversion-q20",
+      "q": "Match each line with what it prints.",
+      "pairs": [
+        {
+          "code": "print(\"5\" + \"5\")",
+          "output": "55"
+        },
+        {
+          "code": "print(int(\"5\") + 5)",
+          "output": "10"
+        },
+        {
+          "code": "print(10 / 4)",
+          "output": "2.5"
+        },
+        {
+          "code": "print(int(7.6))",
+          "output": "7"
+        },
+        {
+          "code": "print(round(7.6))",
+          "output": "8"
+        }
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-types-conversion-q12",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-types-conversion-q13",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-types-conversion-q14",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "data-types-conversion-q15",
-      "q": "Which statement best characterizes the core invariant of Data Types and Type Conversion?",
-      "options": [
-        "Valid conceptual rule for data-types-conversion (Option A)",
-        "Alternative rule for data-types-conversion (Option B)",
-        "Secondary property of data-types-conversion (Option C)",
-        "Standard behavior in data-types-conversion (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "Strings join, converted numbers add, / always gives a float, int() cuts the decimals and round() goes to the nearest whole number.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

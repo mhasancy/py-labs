@@ -2,214 +2,183 @@
   "lessonId": "try-except-blocks",
   "questions": [
     {
-      "q": "What code block executes when an exception occurs inside a try block?",
+      "id": "try-except-blocks-q1",
+      "q": "What happens to the rest of a try block after one of its lines raises an exception?",
       "options": [
-        "The finally block only",
-        "The matching except block",
-        "The else block",
-        "The loop block"
+        "It is skipped, and a matching except runs",
+        "It still runs",
+        "Python restarts the try block",
+        "The program always stops"
       ],
-      "answer": 1,
-      "explain": "When an exception is raised in try, Python jumps to the matching except block to handle it.",
+      "answer": 0,
+      "explain": "Execution jumps from the failing line to the first matching except; the remaining try lines do not run.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "try-except-blocks-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    x = -1\nprint(x)</pre>",
+      "id": "try-except-blocks-q2",
+      "q": "What does this print?<pre>try:\n    print(int(\"7\") + 1)\nexcept ValueError:\n    print(\"bad\")</pre>",
       "options": [
-        "10",
-        "0",
-        "-1",
-        "ZeroDivisionError"
+        "bad",
+        "8",
+        "71",
+        "7"
+      ],
+      "answer": 1,
+      "explain": "The conversion works, so the try block prints 8 and the except is skipped.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "try-except-blocks-q3",
+      "q": "What does this print?<pre>try:\n    print(int(\"seven\"))\nexcept ValueError:\n    print(\"bad\")\nprint(\"end\")</pre>",
+      "options": [
+        "bad",
+        "seven\nend",
+        "bad\nend",
+        "end"
       ],
       "answer": 2,
-      "explain": "10 / 0 raises ZeroDivisionError, which is caught and sets x to -1.",
+      "explain": "int fails, so except prints bad, then the program carries on and prints end.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "try-except-blocks-q2"
+      "kind": "predict-output"
     },
     {
-      "q": "When does the 'else' block of a try-except statement execute?",
-      "options": [
-        "When an exception occurs",
-        "Only if NO exception occurred in try",
-        "Always, even after crash",
-        "Never"
-      ],
-      "answer": 1,
-      "explain": "The else block in try-except executes only when the try block succeeds with no exceptions.",
+      "id": "try-except-blocks-q4",
+      "q": "True or false: a finally block runs even when the try block succeeds.",
+      "answer": true,
+      "explain": "finally runs in every case: success, handled exception or unhandled exception.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "try-except-blocks-q3"
+      "kind": "true-false"
     },
     {
-      "q": "What does this print?<pre>res = 0\ntry:\n    res = 5\nexcept ValueError:\n    res = 10\nfinally:\n    res += 1\nprint(res)</pre>",
+      "id": "try-except-blocks-q5",
+      "q": "Which line correctly catches two exception types in one block?",
       "options": [
-        "5",
-        "6",
-        "11",
-        "1"
-      ],
-      "answer": 1,
-      "explain": "try sets res = 5. No exception occurs. The finally block always runs, adding 1 to get 6.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "try-except-blocks-q4"
-    },
-    {
-      "q": "Why is a bare 'except:' clause (without specifying an exception type) considered bad practice?",
-      "options": [
-        "It slows down Python by 10x",
-        "It catches everything, including KeyboardInterrupt and SystemExit, masking critical bugs",
-        "It is invalid syntax in Python 3",
-        "It deletes variables"
-      ],
-      "answer": 1,
-      "explain": "Bare 'except:' catches base exceptions like KeyboardInterrupt, making programs hard to stop and masking bugs.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "try-except-blocks-q5"
-    },
-    {
-      "q": "What does this print?<pre>try:\n    n = int(\"abc\")\nexcept (ValueError, TypeError):\n    n = 0\nprint(n)</pre>",
-      "options": [
-        "abc",
-        "0",
-        "None",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "int('abc') raises ValueError, which is caught by the tuple of exceptions, setting n = 0.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "try-except-blocks-q6"
-    },
-    {
-      "q": "Which line has a bug when catching an exception and assigning it to variable e?",
-      "options": [
-        "except ValueError as e:",
-        "except (ValueError, TypeError) as e:",
-        "except ValueError, e:",
-        "except Exception as err:"
-      ],
-      "answer": 2,
-      "explain": "Comma syntax (except ValueError, e) was deprecated in Python 2 and is invalid in Python 3. Use 'as'.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "try-except-blocks-q7"
-    },
-    {
-      "q": "What does this print?<pre>status = \"init\"\ntry:\n    status = \"working\"\nexcept Exception:\n    status = \"failed\"\nelse:\n    status = \"success\"\nprint(status)</pre>",
-      "options": [
-        "init",
-        "working",
-        "failed",
-        "success"
+        "except ValueError, KeyError:",
+        "catch (ValueError, KeyError):",
+        "except ValueError or KeyError:",
+        "except (ValueError, KeyError):"
       ],
       "answer": 3,
-      "explain": "try completes without exception, so the else block executes and sets status = 'success'.",
+      "explain": "Several exception types are listed in a tuple in parentheses.",
+      "difficulty": "easy",
+      "kind": "syntax"
+    },
+    {
+      "id": "try-except-blocks-q6",
+      "q": "What does this print?<pre>try:\n    x = [1, 2][5]\nexcept LookupError:\n    print(\"lookup\")\nexcept IndexError:\n    print(\"index\")</pre>",
+      "options": [
+        "lookup",
+        "lookup\nindex",
+        "Nothing",
+        "index"
+      ],
+      "answer": 0,
+      "explain": "IndexError is a kind of LookupError, and the first matching except is the one that runs.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "try-except-blocks-q8"
+      "kind": "predict-output"
     },
     {
-      "q": "Which clause in a try statement is GUARANTEED to execute, even if a return statement is hit inside try?",
+      "id": "try-except-blocks-q7",
+      "q": "This should print 0 for bad input. Which line causes the NameError?<pre>try:\n    n = int('x')\nexcept ValueError:\n    print('bad input')\nprint(n)</pre>",
       "options": [
-        "else",
-        "finally",
-        "catch",
-        "defer"
+        "try:",
+        "    n = int('x')",
+        "    print('bad input')",
+        "print(n)"
       ],
-      "answer": 1,
-      "explain": "The finally block is guaranteed to run before leaving the try statement, even across return or break.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "try-except-blocks-q9"
+      "answer": 3,
+      "explain": "n was never assigned because int failed, and the except gave it no fallback value.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
     },
     {
-      "q": "What does this print?<pre>def test():\n    try:\n        return 1\n    finally:\n        return 2\nprint(test())</pre>",
+      "id": "try-except-blocks-q8",
+      "q": "Which statements about except blocks are true? Choose all that apply.",
       "options": [
-        "1",
-        "2",
-        "3",
-        "None"
+        "A bare except catches every exception, even bugs",
+        "Only the first matching except runs",
+        "except OSError also catches FileNotFoundError",
+        "An exception not listed is silently ignored"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "An exception that no except matches is not ignored; it continues outward and can stop the program.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "try-except-blocks-q9",
+      "q": "Fill the blank so the program prints the error message.",
+      "code": "try:\n    {}[\"k\"]\nexcept KeyError ____ error:\n    print(\"missing\", error)",
+      "answer": [
+        "as"
+      ],
+      "output": "missing 'k'",
+      "explain": "except ... as name binds the exception object, whose text is the missing key.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "try-except-blocks-q10",
+      "q": "What does this print?<pre>def f():\n    try:\n        return \"try\"\n    finally:\n        print(\"cleanup\")\n\nprint(f())</pre>",
+      "options": [
+        "try",
+        "cleanup\ntry",
+        "cleanup",
+        "try\ncleanup"
       ],
       "answer": 1,
-      "explain": "A return in a finally block overrides any earlier return statement, returning 2.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "try-except-blocks-q10"
+      "explain": "finally runs before the function actually returns, so cleanup is printed first, then the returned value.",
+      "difficulty": "medium",
+      "kind": "predict-output"
     },
     {
       "id": "try-except-blocks-q11",
-      "q": "How do you re-raise the currently active exception inside an except block without losing its traceback?",
-      "options": [
-        "raise self",
-        "raise",
-        "return error",
-        "pass"
+      "q": "Put the lines in order so the program prints ok 10 and then done.",
+      "lines": [
+        "try:",
+        "    n = int('5')",
+        "except ValueError:",
+        "    print('bad')",
+        "else:",
+        "    print('ok', n * 2)",
+        "finally:",
+        "    print('done')"
       ],
-      "answer": 1,
-      "explain": "A bare 'raise' statement with no arguments re-raises the active exception while preserving its original traceback.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "ok 10\ndone",
+      "explain": "A try statement always runs in the order try, except, else, finally, each with its own indented body.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "try-except-blocks-q12",
-      "q": "Why should the code inside a try block be kept as small and narrow as possible?",
-      "options": [
-        "Python limits try blocks to 10 lines",
-        "To avoid accidentally catching unrelated exceptions raised by code not intended to be protected",
-        "To improve bytecode compilation speed",
-        "try blocks use more RAM"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "try:\n    int(\"1\")\nexcept ValueError:\n    print(\"A\")\nelse:\n    print(\"B\")",
+          "output": "B"
+        },
+        {
+          "code": "try:\n    int(\"x\")\nexcept ValueError:\n    print(\"A\")\nelse:\n    print(\"B\")",
+          "output": "A"
+        },
+        {
+          "code": "try:\n    int(\"x\")\nexcept ValueError as e:\n    print(type(e).__name__)",
+          "output": "ValueError"
+        },
+        {
+          "code": "try:\n    int(\"x\")\nexcept ValueError:\n    print(\"A\")\nfinally:\n    print(\"C\")",
+          "output": "A\nC"
+        }
       ],
-      "answer": 1,
-      "explain": "Narrow scoping ensures you only catch anticipated exceptions from the specific operation, rather than masking accidental bugs.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "try-except-blocks-q13",
-      "q": "What does bool(ValueError('Message')) evaluate to?",
-      "options": [
-        "False",
-        "True",
-        "TypeError",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "Exception objects with non-empty arguments evaluate to True in truth value testing.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "try-except-blocks-q14",
-      "q": "If an except block is executed, does the else block execute afterward?",
-      "options": [
-        "Yes, always",
-        "No, the else block runs ONLY if the try block completed with zero exceptions",
-        "Only if finally is omitted",
-        "Only if re-raised"
-      ],
-      "answer": 1,
-      "explain": "The else clause is strictly mutually exclusive with except clauses: it only runs when no exception was raised in try.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "try-except-blocks-q15",
-      "q": "What happens if 'except Exception:' is placed ABOVE 'except ValueError:' in a try statement?",
-      "options": [
-        "Python raises a SyntaxError at compile time",
-        "The except Exception block shadows except ValueError, intercepting all ValueErrors first",
-        "ValueError takes precedence automatically",
-        "Both blocks execute in sequence"
-      ],
-      "answer": 1,
-      "explain": "Handlers are evaluated top-to-bottom. Since ValueError is a subclass of Exception, the broader parent catches it, shadowing the child.",
+      "explain": "else runs only on success, except only on failure, as gives the exception object, and finally always adds its line.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

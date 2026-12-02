@@ -4,136 +4,22 @@
  * The playground runs a real CodeMirror editor; cheat sheets are static server
  * HTML with no editor. Rather than ship a second highlighter, this produces the
  * same `.cm-*` token classes CodeMirror emits (keyword, string, comment, ...),
- * so the Pygments palette already defined in globals.css colours both surfaces
- * identically — including dark mode — with no duplicated colour values.
+ * so the palette in globals.css colours both surfaces
+ * identically, including dark mode, with no duplicated colour values.
  */
-import type { ReactNode } from "react";
-
-const KEYWORDS = new Set(
-  "and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
-    " ",
-  ),
-);
-const CONSTANTS = new Set(["True", "False", "None"]);
-const BUILTINS = new Set(
-  "abs aiter all anext any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip".split(
-    " ",
-  ),
-);
-const STRING_PREFIX = /^(?:[rRbBuUfF]{1,2})$/;
-const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*/;
-const NUMBER = /^(?:\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?|\.\d[\d_]*)/;
-const PUNCTUATION = /[+\-*/%=<>!&|^~:.,;()\[\]{}]/;
-
-/** Finds the end index of a string literal that starts at `start` (a quote). */
-function scanString(code: string, start: number): number {
-  const quote = code[start];
-  const triple = code.startsWith(quote.repeat(3), start);
-  const marker = triple ? quote.repeat(3) : quote;
-  let i = start + marker.length;
-  while (i < code.length) {
-    if (!triple && code[i] === "\\") {
-      i += 2;
-      continue;
-    }
-    if (code.startsWith(marker, i)) return i + marker.length;
-    if (!triple && code[i] === "\n") return i;
-    i += 1;
-  }
-  return code.length;
-}
+import { Fragment, type ReactNode } from "react";
+import { BUILTINS, CONSTANTS, KEYWORDS, tokenizePython } from "@/lib/python-tokens";
 
 export function highlightPython(code: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let i = 0;
-  let key = 0;
-  let expectName = false;
-  const add = (className: string | undefined, text: string) =>
-    nodes.push(
-      className ? (
-        <span key={key++} className={className}>
-          {text}
-        </span>
-      ) : (
-        <span key={key++}>{text}</span>
-      ),
-    );
-
-  while (i < code.length) {
-    const char = code[i];
-
-    if (char === "#") {
-      const newline = code.indexOf("\n", i);
-      const end = newline === -1 ? code.length : newline;
-      add("cm-comment", code.slice(i, end));
-      i = end;
-      continue;
-    }
-
-    if (char === "@") {
-      const match = /^@[A-Za-z_][A-Za-z0-9_.]*/.exec(code.slice(i));
-      if (match) {
-        add("cm-meta", match[0]);
-        i += match[0].length;
-        continue;
-      }
-    }
-
-    if (/[A-Za-z_]/.test(char)) {
-      const match = IDENTIFIER.exec(code.slice(i));
-      if (match) {
-        const word = match[0];
-        const after = code[i + word.length];
-        if (
-          STRING_PREFIX.test(word) &&
-          (after === '"' || after === "'")
-        ) {
-          const end = scanString(code, i + word.length);
-          add("cm-string", code.slice(i, end));
-          i = end;
-          continue;
-        }
-        if (CONSTANTS.has(word)) add("cm-atom", word);
-        else if (expectName) {
-          add("cm-def", word);
-          expectName = false;
-        } else if (KEYWORDS.has(word)) {
-          add("cm-keyword", word);
-          expectName = word === "def" || word === "class";
-        } else if (BUILTINS.has(word)) add("cm-builtin", word);
-        else add(undefined, word);
-        i += word.length;
-        continue;
-      }
-    }
-
-    if (char === '"' || char === "'") {
-      const end = scanString(code, i);
-      add("cm-string", code.slice(i, end));
-      i = end;
-      continue;
-    }
-
-    if (/[0-9]/.test(char) || (char === "." && /[0-9]/.test(code[i + 1] ?? ""))) {
-      const match = NUMBER.exec(code.slice(i));
-      if (match) {
-        add("cm-number", match[0]);
-        i += match[0].length;
-        continue;
-      }
-    }
-
-    if (PUNCTUATION.test(char)) {
-      add("cm-operator", char);
-      i += 1;
-      continue;
-    }
-
-    add(undefined, char);
-    i += 1;
-  }
-
-  return nodes;
+  return tokenizePython(code).map(({ className, text }, index) =>
+    className ? (
+      <span key={index} className={className}>
+        {text}
+      </span>
+    ) : (
+      text
+    ),
+  );
 }
 
 /** A styled `<pre>` block; `cm-s-PyLabs` activates the shared token palette. */
@@ -146,7 +32,7 @@ export function PythonCode({
 }) {
   return (
     <pre
-      className={`cm-s-PyLabs overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-sm leading-relaxed text-fg ${className ?? ""}`}
+      className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
     >
       <code>{highlightPython(code)}</code>
     </pre>
@@ -161,7 +47,7 @@ const ENTITIES: Record<string, string> = {
   "&amp;": "&",
 };
 
-function decodeEntities(text: string): string {
+export function decodeEntities(text: string): string {
   return text.replace(/&(?:lt|gt|quot|#39|amp);/g, (entity) => ENTITIES[entity] ?? entity);
 }
 
@@ -234,81 +120,88 @@ function isProseSentence(line: string): boolean {
   );
 }
 
+/** Whether a `<pre>` holds a program or what one printed: output is never coloured as code. */
+const STATEMENT =
+  /^\s*(?:(?:async\s+)?(?:def|class|if|elif|else|for|while|with|try|except|finally)\b.*:\s*(?:#.*)?|(?:return|import|from|raise|assert|del|yield|print)\b.*|@\w.*|[A-Za-z_][\w.[\]'", ]*\s*[-+*/%]?=(?!=)\s*\S.*|[A-Za-z_][\w.]*\(.*\)\s*)$/;
+export const isProgram = (code: string): boolean => code.split("\n").some((line) => STATEMENT.test(line));
+
 function isCodeBlockLine(line: string): boolean {
-  return isCodeLine(line) && !isProseSentence(line);
+  // A line that marks its code with backticks is a sentence around it.
+  return !line.includes("`") && isCodeLine(line) && !isProseSentence(line);
 }
 
 /** Shading shared by every inline Python token so it reads as code. */
 const INLINE_CODE_CLASS =
-  "mx-0.5 rounded-md border border-border/60 bg-bg-subtle/70 px-1 py-0.5 font-mono text-[0.9em] font-normal tracking-normal";
+  "cm-s-PyLabs mx-0.5 rounded-md border border-border-subtle bg-code-ground px-1 py-0.5 font-mono text-[0.9em] font-normal tracking-normal text-syn-fg";
 
 /**
- * Python words worth shading inside prose. Ambiguous English keywords ("and",
- * "in", "is", "for", "if", "with") are deliberately left out so ordinary
- * sentences are not covered in code shading.
+ * Python words a sentence can shade by themselves, because they are never
+ * English. "print", "all", "next", "list", "type" and "open" are left out: in a
+ * sentence they are the English word, and code writes them as a call.
  */
 const INLINE_CODE_WORDS = new Set<string>([
-  ...BUILTINS,
   ...CONSTANTS,
-  "def",
-  "lambda",
-  "yield",
-  "except",
-  "finally",
-  "raise",
-  "assert",
-  "del",
-  "global",
-  "nonlocal",
-  "async",
-  "await",
-  "elif",
+  ..."def elif lambda nonlocal async await len int str bool dict repr isinstance issubclass enumerate frozenset bytearray classmethod staticmethod hasattr getattr setattr".split(" "),
 ]);
 
 /*
- * Inline code inside prose is highlighted when it is an expression (a call, a
- * parenthesised/bracketed group, a quoted string or an assignment) or a
- * standalone Python word such as `print`, `len` or `True`.
+ * Inline code inside prose is shaded when it is written as code: a call, a
+ * tuple of values, a bracketed group, a quoted string, an assignment, a dunder,
+ * an attribute of self, an error's name, or one of the words above.
  */
-const INLINE_CODE_EXPRESSION =
-  "[A-Za-z_]\\w*\\([^()\\n]*\\)|\\([^()\\n]*\\)|\\[[^\\]\\n]*\\]|\\{[^}\\n]*\\}|'[^'\\n]*'|\"[^\"\\n]*\"|[A-Za-z_]\\w*\\s*=\\s*[A-Za-z0-9_'\".[\\]()]+";
-const INLINE_CODE_WORD_PATTERN = `\\b(?:${[...INLINE_CODE_WORDS]
-  .sort((a, b) => b.length - a.length)
-  .join("|")})\\b`;
-const INLINE_CODE_SPLIT = new RegExp(
-  `(${INLINE_CODE_EXPRESSION}|${INLINE_CODE_WORD_PATTERN})`,
-  "g",
-);
-const INLINE_CODE_PART = new RegExp(`^(?:${INLINE_CODE_EXPRESSION})$`);
+const VALUE = "(?:-?[\\d.]+|'[^'\\n]*'|\"[^\"\\n]*\")";
+const INLINE_CODE_EXPRESSION = [
+  "[A-Za-z_][\\w.]*\\((?!s\\))(?:[^()\\n]|\\([^()\\n]*\\))*\\)",
+  `\\(${VALUE}(?:,\\s*${VALUE})+,?\\)`,
+  "\\[[^\\]\\n]*\\]",
+  "\\{[^}\\n]*\\}",
+  "'[^'\\n]*'",
+  '"[^"\\n]*"',
+  "[A-Za-z_]\\w*\\s*=\\s*[A-Za-z0-9_'\".[\\]()]+",
+  "__\\w+__",
+  "self\\.\\w+",
+  "\\b[A-Z]\\w*(?:Error|Exception|Iteration)\\b",
+  `\\b(?:${[...INLINE_CODE_WORDS].join("|")})\\b`,
+].join("|");
 
-function inlineWordClass(word: string): string {
-  if (CONSTANTS.has(word)) return "cm-atom";
-  if (BUILTINS.has(word)) return "cm-builtin";
-  return "cm-keyword";
-}
+const Inline = ({ children }: { children: string }) => <span className={INLINE_CODE_CLASS}>{highlightPython(children)}</span>;
 
-/** Renders one prose line, shading every Python expression or built-in word in it. */
-function renderInlineCode(line: string): ReactNode[] {
-  if (!hasBalancedQuotes(line)) return [line];
-  return line.split(INLINE_CODE_SPLIT).map((part, index) => {
-    if (part.length === 0) return null;
-    if (INLINE_CODE_PART.test(part)) {
-      return (
-        <span key={index} className={INLINE_CODE_CLASS}>
-          {highlightPython(part)}
-        </span>
-      );
+/** A line's plain words and its code, in order. */
+function splitInline(line: string): { code: boolean; text: string }[] {
+  const parts: { code: boolean; text: string }[] = [];
+  const add = (code: boolean, text: string) => {
+    if (text) parts.push({ code, text });
+  };
+  line.split(/(`[^`\n]+`)/).forEach((piece, index) => {
+    if (index % 2 === 1) return add(true, piece.slice(1, -1));
+    const pattern = new RegExp(INLINE_CODE_EXPRESSION, "g");
+    let from = 0;
+    for (let match = pattern.exec(piece); match; match = pattern.exec(piece)) {
+      const text = match[0];
+      const before = piece[match.index - 1] ?? "";
+      const after = piece[match.index + text.length] ?? "";
+      // An apostrophe is not a quotation mark, and "True or false:" opens a question.
+      const apostrophe = text[0] === "'" && (/\w/.test(before) || /\w/.test(after));
+      if (apostrophe || (text === "True" && piece.startsWith(" or false", match.index + 4))) {
+        pattern.lastIndex = match.index + 1;
+        continue;
+      }
+      add(false, piece.slice(from, match.index));
+      add(true, text);
+      from = match.index + text.length;
     }
-    if (INLINE_CODE_WORDS.has(part)) {
-      return (
-        <span key={index} className={`${INLINE_CODE_CLASS} ${inlineWordClass(part)}`}>
-          {part}
-        </span>
-      );
-    }
-    return part;
+    add(false, piece.slice(from));
   });
+  return parts;
 }
+
+/** Renders one prose line, shading only what is written as code. */
+export function renderInlineCode(line: string): ReactNode[] {
+  return splitInline(line).map(({ code, text }, index) => (code ? <Inline key={index}>{text}</Inline> : text));
+}
+
+/** Whether a question's options are code or printed output, and not sentences. */
+export const optionsAreCode = (options: readonly string[]): boolean => options.every((option) => isCodeLine(option) || !/[A-Za-z]+ [a-z]{2,}/.test(option));
 
 /**
  * A code block that mirrors the playground/practice editor: monospaced and
@@ -320,17 +213,17 @@ export function QuizCodeBlock({ code }: { code: string }) {
   return (
     <div
       data-testid="quiz-code-block"
-      className="my-3 flex overflow-hidden rounded-lg border border-border/60 border-l-2 border-l-primary/50 bg-code-bg font-normal tracking-normal"
+      className="my-3 flex overflow-hidden rounded-lg border border-border bg-code-ground font-normal tracking-normal"
     >
       <div
         aria-hidden="true"
-        className="shrink-0 select-none border-r border-border/50 bg-bg-subtle/40 px-2 py-2 text-right font-mono text-sm leading-relaxed text-muted-fg"
+        className="shrink-0 select-none border-r border-border px-2 py-2 text-right font-mono text-sm leading-relaxed text-muted-foreground"
       >
         {lines.map((_, index) => (
           <div key={index}>{index + 1}</div>
         ))}
       </div>
-      <pre className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-sm leading-relaxed text-fg">
+      <pre className="cm-s-PyLabs scroll-cue min-w-0 flex-1 px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg">
         <code>{highlightPython(code)}</code>
       </pre>
     </div>
@@ -384,6 +277,43 @@ export function QuizText({ text }: { text: string }) {
   flushProse();
 
   return <>{nodes}</>;
+}
+
+/** A prompt's code block can scroll sideways, so keyboard users must be able to focus it (WCAG 2.1.1). */
+function PromptPre({ code }: { code: string }) {
+  return isProgram(code) ? (
+    <pre tabIndex={0} className="cm-s-PyLabs">
+      {highlightPython(code)}
+    </pre>
+  ) : (
+    <pre tabIndex={0}>{code}</pre>
+  );
+}
+
+/**
+ * A quiz prompt: its `<pre>` programs, its `<code>` and the code its sentences
+ * mention. The same rules as a flashcard, without line numbers.
+ */
+export function PromptText({ html }: { html: string }) {
+  return (
+    <>
+      {html.split(/(<pre>[\s\S]*?<\/pre>|<code>[\s\S]*?<\/code>)/g).map((segment, index) => {
+        const match = /^<(pre|code)>([\s\S]*?)<\/\1>$/.exec(segment);
+        if (match) {
+          const code = decodeEntities(match[2]);
+          return match[1] === "pre" ? <PromptPre key={index} code={code} /> : <Inline key={index}>{code}</Inline>;
+        }
+        const lines = decodeEntities(segment).split("\n");
+        const program = lines.length > 1 ? lines.filter(isCodeBlockLine) : [];
+        return (
+          <Fragment key={index}>
+            {renderInlineCode(lines.filter((line) => !program.includes(line)).join(" "))}
+            {program.length ? <PromptPre code={program.join("\n")} /> : null}
+          </Fragment>
+        );
+      })}
+    </>
+  );
 }
 
 /**

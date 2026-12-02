@@ -15,6 +15,13 @@ describe("alias host redirect", () => {
     expect(aliasRedirect(new URL("https://PYLABS.mahadi.net/"), APP, " other.example , pylabs.mahadi.net ")?.href).toBe("https://mahadi.net/");
   });
 
+  it("keeps a double-slash pathname on the configured canonical origin", () => {
+    const destination = aliasRedirect(new URL("https://alias.example.invalid//?tab=quiz"), APP, "alias.example.invalid");
+    expect(destination?.origin).toBe(APP);
+    expect(destination?.pathname).toBe("//");
+    expect(destination?.search).toBe("?tab=quiz");
+  });
+
   it("leaves the canonical host, unlisted hosts and unconfigured deployments alone", () => {
     expect(aliasRedirect(new URL("https://mahadi.net/x"), APP, "pylabs.mahadi.net")).toBeNull();
     expect(aliasRedirect(new URL("https://127.0.0.1:3210/x"), APP, "pylabs.mahadi.net")).toBeNull();
@@ -25,12 +32,13 @@ describe("alias host redirect", () => {
 });
 
 describe("deploy preflight", () => {
-  const env = (target: "production" | "staging") => {
+  type Target = "production" | "staging" | "staging-prod";
+  const env = (target: Target) => {
     const vars = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
-    const config = target === "staging" ? { ...vars, ...vars.env.staging } : vars;
+    const config = target === "production" ? vars : { ...vars, ...vars.env[target] };
     return { ...process.env, NEXT_PUBLIC_APP_URL: config.vars.NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_PYTHON_RUNNER_URL: config.vars.NEXT_PUBLIC_PYTHON_RUNNER_URL };
   };
-  const preflight = (cwd: string, target: "production" | "staging", extra: Record<string, string> = {}) =>
+  const preflight = (cwd: string, target: Target, extra: Record<string, string> = {}) =>
     spawnSync("node", [join(process.cwd(), "script/deploy-preflight.mjs"), target], { cwd, encoding: "utf8", env: { ...env(target), ...extra } });
   const copy = (edit?: (app: Record<string, any>, runner: Record<string, any>) => void) => {
     const dir = mkdtempSync(join(tmpdir(), "preflight-"));
@@ -46,9 +54,9 @@ describe("deploy preflight", () => {
     return dir;
   };
 
-  it("passes the committed configuration for both targets", () => {
+  it("passes the committed configuration for every target", () => {
     const dir = copy();
-    for (const target of ["production", "staging"] as const) expect(preflight(dir, target).status, preflight(dir, target).stderr).toBe(0);
+    for (const target of ["production", "staging", "staging-prod"] as const) expect(preflight(dir, target).status, preflight(dir, target).stderr).toBe(0);
   });
 
   it("refuses a build URL that differs from the target's Wrangler vars", () => {
@@ -60,6 +68,11 @@ describe("deploy preflight", () => {
   it("refuses an extra app route that is not redirected", () => {
     const result = preflight(copy((app) => { app.vars.ALIAS_HOSTS = ""; }), "production");
     expect(result.stderr).toContain("Route mahadi.net must redirect");
+  });
+
+  it("refuses a staging that shares another target's database or bucket", () => {
+    const result = preflight(copy((app) => { app.env["staging-prod"].d1_databases = app.env.staging.d1_databases; }), "staging-prod");
+    expect(result.stderr).toContain("Staging must use separate D1 and R2 resources");
   });
 
   it("refuses a production runner on workers.dev or one that rejects the app origin", () => {

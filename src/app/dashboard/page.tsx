@@ -3,47 +3,39 @@ import { ActivityHeatmap } from "@/components/dashboard/activity-heatmap";
 import { RecentQuizAttempts } from "@/components/dashboard/recent-quiz-attempts";
 import { DashboardSectionSkeleton } from "@/components/dashboard/section-skeleton";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { lessonHref } from "@/lib/lesson-url";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import {
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  Layers,
-  Target,
-  TrendingDown,
-  Trophy,
-  RotateCcw,
-} from "lucide-react";
-import {
-  Badge,
-  ButtonLink,
-  Card,
-  PageHeader,
-  Progress,
-  Stat,
-} from "@/components/ui";
-import { LESSONS, MODULES, STATS, getLesson, getModule } from "@/content";
+import { Award, NotebookPen, Trophy } from "lucide-react";
+import Link from "@/components/link";
+import { ButtonLink, Progress } from "@/components/ui";
+import { Minimap, Pointer, StatStrip } from "@/components/run-it";
+import { COURSES, STATS, courseModules, getLesson, getModule } from "@/content";
+import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
+import { finalTargetId } from "@/lib/courses";
+import { certificateHref, finalExamHref } from "@/lib/course-url";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import {
   dailyGoalProgress,
   progressSnapshot,
-  rankForUser,
+  seasonRankForUser,
 } from "@/db/queries/analytics";
+import { LevelMeter } from "@/components/xp/level-meter";
+import { levelForXp } from "@/lib/xp/levels";
+import { currentSeason } from "@/lib/xp/seasons";
 import { reviewStats } from "@/db/queries/learning";
-import { getActiveSessionsForUser } from "@/db/queries/sessions";
-import { currentUser, currentSessionToken, signInPath } from "@/lib/session";
-import { ActiveSessionsCard } from "@/components/active-sessions-card";
+import { linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
+import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  description: "Your MahadiLabs learning progress.",
+  description: "Your PyLabs learning progress.",
 };
 
 const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
 function targetLabel(scope: string, targetId: string) {
-  if (scope === "final") return "Final exam";
+  if (scope === "final") return finalAttemptLabel(targetId);
   return scope === "module"
     ? (getModule(targetId)?.title ?? targetId)
     : (getLesson(targetId)?.title ?? targetId);
@@ -53,14 +45,16 @@ export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/dashboard"));
 
-  const currentToken = await currentSessionToken();
-  const [progress, userRank, dailyGoal, reviews, activeSessions] = await Promise.all([
+  const season = currentSeason();
+  const [progress, seasonRank, dailyGoal, reviews, providers, securityQuestions] = await Promise.all([
     progressSnapshot(user.id),
-    rankForUser(user.id),
+    seasonRankForUser(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id),
     reviewStats(user.id),
-    getActiveSessionsForUser(user.id, currentToken ?? undefined),
+    linkedProviders(user.id),
+    listSecurityQuestions(user.id),
   ]);
+  const noRecoveryYet = !providers.includes("google") && !user.phoneVerifiedAt && securityQuestions.length < 2;
   const completedLessons = Object.values(progress.lessons).filter(
     (lesson) => lesson.completed,
   ).length;
@@ -75,7 +69,10 @@ export default async function DashboardPage() {
     { score: 0, total: 0 },
   );
   const quizAccuracy = percent(quizTotals.score, quizTotals.total);
-  const nextLesson = LESSONS.find(
+  // The course in progress: its next lesson, final exam and certificate.
+  const course = currentCourse(progress);
+  const courseLessons = courseModules(course.id).flatMap((courseModule) => courseModule.lessons);
+  const nextLesson = courseLessons.find(
     (lesson) => !progress.lessons[lesson.id]?.completed,
   );
   const weakAreas = Object.entries(progress.quizzes)
@@ -92,298 +89,258 @@ export default async function DashboardPage() {
     .sort((a, b) => a.accuracy - b.accuracy || a.best - b.best)
     .slice(0, 3);
 
-  const finalExam = progress.quizzes["final:all"];
+  const finalExam = progress.quizzes[`final:${finalTargetId(course)}`];
   const finalPassed = Boolean(finalExam && finalExam.best / finalExam.total >= FINAL_PASS_RATIO);
 
+  const stats = [
+    { label: "Lifetime XP", value: progress.xp.toLocaleString(), hint: `Level ${levelForXp(progress.xp)}` },
+    {
+      label: "Season rank",
+      value: seasonRank ? `#${seasonRank.toLocaleString()}` : "-",
+      hint: seasonRank ? `${season.year} Season ${season.index}, all courses` : "Earn XP this season to rank",
+    },
+    { label: "Current streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}`, hint: "Consecutive active days" },
+    { label: "Lessons complete", value: `${completedLessons}/${STATS.lessons}` },
+    { label: "Practice completed", value: `${passedExercises}/${STATS.exercises}` },
+    { label: "Quiz accuracy", value: `${quizAccuracy}%`, hint: "Best score for each quiz" },
+  ];
+  const certificateReady = finalPassed && !nextLesson;
+  // Someone who has done nothing yet is not welcomed back, and has nothing to continue.
+  const isNew = progress.xp === 0 && Object.keys(progress.lessons).length === 0 && Object.keys(progress.quizzes).length === 0;
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader
-        eyebrow="Your learning space"
-        title={`Welcome back, ${user.name}.`}
-        lead="A clear view of your progress through the course."
-        actions={
-          <ButtonLink href="/certificate" variant="outline" size="sm" data-testid="link-header-certificate">
-            <Award size={15} className="mr-1.5 text-primary" />
-            {finalPassed && completedLessons === STATS.lessons ? "View Certificate" : "Certificate"}
-          </ButtonLink>
-        }
-      />
-      <section
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 stagger-grid"
-        aria-label="Learning statistics"
-      >
-        <Stat
-          label="Total XP"
-          value={progress.xp.toLocaleString()}
-          hint="Earned from lesson participation and server-scored quizzes"
-        />
-        <Stat
-          label="Leaderboard rank"
-          value={userRank ? `#${userRank}` : "—"}
-          hint={
-            userRank
-              ? "Your current course rank"
-              : "Complete an activity to rank"
-          }
-        />
-        <Stat
-          label="Current streak"
-          value={`${progress.streak} days`}
-          hint="Consecutive active days"
-        />
-        <Stat
-          label="Lessons complete"
-          value={`${completedLessons}/${STATS.lessons}`}
-        />
-        <Stat
-          label="Practice completed"
-          value={`${passedExercises}/${STATS.exercises}`}
-        />
-        <Stat
-          label="Quiz accuracy"
-          value={`${quizAccuracy}%`}
-          hint="Based on your best score for each quiz"
-        />
+    <div className="page-stack">
+      <div className="space-y-group">
+      <section aria-labelledby="dashboard-title" className="space-y-block">
+        <div className="frame gap-y-3 lg:items-baseline">
+          <div className="lg:col-span-8">
+            <h1 id="dashboard-title" className="text-page">
+              {isNew ? `Welcome, ${user.name}` : `Welcome back, ${user.name}`}
+            </h1>
+            <div className="mt-2 -ml-3 flex flex-wrap">
+              <ButtonLink href="/notes" variant="ghost" size="sm" data-testid="link-header-notes">
+                <NotebookPen aria-hidden="true" /> Your notes
+              </ButtonLink>
+              <ButtonLink href="/certificate" variant="ghost" size="sm" data-testid="link-header-certificate">
+                <Award aria-hidden="true" /> {certificateReady ? "View certificate" : "Certificate"}
+              </ButtonLink>
+              <ButtonLink href="/leaderboard" variant="ghost" size="sm" data-testid="link-header-leaderboard">
+                <Trophy aria-hidden="true" /> Season board
+              </ButtonLink>
+            </div>
+          </div>
+          <Link href="/xp" className="row-link block rounded-md hover:bg-muted lg:col-span-4" data-testid="dashboard-level">
+            <span className="sr-only">Your level, see XP and level: </span>
+            <LevelMeter xp={progress.xp} />
+          </Link>
+        </div>
+
+        {noRecoveryYet ? (
+          <p
+            role="status"
+            className="flex flex-wrap items-baseline gap-x-3 rounded-md border border-warning-border bg-warning-subtle px-4 py-2 text-base"
+            data-testid="text-no-recovery"
+          >
+            <span>No recovery method configured yet: if you forget your password, nobody can let you back in.</span>
+            <Link href="/account#account-recovery" className="text-link font-semibold">
+              Set one up
+            </Link>
+          </p>
+        ) : null}
+
+        {/* The one bold thing on the page: what to do next. */}
+        <div className="field frame gap-y-group rounded-lg p-block sm:p-group lg:items-center lg:gap-x-section" data-testid="dashboard-next">
+          <div className="lg:col-span-8">
+            {nextLesson ? (
+              <>
+                <p className="text-base font-semibold">
+                  {isNew ? "Start here" : "Continue learning"}, {nextLesson.minutes} min
+                </p>
+                <h2 className="mt-1 text-page">{nextLesson.title}</h2>
+                <p className="mt-2 max-w-2xl text-base lg:line-clamp-2">{nextLesson.summary}</p>
+                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-block">
+                  <Pointer /> {isNew ? "Start your first lesson" : "Continue lesson"}
+                </ButtonLink>
+              </>
+            ) : finalPassed ? (
+              <>
+                <h2 className="text-title">Course and exam complete</h2>
+                <p className="max-w-2xl text-base">
+                  You completed all {courseLessons.length} lessons of {course.name} and passed its final exam. Your certificate is ready.
+                </p>
+                <ButtonLink href={certificateHref(course.id)} variant="inverse" className="mt-block" data-testid="button-dashboard-certificate">
+                  <Award aria-hidden="true" /> View certificate
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <h2 className="text-title">Course complete</h2>
+                <p className="max-w-2xl text-base">
+                  You have completed every lesson of {course.name}. Score 80% or more on its final exam to earn the course certificate.
+                </p>
+                <ButtonLink href={finalExamHref(course.id)} variant="inverse" className="mt-block">
+                  <Pointer /> Take final exam
+                </ButtonLink>
+              </>
+            )}
+          </div>
+          <div className="lg:col-span-4">
+            <p className="mb-3 text-sm">
+              {course.name}, {courseLessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length} of {courseLessons.length} lessons
+            </p>
+            <Minimap
+              nextId={nextLesson?.id}
+              modules={courseModules(course.id).map((unit) => ({
+                id: unit.id,
+                title: unit.title,
+                lessons: unit.lessons.map((lesson) => ({
+                  id: lesson.id,
+                  title: lesson.title,
+                  done: Boolean(progress.lessons[lesson.id]?.completed),
+                })),
+              }))}
+              className="max-w-56"
+            />
+          </div>
+        </div>
       </section>
 
-      {/* Learning activity */}
-      <Suspense fallback={<DashboardSectionSkeleton title="Learning activity" />}>
-        <ActivityHeatmap userId={user.id} createdAt={user.createdAt} />
-      </Suspense>
+      <section className="grid gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
+        <article className="border-t-2 border-foreground pt-4" data-testid="card-daily-goal">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-subtitle">Daily goal</h2>
+            <p className="text-figure tabular-nums">
+              {dailyGoal.done}/{dailyGoal.goal}
+            </p>
+          </div>
+          <p className="text-base text-muted-foreground">
+            {dailyGoal.met ? "You have reached today’s goal." : "Activities completed today."}
+          </p>
+          <Progress value={dailyGoal.pct} label="Daily goal progress" className="mt-2" />
+          <div className="mt-3">
+            <DailyGoalForm initialGoal={dailyGoal.goal} compact />
+          </div>
+        </article>
 
-      {/* Next action + Daily goal + Keep the momentum */}
-      <section className="grid gap-6 xl:grid-cols-3">
-        <Card className="border-primary/30 bg-primary/5 p-5 sm:p-6">
-          {nextLesson ? (
+        <article className="border-t-2 border-foreground pt-4" data-testid="card-review-due">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-subtitle">Due for review</h2>
+            {reviews.due ? <p className="text-figure tabular-nums">{reviews.due}</p> : null}
+          </div>
+          {reviews.due ? (
             <>
-              <Badge tone="primary">Continue learning</Badge>
-              <h2 className="mt-3 text-xl font-semibold">{nextLesson.title}</h2>
-              <p className="mt-2 text-sm text-muted-fg">{nextLesson.summary}</p>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm text-muted-fg">
-                  {nextLesson.minutes} minute lesson
-                </span>
-                <ButtonLink href={`/lesson/${nextLesson.id}`}>
-                  Continue lesson <ArrowRight size={16} />
-                </ButtonLink>
-              </div>
-            </>
-          ) : finalPassed ? (
-            <>
-              <Award size={32} className="text-primary" />
-              <h2 className="mt-3 text-xl font-semibold">Course &amp; Exam Complete!</h2>
-              <p className="mt-2 text-sm text-muted-fg">
-                Congratulations! You completed all {STATS.lessons} lessons and passed the final exam. Your official certificate is ready.
+              <p className="text-base text-muted-foreground">
+                {reviews.due === 1 ? "One card is" : `${reviews.due} cards are`} ready for a quick recall session.
               </p>
-              <ButtonLink href="/certificate" className="mt-5" data-testid="button-dashboard-certificate">
-                View Certificate <Award size={16} />
+              <ButtonLink href="/review" variant="outline" className="mt-4">
+                <Pointer className="text-primary-text" /> Review now
               </ButtonLink>
             </>
           ) : (
             <>
-              <CheckCircle2 size={30} className="text-primary" />
-              <h2 className="mt-3 text-xl font-semibold">Course complete</h2>
-              <p className="mt-2 text-sm text-muted-fg">
-                You have completed every lesson. Take the final exam with 80%+ to unlock your official course completion certificate.
+              <p className="mt-2 text-base text-muted-foreground">
+                {reviews.total
+                  ? "Nothing is due right now. Your next cards will appear here when they are ready."
+                  : "Missed quiz and exam questions become review cards here."}
               </p>
-              <div className="mt-5">
-                <ButtonLink href="/exam/final">
-                  Take final exam <Trophy size={16} />
-                </ButtonLink>
-              </div>
+              <p className="mt-3 text-base font-semibold">
+                {reviews.mastered} mastered of {reviews.total} saved cards
+              </p>
             </>
           )}
-        </Card>
+        </article>
 
-        <Card className="order-3 p-5 sm:p-6" data-testid="card-daily-goal">
-          <div className="flex items-center gap-2">
-            <Target size={18} className="text-primary" />
-            <h2 className="text-xl font-semibold">Daily goal</h2>
-          </div>
-          <div className="mt-5 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-3xl font-semibold tabular-nums">
-                {dailyGoal.done}/{dailyGoal.goal}
-                <span className="ml-2 text-base font-normal text-muted-fg">
-                  activities
-                </span>
-              </p>
-              <p className="mt-1 text-sm text-muted-fg">
-                {dailyGoal.met
-                  ? "You have reached today’s goal."
-                  : "Activities completed today."}
-              </p>
-            </div>
-            <Badge tone={dailyGoal.met ? "good" : "primary"}>
-              {dailyGoal.met ? "Met" : "In progress"}
-            </Badge>
-          </div>
-          <Progress
-            value={dailyGoal.pct}
-            label="Daily goal progress"
-            className="mt-4"
-          />
-          <div className="mt-5 border-t border-border pt-4">
-            <DailyGoalForm initialGoal={dailyGoal.goal} compact />
-          </div>
-        </Card>
-
-        <Card className="order-2 p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Award size={18} className="text-primary" />
-            <h2 className="text-xl font-semibold">Keep the momentum</h2>
-          </div>
-          <p className="mt-2 text-sm text-muted-fg">
-            A small, consistent practice habit builds lasting fluency.
-          </p>
-          <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-lg bg-bg-subtle p-3">
-              <dt className="text-xs text-muted-fg">Lessons</dt>
-              <dd className="mt-1 font-semibold tabular-nums">
-                {completedLessons}
-              </dd>
-            </div>
-            <div className="rounded-lg bg-bg-subtle p-3">
-              <dt className="text-xs text-muted-fg">Exercises</dt>
-              <dd className="mt-1 font-semibold tabular-nums">
-                {passedExercises}
-              </dd>
-            </div>
-            <div className="rounded-lg bg-bg-subtle p-3">
-              <dt className="text-xs text-muted-fg">Streak</dt>
-              <dd className="mt-1 font-semibold tabular-nums">
-                {progress.streak}
-              </dd>
-            </div>
-          </dl>
-        </Card>
-      </section>
-
-      {/* Module progress (wider) + due for review / weak areas stacked to the right */}
-      <section className="grid gap-6 xl:grid-cols-[68fr_32fr] xl:items-stretch">
-        <Card className="p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <Layers size={18} className="text-primary" />
-            <h2 className="text-xl font-semibold">Progress by module</h2>
-          </div>
-          <p className="mt-1 text-sm text-muted-fg">
-            Every completed lesson moves the course forward.
-          </p>
-          <div className="mt-5 space-y-5">
-            {MODULES.map((courseModule) => {
-              const complete = courseModule.lessons.filter(
-                (lesson) => progress.lessons[lesson.id]?.completed,
-              ).length;
-              return (
-                <div key={courseModule.id} className="space-y-2">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-medium">
-                        {courseModule.title}
-                      </h3>
-                      <p className="mt-0.5 truncate text-xs text-muted-fg">
-                        {courseModule.blurb}
+        <article className="border-t-2 border-foreground pt-4" data-testid="card-weak-areas">
+          <h2 className="text-subtitle">Weak areas</h2>
+          {weakAreas.length ? (
+            <ul className="mt-1 divide-y divide-border-subtle">
+              {weakAreas.map((area) => {
+                const href =
+                  area.scope === "lesson"
+                    ? `/quiz/${area.targetId}`
+                    : area.scope === "module"
+                      ? `/exam/module/${area.targetId}`
+                      : finalAttemptHref(area.targetId);
+                return (
+                  <li key={area.key} className="flex items-center gap-3 py-1">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-base font-medium" title={targetLabel(area.scope, area.targetId)}>{targetLabel(area.scope, area.targetId)}</p>
+                      <p className="text-sm tabular-nums text-muted-foreground">
+                        Best {area.best}/{area.total}, {area.accuracy}%
                       </p>
                     </div>
-                    <span className="shrink-0 text-sm font-medium tabular-nums">
-                      {complete}/{courseModule.lessons.length}
-                    </span>
-                  </div>
-                  <Progress
-                    value={percent(complete, courseModule.lessons.length)}
-                    label={`${courseModule.title} progress`}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </Card>
+                    <ButtonLink href={href} size="sm" variant="outline" className="shrink-0">
+                      Retake
+                    </ButtonLink>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-2 text-base text-muted-foreground">Finish a quiz to see which ones are worth another try.</p>
+          )}
+        </article>
+      </section>
 
-        <div className="flex flex-col gap-6">
-          <Card className="flex-1 p-5 sm:p-6" data-testid="card-review-due">
-            <div className="flex items-center gap-2">
-              <RotateCcw size={18} className="text-primary" />
-              <h2 className="text-xl font-semibold">Due for review</h2>
-            </div>
-            {reviews.due ? (
-              <>
-                <p className="mt-4 text-3xl font-semibold tabular-nums">
-                  {reviews.due}
-                </p>
-                <p className="mt-1 text-sm text-muted-fg">
-                  {reviews.due === 1 ? "card is ready" : "cards are ready"} for a
-                  quick recall session.
-                </p>
-                <ButtonLink href="/review" size="sm" className="mt-5">
-                  Review now <ArrowRight size={16} />
-                </ButtonLink>
-              </>
-            ) : (
-              <>
-                <p className="mt-4 text-sm text-muted-fg">
-                  {reviews.total
-                    ? "Nothing is due right now. Your next cards will appear here when they are ready."
-                    : "Missed quiz and exam questions become review cards here."}
-                </p>
-                <p className="mt-5 text-sm font-medium text-good">
-                  {reviews.mastered} mastered of {reviews.total} saved cards
-                </p>
-              </>
-            )}
-          </Card>
+      </div>
 
-          {/* Weak areas */}
-          <Card className="flex-1 p-5 sm:p-6">
-            <div className="flex items-center gap-2">
-              <TrendingDown size={18} className="text-primary" />
-              <h2 className="text-xl font-semibold">Weak areas</h2>
-            </div>
-            <p className="mt-1 text-sm text-muted-fg">
-              Your lowest best scores are the best places to revisit.
-            </p>
-            {weakAreas.length ? (
-              <ul className="mt-4 divide-y divide-border" role="list">
-                {weakAreas.map((area) => {
-                  const href =
-                    area.scope === "lesson"
-                      ? `/quiz/${area.targetId}`
-                      : area.scope === "module"
-                        ? `/exam/module/${area.targetId}`
-                        : "/exam/final";
+      <StatStrip label="Learning statistics" stats={stats} />
+
+      <section aria-labelledby="dashboard-modules">
+        <h2 id="dashboard-modules" className="text-title">
+          Progress by module
+        </h2>
+        <div className="mt-4 grid gap-x-column gap-y-group lg:grid-cols-3">
+          {COURSES.map((item, index) => (
+            <div key={item.id} data-course-tone={index + 1}>
+              <h3 className="border-t-4 border-(--mm-ink) pt-4 pb-2 text-subtitle">{item.name}</h3>
+              <ul>
+                {courseModules(item.id).map((courseModule) => {
+                  const complete = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
                   return (
-                    <li
-                      key={area.key}
-                      className="flex flex-wrap items-center gap-3 py-3"
-                    >
-                      <div className="min-w-40 flex-1">
-                        <p className="text-sm font-medium">
-                          {targetLabel(area.scope, area.targetId)}
-                        </p>
-                        <p className="text-xs text-muted-fg">
-                          Best {area.best}/{area.total} · {area.accuracy}%
-                        </p>
-                      </div>
-                      <ButtonLink href={href} size="sm" variant="outline">
-                        Retake
-                      </ButtonLink>
+                    <li key={courseModule.id} className="border-t border-border-subtle">
+                      <Link
+                        href={`/module/${courseModule.id}`}
+                        className="row-link grid min-h-13 grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 py-2 hover:bg-muted"
+                      >
+                        <Minimap
+                          heads={false}
+                          nextId={nextLesson?.id}
+                          modules={[
+                            {
+                              id: courseModule.id,
+                              title: courseModule.title,
+                              lessons: courseModule.lessons.map((lesson) => ({
+                                id: lesson.id,
+                                title: lesson.title,
+                                done: Boolean(progress.lessons[lesson.id]?.completed),
+                              })),
+                            },
+                          ]}
+                          label={`${courseModule.title}: ${complete} of ${courseModule.lessons.length} lessons complete`}
+                        />
+                        <span className="text-base font-medium">{courseModule.title}</span>
+                        <span className="text-sm tabular-nums text-muted-foreground">
+                          {complete}/{courseModule.lessons.length}
+                        </span>
+                      </Link>
                     </li>
                   );
                 })}
               </ul>
-            ) : (
-              <p className="mt-4 text-sm text-muted-fg">
-                Finish a quiz to see focused retake suggestions.
-              </p>
-            )}
-          </Card>
+            </div>
+          ))}
         </div>
       </section>
 
-      <ActiveSessionsCard sessions={activeSessions} />
+      <Suspense fallback={<DashboardSectionSkeleton title="Learning activity" />}>
+        <ActivityHeatmap userId={user.id} createdAt={user.createdAt} />
+      </Suspense>
 
       <Suspense fallback={<DashboardSectionSkeleton title="Recent quiz attempts" />}>
         <RecentQuizAttempts userId={user.id} />
       </Suspense>
+
     </div>
   );
 }

@@ -2,16 +2,17 @@
 
 /**
  * Shared coding-practice runner. Every item uses one stable progress id, so a
- * pass follows the learner between a lesson, module and the Practice area.
+ * pass follows the learner between a lesson, module and the Lab.
  */
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Code2, FlaskConical } from "lucide-react";
+import Link from "@/components/link";
+import { Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import type { ClientExercise, ClientLab } from "@/lib/exercise-projection";
+import { labModuleHref } from "@/lib/course-url";
 const practiceLabProgressId = (labId: string) => `practice:${labId}`;
 
 export type ExerciseCollectionItem = {
@@ -26,9 +27,9 @@ export function ExerciseCollection({
   items,
   signedIn,
   initialPassed = {},
-  initialXp = {},
   initialStatuses = {},
   sectionId,
+  signInNext,
   allHref,
   allLabel = "All module exercises",
   icon = "code",
@@ -38,9 +39,10 @@ export function ExerciseCollection({
   items: ExerciseCollectionItem[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
-  initialXp?: Record<string, number>;
   initialStatuses?: Record<string, string>;
   sectionId?: string;
+  /** Where a visitor who signs in from here comes back to. */
+  signInNext?: string;
   allHref?: string;
   allLabel?: string;
   icon?: "code" | "lab";
@@ -70,7 +72,7 @@ export function ExerciseCollection({
   if (!items.length) {
     return (
       <section
-        className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-fg"
+        className="py-3 text-base text-muted-foreground"
         id={sectionId}
       >
         No coding exercises are available in this section yet.
@@ -84,13 +86,10 @@ export function ExerciseCollection({
       id={sectionId}
       data-testid="exercise-collection"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-x-column gap-y-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Icon size={18} className="text-primary" />
-            {title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-fg">
+          <h2 className="text-title">{title}</h2>
+          <p className="max-w-2xl text-base text-muted-foreground">
             {description}{" "}
             <span className="tabular-nums">
               ({signedIn ? `${passedCount}/${items.length} passed` : `${items.length} exercises`})
@@ -99,25 +98,25 @@ export function ExerciseCollection({
         </div>
         {allHref ? (
           <ButtonLink href={allHref} variant="outline" size="sm">
-            {allLabel} <ArrowRight size={15} />
+            <Icon aria-hidden="true" /> {allLabel}
           </ButtonLink>
         ) : null}
       </div>
 
       {!signedIn ? (
-        <p className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-sm text-muted-fg">
-          Coding practice needs an account.{" "}
-          <Link href="/signin" className="font-medium text-primary underline">
+        <p className="py-1 text-base text-muted-foreground">
+          The Lab needs an account.{" "}
+          <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="font-medium text-primary-text underline">
             Sign in
           </Link>{" "}
           or{" "}
-          <Link href="/signup" className="font-medium text-primary underline">
+          <Link href={signInNext ? `/signup?next=${encodeURIComponent(signInNext)}` : "/signup"} className="font-medium text-primary-text underline">
             create a free ID
           </Link>{" "}
           to run these exercises.
         </p>
       ) : note ? (
-        <p className="rounded-lg border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
           {note}
         </p>
       ) : null}
@@ -129,13 +128,13 @@ export function ExerciseCollection({
           exerciseId={item.progressId}
           title={item.title}
           passed={Boolean(passed[item.progressId])}
-          earnedXp={initialXp[item.progressId]}
           initialStatus={initialStatuses[item.progressId]}
           signedIn={signedIn}
           onResult={async (result) => {
             const save = ++saveSequence.current;
             latestSaves.current.set(item.progressId, save);
-            if (result.passed) {
+            // A pass after viewing the solution is saved as practice, not completion.
+            if (result.passed && !result.solutionViewed) {
               setPassed((previous) => ({
                 ...previous,
                 [item.progressId]: true,
@@ -187,14 +186,12 @@ export function ModuleLabs({
   labs,
   signedIn,
   initialPassed = {},
-  initialXp = {},
   showPracticeLink = true,
 }: {
   moduleId: string;
   labs: ClientLab[];
   signedIn: boolean;
   initialPassed?: Record<string, boolean>;
-  initialXp?: Record<string, number>;
   showPracticeLink?: boolean;
 }) {
   const items = labs.map((lab, index) => ({
@@ -211,14 +208,14 @@ export function ModuleLabs({
 
   return (
     <ExerciseCollection
-      title="Coding practice: write it yourself"
+      signInNext={showPracticeLink ? `/module/${moduleId}` : labModuleHref(moduleId)}
+      title="Lab: write it yourself"
       description="Real Python, real checks: write your answer, press Run checks, and keep going until it passes."
       items={items}
       signedIn={signedIn}
       initialPassed={saved}
-      initialXp={initialXp}
       sectionId="coding-practice"
-      allHref={showPracticeLink ? `/practice/${moduleId}` : undefined}
+      allHref={showPracticeLink ? labModuleHref(moduleId) : undefined}
       icon="lab"
     />
   );

@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
-import { Badge, ButtonLink } from "@/components/ui";
+import Link from "@/components/link";
 import { CodeCard } from "@/components/code";
-import { highlightPython } from "@/components/python-code";
-import { getReferenceEntry, getReferenceGroup, REFERENCE } from "@/content";
+import { CodeWindow, PageHero, SectionHead } from "@/components/run-it";
+import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
-import { SaveButton } from "@/components/save-button";
-import { currentUser } from "@/lib/session";
-import { isBookmarked } from "@/db/queries/learning";
 
 export function generateStaticParams() {
   return REFERENCE.flatMap((group) =>
@@ -23,9 +18,8 @@ export async function generateMetadata({
   params: Promise<{ category: string; id: string }>;
 }): Promise<Metadata> {
   const { category, id } = await params;
-  const group = getReferenceGroup(category);
   const found = getReferenceEntry(id);
-  if (!group || !found || !group.entries.some((entry) => entry.id === id))
+  if (!found || found.group.category !== category)
     return { title: "Reference entry not found" };
   return {
     title: `${found.entry.name} reference`,
@@ -39,160 +33,138 @@ export default async function ReferenceEntryPage({
   params: Promise<{ category: string; id: string }>;
 }) {
   const { category, id } = await params;
-  const group = getReferenceGroup(category);
   const found = getReferenceEntry(id);
-  if (!group || !found || !group.entries.some((entry) => entry.id === id))
+  if (!found || found.group.category !== category)
     notFound();
 
-  const { entry } = found;
+  const { entry, group } = found;
   const position = group.entries.findIndex((item) => item.id === entry.id);
   const prev = group.entries[position - 1];
   const next = group.entries[position + 1];
-  const user = await currentUser();
-  const isSaved = user ? await isBookmarked(user.id, "reference", entry.id) : false;
 
   return (
-    <article className="mx-auto max-w-3xl">
-      <Crumbs
-        items={[
-          { label: "Reference", href: "/reference" },
-          { label: group.label, href: `/reference/${group.category}` },
-          { label: entry.name },
-        ]}
-      />
-      <header>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <Badge tone="primary">{group.label}</Badge>
-            <h1 className="mt-3 font-mono text-3xl font-semibold text-primary">
-              {entry.name}
-            </h1>
-            <p className="mt-2 text-lg leading-relaxed text-muted-fg">
-              {entry.summary}
-            </p>
-          </div>
-          {user ? (
-            <SaveButton
-              kind="reference"
-              targetId={entry.id}
-              initialSaved={isSaved}
+    <article className="frame-xl max-xl:gap-y-block">
+      <div className="xl:col-span-12">
+        <PageHero
+          id="reference-entry-title"
+          ledeSize="lede"
+          crumbs={
+            <Crumbs
+              items={[
+                { label: "Reference", href: "/reference" },
+                { label: group.label, href: `/reference/${group.category}` },
+                { label: entry.name },
+              ]}
             />
-          ) : null}
-        </div>
-        <pre className="cm-s-PyLabs mt-5 overflow-x-auto rounded-lg border border-primary/30 bg-accent p-4 font-mono text-sm text-fg">
-          <code>{highlightPython(entry.signature)}</code>
-        </pre>
-      </header>
-      <div
-        className="prose-lesson mt-6"
-        dangerouslySetInnerHTML={{ __html: entry.description }}
-      />
-
-      {entry.params?.length ? (
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold">Parameters</h2>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-border">
-            <table className="min-w-full text-sm">
-              <thead className="bg-bg-subtle text-left text-muted-fg">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {entry.params.map((param) => (
-                  <tr key={param.name} className="border-t border-border">
-                    <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-primary">
-                      {param.name}
-                    </td>
-                    <td
-                      className="px-3 py-3 align-top leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: param.desc }}
-                    />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold">Returns</h2>
-        <p
-          className="prose-lesson mt-2 leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: entry.returns }}
+          }
+          title={<span className="font-mono">{entry.name}</span>}
+          lede={entry.summary}
         />
-      </section>
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold">Try it</h2>
-        <CodeCard
-          code={entry.example}
-          caption="Run it and change it"
-          runnable
-        />
-        {entry.example2 ? (
-          <CodeCard code={entry.example2} caption="Another example" runnable />
-        ) : null}
-      </section>
+      </div>
 
-      {entry.notes?.length ? (
-        <section className="mt-8 rounded-xl border border-warn/30 bg-bg-subtle p-4">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Lightbulb size={17} className="text-warn" /> Worth knowing
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed">
-            {entry.notes.map((note) => (
-              <li key={note} dangerouslySetInnerHTML={{ __html: note }} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {entry.related?.length ? (
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold">Related entries</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {entry.related.map((relatedId) => {
-              const target = getReferenceEntry(relatedId);
-              return target ? (
-                <Link
-                  key={relatedId}
-                  href={`/reference/${target.group.category}/${relatedId}`}
-                >
-                  <Badge tone="primary" className="font-mono hover:bg-accent">
-                    {target.entry.name}
-                  </Badge>
-                </Link>
-              ) : null;
-            })}
-          </div>
-        </section>
-      ) : null}
-
-      <nav
-        className="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5"
-        aria-label="Reference entry navigation"
-      >
-        {prev ? (
-          <ButtonLink
-            href={`/reference/${group.category}/${prev.id}`}
-            variant="ghost"
-          >
-            <ArrowLeft size={16} /> <code>{prev.name}</code>
-          </ButtonLink>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <ButtonLink
-            href={`/reference/${group.category}/${next.id}`}
-            variant="outline"
-          >
-            <code>{next.name}</code> <ArrowRight size={16} />
-          </ButtonLink>
-        ) : null}
+      {/* Every entry of the group, so looking up the next method is one press. */}
+      <nav aria-label={`${group.label} entries`} className="max-xl:hidden xl:col-span-3">
+        <ul className="reader-rail rail-out">
+          {group.entries.map((item) => (
+            <li key={item.id}>
+              <Link
+                href={`/reference/${group.category}/${item.id}`}
+                aria-current={item.id === entry.id ? "page" : undefined}
+                className="rail-link font-mono"
+              >
+                {item.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
+
+      <div className="min-w-0 space-y-group xl:col-span-9">
+        <CodeWindow file="signature" lines={[entry.signature]} label={`${entry.name} signature`} />
+
+        <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: entry.description }} />
+
+        {entry.params?.length ? (
+          <section aria-labelledby="reference-params" className="space-y-3">
+            <SectionHead id="reference-params" title="Parameters" />
+            <dl className="border-b border-border-subtle">
+              {entry.params.map((param) => (
+                <div key={param.name} className="grid gap-x-column gap-y-1 border-t border-border-subtle py-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                  <dt className="font-mono text-base font-semibold text-syn-fg">{param.name}</dt>
+                  <dd className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: param.desc }} />
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="reference-returns" className="space-y-3">
+          <SectionHead id="reference-returns" title="Returns" />
+          <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: entry.returns }} />
+        </section>
+
+        <section aria-labelledby="reference-try" className="space-y-4">
+          <SectionHead id="reference-try" title="Try it" />
+          <CodeCard code={entry.example} caption="Run it and change it" runnable flush />
+          {entry.example2 ? <CodeCard code={entry.example2} caption="Another example" runnable flush /> : null}
+        </section>
+
+        {entry.notes?.length ? (
+          <section aria-labelledby="reference-notes" className="space-y-4">
+            <h2 id="reference-notes" className="text-title">
+              Worth knowing
+            </h2>
+            <ul className="prose-lesson space-y-2 text-base">
+              {entry.notes.map((note) => (
+                <li key={note} className="list-none" dangerouslySetInnerHTML={{ __html: note }} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {entry.related?.length ? (
+          <section aria-labelledby="reference-related" className="space-y-4">
+            <h2 id="reference-related" className="text-title">
+              Related entries
+            </h2>
+            <ul className="flex flex-wrap gap-x-block">
+              {entry.related.map((relatedId) => {
+                const target = getReferenceEntry(relatedId);
+                return target ? (
+                  <li key={relatedId}>
+                    <Link
+                      href={`/reference/${target.group.category}/${relatedId}`}
+                      className="tap inline-flex min-h-10 items-center font-mono text-base font-semibold underline decoration-border underline-offset-4 hover:decoration-current"
+                    >
+                      {target.entry.name}
+                    </Link>
+                  </li>
+                ) : null;
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        <nav className="grid border-y border-border sm:grid-cols-2" aria-label="Reference entry navigation">
+          {prev ? (
+            <Link href={`/reference/${group.category}/${prev.id}`} data-dir="back" className="row-link flex min-h-16 flex-col justify-center py-3 hover:bg-muted">
+              <span className="text-sm text-muted-foreground">Previous</span>
+              <code className="text-base font-semibold">{prev.name}</code>
+            </Link>
+          ) : (
+            <span className="max-sm:hidden" />
+          )}
+          {next ? (
+            <Link
+              href={`/reference/${group.category}/${next.id}`}
+              className="row-link flex min-h-16 flex-col justify-center border-border py-3 hover:bg-muted max-sm:border-t sm:border-l sm:text-right"
+            >
+              <span className="text-sm text-muted-foreground">Next</span>
+              <code className="text-base font-semibold">{next.name}</code>
+            </Link>
+          ) : null}
+        </nav>
+      </div>
     </article>
   );
 }

@@ -51,13 +51,13 @@ export function AdminConfirmModal({
     switch (icon) {
       case "ban":
       case "unban":
-        return <Power size={22} className={tone === "danger" || tone === "warn" ? "text-warn" : "text-primary"} />;
+        return <Power size={20} aria-hidden="true" className={tone === "danger" || tone === "warn" ? "text-warning-text" : "text-primary-text"} />;
       case "logout":
-        return <LogOut size={22} className="text-warn" />;
+        return <LogOut size={20} aria-hidden="true" className="text-warning-text" />;
       case "delete":
-        return <Trash2 size={22} className="text-destructive" />;
+        return <Trash2 size={20} aria-hidden="true" className="text-danger-text" />;
       default:
-        return <AlertTriangle size={22} className="text-warn" />;
+        return <AlertTriangle size={20} aria-hidden="true" className="text-warning-text" />;
     }
   };
 
@@ -65,21 +65,11 @@ export function AdminConfirmModal({
     <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div
-              className={`p-2.5 rounded-full ${
-                tone === "danger"
-                  ? "bg-destructive/10 text-destructive"
-                  : tone === "warn"
-                    ? "bg-warn/10 text-warn"
-                    : "bg-primary/10 text-primary"
-              }`}
-            >
-              {getIcon()}
-            </div>
-            <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
-          </div>
-          <DialogDescription className="mt-2 text-sm text-muted-fg leading-relaxed">
+          <DialogTitle className="flex items-center gap-2">
+            {getIcon()}
+            {title}
+          </DialogTitle>
+          <DialogDescription>
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -92,7 +82,6 @@ export function AdminConfirmModal({
             variant="ghost"
             disabled={pending}
             onClick={() => onOpenChange(false)}
-            className="cursor-pointer"
           >
             {cancelLabel}
           </Button>
@@ -101,7 +90,6 @@ export function AdminConfirmModal({
             variant={tone === "danger" ? "danger" : tone === "warn" ? "warn" : "primary"}
             disabled={pending}
             onClick={handleConfirm}
-            className="cursor-pointer"
           >
             {pending ? <Loader2 size={14} className="animate-spin" /> : null}
             {confirmLabel}

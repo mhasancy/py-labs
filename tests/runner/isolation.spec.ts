@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { appOrigin, runnerOrigin } from "../../runner/script/test-origins.mjs";
 import { PROTOCOL, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "../../runner/src/protocol";
 type Harness = Window & {
   ready: boolean;
@@ -96,10 +97,32 @@ test("input resumes with the remaining cumulative computation budget", async ({ 
 });
 
 test("learner code has no DOM or app credentialed network access", async ({ page, request }) => {
-  const before = await (await request.get("/metrics")).json() as { privateRequests: number };
-  const result = await run(page, "import js\nprint(hasattr(js, 'document'), hasattr(js, 'window'))\njs.fetch('http://127.0.0.1:3000/api/private', js.JSON.parse('{\"credentials\":\"include\"}'))\nprint('attempted')");
-  expect(result.stdout).toContain("False False");
-  await page.waitForTimeout(100);
+  // The observer and destination must belong to the same disposable app fixture.
+  const metrics = await request.get("/metrics");
+  expect(new URL(metrics.url()).origin).toBe(appOrigin);
+  expect(new URL(page.url()).origin).toBe(new URL(metrics.url()).origin);
+  const before = await metrics.json() as { privateRequests: number };
+  const destination = new URL("/api/private", appOrigin).href;
+  const runtime = await request.get(new URL("/runtime.mjs", runnerOrigin).href);
+  expect(runtime.ok()).toBe(true);
+  const directives = runtime.headers()["content-security-policy"].split(";").map(value => value.trim());
+  expect(directives.find(value => value.startsWith("connect-src "))).toBe(`connect-src ${runnerOrigin}/pyodide/v314.0.5/`);
+  // A synchronous request in the disposable worker settles before it exits.
+  // An app-side CORS rejection would still increase the server's request count.
+  const result = await run(page, [
+    "import js",
+    "from pyodide.ffi import JsException",
+    "print(hasattr(js, 'document'), hasattr(js, 'window'))",
+    "request = js.XMLHttpRequest.new()",
+    `request.open('GET', ${JSON.stringify(destination)}, False)`,
+    "request.withCredentials = True",
+    "try:",
+    "    request.send()",
+    "except JsException as error:",
+    "    print(error.js_error.name)",
+  ].join("\n"));
+  expect(result.exitCode).toBe(0);
+  expect(result.stdout).toBe("False False\nNetworkError\n");
   const after = await (await request.get("/metrics")).json() as { privateRequests: number };
   expect(after.privateRequests).toBe(before.privateRequests);
 });
@@ -141,7 +164,7 @@ test("follow-up grading shares the external deadline and output is bounded", asy
 test("mounting the editor warms the interpreter before an explicit Run", async ({ page }) => {
   const runnerRequests: string[] = [];
   page.on("request", (request) => {
-    if (new URL(request.url()).origin === "http://127.0.0.1:8788") runnerRequests.push(request.url());
+    if (new URL(request.url()).origin === runnerOrigin) runnerRequests.push(request.url());
   });
   await page.evaluate(() => {
     const harness = window as unknown as Harness;
@@ -230,19 +253,19 @@ test("stdout and stderr arrive before Python completes without being duplicated 
 });
 
 test("stale and uncorrelated result messages cannot finish a live prepared run", async ({ page }) => {
-  await page.evaluate(() => {
+  await page.evaluate((origin) => {
     const harness = window as unknown as Harness;
     const rememberResult = (event: MessageEvent<unknown>) => {
-      if (event.origin !== "http://127.0.0.1:8788" || typeof event.data !== "object" || event.data === null || !("kind" in event.data) || event.data.kind !== "result") return;
+      if (event.origin !== origin || typeof event.data !== "object" || event.data === null || !("kind" in event.data) || event.data.kind !== "result") return;
       harness.previousResultMessage = event.data;
       window.removeEventListener("message", rememberResult);
     };
     window.addEventListener("message", rememberResult);
     harness.prewarm();
-  });
+  }, runnerOrigin);
   expect((await run(page, "print('previous result')")).stdout).toBe("previous result\n");
   await page.waitForFunction(() => (window as unknown as Harness).isWarm());
-  await page.evaluate((protocol) => {
+  await page.evaluate(({ protocol, origin }) => {
     const harness = window as unknown as Harness;
     harness.completed = false;
     harness.runnerStarted = false;
@@ -254,14 +277,14 @@ test("stale and uncorrelated result messages cannot finish a live prepared run",
       const runId = crypto.randomUUID();
       const data = { protocol, kind: "result", runId, token: crypto.randomUUID(), result: { runId, stdout: "forged", stderr: "", exitCode: 0, timedOut: false } };
       // A genuine previous result has valid-looking capabilities, but they belong to the old run.
-      window.dispatchEvent(new MessageEvent("message", { origin: "http://127.0.0.1:8788", source: document.querySelector("iframe")!.contentWindow, data: harness.previousResultMessage }));
+      window.dispatchEvent(new MessageEvent("message", { origin, source: document.querySelector("iframe")!.contentWindow, data: harness.previousResultMessage }));
       // A forged event also lacks the live per-run capability.
-      window.dispatchEvent(new MessageEvent("message", { origin: "http://127.0.0.1:8788", source: document.querySelector("iframe")!.contentWindow, data }));
+      window.dispatchEvent(new MessageEvent("message", { origin, source: document.querySelector("iframe")!.contentWindow, data }));
     } }).then((result) => {
       harness.completed = true;
       return result;
     });
-  }, PROTOCOL);
+  }, { protocol: PROTOCOL, origin: runnerOrigin });
   await page.waitForFunction(() => (window as unknown as Harness).runnerStarted);
   expect(await page.evaluate(() => (window as unknown as Harness).completed)).toBe(false);
   expect(await page.evaluate(() => (window as unknown as Harness).result)).toMatchObject({ stdout: "real result\n", exitCode: 0 });

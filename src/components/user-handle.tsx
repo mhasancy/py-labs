@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { isPlaceholderEmail } from "@/lib/scoring";
+import { isPlaceholderEmail } from "@/lib/account-rules";
 
 type UserHandleProps = {
   username?: string | null;
@@ -23,22 +23,22 @@ export function UserHandle({
     handle = isPlaceholderEmail(email) ? "learner" : email;
   }
   if (!handle) {
-    return <span className="text-muted-fg">—</span>;
+    return <span className="text-muted-foreground">-</span>;
   }
 
   const sizeClasses = {
     xs: "text-xs",
     sm: "text-sm",
     md: "text-base",
-    lg: "text-lg font-semibold",
+    lg: "text-item",
   }[size];
 
   return (
     <span
-      className={`inline-flex items-center font-sans tracking-normal ${sizeClasses} ${className}`}
+      className={`inline-flex items-center font-sans ${sizeClasses} ${className}`}
     >
-      <span className="font-semibold text-primary select-none mr-1">@</span>
-      <span className="font-sans font-medium text-fg/90">{handle}</span>
+      <span className="font-semibold text-primary-text select-none mr-1">@</span>
+      <span className="font-sans font-medium text-foreground">{handle}</span>
     </span>
   );
 }
