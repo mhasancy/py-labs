@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-02 audit fixes merged, fast-uri override
+
+Run on `agent/security-audit` after `79315f9`, which brings the verified audit commit `d68f429` onto the React 19 and zod 4 changes. Local Windows host, no deployment.
+
+| Check | Observed outcome |
+| --- | --- |
+| Typecheck | `pnpm typecheck` reported no errors. |
+| Focused auth, navigation and canonical-host tests | 19 passed in 3 files. |
+| `fast-uri` override | `pnpm install` resolved `fast-uri@3.1.9` under `ajv@8.20.0` for `@cyclonedx/cyclonedx-library@10.5.1`. That release is outside the vulnerable ranges for `GHSA-hrr3-gc8f-f4qj`, `GHSA-w74x-v6f9-j3xg`, `GHSA-wjr9-j795-jxcr`, `GHSA-xhq7-xmqj-769h` and `GHSA-333x-w4r6-6crp`. |
+| SBOM generation | CycloneDX 1.7 validation passed: 143 production and 862 full-inventory components. The script then exited 49 because its cleanup trap calls `python3`, which this host lacks. The audit was not re-run, so there is no fresh registry verdict. |
+| Still open | `terser` (fix 5.51.3, 12 days old), `glob` and `minimatch` (needs OpenNext 1.20.19, 7 days old). The pinned secret scanners are unavailable locally and run in the CI `secrets` job on push. |
+
 ## 2026-12-02 security audit verification report
 
 [Full security report and release gates](audit/2026-12-02-security-report.md). The candidate is based on `7a0c85e` and includes the redirect, recovery and test-fixture changes on `agent/security-audit-verified`. The earlier same-day audit below predates the recovery fix. Counts overlap across suites. The application build and browser journeys used a disposable tracked-source copy with an offline frozen-lockfile install and synthetic data. No deployment was performed.
