@@ -7,7 +7,8 @@ import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
 import { CodeWindow, Minimap, Pointer, SectionHead } from "@/components/run-it";
 import { LessonField } from "@/components/flow/lesson-field";
 import type { FieldRow } from "@/components/flow/lesson-field-scene";
-import { TypedHeadline } from "@/components/flow/typed-headline";
+import { RotatingHeadline } from "@/components/flow/rotating-headline";
+import { Tilt } from "@/components/motion/tilt";
 import { PageGuide } from "@/components/flow/page-guide";
 import { FixItPlay } from "@/components/home/fix-it-play";
 import { LessonLoop, type LoopStep } from "@/components/home/lesson-loop";
@@ -170,11 +171,13 @@ export default async function HomePage() {
             </div>
             <div className="lg:col-span-4">
               <p className="mb-3 text-sm">Your three courses, one line a lesson</p>
-              <div className="grid grid-cols-3 gap-5">
-                {catalog.map((summary) => (
-                  <Minimap key={summary.course.id} nextId={nextUp.id} modules={mapModules(summary.modules, progress)} />
-                ))}
-              </div>
+              <Tilt>
+                <div className="grid grid-cols-3 gap-5">
+                  {catalog.map((summary) => (
+                    <Minimap key={summary.course.id} nextId={nextUp.id} modules={mapModules(summary.modules, progress)} />
+                  ))}
+                </div>
+              </Tilt>
             </div>
           </div>
         </section>
@@ -184,7 +187,7 @@ export default async function HomePage() {
             <section id="start" aria-labelledby="home-title" className="field hero-stage" data-field-host>
               <LessonField rows={fieldRows(catalog)} />
               <div className="shell-container hero-copy">
-                <TypedHeadline id="home-title" />
+                <RotatingHeadline id="home-title" />
                 <p className="hero-lede text-lede">
                   Three courses take you from your first <code className="font-mono">print()</code> to your own classes and
                   generators. You learn by running the code, changing it and fixing what breaks.
@@ -287,7 +290,7 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      {/* The counts, as one sentence you can check, lit word by word. */}
+      {/* The counts, as one sentence you can check, revealed word by word out of a blur. */}
       <section id="numbers" aria-labelledby="home-numbers" className="framed statement">
         <h2 id="home-numbers" className="sr-only">
           The courses in numbers
