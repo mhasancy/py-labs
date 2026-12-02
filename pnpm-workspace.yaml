@@ -39,6 +39,10 @@ overrides:
   # GHSA-37g9-w4hg-h9qr (via wrangler/miniflare and vitest browser).
   cross-spawn@>=7.0.0 <7.1.0: "7.1.0"
   ws@>=8.0.0 <8.23.0: "8.23.0"
+  # Audit 2026-12-02 (moderate/low, SBOM tooling only): fast-uri host, scheme and
+  # path confusion GHSA-hrr3-gc8f-f4qj, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr,
+  # GHSA-xhq7-xmqj-769h, GHSA-333x-w4r6-6crp (via @cyclonedx/cyclonedx-library > ajv).
+  fast-uri@>=3.0.0 <3.1.9: "3.1.9"
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
 

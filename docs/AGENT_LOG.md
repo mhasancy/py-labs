@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Audit fixes merged, fast-uri advisories closed
+
+- **Agent:** Claude Code (Opus 5.5), `agent/security-audit` worktree.
+- **Goal:** Bring the verified security audit fixes onto this branch and act on the report's release gates where code can.
+- **Task list:**
+  - [x] Compare `d68f429` on `agent/security-audit-verified` with this worktree; all 19 fix files already matched it.
+  - [x] Commit the fix files as `79315f9`, reusing the verified commit subject so its rollback line still resolves.
+  - [x] Typecheck and run the focused auth, navigation and canonical-host tests.
+  - [x] Check patched versions for the ten full-inventory advisories and override `fast-uri` to 3.1.9.
+  - [x] Record which gates stay open and why.
+- **Files changed:** `pnpm-workspace.yaml`, `pnpm-lock.yaml`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** `fast-uri` 3.1.9 fixes all five advisories inside AJV's `^3` range and is older than 14 days. `terser` 5.51.3 and later are 12 days old, so the override waits until 2026-12-04 to follow the 14-day precedent. `glob` and `minimatch` need `glob` 14.0.6 or later, a major past OpenNext 1.20.17's `^13`. OpenNext 1.20.19 moves to it, but it is 7 days old, moves `@opennextjs/aws` to 4.2.1 and needs the local 1.20.17 patch ported with a full `build:cf` and staging check. The regenerated SBOM evidence files were reverted because they also carry a month of unrelated drift.
+- **Risks:** The secret scans and the hosted Cloudflare checks are still open, so this branch is not a release candidate. The SBOM script's Python cleanup step fails on Windows hosts without `python3`.
+- **Rollback:** Remove the `fast-uri` override and run `pnpm install`. Revert `79315f9` only to drop the audit fixes, which reopens PY-01 to PY-03.
+- **Evidence:** [Audit fixes merged, fast-uri override](TESTING_EVIDENCE.md#2026-12-02-audit-fixes-merged-fast-uri-override).
+
 ## 2026-12-02: Context7 rule for coding agents
 
 - **Agent:** Claude Code (Opus 5.5), `agent/security-audit` worktree.
