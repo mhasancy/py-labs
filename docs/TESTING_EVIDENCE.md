@@ -25,6 +25,8 @@ CI run 46895463946 (commit `93dad91`): `verify`, `e2e` and `secrets` passed; `br
 
 Lesson, unminified local build, 8x CPU: the longest synchronous stretch inside React was 324 ms before and 180 ms after the hook change. `forceStoreRerender` from `SmoothScroll` and `WordmarkLines` no longer appears. After the dialog change, `pnpm typecheck` and `pnpm lint --max-warnings=0` passed, `vitest run ui-rules home-page theme-tokens motion lesson activity` passed 205 tests, and the cheat sheet opened by mouse and by Enter, closed on Escape and returned focus. Local Lighthouse scores for the lesson after both changes (0.80, with two runs lost to `NaN` trace errors) are within noise of before.
 
+CI run 46929959984 (commit `eb0f981`): `verify`, `e2e`, `secrets` and `browser-checks` passed. Home scored 0.97 (total blocking time 200 ms) and the lesson 0.92 (350 ms), accessibility, best practices and SEO 1.00 on both. Benchmark index 2470 and 2512, faster than the 1812 and 1858 of run 46888513224, so part of the gain is the runner and one run does not show the margin on a slow one.
+
 ## 2026-12-02 audit fixes merged, fast-uri override
 
 Run on `agent/security-audit` after `79315f9`, which brings the verified audit commit `d68f429` onto the React 19 and zod 4 changes. Local Windows host, no deployment.

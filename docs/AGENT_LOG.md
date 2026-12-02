@@ -34,7 +34,7 @@ Template:
   - [x] Focused checks and UI audit.
   - [x] First CI run 46895463946: home passes, lesson still fails.
   - [x] Profile the lesson's long task; stop the two synchronous renders during hydration.
-  - [ ] Confirm with a second `workflow_dispatch` CI run.
+  - [x] Confirm with a second `workflow_dispatch` CI run.
 - **Files changed:** `src/components/flow/lesson-field-scene.ts`, `src/components/flow/lesson-field.tsx`, `src/components/motion/preferences.ts`, `src/components/lesson/cheat-sheet-*.tsx`, `src/components/lesson-outro.tsx`, `docs/DESIGN_SYSTEM.md` (Speed), this log, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** With no GPU every frame of the hero is drawn by the processor, during load. The picture is unchanged; only its motion and the pause button go on such machines. `failIfMajorPerformanceCaveat` was tried and rejected because SwiftShader still grants it. On the lesson, two updates ran at React's synchronous priority during hydration and forced the waiting sections to hydrate in one task: the motion and pointer hooks (`useSyncExternalStore` with a server value that differs on the client) and the closed cheat sheet dialog. The hooks now update as transitions and the dialog loads on intent.
 - **Risks:** The renderer name is a heuristic, so an unlisted software renderer keeps animating. A component mounted by client navigation now sees the server default for one render before the real motion and pointer preference.
