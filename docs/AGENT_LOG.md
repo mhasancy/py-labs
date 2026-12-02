@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Safe dependency upgrades, drop ajv and recharts
+
+- **Agent:** Claude Code (Opus 5.5), redesign-claude.
+- **Goal:** Upgrade every dependency to its newest stable release at least 14 days old (published before 2026-11-18); remove the unused ajv packages and replace recharts on the admin page.
+- **Task list:**
+  - [x] Bump safe versions in `package.json` and the `pnpm-workspace.yaml` catalog; remove `ajv`, `ajv-formats`, `ajv-formats-draft2019`.
+  - [x] Rebase the OpenNext patch from 1.20.16 to 1.20.17.
+  - [x] Replace recharts in `src/components/admin-charts.tsx` with server-rendered SVG; remove `recharts`.
+  - [x] Install, typecheck, lint, targeted tests, Worker build.
+  - [x] Record results in TESTING_EVIDENCE.md and finish this entry.
+- **Files changed:** `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (catalog Vite+ 1.7.0 with core 8.3.8000; patch key 1.20.17), `patches/@opennextjs__cloudflare@1.20.17.patch` (renamed, content unchanged), `cloudflare-env.d.ts` (regenerated), `src/components/admin-charts.tsx`.
+- **Rationale:** ajv packages had no importer. recharts served only `/admin`, yet its tree (d3, redux toolkit, immer) sat in the Worker; the charts are now server SVG with native `<title>` hover text and an `aria-label` summary, and no client JavaScript. Newer releases under 14 days old were skipped on purpose.
+- **Risks:** Admin charts lose the styled hover tooltip and were not checked in a browser. Vite+ 1.7.0 moves the core to 8.3.x and oxlint 1.94; jsdom 31 is a major; only targeted tests ran. Dated audit docs (`docs/architecture/current-state.md`, `docs/audit/performance-audit.md`) still mention recharts as history.
+- **Rollback:** Revert this commit and run `pnpm install`.
+- **Evidence:** [Safe upgrades](TESTING_EVIDENCE.md#2026-12-02-safe-dependency-upgrades-ajv-and-recharts-removed).
+
 ## 2026-12-02: Audit pins and staging deploy
 
 - **Agent:** Claude Code (Opus 5.5), redesign-claude, commits 062c8a5 and 3a21f26.

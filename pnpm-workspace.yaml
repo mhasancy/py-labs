@@ -43,7 +43,7 @@ overrides:
   vitest@*: 'catalog:'
 
 patchedDependencies:
-  '@opennextjs/cloudflare@1.20.16': patches/@opennextjs__cloudflare@1.20.16.patch
+  '@opennextjs/cloudflare@1.20.17': patches/@opennextjs__cloudflare@1.20.17.patch
 auditConfig:
   ignoreGhsas:
     # braces <=3.0.3 ReDoS-style stack exhaustion: no patched release exists. Reached only via
@@ -51,10 +51,11 @@ auditConfig:
     # Accepted by owner 2026-10-03; remove when braces publishes a fix.
     - GHSA-vfj7-8cjw-p6xm
 catalog:
-  # 1.5.1 fixes GHSA-5qr3-w62x-jmwx and a second Vite+ advisory (2026-12-02 audit).
-  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
+  # 1.5.1 fixed GHSA-5qr3-w62x-jmwx and a second Vite+ advisory (2026-12-02 audit).
+  # 1.7.0 is the newest release older than 14 days; its core moved to 8.3.x versioning.
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
   vitest: 5.1.0
-  vite-plus: 1.5.1
+  vite-plus: 1.7.0
   '@vitest/coverage-v8': 5.1.0
 peerDependencyRules:
   allowAny:
