@@ -31,6 +31,7 @@ Template:
   - [x] Read the older podium: Crown, Medal and Award icons, champion lit in highlight and standing in the middle.
   - [x] New `Podium` component in current tokens (no pills, roles from `system.css`), with an open place shown as "Up for grabs".
   - [x] All courses on a season: each course gets a heading, its top three on the podium and a link to its full board. Course boards use the same podium before the table. All time is unchanged.
+  - [x] Owner follow-up: All courses shows only each course's champion card (`PlaceCard`), three side by side, each with a link to the course board; the full podium stays on course boards.
   - [x] Typecheck, lint and the page-smoke, theme-token and UI-rule tests.
 - **Files changed:** `src/components/leaderboard/podium.tsx` (new), `src/app/leaderboard/page.tsx`, this log.
 - **Rationale:** One podium for both views, so a course's top three look the same on both. The old `rounded-full` badges became `rounded-sm` tags and `rounded-md` icon tiles, since pills are now off the design system.

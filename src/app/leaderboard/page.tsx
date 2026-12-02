@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Badge, EmptyState } from "@/components/ui";
 import { FactList, PageHero, Pointer } from "@/components/run-it";
-import { Podium } from "@/components/leaderboard/podium";
+import { PlaceCard, Podium } from "@/components/leaderboard/podium";
 import { SeasonPicker } from "@/components/leaderboard/season-picker";
 import { COURSES } from "@/content";
 import {
@@ -144,7 +144,7 @@ export default async function LeaderboardPage({
   const courses = releasedCourses();
   const view = leaderboardView(params, { now, closedSeasonIds: closed.map((season) => season.seasonId), courses });
   const closedAt = view.season ? closed.find((season) => season.seasonId === view.season!.id)?.closedAt : undefined;
-  // All courses on a season shows each course's podium; the full list lives on the course board.
+  // All courses on a season shows each course's champion; the podium and full list live on the course board.
   const leadersOnly = view.kind !== "all-time" && view.courseId === null;
   const [board, leaders] = await Promise.all([
     loadBoard(view, user?.id ?? null, now, closedAt),
@@ -153,7 +153,7 @@ export default async function LeaderboardPage({
           courses.map(async (course) => ({
             course,
             top: (await loadBoard({ ...view, courseId: course.id }, null, now, closedAt)).rows
-              .slice(0, 3)
+              .slice(0, 1)
               .map((row) => ({ ...row, isYou: row.userId === user?.id })),
           })),
         )
@@ -247,21 +247,19 @@ export default async function LeaderboardPage({
       {leaders ? (
         <div className="stack-near" data-testid="leaderboard-leaders">
           <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
-            {view.kind === "final" ? "The final top three of each course." : "The top three of each course right now."} Pick a course to see
-            its full board.
+            {view.kind === "final" ? "The champion of each course this season." : "The champion of each course right now."} Pick a course to
+            see its runner-up, third and full board.
           </p>
-          <div className="space-y-section">
+          <div className="grid gap-x-column gap-y-group md:grid-cols-3">
             {leaders.map(({ course, top }) => (
-              <section key={course.id} aria-labelledby={`leaders-${course.id}`}>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-4">
-                  <h2 id={`leaders-${course.id}`} className="text-title">
-                    {course.name}
-                  </h2>
-                  <Link href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)} scroll={false} className="text-link text-sm">
-                    See the full {course.name} board
-                  </Link>
-                </div>
-                <Podium rows={top} label={`Top three in ${course.name}`} openNote={openNote} />
+              <section key={course.id} aria-labelledby={`leaders-${course.id}`} className="flex flex-col gap-3">
+                <h2 id={`leaders-${course.id}`} className="text-subtitle">
+                  {course.name}
+                </h2>
+                <PlaceCard row={top[0] ?? null} place={0} openNote={openNote} className="flex-1" />
+                <Link href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)} scroll={false} className="text-link text-sm">
+                  See the full {course.name} board
+                </Link>
               </section>
             ))}
           </div>
