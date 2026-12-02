@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Badge, EmptyState } from "@/components/ui";
 import { FactList, PageHero, Pointer } from "@/components/run-it";
-import { PlaceCard, Podium } from "@/components/leaderboard/podium";
+import { PlaceCard, Podium, courseTone } from "@/components/leaderboard/podium";
 import { SeasonPicker } from "@/components/leaderboard/season-picker";
 import { COURSES } from "@/content";
 import {
@@ -251,12 +251,12 @@ export default async function LeaderboardPage({
             see its runner-up, third and full board.
           </p>
           <div className="grid gap-x-column gap-y-group md:grid-cols-3">
-            {leaders.map(({ course, top }) => (
+            {leaders.map(({ course, top }, index) => (
               <section key={course.id} aria-labelledby={`leaders-${course.id}`} className="flex flex-col gap-3">
                 <h2 id={`leaders-${course.id}`} className="text-subtitle">
                   {course.name}
                 </h2>
-                <PlaceCard row={top[0] ?? null} place={0} openNote={openNote} className="flex-1" />
+                <PlaceCard row={top[0] ?? null} place={0} openNote={openNote} tone={courseTone(index)} className="flex-1" />
                 <Link href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)} scroll={false} className="text-link text-sm">
                   See the full {course.name} board
                 </Link>
