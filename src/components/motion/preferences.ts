@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { startTransition, useEffect, useState } from "react";
 
 /**
  * Whether motion is paused: the reader asks for reduced motion, or turned motion
@@ -25,9 +25,25 @@ export function motionPaused(): boolean {
   );
 }
 
+/**
+ * A browser preference: `server` until mounted, then the real value, applied as
+ * a transition. Not `useSyncExternalStore`: where its server and client values
+ * differ, React renders again synchronously, which hydrates every waiting
+ * Suspense section (a whole lesson) in one long task.
+ */
+function usePreference(subscribe: (onChange: () => void) => () => void, read: () => boolean, server: boolean): boolean {
+  const [value, setValue] = useState(server);
+  useEffect(() => {
+    const sync = () => startTransition(() => setValue(read()));
+    sync();
+    return subscribe(sync);
+  }, [subscribe, read]);
+  return value;
+}
+
 /** Server render and hydration assume paused, so nothing moves before the client knows. */
 export function useMotionPaused(): boolean {
-  return useSyncExternalStore(subscribePaused, motionPaused, () => true);
+  return usePreference(subscribePaused, motionPaused, true);
 }
 
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
@@ -38,7 +54,9 @@ function subscribePointer(onChange: () => void): () => void {
   return () => media.removeEventListener("change", onChange);
 }
 
+const finePointer = () => window.matchMedia(FINE_POINTER).matches;
+
 /** A mouse or trackpad that can hover. Pointer effects never run on touch. */
 export function useFinePointer(): boolean {
-  return useSyncExternalStore(subscribePointer, () => window.matchMedia(FINE_POINTER).matches, () => false);
+  return usePreference(subscribePointer, finePointer, false);
 }
