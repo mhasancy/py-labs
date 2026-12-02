@@ -23,6 +23,7 @@ export function PageHero({
   className,
   testId,
   size = "page",
+  ledeSize = "base",
 }: {
   id: string;
   /** `<Crumbs>`, a server component, so the page brings it. */
@@ -41,6 +42,8 @@ export function PageHero({
   testId?: string;
   /** `headline` only over course names set in `text-page` (Courses). */
   size?: "page" | "headline";
+  /** `lede` for the pages whose staging lede the owner kept (2026-12-01); tool pages stay `base`. */
+  ledeSize?: "lede" | "base";
 }) {
   return (
     <section aria-labelledby={id} data-testid={testId} className={cn("page-head", className)}>
@@ -51,10 +54,13 @@ export function PageHero({
           <h1 id={id} className={size === "headline" ? "text-headline" : "text-page"}>
             {title}
           </h1>
-          {lede ? <div className="head-lede text-base text-muted-foreground">{lede}</div> : null}
-          {facts ? <div className="head-facts text-sm text-muted-foreground">{facts}</div> : null}
-          {actions ? <div className="head-actions">{actions}</div> : null}
-          {children}
+          {/* One block beside the panel, so a tall panel never opens gaps between these. */}
+          <div className="head-body">
+            {lede ? <div className={cn("head-lede text-muted-foreground", ledeSize === "lede" ? "text-lede" : "text-base")}>{lede}</div> : null}
+            {facts ? <div className="head-facts text-sm text-muted-foreground">{facts}</div> : null}
+            {actions ? <div className="head-actions">{actions}</div> : null}
+            {children}
+          </div>
         </div>
         {panel ? <div className="head-panel">{panel}</div> : null}
       </div>

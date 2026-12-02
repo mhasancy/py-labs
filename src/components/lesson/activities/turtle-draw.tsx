@@ -165,8 +165,8 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
       />
       <div className="grid items-start gap-block md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-column">
         {/* Picture on the left; the numbers and the code they write sit beside it. */}
-        <div className="mx-auto w-full max-w-72 space-y-2 md:mx-0 md:w-52">
-          <div>
+        <div className="mx-auto w-full max-w-72 space-y-3 md:mx-0 md:w-72">
+          <div className="rounded-lg border border-border bg-muted p-2">
             <canvas
               ref={canvas}
               width={CANVAS}

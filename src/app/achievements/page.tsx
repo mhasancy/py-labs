@@ -283,6 +283,7 @@ export default async function AchievementsPage() {
     <div className="page-stack">
       <PageHero
         id="achievements-title"
+        className="head-wide head-apart"
         title="Achievements"
         lede={`Each badge marks a piece of the learning you have done. ${NO_XP_NOTE}`}
         actions={

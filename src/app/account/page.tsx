@@ -78,19 +78,20 @@ export default async function AccountPage({
     <div className="page-stack">
       <PageHero
         id="account-title"
-        title="Account and profile"
+        className="head-wide"
+        title="Account & Profile"
         lede={`Member since ${memberSince(user.createdAt)}${user.school ? `, ${user.school}` : ""}.`}
         panel={
-          <div className="flex flex-wrap items-center gap-x-block gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:justify-end">
             <div className="flex min-w-0 items-center gap-4">
               <div
-                className="flex size-12 shrink-0 items-center justify-center rounded-md bg-primary text-subtitle text-primary-foreground"
+                className="flex size-14 shrink-0 items-center justify-center rounded-md bg-primary text-xl font-bold text-primary-foreground"
                 aria-hidden="true"
               >
                 {initials}
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-item" data-testid="text-account-name">
+                <h2 className="truncate text-xl font-bold tracking-tight" data-testid="text-account-name">
                   {user.name}
                 </h2>
                 <div className="flex items-center gap-2" data-testid="text-account-username">
@@ -344,14 +345,14 @@ function SettingsRow({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="frame scroll-mt-16 gap-y-4 border-t border-border py-block first:border-t-0 first:pt-0">
-      <div className="lg:col-span-3">
+    <section aria-labelledby={id} className="frame scroll-mt-16 gap-y-4 border-t border-border py-group first:border-t-0 first:pt-0 lg:gap-x-section">
+      <div className="lg:col-span-4">
         <h2 id={id} className={`scroll-mt-20 text-title ${tone === "danger" ? "text-danger-text" : ""}`}>
           {title}
         </h2>
         {lede ? <p className="max-w-sm text-base text-muted-foreground">{lede}</p> : null}
       </div>
-      <div className="min-w-0 lg:col-span-9">{children}</div>
+      <div className="min-w-0 lg:col-span-8">{children}</div>
     </section>
   );
 }

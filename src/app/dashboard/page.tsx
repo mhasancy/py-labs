@@ -149,16 +149,16 @@ export default async function DashboardPage() {
         ) : null}
 
         {/* The one bold thing on the page: what to do next. */}
-        <div className="field frame gap-y-block rounded-lg p-block lg:items-center" data-testid="dashboard-next">
+        <div className="field frame gap-y-group rounded-lg p-block sm:p-group lg:items-center lg:gap-x-section" data-testid="dashboard-next">
           <div className="lg:col-span-8">
             {nextLesson ? (
               <>
                 <p className="text-base font-semibold">
                   {isNew ? "Start here" : "Continue learning"}, {nextLesson.minutes} min
                 </p>
-                <h2 className="mt-1 text-title">{nextLesson.title}</h2>
-                <p className="max-w-2xl text-base lg:line-clamp-2">{nextLesson.summary}</p>
-                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-4">
+                <h2 className="mt-1 text-page">{nextLesson.title}</h2>
+                <p className="mt-2 max-w-2xl text-base lg:line-clamp-2">{nextLesson.summary}</p>
+                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-block">
                   <Pointer /> {isNew ? "Start your first lesson" : "Continue lesson"}
                 </ButtonLink>
               </>
@@ -168,7 +168,7 @@ export default async function DashboardPage() {
                 <p className="max-w-2xl text-base">
                   You completed all {courseLessons.length} lessons of {course.name} and passed its final exam. Your certificate is ready.
                 </p>
-                <ButtonLink href={certificateHref(course.id)} variant="inverse" className="mt-4" data-testid="button-dashboard-certificate">
+                <ButtonLink href={certificateHref(course.id)} variant="inverse" className="mt-block" data-testid="button-dashboard-certificate">
                   <Award aria-hidden="true" /> View certificate
                 </ButtonLink>
               </>
@@ -178,14 +178,14 @@ export default async function DashboardPage() {
                 <p className="max-w-2xl text-base">
                   You have completed every lesson of {course.name}. Score 80% or more on its final exam to earn the course certificate.
                 </p>
-                <ButtonLink href={finalExamHref(course.id)} variant="inverse" className="mt-4">
+                <ButtonLink href={finalExamHref(course.id)} variant="inverse" className="mt-block">
                   <Pointer /> Take final exam
                 </ButtonLink>
               </>
             )}
           </div>
           <div className="lg:col-span-4">
-            <p className="mb-2 text-sm">
+            <p className="mb-3 text-sm">
               {course.name}, {courseLessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length} of {courseLessons.length} lessons
             </p>
             <Minimap
@@ -199,7 +199,7 @@ export default async function DashboardPage() {
                   done: Boolean(progress.lessons[lesson.id]?.completed),
                 })),
               }))}
-              className="max-w-56 [--mm-gap:0.125rem] [--mm-h:0.1875rem]"
+              className="max-w-56"
             />
           </div>
         </div>

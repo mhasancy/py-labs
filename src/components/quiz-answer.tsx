@@ -344,7 +344,7 @@ export function AnswerInput({ question, value, onChange, disabled = false, label
   switch (question.kind) {
     case "true-false":
       return (
-        <div role="group" aria-labelledby={labelledBy} className="grid gap-2 sm:grid-cols-2">
+        <div role="group" aria-labelledby={labelledBy} className="grid gap-2">
           {[true, false].map((truth, index) => {
             const selected = value !== undefined && "truth" in value && value.truth === truth;
             return (

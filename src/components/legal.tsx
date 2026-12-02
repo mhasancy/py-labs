@@ -151,7 +151,7 @@ export function LegalBox({
           {tag ? <Badge tone={tag.tone ?? "neutral"}>{tag.label}</Badge> : null}
         </div>
       ) : null}
-      <div className={cn("space-y-2 [&>:is(p,ul,ol)]:max-w-[68ch]", tone === "neutral" ? "text-muted-foreground" : "text-foreground")}>{children}</div>
+      <div className={cn("space-y-2 [&>:is(p,ul,ol):not(.grid)]:max-w-[68ch]", tone === "neutral" ? "text-muted-foreground" : "text-foreground")}>{children}</div>
     </div>
   );
 }

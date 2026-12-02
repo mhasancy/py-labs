@@ -21,17 +21,17 @@ export default function NotFound() {
         <p className="mt-3 max-w-xl text-lede text-muted-foreground">
           The address may be outdated, or the page may have moved. You can pick a course or look something up instead.
         </p>
-        <div className="mt-block flex flex-wrap items-center gap-2">
+        <div className="mt-block flex flex-wrap gap-2">
           <ButtonLink href="/courses" size="lg">
             <Pointer /> Browse courses
           </ButtonLink>
           <ButtonLink href="/reference" size="lg" variant="outline">
             <Library aria-hidden="true" /> Reference library
           </ButtonLink>
-          <Link href="/" className="tap inline-flex min-h-8 items-center px-2 text-base font-semibold underline underline-offset-4">
-            Back to the home page
-          </Link>
         </div>
+        <Link href="/" className="tap mt-block inline-flex min-h-8 items-center text-base font-semibold underline underline-offset-4">
+          Back to the home page
+        </Link>
       </div>
     </div>
   );

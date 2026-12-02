@@ -1,6 +1,7 @@
 import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
+import { Award } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
 import { ExamBrief } from "@/components/run-it";
@@ -78,7 +79,7 @@ export default async function FinalExamPage({ params }: Params) {
         signedIn={Boolean(user)}
         action={
           <ButtonLink href={certificateHref(course.id)} variant="outline" size="sm" data-testid="button-final-exam-certificate">
-            Certificate
+            <Award aria-hidden="true" /> Certificate
           </ButtonLink>
         }
       />

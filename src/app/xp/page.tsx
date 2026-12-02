@@ -77,6 +77,7 @@ export default async function XpPage() {
     <div className="page-stack" data-testid="xp-tracker-page">
       <PageHero
         id="xp-title"
+        ledeSize="lede"
         title={data ? `Level ${levelForXp(data.xp)}` : "XP and level"}
         lede="XP rewards verified learning: server-marked quizzes and exams, plus a small step for each lesson you complete. Lifetime XP and your level never go down; season boards start again every four months."
         actions={

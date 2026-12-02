@@ -18,6 +18,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ id: str
     <div className="page-stack">
     <PageHero
       id="verify-title"
+      ledeSize="lede"
       crumbs={<Crumbs items={[{ label: "Certificates", href: "/certificate" }, { label: "Verify" }]} />}
       eyebrow={
         <span className={cn("flex items-center gap-2 text-base font-semibold", result.valid ? "text-success-text" : "text-danger-text")}>

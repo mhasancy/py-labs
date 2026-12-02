@@ -96,7 +96,7 @@ export function LessonJumpNav({
       aria-label="Lesson sections navigation"
       className={cn(
         "lesson-jump sticky z-30 -mx-(--gutter) bg-background px-(--gutter)",
-        "xl:z-0 xl:mx-0 xl:-ml-4 xl:max-h-[calc(100dvh-var(--nav-h)-2rem)] xl:overflow-y-auto xl:px-0",
+        "xl:z-0 xl:mx-0 xl:max-h-[calc(100dvh-var(--nav-h)-2rem)] xl:overflow-y-auto xl:px-0",
         className,
       )}
     >

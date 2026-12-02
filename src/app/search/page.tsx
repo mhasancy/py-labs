@@ -40,8 +40,9 @@ export default async function SearchPage({
   }
 
   return (
-    <div className="page-stack">
-      <section aria-labelledby="search-title" className="space-y-block">
+    <div className="space-y-10">
+      {/* Spacing as on staging (owner, 2026-12-01): 40px between blocks, not the page-stack rhythm. */}
+      <section aria-labelledby="search-title" className="space-y-4">
         <h1 id="search-title" className="text-page">
           Find your next answer
         </h1>
@@ -52,7 +53,7 @@ export default async function SearchPage({
           <div className="relative min-w-0 flex-1">
             <Search
               size={20}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
@@ -60,7 +61,8 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={query}
-              className={cn(inputClass, "h-12 pl-affix text-base pointer-fine:h-12")}
+              // The staging field (owner, 2026-12-01): as tall as the button, larger text, the soft edge.
+              className={cn(inputClass, "h-14 border-border pl-12 text-lg pointer-fine:h-14")}
               placeholder="Lists, print, try and except..."
               data-testid="input-search"
             />
@@ -83,7 +85,7 @@ export default async function SearchPage({
       ) : null}
 
       {query && results.length > 0 ? (
-        <section aria-labelledby="search-results" className="space-y-section">
+        <section aria-labelledby="search-results" className="space-y-10">
           <h2 id="search-results" className="text-title" aria-live="polite">
             <span className="font-semibold tabular-nums text-foreground">{results.length}</span> result
             {results.length === 1 ? "" : "s"} for “{query}”
@@ -91,14 +93,14 @@ export default async function SearchPage({
           {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
             const matches = groups.get(kind) ?? [];
             return matches.length ? (
-              <section key={kind} aria-labelledby={`search-${kind}`} className="frame gap-y-2">
-                <h3 id={`search-${kind}`} className="text-subtitle lg:col-span-3">
+              <section key={kind} aria-labelledby={`search-${kind}`} className="grid gap-x-16 gap-y-2 lg:grid-cols-[12rem_minmax(0,1fr)]">
+                <h3 id={`search-${kind}`} className="text-subtitle">
                   {LABELS[kind]} <span className="text-base font-normal tabular-nums text-muted-foreground">{matches.length}</span>
                 </h3>
-                <ul className="border-b border-border-subtle lg:col-span-9">
+                <ul className="border-b border-border-subtle">
                   {matches.map((result) => (
                     <li key={`${result.kind}-${result.id}`} className="border-t border-border-subtle">
-                      <Link href={result.href} className="row-link block py-3 hover:bg-muted">
+                      <Link href={result.href} className="row-link block py-4 hover:bg-muted">
                         <span className="flex flex-wrap items-baseline gap-x-4">
                           <span className={cn("text-item", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
                             {result.title}

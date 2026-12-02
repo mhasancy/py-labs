@@ -34,18 +34,19 @@ export function CourseCard({
   return (
     <div
       className={cn(
-        "frame w-full gap-y-block py-4 sm:py-block lg:items-start",
+        // The staging card, as the owner asked (2026-12-01): 5 / 7, the modules given the room.
+        "grid w-full gap-x-16 gap-y-10 py-12 sm:py-16 lg:grid-cols-12 lg:items-center",
         open ? null : "border-t border-dashed border-border",
       )}
       data-testid={`course-card-${course.id}`}
       aria-labelledby={`course-${course.id}-title`}
       role="group"
     >
-      <div className="flex flex-col items-start gap-4 lg:col-span-6">
+      <div className="flex flex-col items-start gap-5 lg:col-span-5">
         <div>
           <p className="text-base">{open ? course.badge : "Coming soon"}</p>
           <ViewTransition name={`course-title-${course.id}`} default="none" share="auto">
-            <Heading id={`course-${course.id}-title`} className="mt-1 w-fit text-page">
+            <Heading id={`course-${course.id}-title`} className="mt-1 w-fit text-headline">
               {course.name}
             </Heading>
           </ViewTransition>
@@ -72,7 +73,7 @@ export function CourseCard({
       </div>
 
       {open ? (
-        <ul className="grid content-start gap-x-column sm:grid-cols-2 lg:col-span-6" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
+        <ul className="grid content-start gap-x-8 sm:grid-cols-2 lg:col-span-7" aria-label={`Modules in ${course.name}`} data-course-tone={tone}>
           {modules.map((unit) => (
             <li key={unit.id} className="sheet-line">
               <Link

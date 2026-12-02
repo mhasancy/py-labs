@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
-import Link from "@/components/link";
+import { BookOpen } from "lucide-react";
 import { LessonLab } from "@/components/lab/lesson-lab";
 import { ButtonLink, Progress } from "@/components/ui";
 import { PageHero, PrevNext } from "@/components/run-it";
@@ -66,6 +66,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
   return (
     <div className="page-stack">
       <PageHero
+        className="head-low"
         id="lesson-lab-title"
         crumbs={
           <Crumbs
@@ -77,13 +78,11 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
           />
         }
         title={`${lesson.title} Lab`}
-        lede={
-          <p>
-            {`${tasks.length} tasks, easy to hard. Hints come one at a time and you can see each answer. `}
-            <Link href={lessonHref(lesson.id)} className="text-link font-medium text-foreground">
-              Open the lesson
-            </Link>
-          </p>
+        lede={`${tasks.length} tasks, easy to hard. Hints come one at a time and you can see each answer.`}
+        actions={
+          <ButtonLink href={lessonHref(lesson.id)} variant="outline" size="sm">
+            <BookOpen aria-hidden="true" /> Open the lesson
+          </ButtonLink>
         }
         panel={
           user ? (

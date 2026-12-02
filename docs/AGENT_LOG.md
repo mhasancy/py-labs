@@ -23,6 +23,171 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Exam Certificate button matches Open the lesson
+
+- **Agent:** Claude Code (Sonnet 5.5), redesign-claude.
+- **Goal:** Final exam Certificate button looks like the lab's Open the lesson button.
+- **Files changed:** `src/components/run-it/exam-brief.tsx` (action renders in the hero `actions` row below the facts, not inline with them), `src/app/exam/final/[courseId]/page.tsx` (Award icon added).
+- **Rationale:** Same variant and size already; the difference was the icon and the placement. Every `ExamBrief` action moves with it. Follow-up: `head-foot-actions` in `src/app/trace.css` (applied by `ExamBrief`) pushes the action row to the foot of the head, level with the panel's last line, at 64rem and up.
+- **Risks:** Other ExamBrief callers that pass `action` also move. Not checked in a browser.
+- **Rollback:** Put `{action}` back after the `</dl>` and drop the icon and `actions` prop.
+- **Evidence:** None run (owner: no checking).
+
+## 2026-12-02: Quiz questions stack in one column
+
+- **Agent:** Claude Code (Sonnet 5.5), redesign-claude.
+- **Goal:** Quiz prompt, program and answers sit vertically, never side by side.
+- **Files changed:** `src/components/quiz-runner.tsx` (single-column grid, unused `hasProgram` import dropped), `src/components/quiz-answer.tsx` (true/false buttons stack).
+- **Rationale:** Owner asked for vertical quizzes; the two-column program/answers split was removed rather than gated by width.
+- **Risks:** Long programs push answers lower on short screens. Not checked in a browser.
+- **Rollback:** Restore the `lg:grid-cols-2` conditional in quiz-runner and `sm:grid-cols-2` on the true/false group.
+- **Evidence:** None run (owner: no checking).
+
+## 2026-12-02: Identify unused and avoidable calls
+
+- **Agent:** Codex, redesign-claude.
+- **Goal:** Identify unused interfaces and redundant database, storage and background work.
+- **Files changed:** Extended [server call inventory](SERVER_CALL_INVENTORY.md#unused-and-avoidable-calls) with findings and source references.
+- **Rationale:** Separate unused exports from work that actually runs during a render, action or job.
+- **Risks:** External and operator consumers may exist outside this repository.
+- **Rollback:** Remove the unused-call section and its two checklist items, this entry and the corresponding testing evidence paragraph.
+- **Evidence:** [Call-site review](TESTING_EVIDENCE.md#unused-call-review).
+
+## 2026-12-02: Inventory server, database and storage calls
+
+- **Agent:** Codex, branch redesign-claude.
+- **Goal:** Trace the site's render, action, HTTP, storage and background call paths.
+- **Files changed:** Added [server call inventory](SERVER_CALL_INVENTORY.md) and recorded the source checks.
+- **Rationale:** The route matrix identifies inherited layout reads separately from page-specific work. The action and database indexes link to implementation sites.
+- **Risks:** Conditional branches, cached layouts and production traffic determine actual call volumes. Source lines can drift.
+- **Rollback:** Remove SERVER_CALL_INVENTORY.md and the matching dated entries in AGENT_LOG.md and TESTING_EVIDENCE.md.
+- **Evidence:** [Inventory coverage](TESTING_EVIDENCE.md#2026-12-02-server-call-inventory).
+
+## 2026-12-01: Signed-in Home hero centred in its field
+
+- **Agent:** Claude Code (Opus 4.1), branch redesign-claude
+- **Goal:** Owner: the signed-in Home hero (Pick up where you stopped) was not centred vertically.
+- **Files changed:** src/app/flow.css (`.today` `align-content: end` to `center`).
+- **Rationale:** `.today` is a grid with `min-height`, so `align-content: end` pinned the whole hero to the bottom of the field. Centring splits the space evenly. The guest hero (`.hero-copy`) is untouched.
+- **Risks:** None; only the signed-in hero's vertical placement changes.
+- **Rollback:** Revert the `.today` hunk.
+- **Evidence:** Verified with a temporary local session at 1366x700: frame 55px above and 55px below, `alignContent: center`; ui-rules, theme-tokens and page-smoke suites pass.
+
+## 2026-12-01: Home loop sentence gets room between its lines
+
+- **Agent:** Claude Code (Opus 4.1), branch redesign-claude
+- **Goal:** Owner: the "A for loop takes one item at a time..." sentence read too tight.
+- **Files changed:** src/app/flow.css (`.story-quote` gains `line-height: 1.14`; it had no leading of its own and inherited `text-headline`'s 1.02, a display-title ratio).
+- **Rationale:** The class sets size only; a running sentence needs looser leading than a headline. Kept the `text-headline` size the owner drew, changed only the leading, at both breakpoints.
+- **Risks:** Only the Home loop quote's height changes.
+- **Rollback:** Revert the `.story-quote` hunk.
+- **Evidence:** 32px/36.48px at 1366 and 34px/38.76px at 390, ratio 1.14 on both; ui-rules, theme-tokens and page-smoke suites pass.
+
+## 2026-12-01: Home Run button fits its longest label
+
+- **Agent:** Claude Code (Opus 4.1), branch redesign-claude
+- **Goal:** Owner: the Home write/run/fix demo's button looked wrong once it read Start again.
+- **Files changed:** src/app/flow.css (`.wrf-run` gains `padding-inline: 0.75rem` and `white-space: nowrap`; `.wrf-bar` inline padding evened to `1rem`, was `1rem 0.5rem`).
+- **Rationale:** The button had only `min-width: 6rem` and no inline padding, so the longer label sat flush against the window's right edge and its rounded corner. Padding sized by the label, bar padding made symmetric.
+- **Risks:** None beyond the bar's spacing.
+- **Rollback:** Revert the flow.css hunks.
+- **Evidence:** ui-rules and theme-tokens suites pass; measured at 1366x700 in the browser, button 17px from the window edge with 12px inline padding.
+
+## 2026-12-01: Module Lab and 404 links placed as on staging
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner: put the marked links back where staging (277aa47) had them.
+- **Files changed:** src/app/lab/module/[moduleId]/page.tsx (Open the module lessons is again a small outline button with a book icon under the lede, which regains its second sentence; new `head-low` head puts the progress panel level with that button, rules in src/app/trace.css); src/app/not-found.tsx (Back to the home page on its own line under the buttons); src/app/lab/[lessonId]/page.tsx (Open the lesson as the same outline button, `head-low` head).
+- **Rationale:** Staging placement, redesign type and spacing roles kept.
+- **Risks:** None beyond layout.
+- **Rollback:** Revert both hunks.
+- **Evidence:** typecheck plus ui-rules, theme-tokens and page-smoke suites, see TESTING_EVIDENCE.md.
+
+## 2026-12-01: Worked example columns sized by the code
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner: wide worked-example code must show without sideways scrolling; the prediction panel may shrink and its buttons may stack again.
+- **Files changed:** src/components/lesson/reading.tsx (codeColumns helper; code of 44 characters or less keeps the even 1fr/1fr split, wider code goes back to 2fr/1fr from lg).
+- **Rationale:** Short snippets keep the side-by-side prediction buttons; long ones get the room their lines need.
+- **Risks:** A line wider than about 70 characters can still scroll sideways at 1024px; long snippets keep the editor's finite vertical viewport.
+- **Rollback:** Revert the reading.tsx hunk.
+- **Evidence:** typecheck plus ui-rules, theme-tokens and page-smoke suites, see TESTING_EVIDENCE.md.
+
+## 2026-12-01: Lesson card activities laid out as on staging
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner: the Meet Python cards and the Python is all around you list looked badly spaced; restore staging (277aa47).
+- **Files changed:** src/components/lesson/activities/index.tsx (card icon beside a text-item title with gap-3, space-y-1.5; space-y-section between the cards and the more list, owner asked for more room; more list space-y-4, gap-x-8, rows py-4 with space-y-1, row body text-sm).
+- **Rationale:** Staging stacks icon, title and body with smaller titles; the redesign put a subtitle-size title beside the icon and tightened the rows. Redesign colours and type roles kept.
+- **Risks:** Every cards activity in every lesson changes with it.
+- **Rollback:** Revert the index.tsx hunk.
+- **Evidence:** ui-rules, theme-tokens and page-smoke suites, see TESTING_EVIDENCE.md.
+
+## 2026-12-01: Predict-first buttons side by side
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner: put Check my prediction and Just show the output on one line, narrowing the code editor if needed.
+- **Files changed:** src/components/lesson/reading.tsx (worked example code and prediction columns 2fr/1fr to 1fr/1fr from lg).
+- **Rationale:** The prediction panel was too narrow for both buttons; an even split gives it room without changing the buttons.
+- **Risks:** Long code lines in a worked example scroll sideways sooner.
+- **Rollback:** Revert the reading.tsx hunk.
+- **Evidence:** ui-rules, theme-tokens and page-smoke suites, see TESTING_EVIDENCE.md.
+
+## 2026-12-01: Turtle canvas at its staging size
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner: give the lesson turtle drawing canvas the size it had on staging (277aa47).
+- **Files changed:** src/components/lesson/activities/turtle-draw.tsx (picture column back to md:w-72 with space-y-3, canvas back in its rounded bordered muted frame with p-2).
+- **Rationale:** The redesign narrowed the picture column to md:w-52 and dropped the frame; staging values restored as they were. Sliders, code and challenges keep the redesign styling.
+- **Risks:** A wider picture column leaves less room for the sliders and code at md to lg widths.
+- **Rollback:** Revert the turtle-draw.tsx hunk.
+- **Evidence:** ui-rules, theme-tokens and page-smoke suites, see TESTING_EVIDENCE.md.
+
+## 2026-12-01: Courses sheets as on staging, Home's footer everywhere
+
+- **Agent:** Claude Code (Sonnet 5.5), branch redesign-claude
+- **Goal:** Owner: on Courses keep the full colour sheets but give each course the staging (277aa47) content, drop the three course rows at the top, centre each course on every screen as at 1366x768, and close every page with Home's footer.
+- **Task list:**
+  - [x] Course card back to 277aa47; module names at the staging size
+  - [x] Remove the course rows under the Courses hero
+  - [x] Centre the course in its sheet at every height
+  - [x] Full footer and wordmark on every page; compact footer CSS removed
+  - [x] "Not sure where to start?" rows as on staging (14rem term, row padding `panel`), on a 4 / 8 frame with the list one column in (where staging had it), so "placement exam" stays on one line
+  - [x] Owner follow-up: the card exactly as staging, its 12-column 5 / 7 grid and staging gaps (`gap-x-16 gap-y-10 py-12 sm:py-16`, `gap-5`, `gap-x-8`), allowed by name in `ui-rules.test.ts`
+  - [x] Owner follow-up: a lesson's facts line ("Module 1, lesson 1 ...") sits level with the last "What you will learn" line (new `head-foot` on `PageHero`, `trace.css`; text bottoms measured equal on localhost); the box CodeMirror drew around a matching bracket is gone in every editor (`globals.css`)
+  - [x] Owner follow-up: lessons spaced as on staging from `xl`: rail 11.5rem with a 2.5rem gap (was 3 / 12 columns), rail starting level with the first section, the rail's `-ml-4` pull removed, after-lesson blocks at 14rem, sections 64px / 80px from `sm` with 40px under the head (`trace.css`, `lesson-body.tsx`, `jump-nav.tsx`); measured on localhost at 1366x610: rail 48 to 232px, text from 272px, as on staging
+  - [x] Owner follow-up: `PageHero` wraps lede, facts, actions and children in one `head-body`, so a panel taller than the lede no longer opens a gap before the facts and actions (module page: facts 12px and buttons 24px under the lede, was below the panel); Lab, Quizzes and Docs measured unchanged
+  - [x] Owner follow-up: on every course page each module's lesson list starts a column further left (module rows 5 / 7, were 6 / 6), named in the frame exception of `ui-rules.test.ts`; measured on localhost at 1366x610, all six lists at the same left edge
+  - [x] Owner follow-up: certificate pages spaced as on staging, fonts unchanged: course certificate checks (`space-y-10`, rows `py-4`, cards `gap-x-16 gap-y-8`, `mt-1`/`mt-4`/`mt-5` steps) and the earned certificate (`p-6 sm:p-12`, `gap-10`), the certificates list (`space-y-8`, `gap-6`), the verify page (`space-y-5`, `gap-10`); exceptions by name in `ui-rules.test.ts`. Course certificate views not seen in a browser: they need a signed-in learner
+  - [x] Owner follow-up: Drive laid out like the live site (pylabs.mahadi.net/files, viewed in the owner's Chrome) in this theme: head 7 / 5 (`head-wide`), quota panel with the used line at `text-item` and Files, Space left and Per file apart; below it one column, Add a file, accepted types (always shown, not folded in a `details`), Your files, Shared with you (was files 8 / uploader 4). Not seen locally: the page needs a signed-in learner
+  - [x] Owner follow-up: Achievements (signed in) head as on staging, 7 / 5 with the progress panel at the foot of the head (`head-wide`), and a section (56px) between the head and the first group (new `.page-head.head-apart`, `trace.css`). Not seen in a browser: the panel shows only to a signed-in learner
+  - [x] Owner follow-up: Account head as on staging ("Account & Profile", 56px initials, 20px bold name, chip and buttons to the right, `head-wide`); settings rows 4 / 8 with a section gap between title and content (`lg:gap-x-section`, rows `py-group`); page-smoke heading assertion updated. Not seen in a browser: the page needs a signed-in learner
+  - [x] Owner follow-up: Dashboard "Start here" field: lesson title at `text-page` (48px; staging had `text-headline`, local had `text-title`), named in the heading `ONE_OFF` list; more room in the field (`sm:p-group`, `lg:gap-x-section`, `gap-y-group`, button `mt-block`, label `mb-3`); its course map back to staging's lines (5px bars, 3px gaps: the 3px / 2px override removed). Not seen in a browser: the page needs a signed-in learner
+  - [x] Owner follow-up: Privacy and Terms: staging's 4.5rem between the clause rail and the text (`trace.css` `.legal-grid`), and a grid inside a `LegalBox` uses the box's whole width (the 68ch cap now skips `.grid`, `legal.tsx`); measured on localhost at 1366x610, gap 72px on both pages
+  - [x] Owner follow-up: Docs head as on staging, 7 / 5 with the search panel at the foot of the title and lede (new `PageHero` `head-wide`, `trace.css`), field with the soft edge and 14px text from `md`; measured on localhost at 1366x610
+  - [x] Owner report: Google sign-in missing on localhost. Not a code change: the button renders only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set, and `.env.local` has neither
+  - [x] Owner follow-up: Leaderboard lede drops the "Season board." prefix on the live season (All time and Final standings keep theirs); page-smoke assertion updated
+  - [x] Owner follow-up: Search spaced as on staging (title to form 16px, blocks 40px apart, group name in a 12rem column, rows `py-4`), and the search field as on staging (56px as tall as the button, icon 16px in and centred, 18px text, `border-border`); measured on localhost at 1366x610, offsets within 1px of staging, rule exceptions by name
+  - [x] Owner follow-up: Cheat sheets list at staging sizes (sheet name 20px bold, intro 16px, rows `py-4`) and staging's 40px before the first row (`lines-apart`, `trace.css`); measured on localhost at 1366x610, rule exceptions by name in `ui-rules.test.ts`
+  - [x] Owner follow-up: Reference group pages (`/reference/[category]`) list one entry a row as on staging, name, signature and summary in columns from `lg` (12rem, 4fr, 5fr), spacing from the scale; a long name wraps in its column, after an underscore where it can (`<wbr>`), so no name runs into its signature (all seven groups checked on localhost at 1366x610, no cell overflow or overlap); page-smoke assertion follows the "Browse / by group" break
+  - [x] Owner follow-up: Reference "Browse by group" heading breaks before "by group" from `lg` (one line on phones)
+  - [x] Owner follow-up: Reference "Browse by group" names at the staging size (18px bold, `text-item`, was `text-subtitle`)
+  - [x] Owner follow-up: the playground editor and its gutter on `--popover`, the ground of the output pane, instead of `--code-ground` (`globals.css`, scoped to `.playground-editor-pane`); measured on localhost in dark, both `rgb(18, 36, 19)`
+  - [x] Owner follow-up: on every `PageHero` with a panel, the panel stands beside the lede as on the Lab (title row 1, lede and panel row 2, both starting on the same top line, facts and actions below), not beside the actions (`trace.css`); checked on /quizzes and /lab
+  - [x] Owner follow-up: the "Next" band back on every page with a next stop, as on staging (`next-band.tsx`); `closesInFull` removed from `lib/flow.ts`, no longer used
+  - [x] Owner follow-up: Lab page spacing as staging: root `space-y-10` (every block 40px apart) instead of `page-stack`, head without its rule through a new `.page-head.head-bare` (`trace.css`); measured on localhost at 1366x610, all gaps 40px, callout 128px and tabs 44px as on staging
+  - [x] Owner follow-up: Lab module rows exactly as staging (12-column 4 / 8, one-column lesson list, `text-lg` lesson names, staging gaps and ticks), allowed by name in `ui-rules.test.ts`; module, header, list and row boxes measured equal to staging at 1366x610
+  - [x] Owner follow-up: Lab "Sign in to use the Lab" callout as on staging (`p-5 sm:p-6`, `gap-4`, title `text-xl font-bold tracking-tight`, text `mt-1 max-w-2xl`), allowed by name in `ui-rules.test.ts`
+  - [x] Owner follow-up: Lab title breaks after "by" as on staging (`app/lab/page.tsx`)
+  - [x] Owner follow-up: the page-head panel placed as on staging, at the foot of the title and lede (`align-items: end`) with a 4rem column gap, for every `PageHero` with a panel (`trace.css`); `FactList` rows ruled as on staging (rule over each row and under the last, `py-2`) and the hero panel back to a 1.5 line, so the list stands exactly as tall as the lede beside it (measured on /lab at 1366x610: both 159 to 283px)
+  - [x] Owner follow-up: page-head ledes at the staging `text-lede` size (17 to 20px, line 1.55) through a new `PageHero` `ledeSize="lede"`, on the nine heroes that had it on staging (certificate verify, Courses, Lab, Leaderboard, module, Quizzes, reference entry, XP, lesson); pages that were `compact` on staging keep `text-base`
+  - [x] Owner follow-up: "Not sure where to start?" exactly as staging (12-column 5 / 7, `gap-x-16 gap-y-10`, rows `gap-x-8 py-5`, `font-bold` term, `leading-relaxed` body), allowed by name in `ui-rules.test.ts`
+- **Files changed:** `components/course-card.tsx`, `app/courses/page.tsx`, `app/flow.css`, `components/shell/footer-frame.tsx`, `tests/ui-rules.test.ts`. Not committed yet.
+- **Rationale:** The card's staging content and layout is what the owner liked; the owner asked for the exact staging card, so it is exempted from the frame and spacing rules by name rather than fitted to `frame` 6 / 6. `align-content: start` had pinned the course to the top of tall sheets. The next-page band still follows `closesInFull`, so only the footer changed.
+- **Risks:** The card is the one place off `frame` and the spacing scale. Work pages now end on a tall footer.
+- **Rollback:** revert the commit that carries this entry.
+- **Evidence:** none recorded; checked by hand on the dev server (1366x768, 1920x1080, 2560x1440).
+
 ## 2026-12-01: Home restored, the scale taken from Home
 
 - **Agent:** Claude Code (Opus 5.5), branch redesign-claude

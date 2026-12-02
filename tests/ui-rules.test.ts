@@ -113,29 +113,65 @@ describe("type and space", () => {
   const system = styles.find(file => file.name === "app/system.css")!.text;
 
   it("sets every text in a role of the scale", () => {
-    expect(offenders(name => /^text-(?:[23]xs|md|lg|[2-9]?xl|work|hero|close)$/.test(name))).toEqual([]);
+    // The Lab's sign-in callout keeps its staging title (owner, 2026-12-01).
+    expect(offenders(name => /^text-(?:[23]xs|md|lg|[2-9]?xl|work|hero|close)$/.test(name), ["app/lab/page.tsx text-xl", "app/lab/page.tsx text-lg", "app/cheatsheets/page.tsx text-xl", "app/search/page.tsx text-lg", "app/account/page.tsx text-xl"])).toEqual([]);
     // A chip of code inside a sentence follows the sentence's size.
     expect(offenders(name => /^text-\[[\d.]/.test(name), ["components/python-code.tsx text-[0.9em]"])).toEqual([]);
   });
   it("leaves line height and tracking to the role", () => {
-    expect(offenders(name => /^leading-(?!none$|loose$)/.test(name))).toEqual([]);
+    // Courses keeps the staging "Not sure where to start?" rows (owner, 2026-12-01).
+    expect(offenders(name => /^leading-(?!none$|loose$)/.test(name), ["app/courses/page.tsx leading-relaxed", "app/lab/page.tsx leading-relaxed", "app/lab/page.tsx leading-snug", "app/cheatsheets/page.tsx leading-snug"])).toEqual([]);
     // A one-time code is read digit by digit.
-    expect(offenders(name => /^tracking-/.test(name), ["components/forgot-form.tsx tracking-[0.4em]", "components/phone-form.tsx tracking-[0.35em]"])).toEqual([]);
+    expect(offenders(name => /^tracking-/.test(name), ["components/forgot-form.tsx tracking-[0.4em]", "components/phone-form.tsx tracking-[0.35em]", "app/lab/page.tsx tracking-tight", "app/cheatsheets/page.tsx tracking-tight", "app/account/page.tsx tracking-tight"])).toEqual([]);
   });
   it("uses one emphasis weight: a title brings its own, everything else is semibold", () => {
-    expect(offenders(name => /^font-(?:bold|extrabold|black)$/.test(name))).toEqual([]);
+    expect(offenders(name => /^font-(?:bold|extrabold|black)$/.test(name), ["app/courses/page.tsx font-bold", "app/lab/page.tsx font-bold", "app/cheatsheets/page.tsx font-bold", "app/account/page.tsx font-bold"])).toEqual([]);
   });
   it("takes every space from the scale: 2 to 16px inside a component, a named step between things", () => {
     const space = /^(?:gap|gap-x|gap-y|space-x|space-y|p[xytblrse]?|m[xytblrse]?)-(.+)$/;
     const inside = new Set(["0", "px", "0.5", "1", "1.5", "2", "3", "4", "auto"]);
     const between = new Set(["panel", "block", "group", "section", "band", "column", "affix", "gutter"]);
+    // The course card keeps the staging spacing by the owner's decision (2026-12-01).
+    const stagingCard = [
+      ...["gap-x-16", "gap-y-10", "py-12", "py-16", "sm:py-16", "gap-5", "gap-x-8"].map(name => `components/course-card.tsx ${name}`),
+      ...["gap-x-16", "gap-y-10", "gap-x-8", "py-5"].map(name => `app/courses/page.tsx ${name}`),
+      ...["p-5", "sm:p-6", "p-6", "gap-x-16", "py-8", "py-2.5", "space-y-10"].map(name => `app/lab/page.tsx ${name}`),
+      ...["space-y-10", "gap-x-16", "pl-12"].map(name => `app/search/page.tsx ${name}`),
+      "app/account/page.tsx gap-x-5",
+      // The lesson keeps its staging section rhythm (owner, 2026-12-01).
+      "components/lesson/lesson-body.tsx space-y-16",
+      "components/lesson/lesson-body.tsx pt-6",
+      "components/lesson/lesson-body.tsx sm:space-y-20",
+      "components/lesson/lesson-body.tsx space-y-20",
+      "components/lesson/lesson-body.tsx xl:pt-10",
+      "components/lesson/lesson-body.tsx pt-10",
+      // The certificate pages keep their staging spacing (owner, 2026-12-01).
+      "app/certificate/[courseId]/page.tsx space-y-10",
+      "app/certificate/[courseId]/page.tsx gap-x-16",
+      "app/certificate/[courseId]/page.tsx gap-y-8",
+      "app/certificate/[courseId]/page.tsx mt-5",
+      "app/certificate/[courseId]/page.tsx gap-2.5",
+      "app/certificate/[courseId]/page.tsx space-y-8",
+      "app/certificate/[courseId]/page.tsx gap-10",
+      "app/certificate/[courseId]/page.tsx p-6",
+      "app/certificate/[courseId]/page.tsx sm:p-12",
+      "app/certificate/[courseId]/page.tsx p-12",
+      "app/certificate/[courseId]/page.tsx gap-6",
+      "app/certificate/[courseId]/page.tsx gap-x-10",
+      "app/certificate/[courseId]/page.tsx gap-y-6",
+      "app/certificate/page.tsx space-y-8",
+      "app/certificate/page.tsx gap-6",
+      "app/certificate/verify/page.tsx space-y-5",
+      "app/certificate/verify/page.tsx gap-10",
+    ];
     expect(offenders(name => {
       const step = name.match(space)?.[1];
       return step !== undefined && /^[\d[]|^[a-z]+$/.test(step) && !inside.has(step) && !between.has(step) && !/^\[(?:calc|var|env)/.test(step);
-    })).toEqual([]);
+    }, stagingCard)).toEqual([]);
   });
   it("takes every corner and shadow from the scale", () => {
-    expect(offenders(name => /^rounded(?:-[trblse]{1,2})?(?:-(?:xl|2xl|3xl|4xl)|-\[.*\])?$/.test(name) && !/^rounded-[trblse]{1,2}$/.test(name))).toEqual([]);
+    // The Lab keeps its staging task ticks (owner, 2026-12-01).
+    expect(offenders(name => /^rounded(?:-[trblse]{1,2})?(?:-(?:xl|2xl|3xl|4xl)|-\[.*\])?$/.test(name) && !/^rounded-[trblse]{1,2}$/.test(name), ["app/lab/page.tsx rounded-[1px]"])).toEqual([]);
     expect(offenders(name => /^shadow-(?!card$|none$|xs$)[a-z0-9]+$/.test(name))).toEqual([]);
   });
   it("switches Tailwind's own sizes off, so one off the scale cannot compile", () => {
@@ -171,6 +207,7 @@ describe("hierarchy", () => {
   const ONE_OFF = [
     "app/page.tsx h2 display", // the closing line of Home
     "app/page.tsx h3 headline", // a course on its own sheet
+    "app/dashboard/page.tsx h2 page", // the next lesson on its field, larger than a section (owner, 2026-12-01)
     "components/quiz-runner.tsx h1 item", // the thin bar over a running quiz: the question is the page
   ];
   it("gives each heading level its own steps", () => {
@@ -194,9 +231,10 @@ describe("hierarchy", () => {
 describe("frame", () => {
   it("puts every page on one grid with three inner lines", () => {
     // The page grid is `frame` (trace.css): 3 / 9, 6 / 6 and 8 / 4, with a 2rem gap.
-    expect(find(code, /lg:grid-cols-12|xl:grid-cols-12/)).toEqual([]);
+    // The course card keeps the staging 5 / 7 card by the owner's decision (2026-12-01).
+    expect(find(code, /lg:grid-cols-12|xl:grid-cols-12/, ["components/course-card.tsx", "app/courses/page.tsx", "app/lab/page.tsx"])).toEqual([]);
     // Two grids of their own, two columns wide, inside a panel and the footer.
-    expect(find(code, /(?:lg|xl):col-span-(?:1|2|5|7|10|11)(?!\d)/, ["components/lesson/activities/turtle-draw.tsx", "components/shell/site-footer.tsx"])).toEqual([]);
+    expect(find(code, /(?:lg|xl):col-span-(?:1|2|5|7|10|11)(?!\d)/, ["components/lesson/activities/turtle-draw.tsx", "components/shell/site-footer.tsx", "components/course-card.tsx", "app/courses/page.tsx", "app/course/[courseId]/page.tsx"])).toEqual([]);
   });
   it("sets the head of a page with PageHero, so its rhythm is one", () => {
     expect(find(code, /className="[^"]*(?<![\w-])page-head(?![\w-])/, ["components/run-it/page-hero.tsx"])).toEqual([]);

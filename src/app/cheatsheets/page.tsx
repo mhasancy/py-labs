@@ -30,7 +30,8 @@ export default function CheatSheetsPage() {
         title="Python cheat sheets"
         lede={`One page of syntax per module: ${CHEATSHEET_CARDS.length} sheets, ${STATS.cheatsheetRows} rows. Keep one open while you write code.`}
       />
-      <ol className="lines" aria-label="Cheat sheets">
+      {/* Sizes and the 40px before the first row as on staging (owner, 2026-12-01). */}
+      <ol className="lines lines-apart" aria-label="Cheat sheets">
         {CHEATSHEET_CARDS.map((sheet, index) => (
           <li key={sheet.moduleId} className="line">
             <span className="line-no pl-3" aria-hidden="true">
@@ -38,15 +39,15 @@ export default function CheatSheetsPage() {
             </span>
             <Link
               href={`/cheatsheet/${sheet.moduleId}`}
-              className="line-hit grid gap-x-column gap-y-1 py-3 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)_auto] lg:items-baseline"
+              className="line-hit grid gap-x-column gap-y-1 py-4 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)_auto] lg:items-baseline"
             >
               <span>
-                <h2 className="text-item">
+                <h2 className="text-xl leading-snug font-bold tracking-tight">
                   {sheet.moduleTitle}
                   <span className="sr-only">, cheat sheet</span>
                 </h2>
               </span>
-              <span className="text-sm text-muted-foreground">{sheet.intro}</span>
+              <span className="text-base text-muted-foreground">{sheet.intro}</span>
               <span className="text-sm tabular-nums text-muted-foreground lg:min-w-20 lg:text-right">{sheet.rows} rows</span>
             </Link>
           </li>

@@ -40,10 +40,19 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
   const total = STATS.labTasks + capstoneIds.length;
 
   return (
-    <div className="page-stack">
+    <div className="space-y-10">
+      {/* As on staging (owner, 2026-12-01): every block 40px apart, no rule under the head; not the page-stack rhythm. */}
       <PageHero
         id="lab-title"
-        title="Learn Python by writing Python"
+        className="head-bare"
+        ledeSize="lede"
+        title={
+          <>
+            Learn Python by
+            <br />
+            writing Python
+          </>
+        }
         lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a capstone. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP."
         panel={
           <FactList
@@ -60,13 +69,14 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
       {!user ? (
         <section
           aria-labelledby="lab-sign-in"
-          className="stack-near field flex flex-col gap-3 rounded-lg px-panel py-4 sm:flex-row sm:items-center sm:justify-between"
+          // As on staging (owner, 2026-12-01).
+          className="field flex flex-col gap-4 rounded-lg p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
         >
           <div>
-            <h2 id="lab-sign-in" className="text-subtitle">
+            <h2 id="lab-sign-in" className="text-xl font-bold tracking-tight">
               Sign in to use the Lab
             </h2>
-            <p className="max-w-3xl text-base">
+            <p className="mt-1 max-w-2xl text-base">
               Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the playground stay
               open without one.
             </p>
@@ -77,7 +87,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
         </section>
       ) : null}
 
-      <div className="stack-near stack-lead">
+      <div>
         <nav aria-label="Filter by task type" data-testid="lab-kind-filter">
           <ul className="tabs">
             {[undefined, ...LAB_TASK_KINDS].map((value) => (
@@ -120,16 +130,16 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                   return (
                     <li key={courseModule.id}>
                       <article
-                        className="frame gap-y-4 border-t border-border py-block first:border-t-0"
+                        className="grid gap-x-16 gap-y-4 border-t border-border py-8 first:border-t-0 lg:grid-cols-12"
                         data-testid={`lab-module-${courseModule.id}`}
                         aria-labelledby={`lab-module-${courseModule.id}-title`}
                       >
-                        <header className="space-y-2 lg:col-span-3">
-                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-subtitle">
+                        <header className="space-y-2 lg:col-span-4">
+                          <h3 id={`lab-module-${courseModule.id}-title`} className="text-lg font-bold tracking-tight">
                             <span className="sr-only">Module {index + 1}: </span>
                             {courseModule.title}
                           </h3>
-                          <p className="text-base text-muted-foreground">{courseModule.blurb}</p>
+                          <p className="text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
                           <p className="text-sm tabular-nums text-muted-foreground">
                             {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`},{" "}
                             {user ? `capstone ${capstonePassed}/${capstone.length}` : `capstone of ${capstone.length} tasks`}
@@ -144,13 +154,13 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                           </ButtonLink>
                         </header>
                         {lessons.length ? (
-                          <ul className="grid content-start gap-x-column border-b border-border-subtle md:grid-cols-2 lg:col-span-9" aria-label={`${courseModule.title} lesson Labs`}>
+                          <ul className="content-start border-b border-border-subtle lg:col-span-8" aria-label={`${courseModule.title} lesson Labs`}>
                             {lessons.map(({ lesson, tasks, done }) => {
                               const all = user && done === tasks.length;
                               return (
                                 <li key={lesson.id} className="line border-t border-border-subtle">
-                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex h-full min-h-12 items-center gap-3 py-2">
-                                    <span className="min-w-0 flex-1 text-base font-medium">
+                                  <Link href={labLessonHref(lesson.id)} className="line-hit flex min-h-14 items-center gap-4 py-2.5">
+                                    <span className="min-w-0 flex-1 text-lg leading-snug font-medium">
                                       {lesson.title}
                                       {all ? <Check size={17} className="ml-2 inline text-success-text" aria-label="All done" /> : null}
                                     </span>
@@ -160,13 +170,13 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                                           key={task.id}
                                           className={
                                             progress.exercises[labTaskProgressId(lesson.id, task.id)]?.passed
-                                              ? "h-4 w-2 rounded-xs bg-(--mm-ink)"
-                                              : "h-4 w-2 rounded-xs bg-border"
+                                              ? "h-4 w-2 rounded-[1px] bg-(--mm-ink)"
+                                              : "h-4 w-2 rounded-[1px] bg-border"
                                           }
                                         />
                                       ))}
                                     </span>
-                                    <span className="min-w-14 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
+                                    <span className="w-16 shrink-0 text-right text-sm tabular-nums text-muted-foreground">
                                       {user ? `${done}/${tasks.length}` : `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}
                                     </span>
                                   </Link>
@@ -175,7 +185,7 @@ export default async function LabPage({ searchParams }: { searchParams: Promise<
                             })}
                           </ul>
                         ) : (
-                          <p className="text-base lg:col-span-9 text-muted-foreground">No lesson Labs in this module yet.</p>
+                          <p className="text-base text-muted-foreground lg:col-span-8">No lesson Labs in this module yet.</p>
                         )}
                       </article>
                     </li>

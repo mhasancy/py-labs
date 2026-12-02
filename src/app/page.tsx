@@ -149,7 +149,7 @@ export default async function HomePage() {
               <p className="text-lede">
                 {completed} of {LESSONS.length} lessons complete, {progress.xp} XP
               </p>
-              <h1 id="home-title" className="rise-block mt-3 text-display">
+              <h1 id="home-title" className="rise-block mt-3 text-hero">
                 {completed === 0 ? "Line 1 is yours to run" : completed === LESSONS.length ? "Every line has run" : "Pick up where you stopped"}
               </h1>
               <div className="mt-8 flex flex-wrap items-center gap-3">

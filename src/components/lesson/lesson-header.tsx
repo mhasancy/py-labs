@@ -11,6 +11,8 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
   return (
     <PageHero
       id="lesson-title"
+      className="head-foot"
+      ledeSize="lede"
       title={lesson.title}
       lede={lesson.summary}
       facts={

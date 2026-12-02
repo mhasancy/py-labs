@@ -33,7 +33,7 @@ export function ExamBrief({
   return (
     <PageHero
       id={id}
-      className="quiz-head"
+      className="quiz-head head-foot-actions"
       crumbs={crumbs}
       title={title}
       lede={lede}
@@ -47,9 +47,9 @@ export function ExamBrief({
               </div>
             ))}
           </dl>
-          {action}
         </div>
       }
+      actions={action}
       panel={
         checks ? (
           <div data-testid="exam-checks">

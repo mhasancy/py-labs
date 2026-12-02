@@ -200,7 +200,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     it("renders profile and sign-out controls for a signed-in learner", async () => {
       await asUser(1);
       const tree = await render();
-      expect(tree.text).toContain("Account and profile");
+      expect(tree.text).toContain("Account & Profile");
       expect(tree.text).toContain("text-account-name");
       expect(tree.text).toContain("button-account-signout");
       expect(tree.text).toContain("account-stats");
@@ -248,7 +248,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const { default: ReferencePage } = await import("@/app/reference/page");
       const library = inspect(ReferencePage());
-      expect(library.text).toContain("Browse by group");
+      // The heading breaks before "by group" from lg.
+      expect(library.text).toContain("Browse");
+      expect(library.text).toContain("by group");
       expect(library.text).toContain("input-search");
 
       const { default: GroupPage } = await import("@/app/reference/[category]/page");
@@ -747,7 +749,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       asGuest();
       const tree = await render();
       expect(tree.text).toContain("Leaderboard");
-      expect(tree.text).toContain("Season board");
+      expect(tree.text).toContain("Season XP from verified learning");
+      expect(tree.text).not.toContain("Season board");
       const board = tree.elements.some((props) => props["data-testid"] === "leaderboard-refresh-note");
       expect(board || tree.text.includes("No learners on this board yet")).toBe(true);
       expect(tree.elements.some((props) => props["data-testid"] === "leaderboard-you")).toBe(false);

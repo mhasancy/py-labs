@@ -7,6 +7,7 @@ import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { CodeCard } from "@/components/code";
 import { PythonCode } from "@/components/python-code";
+import { cn } from "@/lib/utils";
 import type {
   EnrichedCaseStudy,
   EnrichedDeepDive,
@@ -106,6 +107,11 @@ export function SyntaxSection({ code }: { code: string }) {
   );
 }
 
+/** The widest line of a snippet, in characters (tabs as four). */
+function codeColumns(code: string) {
+  return Math.max(0, ...code.split("\n").map((line) => line.replace(/\t/g, "    ").length));
+}
+
 export function ExamplesSection({ examples }: { examples: EnrichedWorkedExample[] }) {
   return (
     <LessonSection id="examples" title="Worked examples" intro="Read the problem, run the code, then read why it works.">
@@ -121,9 +127,17 @@ export function ExamplesSection({ examples }: { examples: EnrichedWorkedExample[
                 </div>
                 {/* The problem spans the slide, so the code and the prediction below it start on one line. */}
                 {example.problem ? <Paragraphs text={example.problem} /> : null}
-                {/* Code beside the prediction on wide screens, so one example fits one view. */}
-                {/* The wider column is the code's: a line nobody has to scroll sideways to read. */}
-                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                {/* Code beside the prediction on wide screens, so one example fits one view. Short code shares
+                    the slide evenly (the prediction buttons sit side by side); wider code takes two thirds so
+                    its lines show without sideways scrolling. */}
+                <div
+                  className={cn(
+                    "grid items-start gap-4",
+                    codeColumns(example.code) <= 44
+                      ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+                      : "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]",
+                  )}
+                >
                   <div className="min-w-0">
                     {/* No caption: the slide title above already names the example. */}
                     <CodeCard code={example.code} expectedOutput={example.output} flush />

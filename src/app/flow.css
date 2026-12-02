@@ -752,7 +752,7 @@ html.lenis-smooth {
 }
 .today {
   min-height: min(44rem, calc(100svh - var(--nav-h)));
-  align-content: end;
+  align-content: center;
 }
 @keyframes hero-copy-out {
   to {
@@ -817,6 +817,8 @@ html.lenis-smooth {
 }
 .story-quote {
   max-width: 20ch;
+  /* A sentence, not a title: it needs room between its lines. */
+  line-height: 1.14;
   text-wrap: balance;
 }
 .story-quote code {
@@ -1071,7 +1073,7 @@ html.lenis-smooth {
   justify-content: space-between;
   min-height: 3rem;
   border-bottom: 1px solid var(--border);
-  padding-inline: 1rem 0.5rem;
+  padding-inline: 1rem;
   font-size: var(--text-xs);
 }
 .wrf-run {
@@ -1082,6 +1084,8 @@ html.lenis-smooth {
   gap: 0.4rem;
   min-width: 6rem;
   min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
   cursor: pointer;
   border-radius: var(--radius-md);
   background: var(--primary);
@@ -1346,10 +1350,6 @@ html.lenis-smooth {
     color var(--motion-base) var(--ease-crisp),
     translate var(--motion-slow) var(--ease-settle);
 }
-/* The picker sets modules two to a row, so their names are items there. */
-.sheets-pick .sheet-row-title {
-  font-size: var(--text-item);
-}
 .sheet-row .minimap {
   position: relative;
 }
@@ -1607,33 +1607,6 @@ html.lenis-smooth {
   }
 }
 
-/* ---- Footer ------------------------------------------------------------------
-   Under a page people work on: the mark and every link in one band. */
-footer[data-foot="compact"] > .foot {
-  gap: 0.25rem 2.5rem;
-  padding-block: 1rem 0.75rem;
-}
-footer[data-foot="compact"] .foot-brand p,
-footer[data-foot="compact"] .foot-links p {
-  display: none;
-}
-footer[data-foot="compact"] .foot-links,
-footer[data-foot="compact"] .foot-links ul {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1.25rem;
-  row-gap: 0;
-}
-@media (width >= 64rem) {
-  footer[data-foot="compact"] > .foot {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-  }
-  footer[data-foot="compact"] .foot-links {
-    justify-content: flex-end;
-  }
-}
-
 /* ---- Wordmark ---------------------------------------------------------------- */
 .wordmark {
   position: relative;
@@ -1758,13 +1731,13 @@ footer[data-foot="compact"] .foot-links ul {
       overflow: clip;
       display: grid;
     }
-    /* Courses: each sheet rests a while before the next one comes, and what can be
-       pressed stands in its upper half, so the next sheet reaches it last. */
+    /* Courses: each sheet rests a while before the next one comes, and its
+       course stands in the middle of the screen at every height. */
     html:not([data-motion="off"]) .sheets-pick > .sheet:not(:last-child) {
       margin-block-end: 34svh;
     }
     html:not([data-motion="off"]) .sheets-pick > .sheet > .sheet-in {
-      align-content: start;
+      align-content: center;
     }
     html:not([data-motion="off"]) .sheet:nth-child(2) {
       view-timeline: --sheet-2 block;
