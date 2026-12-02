@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-02: Desktop Lighthouse budget, hero scene on software WebGL
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `fix/lighthouse-desktop-budget` from `agent/security-audit`.
+- **Goal:** Find why `browser-checks` misses the Lighthouse performance budget (0.88) and fix the cause in app code without changing the budget.
+- **Task list:**
+  - [x] Read the reports of CI run 46888513224: total blocking time costs both pages.
+  - [x] Reproduce on two logical cores with no GPU.
+  - [x] Draw the hero field as one still frame on software WebGL.
+  - [x] Focused checks and UI audit.
+  - [ ] Confirm with a `workflow_dispatch` CI run.
+- **Files changed:** `src/components/flow/lesson-field-scene.ts`, `src/components/flow/lesson-field.tsx`, `docs/DESIGN_SYSTEM.md` (Speed), this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** With no GPU every frame of the hero is drawn by the processor, during load. The picture is unchanged; only its motion and the pause button go on such machines. `failIfMajorPerformanceCaveat` was tried and rejected because SwiftShader still grants it. The lesson page was not changed: its blocking time is React hydration and style and layout of about 2,000 elements, with no single removable cause.
+- **Risks:** The renderer name is a heuristic, so an unlisted software renderer keeps animating. The budget may still fail, on the lesson page in particular.
+- **Rollback:** `git revert` the commit on this branch.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-02 desktop Lighthouse budget".
+
 ## 2026-12-02: Audit fixes merged, fast-uri advisories closed
 
 - **Agent:** Claude Code (Opus 5.5), `agent/security-audit` worktree.

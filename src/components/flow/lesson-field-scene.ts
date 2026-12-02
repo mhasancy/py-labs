@@ -106,6 +106,8 @@ const POINTER_FRAGMENT = /* glsl */ `#version 300 es
 `;
 
 export type LessonFieldHandle = {
+  /** No GPU draws this: every frame would be the processor's, so the field must stay still. */
+  software: boolean;
   /** Runs the loop; false draws one still frame and stops. */
   play: (on: boolean) => void;
   /** Scroll progress through the hero, 0 to 1. */
@@ -177,6 +179,14 @@ function readColor(value: string): Float32Array {
   }
   const digits = /^#([0-9a-f]{6})$/i.exec(hex)?.[1] ?? "000000";
   return new Float32Array([0, 2, 4].map((from) => parseInt(digits.slice(from, from + 2), 16) / 255));
+}
+
+/** Renderers that draw on the processor. `failIfMajorPerformanceCaveat` does not report SwiftShader. */
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+function rendererName(gl: WebGL2RenderingContext): string {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 }
 
 /** Null when the browser has no WebGL 2 or refuses a shader: the caller shows the still picture. */
@@ -398,6 +408,7 @@ export function createLessonField(
   resize();
 
   return {
+    software: SOFTWARE_RENDERER.test(rendererName(gl)),
     play(on) {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
