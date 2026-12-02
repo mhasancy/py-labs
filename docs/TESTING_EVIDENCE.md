@@ -24,7 +24,9 @@ Production readiness pass, same day, after removing the three dead footer class 
 | `pnpm analyze:bundle` | Worker 58,395,845 bytes of the 67,108,864-byte limit (Wrangler: 17,479 KiB upload, 4,102 KiB gzip); both rate-limit bindings present |
 | `pnpm test:worker` | pass, all checks including 35 migrations on native D1, readiness, CSP nonce, hourly and midnight cron (leaderboard copy rebuilt by the midnight run) |
 
-Not run: the full Vitest suite, `test:security`, `test:integration`, coverage, browser and e2e checks (owner rule; CI runs them on the PR). These Node runs use the D1 fallback for every rate limit; the Workers rate-limit bindings are untested until deployed. No D1 row metrics were measured; the savings in SERVER_CALL_INVENTORY.md are counted from source.
+Staging deploy, same day. The first `pnpm deploy:cf:staging` (062c8a5) passed preflight, the full Vitest suite (140 files, 1,493 tests) and the coverage gate, then stopped at `audit:deps` (cross-spawn 7.0.6 critical; ws 8.21/8.22 and vite-plus 1.5.0 high). After 3a21f26 pinned cross-spawn 7.1.0, ws 8.23.0 and Vite+ 1.5.1, `pnpm audit:deps` passed (2 low, 9 moderate remain), typecheck, lint and 6 Vitest files (39 tests) passed, and the second deploy ran every gate again (1,493 tests pass) and published `pylabs-staging` version c5ebfc11-e4ab-4f0d-a34a-a3ea75cb5761 with both rate-limit bindings and no pending migrations. Hosted probes, signed out: `/`, `/lab`, `/files`, `/api/health`, `/leaderboard` answered 200 and `/lesson/what-is-python` 308. Signed-in flows and the rate-limit bindings under load were not exercised. Production was not deployed.
+
+Not run: `test:security`, `test:integration`, browser and e2e checks. These Node runs use the D1 fallback for every rate limit; the Workers rate-limit bindings are untested until deployed. No D1 row metrics were measured; the savings in SERVER_CALL_INVENTORY.md are counted from source.
 
 ## Unused call review
 
