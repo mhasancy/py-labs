@@ -6,25 +6,22 @@
  * full module cheat sheet when the module has one.
  */
 import Link from "@/components/link";
-import { ScrollText } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui";
+import { CheatSheetTrigger } from "@/components/lesson/cheat-sheet-trigger";
 import { PythonCode } from "@/components/python-code";
 import type { CheatRow } from "@/lib/lesson-cheat-sheet";
 
-export function LessonCheatSheet({ rows, moduleHref, label = "Lesson cheat sheet", className }: {
+export function CheatSheetDialog({ rows, moduleHref, label, className, defaultOpen = false }: {
   rows: CheatRow[];
   moduleHref?: string;
-  /** The trigger button's text. */
-  label?: string;
+  label: string;
   className?: string;
+  defaultOpen?: boolean;
 }) {
   return (
-    <Dialog>
+    <Dialog defaultOpen={defaultOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" className={className} data-testid="button-lesson-cheat-sheet">
-          <ScrollText className="h-4 w-4" aria-hidden="true" /> {label}
-        </Button>
+        <CheatSheetTrigger label={label} className={className} />
       </DialogTrigger>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
