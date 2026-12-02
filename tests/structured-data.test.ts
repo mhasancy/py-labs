@@ -35,11 +35,11 @@ describe("FAQ structured data", () => {
     }
   });
   it("renders the same entries visibly and for crawlers without drift", () => {
-    expect(docsClient).toContain("FAQ_ITEMS");
-    // No forked inline copy may survive beside the shared module.
+    // The page hands the shared list to the client; no forked inline copy survives.
+    expect(docsClient).toContain("faq.map(");
     expect(docsClient).not.toContain("Is PyLabs completely free?");
     expect(docsPage).toContain("FAQPage");
-    expect(docsPage).toContain("FAQ_ITEMS");
+    expect(docsPage).toContain("faq={FAQ_ITEMS}");
     expect(docsPage).toContain('type="application/ld+json"');
   });
 });

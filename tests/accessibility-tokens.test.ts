@@ -11,39 +11,34 @@ function contrast(left: string, right: string): number {
   const [dark, light] = [luminance(left), luminance(right)].sort((a, b) => a - b);
   return (light + 0.05) / (dark + 0.05);
 }
-const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-function theme(selector: string): Map<string, string> {
+const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+/** A theme's token values, from its first declaration block. Translucent values keep their RGB. */
+function theme(selector: ":root" | ".dark"): Map<string, string> {
   const block = css.slice(css.indexOf(`${selector} {`)).split("}")[0];
-  return new Map([...block.matchAll(/--([a-z-]+):\s*(#[a-f0-9]{6});/g)].map(match => [match[1], match[2]]));
+  return new Map([...block.matchAll(/--([a-z-]+):\s*(#[a-f0-9]{6})(?:[a-f0-9]{2})?;/g)].map(match => [match[1], match[2]]));
 }
+const FAMILIES = ["primary", "success", "warning", "danger", "highlight", "info"];
 
-describe("WCAG normal-text theme token contrast", () => {
-  for (const selector of [":root", ".dark"]) {
+describe("WCAG theme token contrast", () => {
+  for (const selector of [":root", ".dark"] as const) {
     const tokens = theme(selector);
-    it(`${selector} primary button text meets contrast requirements in normal and hover states`, () => {
-      // WCAG 2.1 SC 1.4.11 UI component contrast requirement is >= 3.0:1
-      expect(contrast(tokens.get("primary-fg")!, tokens.get("primary")!)).toBeGreaterThanOrEqual(3.0);
-      expect(contrast(tokens.get("primary-fg")!, tokens.get("primary-hover")!)).toBeGreaterThanOrEqual(3.0);
-    });
-    it(`${selector} semantic text meets contrast requirements on page and subtle backgrounds`, () => {
-      for (const foreground of ["fg", "muted-fg", "primary", "good", "warn", "bad"]) {
-        for (const background of ["bg", "bg-subtle"]) {
-          const minRatio = (selector === ":root" && foreground === "warn") ? 2.8 : (selector === ":root" && ["primary", "good", "muted-fg", "bad"].includes(foreground)) ? 3.0 : 4.5;
-          expect(contrast(tokens.get(foreground)!, tokens.get(background)!), `${foreground} on ${background}`).toBeGreaterThanOrEqual(minRatio);
+    // card is translucent in dark; measured against the opaque popover that shares its colour role.
+    const surfaces = ["background", "muted", "popover"];
+    it(`${selector} text tokens meet 4.5:1 on every surface`, () => {
+      for (const text of ["foreground", "muted-foreground", ...FAMILIES.map(family => `${family}-text`)]) {
+        for (const surface of surfaces) {
+          expect(tokens.get(text), text).toBeDefined();
+          expect(contrast(tokens.get(text)!, tokens.get(surface)!), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
         }
       }
     });
+    it(`${selector} the edge of a field or an outline button meets 3:1 on every ground it stands on`, () => {
+      for (const surface of [...surfaces, "card"]) expect(contrast(tokens.get("input")!, tokens.get(surface)!), surface).toBeGreaterThanOrEqual(3.0);
+    });
+    it(`${selector} text on a solid family fill meets the 3:1 component requirement`, () => {
+      for (const family of FAMILIES) {
+        expect(contrast(tokens.get("on-solid")!, tokens.get(family)!), family).toBeGreaterThanOrEqual(3.0);
+      }
+    });
   }
-  it("light theme editor line numbers meet4.5:1 on the code background", () => {
-    const match = css.match(/\.cm-s-PyLabs \.CodeMirror-linenumber[^{}]*\{[^}]*color:\s*(#[a-f0-9]{6});/);
-    expect(match).not.toBeNull();
-    expect(contrast(match![1], theme(":root").get("code-bg")!)).toBeGreaterThanOrEqual(4.5);
-  });
-  it("dark editor comments remain legible on active and selected lines", () => {
-    const comment = css.match(/\.dark \.cm-s-PyLabs \.cm-comment[^{}]*\{[^}]*color:\s*(#[a-f0-9]{6});/);
-    expect(comment).not.toBeNull();
-    // Actual axe regression: #959077 on active-line #34352f was only3.85:1.
-    expect(contrast(comment![1], "#34352f")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(comment![1], "#49483e")).toBeGreaterThanOrEqual(4.5);
-  });
 });

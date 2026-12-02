@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="pill" data-direction="d1" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyLabs: Python courses that run in your browser (Direction 1, Run it)</title>
+<meta name="description" content="Three Python courses with Labs and quizzes. Every example runs CPython 3.14 in the page, with nothing to install.">
+<meta property="og:title" content="PyLabs: Python courses that run in your browser">
+<meta property="og:description" content="Three Python courses with Labs and quizzes. Every example runs CPython 3.14 in the page.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f1f10">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<meta name="robots" content="noindex">
+<script src="shared/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+/* Direction 1 palette (start.mjs deal: forest-pale-lime; type: outfit). Dark is the default theme; the light
+   set is this direction's proposal for the light theme. Both map onto the app's token names (directions.md). */
+:root {
+  --p-bg: #0f1f10; --p-surface: #162a17; --p-ink: #ffffff; --p-muted: #9aa39a;
+  --p-accent: #c6f19d; --p-accent-ink: #0f1f10; --p-action: #c6f19d; --p-action-ink: #0f1f10;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0f1f10; --p-inv-muted: #606c60;
+  --p-inv-accent: #0f1f10; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f1f10; --p-inv-action-ink: #ffffff;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-text: "Outfit", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+html[data-theme="light"] {
+  --p-bg: #f6f7f2; --p-surface: #eaede3; --p-ink: #0f1f10; --p-muted: #535f53;
+  --p-accent: #2f6a12; --p-accent-ink: #ffffff; --p-action: #2f6a12; --p-action-ink: #ffffff;
+  --p-inv-bg: #0f1f10; --p-inv-surface: #162a17; --p-inv-ink: #ffffff; --p-inv-muted: #9aa39a;
+  --p-inv-accent: #c6f19d; --p-inv-accent-ink: #0f1f10; --p-inv-action: #c6f19d; --p-inv-action-ink: #0f1f10;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<link rel="stylesheet" href="shared/mock.css">
+<style>
+/* page CSS: only what sits inside a visual, and one --p-h per card group */
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; }
+.hero__art .ui-check.is-done .ui-check__label { text-decoration: none; opacity: 1; color: var(--u-ink); }
+.hero__art .ui-check.is-done .ui-check__label::after { display: none; }
+@media (min-width: 1280px) { .hero__art > .ly-piece--note { left: calc(var(--s-8) + 168px + var(--s-6)); } }
+@media (max-width: 1279px) { .hero__art > .ly-piece--note { display: none; } }
+.lab-win { display: grid; grid-template-columns: 168px minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .hero__art > .ly-piece--main.lab-win { height: calc(100% - var(--s-8) + var(--ly-cut)); }
+  .lab-win__main { display: flex; flex-direction: column; }
+  .lab-win__main > .ui-code { flex: 1 1 auto; }
+  .lab-win__out { min-height: 132px; }
+}
+.lab-win__side { display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; border-right: 1px solid var(--u-line); background: var(--u-fill); font-size: 13px; line-height: 16px; color: var(--u-muted); }
+.lab-win__label { margin: 0 0 8px; padding: 0 8px; color: var(--u-ink); font-weight: 500; }
+.lab-win__side span { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: var(--u-r3); }
+.lab-win__side span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; flex: none; }
+.lab-win__side .is-done::before { background: currentColor; }
+.lab-win__side .is-on { background: var(--u-bg); color: var(--u-ink); box-shadow: 0 0 0 1px var(--u-line); }
+.lab-win__main { min-width: 0; padding-right: var(--ly-cut-room); }
+.lab-win .ui-code { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.lab-win__out { border-top: 1px solid var(--u-line); padding: 12px 16px 16px 48px; font: 13px/20px var(--ui-mono, ui-monospace, monospace); color: var(--u-ink); background: var(--u-fill); }
+.lab-win__out p { margin: 0; }
+.lab-win__out span { color: var(--u-muted); }
+.lab-win__out .is-pass { color: var(--u-ink); font-weight: 500; }
+@media (max-width: 639px) { .lab-win { grid-template-columns: minmax(0, 1fr); } .lab-win__side { display: none; } }
+#lab .panel, #progress .panel { --p-h: 300px; }
+#lab .ui-code { width: 100%; }
+.hero__art .loop-pause:focus-visible { outline: 2px solid var(--p-bg); outline-offset: 2px; }
+@media (max-width: 1279px) { .lab-win { grid-template-columns: minmax(0, 1fr); } .lab-win__side { display: none; } }
+@media (min-width: 640px) and (max-width: 1023px) { #lab .panel { --p-h: 600px; } }
+@media (max-width: 639px) { #lab .panel { --p-h: 172px; } #progress .panel { --p-h: 120px; } }
+@media (max-width: 639px) { #courses .mock-peek { height: 150px; min-height: 0; max-height: 150px; flex: none; overflow: hidden; } #progress .ui-stat__axis { display: none; } }
+@media (min-width: 640px) and (max-width: 799px) { #lab .panel { --p-h: 560px; } }
+@media (min-width: 640px) and (max-width: 1023px) { #progress .panel { --p-h: 440px; } }
+@media (max-width: 359px) { #courses .mock-peek { display: none; } }
+#quizzes h2 .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero collage, nav nav-cards, close close-type, footer footer-dark, rhythm space, buttons pill, mark wordmark,
+     grounds none (lit ground sand); palette forest-pale-lime; type outfit (Outfit + DM Mono)
+     effect: silk-folds in the hero frame; moments: liquid-type (#statement), iris-opens (#quizzes; marquee-row was dealt first, then dealt again because the kit checker fails its clipped rail)
+     beats: hero (effect), #statement (liquid-type), #quizzes (iris-opens); #progress and the close calm -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top">PyLabs</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#courses">Courses <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#courses">
+              <div class="panel"><div class="mock-chip-stack" aria-hidden="true"><span>print()</span><span>if / else</span><span>for</span><span>def</span></div></div>
+              <span class="t-card">Python Foundations</span>
+              <span class="t-small muted">24 lessons, from print() to recursion</span>
+            </a>
+            <a class="menu-card span-4" href="#courses">
+              <div class="panel"><div class="mock-chip-stack" aria-hidden="true"><span>pathlib</span><span>json</span><span>class</span><span>try</span></div></div>
+              <span class="t-card">Practical Python</span>
+              <span class="t-small muted">16 lessons on files, data and classes</span>
+            </a>
+            <a class="menu-card span-4" href="#courses">
+              <div class="panel"><div class="mock-chip-stack" aria-hidden="true"><span>yield</span><span>@decorator</span><span>with</span><span>match</span></div></div>
+              <span class="t-card">Python in Depth</span>
+              <span class="t-small muted">15 lessons on generators and decorators</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#lab">Lab</a></div>
+      <div class="nav__item"><a class="nav__link" href="#quizzes">Quizzes</a></div>
+      <div class="nav__item"><a class="nav__link" href="#progress">Progress</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="d1-lab.html">Sign in</a>
+      <a class="btn btn--primary" href="d1-lab.html">Start lesson one</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Python courses that run in your browser</h1>
+        <p class="hero__lead">Three courses take you from your first print() to generators and decorators. Every example and Lab runs CPython 3.14 in the page, with nothing to install.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="d1-lab.html">Start lesson one<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#courses">See the courses</a></div>
+        <p class="hero__proof">Lessons and the playground open without an account.</p>
+      </div>
+      <div class="hero__art span-6 start-7" data-fx="silk-folds" data-fx-seed="7"><span class="sr-only">A Lab task in the for loop lesson: the fixed loop prints 30 and all three tests pass</span>
+        <div class="ly-piece ly-piece--main ui ui-panel lab-win" aria-hidden="true">
+          <div class="lab-win__side">
+            <p class="lab-win__label">for loop Lab</p>
+            <span class="is-done">Write it</span><span class="is-done">Complete it</span><span class="is-on">Fix it</span><span>Predict, then run</span><span>Trace it</span><span>Refactor it</span><span>Mini challenge</span>
+          </div>
+          <div class="lab-win__main">
+            <div class="ui-code__tabs"><span class="ui-code__tab"><i class="ui-code__lang">PY</i>fix_it.py</span><span class="ui-spacer"></span><span class="ui-meta">Task 3 of 7</span></div>
+            <div class="ui-code"><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c"># even numbers only</span></span>
+<span class="ui-code__ln" data-n="2">numbers = (<span class="n">3</span>, <span class="n">8</span>, <span class="n">5</span>, <span class="n">12</span>, <span class="n">7</span>, <span class="n">10</span>)</span>
+<span class="ui-code__ln" data-n="3">total = <span class="n">0</span></span>
+<span class="ui-code__ln" data-n="4"><span class="k">for</span> n <span class="k">in</span> numbers:</span>
+<span class="ui-code__ln is-mark" data-n="5">    <span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span>:</span>
+<span class="ui-code__ln" data-n="6">        total += n</span>
+<span class="ui-code__ln" data-n="7"><span class="f">print</span>(total)</span></code></pre></div>
+            <div class="lab-win__out"><p><span>Run, CPython 3.14, 41 ms</span></p><p>30</p><p class="is-pass">Output matches: 30</p></div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note ui ui-panel ui-checks" aria-hidden="true" data-ly-steps="700">
+          <div class="ui-checks__head"><div class="ui-title">Tests for Fix it</div><span class="ui-spacer"></span><div class="ui-meta" data-step data-step-at="3">3 of 3</div></div>
+          <ul class="ui-checks__list">
+            <li class="ui-check is-done" data-step><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Prints 30</span></li>
+            <li class="ui-check is-done" data-step><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Skips the odd numbers</span></li>
+            <li class="ui-check is-done" data-step><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Keeps the for loop</span></li>
+          </ul>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="courses" aria-labelledby="courses-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="courses-h">Three courses, taken in order. <span class="muted">Pass one, or its placement exam, to open the next.</span></h2>
+      </div>
+      <div class="grid grid--top fill" data-peek>
+        <ul class="rows span-6">
+          <li data-peek-to="found" tabindex="0"><span class="rows__name">Python Foundations</span><p>From print() to recursion, then three small projects.</p><span class="rows__value">24 lessons</span></li>
+          <li data-peek-to="prac" tabindex="0"><span class="rows__name">Practical Python</span><p>Files, JSON, CSV, errors and classes, then three projects.</p><span class="rows__value">16 lessons</span></li>
+          <li data-peek-to="depth" tabindex="0"><span class="rows__name">Python in Depth</span><p>Generators, decorators and pattern matching, then three projects.</p><span class="rows__value">15 lessons</span></li>
+        </ul>
+        <div class="frame frame--fill span-6 start-7 mock-peek" data-ground="sand">
+          <div class="mock-peek__pane" data-peek-for="found"><div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>hello.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain">Beginner</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1">name = <span class="f">input</span>(<span class="n">"Your name? "</span>)</span>
+<span class="ui-code__ln is-mark" data-n="2"><span class="f">print</span>(<span class="n">f"Hi, {name}"</span>)</span>
+<span class="ui-code__ln" data-n="3"><span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">3</span>):</span>
+<span class="ui-code__ln" data-n="4">    <span class="f">print</span>(i * <span class="n">2</span>)</span></code></pre></div></div>
+          <div class="mock-peek__pane" data-peek-for="prac" hidden><div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>cart.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain">Intermediate</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">from</span> pathlib <span class="k">import</span> Path</span>
+<span class="ui-code__ln" data-n="2"><span class="k">import</span> json</span>
+<span class="ui-code__ln is-mark" data-n="3">cart = json.<span class="f">loads</span>(Path(<span class="n">"cart.json"</span>).<span class="f">read_text</span>())</span>
+<span class="ui-code__ln" data-n="4"><span class="f">print</span>(<span class="f">sum</span>(i[<span class="n">"price"</span>] <span class="k">for</span> i <span class="k">in</span> cart))</span></code></pre></div></div>
+          <div class="mock-peek__pane" data-peek-for="depth" hidden><div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>logs.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain">Advanced</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">def</span> <span class="f">errors</span>(lines):</span>
+<span class="ui-code__ln" data-n="2">    <span class="k">for</span> line <span class="k">in</span> lines:</span>
+<span class="ui-code__ln" data-n="3">        <span class="k">if</span> <span class="n">"ERROR"</span> <span class="k">in</span> line:</span>
+<span class="ui-code__ln is-mark" data-n="4">            <span class="k">yield</span> line.<span class="f">strip</span>()</span></code></pre></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="statement" data-moment="liquid-type" aria-labelledby="statement-h">
+    <div class="wrap">
+      <div class="section-head mock-statement">
+        <h2 id="statement-h" class="mo-lt__type">Read it, run it, change it</h2>
+        <p>Every lesson is built the same way, so you always know what comes next.</p>
+      </div>
+      <dl class="mock-facts">
+        <div><dt>1 idea</dt><dd>One concept a lesson, explained in plain words before any code.</dd></div>
+        <div><dt>2 examples</dt><dd>Two worked examples you can run and change in the page.</dd></div>
+        <div><dt>3 mistakes</dt><dd>The three errors people make most, and how to read the message.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section g2" id="lab" aria-labelledby="lab-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="lab-h">Lab tasks for every lesson. <span class="muted">Six to eight a lesson, easy to hard.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Fix a Python loop</h3>
+            <p>The code runs but prints the wrong total. Change one line until the tests pass.</p>
+            <div class="panel" data-ground="sand"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px">
+              <div class="ui ui-panel ui-code" data-ui="code"><div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>fix_it.py</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>1 fix</span></div><pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="3"><span class="k">for</span> n <span class="k">in</span> numbers:</span>
+<span class="ui-code__ln is-mark" data-n="4" data-note="Odd numbers pass this test, so the total is 15.">    <span class="k">if</span> n % <span class="n">2</span> == <span class="n">1</span>:</span>
+<span class="ui-code__ln" data-n="5">        total += n</span>
+<span class="ui-code__ln" data-n="6"><span class="f">print</span>(total)</span></code></pre><div class="ui-code__hint"><span class="ui-dot"></span><span data-code-hint>Odd numbers pass this test, so the total is 15.</span></div></div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Predict what Python prints</h3>
+            <p>Type what you think it prints, then run it and compare.</p>
+            <div class="panel" data-ground="sand"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px" data-ui-loop>
+              <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                <div class="ui-term__head"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-term__title">predict.py</span><span class="ui-meta">CPython 3.14</span><span class="ui-spacer"></span></div>
+                <div class="ui-term__screen" data-term-screen><div class="ui-term__track" data-term-track>
+                  <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">your guess</span><span class="ui-term__sig">&gt;</span><span class="ui-term__typed" data-term-cmd>1 4 9</span></div>
+                  <div class="ui-term__ln" data-term-out>Running predict.py</div>
+                  <div class="ui-term__ln" data-term-out>1 4 9</div>
+                  <div class="ui-term__ln" data-term-out>Your guess matches the output.</div>
+                </div></div>
+              </div>
+            </div></div></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Trace a Python loop</h3>
+          <p>Fill in each variable after every pass. The table is checked against a real trace of the program.</p>
+          <div class="panel" data-ground="sand"><table class="mock-trace" aria-label="A trace table: after pass 4, n is 12 and total is 20"><thead><tr><th>pass</th><th>n</th><th>total</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>0</td></tr><tr><td>2</td><td>8</td><td>8</td></tr><tr><td>3</td><td>5</td><td>8</td></tr><tr class="is-on"><td>4</td><td>12</td><td>20</td></tr></tbody></table></div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Seven kinds of Python task</h3>
+          <p>Write it, complete it, fix it, predict then run, trace it, refactor it, and a mini challenge that uses earlier lessons.</p>
+          <div class="panel" data-ground="sand"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px;--ay-sm:16px">
+            <div class="ui ui-panel ui-checks" data-ui="checklist">
+              <div class="ui-checks__head"><div class="ui-title">for loop Lab</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>3 of 7</div></div>
+              <div class="ui-checks__bar"><i data-checks-bar style="--k:0.43"></i></div>
+              <ul class="ui-checks__list">
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Write it: count to ten</span></li>
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Complete it: the times table</span></li>
+                <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Fix it: the even total</span></li>
+                <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Predict, then run: squares</span></li>
+                <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Trace it: the running total</span></li>
+              </ul>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="quizzes" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="quizzes-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="section-head span-5">
+          <h2 id="quizzes-h">Python quizzes marked on the server. <span class="muted">The answers stay hidden until you finish.</span></h2>
+          <p>Nine kinds of question, from predicting output to putting lines in order. Every code answer was run in real Python before it went into a quiz.</p>
+          <ul class="mock-kinds"><li>Concept</li><li>Predict the output</li><li>Valid syntax</li><li>Spot the bug</li><li>True or false</li><li>Choose all that apply</li><li>Fill the blank</li><li>Order the lines</li><li>Match the output</li></ul>
+        </div>
+        <div class="frame frame--fill span-6 start-7 mock-peek" data-ground="sand">
+          <div class="ui ui-panel mock-quiz" role="img" aria-label="An order-the-lines question: four lines of a loop, the third being moved into place">
+            <p class="mock-quiz__q">Put the lines in order so the program prints 6.</p>
+            <ol class="mock-order" aria-hidden="true">
+              <li class="mock-order__ln"><i>1</i><code>total = 0</code></li>
+              <li class="mock-order__ln"><i>2</i><code>for n in range(1, 4):</code></li>
+              <li class="mock-order__ln is-lift"><i>3</i><code>    total += n</code></li>
+              <li class="mock-order__ln"><i>4</i><code>print(total)</code></li>
+            </ol>
+            <p class="mock-quiz__foot" aria-hidden="true"><span>Question 7 of 12</span><span>Arrow keys move a line</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="progress" aria-labelledby="progress-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="progress-h">XP, seasons and certificates. <span class="muted">Quizzes and exams earn XP; Lab practice is yours to repeat.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Python XP by four-month season</h3>
+          <p>Each course has its own leaderboard for the season. A quiz or exam earns XP once, when the server marks it.</p>
+          <div class="panel" data-ground="sand"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px" data-ui-loop>
+            <div class="ui ui-panel ui-stat" data-ui="stat" data-from="1410" data-to="1875" data-suffix=" XP">
+              <div class="ui-stat__head">
+                <div class="ui-stat__top"><span class="ui-stat__label">Foundations, autumn season</span><span class="ui-stat__range">3rd of 412</span></div>
+                <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>1,875 XP</span><span class="ui-chip ui-chip--plain ui-stat__delta"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5v-7M3 5.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>2 places</span><span class="ui-stat__sub">this week</span></div>
+              </div>
+              <div class="ui-stat__chart">
+                <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                  <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                  <g class="ui-stat__bars"><rect rx="3" x="0.00" y="79" width="21.14" height="41"/><rect rx="3" x="29.14" y="70" width="21.14" height="50"/><rect rx="3" x="58.29" y="74" width="21.14" height="46"/><rect rx="3" x="87.43" y="62" width="21.14" height="58"/><rect rx="3" x="116.57" y="66" width="21.14" height="54"/><rect rx="3" x="145.71" y="55" width="21.14" height="65"/><rect rx="3" x="174.86" y="58" width="21.14" height="62"/><rect rx="3" x="204.00" y="47" width="21.14" height="73"/><rect rx="3" x="233.14" y="50" width="21.14" height="70"/><rect rx="3" x="262.29" y="41" width="21.14" height="79"/><rect rx="3" x="291.43" y="44" width="21.14" height="76"/><rect rx="3" x="320.57" y="33" width="21.14" height="87"/><rect rx="3" x="349.71" y="36" width="21.14" height="84"/><rect rx="3" x="378.86" y="24" width="21.14" height="96"/></g>
+                </svg>
+                <div class="ui-stat__axis" aria-hidden="true"><span>Sep 1</span><span>Oct 1</span><span>Today</span></div>
+              </div>
+            </div>
+          </div></div></div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Python course certificates</h3>
+          <p>Score 80% or more on a course's final exam and the certificate gets its own check code anyone can look up.</p>
+          <div class="panel" data-ground="sand"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:40px;--ay-sm:16px">
+            <div class="ui ui-notify" data-ui="notify">
+              <ul class="ui-notify__list" data-notify-list>
+                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Certificate ready<time>now</time></span><span class="ui-note__body">Python Foundations, final exam 86%</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">7</span><span class="ui-note__text"><span class="ui-note__title">Level 7<time>2d</time></span><span class="ui-note__body">620 of 1,000 XP to level 8</span></span></li>
+                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Module exam passed<time>3d</time></span><span class="ui-note__body">Loops, 11 of 12, plus 120 XP</span></span></li>
+              </ul>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Start lesson one</h2>
+        <p>What is Python, with a program you run in the first minute. No account needed.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="d1-lab.html">Start lesson one<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top">PyLabs</a>
+          <p class="footer__lede">Python courses with Labs and quizzes that run in your browser.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Courses</h3><ul><li><a href="#courses">Foundations</a></li><li><a href="#courses">Practical</a></li><li><a href="#courses">In Depth</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Lab</h3><ul><li><a href="#lab">Task kinds</a></li><li><a href="d1-lab.html">Open a Lab</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Quizzes</h3><ul><li><a href="#quizzes">Question kinds</a></li><li><a href="#quizzes">Certificates</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Progress</h3><ul><li><a href="#progress">Seasons</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 PyLabs</span>
+        <button class="link mock-theme" type="button" data-theme-toggle>Light theme</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

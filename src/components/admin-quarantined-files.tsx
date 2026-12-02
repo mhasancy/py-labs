@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { ShieldAlert, Trash2, CheckCircle2, AlertCircle, FileText, Unlock } from "lucide-react";
-import { Button, Badge, Card } from "@/components/ui";
+import Link from "@/components/link";
+import { Trash2, CheckCircle2, AlertCircle, Unlock } from "lucide-react";
+import { Button } from "@/components/ui";
 import { AdminConfirmModal } from "@/components/admin-confirm-modal";
 import { adminDeleteFileCompletely, adminLiftQuarantine } from "@/app/actions/admin";
 import type { QuarantinedFileInfo } from "@/db/queries/files";
@@ -52,88 +52,62 @@ export function AdminQuarantinedFiles({
   };
 
   return (
-    <Card className="p-5 sm:p-6 space-y-4 border-warn/40 bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center gap-2">
-          <ShieldAlert size={18} className="text-warn shrink-0" />
-          <div>
-            <h3 className="text-base font-semibold text-fg">
-              Quarantined Files ({files.length})
-            </h3>
-            <p className="text-xs text-muted-fg">
-              These files are blocked from downloads and sharing. Inspect details and permanently delete them or lift quarantine.
-            </p>
-          </div>
-        </div>
-        <Badge tone={files.length > 0 ? "warn" : "good"} className="text-xs">
-          {files.length} quarantined
-        </Badge>
-      </div>
+    <section aria-labelledby="admin-quarantine-title">
+      <h2 id="admin-quarantine-title" className="text-title">
+        Quarantined files ({files.length})
+      </h2>
+      <p className="max-w-2xl text-base text-muted-foreground">
+        These files are blocked from downloads and sharing. Delete them for good, or lift the quarantine.
+      </p>
 
       {message && (
         <div
           role="status"
-          className={`flex items-center gap-2 rounded-lg p-3 text-xs ${
+          className={`mt-3 flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
             message.type === "success"
-              ? "border border-good/30 bg-good/10 text-good font-medium"
-              : "border border-bad/30 bg-bad/10 text-bad font-medium"
+              ? "border-success-border bg-success-subtle text-success-text"
+              : "border-danger-border bg-danger-subtle text-danger-text"
           }`}
         >
-          {message.type === "success" ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
+          {message.type === "success" ? <CheckCircle2 size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
           <span>{message.text}</span>
         </div>
       )}
 
       {files.length ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-bg-subtle text-xs text-muted-fg border-b border-border">
+        <div className="mt-3 scroll-cue">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-3 py-2.5 font-medium">File Name</th>
-                <th className="px-3 py-2.5 font-medium">Owner</th>
-                <th className="px-3 py-2.5 font-medium">Size</th>
-                <th className="px-3 py-2.5 font-medium">Created</th>
-                <th className="px-3 py-2.5 font-medium text-right">Actions</th>
+                <th scope="col" className="row-head">File name</th>
+                <th scope="col">Owner</th>
+                <th scope="col" className="text-right">Size</th>
+                <th scope="col">Created</th>
+                <th scope="col" className="text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody>
               {files.map((file) => (
-                <tr key={file.id} className="hover:bg-bg-subtle/50 transition-colors">
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-2 min-w-0 max-w-xs">
-                      <FileText size={15} className="text-muted-fg shrink-0" />
-                      <div className="min-w-0">
-                        <p className="font-semibold text-fg truncate" title={file.name}>
-                          {file.name}
-                        </p>
-                        <p className="text-2xs text-muted-fg font-mono">
-                          ID #{file.id} · {file.mimeType || "unknown/mime"}
-                        </p>
-                      </div>
+                <tr key={file.id}>
+                  <td className="row-head">
+                    <div className="max-w-xs min-w-0">
+                      <p className="truncate font-semibold" title={file.name}>
+                        {file.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        File #{file.id}, {file.mimeType || "unknown/mime"}
+                      </p>
                     </div>
                   </td>
-
-                  <td className="px-3 py-3 whitespace-nowrap">
-                    <Link
-                      href={`/admin/users/${file.userId}`}
-                      className="text-primary hover:underline font-medium"
-                    >
+                  <td className="whitespace-nowrap">
+                    <Link href={`/admin/users/${file.userId}`} className="text-link font-medium">
                       {file.userName}
                     </Link>
-                    <p className="text-2xs text-muted-fg">
-                      @{file.userUsername ?? `user${file.userId}`}
-                    </p>
+                    <p className="text-xs text-muted-foreground">@{file.userUsername ?? `user${file.userId}`}</p>
                   </td>
-
-                  <td className="px-3 py-3 font-mono text-xs whitespace-nowrap text-muted-fg">
-                    {formatBytes(file.size)}
-                  </td>
-
-                  <td className="px-3 py-3 text-xs whitespace-nowrap text-muted-fg">
-                    {formatDateOnly(file.createdAt)}
-                  </td>
-
-                  <td className="px-3 py-3 text-right whitespace-nowrap">
+                  <td className="text-right whitespace-nowrap text-muted-foreground tabular-nums">{formatBytes(file.size)}</td>
+                  <td className="whitespace-nowrap text-muted-foreground tabular-nums">{formatDateOnly(file.createdAt)}</td>
+                  <td className="text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
                       <Button
                         type="button"
@@ -141,11 +115,10 @@ export function AdminQuarantinedFiles({
                         size="sm"
                         disabled={isPending}
                         onClick={() => handleLiftQuarantine(file)}
-                        className="text-xs gap-1 h-7 text-fg hover:text-primary"
                         title="Lift quarantine and allow downloads"
                         data-testid={`btn-lift-quarantine-${file.id}`}
                       >
-                        <Unlock size={12} />
+                        <Unlock aria-hidden="true" />
                         <span>Lift quarantine</span>
                       </Button>
 
@@ -158,11 +131,10 @@ export function AdminQuarantinedFiles({
                           setActiveFile(file);
                           setConfirmDeleteOpen(true);
                         }}
-                        className="text-xs gap-1 h-7"
                         title="Delete permanently from R2 storage and database"
                         data-testid={`btn-delete-quarantined-${file.id}`}
                       >
-                        <Trash2 size={12} />
+                        <Trash2 aria-hidden="true" />
                         <span>Delete completely</span>
                       </Button>
                     </div>
@@ -173,23 +145,21 @@ export function AdminQuarantinedFiles({
           </table>
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-border/70 p-6 text-center text-xs text-muted-fg">
-          No quarantined files in the system.
-        </div>
+        <p className="mt-4 py-1 text-base text-muted-foreground">No quarantined files.</p>
       )}
 
       {activeFile && (
         <AdminConfirmModal
           open={confirmDeleteOpen}
           onOpenChange={setConfirmDeleteOpen}
-          title="Delete File Permanently?"
+          title="Delete this file for good?"
           description={`Are you sure you want to completely delete "${activeFile.name}"? This will permanently delete the file blob from R2 storage, remove the database record, and adjust user quotas. This action cannot be undone.`}
-          confirmLabel="Delete Permanently"
+          confirmLabel="Delete permanently"
           tone="danger"
           icon="delete"
           onConfirm={handleConfirmDelete}
         />
       )}
-    </Card>
+    </section>
   );
 }

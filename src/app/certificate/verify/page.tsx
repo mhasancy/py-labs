@@ -1,20 +1,26 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Button, Card, PageHeader } from "@/components/ui";
-export const metadata={title:"Verify a certificate",robots:{index:false,follow:false}};
-export default async function VerifyLookup({searchParams}:{searchParams:Promise<{id?:string}>}) {
-  const {id}=await searchParams;
-  if(id&&/^[0-9a-f-]{36}$/i.test(id)) redirect(`/certificate/verify/${id}`);
+import { Button, inputClass } from "@/components/ui";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Verify a certificate", robots: { index: false, follow: false } };
+
+export default async function VerifyLookup({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { id } = await searchParams;
+  if (id && /^[0-9a-f-]{36}$/i.test(id)) redirect(`/certificate/verify/${id}`);
   return (
-    <div className="page-center slide-up">
-      <div className="w-full max-w-xl space-y-6">
-        <PageHeader
-          title="Verify a certificate"
-          lead="Enter the verification ID printed on a PyLabs certificate."
-        />
-        <Card className="p-6 glass-card border border-primary/20">
+    <div className="page-gate">
+      <div className="gate-form">
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <h1 id="verify-title" className="text-page">
+              Verify a certificate
+            </h1>
+            <p className="text-base text-muted-foreground">Enter the verification ID printed on a PyLabs certificate.</p>
+          </div>
           <form method="get" className="space-y-4">
             <div>
-              <label htmlFor="certificate-id" className="block text-sm font-medium mb-1.5">
+              <label htmlFor="certificate-id" className="mb-1.5 block text-sm font-medium">
                 Certificate verification ID
               </label>
               <input
@@ -24,17 +30,29 @@ export default async function VerifyLookup({searchParams}:{searchParams:Promise<
                 maxLength={36}
                 pattern="[0-9a-fA-F-]{36}"
                 placeholder="e.g. 12345678-1234-1234-1234-123456789abc"
-                className="w-full rounded-lg border border-border bg-input-bg p-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/40 font-mono"
+                aria-describedby={id ? "certificate-id-error" : undefined}
+                className={cn(inputClass, "font-mono")}
               />
             </div>
-            <Button type="submit" className="w-full">Verify certificate</Button>
+            <Button type="submit" size="lg" className="w-full">
+              Verify certificate
+            </Button>
           </form>
           {id ? (
-            <p role="alert" className="mt-3 text-sm text-bad">
+            <p id="certificate-id-error" role="alert" className="text-base text-danger-text">
               Enter a valid verification ID.
             </p>
           ) : null}
-        </Card>
+        </div>
+      </div>
+      <div className="gate-side field">
+        <div className="flex h-full flex-col justify-center gap-10">
+          <p className="max-w-xl text-headline text-balance">A name, a course and a date. Nothing else.</p>
+          <p className="max-w-lg text-lede">
+            The lookup shows the recipient, the course and the issue date. A PyLabs certificate confirms course completion and an 80%
+            server-scored final exam. It is not a proctored identity or skills qualification.
+          </p>
+        </div>
       </div>
     </div>
   );

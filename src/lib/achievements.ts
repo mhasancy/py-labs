@@ -6,7 +6,7 @@
  * everything, and insert only what is missing. No badge has its own bespoke
  * event plumbing, which is what keeps this list cheap to extend.
  */
-import { STATS } from "@/content";
+import { STATS } from "@/content/stats";
 
 export type AchievementStats = {
   lessonsCompleted: number;
@@ -24,6 +24,19 @@ export type AchievementStats = {
   playgroundRuns: number;
 };
 
+/**
+ * The best course-final ratio among the learner's quiz bests (keys
+ * `final:<courseId>`; placement exams are not finals), or 0 with none.
+ */
+export function bestFinalRatio(quizzes: Record<string, { best: number; total: number }>): number {
+  let best = 0;
+  for (const [key, quiz] of Object.entries(quizzes)) {
+    if (!key.startsWith("final:") || key.endsWith(":placement") || quiz.total <= 0) continue;
+    best = Math.max(best, quiz.best / quiz.total);
+  }
+  return best;
+}
+
 export type Achievement = {
   code: string;
   title: string;
@@ -33,14 +46,17 @@ export type Achievement = {
   earned: (stats: AchievementStats) => boolean;
   /** Progress toward the badge, for the "not yet" state. */
   progress?: (stats: AchievementStats) => { value: number; target: number };
+  /** The single counter and target of a count badge, so a write can tell when it can cross one. */
+  counter?: { key: keyof AchievementStats; target: number };
 };
 
 const count = (
   key: keyof AchievementStats,
   target: number,
-): Pick<Achievement, "earned" | "progress"> => ({
+): Pick<Achievement, "earned" | "progress" | "counter"> => ({
   earned: (stats) => Number(stats[key]) >= target,
   progress: (stats) => ({ value: Number(stats[key]), target }),
+  counter: { key, target },
 });
 
 export const ACHIEVEMENTS: Achievement[] = [
@@ -48,7 +64,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     code: "first-lesson",
     title: "First light",
     body: "Finish your first lesson.",
-    icon: "Sparkles",
+    icon: "Sunrise",
     ...count("lessonsCompleted", 1),
   },
   {
@@ -116,8 +132,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     code: "all-modules",
-    title: "Six of six",
-    body: "Complete all six modules.",
+    title: "Six modules",
+    body: "Complete six modules.",
     icon: "Layers",
     ...count("modulesCompleted", 6),
   },
@@ -185,6 +201,16 @@ export const ACHIEVEMENTS: Achievement[] = [
     ...count("xp", 2000),
   },
 ];
+
+/**
+ * The targets of every count badge on one counter. A write that only moves
+ * this counter can earn a badge only when the new value equals one of them,
+ * so it can skip the full badge sync at every other value. A missed sync is
+ * repaired by the next sync from any other progress write.
+ */
+export function badgeTargets(key: keyof AchievementStats): number[] {
+  return ACHIEVEMENTS.flatMap((achievement) => (achievement.counter?.key === key ? [achievement.counter.target] : []));
+}
 
 export const ACHIEVEMENT_BY_CODE = new Map(
   ACHIEVEMENTS.map((entry) => [entry.code, entry] as const),

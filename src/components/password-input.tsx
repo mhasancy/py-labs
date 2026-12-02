@@ -15,15 +15,18 @@ export function PasswordInput({
   ...rest
 }: React.ComponentProps<typeof Input> & { "data-testid"?: string }) {
   const [show, setShow] = useState(false);
-  const id = useId();
+  const generated = useId();
+  // The toggle controls the input, so both share the input's id (a Field label may supply it).
+  const id = rest.id ?? generated;
 
   return (
     <div className="relative">
       <Input
         {...rest}
+        id={id}
         type={show ? "text" : "password"}
         data-testid={testId}
-        className={`pr-10 ${className ?? ""}`}
+        className={`pr-affix ${className ?? ""}`}
       />
       <button
         type="button"
@@ -31,7 +34,7 @@ export function PasswordInput({
         aria-label={show ? "Hide password" : "Show password"}
         aria-pressed={show}
         aria-controls={id}
-        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 text-muted-fg transition-colors hover:text-fg"
+        className="tap absolute top-1/2 right-0 flex size-9 sm:right-1 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
         data-testid={testId ? `${testId}-toggle` : undefined}
       >
         {show ? <EyeOff size={16} /> : <Eye size={16} />}

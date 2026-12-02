@@ -2,6 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { GOOD_PASSWORD, signUp, uniqueUsername } from "./e2e/helpers";
 
+// Scan the settled page, not an entrance animation's dimmed first frames (see axe-pages.spec.ts).
+test.use({ reducedMotion: "reduce" });
+
 const runtimeErrors = new WeakMap<Page, Array<{ name: string; message: string; stack: string }>>();
 
 test.beforeEach(({ page }) => {

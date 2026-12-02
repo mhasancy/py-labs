@@ -1,7 +1,7 @@
 "use server";
 
 /**
- * Admin actions. Every one of them calls `requireAdmin()` first — authorisation
+ * Admin actions. Every one of them calls `requireAdmin()` first, authorisation
  * lives next to the mutation, not in the UI that triggers it, so a hand-crafted
  * request cannot skip the check by avoiding the admin page.
  */
@@ -14,8 +14,6 @@ import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
-import { setLessonTimerOff, setLessonTimersOff } from "@/db/queries/learning";
-import { getLesson } from "@/content";
 import { normalizeDisplayName } from "@/lib/names";
 import {
   USERNAME_PATTERN,
@@ -123,7 +121,7 @@ export async function removeUser(userId: number): Promise<ActionResult> {
 
 /**
  * Removes a stored file for good: metadata row first, then the bytes. If the
- * unlink fails the row is already gone, which is the safe ordering — an orphaned
+ * unlink fails the row is already gone, which is the safe ordering, an orphaned
  * blob wastes disk, an orphaned row would break every download link.
  */
 export async function adminDeleteFile(fileId: number): Promise<ActionResult> {
@@ -531,45 +529,4 @@ export async function adminToggleForceNameChange(
       : `Name change requirement cleared for ${target.name}.`,
     forced: force,
   };
-}
-
-
-/** Turns one learner's study timer off (or back on) for one lesson. Off = no wait, no lesson XP. */
-export async function setLessonTimer(
-  userId: number,
-  lessonId: string,
-  timerOn: boolean,
-): Promise<ActionResult> {
-  const me = await requireAdmin();
-  const limited = await adminBudget(me.id);
-  if (limited) return limited;
-  if (!getLesson(lessonId)) return { ok: false, message: "Unknown lesson." };
-  if (!await getUserById(userId)) return { ok: false, message: "That user no longer exists." };
-
-  await setLessonTimerOff(userId, lessonId, !timerOn);
-  await logActivity(me.id, "admin-lesson-timer", `${userId} ${lessonId} → ${timerOn ? "on" : "off"}`);
-  revalidatePath(`/admin/users/${userId}/timers`);
-  revalidatePath(`/lesson/${lessonId}`);
-  return { ok: true, message: timerOn ? "Timer turned on." : "Timer turned off." };
-}
-
-/** Bulk form of setLessonTimer: one learner, many lessons (a module or every lesson). */
-export async function setLessonTimers(
-  userId: number,
-  lessonIds: string[],
-  timerOn: boolean,
-): Promise<ActionResult> {
-  const me = await requireAdmin();
-  const limited = await adminBudget(me.id);
-  if (limited) return limited;
-  const ids = [...new Set(lessonIds)];
-  if (ids.length === 0 || ids.length > 1000 || !ids.every((id) => getLesson(id)))
-    return { ok: false, message: "Unknown lesson." };
-  if (!await getUserById(userId)) return { ok: false, message: "That user no longer exists." };
-
-  await setLessonTimersOff(userId, ids, !timerOn);
-  await logActivity(me.id, "admin-lesson-timer", `${userId} ${ids.length} lessons → ${timerOn ? "on" : "off"}`);
-  revalidatePath(`/admin/users/${userId}/timers`);
-  for (const id of ids) revalidatePath(`/lesson/${id}`);
-  return { ok: true, message: timerOn ? "Timers turned on." : "Timers turned off." };
 }

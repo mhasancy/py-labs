@@ -17,22 +17,18 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="page-center pop-in">
-      <div className="w-full max-w-xl p-7 sm:p-10 text-center glass-card border border-bad/30 rounded-2xl shadow-xl">
-        <p className="text-sm font-semibold uppercase tracking-wider text-bad">Something went wrong</p>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-fg">This page could not load.</h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-fg mx-auto max-w-md">
-          The request could not finish. Check the latest state before retrying a change.
+    <div className="page-center">
+      <div className="max-w-3xl">
+        <p className="font-mono text-code text-danger-text">Something went wrong</p>
+        <h1 className="mt-4 text-page">This page could not load.</h1>
+        <p className="mt-4 max-w-xl text-lede text-muted-foreground">
+          The request could not finish. If you were saving something, check its latest state before you try again.
         </p>
-        <Button
-          type="button"
-          onClick={retry}
-          className="mt-6 mx-auto"
-        >
+        <Button type="button" size="lg" onClick={retry} className="mt-group">
           Try again
         </Button>
         {safeDigest(error.digest) ? (
-          <p className="mt-4 text-xs text-muted-fg">Reference: {safeDigest(error.digest)}</p>
+          <p className="mt-block font-mono text-xs text-muted-foreground">Reference: {safeDigest(error.digest)}</p>
         ) : null}
       </div>
     </div>

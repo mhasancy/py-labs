@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getUserByUsername } from "@/db/queries/users";
 import { getFile, revokeFileShare, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
-import { deleteFileWithReconciliation, writeFileWithReservation, storageErrorMessage } from "@/lib/storage-accounting";
+import { admitAndSaveFile, deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -14,28 +14,17 @@ async function filesBudget(userId: number): Promise<{ ok: false; message: string
   }
   return null;
 }
-import { boundedUploadStream, type UploadRefused } from "@/lib/upload-stream";
 import { normalizeUsername, USERNAME_PATTERN } from "@/lib/scoring";
-import {
-  ALLOWED_EXTENSIONS,
-  MAX_FILE_BYTES,
-  describeExtension,
-  formatBytes,
-  sanitizeName,
-  uploadPolicy,
-} from "@/lib/storage";
-import { awardOneTimeReward } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS } from "@/lib/xp/contracts";
+import { describeExtension, sanitizeName } from "@/lib/storage";
 
 type ActionResult = { ok: boolean; message?: string };
 
 /**
  * Accepts one upload.
  *
- * Validation order matters and is deliberate: identity, then declared size, then
- * extension, then rate limit, then global safety capacity limit, then personal quota,
- * and only then is the body consumed by storage. Next has already parsed this
- * compatibility action's bounded multipart request; Drive uses the raw upload route.
+ * Validation order matters and is deliberate: identity, then rate limit,
+ * then the unified Storage Admission boundary (sanitizing, extension allowlist,
+ * size check, stream bounding, and atomic reservation).
  */
 export async function uploadFile(
   _prev: unknown,
@@ -47,41 +36,23 @@ export async function uploadFile(
   if (!(entry instanceof File) || entry.size === 0) {
     return { ok: false, message: "Choose a file to upload." };
   }
-  if (entry.size > MAX_FILE_BYTES) {
-    return {
-      ok: false,
-      message: `That file is ${formatBytes(entry.size)}. The limit is ${formatBytes(MAX_FILE_BYTES)} per file.`,
-    };
-  }
 
-  const name = sanitizeName(entry.name);
-  const described = describeExtension(name);
-  if (!described) {
-    return {
-      ok: false,
-      message: `That file type is not accepted. Allowed: ${ALLOWED_EXTENSIONS.join(" ")}`,
-    };
-  }
-
-  const policy = uploadPolicy(name);
-  if (!policy.allowed) return { ok: false, message: policy.reason };
   const uploadLimited = await filesBudget(user.id);
   if (uploadLimited) return uploadLimited;
-  let refusal: UploadRefused | undefined;
-  try {
-    await writeFileWithReservation({ userId: user.id, name, mimeType: described.mime, size: entry.size, kind: described.kind, body: () => boundedUploadStream(entry.stream(), entry.size, (refused) => { refusal = refused; }) });
-    try {
-      await awardOneTimeReward(user.id, ONE_TIME_REWARDS.FIRST_FILE_UPLOAD, 5, "First file uploaded");
-    } catch {
-      // Ancillary reward failure must not abort file upload
-    }
-  } catch (error) {
-    // A refused body is the learner's file, not a storage fault.
-    return { ok: false, message: refusal?.userMessage ?? storageErrorMessage(error) };
+
+  const admission = await admitAndSaveFile({
+    userId: user.id,
+    rawName: entry.name,
+    size: entry.size,
+    body: () => entry.stream(),
+  });
+
+  if (!admission.ok) {
+    return { ok: false, message: admission.message };
   }
 
   revalidatePath("/files");
-  return { ok: true, message: `${name} uploaded.` };
+  return { ok: true, message: `${admission.name} uploaded.` };
 }
 
 /** Atomically remove access and queue physical deletion; retain capacity until confirmed cleanup. */

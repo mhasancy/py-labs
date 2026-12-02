@@ -3,12 +3,11 @@ import "server-only";
 import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
 import { quizAttempts, lessonProgress, files, users, fileShares, exerciseAttempts, activity, sessions, feedback } from "@/db/schema";
 import { eq, desc, and, count } from "drizzle-orm";
-import { MODULES } from "@/content";
 import { invalidateLeaderboardCache, xpForUser, streakForUser, progressSnapshot, dailyGoalProgress, activityHeatmap } from "./analytics";
 import { now, DAY } from "./shared";
 import { getUserById, toAuthUser } from "./users";
 import { fileStorageSummary } from "./files";
-import { listAchievements, reviewStats, listNotes, listBookmarks } from "./learning";
+import { listAchievements, reviewStats, countNotes } from "./learning";
 import { linkedProviders } from "./auth";
 
 /**
@@ -326,8 +325,12 @@ export async function adminLearnerProfile(userId: number) {
   const user = await getUserById(userId);
   if (!user) return null;
 
-  const snapshot = await progressSnapshot(userId);
-  const storage = await fileStorageSummary(userId);
+  // Lazy: a static import drags the 3.7 MB course bundle into every page that reaches this module (e.g. via feedback).
+  const [snapshot, storage, { MODULES }] = await Promise.all([
+    progressSnapshot(userId),
+    fileStorageSummary(userId),
+    import("@/content"),
+  ]);
   const modules = MODULES.map((courseModule) => {
     const done = courseModule.lessons.filter(
       (lesson) => snapshot.lessons[lesson.id]?.completed,
@@ -387,8 +390,7 @@ export async function adminLearnerProfile(userId: number) {
     files: await adminFilesForOwner(userId),
     fileCount: storage.count,
     storageUsed: storage.bytes,
-    notes: (await listNotes(userId)).length,
-    bookmarks: (await listBookmarks(userId)).length,
+    notes: await countNotes(userId),
     providers: await linkedProviders(userId),
     hasPassword: Boolean(user.passwordHash),
     dailyGoal: await dailyGoalProgress(userId),

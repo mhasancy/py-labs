@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "input-output-q3",
-      "q": "What does the :, format instruction add to a large number?",
-      "options": [
-        "Decimal places",
-        "Thousands separators",
-        "A percent sign",
-        "Leading zeroes"
-      ],
-      "answer": 1,
-      "explain": "The comma format instruction adds separators such as 1,000.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "input-output-q4",
       "q": "What does this print?<pre>price = 3.5\nprint(f'{price:.2f}')</pre>",
       "options": [
@@ -114,102 +100,82 @@
       "kind": "syntax"
     },
     {
-      "id": "input-output-q9",
-      "q": "Why might you use int(entered_age) after reading an age?",
+      "id": "input-output-q16",
+      "q": "True or false: if the user types 25, input() returns the integer 25.",
+      "answer": false,
+      "explain": "input() always returns a string, so the result is \"25\". Convert it with int() to get the number.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "input-output-q17",
+      "q": "Which of these print Total: 5? Choose all that apply.",
       "options": [
-        "To add quotation marks",
-        "To make the text uppercase",
-        "To add thousands separators",
-        "To do number arithmetic with it"
+        "print(f\"Total: {2 + 3}\")",
+        "print(\"Total: {2 + 3}\")",
+        "print(\"Total:\", 2 + 3)",
+        "print(\"Total: \" + 5)",
+        "print(\"Total: \" + str(5))"
       ],
-      "answer": 3,
-      "explain": "Converting numeric text with int() lets Python use it in calculations such as age + 1.",
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "An f-string works out the braces, print with two values adds a space, and str() makes the number joinable. Without f the braces print literally, and joining a str to an int is a TypeError.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "input-output-q18",
+      "q": "Fill the blank so the program prints Cost: 2.50.",
+      "code": "cost = 2.5\nprint(f\"Cost: {cost:____}\")",
+      "answer": [
+        ".2f"
+      ],
+      "output": "Cost: 2.50",
+      "explain": ".2f shows a float with exactly two digits after the decimal point.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "input-output-q19",
+      "q": "Put the lines in order so the program prints Area: 12.",
+      "lines": [
+        "width_text = \"3\"",
+        "height_text = \"4\"",
+        "area = int(width_text) * int(height_text)",
+        "print(f\"Area: {area}\")"
+      ],
+      "output": "Area: 12",
+      "explain": "Both answers must exist before they are converted and multiplied, and the f-string prints the result last.",
       "difficulty": "hard",
-      "kind": "concept"
+      "kind": "order-lines"
     },
     {
-      "id": "input-output-q10",
-      "q": "What does this print?<pre>print('{} has {} letters.'.format('Python', 6))</pre>",
-      "options": [
-        "Python has 6 letters.",
-        "{} has {} letters.",
-        "Python has six letters.",
-        "6 has Python letters."
+      "id": "input-output-q20",
+      "q": "Match each f-string with what it prints.",
+      "pairs": [
+        {
+          "code": "print(f\"{3.14159:.2f}\")",
+          "output": "3.14"
+        },
+        {
+          "code": "print(f\"{1500000:,}\")",
+          "output": "1,500,000"
+        },
+        {
+          "code": "print(f\"{0.5:.0%}\")",
+          "output": "50%"
+        },
+        {
+          "code": "print(f\"[{7:>3}]\")",
+          "output": "[  7]"
+        }
       ],
-      "answer": 0,
-      "explain": "format() replaces the braces in order with the values supplied to it.",
+      "explain": ".2f rounds to two places, a comma adds separators, % multiplies by 100, and >3 right-aligns the number in three characters.",
       "difficulty": "hard",
-      "kind": "predict-output"
-    },
-    {
-      "id": "input-output-q11",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "input-output-q12",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "input-output-q13",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "input-output-q14",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "input-output-q15",
-      "q": "Which statement best characterizes the core invariant of Input, Output and f-strings?",
-      "options": [
-        "Valid conceptual rule for input-output (Option A)",
-        "Alternative rule for input-output (Option B)",
-        "Secondary property of input-output (Option C)",
-        "Standard behavior in input-output (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

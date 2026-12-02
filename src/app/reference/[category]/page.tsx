@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Card, PageHeader } from "@/components/ui";
+import { Fragment } from "react";
+import Link from "@/components/link";
+import { PageHero } from "@/components/run-it";
 import { getReferenceGroup, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 
@@ -31,53 +31,43 @@ export default async function ReferenceGroupPage({
   if (!group) notFound();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <Crumbs
-        items={[
-          { label: "Reference", href: "/reference" },
-          { label: group.label },
-        ]}
-      />
-      <PageHeader
-        eyebrow="Reference group"
+    <div className="page-stack">
+      <PageHero
+        crumbs={<Crumbs items={[{ label: "Reference", href: "/reference" }, { label: group.label }]} />}
+        id="reference-group-title"
         title={group.label}
-        lead={`${group.blurb} ${group.entries.length} entries.`}
+        lede={`${group.blurb} ${group.entries.length} entries.`}
       />
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <ul className="divide-y divide-border">
+      <section aria-label={`${group.label} entries`}>
+        {/* One entry a row, name, signature and summary in columns, as on staging (owner, 2026-12-01). */}
+        <ul className="border-b border-border-subtle">
           {group.entries.map((entry) => (
-            <li key={entry.id}>
+            <li key={entry.id} className="border-t border-border-subtle first:border-t-0">
               <Link
                 href={`/reference/${group.category}/${entry.id}`}
-                className="flex gap-3 px-4 py-4 transition-colors hover:bg-accent"
+                className="row-link grid gap-x-column gap-y-1 py-4 hover:bg-muted lg:grid-cols-[12rem_minmax(0,4fr)_minmax(0,5fr)] lg:items-baseline"
                 data-testid={`link-reference-${entry.id}`}
               >
-                <span className="min-w-0 flex-1">
-                  <code className="font-semibold text-primary">
-                    {entry.name}
-                  </code>
-                  <span className="mt-1 block overflow-x-auto font-mono text-xs text-muted-fg">
-                    {entry.signature}
-                  </span>
-                  <span className="mt-1.5 block text-sm leading-relaxed text-muted-fg">
-                    {entry.summary}
-                  </span>
-                </span>
-                <ArrowRight size={17} className="mt-1 shrink-0 text-muted-fg" />
+                {/* A long name wraps inside its column, after an underscore where it can. */}
+                <code className="min-w-0 text-item wrap-anywhere text-primary-text">
+                  {entry.name.split("_").map((part, index) => (
+                    <Fragment key={index}>
+                      {index > 0 ? (
+                        <>
+                          _<wbr />
+                        </>
+                      ) : null}
+                      {part}
+                    </Fragment>
+                  ))}
+                </code>
+                <span className="block min-w-0 font-mono text-sm wrap-anywhere text-foreground">{entry.signature}</span>
+                <span className="block text-base text-muted-foreground">{entry.summary}</span>
               </Link>
             </li>
           ))}
         </ul>
-      </div>
-      <Card className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-fg">Looking for something else?</p>
-        <Link
-          href="/reference"
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-        >
-          All reference groups <ArrowRight size={15} />
-        </Link>
-      </Card>
+      </section>
     </div>
   );
 }

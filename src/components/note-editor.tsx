@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { ButtonLink, Card } from "@/components/ui";
+import Link from "@/components/link";
+import { ButtonLink } from "@/components/ui";
 import { updateNote } from "@/app/actions/learn";
-import { emitXpToast } from "@/components/xp-toast";
+import { lessonHref } from "@/lib/lesson-url";
 
 type NoteEditorProps = {
   lessonId: string;
@@ -34,10 +35,6 @@ export function NoteEditor({
           return;
         }
 
-        if (result.data?.xpAwarded && result.data.xpAwarded > 0) {
-          emitXpToast(result.data.xpAwarded, "First note created");
-        }
-
         savedBody.current = nextBody;
         // A response for an older draft must not mark a newer draft as saved.
         if (latestBody.current === nextBody) setStatus("saved");
@@ -60,34 +57,38 @@ export function NoteEditor({
 
   if (!signedIn) {
     return (
-      <Card className="my-8 border-primary/30 bg-primary/5">
-        <h2 className="text-lg font-semibold">Your notes</h2>
-        <p className="mt-2 text-sm text-muted-fg">
-          Sign in to keep private notes alongside this lesson.
-        </p>
-        <ButtonLink href="/signin" size="sm" className="mt-4">
+      // A quiet row, not a full-width call to action: notes are optional and sit beside the lesson's main steps.
+      <div className="mt-section flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-title">Your notes</h2>
+          <p className="text-base text-muted-foreground">Sign in to keep private notes alongside this lesson.</p>
+        </div>
+        <ButtonLink href={`/signin?next=${encodeURIComponent(lessonHref(lessonId))}`} size="sm" variant="outline" className="w-fit shrink-0">
           Sign in to take notes
         </ButtonLink>
-      </Card>
+      </div>
     );
   }
 
   const statusText = isPending || status === "saving" ? "Saving" : "Saved";
 
   return (
-    <section className="my-8 rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-card)] sm:p-5">
+    <section className="mt-section border-t border-border pt-block">
       <div className="flex items-baseline justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">Your notes</h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            Keep the details you want to revisit in one place.
+          <h2 className="text-title">Your notes</h2>
+          <p className="text-base text-muted-foreground">
+            Keep the details you want to revisit in one place.{" "}
+            <Link href="/notes" className="text-link font-medium">
+              All your notes
+            </Link>
           </p>
         </div>
         <p
           className={
             status === "error"
-              ? "shrink-0 text-xs font-medium text-bad"
-              : "shrink-0 text-xs font-medium text-muted-fg"
+              ? "shrink-0 text-xs font-medium text-danger-text"
+              : "shrink-0 text-xs font-medium text-muted-foreground"
           }
           data-testid="text-note-status"
           role="status"
@@ -105,7 +106,7 @@ export function NoteEditor({
         rows={7}
         maxLength={8000}
         placeholder="Write a note about this lesson…"
-        className="mt-4 min-h-36 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none placeholder:text-muted-fg/70 focus:border-primary focus:ring-2 focus:ring-primary/25"
+        className="mt-4 min-h-36 w-full resize-y rounded-md border border-input bg-popover px-4 py-3 text-base outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary"
         data-testid="input-note"
       />
     </section>

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
 import { AdminCharts } from "@/components/admin-charts";
-import { Card, PageHeader, Stat } from "@/components/ui";
+import { PageHero, StatStrip } from "@/components/run-it";
+import { adminDenied } from "@/components/admin-denied";
 import { getLesson, getModule } from "@/content";
 import { adminOverview } from "@/db/queries/admin";
 import {
@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   description: "PyLabs administrative overview, telemetry, and management.",
 };
 
-const titleCase = (text: string) =>
+const asLabel = (text: string) =>
   text
-    .replace(/([A-Z])/g, " $1")
+    .replace(/([A-Z])/g, (capital) => ` ${capital.toLowerCase()}`)
     .replace(/^./, (match) => match.toUpperCase());
 
 const targetLabel = (scope: string, id: string) => {
@@ -35,19 +35,7 @@ export default async function AdminPage() {
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED")
       redirect(await signInPath("/admin"));
-    return (
-      <div className="mx-auto max-w-xl">
-        <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
-          <h1 className="mt-4 text-2xl font-semibold">
-            You need an admin account
-          </h1>
-          <p className="mt-2 text-sm text-muted-fg">
-            This console is only available to administrators.
-          </p>
-        </Card>
-      </div>
-    );
+    return adminDenied();
   }
 
   const [overview, storage, globalStatus] = await Promise.all([
@@ -57,23 +45,20 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Platform controls"
+    <div className="page-stack">
+      <PageHero
+        id="admin-title"
         title="Admin console"
-        lead="Monitor course activity, analyze trends, and manage platform resources."
+        lede="What learners are doing, what is hard for them, and how much room is left."
       />
 
-      {/* Metrics Row */}
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Object.entries(overview.totals).map(([label, value]) => (
-          <Stat
-            key={label}
-            label={titleCase(label)}
-            value={value.toLocaleString()}
-          />
-        ))}
-      </section>
+      <StatStrip
+        label="Platform totals"
+        stats={Object.entries(overview.totals).map(([label, value]) => ({
+          label: asLabel(label),
+          value: label === "verifiedQuizAverage" ? `${value}%` : value.toLocaleString(),
+        }))}
+      />
 
       {/* Charts Row: signups, storage quota and learning activity side by side */}
       <AdminCharts
@@ -94,7 +79,7 @@ export default async function AdminPage() {
       />
 
       {/* Breakdown Row: hardest quiz, practice completion, most-viewed lesson */}
-      <section className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-x-column gap-y-section xl:grid-cols-2">
         <DataList
           title="Hardest quizzes"
           lead="Lowest average scores across server-verified quizzes."
@@ -104,17 +89,6 @@ export default async function AdminPage() {
             targetLabel(quiz.scope, quiz.targetId),
             quiz.attempts,
             `${quiz.average}%`,
-          ])}
-        />
-        <DataList
-          title="Practice completion"
-          lead="Self-reported completion rates across practice attempts."
-          empty="No exercise attempts to compare yet."
-          headers={["Lesson", "Attempts", "Completed"]}
-          rows={overview.hardestExercises.map((exercise) => [
-            getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
-            exercise.attempts,
-            `${exercise.passRate}%`,
           ])}
         />
         <DataList
@@ -128,7 +102,18 @@ export default async function AdminPage() {
             lesson.completions,
           ])}
         />
-      </section>
+        <DataList
+          title="Practice completion"
+          lead="Self-reported completion rates across practice attempts."
+          empty="No exercise attempts to compare yet."
+          headers={["Lesson", "Attempts", "Completed"]}
+          rows={overview.hardestExercises.map((exercise) => [
+            getLesson(exercise.lessonId)?.title ?? exercise.lessonId,
+            exercise.attempts,
+            `${exercise.passRate}%`,
+          ])}
+        />
+      </div>
     </div>
   );
 }
@@ -147,19 +132,16 @@ function DataList({
   rows: (string | number)[][];
 }) {
   return (
-    <Card className="min-w-0 p-5 sm:p-6">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-muted-fg">{lead}</p>
+    <section className="min-w-0">
+      <h2 className="text-subtitle">{title}</h2>
+      <p className="text-base text-muted-foreground">{lead}</p>
       {rows.length ? (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs text-muted-fg">
+        <div className="mt-3 scroll-cue" role="region" tabIndex={0} aria-label={title}>
+          <table className="data-table">
+            <thead>
               <tr>
-                {headers.map((header) => (
-                  <th
-                    key={header}
-                    className="border-b border-border px-2 py-2 font-medium"
-                  >
+                {headers.map((header, index) => (
+                  <th key={header} scope="col" className={index === 0 ? undefined : "text-right"}>
                     {header}
                   </th>
                 ))}
@@ -167,12 +149,9 @@ function DataList({
             </thead>
             <tbody>
               {rows.map((row, index) => (
-                <tr
-                  key={`${row[0]}-${index}`}
-                  className="border-b border-border last:border-0"
-                >
+                <tr key={`${row[0]}-${index}`}>
                   {row.map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-2 py-2.5">
+                    <td key={cellIndex} className={cellIndex === 0 ? "font-medium" : "text-right tabular-nums"}>
                       {cell}
                     </td>
                   ))}
@@ -182,8 +161,8 @@ function DataList({
           </table>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted-fg">{empty}</p>
+        <p className="mt-4 py-1 text-base text-muted-foreground">{empty}</p>
       )}
-    </Card>
+    </section>
   );
 }

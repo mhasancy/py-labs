@@ -1,6 +1,6 @@
 /** Explicit allowlist prevents accidental request bodies, credentials and PII in logs. */
 type MetricValue = string | number | boolean | null;
-const SAFE_FIELDS = new Set(["requestId", "status", "durationMs", "count", "cleaned", "failed", "pending", "expired", "event", "component", "code", "release", "digest", "route", "routeType", "method", "rowsRead", "rowsWritten", "servedByPrimary", "servedByRegion"]);
+const SAFE_FIELDS = new Set(["requestId", "status", "durationMs", "count", "cleaned", "failed", "pending", "expired", "event", "component", "code", "release", "digest", "route", "routeType", "method", "rowsRead", "rowsWritten", "servedByPrimary", "servedByRegion", "season"]);
 export function logEvent(event: string, fields: Record<string, MetricValue> = {}, level: "info" | "warn" | "error" = "info"): void {
   const safe: Record<string, MetricValue> = { event: event.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 80) };
   for (const [key, value] of Object.entries(fields)) {

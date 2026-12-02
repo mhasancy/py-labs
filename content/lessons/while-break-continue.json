@@ -1,618 +1,623 @@
 {
+  "id": "while-break-continue",
+  "title": "Indefinite Loops & Loop Control",
+  "summary": "Repeat until something changes with while loops, avoid infinite loops, leave a loop early with break, skip an item with continue, and use the loop else clause.",
+  "minutes": 8,
+  "exercise": {
+    "prompt": "<p>Set <code>number</code> to 1 and <code>total</code> to 0. Use a while loop to add the numbers 1 through 4 to <code>total</code>, then print it.</p><p>Expected output:</p><p><code>10</code></p>",
+    "starter": "# Write your code below\n",
+    "solution": "number = 1\ntotal = 0\nwhile number <= 4:\n    total += number\n    number += 1\nprint(total)\n",
+    "expectedOutput": "10",
+    "hints": [
+      "Begin with total at zero and add one number each time.",
+      "Keep looping while number is at most 4, then increase number.",
+      "Inside the loop use total += number and number += 1."
+    ],
+    "tests": "assert globals().get(\"total\") == 10, \"After adding 1 through 4, total should be 10.\"\nassert OUTPUT.strip() == \"10\", \"Print the final total, 10, after the loop finishes.\"\nassert len(LINES) == 1, \"Print just the final total on one line.\"\n"
+  },
   "lesson_id": "while-break-continue",
   "module_id": "flow",
-  "title": "Indefinite Loops & Loop Control",
+  "module": "flow",
+  "readingTime": 8,
   "enriched_content": {
-    "learning_objectives": [
-      "Construct robust indefinite repetition structures using while condition: with mathematically guaranteed termination invariants.",
-      "Implement emergency exits using break to escape loops immediately upon reaching target conditions, sentinel values, or safety thresholds.",
-      "Control loop execution flow using continue to bypass the remainder of an iteration while avoiding variable update omissions.",
-      "Leverage the loop else block to cleanly distinguish between natural loop completion and premature break terminations.",
-      "Architect resilient while True: event-listening, polling, and retry loops with exponential backoff and watchdog timeouts to prevent CPU starvation.",
-      "Apply pass as an explicit syntactic no-op placeholder across stub control blocks, empty classes, and abstract interfaces."
+    "title": "Indefinite Loops: while, break, continue & Loop Control",
+    "prerequisites": [
+      "for-loop"
     ],
-    "why_this_matters": "While for loops iterate through known collections, real-world distributed systems must constantly handle uncertainty: waiting for a database socket to accept connections, retrying a transient network request with exponential backoff at AWS, reading data chunks from a streaming socket, or powering the 60-FPS physics simulation loop in game engines. These condition-driven and daemon tasks demand indefinite while loops. Without mastering loop invariants, watchdog timeouts, and break/continue flow control, background workers spin into runaway infinite loops, pegging CPU cores at 100% and triggering severe cloud outages. Crucial for Backend Engineers, SRE/DevOps Practitioners, and Embedded Systems Developers.",
-    "time_estimate_minutes": 15,
-    "concept_explanation": "### 1.1 What Is Indefinite Iteration?\nIn computer science, **indefinite iteration** describes a loop whose repetition count is not known beforehand. Unlike a `for` loop—which steps across a finite sequence or range—a `while` loop continues executing as long as a boolean proposition evaluates to `True`.\n\nA properly constructed `while` loop consists of three structural pillars:\n1. **Initialization:** Setting up state variables before the loop begins.\n2. **Condition:** A boolean expression evaluated before each iteration.\n3. **State Mutation:** Modifying the loop variables inside the loop body so that the condition eventually evaluates to `False`.\n\n### 1.2 How It Works (Under the Hood)\nTo write rock-solid, production-grade Python services, developers must understand CPython's bytecode mechanics for `while`, `break`, `continue`, and `else`:\n\n1. **Bytecode Jump Mechanics (`POP_JUMP_FORWARD_IF_FALSE` & `JUMP_BACKWARD`):**\n   When CPython compiles `while condition:`, it places the condition evaluation at the start of the loop block. It emits a conditional branch instruction (`POP_JUMP_FORWARD_IF_FALSE` in Python 3.11+). If the condition is falsy, the virtual machine jumps past the entire loop body. At the end of the loop body, CPython emits an unconditional backward jump (`JUMP_BACKWARD`) back to the condition evaluation. In Python 3.12, these jumps are optimized by the Adaptive Specializing Interpreter (PEP 659).\n\n2. **The `break` Statement (Unconditional Forward Jump):**\n   When `break` executes, CPython emits an unconditional forward jump (`JUMP_FORWARD`) targeting the instruction immediately following the loop **and its `else` block**. The loop terminates instantly, abandoning any remaining statements in the current iteration.\n\n3. **The `continue` Statement (Backward Jump):**\n   When `continue` executes, CPython immediately jumps backward to the condition evaluation (or loop header). Any statements remaining in the current iteration are skipped.\n\n4. **The Loop `else` Clause Mechanics:**\n   A unique feature of Python is the loop `else` block. The `else` block executes **if and only if the loop terminates naturally** (i.e. because the condition evaluated to `False` or the sequence was exhausted). If the loop was terminated prematurely by a `break` statement, the `else` block is completely bypassed. This provides an elegant built-in search pattern: search for an item, break when found, and use `else` for the 'not found' fallback.\n\n5. **The `pass` Statement:**\n   `pass` is a null operation (NOP). During bytecode compilation, CPython's peephole optimizer eliminates `pass` statements entirely, emitting zero bytecode instructions. It exists purely to satisfy Python's grammar where an indented block is syntactically required.\n\n### 1.3 When to Use It\n- Use `while` loops for condition-driven polling (e.g. waiting for a database to start, retrying failed HTTP calls).\n- Use `while True:` with explicit `break` conditions for interactive CLI menus, game engine render loops, or reading streaming sockets.\n- Use `continue` at the top of a loop to filter out corrupt or irrelevant data packets early.\n- Use loop `else` to handle search failures without maintaining boolean `found = False` flags.\n- Use two-pointer algorithms (`while left < right:`) for in-place string or array manipulation.\n\n### 1.4 When NOT to Use It\n- **Never Use `while` to Iterate Over a Known Sequence:** Writing `i = 0; while i < len(items): ... i += 1` is an unidiomatic anti-pattern. Use `for item in items:` or `for i, item in enumerate(items):`.\n- **Never Write a Bare `while True:` Without I/O Blocking or Sleeping:** A tight loop like `while True: pass` burns 100% of a CPU core. Always introduce a sleep delay (`time.sleep()`), asynchronous yield (`await asyncio.sleep()`), or blocking I/O operation.\n- **Avoid Placing `continue` Before Variable Increments:** In counter-based `while` loops, calling `continue` before incrementing the counter creates an immediate infinite loop because the counter is never updated.\n\n### 1.5 Visual Diagram\n```\nCPython while Loop & Jump Instruction Flow:\n\n                 [ Loop Initialization ]\n                            |\n                            v\n        +---------> < Evaluate Condition >\n        |                  /          \\\n        |         (True)  /            \\ (False)\n        |                v              v\n        |         [ Loop Body ]    [ Loop else Block ] (Runs on normal exit)\n        |            |       |          |\n        | (continue) |       | (break)  |\n        |            v       v          |\n        +------------+   [ JUMP_FORWARD ]\n                             |          |\n                             +----------+\n                                   |\n                                   v\n                    [ Resume Next Instruction ]\n\nLoop Control Statements at a Glance:\n+-------------------------------------------------------------------------+\n| Statement | Action                                | Loop else executed? |\n+-------------------------------------------------------------------------+\n| break     | Terminates loop immediately           | NO (Bypassed)       |\n| continue  | Skips rest of iteration, jumps to top | YES (if loop ends)  |\n| pass      | Does nothing (syntactic placeholder)  | YES                 |\n+-------------------------------------------------------------------------+\n```",
-    "syntax_reference": "```python\n# 1. Basic counter while loop\ncount = 1\nwhile count <= 3:\n    print(f\"Count: {count}\")\n    count += 1                             # Crucial: update state\n\n# 2. Infinite loop with explicit break condition\nattempts = 0\nwhile True:\n    attempts += 1\n    if attempts >= 3:\n        print(\"Target reached, breaking out\")\n        break\n\n# 3. continue skipping an iteration\nnum = 0\nwhile num < 5:\n    num += 1                               # Increment BEFORE continue!\n    if num == 3:\n        continue                           # Skips printing 3\n    print(num, end=\" \")                    # 1 2 4 5\nprint()\n\n# 4. while else: natural completion\nk = 1\nwhile k <= 2:\n    print(k, end=\" \")                      # 1 2\n    k += 1\nelse:\n    print(\"\\nLoop finished without break\")\n\n# 5. while else: bypassed by break\nk = 1\nwhile k <= 5:\n    if k == 2:\n        print(\"Breaking at 2\")\n        break\n    k += 1\nelse:\n    print(\"This line NEVER executes\")\n\n# 6. Sentinel value loop\nsentinel = -1\nreadings = [24, 28, 31, -1, 40]\nidx = 0\nwhile readings[idx] != sentinel:\n    print(f\"Reading: {readings[idx]}\")\n    idx += 1\n\n# 7. Watchdog retry loop with bounded attempts\nmax_retries = 3\nretry_count = 0\nwhile retry_count < max_retries:\n    retry_count += 1\n    print(f\"Attempt {retry_count}/{max_retries}\")\n\n# 8. Nested while loops (break exits only innermost loop!)\nrow = 0\nwhile row < 2:\n    col = 0\n    while col < 5:\n        if col == 2:\n            break                          # Exits inner loop only\n        print(f\"({row},{col})\", end=\" \")\n        col += 1\n    row += 1\nprint()\n\n# 9. pass as a syntactic placeholder\nwhile False:\n    pass                                   # Syntactically valid empty loop\n\n# 10. Two-pointer convergence pattern\nword = \"kayak\"\nleft, right = 0, len(word) - 1\nis_palindrome = True\nwhile left < right:\n    if word[left] != word[right]:\n        is_palindrome = False\n        break\n    left += 1\n    right -= 1\nprint(f\"{word} is palindrome: {is_palindrome}\")\n\n# 11. Exponential backoff delay calculation\nattempt = 1\nbase_delay = 0.5\nwhile attempt <= 4:\n    current_delay = base_delay * (2 ** (attempt - 1))\n    print(f\"Retry {attempt}: wait {current_delay}s\")\n    attempt += 1\n\n# 12. Boolean flag loop control\nis_running = True\ncounter = 0\nwhile is_running:\n    counter += 1\n    if counter == 3:\n        is_running = False\n```",
+    "learning_objectives": [
+      "Write a while loop whose condition eventually becomes false.",
+      "Spot and fix loops that never end or end one step too early.",
+      "Use break to leave a loop and continue to skip to the next iteration.",
+      "Explain when a loop's else block runs, and choose between for and while."
+    ],
+    "why_this_matters": "Many jobs do not have a fixed number of steps. A game keeps going until the player runs out of lives, a program keeps asking until the answer is valid, and a savings plan keeps adding interest until the target is reached. A while loop expresses exactly that: keep going as long as something is true.",
+    "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Repeat until something changes",
+        "intro": "A `while` loop keeps going as long as its condition is `True`. You do not need to know how many rounds in advance.",
+        "cards": [
+          {
+            "icon": "repeat",
+            "title": "while",
+            "body": "`while fuel > 0:` checks the question, runs the block, then checks again."
+          },
+          {
+            "icon": "book",
+            "title": "Three parts",
+            "body": "A start value before the loop, a check at the top and a change inside. Forget the change and it never stops."
+          },
+          {
+            "icon": "rocket",
+            "title": "break",
+            "body": "`break` leaves the loop straight away, even if the condition is still `True`."
+          },
+          {
+            "icon": "zap",
+            "title": "continue",
+            "body": "`continue` skips the rest of this round and jumps back up to the check."
+          }
+        ],
+        "more": {
+          "title": "Loops that wait",
+          "intro": "Many programs repeat until something happens, not a set number of times.",
+          "cards": [
+            {
+              "icon": "gamepad",
+              "title": "Game loops",
+              "body": "While the player has not quit: read the keys, move everything, draw the screen."
+            },
+            {
+              "icon": "cpu",
+              "title": "Microwaves",
+              "body": "While time is left: wait a second and take one away. At 0, beep."
+            },
+            {
+              "icon": "globe",
+              "title": "Downloads",
+              "body": "While the file is not finished: fetch the next piece and grow the progress bar."
+            },
+            {
+              "icon": "music",
+              "title": "Alarms",
+              "body": "While nobody presses stop: ring again every few minutes."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-while",
+        "nav": "Inside a loop",
+        "title": "The first line of a while loop",
+        "intro": "It looks like an `if`, but it keeps asking. Tap each part to see its job.",
+        "code": "while fuel > 0:",
+        "parts": [
+          {
+            "text": "while ",
+            "kind": "keyword",
+            "label": "keyword",
+            "note": "`while` asks its question at the start of every round, not just once like `if`."
+          },
+          {
+            "text": "fuel ",
+            "kind": "name",
+            "label": "value",
+            "note": "Something inside the loop must change `fuel`, or the answer never changes."
+          },
+          {
+            "text": "> ",
+            "kind": "operator",
+            "label": "check",
+            "note": "The question: is there still fuel left? `True` means one more round."
+          },
+          {
+            "text": "0",
+            "kind": "number"
+          },
+          {
+            "text": ":",
+            "kind": "punctuation",
+            "label": "colon",
+            "note": "The colon ends the line. The indented block below repeats while the answer is `True`."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Loop until done",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Count down",
+            "icon": "rocket",
+            "about": "Start, check, change: the three parts every counting loop needs.",
+            "code": "n = 5\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Go!\")",
+            "task": "Make it count down from 10 in twos."
+          },
+          {
+            "label": "Double up",
+            "icon": "zap",
+            "about": "You do not know how many days it takes, so `while` keeps going until the goal is reached.",
+            "code": "coins = 1\ndays = 0\nwhile coins < 100:\n    coins *= 2\n    days += 1\nprint(days, \"days to reach\", coins, \"coins\")",
+            "task": "How many days to reach 1000 coins? Predict, then change the goal and run."
+          },
+          {
+            "label": "Stop early",
+            "icon": "lightbulb",
+            "about": "`break` leaves the loop the moment it finds what it is looking for.",
+            "code": "n = 1\nwhile n <= 100:\n    if n % 7 == 0 and n % 5 == 0:\n        print(\"Found\", n)\n        break\n    n += 1",
+            "task": "Find the first number that divides by both 4 and 6."
+          },
+          {
+            "label": "Skip some",
+            "icon": "repeat",
+            "about": "`continue` jumps back to the check. The change comes first, so the loop still moves on.",
+            "code": "n = 0\nwhile n < 10:\n    n += 1\n    if n % 3 == 0:\n        continue\n    print(n)",
+            "task": "Skip the even numbers instead of the multiples of 3."
+          },
+          {
+            "label": "Loop else",
+            "icon": "star",
+            "about": "`else` after a loop runs only if the loop finished without a `break`.",
+            "code": "tries = 0\nwhile tries < 3:\n    tries += 1\n    print(\"Try\", tries)\nelse:\n    print(\"Out of tries\")",
+            "task": "Add a `break` when `tries` is 2. Does `Out of tries` still print?"
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "The first line of the loop is missing one character. Run it and read Python's message.",
+            "code": "count = 0\nwhile count < 3\n    print(count)\n    count += 1",
+            "task": "Press Run, read the last line of the red message, then add the missing piece.",
+            "tip": "Like `if` and `for`, a `while` line ends with a colon."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a loop break out",
+        "intro": "Press Step to run one line at a time. Watch the check at the top, and what `break` does.",
+        "code": "coins = 0\nwhile coins < 20:\n    coins += 4\n    if coins == 12:\n        break\n    print(\"Coins:\", coins)\nprint(\"Stopped at\", coins)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Start with 0 coins.",
+            "vars": {
+              "coins": "0"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Is 0 less than 20? Yes, so the block runs.",
+            "vars": {
+              "coins": "0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Add 4 coins.",
+            "vars": {
+              "coins": "4"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Is it 12? Not yet, so `break` is skipped.",
+            "vars": {
+              "coins": "4"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Show the coins. That is the end of round one.",
+            "output": "Coins: 4",
+            "vars": {
+              "coins": "4"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Back to the check: 4 is less than 20.",
+            "vars": {
+              "coins": "4"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Now 8 coins.",
+            "vars": {
+              "coins": "8"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Still not 12.",
+            "vars": {
+              "coins": "8"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Show the coins again.",
+            "output": "Coins: 8",
+            "vars": {
+              "coins": "8"
+            }
+          },
+          {
+            "line": 2,
+            "note": "8 is less than 20, so one more round.",
+            "vars": {
+              "coins": "8"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Now 12 coins.",
+            "vars": {
+              "coins": "12"
+            }
+          },
+          {
+            "line": 4,
+            "note": "It is 12!",
+            "vars": {
+              "coins": "12"
+            }
+          },
+          {
+            "line": 5,
+            "note": "`break` leaves the loop at once. The print inside the loop never runs this time.",
+            "vars": {
+              "coins": "12"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Python carries on after the loop, even though 12 is still less than 20. Then the program ends.",
+            "output": "Stopped at 12",
+            "vars": {
+              "coins": "12"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "Where does it stop?",
+            "code": "n = 10\nwhile n > 0:\n    n -= 3\nprint(n)",
+            "options": [
+              "0",
+              "1",
+              "-2"
+            ],
+            "answer": 2,
+            "explain": "10, 7, 4, 1, then -2. The check only happens at the top, so the loop stops after going below 0."
+          },
+          {
+            "q": "What does this print?",
+            "code": "x = 1\nwhile x < 50:\n    x *= 3\nprint(x)",
+            "options": [
+              "27",
+              "50",
+              "81"
+            ],
+            "answer": 2,
+            "explain": "1, 3, 9, 27, 81. At 27 the check is still `True`, so it multiplies once more."
+          },
+          {
+            "q": "break in a for loop: what prints?",
+            "code": "for n in range(5):\n    if n == 3:\n        break\n    print(n, end=\" \")",
+            "options": [
+              "0 1 2",
+              "0 1 2 3",
+              "0 1 2 4"
+            ],
+            "answer": 0,
+            "explain": "When `n` reaches 3, `break` ends the loop before that round's print."
+          },
+          {
+            "q": "continue in a for loop: what prints?",
+            "code": "for ch in \"banana\":\n    if ch == \"a\":\n        continue\n    print(ch, end=\"\")",
+            "options": [
+              "bnn",
+              "aaa",
+              "banana"
+            ],
+            "answer": 0,
+            "explain": "Every `a` jumps straight to the next letter, so only the other letters are printed."
+          },
+          {
+            "q": "Does the else run?",
+            "code": "n = 0\nwhile n < 2:\n    n += 1\nelse:\n    print(\"finished\", n)",
+            "options": [
+              "Yes, it prints finished 2",
+              "No, nothing prints"
+            ],
+            "answer": 0,
+            "explain": "The loop ended because its check became `False`, not by `break`, so the `else` runs."
+          },
+          {
+            "q": "\"Keep going until the password is right.\" Which loop fits?",
+            "options": [
+              "for",
+              "while"
+            ],
+            "answer": 1,
+            "explain": "Nobody knows how many tries it will take, so a `while` loop is the natural fit."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common while loop misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "The loop stops the instant the condition turns False.",
+            "truth": "Python only checks at the top of each round. The rest of the block still finishes first."
+          },
+          {
+            "myth": "`continue` ends the loop.",
+            "truth": "It only skips the rest of this round. The loop carries on with the next check."
+          },
+          {
+            "myth": "A loop's `else` runs when it breaks.",
+            "truth": "The opposite: `else` runs only when the loop ends without a `break`."
+          },
+          {
+            "myth": "`for` and `while` do different jobs.",
+            "truth": "Any `for` loop can be written with `while`. `for` is just shorter when you know the items in advance."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Repeating until something changes\n\nA **while loop** checks a condition, runs its block if the condition is true, and then checks again. It repeats until the condition is false.\n\n```python\ncount = 1\nwhile count <= 3:\n    print(\"Round\", count)\n    count += 1\nprint(\"Finished\")\n```\n\nStep by step: `count` is 1, the condition `1 <= 3` is true, so the block prints `Round 1` and makes `count` 2. Python goes back to the `while` line and checks again. After the third round `count` is 4, the condition is false, and the program continues with `Finished`. The condition is checked **before** each iteration, so if it is false at the start, the block never runs at all.\n\n### Every while loop needs three parts\n\nA working while loop almost always has:\n\n1. a variable set up **before** the loop,\n2. a condition that uses it,\n3. a line **inside** the loop that changes it, so the condition can eventually become false.\n\nForget the third part and you get an **infinite loop**: the condition stays true forever and the program never moves on. On this site the runner stops a program that runs too long, and you can press Stop at any time. In a terminal on your own computer, Ctrl+C stops it.\n\n```python\n# Infinite: count never changes\ncount = 1\nwhile count <= 3:\n    print(count)\n```\n\nThe other classic mistake is the **off-by-one error**, where the loop runs one time too many or too few. `while count < 3` with `count` starting at 1 runs twice, not three times. When a loop is off by one, check the starting value and whether the condition uses `<` or `<=`.\n\n### When to use while instead of for\n\nUse a **for** loop when you know what you are looping over: every item in a list, or a number of repetitions. Use a **while** loop when you are repeating **until something happens** and cannot know in advance how many times that will take.\n\n```python\nbalance = 100\nyears = 0\nwhile balance < 200:\n    balance = balance * 1.07\n    years += 1\nprint(f\"Doubled after {years} years: {balance:.2f}\")\n```\n\nNobody tells you the number of years up front; the loop discovers it. This prints `Doubled after 11 years: 210.49`.\n\n### Leaving early with break\n\n`break` ends the loop immediately, wherever it appears in the block. Python jumps to the first line after the loop. It works in both while and for loops, and is the natural way to stop as soon as you have found what you were looking for.\n\n```python\nfor n in range(2, 50):\n    if n % 7 == 0:\n        print(\"First multiple of 7:\", n)\n        break\n```\n\nWithout `break`, the loop would carry on and print every multiple of 7. With it, the loop stops at 7.\n\nA common pattern is `while True:` with a `break` inside. The condition is always true, so the only way out is the break. It is useful when the decision to stop comes in the middle of the block, such as after reading an answer:\n\n```python\nwhile True:\n    answer = input(\"Type yes to continue: \")\n    if answer == \"yes\":\n        break\n    print(\"Please type yes\")\n```\n\n### Skipping with continue\n\n`continue` skips the rest of the current iteration and goes straight to the next one. In a while loop, be careful: if the line that updates the variable comes after the `continue`, it is skipped too, and the loop never ends. Update first, then continue.\n\n```python\nfor n in range(1, 8):\n    if n % 3 == 0:\n        continue\n    print(n, end=\" \")\n```\n\nThis prints `1 2 4 5 7`: the multiples of 3 are skipped. `continue` is handy for ignoring blank lines or invalid values, so the main work in the loop does not need to sit inside an extra if.\n\n### The else clause on a loop\n\nA loop can have an `else` block. It runs once when the loop ends **normally**, because the condition became false or the items ran out. It does **not** run when the loop ends with `break`. That makes it a neat way to say \"searched everything and did not find it\".\n\n```python\nfor n in [3, 5, 9]:\n    if n % 2 == 0:\n        print(\"Found an even number\")\n        break\nelse:\n    print(\"No even numbers\")\n```\n\nHere no break happens, so the else runs and prints `No even numbers`. Loop else is not common, and many programmers use a flag variable instead, but you should recognise it when you see it.\n\n### Keep loops easy to follow\n\nPrefer a clear condition over a loop full of breaks. One `break` for \"found it\" or \"user wants to stop\" is easy to read; five scattered breaks are not. If you need `pass` as a placeholder in a block you have not written yet, it does nothing and keeps the shape valid.",
+    "syntax_reference": "while condition:        # checked before every iteration\n    ...\n    update              # change something, or it never ends\nwhile True:\n    if done:\n        break           # leave the loop now\n    continue            # skip to the next iteration\nelse:                   # runs only if no break happened\n    ...\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Automated ATM PIN Verification & Security Lockout Engine",
+        "title": "Saving up for a bike",
         "difficulty": "Beginner",
-        "problem": "Implement an automated ATM PIN verification module. A customer is allowed up to 3 PIN entry attempts. If they enter the correct PIN ('4321'), grant access immediately using break. If they exhaust all 3 attempts without success, execute the loop else block to trigger a security account lockout alert.",
-        "solution": "def simulate_atm_session(pin_entries: list[str], correct_pin: str = \"4321\") -> str:\n    max_attempts = 3\n    attempt_num = 0\n    \n    print(\"=\" * 40)\n    print(f\"{'SECURE ATM TERMINAL ACCESS':^40}\")\n    print(\"=\" * 40)\n    \n    while attempt_num < max_attempts:\n        entered_pin = pin_entries[attempt_num]\n        attempt_num += 1\n        \n        if entered_pin == correct_pin:\n            print(f\"Attempt {attempt_num}: PIN ACCEPTED\")\n            print(\"=\" * 40)\n            return f\"SUCCESS: Authenticated on attempt {attempt_num}\"\n            \n        print(f\"Attempt {attempt_num}: INCORRECT PIN ({max_attempts - attempt_num} remaining)\")\n    else:\n        # Loop else executes ONLY when attempts are exhausted without a break\n        print(\"=\" * 40)\n        print(\"SECURITY ALERT: Maximum attempts exceeded!\")\n        print(\"Account card retained. Terminal locked.\")\n        print(\"=\" * 40)\n        return \"LOCKED: 3 failed attempts\"\n\n# Test 1: Successful verification on 2nd attempt\nprint(simulate_atm_session([\"0000\", \"4321\", \"9999\"]))\nprint()\n\n# Test 2: Failed verification triggering lockout\nprint(simulate_atm_session([\"1111\", \"2222\", \"3333\"]))\n",
-        "output": "========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: PIN ACCEPTED\n========================================\nSUCCESS: Authenticated on attempt 2\n\n========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: INCORRECT PIN (1 remaining)\nAttempt 3: INCORRECT PIN (0 remaining)\n========================================\nSECURITY ALERT: Maximum attempts exceeded!\nAccount card retained. Terminal locked.\n========================================\nLOCKED: 3 failed attempts\n",
-        "explanation": "This example highlights the power of Python's unique `while...else` architecture. The condition `while attempt_num < max_attempts:` bounds the execution to at most 3 passes.\n\nWhen the correct PIN is provided, the function prints the success message and returns, terminating early. Crucially, because the loop terminates early, the `else` block is completely skipped.\n\nHowever, when all 3 attempts fail, the `while` condition naturally evaluates to `False` (`3 < 3` is `False`). Execution falls directly into the `else` block, triggering the security lockout. This eliminates the need for messy auxiliary boolean flags like `is_locked = True`."
+        "problem": "Start with 15 in savings and add 12 each week. Work out how many weeks it takes to reach 120, printing the balance each week.",
+        "solution": "TARGET = 120\nsavings = 15\nweeks = 0\nwhile savings < TARGET:\n    savings += 12\n    weeks += 1\n    print(f\"Week {weeks}: {savings}\")\nprint(f\"Target reached in {weeks} weeks\")\n",
+        "output": "Week 1: 27\nWeek 2: 39\nWeek 3: 51\nWeek 4: 63\nWeek 5: 75\nWeek 6: 87\nWeek 7: 99\nWeek 8: 111\nWeek 9: 123\nTarget reached in 9 weeks",
+        "explanation": "The condition checks the savings before each week. Inside the loop, both variables change, so the condition is guaranteed to become false. The loop runs nine times because after eight weeks the balance is 111, still below the target."
       },
       {
-        "title": "🟡 Level 2 (Building Up): Exponential Backoff Distributed API Request Retry Client",
-        "difficulty": "Intermediate",
-        "problem": "Construct an enterprise API retry engine for unreliable microservice endpoints. The client attempts network requests up to a maximum of 4 retries. On each failed attempt, it computes an exponential backoff delay (base delay * 2 ** (attempt - 1)), capped at a maximum ceiling. If the request succeeds before exhausting the budget, break early; if all retries fail, execute the loop else block to escalate an operational incident alert.",
-        "solution": "def execute_api_call_with_retry(endpoint: str, failures_to_simulate: int, max_retries: int = 4) -> dict:\n    attempt = 0\n    base_backoff_sec = 1.0\n    max_backoff_sec = 8.0\n    recorded_delays = []\n    \n    print(f\"Initiating API call to {endpoint} (Max retries: {max_retries})\")\n    print(\"-\" * 52)\n    \n    while attempt < max_retries:\n        attempt += 1\n        \n        # Simulate service response (success if current attempt exceeds simulated failures)\n        if attempt > failures_to_simulate:\n            print(f\"Attempt #{attempt}: HTTP 200 OK (Connection Succeeded)\")\n            break\n            \n        # Compute exponential backoff: min(max_cap, base * 2^(attempt-1))\n        backoff = min(max_backoff_sec, base_backoff_sec * (2 ** (attempt - 1)))\n        recorded_delays.append(backoff)\n        print(f\"Attempt #{attempt}: HTTP 503 Unavailable -> Backing off {backoff:.1f}s\")\n    else:\n        # Natural loop exhaustion: all retries failed\n        print(\"-\" * 52)\n        print(f\"CRITICAL: Failed to reach {endpoint} after {max_retries} retries!\")\n        return {\"status\": \"FAILED\", \"attempts\": max_retries, \"delays\": recorded_delays}\n        \n    print(\"-\" * 52)\n    return {\"status\": \"SUCCESS\", \"attempts\": attempt, \"delays\": recorded_delays}\n\n# Scenario 1: Transient network hiccup recovers on attempt 3\nresult1 = execute_api_call_with_retry(\"https://api.payments.internal/charge\", failures_to_simulate=2)\nprint(\"Result:\", result1)\nprint()\n\n# Scenario 2: Total service outage exhausts all 4 retries\nresult2 = execute_api_call_with_retry(\"https://api.payments.internal/charge\", failures_to_simulate=5)\nprint(\"Result:\", result2)\n",
-        "output": "Initiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -> Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -> Backing off 2.0s\nAttempt #3: HTTP 200 OK (Connection Succeeded)\n----------------------------------------------------\nResult: {'status': 'SUCCESS', 'attempts': 3, 'delays': [1.0, 2.0]}\n\nInitiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -> Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -> Backing off 2.0s\nAttempt #3: HTTP 503 Unavailable -> Backing off 4.0s\nAttempt #4: HTTP 503 Unavailable -> Backing off 8.0s\n----------------------------------------------------\nCRITICAL: Failed to reach https://api.payments.internal/charge after 4 retries!\nResult: {'status': 'FAILED', 'attempts': 4, 'delays': [1.0, 2.0, 4.0, 8.0]}\n",
-        "explanation": "In cloud architecture, downstream microservices experience temporary network partitions or traffic spikes. Hammering an unavailable service with tight loops triggers a self-inflicted Denial of Service ('thundering herd problem').\n\nThis implementation uses exponential backoff: each delay doubles ($1.0s \\to 2.0s \\to 4.0s \\to 8.0s$), giving the remote service breathing room to recover.\n\nThe bounded loop invariant `attempt < max_retries` guarantees that the background worker never hangs indefinitely. If the remote service does not recover within the retry budget, the loop `else` block catches the permanent failure and raises an alert."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Two-Pointer Memory-Efficient Palindrome & Token Stream Sanitizer",
-        "difficulty": "Advanced",
-        "problem": "Implement an algorithmic two-pointer stream sanitizer that verifies whether a raw input string is a valid palindrome, ignoring spaces, punctuation, and letter casing. The algorithm must execute in O(N) time and O(1) auxiliary space without allocating reversed strings or temporary filtered lists, utilizing while loops and continue statements to skip non-alphanumeric characters.",
-        "solution": "def is_valid_stream_palindrome(raw_text: str) -> tuple[bool, int]:\n    \"\"\"\n    Validates whether raw_text is a palindrome in O(N) time and O(1) memory.\n    Returns (is_palindrome, total_comparisons_made).\n    \"\"\"\n    left = 0\n    right = len(raw_text) - 1\n    comparisons = 0\n    \n    while left < right:\n        # Skip non-alphanumeric characters on the left side\n        if not raw_text[left].isalnum():\n            left += 1\n            continue\n            \n        # Skip non-alphanumeric characters on the right side\n        if not raw_text[right].isalnum():\n            right -= 1\n            continue\n            \n        # Compare case-insensitive characters\n        comparisons += 1\n        if raw_text[left].lower() != raw_text[right].lower():\n            return (False, comparisons)\n            \n        # Move both pointers inward\n        left += 1\n        right -= 1\n        \n    return (True, comparisons)\n\n# Test samples\nsamples = [\n    \"A man, a plan, a canal: Panama\",\n    \"Was it a car or a cat I saw?\",\n    \"No 'x' in Nixon\",\n    \"OpenNext on Cloudflare Workers\",\n]\n\nfor s in samples:\n    valid, comps = is_valid_stream_palindrome(s)\n    print(f\"Text: '{s}'\")\n    print(f\"Result: Palindrome = {valid} (Verified in {comps} character comparisons)\\n\")\n",
-        "output": "Text: 'A man, a plan, a canal: Panama'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'Was it a car or a cat I saw?'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'No 'x' in Nixon'\nResult: Palindrome = True (Verified in 4 character comparisons)\n\nText: 'OpenNext on Cloudflare Workers'\nResult: Palindrome = False (Verified in 1 character comparisons)\n",
-        "explanation": "This advanced example demonstrates the classic 'Two-Pointer Technique' used extensively in high-performance string parsing and low-latency algorithmic systems.\n\nA naive approach would filter the string (`clean = [c.lower() for c in s if c.isalnum()]`) and compare it to its reverse (`clean == clean[::-1]`). However, that allocates multiple intermediate string and list objects in RAM, triggering garbage collection overhead on multi-megabyte text payloads.\n\nInstead, this algorithm uses `while left < right:` with two integer pointers. When `not raw_text[left].isalnum()` is detected, `left += 1` advances the pointer and `continue` immediately jumps back to the loop header. The same logic applies to `right -= 1`. Characters are compared in-place with zero memory allocation, terminating on the first mismatch (notice that 'OpenNext on Cloudflare Workers' fails on comparison #1!)."
+        "title": "Finding the first valid reading",
+        "difficulty": "Beginner",
+        "problem": "A sensor gives a list of readings where -1 means \"no signal\". Skip the missing readings, stop at the first reading above 30, and report if there is none.",
+        "solution": "readings = [-1, 22, -1, 28, 34, 25]\nfor reading in readings:\n    if reading == -1:\n        continue\n    print(\"Checked\", reading)\n    if reading > 30:\n        print(\"Too hot:\", reading)\n        break\nelse:\n    print(\"All readings are fine\")\n",
+        "output": "Checked 22\nChecked 28\nChecked 34\nToo hot: 34",
+        "explanation": "`continue` skips the -1 readings before they are printed. When 34 arrives, `break` stops the loop, so 25 is never checked and the else block does not run. If every reading were 30 or less, the loop would finish normally and the else would print its message."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: The Missing Counter Increment Infinite Loop",
-        "buggy_code": "count = 1\nwhile count <= 5:\n    print(count)\n    # BUG: Forgot count += 1!",
-        "error_behavior": "Program hangs forever, continuously printing 1 and consuming 100% CPU on that thread.",
-        "why_it_happens": "Because count is never modified inside the loop body, count <= 5 remains True for all eternity.",
+        "name": "Forgetting to update the variable",
+        "buggy_code": "n = 1\nwhile n <= 3:\n    print(n)",
+        "error_behavior": "Prints 1 forever until the program is stopped",
+        "why_it_happens": "Nothing inside the loop changes `n`, so `n <= 3` stays true.",
+        "how_to_fix": "n = 1\nwhile n <= 3:\n    print(n)\n    n += 1"
+      },
+      {
+        "name": "continue before the update",
+        "buggy_code": "n = 0\nwhile n < 5:\n    if n == 2:\n        continue\n    print(n)\n    n += 1",
+        "error_behavior": "Prints 0 and 1, then hangs",
+        "why_it_happens": "When `n` is 2, `continue` jumps back to the condition before `n += 1` runs, so `n` stays 2 forever.",
+        "how_to_fix": "n = 0\nwhile n < 5:\n    if n == 2:\n        n += 1\n        continue\n    print(n)\n    n += 1"
+      },
+      {
+        "name": "Off by one",
+        "buggy_code": "count = 1\nwhile count < 5:\n    print(count)\n    count += 1",
+        "error_behavior": "Prints 1 to 4 when 1 to 5 was wanted",
+        "why_it_happens": "`< 5` stops before 5. The start value and the comparison together decide how many times the loop runs.",
         "how_to_fix": "count = 1\nwhile count <= 5:\n    print(count)\n    count += 1"
-      },
-      {
-        "name": "🟢 Beginner Pitfall: The 'continue' Before Increment Infinite Loop Trap",
-        "buggy_code": "i = 0\nwhile i < 5:\n    if i == 3:\n        continue  # BUG: Skips i += 1 below!\n    print(i)\n    i += 1",
-        "error_behavior": "Prints 0, 1, 2, and then hangs forever with 100% CPU usage at i = 3.",
-        "why_it_happens": "When i reaches 3, continue immediately jumps back to the while condition without executing i += 1. On the next pass, i is still 3, triggering continue again indefinitely.",
-        "how_to_fix": "i = 0\nwhile i < 5:\n    i += 1\n    if i == 3:\n        continue\n    print(i)"
-      },
-      {
-        "name": "🟡 Intermediate Pitfall: Floating-Point Inexactness in Loop Termination",
-        "buggy_code": "val = 0.0\nwhile val != 1.0:\n    val += 0.1\n    print(val)",
-        "error_behavior": "Infinite loop! val goes 0.9, 0.9999999999999999, 1.0999999999999999, never matching 1.0 exactly.",
-        "why_it_happens": "Due to IEEE 754 binary floating-point representation, 0.1 cannot be represented with exact precision in binary.",
-        "how_to_fix": "val = 0.0\nwhile val < 1.0 - 1e-9:\n    val += 0.1\n    print(round(val, 1))"
-      },
-      {
-        "name": "🟡 Intermediate Pitfall: break Only Exiting the Innermost Nested Loop",
-        "buggy_code": "while True:\n    while True:\n        print(\"Inner\")\n        break  # Intending to exit both loops!\n    print(\"Outer\")",
-        "error_behavior": "Infinite loop printing 'Inner' then 'Outer' continuously.",
-        "why_it_happens": "In Python, break and continue only affect the single innermost loop in which they syntactically reside.",
-        "how_to_fix": "# Use a boolean flag, or encapsulate inside a function and use 'return':\ndef run_task():\n    while True:\n        while True:\n            return  # Exits entire function cleanly\nrun_task()"
-      },
-      {
-        "name": "🔴 Advanced Pitfall: Misunderstanding When Loop 'else' Executes",
-        "buggy_code": "target = 5\nnumbers = [1, 2, 5, 8]\nfor n in numbers:\n    if n == target:\n        print(\"Found!\")\n        break\nelse:\n    print(\"Done processing!\")  # Developer expects this to always run",
-        "error_behavior": "'Done processing!' never prints when target is found!",
-        "why_it_happens": "In Python, the loop else block is skipped whenever a break occurs. It only executes if the loop terminates naturally without break.",
-        "how_to_fix": "Place statements that should always run outside the loop construct entirely, at the baseline indentation level."
-      },
-      {
-        "name": "🔴 Advanced Pitfall: Tight while True: Busy-Waiting CPU Starvation",
-        "buggy_code": "import time\nis_ready = False\n# Tight busy-wait loop:\nwhile not is_ready:\n    pass  # Spins at maximum CPU speed",
-        "error_behavior": "Pegs CPU core at 100%, causing fan noise, power drain, and starving other OS threads.",
-        "why_it_happens": "Without a sleep interval, the CPU executes billions of condition checks per second without yielding.",
-        "how_to_fix": "while not is_ready:\n    time.sleep(0.1)  # Yields CPU execution slice to the OS scheduler"
       }
     ],
     "real_world_examples": [
       {
-        "industry": "Cloud DevOps & SRE",
-        "title": "🟢 Simple Script: PostgreSQL Database Connection Pool Readiness Poller",
-        "company_context": "Containerized backend web applications (Docker/Kubernetes) must wait for database containers to complete startup migrations before accepting HTTP traffic.",
-        "code": "import time\n\nmax_wait_seconds = 10\nelapsed = 0\nis_db_online = False\n\nprint(\"[BOOT] Waiting for primary PostgreSQL database cluster...\")\nwhile elapsed < max_wait_seconds:\n    # Simulate DB readiness check (becomes ready at elapsed == 6)\n    if elapsed >= 6:\n        is_db_online = True\n        print(f\"[BOOT] Database handshake established in {elapsed}s!\")\n        break\n        \n    print(f\"[BOOT] DB not ready yet (elapsed: {elapsed}s). Retrying in 2s...\")\n    elapsed += 2\nelse:\n    print(\"[FATAL] Database connection timed out after 10s! Pod crashing.\")\n    raise SystemExit(1)\n\nprint(\"[BOOT] Starting ASGI web application server on port 8000.\")\n",
-        "output": "[BOOT] Waiting for primary PostgreSQL database cluster...\n[BOOT] DB not ready yet (elapsed: 0s). Retrying in 2s...\n[BOOT] DB not ready yet (elapsed: 2s). Retrying in 2s...\n[BOOT] DB not ready yet (elapsed: 4s). Retrying in 2s...\n[BOOT] Database handshake established in 6s!\n[BOOT] Starting ASGI web application server on port 8000.\n",
-        "explanation": "Production container startup scripts use bounded `while` polling loops to prevent race conditions during cluster orchestration."
-      },
-      {
-        "industry": "Embedded Systems & IoT",
-        "title": "🟡 Scaled Service: Circular Telemetry Ring Buffer Drainer",
-        "company_context": "Microcontroller firmware and edge sensor gateways periodically drain accumulated byte packets from circular hardware FIFO buffers.",
-        "code": "sensor_fifo_buffer = [102, 105, 108, 112, 115, 118, 120]\nwatermark_threshold = 3\nprocessed_readings = []\n\nprint(f\"Initial Buffer Backlog: {len(sensor_fifo_buffer)} items\")\nwhile len(sensor_fifo_buffer) > watermark_threshold:\n    reading = sensor_fifo_buffer.pop(0)  # Dequeue oldest packet\n    processed_readings.append(reading)\n    print(f\"Drained packet: {reading} | Backlog remaining: {len(sensor_fifo_buffer)}\")\n\nprint(f\"Buffer stabilized at watermark {len(sensor_fifo_buffer)} items.\")\nprint(f\"Processed batch: {processed_readings}\")\n",
-        "output": "Initial Buffer Backlog: 7 items\nDrained packet: 102 | Backlog remaining: 6\nDrained packet: 105 | Backlog remaining: 5\nDrained packet: 108 | Backlog remaining: 4\nDrained packet: 112 | Backlog remaining: 3\nBuffer stabilized at watermark 3 items.\nProcessed batch: [102, 105, 108, 112]\n",
-        "explanation": "IoT hardware buffers prevent memory overflow by draining telemetry packets until safe buffer watermark levels are restored."
-      },
-      {
-        "industry": "Game Development & Simulation",
-        "title": "🔴 Enterprise Production: Fixed-Timestep Physics Simulation & Frame Loop",
-        "company_context": "Video game physics engines (Unreal, Unity) run fixed-timestep physics updates inside a while loop to ensure deterministic collision calculations.",
-        "code": "fixed_delta_time = 0.016  # 16ms physics step (approx 60 Hz)\naccumulated_time = 0.050  # 50ms elapsed render frame time\nphysics_ticks = 0\n\nprint(f\"Frame render took: {accumulated_time * 1000:.0f}ms\")\n# Catch up physics steps until accumulated time is consumed\nwhile accumulated_time >= fixed_delta_time:\n    physics_ticks += 1\n    accumulated_time -= fixed_delta_time\n    print(f\"Simulated physics tick #{physics_ticks} (dt: {fixed_delta_time * 1000:.1f}ms)\")\n\nprint(f\"Remaining interpolation alpha: {accumulated_time * 1000:.1f}ms\")\n",
-        "output": "Frame render took: 50ms\nSimulated physics tick #1 (dt: 16.0ms)\nSimulated physics tick #2 (dt: 16.0ms)\nSimulated physics tick #3 (dt: 16.0ms)\nRemaining interpolation alpha: 2.0ms\n",
-        "explanation": "Game loops consume accumulated frame time in discrete chunks, preventing physical simulation anomalies when frame rates dip."
-      },
-      {
-        "industry": "Data Engineering & Streaming",
-        "title": "🔴 Enterprise Production: Apache Kafka Message Queue Batch Consumer",
-        "company_context": "Streaming consumer pipelines poll partition topics for messages, breaking early when batch size quotas or shutdown signals arrive.",
-        "code": "message_queue = [\"msg_01\", \"msg_02\", \"msg_03\", \"msg_04\", \"msg_05\"]\nbatch_limit = 3\nbatch = []\n\nwhile message_queue:\n    if len(batch) >= batch_limit:\n        print(\"Batch limit reached, flushing to downstream storage\")\n        break\n    msg = message_queue.pop(0)\n    batch.append(msg)\n    print(f\"Consumed: {msg}\")\n\nprint(f\"Flushed batch: {batch}\")\nprint(f\"Queue remaining: {message_queue}\")\n",
-        "output": "Consumed: msg_01\nConsumed: msg_02\nConsumed: msg_03\nBatch limit reached, flushing to downstream storage\nFlushed batch: ['msg_01', 'msg_02', 'msg_03']\nQueue remaining: ['msg_04', 'msg_05']\n",
-        "explanation": "Stream consumer workers poll queues continuously, using `break` to flush bounded micro-batches to analytical databases."
-      }
-    ],
-    "industry_case_study": {
-      "company": "Amazon Web Services (AWS) & Cloudflare",
-      "scale": "Processing hundreds of billions of distributed API requests daily across global infrastructure.",
-      "how_they_use_it": "When cloud applications invoke remote APIs (such as AWS S3, DynamoDB, or Cloudflare KV/D1 endpoints), network calls can fail due to transient factors like rate-limit throttling (HTTP 429) or temporary gateway unavailability (HTTP 503).\n\nThe AWS SDK (Boto3) implements a canonical truncated exponential backoff algorithm wrapped in an indefinite `while` loop. If an API call fails with a retryable error, the SDK calculates a backoff duration that grows exponentially with each attempt ($t = \\min(t_{\\max}, t_{\\text{base}} \\times 2^{\\text{attempt}})$) and injects pseudo-random 'Full Jitter' to prevent thousands of competing client instances from retrying simultaneously at the exact same millisecond. If the service succeeds, `break` returns the result; if all retries expire, the loop `else` block raises a `MaxRetriesExceededError`.",
-      "code_pattern": "# Simulated AWS SDK-style exponential backoff with full jitter loop\ndef call_cloud_api(endpoint: str, simulated_failures: int) -> str:\n    max_attempts = 5\n    attempt = 0\n    base_backoff = 0.5\n    max_backoff = 8.0\n    \n    while attempt < max_attempts:\n        attempt += 1\n        if attempt > simulated_failures:\n            return f\"HTTP_200_SUCCESS (Resolved on attempt {attempt})\"\n            \n        # Exponential backoff calculation\n        sleep_sec = min(max_backoff, base_backoff * (2 ** (attempt - 1)))\n        # Note: Production systems add random jitter: random.uniform(0, sleep_sec)\n        print(f\"[AWS SDK] Attempt {attempt} throttled. Backoff: {sleep_sec:.2f}s\")\n    else:\n        raise ConnectionError(f\"MaxRetriesExceeded: Failed after {max_attempts} attempts\")\n\nprint(call_cloud_api(\"s3://production-bucket/upload\", simulated_failures=3))\n",
-      "key_takeaways": [
-        "Wrap transient network operations in bounded while loops with explicit maximum retry ceilings.",
-        "Exponential backoff prevents thundering herd congestion on overloaded cloud infrastructure.",
-        "The loop else block provides an ideal site to raise fatal MaxRetriesExceeded errors."
-      ]
-    },
-    "exercises": [
-      {
-        "title": "Collatz Conjecture Hailstone Sequence Counter",
-        "type": "Code Completion",
-        "difficulty": "Beginner",
-        "xp_reward": 5,
-        "starter_code": "# The Collatz Conjecture (Hailstone Sequence):\n# If n is even: n = n // 2\n# If n is odd:  n = 3 * n + 1\n# Repeat until n == 1.\n# Calculate how many steps it takes for n = 6 to reach 1.\n# Sequence for 6: 6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1 (8 steps)\n\nn = 6\nsteps = 0\n\n# Write while loop here:\n\nprint(f\"Total steps: {steps}\")\n",
-        "instructions": "Use a while loop that runs while n != 1. If n is even, update n = n // 2; if odd, update n = 3 * n + 1. Increment steps by 1 on each iteration.",
-        "hints": [
-          "Use while n != 1:",
-          "Test evenness with if n % 2 == 0:",
-          "Inside the loop: steps += 1"
-        ],
-        "test_cases": "assert globals().get(\"steps\") == 8, \"Collatz steps for n=6 must be 8\"\nassert \"Total steps: 8\" in OUTPUT, \"Output must display 8 steps\"\n",
-        "solution": "n = 6\nsteps = 0\n\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\n\nprint(f\"Total steps: {steps}\")\n",
-        "expected_output": "Total steps: 8\n",
-        "common_mistakes": [
-          "Using regular division / instead of integer floor division //, turning n into a float.",
-          "Forgetting steps += 1 inside the loop."
-        ]
-      },
-      {
-        "title": "Prime Number Search with Loop else and break",
-        "type": "Code Completion",
-        "difficulty": "Intermediate",
-        "xp_reward": 5,
-        "starter_code": "# Determine whether number is prime using a while loop and loop else\n# A prime number is divisible only by 1 and itself.\n# Check divisors d starting at 2 while d * d <= number.\n\ndef check_prime(number: int) -> bool:\n    if number < 2:\n        return False\n    d = 2\n    # Implement while loop with else here:\n    pass\n\nprint(\"29 is prime:\", check_prime(29))\nprint(\"15 is prime:\", check_prime(15))\n",
-        "instructions": "Implement check_prime. Use while d * d <= number:. If number % d == 0, return False (or break). Use the loop else block to return True.",
-        "hints": [
-          "while d * d <= number:",
-          "if number % d == 0: return False",
-          "d += 1",
-          "else: return True"
-        ],
-        "test_cases": "assert check_prime(29) is True, \"29 is prime\"\nassert check_prime(15) is False, \"15 is not prime\"\nassert check_prime(2) is True, \"2 is prime\"\n",
-        "solution": "def check_prime(number: int) -> bool:\n    if number < 2:\n        return False\n    d = 2\n    while d * d <= number:\n        if number % d == 0:\n            return False\n        d += 1\n    else:\n        return True\n\nprint(\"29 is prime:\", check_prime(29))\nprint(\"15 is prime:\", check_prime(15))\n",
-        "expected_output": "29 is prime: True\n15 is prime: False\n",
-        "common_mistakes": [
-          "Forgetting to increment d += 1 inside the loop.",
-          "Starting divisor search at d = 1, which causes all numbers to register as divisible."
-        ]
-      },
-      {
-        "title": "Binary Search Algorithm Implementation",
-        "type": "Mini-Project",
-        "difficulty": "Intermediate",
-        "xp_reward": 10,
-        "starter_code": "# Implement O(log N) binary search on sorted list 'arr'\n# Return the index of 'target', or -1 if not found\n\ndef binary_search(arr: list[int], target: int) -> int:\n    low = 0\n    high = len(arr) - 1\n    \n    # Implement while low <= high:\n    pass\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(binary_search(nums, 40))\nprint(binary_search(nums, 99))\n",
-        "instructions": "Complete binary_search using while low <= high:. Calculate mid = (low + high) // 2. If arr[mid] == target, return mid. Adjust low or high accordingly. Return -1 if loop exits without match.",
-        "hints": [
-          "while low <= high:",
-          "mid = (low + high) // 2",
-          "if arr[mid] == target: return mid",
-          "elif arr[mid] < target: low = mid + 1",
-          "else: high = mid - 1"
-        ],
-        "test_cases": "assert binary_search([10, 20, 30, 40, 50, 60], 40) == 3, \"Index of 40 must be 3\"\nassert binary_search([10, 20, 30, 40, 50, 60], 10) == 0, \"Index of 10 must be 0\"\nassert binary_search([10, 20, 30, 40, 50, 60], 99) == -1, \"Missing element returns -1\"\n",
-        "solution": "def binary_search(arr: list[int], target: int) -> int:\n    low = 0\n    high = len(arr) - 1\n    \n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n            \n    return -1\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(binary_search(nums, 40))\nprint(binary_search(nums, 99))\n",
-        "expected_output": "3\n-1\n",
-        "common_mistakes": [
-          "Using low < high instead of low <= high, which fails to find single-element matches.",
-          "Using float division / instead of integer floor division // for mid."
-        ]
-      }
-    ],
-    "practice_tasks": [
-      {
-        "title": "Savings Target Accumulator with Monthly Interest",
-        "description": "Calculate how many months it takes for a savings account to grow to a target amount ($5,000) starting from an initial deposit ($2,000) with a monthly deposit ($150) and a monthly compounding interest rate (0.5%).",
-        "requirements": [
-          "Variables: current_balance = 2000.0, monthly_deposit = 150.0, monthly_interest = 0.005, target = 5000.0.",
-          "Use a while loop that continues while current_balance < target.",
-          "In each month: add monthly_deposit, apply monthly_interest (balance *= 1 + monthly_interest), increment month counter.",
-          "Print 'Goal achieved in 18 months! Final balance: $5178.69'."
-        ],
-        "starter_code": "current_balance = 2000.0\nmonthly_deposit = 150.0\nmonthly_interest = 0.005\ntarget = 5000.0\n# Calculate months required\n",
-        "test_cases": "assert \"18 months\" in OUTPUT, \"Must achieve goal in 18 months\"\nassert \"$5178.69\" in OUTPUT, \"Final balance must equal $5178.69\"\n",
-        "solution": "current_balance = 2000.0\nmonthly_deposit = 150.0\nmonthly_interest = 0.005\ntarget = 5000.0\nmonths = 0\n\nwhile current_balance < target:\n    months += 1\n    current_balance += monthly_deposit\n    current_balance *= (1.0 + monthly_interest)\n\nprint(f\"Goal achieved in {months} months! Final balance: ${current_balance:.2f}\")\n",
-        "estimated_time_minutes": 15
-      },
-      {
-        "title": "Token Bucket Rate Limiter Simulation",
-        "description": "Simulate a token bucket rate limiter. A bucket holds up to 10 tokens. Each second, 2 tokens refill into the bucket. Incoming requests consume 3 tokens each. Run the simulation for 6 seconds and report accepted vs. throttled requests.",
-        "requirements": [
-          "Bucket capacity = 10, refill_rate = 2 tokens/sec, request_cost = 3 tokens.",
-          "Initial tokens = 10, total_seconds = 6.",
-          "In each second: add 2 tokens (capped at 10); attempt to service a request. If tokens >= 3: consume 3 and count as accepted; else: count as throttled.",
-          "Print second-by-second status and summary: 'Accepted: 4 | Throttled: 2'."
-        ],
-        "starter_code": "capacity = 10\ntokens = 10\nrefill_rate = 2\ncost = 3\nsecond = 0\n# Simulate rate limiter\n",
-        "test_cases": "assert \"Accepted: 4 | Throttled: 2\" in OUTPUT, \"Must accept 4 and throttle 2 requests\"\n",
-        "solution": "capacity = 10\ntokens = 10\nrefill_rate = 2\ncost = 3\nsecond = 0\naccepted = 0\nthrottled = 0\n\nwhile second < 6:\n    second += 1\n    tokens = min(capacity, tokens + refill_rate)\n    if tokens >= cost:\n        tokens -= cost\n        accepted += 1\n        status = \"ACCEPTED\"\n    else:\n        throttled += 1\n        status = \"THROTTLED\"\n    print(f\"Sec {second}: {status} (Tokens remaining: {tokens})\")\n\nprint(f\"Accepted: {accepted} | Throttled: {throttled}\")\n",
-        "estimated_time_minutes": 15
-      }
-    ],
-    "additional_quiz_questions": [
-      {
-        "id": "while-break-continue-q11",
-        "q": "What does this code print?<pre>i = 1\nwhile i <= 5:\n    if i == 3:\n        i += 1\n        continue\n    print(i, end=\" \")\n    i += 1</pre>",
-        "options": [
-          "1 2 4 5 ",
-          "1 2 3 4 5 ",
-          "1 2 ",
-          "Infinite Loop"
-        ],
-        "answer": 0,
-        "explain": "When i reaches 3, i is incremented to 4 and continue skips the print statement. The loop resumes with i=4, printing 1 2 4 5.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "while-break-continue-q12",
-        "q": "What does this code print?<pre>x = 0\nwhile x < 3:\n    x += 1\n    if x == 2:\n        break\nelse:\n    print(\"Done\")\nprint(x)</pre>",
-        "options": [
-          "2",
-          "Done\\n2",
-          "Done",
-          "3"
-        ],
-        "answer": 0,
-        "explain": "When x becomes 2, break terminates the loop immediately. Because the loop exited via break, the else block is skipped. Only 2 is printed.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "while-break-continue-q13",
-        "q": "What is the output of this loop?<pre>c = 1\nwhile c < 10:\n    c *= 2\nprint(c)</pre>",
-        "options": [
-          "16",
-          "8",
-          "10",
-          "32"
-        ],
-        "answer": 0,
-        "explain": "Sequence of c values: 1 -> 2 -> 4 -> 8 -> 16. At 16, 16 < 10 is False, so the loop terminates and prints 16.",
-        "difficulty": "easy",
-        "kind": "predict-output"
-      },
-      {
-        "id": "while-break-continue-q14",
-        "q": "How many times does the while loop body execute for n = 5?<pre>n = 5\nsteps = 0\nwhile n > 1:\n    n = n // 2 if n % 2 == 0 else 3 * n + 1\n    steps += 1</pre>",
-        "options": [
-          "5",
-          "4",
-          "6",
-          "8"
-        ],
-        "answer": 0,
-        "explain": "Tracing n: 5 -> 16 (step 1) -> 8 (step 2) -> 4 (step 3) -> 2 (step 4) -> 1 (step 5). The loop body executes exactly 5 times.",
-        "difficulty": "hard",
-        "kind": "predict-output"
-      },
-      {
-        "id": "while-break-continue-q15",
-        "q": "What happens if you execute break inside the inner loop of two nested while loops?",
-        "options": [
-          "It terminates only the innermost loop, resuming the outer loop",
-          "It terminates both the inner and outer loops simultaneously",
-          "It raises a SyntaxError",
-          "It restarts the outer loop from the beginning"
-        ],
-        "answer": 0,
-        "explain": "In Python, break and continue only operate on the single innermost loop enclosing them.",
-        "difficulty": "medium",
-        "kind": "concept"
-      },
-      {
-        "id": "while-break-continue-q16",
-        "q": "What is printed by this nested loop?<pre>for i in range(2):\n    for j in range(2):\n        if j == 1:\n            break\n        print(f\"{i}{j}\", end=\" \")</pre>",
-        "options": [
-          "00 10 ",
-          "00 01 10 11 ",
-          "00 ",
-          "10 "
-        ],
-        "answer": 0,
-        "explain": "For i=0, j=0 prints '00'. Then j=1 triggers break, exiting inner loop. For i=1, j=0 prints '10', and j=1 breaks. Result is '00 10 '.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "while-break-continue-q17",
-        "q": "What does this code print?<pre>y = 10\nwhile y > 0:\n    y -= 3\nprint(y)</pre>",
-        "options": [
-          "-2",
-          "1",
-          "0",
-          "-1"
-        ],
-        "answer": 0,
-        "explain": "y decrements: 10 -> 7 -> 4 -> 1 -> -2. At -2, -2 > 0 is False, so loop terminates and prints -2.",
-        "difficulty": "easy",
-        "kind": "predict-output"
+        "title": "A phone battery estimate",
+        "industry": "Consumer devices",
+        "company_context": "A phone estimates how many more hours of video it can play, assuming the battery drops 9 percent an hour and the phone switches off below 5 percent.",
+        "code": "battery = 64\nhours = 0\nwhile battery - 9 >= 5:\n    battery -= 9\n    hours += 1\nprint(f\"About {hours} hours left, ending at {battery}%\")\n",
+        "output": "About 6 hours left, ending at 10%",
+        "explanation": "The loop does not know the number of hours in advance; it keeps subtracting until another hour would go below the shutdown level. The condition checks the next step before taking it."
       }
     ],
     "key_takeaways": [
-      "Use while loops for indefinite, condition-driven repetition where the exact number of iterations is not known in advance.",
-      "Every counting while loop requires initialization, a termination condition, and state mutation to prevent infinite loops.",
-      "The break statement immediately terminates the innermost enclosing loop and bypasses any loop else block.",
-      "The continue statement skips the rest of the current iteration; always ensure state counters update before calling continue.",
-      "The loop else block executes if and only if the loop terminates naturally without hitting a break statement.",
-      "Never run a tight while True: loop without an I/O wait, sleep delay, or bounded watchdog counter to prevent CPU starvation.",
-      "The pass statement is an explicit no-op placeholder that satisfies Python's indentation requirements without executing any instructions."
-    ],
-    "summary_next_steps": "Congratulations! You have completed Module 2: Operators and Control Flow. You have mastered Python operators, operator precedence, standard I/O and f-strings, conditional branching with if-elif-else and pattern matching, definite iteration with for and range(), and condition-driven loops with while, break, and continue. Next, proceed to Module 3: Core Data Structures, Lesson 1: Lists and List Operations, where you will dive into dynamic arrays, slicing, mutating methods, and memory references.",
-    "cheat_sheet_reference": [
-      "while cond: ... — Indefinite repetition while condition is True.",
-      "break — Immediately exits the nearest loop and skips else.",
-      "continue — Skips remaining body of current iteration.",
-      "while cond: ... else: ... — Runs else only if loop completes without break.",
-      "pass — Syntactic placeholder statement (no-op).",
-      "while True: ... — Infinite daemon/polling loop (requires break or sleep)."
+      "A while loop repeats while its condition is true, checking before each iteration.",
+      "Set the variable before the loop and change it inside, or the loop never ends.",
+      "Check the start value and `<` versus `<=` to avoid off-by-one errors.",
+      "`break` leaves the loop now; `continue` skips to the next iteration.",
+      "A loop's else runs only when the loop ends without a break."
     ],
     "faq": [
       {
-        "question": "When should I choose a while loop over a for loop?",
-        "answer": "Choose a for loop when you have a known sequence, collection, or range of items to visit. Choose a while loop when repetition depends on an external condition that changes dynamically (such as waiting for user input, polling network sockets, waiting for a file lock, or retrying failed operations)."
+        "question": "Is while True: bad style?",
+        "answer": "No, it is common and clear when the exit decision comes in the middle of the loop. Make sure there is a break that will be reached."
       },
       {
-        "question": "Why does my while loop freeze the computer?",
-        "answer": "A freezing while loop is caused by an infinite loop: either the condition variable is never modified inside the loop body, or the condition can never mathematically evaluate to False. In Python, an infinite loop spins on the CPU at 100% capacity. Always verify your loop's termination invariant."
+        "question": "Does break leave every loop?",
+        "answer": "Only the innermost loop it is in. An outer loop keeps going."
       },
       {
-        "question": "Can a break statement exit multiple nested loops at once?",
-        "answer": "No. In Python, break only terminates the single innermost loop in which it is placed. If you need to exit multiple nested loops simultaneously, either encapsulate the loops in a function and use return, or use a boolean flag (e.g. exit_all = True)."
-      },
-      {
-        "question": "Why does Python have an 'else' block on while loops?",
-        "answer": "The loop else block runs when the while condition becomes False naturally. If the loop was interrupted by a break statement, the else block is skipped. This provides a clean way to implement search-and-fallback logic without needing separate flag variables."
+        "question": "My program froze. What happened?",
+        "answer": "Probably an infinite loop. Press Stop, then check that something inside the loop changes the condition, and that any continue comes after that change."
       }
+    ],
+    "summary_next_steps": "You now have both kinds of loop and the tools to control them. Next, Lists introduces Python's most used collection, which you will loop over constantly.",
+    "cheat_sheet_reference": [
+      "while n < 10:",
+      "while True: ... break",
+      "continue skips to the next iteration",
+      "loop else runs if no break"
     ],
     "related_reference_entries": [
       "builtin-iter",
       "builtin-next",
       "builtin-bool"
-    ],
-    "title": "Indefinite Loops: while, break, continue & Loop Control",
-    "prerequisites": [
-      "for-loop"
     ]
   },
-  "id": "while-break-continue",
-  "prerequisites": [
-    "for-loop"
-  ],
-  "readingTime": 15,
-  "module": "flow",
-  "time_estimate_minutes": 15,
-  "concept_explanation": "> 💡 **Prerequisites**: `for-loop`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Indefinite Loops & Loop Control?\nA while loop is like a thermostat: it keeps running as long as the temperature is below the target setting, stopping once satisfied.\n\nIn computer science, **indefinite iteration** describes a loop whose repetition count is not known beforehand. Unlike a `for` loop—which ste\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ncountdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Blast off!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nps across a finite sequence or range—a `while` loop continues executing as long as a boolean proposition evaluates to `True`.\n\nA properly constructed `while` loop consists of three structural pillars:\n1. **Initialization:** Setting up state variables before the loop begins.\n2. **Condition:** A boolean expression evaluated before\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ncountdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Blast off!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\n each iteration.\n3. **State Mutation:** Modifying the loop variables inside the loop body so that the condition eventually evaluates to `False`.\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\ncountdown = 3\nwhile countdown > 0:\n    print(countdown)\n    countdown -= 1\nprint(\"Blast off!\")\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### How It Works Under the Hood\nTo write rock-solid, production-grade Python services, developers must understand CPython's bytecode mechanics for `while`, `break`, `continue`, and `else`:\n\n1. **Bytecode Jump Mechanics (`POP_JUMP_FORWARD_IF_FALSE` & `JUMP_BACKWARD`):**\n   When CPython compiles `while condition:`, it p\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\nlaces the condition evaluation at the start of the loop block. It emits a conditional branch instruction (`POP_JUMP_FORWARD_IF_FALSE` in Python 3.11+). If the condition is falsy, the virtual machine jumps past the entire loop body. At the end of the loop body, CPython emits an unconditional backward jump (`JUMP_BACKWARD`) back to the condition evaluation. In Python 3.12, these jumps are optimized by the Adaptive Specializing Interpreter (PEP 659).\n\n2. **The `break` Statement (Unconditional Forward Jump):**\n   When `break` executes, CPython emits an unconditional forward jump (`JUMP_FORWARD`) targeting the instruction immediately following th\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\ne loop **and its `else` block**. The loop terminates instantly, abandoning any remaining statements in the current iteration.\n\n3. **The `continue` Statement (Backward Jump):**\n   When `continue` executes, CPython immediately jumps backward to the condition evaluation (or loop header). Any statements remaining in the current iteration are skipped.\n\n4. **The Loop `else` Clause Mechanics:**\n   A unique feature of Python is the loop `else` block. The `else` block executes **if and only if the loop terminates naturally** (i.e. because the condition evaluated to `False` or the sequence was exhausted). If the loop was terminated prematurely by a `break` statement, the `else` block is completely bypassed. This provides an elegant built-in search pattern: search for an item, break when found, and use `else` for the 'not found' fallback.\n\n5. **The `pass` Statement:**\n   `pass` is a null operation (NOP). During bytecode compilation, CPython's peephole optimizer eliminates `pass` statements entirely, emitting zero bytecode instructions. It exists purely to satisfy Python's grammar where an indented block is syntactically required.\n\n#### Practical Applications & When to Use It\n- Use `while` loops for condition-driven polling (e.g. waiting for a database to start, retrying failed HTTP calls).\n- Use `while True:` with explicit `break` conditions for interactive CLI menus, game engine render loops, or reading streaming sockets.\n- Use `continue` at the top of a loop to filter out corrupt or irrelevant data packets early.\n- Use loop `else` to handle search failures without maintaining boolean `found = False` flags.\n- Use two-pointer algorithms (`while left < right:`) for in-place string or array manipulation.\n\n#### Architecture & Execution Flow\n```\nCPython while Loop & Jump Instruction Flow:\n\n                 [ Loop Initialization ]\n                            |\n                            v\n        +---------> < Evaluate Condition >\n        |                  /          \\\n        |         (True)  /            \\ (False)\n        |                v              v\n        |         [ Loop Body ]    [ Loop else Block ] (Runs on normal exit)\n        |            |       |          |\n        | (continue) |       | (break)  |\n        |            v       v          |\n        +------------+   [ JUMP_FORWARD ]\n                             |          |\n                             +----------+\n                                   |\n                                   v\n                    [ Resume Next Instruction ]\n\nLoop Control Statements at a Glance:\n+-------------------------------------------------------------------------+\n| Statement | Action                                | Loop else executed? |\n+-------------------------------------------------------------------------+\n| break     | Terminates loop immediately           | NO (Bypassed)       |\n| continue  | Skips rest of iteration, jumps to top | YES (if loop ends)  |\n| pass      | Does nothing (syntactic placeholder)  | YES                 |\n+-------------------------------------------------------------------------+\n```\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Edge Cases, Gotchas & When NOT to Use It\n- **Never Use `while` to Iterate Over a Known Sequence:** Writing `i = 0; while i < len(items): ... i += 1` is an unidiomatic anti-pattern. Use `for item in items:` or `for i, item in enumerate(items):`.\n- **Never Write a Bare `while True:` Without I/O Blocking or Sleeping:** A tight loop like `while True: pass` burns 100% of a CPU core. Always introduce a sleep delay (`time.sleep()`), asynchronous yield (`await asyncio.sleep()`), or blocking I/O operation.\n- **Avoid Placing `continue` Before Variable Increments:** In counter-based `while` loops, calling `continue` before incrementing the counter creates an immediate infinite loop because the counter is never updated.\n\n#### Enterprise Scale Context\nEvent loops in asyncio and network socket servers use controlled while loops to listen for incoming connections indefinitely.\n\n#### Enterprise Scale Context\nEvent loops in asyncio and network socket servers use controlled while loops to listen for incoming connections indefinitely.\n\n#### Enterprise Scale Context\nEvent loops in asyncio and network socket servers use controlled while loops to listen for incoming connections indefinitely.",
-  "syntax_reference": "```python\n# 1. Basic counter while loop\ncount = 1\nwhile count <= 3:\n    print(f\"Count: {count}\")\n    count += 1                             # Crucial: update state\n\n# 2. Infinite loop with explicit break condition\nattempts = 0\nwhile True:\n    attempts += 1\n    if attempts >= 3:\n        print(\"Target reached, breaking out\")\n        break\n\n# 3. continue skipping an iteration\nnum = 0\nwhile num < 5:\n    num += 1                               # Increment BEFORE continue!\n    if num == 3:\n        continue                           # Skips printing 3\n    print(num, end=\" \")                    # 1 2 4 5\nprint()\n\n# 4. while else: natural completion\nk = 1\nwhile k <= 2:\n    print(k, end=\" \")                      # 1 2\n    k += 1\nelse:\n    print(\"\\nLoop finished without break\")\n\n# 5. while else: bypassed by break\nk = 1\nwhile k <= 5:\n    if k == 2:\n        print(\"Breaking at 2\")\n        break\n    k += 1\nelse:\n    print(\"This line NEVER executes\")\n\n# 6. Sentinel value loop\nsentinel = -1\nreadings = [24, 28, 31, -1, 40]\nidx = 0\nwhile readings[idx] != sentinel:\n    print(f\"Reading: {readings[idx]}\")\n    idx += 1\n\n# 7. Watchdog retry loop with bounded attempts\nmax_retries = 3\nretry_count = 0\nwhile retry_count < max_retries:\n    retry_count += 1\n    print(f\"Attempt {retry_count}/{max_retries}\")\n\n# 8. Nested while loops (break exits only innermost loop!)\nrow = 0\nwhile row < 2:\n    col = 0\n    while col < 5:\n        if col == 2:\n            break                          # Exits inner loop only\n        print(f\"({row},{col})\", end=\" \")\n        col += 1\n    row += 1\nprint()\n\n# 9. pass as a syntactic placeholder\nwhile False:\n    pass                                   # Syntactically valid empty loop\n\n# 10. Two-pointer convergence pattern\nword = \"kayak\"\nleft, right = 0, len(word) - 1\nis_palindrome = True\nwhile left < right:\n    if word[left] != word[right]:\n        is_palindrome = False\n        break\n    left += 1\n    right -= 1\nprint(f\"{word} is palindrome: {is_palindrome}\")\n\n# 11. Exponential backoff delay calculation\nattempt = 1\nbase_delay = 0.5\nwhile attempt <= 4:\n    current_delay = base_delay * (2 ** (attempt - 1))\n    print(f\"Retry {attempt}: wait {current_delay}s\")\n    attempt += 1\n\n# 12. Boolean flag loop control\nis_running = True\ncounter = 0\nwhile is_running:\n    counter += 1\n    if counter == 3:\n        is_running = False\n```",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Automated ATM PIN Verification & Security Lockout Engine",
-      "difficulty": "Beginner",
-      "problem": "Implement an automated ATM PIN verification module. A customer is allowed up to 3 PIN entry attempts. If they enter the correct PIN ('4321'), grant access immediately using break. If they exhaust all 3 attempts without success, execute the loop else block to trigger a security account lockout alert.",
-      "solution": "def simulate_atm_session(pin_entries: list[str], correct_pin: str = \"4321\") -> str:\n    max_attempts = 3\n    attempt_num = 0\n    \n    print(\"=\" * 40)\n    print(f\"{'SECURE ATM TERMINAL ACCESS':^40}\")\n    print(\"=\" * 40)\n    \n    while attempt_num < max_attempts:\n        entered_pin = pin_entries[attempt_num]\n        attempt_num += 1\n        \n        if entered_pin == correct_pin:\n            print(f\"Attempt {attempt_num}: PIN ACCEPTED\")\n            print(\"=\" * 40)\n            return f\"SUCCESS: Authenticated on attempt {attempt_num}\"\n            \n        print(f\"Attempt {attempt_num}: INCORRECT PIN ({max_attempts - attempt_num} remaining)\")\n    else:\n        # Loop else executes ONLY when attempts are exhausted without a break\n        print(\"=\" * 40)\n        print(\"SECURITY ALERT: Maximum attempts exceeded!\")\n        print(\"Account card retained. Terminal locked.\")\n        print(\"=\" * 40)\n        return \"LOCKED: 3 failed attempts\"\n\n# Test 1: Successful verification on 2nd attempt\nprint(simulate_atm_session([\"0000\", \"4321\", \"9999\"]))\nprint()\n\n# Test 2: Failed verification triggering lockout\nprint(simulate_atm_session([\"1111\", \"2222\", \"3333\"]))\n",
-      "output": "========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: PIN ACCEPTED\n========================================\nSUCCESS: Authenticated on attempt 2\n\n========================================\n       SECURE ATM TERMINAL ACCESS       \n========================================\nAttempt 1: INCORRECT PIN (2 remaining)\nAttempt 2: INCORRECT PIN (1 remaining)\nAttempt 3: INCORRECT PIN (0 remaining)\n========================================\nSECURITY ALERT: Maximum attempts exceeded!\nAccount card retained. Terminal locked.\n========================================\nLOCKED: 3 failed attempts\n",
-      "explanation": "This example highlights the power of Python's unique `while...else` architecture. The condition `while attempt_num < max_attempts:` bounds the execution to at most 3 passes.\n\nWhen the correct PIN is provided, the function prints the success message and returns, terminating early. Crucially, because the loop terminates early, the `else` block is completely skipped.\n\nHowever, when all 3 attempts fail, the `while` condition naturally evaluates to `False` (`3 < 3` is `False`). Execution falls directly into the `else` block, triggering the security lockout. This eliminates the need for messy auxiliary boolean flags like `is_locked = True`."
-    },
-    {
-      "title": "🟡 Level 2 (Building Up): Exponential Backoff Distributed API Request Retry Client",
-      "difficulty": "Intermediate",
-      "problem": "Construct an enterprise API retry engine for unreliable microservice endpoints. The client attempts network requests up to a maximum of 4 retries. On each failed attempt, it computes an exponential backoff delay (base delay * 2 ** (attempt - 1)), capped at a maximum ceiling. If the request succeeds before exhausting the budget, break early; if all retries fail, execute the loop else block to escalate an operational incident alert.",
-      "solution": "def execute_api_call_with_retry(endpoint: str, failures_to_simulate: int, max_retries: int = 4) -> dict:\n    attempt = 0\n    base_backoff_sec = 1.0\n    max_backoff_sec = 8.0\n    recorded_delays = []\n    \n    print(f\"Initiating API call to {endpoint} (Max retries: {max_retries})\")\n    print(\"-\" * 52)\n    \n    while attempt < max_retries:\n        attempt += 1\n        \n        # Simulate service response (success if current attempt exceeds simulated failures)\n        if attempt > failures_to_simulate:\n            print(f\"Attempt #{attempt}: HTTP 200 OK (Connection Succeeded)\")\n            break\n            \n        # Compute exponential backoff: min(max_cap, base * 2^(attempt-1))\n        backoff = min(max_backoff_sec, base_backoff_sec * (2 ** (attempt - 1)))\n        recorded_delays.append(backoff)\n        print(f\"Attempt #{attempt}: HTTP 503 Unavailable -> Backing off {backoff:.1f}s\")\n    else:\n        # Natural loop exhaustion: all retries failed\n        print(\"-\" * 52)\n        print(f\"CRITICAL: Failed to reach {endpoint} after {max_retries} retries!\")\n        return {\"status\": \"FAILED\", \"attempts\": max_retries, \"delays\": recorded_delays}\n        \n    print(\"-\" * 52)\n    return {\"status\": \"SUCCESS\", \"attempts\": attempt, \"delays\": recorded_delays}\n\n# Scenario 1: Transient network hiccup recovers on attempt 3\nresult1 = execute_api_call_with_retry(\"https://api.payments.internal/charge\", failures_to_simulate=2)\nprint(\"Result:\", result1)\nprint()\n\n# Scenario 2: Total service outage exhausts all 4 retries\nresult2 = execute_api_call_with_retry(\"https://api.payments.internal/charge\", failures_to_simulate=5)\nprint(\"Result:\", result2)\n",
-      "output": "Initiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -> Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -> Backing off 2.0s\nAttempt #3: HTTP 200 OK (Connection Succeeded)\n----------------------------------------------------\nResult: {'status': 'SUCCESS', 'attempts': 3, 'delays': [1.0, 2.0]}\n\nInitiating API call to https://api.payments.internal/charge (Max retries: 4)\n----------------------------------------------------\nAttempt #1: HTTP 503 Unavailable -> Backing off 1.0s\nAttempt #2: HTTP 503 Unavailable -> Backing off 2.0s\nAttempt #3: HTTP 503 Unavailable -> Backing off 4.0s\nAttempt #4: HTTP 503 Unavailable -> Backing off 8.0s\n----------------------------------------------------\nCRITICAL: Failed to reach https://api.payments.internal/charge after 4 retries!\nResult: {'status': 'FAILED', 'attempts': 4, 'delays': [1.0, 2.0, 4.0, 8.0]}\n",
-      "explanation": "In cloud architecture, downstream microservices experience temporary network partitions or traffic spikes. Hammering an unavailable service with tight loops triggers a self-inflicted Denial of Service ('thundering herd problem').\n\nThis implementation uses exponential backoff: each delay doubles ($1.0s \\to 2.0s \\to 4.0s \\to 8.0s$), giving the remote service breathing room to recover.\n\nThe bounded loop invariant `attempt < max_retries` guarantees that the background worker never hangs indefinitely. If the remote service does not recover within the retry budget, the loop `else` block catches the permanent failure and raises an alert."
-    },
-    {
-      "title": "🔴 Level 3 (Mastery): Two-Pointer Memory-Efficient Palindrome & Token Stream Sanitizer",
-      "difficulty": "Advanced",
-      "problem": "Implement an algorithmic two-pointer stream sanitizer that verifies whether a raw input string is a valid palindrome, ignoring spaces, punctuation, and letter casing. The algorithm must execute in O(N) time and O(1) auxiliary space without allocating reversed strings or temporary filtered lists, utilizing while loops and continue statements to skip non-alphanumeric characters.",
-      "solution": "def is_valid_stream_palindrome(raw_text: str) -> tuple[bool, int]:\n    \"\"\"\n    Validates whether raw_text is a palindrome in O(N) time and O(1) memory.\n    Returns (is_palindrome, total_comparisons_made).\n    \"\"\"\n    left = 0\n    right = len(raw_text) - 1\n    comparisons = 0\n    \n    while left < right:\n        # Skip non-alphanumeric characters on the left side\n        if not raw_text[left].isalnum():\n            left += 1\n            continue\n            \n        # Skip non-alphanumeric characters on the right side\n        if not raw_text[right].isalnum():\n            right -= 1\n            continue\n            \n        # Compare case-insensitive characters\n        comparisons += 1\n        if raw_text[left].lower() != raw_text[right].lower():\n            return (False, comparisons)\n            \n        # Move both pointers inward\n        left += 1\n        right -= 1\n        \n    return (True, comparisons)\n\n# Test samples\nsamples = [\n    \"A man, a plan, a canal: Panama\",\n    \"Was it a car or a cat I saw?\",\n    \"No 'x' in Nixon\",\n    \"OpenNext on Cloudflare Workers\",\n]\n\nfor s in samples:\n    valid, comps = is_valid_stream_palindrome(s)\n    print(f\"Text: '{s}'\")\n    print(f\"Result: Palindrome = {valid} (Verified in {comps} character comparisons)\\n\")\n",
-      "output": "Text: 'A man, a plan, a canal: Panama'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'Was it a car or a cat I saw?'\nResult: Palindrome = True (Verified in 10 character comparisons)\n\nText: 'No 'x' in Nixon'\nResult: Palindrome = True (Verified in 4 character comparisons)\n\nText: 'OpenNext on Cloudflare Workers'\nResult: Palindrome = False (Verified in 1 character comparisons)\n",
-      "explanation": "This advanced example demonstrates the classic 'Two-Pointer Technique' used extensively in high-performance string parsing and low-latency algorithmic systems.\n\nA naive approach would filter the string (`clean = [c.lower() for c in s if c.isalnum()]`) and compare it to its reverse (`clean == clean[::-1]`). However, that allocates multiple intermediate string and list objects in RAM, triggering garbage collection overhead on multi-megabyte text payloads.\n\nInstead, this algorithm uses `while left < right:` with two integer pointers. When `not raw_text[left].isalnum()` is detected, `left += 1` advances the pointer and `continue` immediately jumps back to the loop header. The same logic applies to `right -= 1`. Characters are compared in-place with zero memory allocation, terminating on the first mismatch (notice that 'OpenNext on Cloudflare Workers' fails on comparison #1!)."
-    }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: The Missing Counter Increment Infinite Loop",
-      "buggy_code": "count = 1\nwhile count <= 5:\n    print(count)\n    # BUG: Forgot count += 1!",
-      "error_behavior": "Program hangs forever, continuously printing 1 and consuming 100% CPU on that thread.",
-      "why_it_happens": "Because count is never modified inside the loop body, count <= 5 remains True for all eternity.",
-      "how_to_fix": "count = 1\nwhile count <= 5:\n    print(count)\n    count += 1"
-    },
-    {
-      "name": "🟢 Beginner Pitfall: The 'continue' Before Increment Infinite Loop Trap",
-      "buggy_code": "i = 0\nwhile i < 5:\n    if i == 3:\n        continue  # BUG: Skips i += 1 below!\n    print(i)\n    i += 1",
-      "error_behavior": "Prints 0, 1, 2, and then hangs forever with 100% CPU usage at i = 3.",
-      "why_it_happens": "When i reaches 3, continue immediately jumps back to the while condition without executing i += 1. On the next pass, i is still 3, triggering continue again indefinitely.",
-      "how_to_fix": "i = 0\nwhile i < 5:\n    i += 1\n    if i == 3:\n        continue\n    print(i)"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Floating-Point Inexactness in Loop Termination",
-      "buggy_code": "val = 0.0\nwhile val != 1.0:\n    val += 0.1\n    print(val)",
-      "error_behavior": "Infinite loop! val goes 0.9, 0.9999999999999999, 1.0999999999999999, never matching 1.0 exactly.",
-      "why_it_happens": "Due to IEEE 754 binary floating-point representation, 0.1 cannot be represented with exact precision in binary.",
-      "how_to_fix": "val = 0.0\nwhile val < 1.0 - 1e-9:\n    val += 0.1\n    print(round(val, 1))"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: break Only Exiting the Innermost Nested Loop",
-      "buggy_code": "while True:\n    while True:\n        print(\"Inner\")\n        break  # Intending to exit both loops!\n    print(\"Outer\")",
-      "error_behavior": "Infinite loop printing 'Inner' then 'Outer' continuously.",
-      "why_it_happens": "In Python, break and continue only affect the single innermost loop in which they syntactically reside.",
-      "how_to_fix": "# Use a boolean flag, or encapsulate inside a function and use 'return':\ndef run_task():\n    while True:\n        while True:\n            return  # Exits entire function cleanly\nrun_task()"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Misunderstanding When Loop 'else' Executes",
-      "buggy_code": "target = 5\nnumbers = [1, 2, 5, 8]\nfor n in numbers:\n    if n == target:\n        print(\"Found!\")\n        break\nelse:\n    print(\"Done processing!\")  # Developer expects this to always run",
-      "error_behavior": "'Done processing!' never prints when target is found!",
-      "why_it_happens": "In Python, the loop else block is skipped whenever a break occurs. It only executes if the loop terminates naturally without break.",
-      "how_to_fix": "Place statements that should always run outside the loop construct entirely, at the baseline indentation level."
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Tight while True: Busy-Waiting CPU Starvation",
-      "buggy_code": "import time\nis_ready = False\n# Tight busy-wait loop:\nwhile not is_ready:\n    pass  # Spins at maximum CPU speed",
-      "error_behavior": "Pegs CPU core at 100%, causing fan noise, power drain, and starving other OS threads.",
-      "why_it_happens": "Without a sleep interval, the CPU executes billions of condition checks per second without yielding.",
-      "how_to_fix": "while not is_ready:\n    time.sleep(0.1)  # Yields CPU execution slice to the OS scheduler"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "industry": "Cloud DevOps & SRE",
-      "title": "🟢 Simple Script: PostgreSQL Database Connection Pool Readiness Poller",
-      "company_context": "Containerized backend web applications (Docker/Kubernetes) must wait for database containers to complete startup migrations before accepting HTTP traffic.",
-      "code": "import time\n\nmax_wait_seconds = 10\nelapsed = 0\nis_db_online = False\n\nprint(\"[BOOT] Waiting for primary PostgreSQL database cluster...\")\nwhile elapsed < max_wait_seconds:\n    # Simulate DB readiness check (becomes ready at elapsed == 6)\n    if elapsed >= 6:\n        is_db_online = True\n        print(f\"[BOOT] Database handshake established in {elapsed}s!\")\n        break\n        \n    print(f\"[BOOT] DB not ready yet (elapsed: {elapsed}s). Retrying in 2s...\")\n    elapsed += 2\nelse:\n    print(\"[FATAL] Database connection timed out after 10s! Pod crashing.\")\n    raise SystemExit(1)\n\nprint(\"[BOOT] Starting ASGI web application server on port 8000.\")\n",
-      "output": "[BOOT] Waiting for primary PostgreSQL database cluster...\n[BOOT] DB not ready yet (elapsed: 0s). Retrying in 2s...\n[BOOT] DB not ready yet (elapsed: 2s). Retrying in 2s...\n[BOOT] DB not ready yet (elapsed: 4s). Retrying in 2s...\n[BOOT] Database handshake established in 6s!\n[BOOT] Starting ASGI web application server on port 8000.\n",
-      "explanation": "Production container startup scripts use bounded `while` polling loops to prevent race conditions during cluster orchestration."
-    },
-    {
-      "industry": "Embedded Systems & IoT",
-      "title": "🟡 Scaled Service: Circular Telemetry Ring Buffer Drainer",
-      "company_context": "Microcontroller firmware and edge sensor gateways periodically drain accumulated byte packets from circular hardware FIFO buffers.",
-      "code": "sensor_fifo_buffer = [102, 105, 108, 112, 115, 118, 120]\nwatermark_threshold = 3\nprocessed_readings = []\n\nprint(f\"Initial Buffer Backlog: {len(sensor_fifo_buffer)} items\")\nwhile len(sensor_fifo_buffer) > watermark_threshold:\n    reading = sensor_fifo_buffer.pop(0)  # Dequeue oldest packet\n    processed_readings.append(reading)\n    print(f\"Drained packet: {reading} | Backlog remaining: {len(sensor_fifo_buffer)}\")\n\nprint(f\"Buffer stabilized at watermark {len(sensor_fifo_buffer)} items.\")\nprint(f\"Processed batch: {processed_readings}\")\n",
-      "output": "Initial Buffer Backlog: 7 items\nDrained packet: 102 | Backlog remaining: 6\nDrained packet: 105 | Backlog remaining: 5\nDrained packet: 108 | Backlog remaining: 4\nDrained packet: 112 | Backlog remaining: 3\nBuffer stabilized at watermark 3 items.\nProcessed batch: [102, 105, 108, 112]\n",
-      "explanation": "IoT hardware buffers prevent memory overflow by draining telemetry packets until safe buffer watermark levels are restored."
-    },
-    {
-      "industry": "Game Development & Simulation",
-      "title": "🔴 Enterprise Production: Fixed-Timestep Physics Simulation & Frame Loop",
-      "company_context": "Video game physics engines (Unreal, Unity) run fixed-timestep physics updates inside a while loop to ensure deterministic collision calculations.",
-      "code": "fixed_delta_time = 0.016  # 16ms physics step (approx 60 Hz)\naccumulated_time = 0.050  # 50ms elapsed render frame time\nphysics_ticks = 0\n\nprint(f\"Frame render took: {accumulated_time * 1000:.0f}ms\")\n# Catch up physics steps until accumulated time is consumed\nwhile accumulated_time >= fixed_delta_time:\n    physics_ticks += 1\n    accumulated_time -= fixed_delta_time\n    print(f\"Simulated physics tick #{physics_ticks} (dt: {fixed_delta_time * 1000:.1f}ms)\")\n\nprint(f\"Remaining interpolation alpha: {accumulated_time * 1000:.1f}ms\")\n",
-      "output": "Frame render took: 50ms\nSimulated physics tick #1 (dt: 16.0ms)\nSimulated physics tick #2 (dt: 16.0ms)\nSimulated physics tick #3 (dt: 16.0ms)\nRemaining interpolation alpha: 2.0ms\n",
-      "explanation": "Game loops consume accumulated frame time in discrete chunks, preventing physical simulation anomalies when frame rates dip."
-    },
-    {
-      "industry": "Data Engineering & Streaming",
-      "title": "🔴 Enterprise Production: Apache Kafka Message Queue Batch Consumer",
-      "company_context": "Streaming consumer pipelines poll partition topics for messages, breaking early when batch size quotas or shutdown signals arrive.",
-      "code": "message_queue = [\"msg_01\", \"msg_02\", \"msg_03\", \"msg_04\", \"msg_05\"]\nbatch_limit = 3\nbatch = []\n\nwhile message_queue:\n    if len(batch) >= batch_limit:\n        print(\"Batch limit reached, flushing to downstream storage\")\n        break\n    msg = message_queue.pop(0)\n    batch.append(msg)\n    print(f\"Consumed: {msg}\")\n\nprint(f\"Flushed batch: {batch}\")\nprint(f\"Queue remaining: {message_queue}\")\n",
-      "output": "Consumed: msg_01\nConsumed: msg_02\nConsumed: msg_03\nBatch limit reached, flushing to downstream storage\nFlushed batch: ['msg_01', 'msg_02', 'msg_03']\nQueue remaining: ['msg_04', 'msg_05']\n",
-      "explanation": "Stream consumer workers poll queues continuously, using `break` to flush bounded micro-batches to analytical databases."
-    }
-  ],
-  "key_takeaways": [
-    "Use while loops for indefinite, condition-driven repetition where the exact number of iterations is not known in advance.",
-    "Every counting while loop requires initialization, a termination condition, and state mutation to prevent infinite loops.",
-    "The break statement immediately terminates the innermost enclosing loop and bypasses any loop else block.",
-    "The continue statement skips the rest of the current iteration; always ensure state counters update before calling continue.",
-    "The loop else block executes if and only if the loop terminates naturally without hitting a break statement.",
-    "Never run a tight while True: loop without an I/O wait, sleep delay, or bounded watchdog counter to prevent CPU starvation.",
-    "The pass statement is an explicit no-op placeholder that satisfies Python's indentation requirements without executing any instructions."
-  ],
-  "keyTakeaways": [
-    "Use while loops for indefinite, condition-driven repetition where the exact number of iterations is not known in advance.",
-    "Every counting while loop requires initialization, a termination condition, and state mutation to prevent infinite loops.",
-    "The break statement immediately terminates the innermost enclosing loop and bypasses any loop else block.",
-    "The continue statement skips the rest of the current iteration; always ensure state counters update before calling continue.",
-    "The loop else block executes if and only if the loop terminates naturally without hitting a break statement.",
-    "Never run a tight while True: loop without an I/O wait, sleep delay, or bounded watchdog counter to prevent CPU starvation.",
-    "The pass statement is an explicit no-op placeholder that satisfies Python's indentation requirements without executing any instructions."
-  ],
-  "faq": [
-    {
-      "question": "When should I choose a while loop over a for loop?",
-      "answer": "Choose a for loop when you have a known sequence, collection, or range of items to visit. Choose a while loop when repetition depends on an external condition that changes dynamically (such as waiting for user input, polling network sockets, waiting for a file lock, or retrying failed operations)."
-    },
-    {
-      "question": "Why does my while loop freeze the computer?",
-      "answer": "A freezing while loop is caused by an infinite loop: either the condition variable is never modified inside the loop body, or the condition can never mathematically evaluate to False. In Python, an infinite loop spins on the CPU at 100% capacity. Always verify your loop's termination invariant."
-    },
-    {
-      "question": "Can a break statement exit multiple nested loops at once?",
-      "answer": "No. In Python, break only terminates the single innermost loop in which it is placed. If you need to exit multiple nested loops simultaneously, either encapsulate the loops in a function and use return, or use a boolean flag (e.g. exit_all = True)."
-    },
-    {
-      "question": "Why does Python have an 'else' block on while loops?",
-      "answer": "The loop else block runs when the while condition becomes False naturally. If the loop was interrupted by a break statement, the else block is skipped. This provides a clean way to implement search-and-fallback logic without needing separate flag variables."
-    }
-  ],
-  "exercises": [
-    {
-      "title": "Collatz Conjecture Hailstone Sequence Counter",
-      "type": "Code Completion",
-      "difficulty": "Beginner",
-      "xp_reward": 5,
-      "starter_code": "# The Collatz Conjecture (Hailstone Sequence):\n# If n is even: n = n // 2\n# If n is odd:  n = 3 * n + 1\n# Repeat until n == 1.\n# Calculate how many steps it takes for n = 6 to reach 1.\n# Sequence for 6: 6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1 (8 steps)\n\nn = 6\nsteps = 0\n\n# Write while loop here:\n\nprint(f\"Total steps: {steps}\")\n",
-      "instructions": "Use a while loop that runs while n != 1. If n is even, update n = n // 2; if odd, update n = 3 * n + 1. Increment steps by 1 on each iteration.",
+      "id": "predict-break",
+      "kind": "predict",
+      "title": "Predict a loop with break",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "n = 10\nwhile n > 0:\n    if n == 4:\n        break\n    print(n)\n    n -= 3\nprint(\"stop at\", n)\n",
+      "expectedOutput": "10\n7\nstop at 4",
       "hints": [
-        "Use while n != 1:",
-        "Test evenness with if n % 2 == 0:",
-        "Inside the loop: steps += 1"
-      ],
-      "test_cases": "assert globals().get(\"steps\") == 8, \"Collatz steps for n=6 must be 8\"\nassert \"Total steps: 8\" in OUTPUT, \"Output must display 8 steps\"\n",
-      "solution": "n = 6\nsteps = 0\n\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\n\nprint(f\"Total steps: {steps}\")\n",
-      "expected_output": "Total steps: 8\n",
-      "common_mistakes": [
-        "Using regular division / instead of integer floor division //, turning n into a float.",
-        "Forgetting steps += 1 inside the loop."
+        "n goes 10, 7, 4.",
+        "When n is 4, break leaves the loop before printing."
       ]
     },
     {
-      "title": "Prime Number Search with Loop else and break",
-      "type": "Code Completion",
-      "difficulty": "Intermediate",
-      "xp_reward": 5,
-      "starter_code": "# Determine whether number is prime using a while loop and loop else\n# A prime number is divisible only by 1 and itself.\n# Check divisors d starting at 2 while d * d <= number.\n\ndef check_prime(number: int) -> bool:\n    if number < 2:\n        return False\n    d = 2\n    # Implement while loop with else here:\n    pass\n\nprint(\"29 is prime:\", check_prime(29))\nprint(\"15 is prime:\", check_prime(15))\n",
-      "instructions": "Implement check_prime. Use while d * d <= number:. If number % d == 0, return False (or break). Use the loop else block to return True.",
+      "id": "doubling",
+      "kind": "write",
+      "title": "Keep doubling",
+      "prompt": "<p>Start with <code>value = 1</code>. Use a while loop to keep doubling it while it is less than 100, printing each value on its own line. The output is <code>1</code>, <code>2</code>, <code>4</code> and so on up to <code>64</code>.</p>",
+      "starter": "value = 1\n# Double while value is below 100\n",
+      "solution": "value = 1\nwhile value < 100:\n    print(value)\n    value *= 2\n",
+      "expectedOutput": "1\n2\n4\n8\n16\n32\n64",
       "hints": [
-        "while d * d <= number:",
-        "if number % d == 0: return False",
-        "d += 1",
-        "else: return True"
+        "Print before you double, so 1 is shown first.",
+        "value *= 2 doubles it; the loop ends when value reaches 128."
       ],
-      "test_cases": "assert check_prime(29) is True, \"29 is prime\"\nassert check_prime(15) is False, \"15 is not prime\"\nassert check_prime(2) is True, \"2 is prime\"\n",
-      "solution": "def check_prime(number: int) -> bool:\n    if number < 2:\n        return False\n    d = 2\n    while d * d <= number:\n        if number % d == 0:\n            return False\n        d += 1\n    else:\n        return True\n\nprint(\"29 is prime:\", check_prime(29))\nprint(\"15 is prime:\", check_prime(15))\n",
-      "expected_output": "29 is prime: True\n15 is prime: False\n",
-      "common_mistakes": [
-        "Forgetting to increment d += 1 inside the loop.",
-        "Starting divisor search at d = 1, which causes all numbers to register as divisible."
+      "tests": "assert LINES == [\"1\", \"2\", \"4\", \"8\", \"16\", \"32\", \"64\"], \"Print the powers of two below 100.\"\n"
+    },
+    {
+      "id": "complete-skip",
+      "kind": "complete",
+      "title": "Complete the skipping loop",
+      "prompt": "<p>Replace each <code>___</code> so the loop prints the numbers 1 to 10 except multiples of 4, all on one line: <code>1 2 3 5 6 7 9 10</code>.</p>",
+      "starter": "for n in range(1, 11):\n    if n % 4 == 0:\n        ___\n    print(n, end=___)\nprint()\n",
+      "solution": "for n in range(1, 11):\n    if n % 4 == 0:\n        continue\n    print(n, end=\" \")\nprint()\n",
+      "expectedOutput": "1 2 3 5 6 7 9 10",
+      "hints": [
+        "The keyword that skips to the next iteration is continue.",
+        "end=\" \" keeps the numbers on one line."
+      ],
+      "tests": "assert [line.rstrip() for line in LINES] == [\"1 2 3 5 6 7 9 10\"], \"Print the numbers, skipping 4 and 8.\"\n"
+    },
+    {
+      "id": "fix-off-by-one",
+      "kind": "fix",
+      "title": "Fix the off-by-one",
+      "prompt": "<p>The program should print <code>Lap 1</code> to <code>Lap 5</code> and then <code>Race over</code>, but it stops one lap early. Fix the loop.</p>",
+      "starter": "lap = 1\nwhile lap < 5:\n    print(\"Lap\", lap)\n    lap += 1\nprint(\"Race over\")\n",
+      "solution": "lap = 1\nwhile lap <= 5:\n    print(\"Lap\", lap)\n    lap += 1\nprint(\"Race over\")\n",
+      "expectedOutput": "Lap 1\nLap 2\nLap 3\nLap 4\nLap 5\nRace over",
+      "hints": [
+        "When lap is 5, is lap < 5 true?",
+        "Use <= so lap 5 still runs."
+      ],
+      "tests": "assert LINES[-2] == \"Lap 5\", \"The last lap printed should be Lap 5.\"\nassert len(LINES) == 6, \"Print five laps and Race over.\"\n"
+    },
+    {
+      "id": "trace-halving",
+      "kind": "trace",
+      "title": "Trace a halving loop",
+      "prompt": "<p>Each row shows <code>n</code> and <code>steps</code> each time either changes, once both exist. Follow the loop until it stops.</p>",
+      "starter": "n = 20\nsteps = 0\nwhile n > 1:\n    n = n // 2\n    steps += 1\n",
+      "hints": [
+        "// 2 halves and drops any remainder: 5 // 2 is 2.",
+        "The loop stops once n is 1."
+      ],
+      "trace": {
+        "columns": [
+          "n",
+          "steps"
+        ],
+        "rows": [
+          [
+            "20",
+            "0"
+          ],
+          [
+            "10",
+            "0"
+          ],
+          [
+            "10",
+            "1"
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "5",
+            "2"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "2",
+            "3"
+          ],
+          [
+            "1",
+            "3"
+          ],
+          [
+            "1",
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "use-break",
+      "kind": "refactor",
+      "title": "Replace the flag with break",
+      "prompt": "<p>This search keeps a <code>found</code> flag and keeps looping after it has found the answer. Rewrite it with a for loop and <code>break</code>, and no <code>found</code> variable. The output must stay <code>First over 50: 64</code>.</p>",
+      "starter": "numbers = [12, 48, 64, 7, 90]\nfound = False\nresult = 0\nfor n in numbers:\n    if n > 50 and not found:\n        result = n\n        found = True\nprint(\"First over 50:\", result)\n",
+      "solution": "numbers = [12, 48, 64, 7, 90]\nresult = 0\nfor n in numbers:\n    if n > 50:\n        result = n\n        break\nprint(\"First over 50:\", result)\n",
+      "expectedOutput": "First over 50: 64",
+      "hints": [
+        "Once result is set, nothing else in the list matters.",
+        "Put break straight after result = n."
+      ],
+      "rule": "Stop the loop with break instead of tracking a found flag.",
+      "requires": [
+        "\\bbreak\\b"
+      ],
+      "forbids": [
+        "\\bfound\\b"
       ]
     },
     {
-      "title": "Binary Search Algorithm Implementation",
-      "type": "Mini-Project",
-      "difficulty": "Intermediate",
-      "xp_reward": 10,
-      "starter_code": "# Implement O(log N) binary search on sorted list 'arr'\n# Return the index of 'target', or -1 if not found\n\ndef binary_search(arr: list[int], target: int) -> int:\n    low = 0\n    high = len(arr) - 1\n    \n    # Implement while low <= high:\n    pass\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(binary_search(nums, 40))\nprint(binary_search(nums, 99))\n",
-      "instructions": "Complete binary_search using while low <= high:. Calculate mid = (low + high) // 2. If arr[mid] == target, return mid. Adjust low or high accordingly. Return -1 if loop exits without match.",
+      "id": "collatz",
+      "kind": "challenge",
+      "title": "The 3n + 1 sequence",
+      "prompt": "<p>Start with <code>n = 6</code>. While <code>n</code> is not 1: if it is even, halve it with <code>//</code>; otherwise make it <code>3 * n + 1</code>. Print every value on one line joined by <code> -&gt; </code>, then print how many steps it took:</p><p><code>6 -&gt; 3 -&gt; 10 -&gt; 5 -&gt; 16 -&gt; 8 -&gt; 4 -&gt; 2 -&gt; 1</code><br><code>Steps: 8</code></p>",
+      "starter": "n = 6\n# Build the sequence\n",
+      "solution": "n = 6\nsteps = 0\nprint(n, end=\"\")\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    steps += 1\n    print(\" ->\", n, end=\"\")\nprint()\nprint(\"Steps:\", steps)\n",
+      "expectedOutput": "6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1\nSteps: 8",
       "hints": [
-        "while low <= high:",
-        "mid = (low + high) // 2",
-        "if arr[mid] == target: return mid",
-        "elif arr[mid] < target: low = mid + 1",
-        "else: high = mid - 1"
+        "Print the first number before the loop with end=\"\".",
+        "Inside the loop, update n, count the step, then print \" ->\" and n.",
+        "print() on its own finishes the line."
       ],
-      "test_cases": "assert binary_search([10, 20, 30, 40, 50, 60], 40) == 3, \"Index of 40 must be 3\"\nassert binary_search([10, 20, 30, 40, 50, 60], 10) == 0, \"Index of 10 must be 0\"\nassert binary_search([10, 20, 30, 40, 50, 60], 99) == -1, \"Missing element returns -1\"\n",
-      "solution": "def binary_search(arr: list[int], target: int) -> int:\n    low = 0\n    high = len(arr) - 1\n    \n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n            \n    return -1\n\nnums = [10, 20, 30, 40, 50, 60]\nprint(binary_search(nums, 40))\nprint(binary_search(nums, 99))\n",
-      "expected_output": "3\n-1\n",
-      "common_mistakes": [
-        "Using low < high instead of low <= high, which fails to find single-element matches.",
-        "Using float division / instead of integer floor division // for mid."
-      ]
-    }
-  ],
-  "practice_tasks": [
-    {
-      "title": "Savings Target Accumulator with Monthly Interest",
-      "description": "Calculate how many months it takes for a savings account to grow to a target amount ($5,000) starting from an initial deposit ($2,000) with a monthly deposit ($150) and a monthly compounding interest rate (0.5%).",
-      "requirements": [
-        "Variables: current_balance = 2000.0, monthly_deposit = 150.0, monthly_interest = 0.005, target = 5000.0.",
-        "Use a while loop that continues while current_balance < target.",
-        "In each month: add monthly_deposit, apply monthly_interest (balance *= 1 + monthly_interest), increment month counter.",
-        "Print 'Goal achieved in 18 months! Final balance: $5178.69'."
-      ],
-      "starter_code": "current_balance = 2000.0\nmonthly_deposit = 150.0\nmonthly_interest = 0.005\ntarget = 5000.0\n# Calculate months required\n",
-      "test_cases": "assert \"18 months\" in OUTPUT, \"Must achieve goal in 18 months\"\nassert \"$5178.69\" in OUTPUT, \"Final balance must equal $5178.69\"\n",
-      "solution": "current_balance = 2000.0\nmonthly_deposit = 150.0\nmonthly_interest = 0.005\ntarget = 5000.0\nmonths = 0\n\nwhile current_balance < target:\n    months += 1\n    current_balance += monthly_deposit\n    current_balance *= (1.0 + monthly_interest)\n\nprint(f\"Goal achieved in {months} months! Final balance: ${current_balance:.2f}\")\n",
-      "estimated_time_minutes": 15
-    },
-    {
-      "title": "Token Bucket Rate Limiter Simulation",
-      "description": "Simulate a token bucket rate limiter. A bucket holds up to 10 tokens. Each second, 2 tokens refill into the bucket. Incoming requests consume 3 tokens each. Run the simulation for 6 seconds and report accepted vs. throttled requests.",
-      "requirements": [
-        "Bucket capacity = 10, refill_rate = 2 tokens/sec, request_cost = 3 tokens.",
-        "Initial tokens = 10, total_seconds = 6.",
-        "In each second: add 2 tokens (capped at 10); attempt to service a request. If tokens >= 3: consume 3 and count as accepted; else: count as throttled.",
-        "Print second-by-second status and summary: 'Accepted: 4 | Throttled: 2'."
-      ],
-      "starter_code": "capacity = 10\ntokens = 10\nrefill_rate = 2\ncost = 3\nsecond = 0\n# Simulate rate limiter\n",
-      "test_cases": "assert \"Accepted: 4 | Throttled: 2\" in OUTPUT, \"Must accept 4 and throttle 2 requests\"\n",
-      "solution": "capacity = 10\ntokens = 10\nrefill_rate = 2\ncost = 3\nsecond = 0\naccepted = 0\nthrottled = 0\n\nwhile second < 6:\n    second += 1\n    tokens = min(capacity, tokens + refill_rate)\n    if tokens >= cost:\n        tokens -= cost\n        accepted += 1\n        status = \"ACCEPTED\"\n    else:\n        throttled += 1\n        status = \"THROTTLED\"\n    print(f\"Sec {second}: {status} (Tokens remaining: {tokens})\")\n\nprint(f\"Accepted: {accepted} | Throttled: {throttled}\")\n",
-      "estimated_time_minutes": 15
+      "tests": "assert LINES == [\"6 -> 3 -> 10 -> 5 -> 16 -> 8 -> 4 -> 2 -> 1\", \"Steps: 8\"], \"Print the sequence and the step count.\"\n"
     }
   ]
 }

@@ -35,7 +35,7 @@ export function parseTierHeading(raw: string): {
         label,
         tone: "beginner",
         className:
-          "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25",
+          "inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm text-sm font-semibold bg-success-subtle text-success-text border border-success-border",
       },
       cleanTitle,
     };
@@ -63,7 +63,7 @@ export function parseTierHeading(raw: string): {
         label,
         tone: "intermediate",
         className:
-          "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/25",
+          "inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm text-sm font-semibold bg-warning-subtle text-warning-text border border-warning-border",
       },
       cleanTitle,
     };
@@ -92,7 +92,7 @@ export function parseTierHeading(raw: string): {
         label,
         tone: "advanced",
         className:
-          "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30",
+          "inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm text-sm font-semibold bg-highlight-subtle text-highlight-text border border-highlight-border",
       },
       cleanTitle,
     };

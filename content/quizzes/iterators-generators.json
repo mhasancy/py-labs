@@ -3,213 +3,180 @@
   "questions": [
     {
       "id": "iterators-generators-q1",
-      "q": "What does next() do with an iterator?",
+      "q": "What does the built-in next() do when the iterator has no items left (and no default is given)?",
       "options": [
-        "Restarts it",
-        "Gets its next value",
-        "Sorts it",
-        "Turns it into a file"
+        "Raises StopIteration",
+        "Starts again from the first item",
+        "Returns None",
+        "Returns an empty list"
       ],
-      "answer": 1,
-      "explain": "next() returns the next available value and moves the iterator forward.",
+      "answer": 0,
+      "explain": "StopIteration is the signal that an iterator is finished; for loops catch it for you.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "iterators-generators-q2",
-      "q": "Which keyword makes a function a generator?",
+      "q": "Which line gets an iterator for the list nums?",
       "options": [
-        "return",
-        "yield",
-        "class",
-        "with"
+        "it = nums.next()",
+        "it = iter(nums)",
+        "it = iterator(nums)",
+        "it = next(nums)"
       ],
       "answer": 1,
-      "explain": "A function with yield creates a generator.",
+      "explain": "iter() turns an iterable such as a list into an iterator; next() then takes items from it.",
       "difficulty": "easy",
-      "kind": "concept"
+      "kind": "syntax"
     },
     {
       "id": "iterators-generators-q3",
-      "q": "Why can generators save memory?",
-      "options": [
-        "They store every result twice",
-        "They never produce values",
-        "They produce values only when needed",
-        "They remove all variables"
-      ],
-      "answer": 2,
-      "explain": "Generators do not need to build all their values in memory at once.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "q": "True or false: you can loop over the same list twice, and both loops see every item.",
+      "answer": true,
+      "explain": "A list is an iterable, so each loop calls iter() and gets a fresh iterator starting at the front.",
+      "difficulty": "easy",
+      "kind": "true-false"
     },
     {
       "id": "iterators-generators-q4",
-      "q": "What does this print?<pre>numbers = [4, 5]\nit = iter(numbers)\nprint(next(it))\nprint(next(it))</pre>",
+      "q": "What does this print?<pre>it = iter(\"hey\")\nprint(next(it), next(it))</pre>",
       "options": [
-        "4\n5",
-        "5\n4",
-        "[4, 5]",
-        "StopIteration"
+        "hey",
+        "h h",
+        "h e",
+        "y e"
       ],
-      "answer": 0,
-      "explain": "The iterator starts at the beginning and each next call moves forward one item.",
+      "answer": 2,
+      "explain": "Each next() call takes the following character: h, then e.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
       "id": "iterators-generators-q5",
-      "q": "What does this print?<pre>def pairs():\n    yield 'A'\n    yield 'B'\n\nfor letter in pairs():\n    print(letter)</pre>",
+      "q": "What does this print?<pre>nums = map(abs, [-1, -2])\nprint(list(nums))\nprint(list(nums))</pre>",
       "options": [
-        "A B",
-        "['A', 'B']",
-        "Nothing",
-        "A\nB"
+        "[1, 2]\nNone",
+        "[1, 2]\n[1, 2]",
+        "[-1, -2]\n[]",
+        "[1, 2]\n[]"
       ],
       "answer": 3,
-      "explain": "The generator yields A and then B, and the for loop prints each yielded value on its own line.",
+      "explain": "map returns a one-shot iterator; the first list() uses it up, so the second is empty.",
       "difficulty": "easy",
       "kind": "predict-output"
     },
     {
       "id": "iterators-generators-q6",
-      "q": "What does this print?<pre>squares = (n * n for n in range(3))\nprint(next(squares))\nprint(next(squares))</pre>",
+      "q": "This should print the first name, but it fails with TypeError: 'list' object is not an iterator. Which line is the bug?<pre>names = [\"ana\", \"ben\"]\nfirst = next(names)\nprint(first)</pre>",
       "options": [
-        "0\n1",
-        "1\n4",
-        "0\n1\n4",
-        "[0, 1, 4]"
+        "names = [\"ana\", \"ben\"]",
+        "first = next(names)",
+        "print(first)",
+        "There is no bug"
       ],
-      "answer": 0,
-      "explain": "range(3) starts at 0. The generator expression produces 0 squared, then 1 squared when requested.",
-      "difficulty": "medium",
-      "kind": "predict-output"
-    },
-    {
-      "id": "iterators-generators-q7",
-      "q": "Which line is the bug if count_down should be a generator?\ndef count_down():\n    return 3\n    yield 2",
-      "options": [
-        "def count_down():",
-        "yield 2",
-        "return 3",
-        "No line is a bug"
-      ],
-      "answer": 2,
-      "explain": "return ends a function immediately, so the later yield can never provide a value. A generator should yield values instead.",
+      "answer": 1,
+      "explain": "A list is not an iterator; use next(iter(names)) or simply names[0].",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
-      "id": "iterators-generators-q8",
-      "q": "Which expression creates a generator expression for doubled values?",
+      "id": "iterators-generators-q7",
+      "q": "What does this print?<pre>it = iter([1, 2, 3, 4])\nfor n in it:\n    if n == 2:\n        break\nprint(list(it))</pre>",
       "options": [
-        "[n * 2 for n in range(3)]",
-        "{n * 2 for n in range(3)}",
-        "n * 2 for n in range(3)",
-        "(n * 2 for n in range(3))"
+        "[3, 4]",
+        "[1, 2, 3, 4]",
+        "[2, 3, 4]",
+        "[]"
       ],
-      "answer": 3,
-      "explain": "Parentheses around the comprehension make a generator expression. Square brackets would make a list.",
+      "answer": 0,
+      "explain": "The loop took 1 and 2 from the iterator before breaking, so only 3 and 4 are left.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "predict-output"
+    },
+    {
+      "id": "iterators-generators-q8",
+      "q": "Which of these give a one-shot iterator, empty after one full loop? Choose all that apply.",
+      "options": [
+        "zip(a, b)",
+        "a list",
+        "enumerate(items)",
+        "range(10)"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explain": "zip and enumerate return iterators. A list and a range are iterables that hand out a fresh iterator for every loop.",
+      "difficulty": "medium",
+      "kind": "multi-select"
     },
     {
       "id": "iterators-generators-q9",
-      "q": "What happens when next() is called after an iterator has no values left?",
-      "options": [
-        "It restarts at the first value",
-        "It returns None",
-        "It raises StopIteration",
-        "It sorts the iterator"
+      "q": "Fill the blank so the class works in a for loop and the program prints 1 then 2.",
+      "code": "class Two:\n    def __init__(self):\n        self.n = 0\n    def __iter__(self):\n        return self\n    def ____(self):\n        if self.n == 2:\n            raise StopIteration\n        self.n += 1\n        return self.n\n\nfor x in Two():\n    print(x)",
+      "answer": [
+        "__next__"
       ],
-      "answer": 2,
-      "explain": "An exhausted iterator signals that it is finished by raising StopIteration.",
-      "difficulty": "hard",
-      "kind": "concept"
+      "output": "1\n2",
+      "explain": "next() and for loops call the __next__ method to get each item.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "iterators-generators-q10",
-      "q": "When does a generator function continue after it has paused at yield?",
+      "q": "Why does an iterator's __iter__ method usually just return self?",
       "options": [
-        "When its function is defined",
-        "When print is called",
-        "When it reaches return first",
-        "When another value is requested"
+        "To reset the iterator to the start",
+        "So that the iterator can be used directly in a for loop, which calls iter() first",
+        "To copy all the items into a list",
+        "Because __next__ is optional"
       ],
-      "answer": 3,
-      "explain": "yield pauses the generator. It continues from that point when iteration requests the next value.",
-      "difficulty": "hard",
+      "answer": 1,
+      "explain": "A for loop always calls iter() first. Returning self lets an iterator be looped over directly, continuing from where it is.",
+      "difficulty": "medium",
       "kind": "concept"
     },
     {
       "id": "iterators-generators-q11",
-      "q": "What is the technical difference between an iterable and an iterator in Python?",
-      "options": [
-        "An iterable is mutable; an iterator is immutable",
-        "An iterable implements __iter__() returning an iterator; an iterator implements both __next__() (which advances state or raises StopIteration) and __iter__() (which returns self)",
-        "An iterator is always a generator function; an iterable is a list",
-        "There is no difference; the terms are synonymous in Python"
+      "q": "Put the lines in order so the program prints a, then b, then done.",
+      "lines": [
+        "it = iter(\"ab\")",
+        "while True:",
+        "    try:",
+        "        print(next(it))",
+        "    except StopIteration:",
+        "        print(\"done\")",
+        "        break"
       ],
-      "answer": 1,
-      "explain": "Iterables are data sources whose __iter__() returns a fresh iterator. Iterators maintain iteration state and implement both __next__() and __iter__().",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "a\nb\ndone",
+      "explain": "The iterator is created first; inside the loop, try takes the next letter and except StopIteration reports done and leaves the loop.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "iterators-generators-q12",
-      "q": "What does the two-argument sentinel form 'iter(callable, sentinel)' do?",
-      "options": [
-        "It raises an error because iter() only accepts one argument",
-        "It repeatedly invokes the zero-argument callable until its return value equals sentinel, at which point it terminates with StopIteration",
-        "It sets the default value for next()",
-        "It converts callable into a recursive generator"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "it = iter([5, 6])\nnext(it)\nprint(list(it))",
+          "output": "[6]"
+        },
+        {
+          "code": "it = iter([])\nprint(next(it, 'empty'))",
+          "output": "empty"
+        },
+        {
+          "code": "nums = [1, 2]\nprint(iter(nums) is nums)",
+          "output": "False"
+        },
+        {
+          "code": "it = iter([1, 2])\nprint(iter(it) is it)",
+          "output": "True"
+        }
       ],
-      "answer": 1,
-      "explain": "The sentinel form of iter(func, sentinel) creates an iterator that calls func() repeatedly until it produces sentinel, making it ideal for reading chunks from sockets or streams.",
+      "explain": "One item was taken before list(); a default replaces StopIteration; a list is not its own iterator, but an iterator is.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "iterators-generators-q13",
-      "q": "What happens when next(it, 'DEFAULT') is called on an exhausted iterator?",
-      "options": [
-        "It raises StopIteration",
-        "It returns 'DEFAULT' without raising an exception",
-        "It resets the iterator to the beginning",
-        "It raises a ValueError"
-      ],
-      "answer": 1,
-      "explain": "Providing a second argument to next(it, default) suppresses StopIteration and returns the default value when the iterator is empty.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "iterators-generators-q14",
-      "q": "What does list(enumerate(['alpha', 'beta'], start=5)) evaluate to?",
-      "options": [
-        "[(0, 'alpha'), (1, 'beta')]",
-        "[(5, 'alpha'), (6, 'beta')]",
-        "[('alpha', 5), ('beta', 6)]",
-        "[(5, 'alpha'), (5, 'beta')]"
-      ],
-      "answer": 1,
-      "explain": "enumerate(iterable, start=N) pairs each element with a running index starting at N, yielding (5, 'alpha') and (6, 'beta').",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "iterators-generators-q15",
-      "q": "What does this code print?<pre>nums = [10, 20]\nit = iter(nums)\nprint(next(it), next(it), next(it, 99))</pre>",
-      "options": [
-        "10 20 StopIteration",
-        "10 20 99",
-        "10 20 None",
-        "10 20 20"
-      ],
-      "answer": 1,
-      "explain": "The first two next() calls consume 10 and 20. The third call encounters an exhausted iterator and returns the fallback default 99.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

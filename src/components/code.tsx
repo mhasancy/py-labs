@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Play,
@@ -15,10 +15,11 @@ import {
   CircleCheck,
   CircleAlert,
   AlertTriangle,
-  Lock,
-  Zap,
+  LogIn,
 } from "lucide-react";
-import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { buildWhenNear } from "@/lib/editor-queue";
+import { pythonHtml } from "@/lib/python-tokens";
 import { TerminalText } from "@/components/terminal-text";
 import { createOutputBatcher } from "@/lib/output-batcher";
 import {
@@ -29,12 +30,13 @@ import {
   runPython,
   type RuntimeState,
 } from "@/lib/python";
-import { Button, ButtonLink, Badge } from "@/components/ui";
+import Link from "@/components/link";
+import { Button, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
-import { revealExerciseHint, revealExerciseSolution, submitWorkedExample } from "@/app/actions/learn";
-import { emitXpToast } from "@/components/xp-toast";
+import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { parseTierHeading } from "@/lib/level-tiers";
+import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
 
 /* --------------------------------------------------------------- editor */
 
@@ -48,6 +50,10 @@ type EditorProps = {
   allowPaste?: boolean;
   onPasteBlocked?: () => void;
 };
+
+/** A snippet shows its own lines up to 21; a longer program scrolls inside that height. */
+const clampLines = (lines: number) => Math.min(21, Math.max(1, lines));
+const snippetHeight = (lines: number) => `calc(${clampLines(lines)} * 1.35625rem + 1.2rem + 8px)`;
 
 function useEditor({
   value,
@@ -63,81 +69,90 @@ function useEditor({
   const errorHandleRef = useRef<CmLineHandle | null>(null);
   const [ready, setReady] = useState(false);
   const [failedToLoad, setFailedToLoad] = useState(false);
+  const valueRef = useRef(value);
   const runRef = useRef(onRun);
   const changeRef = useRef(onChange);
   const onPasteBlockedRef = useRef(onPasteBlocked);
 
   useEffect(() => {
+    valueRef.current = value;
     runRef.current = onRun;
     changeRef.current = onChange;
     onPasteBlockedRef.current = onPasteBlocked;
-  }, [onRun, onChange, onPasteBlocked]);
+  }, [value, onRun, onChange, onPasteBlocked]);
 
   useEffect(() => {
     let cancelled = false;
+    let cancelBuild: (() => void) | undefined;
     // All runnable editors share one preparation slot, including standalone practice/reference pages.
     const releasePython = readOnly ? undefined : prewarmPython();
     loadCodeMirror()
       .then((CodeMirror) => {
         if (cancelled || !hostRef.current || editorRef.current) return;
         const host = hostRef.current;
-        let visibleLines = 0;
-        const sizeSnippet = (lineCount: number) => {
-          // Default no-wrap lines use the theme's 0.875rem font × 1.55 line
-          // height, plus theme padding and CodeMirror's 4px line padding on
-          // each side. Small examples retain their natural size; longer programs
-          // scroll within the capped viewport instead of rendering every line.
-          const next = Math.min(21, Math.max(1, lineCount));
-          if (next === visibleLines) return false;
-          visibleLines = next;
-          host.style.setProperty("--snippet-editor-height", `calc(${next} * 1.35625rem + 1.2rem + 8px)`);
-          return true;
-        };
-        sizeSnippet(value.split("\n").length);
-        const editor = CodeMirror(hostRef.current, {
-          value,
-          mode: "python",
-          screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
-          theme: "PyLabs",
-          lineNumbers: true,
-          indentUnit: 4,
-          tabSize: 4,
-          matchBrackets: true,
-          styleActiveLine: !readOnly,
-          readOnly: readOnly ? "nocursor" : false,
-          lineWrapping: false,
-          viewportMargin: 10,
-          extraKeys: {
-            Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
-            "Ctrl-Enter": () => runRef.current?.(),
-            "Cmd-Enter": () => runRef.current?.(),
-            "Shift-Enter": () => runRef.current?.(),
-            Tab: (cm: CmEditor) =>
-              (
-                cm as unknown as { execCommand: (name: string) => void }
-              ).execCommand("insertSoftTab"),
-          },
-        });
-        // CodeMirror uses contenteditable on mobile, which needs an explicit
-        // textbox role rather than the desktop textarea's implicit semantics.
-        editor.getInputField().setAttribute("role", "textbox");
-        editor.getInputField().setAttribute("aria-multiline", "true");
-        if (!allowPaste) {
-          editor.on("paste", (_cm: unknown, e: unknown) => {
-            (e as Event).preventDefault();
-            onPasteBlockedRef.current?.();
+        cancelBuild = buildWhenNear(host.parentElement ?? host, () => {
+          let visibleLines = 0;
+          const sizeSnippet = (lineCount: number) => {
+            // Default no-wrap lines use the theme's 0.875rem font × 1.55 line
+            // height, plus theme padding and CodeMirror's 4px line padding on
+            // each side. Small examples retain their natural size; longer programs
+            // scroll within the capped viewport instead of rendering every line.
+            const next = clampLines(lineCount);
+            if (next === visibleLines) return false;
+            visibleLines = next;
+            host.style.setProperty("--snippet-editor-height", snippetHeight(next));
+            return true;
+          };
+          // The reader may have reset it or typed into the basic editor since.
+          const text = valueRef.current;
+          sizeSnippet(text.split("\n").length);
+          const editor = CodeMirror(host, {
+            value: text,
+            mode: PYTHON_MODE,
+            screenReaderLabel: "Python code editor. Press Escape to leave the editor.",
+            theme: "PyLabs",
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            matchBrackets: true,
+            styleActiveLine: !readOnly,
+            readOnly: readOnly ? "nocursor" : false,
+            lineWrapping: false,
+            viewportMargin: 10,
+            extraKeys: {
+              Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
+              "Ctrl-Enter": () => runRef.current?.(),
+              "Cmd-Enter": () => runRef.current?.(),
+              "Shift-Enter": () => runRef.current?.(),
+              Tab: (cm: CmEditor) =>
+                (
+                  cm as unknown as { execCommand: (name: string) => void }
+                ).execCommand("insertSoftTab"),
+            },
           });
-        }
-        editor.on("change", () => {
-          if (sizeSnippet(editor.lineCount())) editor.refresh();
-          changeRef.current?.(editor.getValue());
+          // CodeMirror uses contenteditable on mobile, which needs an explicit
+          // textbox role rather than the desktop textarea's implicit semantics.
+          editor.getInputField().setAttribute("role", "textbox");
+          editor.getInputField().setAttribute("aria-multiline", "true");
+          if (!allowPaste) {
+            editor.on("paste", (_cm: unknown, e: unknown) => {
+              (e as Event).preventDefault();
+              onPasteBlockedRef.current?.();
+            });
+          }
+          editor.on("change", () => {
+            if (sizeSnippet(editor.lineCount())) editor.refresh();
+            changeRef.current?.(editor.getValue());
+          });
+          editorRef.current = editor;
+          if (document.activeElement?.classList.contains("code-still") && host.parentElement?.contains(document.activeElement)) editor.focus();
+          setReady(true);
         });
-        editorRef.current = editor;
-        setReady(true);
       })
       .catch(() => setFailedToLoad(true));
     return () => {
       cancelled = true;
+      cancelBuild?.();
       releasePython?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,9 +177,22 @@ function useEditor({
       errorHandleRef.current = editor.addLineClass(errorLine - 1, "background", "cm-error-line");
       editor.addLineClass(errorLine - 1, "gutter", "cm-error-gutter");
     }
-  }, [errorLine]);
+  }, [errorLine, ready]);
 
   return { hostRef, editorRef, ready, failedToLoad };
+}
+
+/** The snippet before its editor is built: highlighted, numbered and the editor's size. */
+function StillCode({ source }: { source: string }) {
+  const lines = source.split("\n").length;
+  return (
+    // It can scroll, so the keyboard can reach it; the editor takes the focus over when it is built.
+    <pre tabIndex={0} role="group" aria-label="Python code" className="cm-s-PyLabs code-still" style={{ "--snippet-editor-height": snippetHeight(lines) } as CSSProperties}>
+      <span aria-hidden="true">{Array.from({ length: lines }, (_, index) => index + 1).join("\n")}</span>
+      {/* The tokens are escaped text (lib/python-tokens.ts). */}
+      <code dangerouslySetInnerHTML={{ __html: pythonHtml(source) }} />
+    </pre>
+  );
 }
 
 /* ------------------------------------------------------------ code card */
@@ -174,47 +202,9 @@ type CodeCardProps = {
   caption?: string;
   expectedOutput?: string;
   runnable?: boolean;
-  lessonId?: string;
-  isWorkedExample?: boolean;
-  suggestedChange?: string;
+  /** Drops the outer vertical margin, for cards placed inside a spaced panel rather than in prose. */
+  flush?: boolean;
 };
-
-/** Generates a concrete suggestion for what the learner can change in the example to earn bonus XP. */
-export function getSuggestedChange(code: string): string {
-  const trimmed = code.trim();
-  const varStringMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(["'])(.+?)\2/);
-  if (varStringMatch) {
-    return `Change the variable name (${varStringMatch[1]}), the text "${varStringMatch[3]}", or print() to your custom words`;
-  }
-  const printStringMatch = trimmed.match(/print\s*\(\s*(["'])(.+?)\1/);
-  if (printStringMatch) {
-    return `Change the text inside print() or customize the message`;
-  }
-  const numMatch = trimmed.match(/(\d+)\s*([\+\-\*\/%]|==|<|>)\s*(\d+)/);
-  if (numMatch) {
-    return `Change the numbers (${numMatch[1]} and ${numMatch[3]}) to test different values or calculations`;
-  }
-  const varNumMatch = trimmed.match(/([a-zA-Z_]\w*)\s*=\s*(\d+)/);
-  if (varNumMatch) {
-    return `Change the value of ${varNumMatch[1]} from ${varNumMatch[2]} to another number`;
-  }
-  if (/\[.+\]/.test(trimmed)) {
-    return `Add a new item or change existing elements in the list`;
-  }
-  if (/\{.+\}/.test(trimmed)) {
-    return `Add a new key-value pair or change existing values in the dictionary`;
-  }
-  if (/if\s+.+:/.test(trimmed)) {
-    return `Change the condition or test values to trigger another branch`;
-  }
-  if (/for\s+.+in\s+range\s*\((.+)\)/.test(trimmed)) {
-    return `Change the range numbers to alter how many times the loop repeats`;
-  }
-  if (/def\s+([a-zA-Z_]\w*)/.test(trimmed)) {
-    return `Call the function with different arguments or adjust the returned value`;
-  }
-  return `Change any text or value in the code, then observe how the output changes`;
-}
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
 function normalizeOutput(text: string) {
@@ -227,14 +217,14 @@ function normalizeOutput(text: string) {
 }
 
 export function CodeCard({
-  code,
+  code: rawCode,
   caption,
   expectedOutput,
   runnable = true,
-  lessonId,
-  isWorkedExample,
-  suggestedChange,
+  flush = false,
 }: CodeCardProps) {
+  // Content often ends with a newline, which the editor shows as an empty numbered last line.
+  const code = rawCode.replace(/\s+$/, "");
   const [source, setSource] = useState(code);
   const [output, setOutput] = useState<string | null>(null);
   const [previousOutput, setPreviousOutput] = useState(false);
@@ -245,7 +235,6 @@ export function CodeCard({
   const [line, setLine] = useState<number | null>(null);
   const [stdin, setStdin] = useState("");
   const [stopped, setStopped] = useState(false);
-  const [workedExampleXp, setWorkedExampleXp] = useState<number | null>(null);
   const activeRunRef = useRef<AbortController | null>(null);
   const outputBatchRef = useRef<ReturnType<typeof createOutputBatcher> | null>(null);
   const stdinId = useId();
@@ -312,7 +301,7 @@ export function CodeCard({
     // Keep the last result readable while a fresh interpreter starts. Only
     // current output (or a complete result) replaces it. A prepared
     // interpreter dispatches within a frame, so show the retention note only
-    // for genuinely cold starts — warm re-runs must look exactly like the
+    // for genuinely cold starts, warm re-runs must look exactly like the
     // first run instead of flashing the note.
     setPreviousOutput(!isPythonPrepared());
     try {
@@ -336,20 +325,6 @@ export function CodeCard({
       setConcluded(!result.cancelled);
       settled = !result.cancelled;
 
-      if (result.ok && isWorkedExample && lessonId) {
-        void submitWorkedExample({
-          lessonId,
-          originalCode: code,
-          currentCode: source,
-          output: result.output,
-          expectedOutput,
-        }).then((res) => {
-          if (res?.ok && res.data?.awarded) {
-            setWorkedExampleXp(res.data.xpAwarded);
-            emitXpToast(res.data.xpAwarded, "Worked example completed");
-          }
-        });
-      }
     } catch {
       if (!isCurrent()) return;
       stream.dispose();
@@ -373,7 +348,7 @@ export function CodeCard({
         setBusy(false);
       }
     }
-  }, [source, stdin, isWorkedExample, lessonId, code, expectedOutput]);
+  }, [source, stdin]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
@@ -396,9 +371,9 @@ export function CodeCard({
   const parsedCaption = caption ? parseTierHeading(caption) : null;
 
   return (
-    <div data-python-editor className="my-6 overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-subtle/40 px-3 py-2">
-        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-fg sm:basis-auto flex flex-wrap items-center gap-2">
+    <div data-python-editor className={`${flush ? "" : "my-block "}overflow-hidden rounded-lg border border-border bg-popover`}>
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-border px-2 py-2 sm:pl-4">
+        <span className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 px-1.5 text-sm font-semibold text-foreground sm:basis-auto sm:px-0">
           {parsedCaption?.tier ? (
             <span className={parsedCaption.tier.className}>
               {parsedCaption.tier.label}
@@ -407,17 +382,6 @@ export function CodeCard({
           <span className="truncate max-w-full">
             {parsedCaption ? parsedCaption.cleanTitle : caption ?? "Python"}
           </span>
-          {isWorkedExample ? (
-            workedExampleXp ? (
-              <Badge tone="good" className="text-xs flex items-center gap-1">
-                <Check className="h-3 w-3 inline" /> +{workedExampleXp} XP earned
-              </Badge>
-            ) : (
-              <span className="text-xs normal-case font-medium text-primary flex items-center gap-1">
-                <Zap className="h-3.5 w-3.5 inline text-primary shrink-0" /> Run cleanly to earn +1 XP
-              </span>
-            )
-          ) : null}
         </span>
         <Button
           type="button"
@@ -431,7 +395,7 @@ export function CodeCard({
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-          {copied ? "Copied" : "Copy"}
+          <span className="max-sm:sr-only">{copied ? "Copied" : "Copy"}</span>
         </Button>
         {runnable && (
           <>
@@ -449,15 +413,16 @@ export function CodeCard({
               }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset
+              <span className="max-sm:sr-only">Reset</span>
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
+            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="ml-auto w-20 shrink-0 sm:ml-0" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
             <Button
               type="button"
               size="sm"
               onClick={run}
               disabled={busy}
-              className="w-24 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
+              // Busy, it still says what is happening, so it keeps its contrast.
+              className="w-24 shrink-0 disabled:opacity-100"
               data-testid="button-run"
             >
               {busy ? (
@@ -472,14 +437,10 @@ export function CodeCard({
       </div>
 
       <div ref={hostRef} className="cm-bounded text-sm" />
-      {!ready && !failedToLoad && (
-        <pre className="overflow-x-auto bg-code-bg p-4 text-code leading-relaxed text-fg">
-          {source}
-        </pre>
-      )}
+      {!ready && !failedToLoad && <StillCode source={source} />}
       {failedToLoad ? (
-        <div className="bg-code-bg p-3">
-          <p className="mb-2 text-xs text-muted-fg">
+        <div className="bg-muted p-3">
+          <p className="mb-2 text-sm text-muted-foreground">
             The enhanced editor is unavailable, so a basic editor is shown.
           </p>
           <textarea
@@ -488,42 +449,14 @@ export function CodeCard({
             readOnly={!runnable}
             rows={Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
-            className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-code leading-relaxed text-fg"
+            className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code text-foreground"
           />
         </div>
       ) : null}
 
-      {isWorkedExample && (
-        <div
-          className={`flex items-center gap-2 border-t border-border px-3 py-2 text-xs transition-colors ${
-            workedExampleXp
-              ? "bg-good/10 text-good font-medium"
-              : "bg-primary/5 text-muted-fg"
-          }`}
-        >
-          {workedExampleXp ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-good shrink-0" />
-              <span>
-                Completed! You earned <strong>+{workedExampleXp} XP</strong> for running this example.
-              </span>
-            </>
-          ) : (
-            <>
-              <Zap className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span>
-                <strong className="font-semibold text-fg">Run cleanly to earn +1 XP:</strong>{" "}
-                Select <strong className="font-semibold text-primary">Run</strong>
-                {suggestedChange ? ` — or try: ${suggestedChange}` : " (or edit code first to experiment)"}! Runs that end in an error earn no XP.
-              </span>
-            </>
-          )}
-        </div>
-      )}
-
       {runnable && needsStdin && (
         <div className="border-t border-border px-3 py-2">
-          <label htmlFor={stdinId} className="text-xs font-semibold uppercase tracking-wide text-muted-fg">
+          <label htmlFor={stdinId} className="text-sm font-semibold text-muted-foreground">
             Input for input() (one value per line)
           </label>
           <textarea
@@ -532,23 +465,24 @@ export function CodeCard({
             onChange={(event) => setStdin(event.target.value)}
             disabled={busy}
             rows={2}
-            className="mt-1 w-full rounded-md border border-input bg-bg p-2 font-mono text-xs"
+            className="mt-1 w-full rounded-md border border-input bg-popover p-2 font-mono text-code"
             placeholder="42"
           />
         </div>
       )}
 
-      {(output !== null || busy) && (
-        <div className="border-t border-border" role="region" aria-label="Python execution output">
-          <div className="flex items-center justify-between px-3 py-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+      {/* Always shown for runnable code, so the card keeps its shape and the first Run does not push the page down. */}
+      {(runnable || output !== null || busy) && (
+        <div className="border-t border-border" role="region" aria-label={`Output of ${parsedCaption?.cleanTitle ?? code.split("\n")[0].slice(0, 60)}`}>
+          <div className="flex items-center justify-between py-1 pr-2 pl-4">
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
               <Terminal className="h-3.5 w-3.5" /> Output
             </span>
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              disabled={busy}
+              disabled={busy || output === null}
               onClick={() => {
                 setOutput(null);
                 setPreviousOutput(false);
@@ -560,24 +494,28 @@ export function CodeCard({
             </Button>
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-4 text-3xs text-muted-fg" data-testid="previous-output-label">
-              {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+            <div className="h-5 px-4 text-xs text-muted-foreground" data-testid="previous-output-label">
+              {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
           <pre
             aria-label="Python output"
             tabIndex={0}
-            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-code leading-relaxed [overflow-anchor:none] ${
-              failed ? "text-bad" : "text-fg"
+            className={`m-0 max-h-40 overflow-auto whitespace-pre-wrap px-4 pb-2 font-mono text-code [overflow-anchor:none] ${
+              failed ? "text-danger-text" : "text-foreground"
             }`}
             data-testid="text-output"
           >
-            <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
+            {output === null && !busy ? (
+              <span className="font-sans text-base text-muted-foreground">Press Run to see what it prints.</span>
+            ) : (
+              <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
+            )}
           </pre>
           {comparable ? (
             <p
               className={`px-4 pb-2 text-xs ${
-                matchesExpected ? "text-good" : "text-warn"
+                matchesExpected ? "text-success-text" : "text-warning-text"
               }`}
               data-testid="text-output-match"
             >
@@ -598,31 +536,48 @@ type ExerciseCardProps = {
   exerciseId: string;
   title?: string;
   passed: boolean;
-  earnedXp?: number;
   initialStatus?: string;
   signedIn?: boolean;
+  /**
+   * "Predict, then run": the program is read-only, the learner types what it
+   * will print, and a run compares the prediction with the real output.
+   */
+  predict?: boolean;
+  /** Shown next to the title, for example a Lab task kind. */
+  badge?: ReactNode;
+  /**
+   * Saves the attempt. It may resolve to the server's verdict when the server
+   * checks something the browser cannot (a Lab refactor rule or prediction);
+   * the card then shows that verdict instead of its own.
+   */
   onResult: (result: {
     passed: boolean;
     hintsUsed: number;
     code: string;
     reportedOutput: string;
     solutionViewed?: boolean;
-  }) => void | Promise<void>;
+    prediction?: string;
+  }) => void | ServerVerdict | Promise<void | ServerVerdict>;
 };
+
+export type ServerVerdict = { ok: boolean; message: string };
 
 export function ExerciseCard({
   exercise,
   exerciseId,
   title = "Practice exercise",
   passed,
-  earnedXp,
   initialStatus,
   signedIn = true,
+  predict = false,
+  badge,
   onResult,
 }: ExerciseCardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [source, setSource] = useState(exercise.starter);
+  const [prediction, setPrediction] = useState("");
+  const predictionId = useId();
   const [hintsShown, setHintsShown] = useState(0);
   const [busy, setBusy] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
@@ -630,11 +585,7 @@ export function ExerciseCard({
   const [stopped, setStopped] = useState(false);
   const [pendingSaves, setPendingSaves] = useState(0);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [localEarnedXp, setLocalEarnedXp] = useState<number | null>(earnedXp ?? null);
-  const baseXp = exercise.baseXp;
-  const hintPenalty = Math.max(1, Math.round(baseXp * 0.1));
   const [solutionEverRevealed, setSolutionEverRevealed] = useState(initialStatus === "solution_revealed");
-  const potentialXp = solutionEverRevealed ? 0 : Math.max(0, baseXp - hintsShown * hintPenalty);
   const [verdict, setVerdict] = useState<{
     ok: boolean;
     message: string;
@@ -642,8 +593,8 @@ export function ExerciseCard({
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
-  // Hint and solution text is fetched from the server, which records the XP
-  // penalty before revealing it; it is never part of the page payload.
+  // Hint and solution text is fetched from the server, which records the
+  // reveal first; it is never part of the page payload.
   const [hints, setHints] = useState<string[]>([]);
   const [solution, setSolution] = useState<string | null>(null);
   const [revealing, setRevealing] = useState(false);
@@ -737,6 +688,10 @@ export function ExerciseCard({
 
   const check = useCallback(async () => {
     if (activeRunRef.current) return;
+    if (predict && !prediction.trim()) {
+      setVerdict({ ok: false, message: "Type your prediction first, then run the program to compare.", output: "" });
+      return;
+    }
     const controller = new AbortController();
     activeRunRef.current = controller;
     const isCurrent = () => activeRunRef.current === controller;
@@ -759,7 +714,7 @@ export function ExerciseCard({
     setBusy(true);
     setStopped(false);
     // Keep the last verdict readable while a fresh interpreter starts, but
-    // only when the start is genuinely cold — warm re-checks finish within a
+    // only when the start is genuinely cold, warm re-checks finish within a
     // frame and must not flash the retention note.
     setPreviousOutput(!isPythonPrepared());
     setLine(null);
@@ -787,14 +742,17 @@ export function ExerciseCard({
       }
       setOutput(result.output || "(no output)");
       setPreviousOutput(false);
+      const predictionMatches = normalizePrediction(prediction) === normalizePrediction(result.output);
+      const passedHere = predict ? result.passed && predictionMatches : result.passed;
       setVerdict({
-        ok: result.passed,
-        message: result.message,
+        ok: passedHere,
+        message: predict && result.passed
+          ? predictionMatches
+            ? "Your prediction matches the output."
+            : "Your prediction does not match the output. Compare the two and try again."
+          : result.message,
         output: result.output,
       });
-      if (result.passed) {
-        setLocalEarnedXp(potentialXp);
-      }
       setLine(result.errorLine);
       // Browser execution has finished. A server save must not hold the Run
       // button or leave a Stop control attached to a completed interpreter.
@@ -805,12 +763,18 @@ export function ExerciseCard({
       setSaveFailed(false);
       setPendingSaves((count) => count + 1);
       void Promise.resolve().then(() => onResult({
-          passed: result.passed,
+          passed: passedHere,
           hintsUsed: hintsShown,
           code: source,
           reportedOutput: result.output,
           solutionViewed: solutionEverRevealed,
-        })).catch(() => {
+          ...(predict ? { prediction } : {}),
+        })).then((serverVerdict) => {
+        // The server decides Lab rules the browser cannot see; a newer run wins.
+        if (serverVerdict && mountedRef.current && saveSequence === saveSequenceRef.current) {
+          setVerdict((current) => current && { ...current, ok: serverVerdict.ok, message: serverVerdict.message });
+        }
+      }).catch(() => {
         // The code was still graded correctly. Its parent owns the separate
         // save-status message, so a network failure must not erase the verdict.
         if (mountedRef.current && saveSequence === saveSequenceRef.current) setSaveFailed(true);
@@ -836,57 +800,39 @@ export function ExerciseCard({
         releaseBusy(settled);
       }
     }
-  }, [source, exercise, hintsShown, solutionEverRevealed, onResult, potentialXp]);
+  }, [source, exercise, hintsShown, solutionEverRevealed, onResult, predict, prediction]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
     onChange: setSource,
     onRun: check,
+    readOnly: predict,
     errorLine: line,
     allowPaste: false,
     onPasteBlocked: handlePasteBlocked,
   });
 
   if (!signedIn) {
-    const nextUrl = encodeURIComponent(pathname || "/course");
+    const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
-        className="my-8 rounded-lg border border-border bg-card p-5 sm:p-6"
+        className="my-2 border-t border-border-subtle pt-4 pb-2"
         id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
         data-exercise-id={exerciseId}
-        data-testid="exercise-locked"
+        data-testid="exercise-signin"
       >
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
-          <div className="flex items-center gap-2">
-            <h2 className="m-0 text-xl font-semibold">{title}</h2>
-          </div>
-          <Badge tone="warn" className="gap-1 text-xs">
-            <Lock size={12} /> Sign-in required
-          </Badge>
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-block gap-y-1">
+          <h2 className="m-0 text-subtitle">{title}</h2>
+          {/* The page says once what signing in opens; each task only offers the way. */}
+          <Link href={`/signin?next=${nextUrl}`} className="text-link inline-flex min-h-6 items-center text-sm font-medium">
+            Sign in to write it<span className="sr-only">: {title}</span>
+          </Link>
         </div>
 
         <div
-          className="prose-lesson text-md text-muted-fg select-none"
+          className="prose-lesson text-base select-none text-muted-foreground"
           dangerouslySetInnerHTML={{ __html: exercise.prompt }}
         />
-
-        <div className="mt-5 rounded-xl border border-dashed border-border bg-bg-subtle/40 p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <Lock size={22} />
-          </div>
-          <h3 className="text-base font-semibold text-fg">Coding Practice is Locked</h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-muted-fg leading-relaxed">
-            Sign in to access the interactive Python editor, write and run code checks against automated tests, use hints, and earn XP.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-            <ButtonLink href={`/signin?next=${nextUrl}`} variant="primary" size="sm">
-              Sign in to practice
-            </ButtonLink>
-            <ButtonLink href={`/signup?next=${nextUrl}`} variant="outline" size="sm">
-              Create free account
-            </ButtonLink>
-          </div>
-        </div>
       </section>
     );
   }
@@ -894,44 +840,54 @@ export function ExerciseCard({
   return (
     <section
       data-python-editor
-      className="my-8 rounded-lg border border-border bg-card p-4 sm:p-5"
+      className="my-4 rounded-lg border border-border p-panel"
       id={`exercise-${exerciseId.replace(/[^a-z0-9_-]/gi, "-")}`}
       data-exercise-id={exerciseId}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h2 className="m-0 text-xl font-semibold">{title}</h2>
-        {passed || verdict?.ok ? (
+        <h2 className="m-0 text-subtitle">{title}</h2>
+        {badge}
+        {passed || (verdict?.ok && !solutionEverRevealed) ? (
           <Badge tone="good" className="gap-1">
-            <CircleCheck className="h-3.5 w-3.5" /> Completed, {localEarnedXp ?? earnedXp ?? potentialXp} XP earned
+            <CircleCheck className="h-3.5 w-3.5" /> Practice complete
           </Badge>
         ) : initialStatus === "solution_revealed" || solutionEverRevealed ? (
-          <Badge tone="warn">Solution viewed (0 XP)</Badge>
+          <Badge tone="warn">Solution viewed</Badge>
         ) : (
-          <Badge tone="neutral">Not passed yet ({potentialXp} XP available)</Badge>
-        )}
-        {solutionEverRevealed && !(passed || verdict?.ok) && (
-          <Badge tone="warn" className="text-xs">
-            Solution viewed
-          </Badge>
+          <Badge tone="neutral">Not passed yet</Badge>
         )}
       </div>
 
       <div
-        className="prose-lesson text-md select-none"
+        className="prose-lesson text-base select-none"
         onCopy={(e) => e.preventDefault()}
         dangerouslySetInnerHTML={{ __html: exercise.prompt }}
       />
 
+      {predict ? (
+        <div className="mt-4 space-y-1.5">
+          <label htmlFor={predictionId} className="text-sm font-medium text-foreground">
+            Your prediction: what will this program print?
+          </label>
+          <textarea
+            id={predictionId}
+            value={prediction}
+            onChange={(event) => setPrediction(event.target.value)}
+            rows={4}
+            spellCheck={false}
+            autoComplete="off"
+            className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code text-foreground"
+            data-testid="input-prediction"
+          />
+        </div>
+      ) : null}
+
       <div className="mt-4 overflow-hidden rounded-md border border-border">
         <div ref={hostRef} className="cm-bounded text-sm" />
-        {!ready && !failedToLoad && (
-          <pre className="overflow-x-auto bg-code-bg p-4 text-code text-fg">
-            {source}
-          </pre>
-        )}
+        {!ready && !failedToLoad && <StillCode source={source} />}
         {failedToLoad ? (
-          <div className="bg-code-bg p-3">
-            <p className="mb-2 text-xs text-muted-fg">
+          <div className="bg-muted p-3">
+            <p className="mb-2 text-sm text-muted-foreground">
               The enhanced editor is unavailable, so a basic editor is shown.
             </p>
             <textarea
@@ -943,22 +899,22 @@ export function ExerciseCard({
               }}
               rows={Math.max(6, source.split("\n").length + 2)}
               aria-label={`${title} code`}
-              className="w-full resize-y rounded-md border border-border bg-bg p-3 font-mono text-code leading-relaxed text-fg"
+              className="w-full resize-y rounded-md border border-input bg-code-ground p-3 font-mono text-code text-foreground"
             />
           </div>
         ) : null}
       </div>
 
       {pasteBlockedNotice && (
-        <div className="mt-2 flex items-center gap-2 rounded-md border border-warn/40 bg-warn/10 p-2.5 text-xs text-fg animate-in fade-in">
-          <CircleAlert className="h-4 w-4 shrink-0 text-warn" />
+        <div className="mt-2 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle p-3 text-xs text-foreground animate-in fade-in">
+          <CircleAlert className="h-4 w-4 shrink-0 text-warning-text" />
           <span>
             <strong>Pasting is disabled</strong> in practice exercises to help you learn by typing. You can still paste in the Playground!
           </span>
         </div>
       )}
 
-      <p className="mt-3 mb-2 text-xs text-muted-fg">
+      <p className="mt-3 mb-2 text-sm text-muted-foreground">
         Tip: Make sure variable names and printed values match the prompt instructions.
       </p>
 
@@ -967,7 +923,7 @@ export function ExerciseCard({
           type="button"
           onClick={check}
           disabled={busy}
-          className="w-36 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
+          className={`${predict ? "w-44" : "w-36"} shrink-0 disabled:opacity-100`}
           data-testid="button-check"
         >
           {busy ? (
@@ -975,9 +931,9 @@ export function ExerciseCard({
           ) : (
             <Play className="h-4 w-4" />
           )}
-          {busy ? "Checking" : "Run checks"}
+          {busy ? "Checking" : predict ? "Run and compare" : "Run checks"}
         </Button>
-        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
+        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
         <Button
           type="button"
           variant="outline"
@@ -994,10 +950,10 @@ export function ExerciseCard({
         >
           <Lightbulb className="h-4 w-4" />
           {hintsShown === 0
-            ? `Show a hint (-${hintPenalty} XP)`
+            ? "Show a hint"
             : hintsShown >= exercise.hintCount
               ? "No hints left"
-              : `Next hint (${hintsShown}/${exercise.hintCount}, -${hintPenalty} XP)`}
+              : `Next hint (${hintsShown}/${exercise.hintCount})`}
         </Button>
         <Button
           type="button"
@@ -1043,32 +999,29 @@ export function ExerciseCard({
             disabled={revealing}
             data-testid="button-toggle-solution"
           >
-            {showSolution ? "Hide solution" : "Show solution"}
+            {predict ? (showSolution ? "Hide the output" : "Show the output") : showSolution ? "Hide solution" : "Show solution"}
           </Button>
         )}
       </div>
 
-      <p className="m-0 min-h-6 pt-1 text-xs text-muted-fg" role="status" aria-live="polite" data-testid="practice-save-status">
+      <p className="m-0 min-h-6 pt-1 text-xs text-muted-foreground" role="status" aria-live="polite" data-testid="practice-save-status">
         {pendingSaves > 0 && signedIn ? "Saving practice…" : saveFailed ? "Your checks ran, but practice could not be saved. Try again when your connection returns." : ""}
       </p>
       {revealError ? (
-        <p className="m-0 text-xs font-medium text-bad" role="alert" data-testid="text-reveal-error">
+        <p className="m-0 text-xs font-medium text-danger-text" role="alert" data-testid="text-reveal-error">
           {revealError}
         </p>
       ) : null}
 
       {hintsShown > 0 && signedIn && (
         <div className="mt-3 space-y-2">
-          <p className="text-xs text-muted-fg">
-            Each hint revealed deducts {hintPenalty} XP. Remaining reward: <span className="font-semibold text-fg">{potentialXp} XP</span>.
-          </p>
           <ol className="space-y-2 text-sm">
             {hints.slice(0, hintsShown).map((hint, index) => (
               <li
                 key={index}
-                className="rounded-md border border-border bg-bg-subtle/40 px-3 py-2 text-muted-fg"
+                className="rounded-md border border-border bg-muted px-3 py-2 text-muted-foreground"
               >
-                <span className="mr-1 font-semibold text-fg">
+                <span className="mr-1 font-semibold text-foreground">
                   Hint {index + 1}:
                 </span>
                 {hint}
@@ -1079,13 +1032,13 @@ export function ExerciseCard({
       )}
 
       {(output !== null || busy) && (
-        <div className="mt-3 overflow-hidden rounded-md border border-border bg-bg/70" role="region" aria-label="Practice execution output">
-          <div className="flex h-9 items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-fg">
+        <div className="mt-3 overflow-hidden rounded-md border border-border bg-background" role="region" aria-label="Practice execution output">
+          <div className="flex h-9 items-center gap-1.5 px-3 text-sm font-semibold text-muted-foreground">
             <Terminal className="h-3.5 w-3.5" /> Output
           </div>
           {previousOutput && output ? (
-            <div className="h-5 px-3 text-3xs text-muted-fg" data-testid="previous-output-label">
-              {busy ? "Previous run’s output — waiting for new output" : "Previous run’s output"}
+            <div className="h-5 px-3 text-xs text-muted-foreground" data-testid="previous-output-label">
+              {busy ? "Previous run’s output, waiting for new output" : "Previous run’s output"}
             </div>
           ) : null}
           <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 pb-2 font-mono text-xs [overflow-anchor:none]" tabIndex={0} aria-label="Practice output" data-testid="text-output">
@@ -1099,27 +1052,32 @@ export function ExerciseCard({
         <div
           className={`mt-4 rounded-md border px-3 py-3 text-sm ${
             verdict.ok
-              ? "border-primary/40 bg-primary/10 text-fg"
-              : "border-bad/40 bg-bad/10 text-fg"
+              ? "border-primary-border bg-primary-subtle text-foreground"
+              : "border-danger-border bg-danger-subtle text-foreground"
           }`}
           data-testid="text-verdict"
           role={busy || stopped ? "region" : verdict.ok ? "status" : "alert"}
           aria-live={busy || stopped ? "off" : verdict.ok ? "polite" : "assertive"}
           aria-atomic="true"
         >
-          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-fg">Previous check result — running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-fg">Previous check result — current checks stopped.</p> : null}
+          {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result, running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result, current checks stopped.</p> : null}
           <p className="m-0 flex items-center gap-2 font-medium">
             {verdict.ok ? (
-              <CircleCheck className="h-4 w-4 text-primary" />
+              <CircleCheck className="h-4 w-4 text-primary-text" />
             ) : (
-              <CircleAlert className="h-4 w-4 text-bad" />
+              <CircleAlert className="h-4 w-4 text-danger-text" />
             )}
-            {verdict.ok
-              ? `Checks passed! ${solutionEverRevealed ? "Solution was viewed (0 XP awarded)." : `+${localEarnedXp ?? potentialXp} XP earned!`}`
-              : "Not quite yet."}
+            {verdict.ok ? "Browser practice checks passed." : "Not quite yet."}
           </p>
+          {verdict.ok && (
+            <p className="mt-1 mb-0 text-muted-foreground">
+              {solutionEverRevealed && !passed
+                ? "The solution was viewed first, so this is saved as practice, not completion. Browser practice does not award assessment XP."
+                : "Practice complete. Browser practice is saved to your progress and does not award assessment XP."}
+            </p>
+          )}
           {!verdict.ok && (
-            <p className="mt-1 mb-0 text-muted-fg">{verdict.message}</p>
+            <p className="mt-1 mb-0 text-muted-foreground">{verdict.message}</p>
           )}
         </div>
       )}
@@ -1128,18 +1086,15 @@ export function ExerciseCard({
       {showSolution && signedIn && solution !== null && (
         <div className="mt-4">
           <div className="mb-2 flex items-center justify-between">
-            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-fg">
-              One possible solution
+            <p className="m-0 text-sm font-semibold text-muted-foreground">
+              {predict ? "What the program prints" : "One possible solution"}
             </p>
-            <Badge tone="warn" className="text-xs">
-              0 XP for this attempt
-            </Badge>
           </div>
-          <p className="mb-2 text-xs text-muted-fg">
+          <p className="mb-2 text-sm text-muted-foreground">
             Use the solution to understand the approach, then try again on your own. Browser checks record practice, not verified mastery.
           </p>
           <pre
-            className="overflow-x-auto rounded-md bg-code-bg p-3 font-mono text-code text-fg select-none"
+            className="overflow-x-auto rounded-md border border-border bg-code-ground p-3 font-mono text-code text-foreground select-none"
             onCopy={(e) => e.preventDefault()}
           >
             {solution}
@@ -1177,15 +1132,15 @@ export function ExerciseCard({
         title={signInReason === "hint" ? "Sign In to View Hints" : "Sign In to Reveal Solution"}
         description={
           signInReason === "hint"
-            ? "Sign in to view exercise hints, track your progress, and earn XP."
+            ? "Sign in to view exercise hints and track your progress."
             : "Sign in to reveal solutions and save your practice code."
         }
         confirmText={signInReason === "hint" ? "Sign in to view hint" : "Sign in to view solution"}
         cancelText="Keep trying"
         tone="primary"
-        icon={Lock}
+        icon={LogIn}
         onConfirm={() => {
-          router.push(`/signin?next=${encodeURIComponent(pathname || "/course")}`);
+          router.push(`/signin?next=${encodeURIComponent(pathname || "/courses")}`);
         }}
       />
       <span className="sr-only" role="status" aria-live="polite">{busy ? "Practice checks are running. Stop is available." : stopped ? "Practice checks stopped." : ""}</span>
@@ -1206,7 +1161,7 @@ const LABELS: Record<RuntimeState, string> = {
   error: "Python error",
 };
 
-export function RuntimeChip({ compact = false, stableWidth = false }: { compact?: boolean; stableWidth?: boolean }) {
+export function RuntimeChip({ compact = false, stableWidth = false, failed = false }: { compact?: boolean; stableWidth?: boolean; /** The program ended with an error, so "Finished" alone would say otherwise. */ failed?: boolean }) {
   const [state, setState] = useState<RuntimeState>("idle");
   const activeSinceRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | undefined>(undefined);
@@ -1236,25 +1191,27 @@ export function RuntimeChip({ compact = false, stableWidth = false }: { compact?
     };
   }, []);
 
+  const broken = failed && state === "finished";
+  const label = broken ? "Finished with errors" : LABELS[state];
   const dot =
-    state === "ready" || state === "finished"
+    state === "ready" || (state === "finished" && !broken)
       ? "bg-primary"
-      : state === "error"
-        ? "bg-bad"
+      : state === "error" || broken
+        ? "bg-danger"
         : state === "idle" || state === "stopped"
-          ? "bg-bg-subtle-foreground"
-          : "bg-warn animate-pulse";
+          ? "bg-border"
+          : "bg-warning animate-pulse";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-fg${stableWidth ? " w-40 shrink-0" : ""}`}
-      title={LABELS[state]}
+      className={`inline-flex h-8 items-center gap-2 text-xs text-muted-foreground${stableWidth ? " w-40 shrink-0" : ""}`}
+      title={label}
       data-testid="chip-runtime"
       role="status"
       aria-live="polite"
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-      {!compact && LABELS[state]}
+      {!compact && label}
     </span>
   );
 }

@@ -8,8 +8,9 @@ import { NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { applyLocalMigrations } from "../script/migrations";
-import { LESSONS, MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
-import { optionId } from "@/lib/assessment-contract";
+import { MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
+import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
+import { selectionFor } from "./helpers/quiz";
 
 const boundary = vi.hoisted(() => ({
   values: new Map<string, string>(),
@@ -51,19 +52,16 @@ function form(values: Record<string, string>): FormData {
 const password = "Critical-flow-Password-7!";
 async function signup(username: string) {
   const result = await auth.signUp(null, form({ username, name: "Flow Learner", password, confirm: password }));
-  expect(result).toEqual({ ok: true, data: { redirectTo: "/account" } });
+  expect(result).toEqual({ ok: true, data: { redirectTo: "/dashboard" } });
   const user = await session.requireUser();
   expect(user.username).toBe(username);
   return user;
 }
-function correctSelections(attemptId: string) {
+function correctSelections(attemptId: string, correct = true) {
   const rows = sqlite.prepare(`SELECT s.question_json FROM issued_assessment_attempts a,json_each(a.questions_json) q
     JOIN assessment_question_snapshots s ON s.curriculum_revision=a.curriculum_revision AND s.question_id=q.value
     WHERE a.id=? ORDER BY CAST(q.key AS INTEGER)`).all(attemptId) as { question_json: string }[];
-  return rows.map(({ question_json }) => {
-    const question = JSON.parse(question_json) as QuizQuestion;
-    return { questionId: question.id, chosenOptionId: optionId(question.id, question.answer) };
-  });
+  return rows.map(({ question_json }) => selectionFor(JSON.parse(question_json) as QuizQuestion, correct));
 }
 beforeAll(async () => {
   sqlite = new Database(process.env.PYLABS_DB);
@@ -97,7 +95,7 @@ describe("complete critical application paths", () => {
       }
       sqlite.prepare("INSERT INTO learning_quiz_best (user_id, scope, target_id, best_score, total, perfect, attempts) VALUES (?, 'module', ?, 10, 10, 1, 1)").run(user.id, mod.id);
     }
-    const first = await quizzes.beginQuiz("final", "all");
+    const first = await quizzes.beginQuiz("final", "python-foundations-v1");
     expect(first.ok).toBe(true);
     if (!first.ok || !first.data) throw new Error("Expected issued final attempt");
     const submission = { attemptId: first.data.attemptId, selections: correctSelections(first.data.attemptId) };
@@ -107,12 +105,27 @@ describe("complete critical application paths", () => {
     expect((await learn.submitQuiz(submission)).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).xp).toBe(beforeReplay.xp);
     const certificates = await import("@/lib/certificates");
-    const issued = await certificates.issueCertificate(user.id);
+    const issued = await certificates.issueCertificate(user.id, "python-foundations-v1");
     expect(issued).toBeDefined();
     expect(await certificates.verifyCertificate(issued!.id)).toMatchObject({ valid: true, recipientName: "Flow Learner", revoked: false });
     expect((await session.currentUser())?.id).toBe(user.id);
     await expect(auth.signOut()).rejects.toThrow("REDIRECT:/");
     expect(await session.currentUser()).toBeNull();
+  }, 30_000);
+
+  it("completes a quiz-completed lesson only by passing its quiz, and keeps the lock for other lessons", async () => {
+    const user = await signup("quizdone");
+    expect((await quizzes.beginQuiz("lesson", "syntax-comments")).ok).toBe(false);
+    // A failing attempt answers a valid wrong option for every question.
+    const failing = await quizzes.beginQuiz("lesson", "first-program");
+    if (!failing.ok || !failing.data) throw new Error("Expected issued lesson attempt");
+    const wrong = correctSelections(failing.data.attemptId, false);
+    expect((await learn.submitQuiz({ attemptId: failing.data.attemptId, selections: wrong })).ok).toBe(true);
+    expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBeFalsy();
+    const passing = await quizzes.beginQuiz("lesson", "first-program");
+    if (!passing.ok || !passing.data) throw new Error("Expected issued lesson attempt");
+    expect((await learn.submitQuiz({ attemptId: passing.data.attemptId, selections: correctSelections(passing.data.attemptId) })).ok).toBe(true);
+    expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBe(true);
   }, 30_000);
 
   it("uploads bytes, grants a recipient, downloads with authorization, and immediately revokes access", async () => {
@@ -185,22 +198,20 @@ describe("complete critical application paths", () => {
     sqlite.prepare("UPDATE rate_limit_buckets SET reset_at=0").run();
   });
 
-  it("stores notes and bookmarks, saves practice without mastery XP, and rejects guest and forged updates", async () => {
+  it("stores notes, saves practice without mastery XP, and rejects guest and forged updates", async () => {
     expect((await learn.touchLesson(LESSONS[0].id, true)).ok).toBe(false);
-    expect((await quizzes.beginQuiz("final", "all")).ok).toBe(false);
+    expect((await quizzes.beginQuiz("final", "python-foundations-v1")).ok).toBe(false);
     expect((await learn.submitExercise({})).ok).toBe(false);
     const user = await signup("noteflow");
     const lesson = LESSONS.find(item => item.exercise?.expectedOutput !== undefined)!;
     expect((await learn.updateNote(lesson.id, "  persistent note  ")).ok).toBe(true);
     expect(await queries.getNote(user.id, lesson.id)).toBe("persistent note");
-    expect((await learn.toggleSaved("lesson", lesson.id))).toMatchObject({ ok: true, data: { saved: true } });
-    expect(await queries.isBookmarked(user.id, "lesson", lesson.id)).toBe(true);
-    expect((await learn.toggleSaved("lesson", lesson.id))).toMatchObject({ ok: true, data: { saved: false } });
     expect((await learn.updateDailyGoal(5)).ok).toBe(true);
     expect((await learn.updateDailyGoal(99)).ok).toBe(false);
     expect((await learn.updateNote(lesson.id, "x".repeat(8001))).ok).toBe(false);
     expect((await learn.touchLesson("invented", true)).ok).toBe(false);
-    expect((await learn.toggleSaved("lesson", "invented")).ok).toBe(false);
+    // Bookmarks were removed (2026-11-27): no save action remains.
+    expect("toggleSaved" in learn).toBe(false);
     expect((await learn.submitQuiz({ score: 999, correct: true })).ok).toBe(false);
     vi.mocked(revalidatePath).mockClear();
     const result = await learn.submitExercise({ lessonId: lesson.id, code: "print('practice')", reportedOutput: lesson.exercise!.expectedOutput });

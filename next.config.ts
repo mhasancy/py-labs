@@ -1,6 +1,21 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
 
+/** Merged-away lesson id to the lesson that absorbed it, from content/course-plan.json. */
+const MERGED_LESSONS: Record<string, string> = Object.fromEntries(
+  Object.values(
+    (JSON.parse(readFileSync(join(process.cwd(), "content", "course-plan.json"), "utf8")) as {
+      courses: Record<string, { merges?: Record<string, string[]> }>;
+    }).courses,
+  ).flatMap((course) => Object.entries(course.merges ?? {}).flatMap(([survivor, merged]) => merged.map((id) => [id, survivor]))),
+);
+
+/** The running release, inlined as a constant: the changelog itself must never reach a client bundle. */
+const APP_RELEASE = (JSON.parse(readFileSync(join(process.cwd(), "src", "content", "changelog.json"), "utf8")) as { version: string }[])[0]?.version ?? "";
+
 const nextConfig: NextConfig = {
+  env: { APP_RELEASE },
   // Match the loopback hosts used by the documented local app/runner setup.
   // This permits development assets only; production CSP and origin checks remain separate.
   allowedDevOrigins: ["localhost", "127.0.0.1"],
@@ -20,6 +35,8 @@ const nextConfig: NextConfig = {
     // Large files use the authenticated raw streaming route. Keep the shared
     // Server Action parser bounded; stale clients must reload for large uploads.
     serverActions: { bodySizeLimit: "1mb" },
+    // Direct transform for barrel imports (Vercel React Best Practices: bundle-barrel-imports)
+    optimizePackageImports: ["lucide-react"],
   },
 
   headers() {
@@ -61,6 +78,59 @@ const nextConfig: NextConfig = {
           { key: "Timing-Allow-Origin", value: "*" },
         ],
       },
+    ];
+  },
+
+  // Keep old links and bookmarks alive after renames.
+  redirects() {
+    return [
+      {
+        // The lesson's reader-facing slug changed.
+        source: "/lesson/what-is-python",
+        destination: "/lesson/introduction-to-python",
+        permanent: true,
+      },
+      {
+        // Bookmarks were removed (2026-11-27); old links land on the dashboard.
+        source: "/bookmarks",
+        destination: "/dashboard",
+        permanent: false,
+      },
+      {
+        source: "/saved",
+        destination: "/dashboard",
+        permanent: false,
+      },
+      {
+        // Practice became the Lab (P4).
+        source: "/practice",
+        destination: "/lab",
+        permanent: true,
+      },
+      {
+        source: "/practice/:moduleId",
+        destination: "/lab/module/:moduleId",
+        permanent: true,
+      },
+      {
+        // The one-course outline became a course page. Temporary on purpose:
+        // it lands on the first course (DEFAULT_COURSE_PATH in
+        // src/lib/course-catalog.ts) and may follow the learner's course later.
+        source: "/course",
+        destination: "/course/python-foundations-v1",
+        permanent: false,
+      },
+      {
+        // One final exam per course since 2.0; the hub lists them.
+        source: "/exam/final",
+        destination: "/quizzes",
+        permanent: false,
+      },
+      // Lessons merged into another in 2.0 (content/course-plan.json merges).
+      ...Object.entries(MERGED_LESSONS).flatMap(([merged, survivor]) => [
+        { source: `/lesson/${merged}`, destination: `/lesson/${survivor}`, permanent: true },
+        { source: `/quiz/${merged}`, destination: `/quiz/${survivor}`, permanent: true },
+      ]),
     ];
   },
 };

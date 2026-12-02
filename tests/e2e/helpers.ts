@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Cookie, type Page } from "@playwright/test";
-import { validateNameMeaningfulness } from "../../src/lib/xp/contracts";
+import { correctLineOrder, correctMatches, isChoiceKind, publicQuestion, type QuizQuestion } from "../../src/lib/quiz-kinds";
 
 export const ADMIN = {
   username: process.env.ADMIN_USERNAME ?? "operator",
@@ -114,47 +114,33 @@ export function uniqueUsername(prefix = "learner"): string {
 }
 
 /**
- * Meets the lesson's active-study requirement, which completes the lesson and
- * unlocks its quiz.
- *
- * The timer needs up to three minutes of active time and pauses after 60 s
- * without input, so the test must call `page.clock.install()` before loading
- * the lesson. This then runs the clock in 30 s steps with a mouse move before
- * each one.
+ * Explicitly completes a lesson and waits for the saved state that unlocks its quiz.
  */
 export async function studyLesson(page: Page): Promise<void> {
   const panel = page.getByTestId("lesson-completion-panel");
-  await expect(panel).toContainText("Lesson incomplete");
-  for (let step = 0; step < 8; step++) {
-    await page.mouse.move(200 + step, 200 + step);
-    await page.clock.runFor(30_000);
-  }
+  await expect(panel).toContainText("Finished this lesson?");
+  const complete = panel.getByTestId("button-complete");
+  await expect(complete).toBeEnabled();
+  await complete.click();
   await expect(panel).toContainText("Lesson complete");
 }
 
 /**
- * A display name unique to this call that the sign-up name rules accept.
- *
- * Names may not contain digits, dictionary words or keyboard patterns, so a
- * username cannot be reused as a name. The surname is built from four
- * consonant-vowel syllables and checked with the application's own validator.
+ * A display name unique to this call. The surname is built from four
+ * consonant-vowel syllables so names stay readable in screenshots.
  */
 const SYLLABLES = ["ba", "de", "ki", "lo", "ma", "ne", "ri", "so", "tu", "va", "ze", "ha"];
 export function uniqueName(first = "Amara"): string {
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const picks = crypto.getRandomValues(new Uint8Array(4));
-    const last = Array.from(picks, (n) => SYLLABLES[n % SYLLABLES.length]).join("");
-    const name = `${first} ${last[0].toUpperCase()}${last.slice(1)}`;
-    if (validateNameMeaningfulness(name).valid) return name;
-  }
-  throw new Error("No valid unique test name was generated.");
+  const picks = crypto.getRandomValues(new Uint8Array(4));
+  const last = Array.from(picks, (n) => SYLLABLES[n % SYLLABLES.length]).join("");
+  return `${first} ${last[0].toUpperCase()}${last.slice(1)}`;
 }
 
 /**
  * A phone number unique to this call.
  *
- * A verified number can only belong to one account — otherwise an incoming code
- * would be ambiguous — so every test that verifies one needs its own. Hard-coded
+ * A verified number can only belong to one account, otherwise an incoming code
+ * would be ambiguous, so every test that verifies one needs its own. Hard-coded
  * numbers looked fine until the mobile project re-ran the same specs against the
  * same database and collided with the desktop project's numbers.
  */
@@ -173,7 +159,7 @@ export function uniquePhone(): string {
  * The sign-out control lives in the desktop bar and moves into the burger menu
  * below the `sm` breakpoint, so a click has to know which project it is in.
  * Dropping the session cookie is width-independent and is not what these tests
- * are checking anyway — sign-out has its own coverage.
+ * are checking anyway, sign-out has its own coverage.
  */
 export async function signOut(page: Page): Promise<void> {
   await page.context().clearCookies();
@@ -235,4 +221,53 @@ export async function requestRecoveryCode(
   await page.getByTestId("button-send-recovery-code").click();
   await expect(page.getByTestId("text-masked-phone")).toBeVisible();
   return readSmsCode(phone);
+}
+
+/**
+ * Answers the quiz question on screen, right or wrong, whatever its kind.
+ * Every 2.0 lesson bank mixes all nine kinds, so a flow that only clicks
+ * `option-N` can no longer answer a whole quiz. A wrong order-lines or
+ * match-output answer is left as shown, which grades as incorrect.
+ */
+export async function answerQuestion(page: Page, question: QuizQuestion, right: boolean): Promise<void> {
+  const quiz = page.getByTestId("quiz");
+  if (isChoiceKind(question.kind) && "options" in question && typeof question.answer === "number") {
+    await quiz.getByTestId(`option-${right ? question.answer : (question.answer + 1) % question.options.length}`).click();
+    return;
+  }
+  switch (question.kind) {
+    case "true-false":
+      await quiz.getByTestId(`option-${question.answer === right ? 0 : 1}`).click();
+      return;
+    case "multi-select":
+      for (const index of right ? question.answer : question.options.map((_, i) => i)) await quiz.getByTestId(`option-${index}`).click();
+      return;
+    case "fill-blank":
+      await quiz.getByTestId("input-blank").fill(right ? question.answer[0] : "not-the-answer");
+      return;
+    case "order-lines": {
+      if (!right) return;
+      const shown = publicQuestion(question);
+      if (shown.kind !== "order-lines") return;
+      const current = shown.lines.map((line) => line.id);
+      for (const [target, id] of correctLineOrder(question).entries()) {
+        for (let position = current.indexOf(id); position > target; position -= 1) {
+          await quiz.getByRole("button", { name: `Move line ${position + 1} up` }).click();
+          [current[position - 1], current[position]] = [current[position], current[position - 1]];
+        }
+      }
+      return;
+    }
+    case "match-output": {
+      if (!right) return;
+      const shown = publicQuestion(question);
+      if (shown.kind !== "match-output") return;
+      for (const [index, match] of correctMatches(question).entries()) {
+        const letter = String.fromCharCode(65 + shown.outputs.findIndex((output) => output.id === match.outputId));
+        await quiz.getByTestId(`match-${index}`).click();
+        await page.getByRole("option", { name: `Output ${letter}`, exact: true }).click();
+      }
+      return;
+    }
+  }
 }

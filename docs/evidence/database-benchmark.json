@@ -1,6 +1,6 @@
 {
-  "measuredAt": "2026-09-28T18:31:05.368Z",
-  "runtime": "v24.19.0",
+  "measuredAt": "2026-11-06T20:29:24.561Z",
+  "runtime": "v26.13.0",
   "sqlite": {
     "version": "3.53.4"
   },
@@ -10,7 +10,7 @@
   "exerciseAttempts": 500000,
   "lessonRows": 10000,
   "runs": 40,
-  "migrationMs": 738,
+  "migrationMs": 701,
   "limitations": [
     "Local microbenchmark, not hosted D1 latency or 10k concurrent users",
     "No network, query queue, replica lag or Worker CPU cost is represented",
@@ -18,8 +18,8 @@
   ],
   "before": {
     "adminPractice": {
-      "p50Ms": 136.0264,
-      "p95Ms": 152.0751,
+      "p50Ms": 127.8999,
+      "p95Ms": 132.4716,
       "explain": [
         {
           "id": 8,
@@ -42,8 +42,8 @@
       ]
     },
     "learnerPractice": {
-      "p50Ms": 0.0222,
-      "p95Ms": 0.0659,
+      "p50Ms": 0.0184,
+      "p95Ms": 0.0201,
       "explain": [
         {
           "id": 7,
@@ -60,8 +60,8 @@
       ]
     },
     "heatmap": {
-      "p50Ms": 0.0246,
-      "p95Ms": 0.0251,
+      "p50Ms": 0.013,
+      "p95Ms": 0.0132,
       "explain": [
         {
           "id": 7,
@@ -80,8 +80,8 @@
   },
   "after": {
     "adminPractice": {
-      "p50Ms": 0.0054,
-      "p95Ms": 0.0055,
+      "p50Ms": 0.0048,
+      "p95Ms": 0.0121,
       "explain": [
         {
           "id": 5,
@@ -98,8 +98,8 @@
       ]
     },
     "learnerPractice": {
-      "p50Ms": 0.0036,
-      "p95Ms": 0.0081,
+      "p50Ms": 0.0028,
+      "p95Ms": 0.0202,
       "explain": [
         {
           "id": 3,
@@ -110,8 +110,8 @@
       ]
     },
     "heatmap": {
-      "p50Ms": 0.0037,
-      "p95Ms": 0.0077,
+      "p50Ms": 0.005,
+      "p95Ms": 0.015,
       "explain": [
         {
           "id": 4,

@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useActionState } from "react";
+import { useActionState } from "react";
 import { Loader2, ShieldQuestion } from "lucide-react";
 import { updateMySecurityQuestions } from "@/app/actions/auth";
-import { Button, Field, Input, Select } from "@/components/ui";
+import { Button, Field, Input } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { PasswordInput } from "@/components/password-input";
 import { SECURITY_QUESTIONS } from "@/lib/security-questions";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
-import { emitXpToast } from "@/components/xp-toast";
 import type { FormResult } from "@/lib/scoring";
 
 export function SecurityQuestionsForm({
@@ -25,19 +25,10 @@ export function SecurityQuestionsForm({
   const second = configuredKeys[1] ?? SECURITY_QUESTIONS[1].key;
   const showSuccess = useAutoDismiss(state?.ok ? state : null);
 
-  useEffect(() => {
-    if (state?.ok && (state as { xpAwarded?: number }).xpAwarded) {
-      const xp = (state as { xpAwarded?: number }).xpAwarded;
-      if (xp && xp > 0) {
-        emitXpToast(xp, "Security questions added");
-      }
-    }
-  }, [state]);
-
   return (
     <form action={submit} className="space-y-4">
-      <p className="flex items-start gap-2 rounded-lg border border-primary/20 bg-accent/55 px-3 py-2 text-sm text-muted-fg">
-        <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary" />
+      <p className="flex items-start gap-2 rounded-lg border border-primary-border bg-accent px-3 py-2 text-base text-muted-foreground">
+        <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary-text" />
         Answers are stored as one-way hashes. Choose facts you will remember but
         other people are unlikely to know.
       </p>
@@ -62,8 +53,8 @@ export function SecurityQuestionsForm({
           role={state.ok ? "status" : "alert"}
           className={
             state.ok
-              ? "rounded-lg border border-good/30 bg-good/10 px-3 py-2 text-sm font-medium text-good"
-              : "rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-sm font-medium text-bad"
+              ? "rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
+              : "rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
           }
           data-testid="text-security-question-status"
         >
@@ -102,7 +93,7 @@ export function SecurityQuestionsForm({
 
 function QuestionField({ index, defaultKey }: { index: 1 | 2; defaultKey: string }) {
   return (
-    <div className="space-y-3 rounded-lg border border-border p-3">
+    <div className="space-y-3">
       <Field label={`Question ${index}`}>
         <Select
           name={`question${index}`}

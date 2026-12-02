@@ -1,5 +1,144 @@
-import { MAX_INPUT_REQUESTS, MAX_OUTPUT_BYTES, MAX_PROMPT_BYTES, MAX_STDIN_BYTES, record, validId, validInputAnswer, validRequest } from "./protocol.mjs";
-import { createOutputBuffer } from "./output-buffer.mjs";
+// Built by runner/script/build.mjs from protocol.ts, output-buffer.ts and runtime.ts.
+/** Shared, dependency-free protocol. All content coming back from Python is untrusted. */
+const PROTOCOL = "pylabs-python-v3";
+const MAX_CODE_BYTES = 64 * 1024;
+const MAX_STDIN_BYTES = 16 * 1024;
+const MAX_OUTPUT_BYTES = 120 * 1024;
+const MAX_PROMPT_BYTES = 2048;
+const MAX_TIMEOUT_MS = 5000;
+const STARTUP_TIMEOUT_MS = 90000;
+const MAX_INPUT_WAIT_MS = 120000;
+const MAX_RUN_LIFETIME_MS = 300000;
+const MAX_INPUT_REQUESTS = 100;
+const MAX_OUTPUT_CHUNK_BYTES = 4096;
+const MAX_OUTPUT_MESSAGES = 512;
+const PREPARED_IDLE_MS = 120000;
+const REPLENISH_DELAY_MS = 250;
+function validOutputChunk(value) {
+    return record(value) && validId(value.runId) && Number.isInteger(value.sequence) && Number(value.sequence) >= 0 &&
+        Number(value.sequence) < MAX_OUTPUT_MESSAGES && (value.stream === "stdout" || value.stream === "stderr") &&
+        boundedString(value.text, MAX_OUTPUT_CHUNK_BYTES) && value.text.length > 0;
+}
+function validInputPrompt(value) {
+    return record(value) && validId(value.runId) && validId(value.promptId) && boundedString(value.prompt, MAX_PROMPT_BYTES) &&
+        Number.isInteger(value.index) && Number(value.index) >= 0 && Number(value.index) < MAX_INPUT_REQUESTS;
+}
+function validInputAnswer(value) {
+    return record(value) && validId(value.runId) && validId(value.promptId) && boundedString(value.value, MAX_STDIN_BYTES) &&
+        !value.value.includes("\n") && !value.value.includes("\r") && !value.value.includes("\0");
+}
+function record(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function boundedString(value, maxBytes) {
+    return typeof value === "string" && value.length <= maxBytes && new TextEncoder().encode(value).byteLength <= maxBytes;
+}
+function validId(value) {
+    return typeof value === "string" && /^[a-f0-9-]{36}$/.test(value);
+}
+function validRequest(value) {
+    if (!record(value) || !validId(value.runId) || !boundedString(value.code, MAX_CODE_BYTES))
+        return false;
+    if (!Number.isInteger(value.timeoutMs) || Number(value.timeoutMs) < 100 || Number(value.timeoutMs) > MAX_TIMEOUT_MS)
+        return false;
+    if (value.stdin !== undefined && !boundedString(value.stdin, MAX_STDIN_BYTES))
+        return false;
+    if (value.followUp !== undefined && !boundedString(value.followUp, MAX_CODE_BYTES))
+        return false;
+    if (value.interactive !== undefined && typeof value.interactive !== "boolean")
+        return false;
+    if (value.answers !== undefined)
+        return false; // Reject legacy replay requests.
+    return true;
+}
+function validResponse(value) {
+    if (!record(value) || !validId(value.runId) || !boundedString(value.stdout, MAX_OUTPUT_BYTES) || !boundedString(value.stderr, MAX_OUTPUT_BYTES))
+        return false;
+    if (![0, 1, 124, 130].includes(Number(value.exitCode)) || typeof value.exitCode !== "number" || typeof value.timedOut !== "boolean")
+        return false;
+    if (value.cancelled !== undefined && typeof value.cancelled !== "boolean")
+        return false;
+    if (value.needsInput !== undefined)
+        return false; // Input is a non-final protocol event.
+    if (value.inputUnavailable !== undefined && typeof value.inputUnavailable !== "boolean")
+        return false;
+    return true;
+}
+/** Reject insecure, same-origin and credential-bearing runner URLs before loading any content. */
+function runnerUrl(configured, appOrigin) {
+    if (!configured)
+        throw new Error("The isolated Python runner is not configured.");
+    const url = new URL(configured);
+    const app = new URL(appOrigin);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) && ["localhost", "127.0.0.1", "[::1]"].includes(app.hostname);
+    if ((url.protocol !== "https:" && !(local && url.protocol === "http:")) || url.origin === app.origin || url.username || url.password || url.search || url.hash || url.pathname !== "/python-runner.html") {
+        throw new Error("Python requires a separate HTTPS execution origin and /python-runner.html URL.");
+    }
+    return url;
+}
+
+const OUTPUT_FLUSH_INTERVAL_MS = 16;
+/** Coalesce bounded decoded output without creating a message for each write.
+ * The runtime owns the aggregate byte cap. The first fragment is immediate;
+ * subsequent writes flush on size/time, and input/result boundaries flush
+ * explicitly. Timers also cover code that yields its Worker event loop.
+ */
+function createOutputBuffer(runId, send) {
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+    const queued = { stdout: [], stderr: [] };
+    const seenFirstWrite = { stdout: false, stderr: false };
+    let characters = 0;
+    let sequence = 0;
+    let lastFlush = 0;
+    let timer;
+    const flush = () => {
+        clearTimeout(timer);
+        timer = undefined;
+        if (!characters)
+            return;
+        characters = 0;
+        lastFlush = performance.now();
+        for (const stream of ["stdout", "stderr"]) {
+            const fragments = queued[stream];
+            queued[stream] = [];
+            if (!fragments.length || sequence >= MAX_OUTPUT_MESSAGES)
+                continue;
+            // Encode a batch once, rather than re-encoding its decreasing remainder
+            // for every 4 KiB message. Split only before a UTF-8 leading byte.
+            const bytes = encoder.encode(fragments.join(""));
+            let start = 0;
+            while (start < bytes.byteLength && sequence < MAX_OUTPUT_MESSAGES) {
+                let end = Math.min(start + MAX_OUTPUT_CHUNK_BYTES, bytes.byteLength);
+                if (end < bytes.byteLength)
+                    while ((bytes[end] & 0xc0) === 0x80)
+                        end--;
+                send({ runId, sequence: sequence++, stream, text: decoder.decode(bytes.subarray(start, end)) });
+                start = end;
+            }
+        }
+    };
+    const push = (stream, text) => {
+        if (!text || sequence >= MAX_OUTPUT_MESSAGES)
+            return;
+        queued[stream].push(text);
+        characters += text.length;
+        // UTF-16 length is a cheap conservative flush threshold; flush enforces
+        // the actual UTF-8 byte limit on each wire message. A stream's own first
+        // write flushes immediately even if the other stream already advanced
+        // the shared wire sequence counter.
+        const firstWriteOnThisStream = !seenFirstWrite[stream];
+        seenFirstWrite[stream] = true;
+        if (firstWriteOnThisStream || characters >= MAX_OUTPUT_CHUNK_BYTES || performance.now() - lastFlush >= OUTPUT_FLUSH_INTERVAL_MS) {
+            flush();
+        }
+        else if (timer === undefined) {
+            timer = setTimeout(flush, OUTPUT_FLUSH_INTERVAL_MS);
+        }
+    };
+    return { push, flush };
+}
+
 // No document, cookies, parent Window, filesystem mounts or application credentials are available here.
 const realm = globalThis;
 const PYODIDE_PATH = "/pyodide/v314.0.5/";

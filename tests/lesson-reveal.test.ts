@@ -5,6 +5,9 @@ const state = vi.hoisted(() => ({ user: null as { id: number } | null, allow: tr
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session", () => ({ currentUser: async () => state.user }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: async () => state.allow }));
+// The 2.0 lessons author no in-page reveals (their practice is in the Lab), so
+// the generated file is empty; the action is checked against a fixture entry.
+vi.mock("@/content/lesson-secrets.json", () => ({ default: { "for-loop": { "exercises.0.hints": ["Count from 1."], "exercises.0.solution": "print(1)" } } }));
 
 import { revealLessonSecret } from "@/app/actions/lesson-reveal";
 import lessonSecrets from "@/content/lesson-secrets.json";
@@ -41,6 +44,15 @@ describe("revealLessonSecret", () => {
     expect(await revealLessonSecret(lessonId, [])).toMatchObject({ ok: false });
     expect(await revealLessonSecret(lessonId, new Array(7).fill(paths[0]))).toMatchObject({ ok: false });
     expect(await revealLessonSecret("constructor", [paths[0]])).toMatchObject({ ok: false });
+  });
+
+  it("never reveals a scored lesson-quiz key, even for an authored path", async () => {
+    // content/lessons/assert-defensive.json used to author a root `quiz` bank that repeated the scored
+    // quiz (dropped in the P10 rewrite); the path must stay refused if any lesson authors one again.
+    for (const [lesson, path] of [["assert-defensive", "quiz.0.answer"], [lessonId, "quiz.0.answer"]]) {
+      const result = await revealLessonSecret(lesson, [path]);
+      expect(result.ok ? result.data.values[path] : null, `${lesson} ${path}`).toBeNull();
+    }
   });
 
   it("is rate limited", async () => {

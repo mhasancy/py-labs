@@ -1,6 +1,6 @@
 # PyLabs Developer & Engineering Guide
 
-A comprehensive architectural, operational, and development guide for PyLabs — an interactive Python learning platform engineered for Cloudflare Workers, native D1 SQLite, R2 object storage, and isolated client-side WebAssembly Python execution.
+A comprehensive architectural, operational, and development guide for PyLabs, an interactive Python learning platform engineered for Cloudflare Workers, native D1 SQLite, R2 object storage, and isolated client-side WebAssembly Python execution.
 
 ---
 
@@ -36,7 +36,7 @@ A comprehensive architectural, operational, and development guide for PyLabs —
 | Cloudflare D1 Database             |  | Cloudflare R2 Storage                     |
 |                                    |  |                                           |
 | - Primary SQLite DB Binding        |  | - Private Bucket for Cloud Drive files    |
-| - Migrations 0001–0027             |  | - 10 MiB per file / 100 MiB per user cap  |
+| - Migrations 0001–0029             |  | - 10 MiB per file / 100 MiB per user cap  |
 | - Read Sessions Replication        |  | - 56 Approved File Extensions             |
 | - Indexed XP & Spaced Review State |  | - Authenticated Range & Download Handlers |
 +------------------------------------+  +-------------------------------------------+
@@ -124,6 +124,13 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
 | `0025` | `performance_indexes_2.sql` | Covering indexes for admin directory, leaderboard rank, file listings |
 | `0026` | `drop_progress_backups.sql` | Drops the 0022 `backup_*` tables that account erasure never reached (irreversible; audit F007) |
 | `0027` | `xp_ledger_completeness.sql` | Ledger events for quiz receipts and lesson completion; backfilled `other_xp` counter for the leaderboard (audit F016) |
+| `0028` | `lesson_timer_off.sql` | Admin per-learner lesson timer switch (removed by 0029) |
+| `0029` | `drop_study_timers.sql` | **Irreversible:** drops the study timer tables; timers removed from the product |
+| `0030` | `xp_ledger.sql` | `xp_ledger`, the only record of an XP award; legacy key markers |
+| `0031` | `xp_award_paths.sql` | Ledger award paths and the frozen `xp_award_baseline` |
+| `0032` | `season_summaries.sql` | Ledger-derived `user_season_xp` and `user_season_course_xp` |
+| `0033` | `season_close.sql` | `seasons`, `season_archive`, `season_course_archive` and close guards |
+| `0034` | `season_badge_indexes.sql` | Indexes for season badges from the course archives |
 
 ---
 
@@ -193,10 +200,7 @@ pnpm verify:bundle
 ## 6. Production Deployment to Cloudflare Workers
 
 1. **Verify Wrangler Configuration**: Inspect `wrangler.jsonc` bindings for `DB` (D1), `BUCKET` (R2), `ASSETS`, and environment variables.
-2. **Apply Outstanding Migrations**:
-   ```bash
-   pnpm db:migrate:d1
-   ```
+2. **Outstanding Migrations**: `pnpm deploy:cf` (step 4) applies them in the safe order: expand migrations before the Worker deploy, contract migrations such as `0029_drop_study_timers.sql` after it, with their dropped tables archived to `backups/` first. Do not run `pnpm db:migrate:d1` by hand while a contract migration is pending.
 3. **Deploy the Runner Worker** (installs and verifies the pinned Pyodide assets, builds, then deploys `runner/`):
    ```bash
    pnpm runner:deploy

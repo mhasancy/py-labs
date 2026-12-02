@@ -6,16 +6,17 @@
  * this port uses the better option: an httpOnly, SameSite=Lax cookie holding an
  * opaque token that maps to a row in `sessions`. Nothing about the session is
  * readable by JavaScript, and signing out deletes the row, so a leaked cookie
- * stops working immediately — something a self-contained JWT cannot offer.
+ * stops working immediately, something a self-contained JWT cannot offer.
  */
 import "server-only";
 import { redirect } from "next/navigation";
 import { rawGet } from "@/db/client";
 import { sessionTokenHash } from "./auth-security";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { describeDevice } from "./device";
 import { cache } from "react";
 import { getSessionUser, createSession, deleteSession } from "@/db/queries/auth";
-import { setUserRole, toAuthUser, touchUser } from "@/db/queries/users";
+import { setUserRole, toAuthUser } from "@/db/queries/users";
 import { isAdminEmail } from "./roles";
 import {
   hashPassword,
@@ -55,12 +56,8 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
         await setUserRole(user.id, desiredRole);
         user.role = desiredRole;
       }
-      // Throttle activity writes to at most once every 5 minutes (300s)
-      // to avoid synchronous DB writes on every single page transition.
-      const fiveMinutesAgo = Date.now() - 300_000;
-      if (!user.lastSeenAt || user.lastSeenAt < fiveMinutesAgo) {
-        await touchUser(user.id);
-      }
+      // getSessionUser already refreshed the session and account activity
+      // stamps (at most once every five minutes, in one batch).
       return toAuthUser(user);
     }
   }
@@ -95,7 +92,13 @@ export async function signInPath(next: string): Promise<string> {
 
 export async function startSession(userId: number, verifiedPasswordHash?: string): Promise<void> {
   const token = newToken();
-  await createSession(userId, token, SESSION_DAYS, verifiedPasswordHash);
+  const request = await headers();
+  const device = describeDevice(request.get("user-agent"), {
+    platform: request.get("sec-ch-ua-platform"),
+    mobile: request.get("sec-ch-ua-mobile"),
+    model: request.get("sec-ch-ua-model"),
+  });
+  await createSession(userId, token, SESSION_DAYS, verifiedPasswordHash, device);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,

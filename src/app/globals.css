@@ -1,6 +1,12 @@
 @import "tailwindcss" source("../");
 /* Enter/exit utilities (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) used by the shadcn primitives. */
 @import "tw-animate-css";
+/* The type and space every page is set in. The only place a size is decided. */
+@import "./system.css";
+/* The Trace layout system: page grid, field, pointer, lines, minimap, reader. */
+@import "./trace.css";
+/* The motion layer: entrances, pinned scenes, hover and the way through the site. */
+@import "./flow.css";
 
 /* Tailwind v4 scans application sources only; tests and vendored runtimes do not
  * add accidental utility candidates to the production CSS. Paths are relative
@@ -9,147 +15,417 @@
 @source not "../**/*.spec.{ts,tsx}";
 
 /*
- * Tailwind v4 theme. Colours are declared once as CSS custom properties and
- * exposed to Tailwind through `@theme inline`, so `bg-card` / `text-muted-fg`
- * resolve to the same variables that dark mode overrides. Switching themes
- * therefore repaints without re-running Tailwind or duplicating a single class.
+ * Tailwind v4 theme. One set of colour tokens, shadcn naming, defined here and
+ * nowhere else (docs/DESIGN_SYSTEM.md, docs/adr/0003-uniform-ui-tokens.md).
+ *
+ *   Families  primary success warning danger highlight info
+ *             X            solid fill
+ *             X-foreground text on the solid fill
+ *             X-text       coloured text on a page, card or tint (AA 4.5:1)
+ *             X-subtle     tint fill   (solid at 10%)
+ *             X-border     tint border (solid at 30%)
+ *   Neutrals  background muted card popover border border-subtle input (field edges)
+ *             foreground muted-foreground
+ *   Code      --code-ground, and --syn-* text colours of code: AA or better on it
+ *
+ * Components use these utilities only. Tailwind's default palette is removed,
+ * and opacity modifiers on colour tokens are not allowed (tests/theme-tokens):
+ * a new strength is a new named step, in BOTH themes.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /*
-   * Light Theme: Crisp, high-contrast Slate + Ocean Cyan modern aesthetic.
-   * Text colours clear WCAG AA 4.5:1 on white, --bg-subtle and their own
-   * 10-15% tints (bg-primary/10 badges); check a new shade the same way.
-   */
-  --bg: #f8fafc;
-  --bg-subtle: #f1f5f9;
-  --fg: #0f172a;
-  --muted-fg: #526174;
+  /* Run it palette (R1 pick, R2): forest ink and pale ground in light. */
+  --background: #f6f7f2;
+  --muted: #eaede3;
   --card: #ffffff;
-  --border: #e2e8f0;
-  --primary: #0b6a83;
-  --primary-hover: #155e75;
-  --primary-fg: #ffffff;
-  --accent: #ecfeff;
-  --accent-violet: #7c3aed;
-  --ring: rgba(8, 145, 178, 0.3);
-  --good: #05664a;
-  --warn: #964307;
-  --bad: #b3123a;
-  --code-bg: #f1f5f9;
-  /* Opaque chrome surfaces. Declared once so inputs, dialogs and the terminal
-     stop duplicating dark hex literals at every call site. */
-  --input-bg: #ffffff;
-  --panel-bg: #ffffff;
-  --terminal-bg: #ffffff;
-  --shadow-card:
-    0 1px 3px rgba(15, 23, 42, 0.06), 0 10px 25px -8px rgba(15, 23, 42, 0.08);
+  --popover: #ffffff;
+  --border: #0f1f101f;
+  /* The edge of a field or an outline button: 3:1 on every ground (WCAG 1.4.11). */
+  --input: #7f8a7f;
+  --foreground: #0f1f10;
+  --muted-foreground: #4c574c;
 
-  /* ---------------------------------------------------------------------
-   * shadcn/ui token contract.
-   * ------------------------------------------------------------------- */
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --card-foreground: var(--fg);
-  --popover: var(--card);
-  --popover-foreground: var(--fg);
-  --primary-foreground: var(--primary-fg);
-  --secondary: var(--bg-subtle);
-  --secondary-foreground: var(--fg);
-  --muted: var(--bg-subtle);
-  --muted-foreground: var(--muted-fg);
-  --accent-foreground: var(--primary);
-  --destructive: var(--bad);
-  --destructive-foreground: var(--primary-fg);
-  --input: var(--border);
-  --radius: 0.75rem;
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--fg);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-fg);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--primary);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --chart-1: var(--primary);
-  --chart-2: var(--good);
-  --chart-3: var(--warn);
-  --chart-4: var(--bad);
-  --chart-5: var(--muted-fg);
+  --primary: #2f6a12;
+  --primary-text: #2f6a12;
+  /* Lab pass is the brand green, as in the Run it Lab. */
+  --success: #2f6a12;
+  --success-text: #2f6a12;
+  --warning: #a34700;
+  --warning-text: #9a4300;
+  --danger: #b3261e;
+  --danger-text: #b3261e;
+  /* Warm amber replaces violet (owner decision 2026-11-14). */
+  --highlight: #8a5a00;
+  --highlight-text: #7f5300;
+  --info: #0b6178;
+  --info-text: #0b6178;
+  /* Text on any solid family fill. */
+  --on-solid: #ffffff;
+
+  /* Code text in light: few, bright hues on a white ground (owner, 2026-12-01,
+     Option 1). A 14px stroke is half ground, so a dark brown, green or teal
+     reads as ink. Names of functions share one hue, bold where defined. */
+  --code-ground: #ffffff;
+  /* How strong a marked line is: light code keeps 4.5:1 on it. */
+  --code-mark: 6%;
+  --syn-fg: #0f1a10;
+  --syn-keyword: #0a4dff;
+  --syn-string: #0a7d1f;
+  --syn-number: #cf3600;
+  --syn-comment: #666d66;
+  --syn-operator: #00788c;
+  --syn-def: #c8007a;
+  --syn-builtin: #c8007a;
+  --syn-meta: #c8007a;
+  --syn-line-number: #5f6b5d;
+  --syn-cursor: #2f6a12;
+
+  /* Code is set a step heavier than prose, and its keywords two. */
+  --code-weight: 500;
+  --code-weight-strong: 700;
+
+  /* Shadows and scrims are ink; sheen is the lightest tone of the theme. */
+  --shadow-ink: var(--foreground);
+  --sheen: #ffffff;
 }
 
 .dark {
-  /*
-   * Dark Theme: Cyber-Dark + Electric Cyan & Lavender atmospheric theme (mahadi.net)
-   */
-  --bg: #05050a;
-  --bg-subtle: #0c0c16;
-  --fg: #f4f4f5;
-  --muted-fg: #a1a1aa;
-  --card: rgba(18, 18, 28, 0.78);
-  --border: rgba(255, 255, 255, 0.14);
-  --input: rgba(255, 255, 255, 0.20);
-  --primary: #22d3ee;
-  --primary-hover: #38bdf8;
-  --primary-fg: #05050a;
-  --accent: rgba(34, 211, 238, 0.1);
-  --accent-violet: #a78bfa;
-  --ring: rgba(34, 211, 238, 0.35);
-  --good: #34d399;
-  --warn: #facc15;
-  --bad: #f87171;
-  --code-bg: #090912;
-  --input-bg: #080812;
-  --panel-bg: #0d0d18;
-  --terminal-bg: #07070f;
+  /* Run it palette: forest ground, lime accent. muted is the inset well and
+     card the raised surface; popover (inputs, menus, dialogs, terminal) sits
+     between ground and card, so inputs read as recessed wells on a card. */
+  --background: #0f1f10;
+  --muted: #0b170c;
+  --card: #162a17;
+  --popover: #122413;
+  --border: #ffffff24;
+  --input: #657366;
+  --foreground: #ffffff;
+  --muted-foreground: #adb6ad;
+
+  --primary: #c6f19d;
+  --primary-text: #c6f19d;
+  --success: #c6f19d;
+  --success-text: #c6f19d;
+  --warning: #ff9f5a;
+  --warning-text: #ff9f5a;
+  --danger: #ffb4a8;
+  --danger-text: #ffb4a8;
+  --highlight: #f2c46d;
+  --highlight-text: #f2c46d;
+  --info: #8fd3e8;
+  --info-text: #8fd3e8;
+  --on-solid: #0f1f10;
+
+  /* Code text in dark, on the theme's own ground (owner, 2026-12-01). Strings
+     are gold, not lime: lime is the brand and the output. */
+  --code-ground: var(--background);
+  --code-mark: 10%;
+  --syn-fg: #f4f8f1;
+  --syn-keyword: #74b2f8;
+  --syn-string: #ffdd23;
+  --syn-number: #fb7e49;
+  --syn-comment: #93a58f;
+  --syn-operator: #d988b6;
+  --syn-def: #83fa9c;
+  --syn-builtin: #26f7f4;
+  --syn-meta: #26f7f4;
+  --syn-line-number: #82957e;
+  --syn-cursor: #c6f19d;
+
+  --shadow-ink: #000000;
+  --sheen: var(--foreground);
+}
+
+/* Derived steps and aliases. Declared on both selectors so they re-resolve
+   wherever .dark sits. */
+:root,
+.dark {
+  --border-subtle: color-mix(in srgb, var(--border) 60%, transparent);
+
+  --primary-foreground: var(--on-solid);
+  --primary-subtle: color-mix(in srgb, var(--primary) 10%, transparent);
+  --primary-border: color-mix(in srgb, var(--primary) 30%, transparent);
+  --success-foreground: var(--on-solid);
+  --success-subtle: color-mix(in srgb, var(--success) 10%, transparent);
+  --success-border: color-mix(in srgb, var(--success) 30%, transparent);
+  --warning-foreground: var(--on-solid);
+  --warning-subtle: color-mix(in srgb, var(--warning) 10%, transparent);
+  --warning-border: color-mix(in srgb, var(--warning) 30%, transparent);
+  --danger-foreground: var(--on-solid);
+  --danger-subtle: color-mix(in srgb, var(--danger) 10%, transparent);
+  --danger-border: color-mix(in srgb, var(--danger) 30%, transparent);
+  --highlight-foreground: var(--on-solid);
+  --highlight-subtle: color-mix(in srgb, var(--highlight) 10%, transparent);
+  --highlight-border: color-mix(in srgb, var(--highlight) 30%, transparent);
+  --info-foreground: var(--on-solid);
+  --info-subtle: color-mix(in srgb, var(--info) 10%, transparent);
+  --info-border: color-mix(in srgb, var(--info) 30%, transparent);
+
   --shadow-card:
-    0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+    0 1px 3px color-mix(in srgb, var(--shadow-ink) 6%, transparent),
+    0 10px 25px -8px color-mix(in srgb, var(--shadow-ink) 8%, transparent);
+
+  /* shadcn/ui aliases, for its primitives only. App code uses the tokens above. */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--primary-subtle);
+  --accent-foreground: var(--primary-text);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--danger-foreground);
+  --ring: var(--primary-border);
+  --radius: 0.5rem;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--primary-text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: var(--primary);
+  --chart-2: var(--success);
+  --chart-3: var(--warning);
+  --chart-4: var(--danger);
+  --chart-5: var(--highlight);
+}
+
+.dark {
+  --shadow-card:
+    0 1px 2px color-mix(in srgb, var(--shadow-ink) 40%, transparent),
+    0 12px 32px -16px color-mix(in srgb, var(--shadow-ink) 70%, transparent);
+}
+@theme {
+  /* Run it motion: crisp and quick. `ease-crisp` for presses and state
+     changes, `ease-settle` for things arriving and drawing. */
+  --ease-crisp: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /*
- * Type scale below Tailwind's text-xs, plus the two in-between sizes the app
- * uses. rem-based so every size follows the reader's A-/A+ setting; 10px is
- * the smallest text allowed. Not `inline`: the navigation lock redefines them.
+ * Motion tokens (docs/DESIGN_SYSTEM.md, Motion). Durations collapse to 0 under
+ * prefers-reduced-motion and when the learner pauses motion
+ * (html[data-motion="off"]), so every effect lands in its end state at once.
+ * src/components/motion/tokens.ts mirrors these values for Motion React.
  */
-@theme {
-  --text-3xs: 0.625rem;
-  --text-2xs: 0.6875rem;
-  --text-code: 0.8125rem;
-  --text-md: 0.9375rem;
+:root {
+  --motion-press: 120ms;
+  --motion-quick: 180ms;
+  --motion-base: 260ms;
+  --motion-slow: 420ms;
+  --motion-draw: 600ms;
+  --motion-enter: 900ms;
+  --motion-rise: 0.75rem;
+  --motion-press-scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-quick: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-draw: 0ms;
+    --motion-enter: 0ms;
+    --motion-rise: 0rem;
+    --motion-press-scale: 1;
+  }
+}
+
+html[data-motion="off"] {
+  scroll-behavior: auto;
+  --motion-press: 0ms;
+  --motion-quick: 0ms;
+  --motion-base: 0ms;
+  --motion-slow: 0ms;
+  --motion-draw: 0ms;
+  --motion-enter: 0ms;
+  --motion-rise: 0rem;
+  --motion-press-scale: 1;
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Pill press: a short scale-down while pressed. */
+@utility press {
+  transition: transform var(--motion-press) var(--ease-crisp);
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(var(--motion-press-scale));
+  }
+}
+
+/* Ripple ink from useRipple: grows from the press point and fades. */
+@keyframes ripple-out {
+  from {
+    transform: scale(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.ripple-ink {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  pointer-events: none;
+  animation: ripple-out var(--motion-slow) var(--ease-settle) forwards;
+}
+/* CheckDraw (src/components/motion/check-draw.tsx): the stroke draws itself. */
+.check-draw {
+  transition:
+    stroke-dashoffset var(--motion-draw) var(--ease-settle),
+    opacity var(--motion-press) linear;
+}
+
+/* Reveal: content is visible in the server HTML. Only an element still below
+   the fold at hydration is set pending, then shown when it scrolls in. */
+[data-reveal] {
+  transition:
+    opacity var(--motion-slow) var(--ease-settle),
+    translate var(--motion-slow) var(--ease-settle);
+}
+[data-reveal="pending"] {
+  opacity: 0;
+  translate: 0 var(--motion-rise);
+}
+
+/* ---- R3 shell (docs/DESIGN_SYSTEM.md, Shell) ---------------------------- */
+
+/* The one content edge: header, main and footer share it, so every page's
+   left and right edges line up with the navigation (trace.css owns the page
+   grid that main uses). */
+@utility shell-container {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Header links: the pointer slides in from the left on hover and stays in
+   front of the current section. Its room is reserved, so nothing shifts. Lands
+   at once when motion rests. */
+@utility shell-link {
+  position: relative;
+  padding-inline: 0.875rem 0.375rem;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.125rem;
+    inset-block-start: 50%;
+    width: 0.4rem;
+    height: 0.55rem;
+    background: var(--primary-text);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    translate: -0.3rem -50%;
+    opacity: 0;
+    transition:
+      translate var(--motion-quick) var(--ease-crisp),
+      opacity var(--motion-quick) var(--ease-crisp);
+  }
+  &:hover::after,
+  &[aria-current="page"]::after,
+  &[data-active="true"]::after {
+    translate: 0 -50%;
+    opacity: 1;
+  }
+}
+
+/* Page change: the page rises a little into place (src/app/template.tsx).
+   No fill mode, so nothing (no transform, no stacking context) remains on the
+   wrapper afterwards; fixed elements inside a page keep the viewport. With
+   reduced or paused motion the duration is zero and the page is simply there.
+   Opacity never starts at 0, so the first paint still counts for LCP. */
+@keyframes page-enter {
+  from {
+    opacity: 0.4;
+    translate: 0 calc(var(--motion-rise) / 2);
+  }
+}
+.page-enter {
+  animation: page-enter var(--motion-base) var(--ease-settle);
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-bg-subtle: var(--bg-subtle);
-  --color-fg: var(--fg);
-  --color-muted-fg: var(--muted-fg);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-fg: var(--primary-fg);
-  --color-accent: var(--accent);
-  --color-good: var(--good);
-  --color-warn: var(--warn);
-  --color-bad: var(--bad);
-  --color-code-bg: var(--code-bg);
-  --color-input-bg: var(--input-bg);
-  --color-panel-bg: var(--panel-bg);
-  --color-terminal-bg: var(--terminal-bg);
+  /* No Tailwind default palette: only the tokens below exist. */
+  --color-*: initial;
 
-  /* shadcn colour names, so its utility classes resolve. */
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-border: var(--primary-border);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-text: var(--success-text);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text: var(--warning-text);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-text: var(--danger-text);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-border: var(--danger-border);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-text: var(--highlight-text);
+  --color-highlight-subtle: var(--highlight-subtle);
+  --color-highlight-border: var(--highlight-border);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-text: var(--info-text);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+
+  /* Dimmer behind dialogs; the one token that takes an opacity (bg-scrim/60). */
+  --color-scrim: var(--shadow-ink);
+
+  /* Code: its ground, the three line marks, and the text. */
+  --color-code-ground: var(--code-ground);
+  --color-code-line: color-mix(in srgb, var(--primary) var(--code-mark), transparent);
+  --color-code-focus: color-mix(in srgb, var(--highlight) var(--code-mark), transparent);
+  --color-code-error: color-mix(in srgb, var(--danger) var(--code-mark), transparent);
+  --color-syn-fg: var(--syn-fg);
+  --color-syn-keyword: var(--syn-keyword);
+  --color-syn-string: var(--syn-string);
+  --color-syn-number: var(--syn-number);
+  --color-syn-comment: var(--syn-comment);
+  --color-syn-operator: var(--syn-operator);
+  --color-syn-def: var(--syn-def);
+  --color-syn-builtin: var(--syn-builtin);
+  --color-syn-meta: var(--syn-meta);
+
+  /* shadcn aliases, for src/components/ui primitives. */
+  --color-card-foreground: var(--card-foreground);
+  --color-popover-foreground: var(--popover-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -169,22 +445,28 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
+  --radius-xs: 2px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  /* Python's official documentation font stack for code (pydoctheme.css). */
-  --font-mono: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  /* Recursive, self-hosted by next/font in app/layout.tsx (src/app/fonts, OFL). */
+  --font-sans: var(--font-recursive-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
+  /* Fira Code, used only by the code-anatomy activity (font-code). */
+  --font-code: var(--font-fira-code), var(--font-mono);
 
-  --radius-card: 0.75rem;
+  --radius-card: 0.5rem;
   --shadow-card: var(--shadow-card);
 }
 
 @layer base {
   * {
     border-color: var(--border);
+  }
+  /* A reader moving by keyboard must see the focused thing at once (smooth-scroll.tsx). */
+  html[data-keys] {
+    scroll-behavior: auto;
   }
   html {
     scroll-behavior: smooth;
@@ -207,9 +489,9 @@
   .nav-spacer,
   [data-slot="dropdown-menu-content"] {
     --spacing: calc(0.25rem / var(--font-scale, 1));
-    --text-3xs: calc(0.625rem / var(--font-scale, 1));
-    --text-2xs: calc(0.6875rem / var(--font-scale, 1));
-    --text-xs: calc(0.75rem / var(--font-scale, 1));
+    --text-3xs: calc(0.6875rem / var(--font-scale, 1));
+    --text-2xs: calc(0.75rem / var(--font-scale, 1));
+    --text-xs: calc(0.8125rem / var(--font-scale, 1));
     --text-code: calc(0.8125rem / var(--font-scale, 1));
     --text-sm: calc(0.875rem / var(--font-scale, 1));
     --text-md: calc(0.9375rem / var(--font-scale, 1));
@@ -217,14 +499,22 @@
     --text-lg: calc(1.125rem / var(--font-scale, 1));
     --text-xl: calc(1.25rem / var(--font-scale, 1));
     --text-2xl: calc(1.5rem / var(--font-scale, 1));
+    --text-item: calc(1rem / var(--font-scale, 1));
+    --spacing-panel: calc(1.25rem / var(--font-scale, 1));
+    --spacing-block: calc(1.5rem / var(--font-scale, 1));
+    --spacing-group: calc(2rem / var(--font-scale, 1));
+    --spacing-section: calc(2.5rem / var(--font-scale, 1));
+    --spacing-column: calc(2rem / var(--font-scale, 1));
+    --spacing-affix: calc(2.25rem / var(--font-scale, 1));
     --container-7xl: calc(80rem / var(--font-scale, 1));
+    --shell-max: calc(86rem / var(--font-scale, 1));
+    --gutter: clamp(calc(1rem / var(--font-scale, 1)), 4vw, calc(3rem / var(--font-scale, 1)));
     font-size: calc(1rem / var(--font-scale, 1));
   }
   body {
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     text-rendering: optimizeLegibility;
     overflow-x: clip;
   }
@@ -236,13 +526,6 @@
      the lock's injected !important rule never wins. */
   html body[data-scroll-locked] {
     margin-right: 0 !important;
-  }
-  h1,
-  h2,
-  h3,
-  h4 {
-    letter-spacing: -0.02em;
-    text-wrap: balance;
   }
   p {
     text-wrap: pretty;
@@ -262,9 +545,14 @@
   }
   code,
   pre,
-  kbd {
+  kbd,
+  samp {
     font-family: var(--font-mono);
     font-variant-ligatures: none;
+  }
+  /* Code is a step heavier than prose wherever it stands; a weight utility still wins. */
+  :where(code, pre, kbd, samp, .font-mono) {
+    font-weight: var(--code-weight);
   }
   pre {
     overflow-x: auto;
@@ -277,8 +565,8 @@
   }
   ::selection {
     background: var(--primary);
-    color: var(--primary-fg);
-    -webkit-text-fill-color: var(--primary-fg);
+    color: var(--primary-foreground);
+    -webkit-text-fill-color: var(--primary-foreground);
   }
 }
 
@@ -297,13 +585,15 @@
     overflow-wrap: break-word;
   }
   .prose-lesson p {
-    margin-block: 0.85rem;
-    line-height: 1.75;
-    max-width: 100%;
-    width: 100%;
+    margin-block: 1rem;
+    line-height: var(--text-base--line-height);
+    max-width: 70ch;
+  }
+  .prose-lesson > :is(ul, ol, blockquote) {
+    max-width: 70ch;
   }
   .prose-lesson code {
-    background: var(--code-bg);
+    background: var(--code-ground);
     border: 1px solid var(--border);
     border-radius: 0.3rem;
     padding: 0.1rem 0.32rem;
@@ -315,8 +605,8 @@
     list-style: disc;
   }
   .prose-lesson li {
-    margin-block: 0.35rem;
-    line-height: 1.7;
+    margin-block: 0.375rem;
+    line-height: var(--text-base--line-height);
   }
   .prose-lesson a {
     color: var(--primary);
@@ -326,45 +616,45 @@
   .prose-lesson table {
     width: 100%;
     border-collapse: collapse;
-    margin-block: 1.5rem;
-    font-size: 0.925rem;
+    margin-block: var(--spacing-block);
+    font-size: var(--text-sm);
     border: 1px solid var(--border);
     border-radius: 0.5rem;
     overflow: hidden;
   }
   .prose-lesson thead {
-    background: var(--bg-subtle);
+    background: var(--muted);
   }
   .prose-lesson th {
     border-bottom: 1px solid var(--border);
-    padding: 0.65rem 0.85rem;
+    padding: 0.75rem 1rem;
     text-align: left;
     font-weight: 600;
-    color: var(--fg);
+    color: var(--foreground);
   }
   .prose-lesson td {
     border-bottom: 1px solid var(--border);
-    padding: 0.65rem 0.85rem;
+    padding: 0.75rem 1rem;
     vertical-align: top;
-    color: var(--fg);
+    color: var(--foreground);
   }
   .prose-lesson tr:last-child td {
     border-bottom: none;
   }
   .prose-lesson tr:nth-child(even) td {
-    background: rgba(125, 125, 125, 0.03);
+    background: color-mix(in srgb, var(--muted-foreground) 5%, transparent);
   }
   .prose-lesson blockquote {
-    border-left: 3px solid var(--primary);
+    border: 1px solid var(--primary-border);
     background: var(--accent);
     padding: 0.75rem 1rem;
     margin-block: 1rem;
-    border-radius: 0 0.5rem 0.5rem 0;
+    border-radius: 0.5rem;
   }
   .prose-lesson hr {
     border: 0;
     border-top: 1px solid var(--border);
-    margin-block: 2rem;
+    margin-block: var(--spacing-group);
   }
 }
 
@@ -372,39 +662,9 @@
    Tech-Savvy Visual Effects System
    ========================================================================= */
 
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-@keyframes float-up {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
 @keyframes fade-in {
   0% { opacity: 0; }
   100% { opacity: 1; }
-}
-
-@keyframes dropdown-item-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-dropdown-item {
-  animation: dropdown-item-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes spin-slow {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
 }
 
 /* ---- Smooth Radix Dialog & Modal Animations (Slow Open & Reverse Close) -- */
@@ -493,188 +753,7 @@
   animation: dropdown-menu-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
-/* ---- Background atmospheric mesh (Light & Dark specific) ------------------ */
-
-.dot-grid-bg {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(8, 145, 178, 0.07), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(124, 58, 237, 0.05), transparent 65%),
-    radial-gradient(circle, rgba(15, 23, 42, 0.06) 1px, transparent 1px),
-    var(--bg);
-  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
-  background-position: center top, center top, center center, center center;
-}
-
-.dark .dot-grid-bg {
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(34, 211, 238, 0.12), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(167, 139, 250, 0.10), transparent 65%),
-    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(34, 211, 238, 0.07), transparent 60%),
-    radial-gradient(circle, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    var(--bg);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 100% 100%;
-  background-position: center top, center top, center bottom, center center, center center;
-}
-
-/* ---- Gradient text (Light vs Dark) ------------------------------------- */
-
-.gradient-heading {
-  background: linear-gradient(135deg, #0f172a 0%, #334155 45%, #0891b2 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.dark .gradient-heading {
-  background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 40%, #22d3ee 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* ---- Card Top Glow Line ------------------------------------------------ */
-
-.card-glow-top {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-glow-top::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
-  opacity: 0.45;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.dark .card-glow-top::before {
-  opacity: 0.75;
-}
-
-/* ---- Glow card --------------------------------------------------------- */
-
-.glow-card {
-  position: relative;
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.glow-card:hover {
-  box-shadow: 0 0 16px rgba(8, 145, 178, 0.15);
-  border-color: rgba(8, 145, 178, 0.3);
-}
-
-.dark .glow-card:hover {
-  box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
-  border-color: rgba(34, 211, 238, 0.4);
-}
-
-/* ---- Glass card (glassmorphism) ---------------------------------------- */
-
-.glass-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
-}
-
-.dark .glass-card {
-  background: rgba(18, 18, 28, 0.78);
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.5);
-}
-
-/* ---- Hero aura ---------------------------------------------------------- */
-
-.hero-aura {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  pointer-events: none;
-  opacity: 0.25;
-}
-
-.dark .hero-aura {
-  opacity: 0.35;
-}
-
-/* ---- Floating atmospheric orbs (mahadi.net) ---------------------------- */
-
-@keyframes orb-float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(30px, -40px) scale(1.05); }
-  66% { transform: translate(-20px, 20px) scale(0.95); }
-}
-
-.orb {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.12;
-  z-index: 0;
-  pointer-events: none;
-  animation: orb-float 20s ease-in-out infinite;
-}
-
-.dark .orb {
-  opacity: 0.32;
-}
-
-.orb-1 {
-  width: 420px;
-  height: 420px;
-  background: var(--primary);
-  top: -100px;
-  left: -100px;
-  animation-delay: 0s;
-}
-
-.orb-2 {
-  width: 380px;
-  height: 380px;
-  background: #a78bfa;
-  bottom: -80px;
-  right: -80px;
-  animation-delay: -7s;
-}
-
-.orb-3 {
-  width: 260px;
-  height: 260px;
-  background: #f472b6;
-  top: 40%;
-  left: 60%;
-  opacity: 0.08;
-  animation-delay: -14s;
-}
-
-.dark .orb-3 {
-  opacity: 0.14;
-}
-
 /* ---- Flashcard surface & face transition ------------------------------- */
-
-/* Dotted "index card" paper texture behind the flashcard face. */
-.flashcard-surface {
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--muted-fg) 16%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 22px 22px;
-  background-position: -1px -1px;
-}
-
-.dark .flashcard-surface {
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--muted-fg) 22%, transparent) 1px,
-    transparent 1px
-  );
-}
 
 .flashcard-perspective {
   perspective: 1200px;
@@ -697,106 +776,11 @@
   transform-origin: 50% 50%;
 }
 
-/* ---- Float-up entrance (staggered) ------------------------------------- */
+/* ---- Header ground ------------------------------------------------------ */
 
-.float-up {
-  animation: float-up 0.6s ease-out both;
-}
-
-.float-up-1 { animation-delay: 0.05s; }
-.float-up-2 { animation-delay: 0.1s; }
-.float-up-3 { animation-delay: 0.15s; }
-.float-up-4 { animation-delay: 0.2s; }
-.float-up-5 { animation-delay: 0.25s; }
-.float-up-6 { animation-delay: 0.3s; }
-.float-up-7 { animation-delay: 0.35s; }
-.float-up-8 { animation-delay: 0.4s; }
-.float-up-9 { animation-delay: 0.45s; }
-
-/* ---- Progress bar shimmer ---------------------------------------------- */
-
-.progress-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.progress-shimmer > div::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(100% 0 0 / 25%) 50%,
-    transparent 100%
-  );
-  animation: shimmer 2.5s ease-in-out infinite;
-}
-
-/* ---- Terminal component styling ---------------------------------------- */
-
-/* Surfaces (backgrounds/borders) are owned by the --terminal-bg token and
-   --bg-subtle at the component, so no unlayered `background`/`border` lives
-   here: unlayered CSS would otherwise beat the Tailwind utilities. */
-.terminal-window {
-  border-radius: 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
-  overflow: hidden;
-}
-
-.terminal-titlebar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  color: var(--muted-fg);
-}
-
-/* ---- Nav enhancements -------------------------------------------------- */
-
+/* The bar is the page ground, not glass: nothing shows through while reading. */
 .nav-glass {
-  /* Frosted glass: a moderately translucent base lets the blurred backdrop
-     show through, so the blur (not opacity) creates the effect. The blur value
-     lives in a custom property so both prefixed and standard properties emit. */
-  --nav-frost: blur(30px) saturate(1.8);
-  background: rgba(248, 250, 252, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  -webkit-backdrop-filter: var(--nav-frost);
-  backdrop-filter: var(--nav-frost);
-}
-
-.dark .nav-glass {
-  background: rgba(5, 5, 10, 0.5);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-/* Without blur support a translucent bar shows content through sharply, so
-   fall back to an opaque panel instead of a see-through navbar. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .nav-glass {
-    background: rgba(248, 250, 252, 0.96);
-  }
-
-  .dark .nav-glass {
-    background: rgba(5, 5, 10, 0.96);
-  }
-}
-
-.nav-gradient-line::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 50%) 50%,
-    transparent 100%
-  );
+  background: var(--background);
 }
 
 /* ---- Nav hide on scroll -------------------------------------------------
@@ -824,52 +808,15 @@
   }
 }
 
-/* ---- Logo hover glow --------------------------------------------------- */
-
-.logo-glow {
-  transition: filter 0.3s ease;
-}
-
-.logo-glow:hover {
-  filter: drop-shadow(0 0 8px oklch(from var(--primary) l c h / 50%));
-}
-
-/* ---- Footer enhancements ----------------------------------------------- */
-
-.footer-gradient-top {
-  position: relative;
-}
-
-.footer-gradient-top::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 40%) 50%,
-    transparent 100%
-  );
-}
-
-/* ---- Earned badge glow ------------------------------------------------- */
-
-.earned-badge-glow {
-  box-shadow: 0 0 10px oklch(from var(--good) l c h / 20%);
-  border-color: oklch(from var(--good) l c h / 30%);
-}
-
-/* ---- Slow spin (404 compass) ------------------------------------------- */
-
-.spin-slow {
-  animation: spin-slow 8s linear infinite;
+/* Paused motion (footer control, html[data-motion="off"]) rests the same way. */
+html[data-motion="off"] .nav-scroll-hide,
+html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
+  transition: none;
+  transform: none;
 }
 
 /* =========================================================================
-   Tech-Savvy Animations v2 — premium, cohesive, site-wide
+   Tech-Savvy Animations v2, premium, cohesive, site-wide
    ========================================================================= */
 
 /* ---- Keyframes --------------------------------------------------------- */
@@ -877,7 +824,7 @@
 @keyframes slide-up {
   0% {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(0.5rem);
   }
   100% {
     opacity: 1;
@@ -885,38 +832,15 @@
   }
 }
 
+/* A verdict or a toast arriving: a short rise, no bounce. */
 @keyframes pop-in {
   0% {
     opacity: 0;
-    transform: scale(0.88);
-  }
-  60% {
-    transform: scale(1.03);
+    transform: translateY(0.25rem);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes pulse-ring-kf {
-  0% {
-    box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 40%);
-  }
-  70% {
-    box-shadow: 0 0 0 8px oklch(from var(--primary) l c h / 0%);
-  }
-  100% {
-    box-shadow: 0 0 0 0 oklch(from var(--primary) l c h / 0%);
-  }
-}
-
-@keyframes border-rotate {
-  0% {
-    --border-angle: 0deg;
-  }
-  100% {
-    --border-angle: 360deg;
+    transform: translateY(0);
   }
 }
 
@@ -934,111 +858,26 @@
   }
 }
 
-@keyframes cursor-blink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
-@keyframes row-sweep-kf {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
 /* ---- Slide-up entrance ------------------------------------------------- */
 
 .slide-up {
-  animation: slide-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slide-up var(--motion-base) var(--ease-settle) both;
 }
-
-.slide-up-1 { animation-delay: 0.04s; }
-.slide-up-2 { animation-delay: 0.08s; }
-.slide-up-3 { animation-delay: 0.12s; }
-.slide-up-4 { animation-delay: 0.16s; }
-.slide-up-5 { animation-delay: 0.2s; }
 
 /* ---- Pop-in entrance (stats, badges, podium) --------------------------- */
 
 .pop-in {
-  animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-/* ---- Pulse ring (CTA buttons) ------------------------------------------ */
-
-.pulse-ring {
-  animation: pulse-ring-kf 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* ---- Hover lift (interactive cards) ------------------------------------ */
-
-.hover-lift {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.28s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 8px 25px -5px oklch(from var(--primary) l c h / 10%),
-    0 4px 10px -3px oklch(0% 0 0 / 8%);
-  border-color: oklch(from var(--primary) l c h / 35%);
+  animation: pop-in var(--motion-base) var(--ease-settle) both;
 }
 
 /* ---- Row sweep highlight (table rows on hover) ------------------------- */
 
 .row-sweep {
-  background-size: 200% 100%;
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    oklch(from var(--primary) l c h / 5%) 50%,
-    transparent 100%
-  );
-  background-position: -200% 0;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-quick) var(--ease-crisp);
 }
 
 .row-sweep:hover {
-  animation: row-sweep-kf 0.8s ease forwards;
-  background-color: oklch(from var(--primary) l c h / 3%);
-}
-
-/* ---- Stagger grid (auto nth-child delays) ------------------------------ */
-
-.stagger-grid > * {
-  animation: slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.stagger-grid > *:nth-child(1)  { animation-delay: 0.03s; }
-.stagger-grid > *:nth-child(2)  { animation-delay: 0.06s; }
-.stagger-grid > *:nth-child(3)  { animation-delay: 0.09s; }
-.stagger-grid > *:nth-child(4)  { animation-delay: 0.12s; }
-.stagger-grid > *:nth-child(5)  { animation-delay: 0.15s; }
-.stagger-grid > *:nth-child(6)  { animation-delay: 0.18s; }
-.stagger-grid > *:nth-child(7)  { animation-delay: 0.21s; }
-.stagger-grid > *:nth-child(8)  { animation-delay: 0.24s; }
-.stagger-grid > *:nth-child(9)  { animation-delay: 0.27s; }
-.stagger-grid > *:nth-child(10) { animation-delay: 0.30s; }
-.stagger-grid > *:nth-child(11) { animation-delay: 0.33s; }
-.stagger-grid > *:nth-child(12) { animation-delay: 0.36s; }
-
-/* ---- Terminal typing cursor -------------------------------------------- */
-
-.terminal-cursor {
-  display: inline-block;
-  width: 0.45em;
-  height: 1.15em;
-  background: var(--primary);
-  vertical-align: middle;
-  animation: cursor-blink 0.9s step-end infinite;
-  border-radius: 1px;
+  background-color: var(--muted);
 }
 
 /* ---- Heatmap cell pop -------------------------------------------------- */
@@ -1047,63 +886,15 @@
   animation: heatmap-cell-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* ---- Gradient border spin (hero, CTA) ---------------------------------- */
-
-@property --border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-.gradient-border-spin {
-  position: relative;
-  border-color: transparent;
-}
-
-.gradient-border-spin::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--border-angle, 0deg),
-    oklch(from var(--primary) l c h / 15%),
-    oklch(from var(--primary) l c h / 50%),
-    oklch(from var(--primary) l c calc(h + 40) / 40%),
-    oklch(from var(--primary) l c h / 15%)
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-  z-index: 1;
-  animation: border-rotate 4s linear infinite;
-}
-
-/* ---- Dark-mode noise texture (lightweight rasterized pattern) ---------- */
-
-.dark .dot-grid-bg::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.02;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
 /* ---- Quiz prompt code & whitespace visibility -------------------------- */
 
 .quiz-prompt pre {
-  background: var(--code-bg);
+  background: var(--code-ground);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.6;
   overflow-x: auto;
   margin: 0.75rem 0;
@@ -1115,7 +906,7 @@
   font-size: 0.875em;
   border-radius: 0.25rem;
   padding: 0.15rem 0.35rem;
-  background: var(--bg-subtle);
+  background: var(--code-ground);
   border: 1px solid var(--border);
 }
 
@@ -1129,19 +920,94 @@
 /* ---- Smooth theme toggle transition ------------------------------------ */
 
 body {
-  transition: background-color 0.35s ease, color 0.35s ease;
+  transition: background-color var(--motion-base) ease, color var(--motion-base) ease;
 }
 
-/* ---- Badge micro-scale on hover ---------------------------------------- */
+/* ---- R4 Run it pages (docs/DESIGN_SYSTEM.md, Effects catalog) ----------- */
 
-[data-slot="badge"] {
-  transition: transform 0.2s ease;
+/* Code window: a static, highlighted program with numbered lines
+   (src/components/run-it/code-window.tsx). A line's data-mark tints it. */
+.code-window {
+  counter-reset: code-line;
+}
+.code-window .code-line {
+  position: relative;
+  display: block;
+  min-height: 1lh;
+  padding-inline: 0 1rem;
+  counter-increment: code-line;
+  transition: background-color var(--motion-quick) var(--ease-crisp);
+}
+.code-window .code-line::before {
+  content: counter(code-line);
+  display: inline-block;
+  width: 2.75rem;
+  margin-right: 0.5rem;
+  padding-right: 0.75rem;
+  text-align: right;
+  color: var(--muted-foreground);
+  user-select: none;
+}
+/* The pointer in the gutter: `now` on a plain line, and on a marked one. */
+.code-window .code-line[data-mark]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(0.5lh - 0.3rem);
+  inset-inline-start: 0.625rem;
+  width: 0.5rem;
+  height: 0.6rem;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.code-window .code-line[data-mark="now"] {
+  background: var(--color-code-line);
+}
+.code-window .code-line[data-mark="bug"] {
+  background: var(--color-code-error);
+}
+.code-window .code-line[data-mark="bug"]::after {
+  background: var(--danger-text);
+}
+.code-window .code-line[data-mark="focus"] {
+  background: var(--color-code-focus);
+}
+.code-window .code-line[data-mark="focus"]::after {
+  background: var(--highlight-text);
 }
 
-[data-slot="badge"]:hover {
-  transform: scale(1.06);
+/* Digit roll: one character rolls up to the next (the Fix it demo's 1 to 0).
+   Decorative; the real value is beside it for screen readers. */
+.digit-roll {
+  display: inline-flex;
+  flex-direction: column;
+  height: 1lh;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.digit-roll > span {
+  transition: translate var(--motion-base) var(--ease-settle);
+}
+.digit-roll[data-rolled="true"] > span {
+  translate: 0 -100%;
 }
 
+/* Lesson section bar: under the site header, and up to the top while the
+   header hides for reading (the header marks itself data-nav-hidden). */
+.lesson-jump {
+  top: var(--nav-h);
+  transition: top var(--motion-base) var(--ease-crisp);
+}
+#navigation[data-nav-hidden="true"] ~ main .lesson-jump {
+  top: 0;
+}
+@media (width >= 80rem) {
+  .lesson-jump {
+    top: calc(var(--nav-h) + 1.5rem);
+  }
+  #navigation[data-nav-hidden="true"] ~ main .lesson-jump {
+    top: 1.5rem;
+  }
+}
 /* -------------------------------------------------------------------------
    CodeMirror theme ("PyLabs") -- OUTSIDE any @layer on purpose.
 
@@ -1152,19 +1018,16 @@ body {
    scoped under .cm-s-PyLabs (the `theme` passed to CodeMirror in code.tsx and
    playground-client.tsx) wins.
 
-   Token colours are copied verbatim from Python's official documentation:
-     light  https://docs.python.org/3/_static/pygments.css
-     dark   https://docs.python.org/3/_static/pygments_dark.css
-   The font stack is the docs' own from pydoctheme.css: Menlo, Consolas,
-   Monaco, Liberation Mono, Lucida Console, monospace.
+   Text colours are the --syn-* tokens; the ground is --code-ground.
    ------------------------------------------------------------------------- */
 .cm-s-PyLabs.CodeMirror {
   height: auto !important;
   min-height: 3.5rem;
-  color: #1a1a1a;
-  background-color: #f8f8f8;
-  font-family: Menlo, Consolas, Monaco, "Liberation Mono", "Lucida Console", monospace;
-  font-size: 0.875rem;
+  color: var(--syn-fg);
+  background-color: var(--code-ground);
+  font-family: var(--font-mono);
+  font-weight: var(--code-weight);
+  font-size: var(--text-sm);
   line-height: 1.55;
   border-radius: 0.5rem;
   padding: 0.6rem 0;
@@ -1185,146 +1048,165 @@ body {
   border-radius: 0;
 }
 .cm-s-PyLabs .CodeMirror-gutters {
-  background-color: #f0f0f0;
+  background-color: var(--code-ground);
   border-right: 1px solid var(--border);
 }
+/* The playground's editor stands on the same ground as its output pane (owner, 2026-12-01). */
+.playground-editor-pane .cm-s-PyLabs.CodeMirror,
+.playground-editor-pane .cm-s-PyLabs .CodeMirror-gutters {
+  background-color: var(--popover);
+}
 .cm-s-PyLabs .CodeMirror-linenumber {
-  color: #475569;
+  color: var(--syn-line-number);
+}
+/* Room on both sides of the gutter's rule, the same as .code-still below. */
+.cm-s-PyLabs.CodeMirror .CodeMirror-linenumber {
+  padding: 0 8px;
+}
+.cm-s-PyLabs.CodeMirror pre.CodeMirror-line,
+.cm-s-PyLabs.CodeMirror pre.CodeMirror-line-like {
+  padding-inline: 12px 4px;
 }
 .cm-s-PyLabs .CodeMirror-cursor {
-  border-left-color: #1a1a1a;
+  border-left-color: var(--syn-cursor);
 }
 .cm-s-PyLabs .CodeMirror-selected,
 .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
-  background: #fdfdc0 !important;
+  background: color-mix(in srgb, var(--syn-comment) 25%, transparent) !important;
 }
+/* A solid neutral, not a color-mix with transparent: contrast checkers
+   (axe, Lighthouse) misread the mixed colour and report the code on the
+   active line as unreadable (R7, 2026-11-27). */
 .cm-s-PyLabs .CodeMirror-activeline-background {
-  background: rgb(0 0 0 / 4%);
+  background: var(--background);
 }
-.cm-s-PyLabs .CodeMirror-matchingbracket {
-  color: #007800 !important;
-  outline: 1px solid #666666;
+.dark .cm-s-PyLabs .CodeMirror-activeline-background {
+  background: var(--card);
+}
+/* No box around a matching bracket (owner, 2026-12-01): it read as a stray
+   character cell. CodeMirror's own default outline is cleared too. */
+.cm-s-PyLabs .CodeMirror-matchingbracket,
+.cm-s-PyLabs .CodeMirror-nonmatchingbracket {
+  color: inherit !important;
+  outline: none !important;
+  text-decoration: none !important;
 }
 
-/* Light token palette — pygments.css on docs.python.org */
+/* Token colours: one rule set for both themes, via --syn-*. */
+/* Upright: no italic cut of the code face is loaded, and a slanted upright is
+   a face nobody drew. The colour alone sets a comment apart. */
 .cm-s-PyLabs .cm-comment {
-  color: #2e6161;
-  font-style: italic;
+  color: var(--syn-comment);
 }
-.cm-s-PyLabs .cm-keyword {
-  color: #007800;
-  font-weight: bold;
-}
-/* True/False/None are keyword constants (.kc) — cm-atom in CodeMirror 5 */
+/* True/False/None are keyword constants (.kc): cm-atom in CodeMirror 5 */
+.cm-s-PyLabs .cm-keyword,
 .cm-s-PyLabs .cm-atom {
-  color: #007800;
-  font-weight: bold;
+  color: var(--syn-keyword);
+  font-weight: var(--code-weight-strong);
 }
 .cm-s-PyLabs .cm-number {
-  color: #666666;
+  color: var(--syn-number);
 }
 .cm-s-PyLabs .cm-string,
 .cm-s-PyLabs .cm-string-2 {
-  color: #ba2121;
+  color: var(--syn-string);
 }
 .cm-s-PyLabs .cm-operator {
-  color: #666666;
+  color: var(--syn-operator);
 }
-/* Function definition names — pygments .nf */
+/* Function definition names (pygments .nf) */
 .cm-s-PyLabs .cm-def {
-  color: #0000ff;
+  color: var(--syn-def);
+  font-weight: var(--code-weight-strong);
 }
-/* Stored variables — pygments .nv */
-.cm-s-PyLabs .cm-variable-2 {
-  color: #19177c;
+/* Plain and stored variables (pygments .n, .nv) */
+.cm-s-PyLabs .cm-variable,
+.cm-s-PyLabs .cm-variable-2,
+.cm-s-PyLabs .cm-property {
+  color: var(--syn-fg);
 }
-/* Built-in names like print and len — pygments .nb */
-.cm-s-PyLabs .cm-builtin {
-  color: #007800;
+/* Built-in names like print and len (pygments .nb), and any name being called:
+   average(...), words.append(...). */
+.cm-s-PyLabs .cm-builtin,
+.cm-s-PyLabs .cm-call {
+  color: var(--syn-builtin);
 }
-/* Decorators — pygments .nd */
+/* Decorators (pygments .nd) */
 .cm-s-PyLabs .cm-meta {
-  color: #aa22ff;
+  color: var(--syn-meta);
 }
 .cm-s-PyLabs .cm-qualifier {
-  color: #555555;
+  color: var(--syn-comment);
 }
 .cm-s-PyLabs .cm-tag {
-  color: #007800;
-  font-weight: bold;
+  color: var(--syn-keyword);
+  font-weight: var(--code-weight-strong);
 }
+/* The line an error names: as strong as its code can stand on and stay AA, so
+   its line number carries the rest. */
 .cm-s-PyLabs .cm-error-line {
-  background: color-mix(in oklab, var(--bad) 16%, transparent);
+  background: var(--color-code-error);
+}
+.cm-s-PyLabs .cm-error-gutter {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+}
+.cm-s-PyLabs .cm-error-gutter ~ .CodeMirror-gutter-wrapper .CodeMirror-linenumber {
+  color: var(--foreground);
+  font-weight: var(--code-weight-strong);
+}
+/* A snippet before its editor is built (lib/editor-queue.ts): the same size,
+   font, gutter and colours, so building it moves and repaints nothing. */
+.code-still {
+  display: flex;
+  height: clamp(3.5rem, var(--snippet-editor-height, 3.5rem), 28rem);
+  margin: 0;
+  padding: 0.6rem 0;
+  overflow: auto;
+  border-radius: 0.5rem;
+  background-color: var(--code-ground);
+  color: var(--syn-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--code-weight);
+  line-height: 1.55;
+  tab-size: 4;
+}
+.code-still > span {
+  box-sizing: content-box;
+  flex: none;
+  min-width: 20px;
+  height: max-content;
+  min-height: 100%;
+  padding: 4px 8px;
+  border-right: 1px solid var(--border);
+  color: var(--syn-line-number);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+.code-still > code {
+  padding: 4px 4px 4px 12px;
+  white-space: pre;
 }
 
-/* Dark mode: the official dark Pygments palette (Monokai-based), same hooks. */
-.dark .cm-s-PyLabs.CodeMirror {
-  color: #f8f8f2;
-  background-color: #272822;
-}
-.dark .cm-s-PyLabs .CodeMirror-gutters {
-  background-color: #1f1e1b;
-  border-right: 1px solid #3b3a33;
-}
-.dark .cm-s-PyLabs .CodeMirror-linenumber {
-  color: #a8a28e;
-}
-.dark .cm-s-PyLabs .CodeMirror-cursor {
-  border-left-color: #f8f8f2;
-}
-.dark .cm-s-PyLabs .CodeMirror-selected,
-.dark .cm-s-PyLabs .CodeMirror-focused .CodeMirror-selected {
-  background: #49483e !important;
-}
-.dark .cm-s-PyLabs .CodeMirror-activeline-background {
-  background: rgb(255 255 255 / 6%);
-}
-.dark .cm-s-PyLabs .CodeMirror-matchingbracket {
-  color: #66d9ef !important;
-  outline: 1px solid #959077;
-}
-.dark .cm-s-PyLabs .cm-comment {
-  color: #c0bda8;
-  font-style: italic;
-}
-.dark .cm-s-PyLabs .cm-keyword {
-  color: #66d9ef;
-  font-weight: normal;
-}
-.dark .cm-s-PyLabs .cm-atom {
-  color: #66d9ef;
-  font-weight: normal;
-}
-.dark .cm-s-PyLabs .cm-number {
-  color: #b794ff;
-}
-.dark .cm-s-PyLabs .cm-string,
-.dark .cm-s-PyLabs .cm-string-2 {
-  color: #e6db74;
-}
-.dark .cm-s-PyLabs .cm-operator {
-  color: #ff4689;
-}
-.dark .cm-s-PyLabs .cm-def {
-  color: #a6e22e;
-}
-.dark .cm-s-PyLabs .cm-variable-2 {
-  color: #f8f8f2;
-}
-.dark .cm-s-PyLabs .cm-builtin {
-  color: #a6e22e;
-}
-.dark .cm-s-PyLabs .cm-meta {
-  color: #a6e22e;
-}
-.dark .cm-s-PyLabs .cm-qualifier {
-  color: #959077;
-}
-.dark .cm-s-PyLabs .cm-tag {
-  color: #ff4689;
-}
-.dark .cm-s-PyLabs .cm-error-line {
-  background: color-mix(in oklab, var(--bad) 24%, transparent);
+/* A phone: 13px code, and the shade of `scroll-cue` on an editor whose lines go
+   on. CodeMirror hides its scroller's last 50px, so the shade stands before them. */
+@media (width < 40rem) {
+  .cm-bounded > .cm-s-PyLabs.CodeMirror,
+  .code-still {
+    font-size: var(--text-code);
+  }
+  .cm-s-PyLabs .CodeMirror-scroll {
+    background-image:
+      linear-gradient(to left, var(--code-ground) 40%, transparent),
+      linear-gradient(to left, color-mix(in srgb, var(--foreground) 24%, transparent), transparent);
+    background-position: right 50px top;
+    background-size:
+      2.5rem 100%,
+      0.625rem 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, scroll;
+  }
 }
 
 /* Playground split: the editor pane's width is a draggable percentage,
@@ -1343,23 +1225,24 @@ body {
    of its own and would otherwise collapse to just its main.py header. */
 @media (max-width: 63.999rem) {
   .playground-editor-pane {
-    flex: 1 1 0;
-    min-height: 11rem;
+    flex: 1.4 1 0;
+    min-height: 15rem;
   }
 }
 
+/* One iteration too, like paused motion: an infinite loop at 0.01ms (spinners,
+ * skeleton pulses) would otherwise keep repainting at a random phase (R7). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    /* A staggered entrance with `backwards` fill would otherwise hold its
+       first frame (often invisible) for the length of its delay. */
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
     scroll-behavior: auto !important;
-  }
-
-  .terminal-cursor {
-    animation: none !important;
-    opacity: 1 !important;
   }
 }
 
@@ -1368,8 +1251,15 @@ body {
   body > a,
   body > header,
   body > footer,
+  .nav-spacer,
+  .tool-dock,
   .certificate-page > :not(.certificate) {
     display: none !important;
+  }
+
+  .page-enter {
+    display: block !important;
+    padding: 0 !important;
   }
 
   body,
@@ -1384,69 +1274,37 @@ body {
 
   .certificate {
     min-height: 100vh;
-    border-color: var(--primary) !important;
+    border-color: var(--highlight) !important;
     box-shadow: none !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 }
 
-/* ---- Centered layout for sparse/focused pages (sign-in, sign-up, forgot, errors, not-found, verify) ---- */
+/* ---- Sparse pages (errors, not found, certificate check) ---------------- */
 main:has(.page-center) {
   display: flex;
   flex-direction: column;
+}
+main:has(.page-center) > .page-enter {
   flex: 1;
-  padding-top: 1rem;
-  padding-bottom: 1.5rem;
+  align-content: center;
 }
 
 .page-center {
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  flex: 1;
   width: 100%;
-  min-height: 100%;
-  margin-top: auto;
-  margin-bottom: auto;
 }
 
-.page-center > * {
-  margin-top: auto;
-  margin-bottom: auto;
-}
-
-/* ---- Admin Dashboard Layout Expansion ----------------------------------- */
-main:has(.admin-dashboard-shell) {
-  max-width: 100%;
-  width: 100%;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  padding-top: 1rem;
-  padding-bottom: 2.5rem;
-}
-
+/* ---- Admin console --------------------------------------------------------
+   The site header stays pinned full width, so collapsing the sidebar never
+   moves it, and the public footer is left out beside the fixed sidebar. The
+   console's own layout is in trace.css. */
 @media (min-width: 1024px) {
-  main:has(.admin-dashboard-shell) {
-    max-width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-    padding-left: 1rem;
-    padding-right: 2rem;
-    padding-top: 1.25rem;
-    padding-bottom: 3rem;
-  }
-
-  /* Real CMS Dashboard: public consumer footer is hidden on admin */
-  body:has(.admin-dashboard-shell) > footer {
+  main:has(.admin-dashboard-shell) ~ footer {
     display: none;
-  }
-
-  /* The site navbar stays pinned full-width so collapsing or expanding the
-     admin sidebar never moves it. The sidebar sits below it instead. */
-  body:has(.admin-dashboard-shell) > header {
-    padding-left: 0;
   }
 }
 
@@ -1455,17 +1313,6 @@ main:has(.admin-dashboard-shell) {
 .admin-dashboard-sidebar nav {
   overflow-x: hidden !important;
   scrollbar-width: thin;
-}
-
-/* ---- Touch targets -------------------------------------------------------
-   Coarse pointers (phones/tablets) need roughly 44px hit areas. Icon-only
-   controls built on the shared kit expand to that minimum without enlarging
-   the visible glyph, so header and table rows keep their density. */
-@media (pointer: coarse) {
-  [data-slot="button"][data-size^="icon"] {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-  }
 }
 
 /*
@@ -1479,8 +1326,32 @@ main:has(.admin-dashboard-shell) {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-:where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible,
-.CodeMirror.CodeMirror-focused {
+:where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
+}
+.field :focus-visible,
+.field:focus-visible {
+  outline-color: var(--primary-foreground);
+}
+/*
+ * The Playground's answer input is typed inline after the program's prompt,
+ * like a terminal. Its focus cue is the coloured caret and text, so the ring
+ * box is dropped (a box around one character cell reads as a broken layout).
+ */
+[data-terminal-input]:focus-visible {
+  outline: none;
+}
+/*
+ * The editor's focus ring is an overlay above the lines, so the active-line
+ * background cannot paint over its right edge.
+ */
+.CodeMirror.CodeMirror-focused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: 2px solid var(--primary);
+  border-radius: inherit;
+  pointer-events: none;
 }

@@ -6,7 +6,7 @@
  *   * Cloudflare Workers (production). The only database reachable from
  *     `workerd` is the D1 binding on `env.DB`. `better-sqlite3` is a native
  *     Node addon and cannot load there at all, so it must not be reachable from
- *     any module the Worker bundle pulls in — not even behind a runtime `if`,
+ *     any module the Worker bundle pulls in, not even behind a runtime `if`,
  *     because a static `import` is resolved at bundle time regardless of
  *     whether the branch runs.
  *
@@ -24,8 +24,8 @@
  * builders are thenable, so `await db.select()...` is valid on both drivers even
  * though one resolves synchronously. `src/lib/queries.ts` therefore awaits
  * every call and runs unchanged on D1 and on local SQLite. The two places where
- * the drivers genuinely differ — write metadata (`changes` / `meta.changes`) and
- * multi-statement atomicity (`batch()` vs a real transaction) — are normalised
+ * the drivers genuinely differ, write metadata (`changes` / `meta.changes`) and
+ * multi-statement atomicity (`batch()` vs a real transaction), are normalised
  * by `rowsWritten()` and `runAtomic()` below, and nowhere else.
  */
 import "server-only";
@@ -95,7 +95,7 @@ export async function runWithDatabaseBinding<T>(
  * Reads the D1 binding for the current request.
  *
  * The import is dynamic because `@opennextjs/cloudflare` is a devDependency and
- * the module throws when there is no Cloudflare context — which is the normal
+ * the module throws when there is no Cloudflare context, which is the normal
  * case under Vitest and plain Node scripts.
  */
 async function resolveD1Binding(): Promise<D1Binding | undefined> {
@@ -288,8 +288,8 @@ export function insertedRowId(result: unknown): number {
 /**
  * Runs several statements as one unit of work.
  *
- * D1 has no interactive transactions — a callback cannot hold a transaction
- * open across awaits — so the portable primitive is `batch()`, which sends the
+ * D1 has no interactive transactions, a callback cannot hold a transaction
+ * open across awaits, so the portable primitive is `batch()`, which sends the
  * statements together and applies them atomically. On local SQLite there is no
  * `batch()`. Local statements execute synchronously inside the native driver's
  * transaction: no request can run on the shared connection between statements.
@@ -331,8 +331,8 @@ export async function runAtomic(
  * Converts a `?`-placeholder SQL string plus its parameters into a Drizzle `SQL`
  * fragment that both drivers accept.
  *
- * The query layer contains a number of hand-written statements — the leaderboard
- * aggregate, the admin dashboard roll-ups, several compare-and-set updates —
+ * The query layer contains a number of hand-written statements, the leaderboard
+ * aggregate, the admin dashboard roll-ups, several compare-and-set updates
  * that are clearer as SQL than as query-builder chains, and that were previously
  * issued through `better-sqlite3`'s `prepare(...).all(...)`. That API does not
  * exist on D1, so they are routed through `db.all/get/run(sql)` instead, which
@@ -341,7 +341,7 @@ export async function runAtomic(
  * Parameters stay bound: each `?` becomes an interpolated `sql` placeholder, so
  * values are never concatenated into the statement text. The count check turns a
  * placeholder/argument mismatch into an immediate, named error rather than a
- * confusing bind failure deeper in the driver — worth having, because these
+ * confusing bind failure deeper in the driver, worth having, because these
  * statements are edited by hand.
  */
 function toSql(query: string, params: readonly unknown[]): SQL {

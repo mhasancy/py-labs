@@ -1,29 +1,21 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BookOpenCheck, Clock3, Layers3, Trophy } from "lucide-react";
 import { ReviewSession } from "@/components/review-session";
-import {
-  Badge,
-  ButtonLink,
-  Card,
-  EmptyState,
-  PageHeader,
-  Stat,
-} from "@/components/ui";
+import { ButtonLink, EmptyState } from "@/components/ui";
+import { PageHero, Pointer, SectionHead, StatStrip } from "@/components/run-it";
 import { dueAssessmentReviews } from "@/lib/assessment";
 import { reviewStats } from "@/db/queries/learning";
+import { formatDateTime } from "@/lib/date";
 import { intervalLabel, MASTERED_BOX } from "@/lib/review";
 import { requireUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Spaced Memory Review",
+  title: "Spaced memory review",
   description:
     "Revisit missed questions with a simple spaced-repetition schedule.",
 };
 
-import { formatDateTime } from "@/lib/date";
-
-const formatDue = (stamp: number | null) => formatDateTime(stamp, "—");
+const formatDue = (stamp: number | null) => formatDateTime(stamp, "-");
 
 export default async function ReviewPage() {
   let user;
@@ -37,9 +29,7 @@ export default async function ReviewPage() {
   }
 
   const [stats, cards] = await Promise.all([reviewStats(user.id), dueAssessmentReviews(user.id)]);
-  const intervals = Array.from({ length: MASTERED_BOX + 1 }, (_, box) =>
-    intervalLabel(box),
-  ).join(" → ");
+  const boxes = Array.from({ length: MASTERED_BOX + 1 }, (_, box) => intervalLabel(box));
   const nextCardCopy = stats.nextDueAt
     ? `Your next card returns ${formatDue(stats.nextDueAt)}.`
     // queueMissedQuestions makes a new card due immediately, so telling people
@@ -47,101 +37,78 @@ export default async function ReviewPage() {
     : "Miss a question in a lesson quiz and it appears here straight away, ready to answer.";
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <PageHeader
-        eyebrow="Leitner Recall System"
-        title="Spaced Memory Review"
-        lead="Review cards are created from missed lesson-quiz, module-exam and final-exam questions, then return at useful intervals."
+    <div className="page-stack">
+      <div className="space-y-block">
+        <PageHero
+          id="review-title"
+          title="Spaced memory review"
+          lede="Questions you missed in a quiz or an exam come back here, just before you would forget them."
+        />
+        {cards.length ? (
+          <section id="review-session" aria-label="Review session" className="max-w-4xl scroll-mt-20">
+            <ReviewSession cards={cards} />
+          </section>
+        ) : (
+          <EmptyState
+            title="Nothing is due right now"
+            body={nextCardCopy}
+            action={
+              <ButtonLink href="/quizzes">
+                <Pointer /> Browse quizzes
+              </ButtonLink>
+            }
+          />
+        )}
+      </div>
+
+      <StatStrip
+        label="Review statistics"
+        testId="review-due-panel"
+        stats={[
+          { label: "Due now", value: stats.due, hint: "Ready for recall" },
+          { label: "Tracked cards", value: stats.total, hint: "Missed quiz questions" },
+          { label: "Mastered", value: stats.mastered, hint: "At the longest interval" },
+          { label: "Next card", value: <span className="text-base">{formatDue(stats.nextDueAt)}</span>, hint: "Your next scheduled review" },
+        ]}
       />
 
-      <section
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        aria-label="Review statistics"
-      >
-        <Stat label="Due now" value={stats.due} hint="Ready for recall" />
-        <Stat
-          label="Tracked cards"
-          value={stats.total}
-          hint="Missed quiz questions"
-        />
-        <Stat
-          label="Mastered"
-          value={stats.mastered}
-          hint="At the longest interval"
-        />
-        <Stat
-          label="Next card"
-          value={formatDue(stats.nextDueAt)}
-          hint="Your next scheduled review"
-        />
+      <section aria-labelledby="review-schedule" className="frame gap-y-block">
+        <div className="lg:col-span-6">
+          <SectionHead
+            id="review-schedule"
+            title="How the schedule works"
+            lede={`A missed question starts again at ${intervalLabel(0)}. Each correct recall moves it one box on, so the wait grows. A wrong answer returns it to the first box.`}
+          />
+          <p className="mt-4 max-w-2xl text-base text-muted-foreground">
+            The schedule follows evidence that spreading practice supports lasting retention. Read{" "}
+            <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/">
+              Latimier et al.
+            </a>{" "}
+            on spacing schedules and{" "}
+            <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3983480/">
+              Pastötter &amp; Bäuml
+            </a>{" "}
+            on retrieval practice.
+          </p>
+        </div>
+        {/* The ladder: each box waits longer than the one before it, drawn as a longer line. */}
+        <ol className="lines lg:col-span-6" aria-label="Review boxes" data-testid="review-boxes">
+          {boxes.map((label, box) => (
+            <li key={box} className="line items-center" data-state={box === MASTERED_BOX ? "done" : undefined}>
+              <span className="line-no">{box + 1}</span>
+              <div className="flex items-center gap-4 py-3">
+                <span className="w-20 shrink-0 text-base font-semibold tabular-nums">{label}</span>
+                <span
+                  className={box === MASTERED_BOX ? "h-2 rounded-xs bg-primary" : "h-2 rounded-xs bg-border"}
+                  style={{ width: `${8 + (box / MASTERED_BOX) * 60}%` }}
+                  aria-hidden="true"
+                />
+                {box === MASTERED_BOX ? <span className="text-base font-semibold text-primary-text">Mastered</span> : null}
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
-
-      {cards.length ? (
-        <section aria-label="Review session">
-          <ReviewSession cards={cards} />
-        </section>
-      ) : (
-        <EmptyState
-          title="Nothing is due right now"
-          body={nextCardCopy}
-          action={
-            <ButtonLink href="/quizzes" size="sm">
-              Browse quizzes
-            </ButtonLink>
-          }
-        />
-      )}
-
-      <Card className="p-5 sm:p-6">
-        <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-accent p-2 text-primary">
-            <Clock3 size={18} />
-          </div>
-          <div className="min-w-0">
-            <Badge tone="primary">How the schedule works</Badge>
-            <h2 className="mt-3 text-xl font-semibold">A small box ladder</h2>
-            <p className="mt-2 text-sm text-muted-fg">
-              Missed questions start again at {intervalLabel(0)}. Each correct
-              recall advances one box, widening the wait from {intervals}; an
-              incorrect answer returns it to the first box.
-            </p>
-            <p className="mt-3 text-sm text-muted-fg">
-              The schedule follows evidence that spreading practice supports
-              lasting retention. Read{" "}
-              <a
-                className="font-medium text-primary underline underline-offset-2"
-                href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/"
-              >
-                Latimier et al.
-              </a>{" "}
-              on spacing schedules and{" "}
-              <a
-                className="font-medium text-primary underline underline-offset-2"
-                href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3983480/"
-              >
-                Pastötter &amp; Bäuml
-              </a>{" "}
-              on retrieval practice.
-            </p>
-          </div>
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg bg-bg-subtle p-3">
-            <BookOpenCheck size={17} className="text-primary" />
-            <p className="mt-2 text-sm font-medium">Recall, not rereading</p>
-          </div>
-          <div className="rounded-lg bg-bg-subtle p-3">
-            <Layers3 size={17} className="text-primary" />
-            <p className="mt-2 text-sm font-medium">
-              One predictable box at a time
-            </p>
-          </div>
-          <div className="rounded-lg bg-bg-subtle p-3">
-            <Trophy size={17} className="text-primary" />
-            <p className="mt-2 text-sm font-medium">Long waits mark mastery</p>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }

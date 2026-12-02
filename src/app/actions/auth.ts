@@ -3,7 +3,7 @@
 /**
  * Auth server actions.
  *
- * Accounts are created with a unique username and a password — no email
+ * Accounts are created with a unique username and a password, no email
  * required. After signup a member may optionally add a recovery path on
  * /account: link Google (verified email) and/or a phone number that can
  * receive one-time codes. The browser never sees a fetch: React posts the
@@ -12,7 +12,9 @@
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { signOut as leanSignOut } from "./sign-out";
 import { eraseOwnAccount } from "@/lib/account-erasure";
 import { errorCode, logEvent } from "@/lib/observability";
 import { normalizeDisplayName } from "@/lib/names";
@@ -65,7 +67,7 @@ import {
 import { deleteOtherSessionsForUser } from "@/db/queries/sessions";
 import {
   logActivity,
-} from "@/db/queries/learning";
+} from "@/db/queries/activity";
 import {
   hashPassword,
   passwordHashNeedsUpgrade,
@@ -101,8 +103,6 @@ import {
   securityQuestionPrompt,
   validSecurityAnswer,
 } from "@/lib/security-questions";
-import { awardOneTimeReward, checkAndApplyNameChange } from "@/lib/xp/service";
-import { ONE_TIME_REWARDS, validateNameMeaningfulness } from "@/lib/xp/contracts";
 
 const firstIssue = (error: { issues: { message: string }[] }) =>
   error.issues[0]?.message ?? "Please check the form and try again.";
@@ -132,14 +132,22 @@ export async function deleteAccount(_previous: unknown, formData: FormData): Pro
 /**
  * Public sign-up: unique username + display name + password.
  *
- * New accounts are always learners — only ADMIN_EMAIL may hold the admin role,
+ * New accounts are always learners, only ADMIN_EMAIL may hold the admin role,
  * and that account is provisioned by the seed script or Google linking.
  */
+const TURNSTILE_FAILED: AuthActionResult = { ok: false, message: "Please complete the verification check and try again." };
+/** Bot check; a no-op unless a Turnstile site key is configured. Runs after the cheap rate limit, before any hashing. */
+async function turnstilePassed(formData: FormData): Promise<boolean> {
+  const ip = (await headers()).get("cf-connecting-ip") ?? undefined;
+  return verifyTurnstile(formData.get("cf-turnstile-response"), ip);
+}
+
 export async function signUp(
   _prev: unknown,
   formData: FormData,
 ): Promise<AuthActionResult> {
   if (!await enforceRateLimit("signup", String(formData.get("username") ?? ""))) return { ok: false, message: "Please wait before trying again." };
+  if (!await turnstilePassed(formData)) return TURNSTILE_FAILED;
   try {
     const parsed = signupSchema.safeParse({
       username: formData.get("username"),
@@ -150,14 +158,6 @@ export async function signUp(
     if (!parsed.success) return { ok: false, message: firstIssue(parsed.error) };
 
     const { username, name, password } = parsed.data;
-
-    const nameValidation = validateNameMeaningfulness(name);
-    if (!nameValidation.valid && nameValidation.isForbidden) {
-      return {
-        ok: false,
-        message: nameValidation.reason ?? "Please provide your real first and last name.",
-      };
-    }
 
     if (await getUserByUsername(username)) {
       return {
@@ -173,13 +173,11 @@ export async function signUp(
     });
     await logActivity(user.id, "signup", username);
     await startSession(user.id);
-    // New IDs land on Account first: that page carries the recovery-method
-    // notice, so adding a phone or Google is one obvious next step. Someone sent
-    // to sign-up from a page that needed an ID goes back to that page instead —
-    // the form carries the same hidden `next` field sign-in uses, and it was
-    // being ignored here, dropping people on Account with no way back to what
-    // they were doing.
-    const redirectTo = safeInternalDestination(formData.get("next"), "/account");
+    // New IDs land on the dashboard: the first lesson is the next step, and the
+    // recovery-method notice stands there as one line. Someone sent to sign-up
+    // from a page that needed an ID goes back to that page instead: the form
+    // carries the same hidden `next` field sign-in uses.
+    const redirectTo = safeInternalDestination(formData.get("next"), "/dashboard");
 
     // Hydrated `useActionState` submissions receive a normal HTTP 200 action
     // response. Returning the destination lets the client deliberately perform
@@ -214,6 +212,7 @@ export async function signIn(
     // Keyed on the resolved account, so aliases share one budget. Checked
     // before the password hash is computed.
     if (!await enforceRateLimit("login", accountRateKey(user, parsed.data.identity))) return { ok: false, message: "Please wait before trying again." };
+    if (!await turnstilePassed(formData)) return TURNSTILE_FAILED;
     // One message for both branches: revealing whether an identifier exists
     // would let anyone probe which usernames are registered.
     if (
@@ -272,12 +271,9 @@ export async function signIn(
   }
 }
 
+/** Implementation is in ./sign-out so the shared nav does not import this module. */
 export async function signOut(): Promise<void> {
-  const store = await cookies();
-  store.delete("pylabs_require_password_upgrade");
-  await endSession();
-  revalidatePath("/", "layout");
-  redirect("/");
+  await leanSignOut();
 }
 
 export async function changePassword(
@@ -340,7 +336,7 @@ export async function startPhoneVerification(
     return {
       ok: false,
       stage: "error",
-      message: "That verified number already belongs to another MahadiLabs ID.",
+      message: "That verified number already belongs to another PyLabs ID.",
     };
   }
 
@@ -349,7 +345,7 @@ export async function startPhoneVerification(
   try {
     await sendSms(
       phone,
-      `MahadiLabs code: ${code}. Verify this number within 10 minutes.`,
+      `PyLabs code: ${code}. Verify this number within 10 minutes.`,
     );
   } catch {
     await invalidateSmsProof(me.id, hashCode(code), "verification");
@@ -406,7 +402,7 @@ export async function confirmPhoneVerification(
     await burnPhoneVerificationCode(record.id);
     return {
       ok: false,
-      message: "That verified number already belongs to another MahadiLabs ID.",
+      message: "That verified number already belongs to another PyLabs ID.",
     };
   }
   if (!await verifyPhoneWithOtp(me.id, hashCode(code))) {
@@ -416,13 +412,11 @@ export async function confirmPhoneVerification(
     };
   }
   await logActivity(me.id, "phone-verified", "");
-  const phoneXp = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_PHONE_VERIFIED, 10, "Phone number verified");
   revalidatePath("/account");
   revalidatePath("/dashboard");
   return {
     ok: true,
     message: `Verified. Recovery codes can now go to ${maskPhone(record.phone)}.`,
-    xpAwarded: phoneXp.awarded ? 10 : 0,
   };
 }
 
@@ -439,19 +433,18 @@ export async function removeMyPhone(): Promise<FormResult> {
 /* ------------------------------------------------------ profile: identity */
 
 /**
- * Updates the display name — the one identity field a member may edit. The
+ * Updates the display name, the one identity field a member may edit. The
  * username is the permanent login and the email (when linked) is managed by
  * Google, so neither appears here by design.
  */
 export async function updateMyProfile(
   _prev: unknown,
   formData: FormData,
-): Promise<FormResult & { requiresConfirmation?: boolean; xpDelta?: number }> {
+): Promise<FormResult> {
   const me = await requireUser();
   if (!await enforceRateLimit("profile", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const name = normalizeDisplayName(String(formData.get("name") ?? ""));
   const school = String(formData.get("school") ?? "").trim();
-  const forceProceed = formData.get("forceProceed") === "1";
   if (name.length < 4 || name.length > 30) {
     return {
       ok: false,
@@ -462,14 +455,7 @@ export async function updateMyProfile(
     return { ok: false, message: "School names can be up to 60 characters." };
   }
 
-  const nameCheck = await checkAndApplyNameChange(me.id, { name, forceProceed });
-  if (!nameCheck.ok) {
-    return {
-      ok: false,
-      requiresConfirmation: nameCheck.requiresConfirmation,
-      message: nameCheck.message ?? "Changing to a non-meaningful name will deduct 20 XP immediately plus an ongoing -5 XP/day penalty.",
-    };
-  }
+  // A name change never moves XP (XP_SEASONS_PLAN.md: no penalties).
 
   await setUserProfile(me.id, { name, school: school || null });
   await setForceNameChange(me.id, false);
@@ -477,15 +463,7 @@ export async function updateMyProfile(
   revalidatePath("/account");
   revalidatePath("/dashboard");
   revalidatePath("/", "layout");
-  return {
-    ok: true,
-    xpDelta: nameCheck.xpDelta,
-    message: nameCheck.xpDelta > 0
-      ? `Profile updated! You earned +${nameCheck.xpDelta} XP for setting a meaningful name.`
-      : nameCheck.xpDelta < 0
-        ? `Profile updated. ${nameCheck.xpDelta} XP was deducted for a non-meaningful name.`
-        : "Profile updated.",
-  };
+  return { ok: true, message: "Profile updated." };
 }
 
 /** Sets or removes two hashed security-question answers. */
@@ -542,14 +520,9 @@ export async function updateMySecurityQuestions(
   ]);
   await clearSecurityRecoveryFailures(me.id);
   await logActivity(me.id, "security-questions-set", "2 questions");
-  const secXp = await awardOneTimeReward(me.id, ONE_TIME_REWARDS.ACTION_SECURITY_QUESTIONS, 10, "Security questions configured");
   revalidatePath("/account");
   revalidatePath("/dashboard");
-  return {
-    ok: true,
-    message: "Two security questions are ready for recovery.",
-    xpAwarded: secXp.awarded ? 10 : 0,
-  };
+  return { ok: true, message: "Two security questions are ready for recovery." };
 }
 
 /* ------------------------------------------------------- password recovery */
@@ -672,7 +645,7 @@ export async function sendRecoveryPhoneCode(
   const code = generateOtp();
   await createRecoveryCode(user.id, hashCode(code), OTP_TTL_MS);
   try {
-    await sendSms(user.phone, `MahadiLabs code: ${code}. It expires in 10 minutes.`);
+    await sendSms(user.phone, `PyLabs code: ${code}. It expires in 10 minutes.`);
   } catch {
     await invalidateSmsProof(user.id, hashCode(code), "recovery");
     return {
@@ -920,12 +893,14 @@ export async function signOutAllDevices(): Promise<void> {
 
 /**
  * Signs out of all sessions except the current browser session.
- * Fixes multi-device timer pauses while keeping the learner signed in.
+ * Keeps the learner signed in on this browser.
  */
 export async function signOutOtherDevices(): Promise<{ ok: boolean; count?: number; message?: string }> {
   try {
-    const me = await requireUser();
-    const token = await currentSessionToken();
+    const [me, token] = await Promise.all([
+      requireUser(),
+      currentSessionToken(),
+    ]);
     if (!token) {
       return { ok: false, message: "No active session found." };
     }

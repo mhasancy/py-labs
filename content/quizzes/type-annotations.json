@@ -2,214 +2,178 @@
   "lessonId": "type-annotations",
   "questions": [
     {
-      "q": "What PEP introduced function type annotations to Python?",
+      "id": "type-annotations-q1",
+      "q": "What does Python do when a function annotated with x: int is called with a string?",
       "options": [
-        "PEP 484",
-        "PEP 8",
-        "PEP 257",
-        "PEP 634"
-      ],
-      "answer": 0,
-      "explain": "PEP 484 (Python 3.5) standardized type hints and annotations.",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "type-annotations-q1"
-    },
-    {
-      "q": "Does CPython enforce type annotations at runtime and crash on type mismatches?",
-      "options": [
-        "Yes, Python is now statically compiled",
-        "No, type hints are purely informational metadata ignored by CPython at runtime",
-        "Only in functions with return",
-        "Only for integers"
+        "Raises TypeError",
+        "Runs the function with the string; annotations are not enforced",
+        "Converts the string to an int",
+        "Refuses to define the function"
       ],
       "answer": 1,
-      "explain": "Python remains dynamically typed; type hints are metadata used by linters/IDEs (mypy, pyright).",
+      "explain": "Annotations are hints for people and tools; the interpreter does not check them.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "type-annotations-q2"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))</pre>",
+      "id": "type-annotations-q2",
+      "q": "Which line annotates a function that takes a str and returns an int?",
       "options": [
-        "23",
-        "int",
-        "5",
-        "None"
+        "def count(str text) int:",
+        "def count(text -> str): int",
+        "def count(text: str) -> int:",
+        "def count(text: str): -> int"
       ],
       "answer": 2,
-      "explain": "add(2, 3) executes normally, returning 5.",
+      "explain": "Parameters use name: type and the return type goes after -> before the colon.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "type-annotations-q3"
+      "kind": "syntax"
     },
     {
-      "q": "In Python 3.10+, which operator represents union types (e.g. integer OR string)?",
-      "options": [
-        "int || str",
-        "Union[int, str] only",
-        "int or str",
-        "int | str"
-      ],
-      "answer": 3,
-      "explain": "Python 3.10 introduced the pipe syntax for unions: int | str.",
+      "id": "type-annotations-q3",
+      "q": "True or false: dict[str, int] describes a dictionary with string keys and integer values.",
+      "answer": true,
+      "explain": "The first type in the brackets is the keys', the second the values'.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "type-annotations-q4"
+      "kind": "true-false"
     },
     {
-      "q": "What attribute on a function stores its defined type annotations dictionary?",
-      "options": [
-        "func.__annotations__",
-        "func.__types__",
-        "func.__hints__",
-        "func.__doc__"
-      ],
-      "answer": 0,
-      "explain": "Python stores type annotations in the __annotations__ dictionary attribute.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "type-annotations-q5"
-    },
-    {
-      "q": "What does this print?<pre>def greet(name: str) -> str:\n    return f\"Hi {name}\"\nprint(greet.__annotations__[\"return\"])</pre>",
-      "options": [
-        "str",
-        "<class 'str'>",
-        "name",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "greet.__annotations__['return'] evaluates to the str class object (<class 'str'>).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "type-annotations-q6"
-    },
-    {
-      "q": "Which line has a bug when annotating an optional value in Python 3.9 using the typing module?",
-      "options": [
-        "from typing import Optional; x: Optional[int] = None",
-        "from typing import Union; x: Union[int, None] = None",
-        "from typing import Maybe; x: Maybe[int] = None",
-        "x: int | None = None"
-      ],
-      "answer": 2,
-      "explain": "The typing module has Optional, not Maybe.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "type-annotations-q7"
-    },
-    {
-      "q": "What does this print?<pre>def square(n: float) -> float:\n    return n * n\nprint(square(4))</pre>",
+      "id": "type-annotations-q4",
+      "q": "What does this print?<pre>def shout(text: str) -> str:\n    return text * 2\n\nprint(shout(4))</pre>",
       "options": [
         "None",
-        "16.0",
-        "square",
-        "16"
+        "44",
+        "TypeError",
+        "8"
       ],
       "answer": 3,
-      "explain": "Passing int 4 returns 4 * 4 = 16 (Python does not force float conversion at runtime).",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "type-annotations-q8"
+      "explain": "Python ignores the annotation and computes 4 * 2.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "Which type from the typing module represents a function signature taking two ints and returning bool?",
+      "id": "type-annotations-q5",
+      "q": "What does this print?<pre>def f(a: int, b: str = 'x') -> bool:\n    return True\n\nprint(list(f.__annotations__))</pre>",
       "options": [
-        "Callable[[int, int], bool]",
-        "Function[[int, int], bool]",
-        "Callback(int, int, bool)",
-        "Method[int, int, bool]"
+        "['a', 'b', 'return']",
+        "['a', 'b']",
+        "['int', 'str', 'bool']",
+        "[]"
       ],
       "answer": 0,
-      "explain": "Callable[[ParamTypes...], ReturnType] annotates callable objects.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "type-annotations-q9"
+      "explain": "__annotations__ holds a key for each annotated parameter plus 'return'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>x: int = 10\nx = \"ten\"\nprint(x)</pre>",
+      "id": "type-annotations-q6",
+      "q": "This crashes with AttributeError: 'NoneType' object has no attribute 'title'. Which line is the bug?<pre>def city_of(user: str) -> str | None:\n    return {'ana': 'lisbon'}.get(user)\n\nprint(city_of('ben').title())</pre>",
       "options": [
-        "TypeError",
-        "ten",
-        "10",
-        "None"
+        "def city_of(user: str) -> str | None:",
+        "    return {'ana': 'lisbon'}.get(user)",
+        "print(city_of('ben').title())",
+        "There is no bug"
+      ],
+      "answer": 2,
+      "explain": "The annotation warned the result can be None; the caller must check before calling .title().",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "type-annotations-q7",
+      "q": "What does this print?<pre>from dataclasses import dataclass\n\n@dataclass\nclass P:\n    name: str\n    qty: int = 1\n\nprint(P('pen'))</pre>",
+      "options": [
+        "P('pen')",
+        "P(name='pen', qty=1)",
+        "<P object>",
+        "TypeError"
       ],
       "answer": 1,
-      "explain": "CPython does not enforce variable annotations at runtime; reassigning to string prints 'ten'.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "type-annotations-q10"
+      "explain": "dataclass reads the annotated fields to write __init__ and __repr__, using the default qty of 1.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "type-annotations-q8",
+      "q": "Which annotations describe a value that might be missing? Choose all that apply.",
+      "options": [
+        "int | None",
+        "Optional[int]",
+        "int",
+        "list[int]"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "Both spellings mean an int or None; int alone and list[int] say nothing about None.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "type-annotations-q9",
+      "q": "Fill the blank so the annotation says rule takes one int and returns an int, and the program prints [2, 4].",
+      "code": "from collections.abc import Callable\n\ndef apply(xs: list[int], rule: ____[[int], int]) -> list[int]:\n    return [rule(x) for x in xs]\n\nprint(apply([1, 2], lambda x: x * 2))",
+      "answer": [
+        "Callable"
+      ],
+      "output": "[2, 4]",
+      "explain": "Callable[[int], int] describes a function taking one int and returning an int.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "type-annotations-q10",
+      "q": "What is the main way annotations catch bugs?",
+      "options": [
+        "Python raises errors at runtime for wrong types",
+        "They make the code compile to machine code",
+        "Type checkers and editors compare calls with the annotations before the code runs",
+        "They convert values automatically"
+      ],
+      "answer": 2,
+      "explain": "Tools such as mypy and pyright read annotations and report mismatches without running the program.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "type-annotations-q11",
-      "q": "Does CPython validate or enforce type annotations during program execution?",
-      "options": [
-        "Yes, passing an incorrect type immediately raises a TypeError",
-        "No, CPython treats type annotations as non-enforcing metadata stored in __annotations__; static type checkers like mypy or pyright must be used for verification",
-        "Only in production mode (-O)",
-        "Only if the typing module is imported"
+      "q": "Put the lines in order so the program prints ['c'].",
+      "lines": [
+        "def rest[T](items: list[T]) -> list[T]:",
+        "    return items[1:]",
+        "letters: list[str] = rest(['a', 'b', 'c'])",
+        "print(rest(letters))"
       ],
-      "answer": 1,
-      "explain": "Python remains a dynamically typed language. CPython compiles annotations into metadata without executing runtime type enforcement.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "['c']",
+      "explain": "The generic function must be defined, with its body indented, before either call; the first call drops a and the second drops b.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "type-annotations-q12",
-      "q": "What does @typing.runtime_checkable accomplish when decorating a typing.Protocol class?",
-      "options": [
-        "It compiles the Protocol to C code",
-        "It allows isinstance() and issubclass() to inspect whether an object structurally satisfies the methods defined in the Protocol at runtime",
-        "It prevents subclasses from overriding methods",
-        "It disables duck typing"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "def f(x: int) -> int:\n    return x\nprint(f('7'))",
+          "output": "7"
+        },
+        {
+          "code": "def f(x: int) -> int:\n    return x\nprint(f.__annotations__['x'].__name__)",
+          "output": "int"
+        },
+        {
+          "code": "def f(x: list[int]) -> None:\n    pass\nprint(f([1]))",
+          "output": "None"
+        },
+        {
+          "code": "x: int = 'oops'\nprint(type(x).__name__)",
+          "output": "str"
+        }
       ],
-      "answer": 1,
-      "explain": "@runtime_checkable enables runtime structural checking: isinstance(obj, MyProtocol) verifies that obj defines all required methods.",
+      "explain": "The string passes through unchanged; the stored annotation is the int class; a function returning nothing prints None; a variable annotation does not stop a str being assigned.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q13",
-      "q": "What is the modern Python 3.10+ syntax for typing.Optional[str]?",
-      "options": [
-        "str or None",
-        "str | None",
-        "Optional(str)",
-        "?str"
-      ],
-      "answer": 1,
-      "explain": "PEP 604 introduced the union operator | in Python 3.10, allowing str | None as a clean alternative to Optional[str].",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q14",
-      "q": "How did PEP 585 in Python 3.9 modernize collection generics?",
-      "options": [
-        "It deprecated all collections",
-        "It allowed using standard built-in types (list[int], dict[str, int]) as generics without importing List or Dict from typing",
-        "It forced all lists to be statically sized",
-        "It removed tuples from the language"
-      ],
-      "answer": 1,
-      "explain": "PEP 585 enabled built-in collection types (list, dict, set, tuple) to support direct generic subscripting.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "type-annotations-q15",
-      "q": "What does this code print?<pre>def compute(a: int) -> int:\n    return a * 2\nprint(compute.__annotations__['a'] is int)</pre>",
-      "options": [
-        "False",
-        "True",
-        "TypeError",
-        "None"
-      ],
-      "answer": 1,
-      "explain": "The __annotations__ dictionary maps parameter names and 'return' to their annotated type objects, so compute.__annotations__['a'] is int evaluates to True.",
-      "difficulty": "easy",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

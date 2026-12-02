@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * What a visitor sees before signing in: the marketing page, the course
- * outline, search, the exams, and the edges — an unknown address, and the
+ * outline, search, the exams, and the edges, an unknown address, and the
  * routes that hold nothing but a redirect for someone with no session.
  *
  * The header collapses its learning links into a drawer below lg (1024px);
@@ -36,15 +36,38 @@ test("a visitor is offered an account rather than a dashboard", async ({
   await expect(page.getByTestId("button-logout")).toHaveCount(0);
 });
 
-test("the course outline reaches a lesson through its module", async ({
+test("the course picker shows every course open, and what each one builds on", async ({ page }) => {
+  await page.goto("/courses");
+  await expect(page.getByRole("heading", { name: "Choose a course", level: 1 })).toBeVisible();
+  for (const id of ["python-foundations-v1", "practical-python-v1", "python-in-depth-v1"]) {
+    await expect(page.getByTestId(`course-card-${id}`)).not.toContainText("Coming soon");
+  }
+  await expect(page.getByTestId("course-card-practical-python-v1")).toContainText("Builds on Python Foundations.");
+  await page.getByTestId("button-open-course-python-foundations-v1").click();
+  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
+});
+
+test("old Course address lands on Foundations, and the removed course is 404", async ({ page }) => {
+  await page.goto("/course");
+  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
+  const response = await page.goto("/course/python-from-scratch-v1");
+  expect(response?.status()).toBe(404);
+});
+
+test("a merged lesson's old address lands on the lesson that absorbed it", async ({ page }) => {
+  await page.goto("/lesson/syntax-comments");
+  await expect(page).toHaveURL(/\/lesson\/first-program$/);
+});
+
+test("the course page reaches a lesson through its module", async ({
   page,
 }) => {
-  await page.goto("/course");
+  await page.goto("/course/python-foundations-v1");
   await expect(
-    page.getByRole("heading", { name: "Course Curriculum & Outline", level: 1 }),
+    page.getByRole("heading", { name: "Python Foundations", level: 1 }),
   ).toBeVisible();
 
-  // Six modules, each with its own exam, and every lesson linked by id.
+  // Every module has its own exam, and every lesson is linked by id.
   await expect(page.getByTestId("button-module-exam-basics")).toBeVisible();
   await expect(page.getByTestId("link-lesson-what-is-python")).toBeVisible();
 
@@ -57,12 +80,12 @@ test("the course outline reaches a lesson through its module", async ({
 
 test("a module page collects its lessons and its exam", async ({ page }) => {
   await page.goto("/module/basics");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/basics/i);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Getting Started");
   await expect(page.getByTestId("button-module-exam")).toBeVisible();
   await page.getByTestId("button-module-exam").click();
   await expect(page).toHaveURL(/\/exam\/module\/basics$/);
   // Exams are graded on the server, so a visitor is asked to sign in first.
-  await expect(page.getByTestId("quiz-locked")).toBeVisible();
+  await expect(page.getByTestId("quiz-signin")).toBeVisible();
 });
 
 test("the quiz hub leads to a lesson quiz and to the final exam", async ({
@@ -70,26 +93,28 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
 }) => {
   await page.goto("/quizzes");
   await expect(
-    page.getByRole("heading", { name: "Quizzes & Examinations", level: 1 }),
+    page.getByRole("heading", { name: "Quizzes and exams", level: 1 }),
   ).toBeVisible();
 
-  // A visitor's lesson quiz link signs them in first and comes back to it.
-  const quizSignIn = `/signin?next=${encodeURIComponent("/quiz/first-program")}`;
-  await page.locator(`a[href="${quizSignIn}"]`).first().click();
-  await expect(page).toHaveURL(quizSignIn);
+  const quizPath = "/quiz/first-program";
+  await page.locator(`a[href="${quizPath}"]`).first().click();
+  await expect(page).toHaveURL(quizPath);
+  await expect(page.getByTestId("quiz-signin")).toBeVisible();
 
-  // The final exam button does the same for a visitor.
   await page.goto("/quizzes");
-  await page.getByTestId("button-final-exam").click();
-  await expect(page).toHaveURL(/\/signin\?next=(\/|%2F)exam(\/|%2F)final$/);
+  const finalPath = "/exam/final/python-foundations-v1";
+  await page.getByTestId("final-exam-python-foundations-v1").getByTestId("button-final-exam").click();
+  await expect(page).toHaveURL(finalPath);
+  await page.getByTestId("quiz-signin").getByRole("link", { name: "Sign in to start exam" }).click();
+  await expect(page).toHaveURL(`/signin?next=${encodeURIComponent(finalPath)}`);
   await expect(page.getByRole("heading", { name: "Welcome back", level: 1 })).toBeVisible();
 });
 
 test("an exam is locked to visitors and issues no questions", async ({
   page,
 }) => {
-  await page.goto("/exam/final");
-  const locked = page.getByTestId("quiz-locked");
+  await page.goto("/exam/final/python-foundations-v1");
+  const locked = page.getByTestId("quiz-signin");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: /^Sign in to start exam$/ })).toHaveAttribute(
     "href",
@@ -156,7 +181,7 @@ test("an unknown address offers a way back into the course", async ({
   await expect(
     page.getByRole("heading", { name: "That page is not here" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /Browse the course/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Browse courses/i })).toBeVisible();
 });
 
 test("every private route sends a visitor to sign in and remembers where they were going", async ({
@@ -171,7 +196,6 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/account",
     "/review",
     "/notes",
-    "/bookmarks",
     "/certificate",
     "/files",
   ]) {
@@ -194,13 +218,13 @@ test("the burger drawer carries the learning links at this width", async ({
   await drawer.click();
 
   // The drawer is a native details element, so its contents are one group.
-  // It replaces the whole primary nav at this width, Practice and Playground
-  // included, since those inline links are hidden below lg.
+  // It replaces the whole top level and the More menu at this width, since
+  // those inline links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Course", "Practice", "Playground", "Quizzes", "Flashcards", "Reference"]) {
+  for (const label of ["Courses", "Lab", "Quiz", "Leaderboard", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
-  await expect(page.getByTestId("link-practice")).toBeHidden();
+  await expect(page.getByTestId("link-lab")).toBeHidden();
   await expect(page.getByTestId("menu-panel")).toHaveCSS("overflow-y", "auto");
   // Signed out, the drawer ends in a way back to sign-in rather than a sign-out
   // control for a session that does not exist.
@@ -216,10 +240,26 @@ test("the burger drawer carries the learning links at this width", async ({
 test("lesson code samples become editors on the client", async ({ page }) => {
   await page.goto("/lesson/first-program");
   // Runnable samples are plain pre blocks until CodeMirror is fetched from the
-  // CDN and mounted, which is also what makes them editable and runnable.
+  // CDN and mounted, which is also what makes them editable and runnable. Each
+  // is built only when near the screen (buildWhenNear), so scroll to the first.
+  await page.locator("[data-python-editor]").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".CodeMirror").first()).toBeVisible({
     timeout: 60_000,
   });
   await expect(page.getByTestId("button-run").first()).toBeVisible();
   await expect(page.getByTestId("button-copy").first()).toBeVisible();
+});
+
+test("Pause motion in the footer rests the page and survives a reload", async ({ page }) => {
+  await page.goto("/");
+  const pause = page.getByTestId("button-pause-motion");
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await pause.click();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  // The server reads the cookie, so the first byte already rests.
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await page.getByTestId("button-pause-motion").click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", "off");
 });

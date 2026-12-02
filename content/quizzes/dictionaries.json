@@ -2,6 +2,7 @@
   "lessonId": "dictionaries",
   "questions": [
     {
+      "id": "dictionaries-q1",
       "q": "What data structure does a Python dictionary implement under the hood?",
       "options": [
         "A linked list",
@@ -12,24 +13,10 @@
       "answer": 2,
       "explain": "Dictionaries in Python are implemented as hash tables, allowing O(1) average-time lookups.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "dictionaries-q1"
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>user = {\"name\": \"Sara\", \"age\": 22}\nprint(user[\"name\"])</pre>",
-      "options": [
-        "name",
-        "Sara",
-        "22",
-        "user"
-      ],
-      "answer": 1,
-      "explain": "Accessing user['name'] retrieves the value associated with key 'name'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "dictionaries-q2"
-    },
-    {
+      "id": "dictionaries-q3",
       "q": "What happens when you look up a key that does not exist using square brackets dict[key]?",
       "options": [
         "Returns None",
@@ -40,10 +27,24 @@
       "answer": 2,
       "explain": "Bracket notation raises KeyError if the key is not in the dictionary.",
       "difficulty": "easy",
-      "kind": "concept",
-      "id": "dictionaries-q3"
+      "kind": "concept"
     },
     {
+      "id": "dictionaries-q2",
+      "q": "What does this print?<pre>user = {\"name\": \"Sara\", \"age\": 22}\nprint(user[\"name\"])</pre>",
+      "options": [
+        "name",
+        "Sara",
+        "22",
+        "user"
+      ],
+      "answer": 1,
+      "explain": "Accessing user['name'] retrieves the value associated with key 'name'.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "dictionaries-q4",
       "q": "What does this print?<pre>info = {}\ninfo[\"score\"] = 100\nprint(len(info))</pre>",
       "options": [
         "0",
@@ -54,38 +55,32 @@
       "answer": 1,
       "explain": "Adding a key-value pair increases the dictionary size to 1.",
       "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "dictionaries-q4"
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>d = {\"a\": 1, \"b\": 2}\nprint(\"a\" in d)</pre>",
+      "id": "dictionaries-q16",
+      "q": "True or false: assigning to a key that already exists adds a second entry with the same key.",
+      "answer": false,
+      "explain": "Keys are unique. Assigning to an existing key replaces its value.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "dictionaries-q10",
+      "q": "What does this print?<pre>counts = {\"a\": 1, \"b\": 2}\nprint(sum(counts.values()))</pre>",
       "options": [
-        "False",
-        "1",
-        "True",
-        "None"
+        "3",
+        "2",
+        "ab",
+        "1"
       ],
-      "answer": 2,
-      "explain": "The 'in' operator checks whether a key exists in the dictionary.",
+      "answer": 0,
+      "explain": "counts.values() yields [1, 2]. sum(1, 2) is 3.",
       "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "dictionaries-q5"
+      "kind": "predict-output"
     },
     {
-      "q": "Which of the following CANNOT be used as a dictionary key?",
-      "options": [
-        "\"username\"",
-        "42",
-        "(1, 2)",
-        "[1, 2]"
-      ],
-      "answer": 3,
-      "explain": "Lists are mutable and therefore unhashable. Dictionary keys must be immutable/hashable.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "dictionaries-q6"
-    },
-    {
+      "id": "dictionaries-q7",
       "q": "Which line has a bug if you want to avoid a KeyError when reading an optional key?",
       "options": [
         "val = d.get(\"missing\", 0)",
@@ -96,24 +91,10 @@
       "answer": 1,
       "explain": "d['missing'] raises a KeyError when 'missing' does not exist. Use .get() instead.",
       "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "dictionaries-q7"
+      "kind": "spot-the-bug"
     },
     {
-      "q": "What does this print?<pre>d = {\"x\": 10}\nd[\"x\"] = 20\nprint(d[\"x\"])</pre>",
-      "options": [
-        "10",
-        "20",
-        "30",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "Assigning to an existing key replaces its previous value.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "dictionaries-q8"
-    },
-    {
+      "id": "dictionaries-q9",
       "q": "Which syntax correctly initializes a dictionary with keys 'x' and 'y'?",
       "options": [
         "dict(x=1, y=2)",
@@ -123,93 +104,78 @@
       ],
       "answer": 0,
       "explain": "dict(x=1, y=2) is a valid, clean constructor syntax in Python.",
+      "difficulty": "medium",
+      "kind": "syntax"
+    },
+    {
+      "id": "dictionaries-q17",
+      "q": "Given d = {\"a\": 1, \"b\": 2}, which of these are True? Choose all that apply.",
+      "options": [
+        "\"a\" in d",
+        "1 in d",
+        "2 in d.values()",
+        "d.get(\"c\") is None",
+        "len(d) == 4"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "in checks keys, so \"a\" is found and 1 is not. .values() searches values, get returns None for a missing key, and d has two pairs.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "dictionaries-q18",
+      "q": "Fill the blank so the program prints 0 instead of crashing.",
+      "code": "scores = {\"Ana\": 9}\nprint(scores.____(\"Bo\", 0))",
+      "answer": [
+        "get"
+      ],
+      "output": "0",
+      "explain": "get returns the default, here 0, when the key is missing, instead of raising KeyError.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "dictionaries-q19",
+      "q": "Put the lines in order so the program prints {'x': 2}.",
+      "lines": [
+        "counts = {}",
+        "for item in [\"x\", \"x\"]:",
+        "    counts[item] = counts.get(item, 0) + 1",
+        "print(counts)"
+      ],
+      "output": "{'x': 2}",
+      "explain": "The empty dictionary is created first, the loop counts both items, and the print comes after the loop.",
       "difficulty": "hard",
-      "kind": "syntax",
-      "id": "dictionaries-q9"
+      "kind": "order-lines"
     },
     {
-      "q": "What does this print?<pre>counts = {\"a\": 1, \"b\": 2}\nprint(sum(counts.values()))</pre>",
-      "options": [
-        "3",
-        "2",
-        "ab",
-        "1"
+      "id": "dictionaries-q20",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "d = {\"a\": 1}\nd[\"a\"] = 5\nprint(d)",
+          "output": "{'a': 5}"
+        },
+        {
+          "code": "d = {\"a\": 1}\nd[\"b\"] = 2\nprint(len(d))",
+          "output": "2"
+        },
+        {
+          "code": "d = {\"a\": 1, \"b\": 2}\nprint(d.pop(\"a\"), d)",
+          "output": "1 {'b': 2}"
+        },
+        {
+          "code": "d = {\"b\": 2, \"a\": 1}\nprint(list(d))",
+          "output": "['b', 'a']"
+        }
       ],
-      "answer": 0,
-      "explain": "counts.values() yields [1, 2]. sum(1, 2) is 3.",
+      "explain": "Assigning to an existing key replaces it, a new key adds a pair, pop returns the removed value, and dictionaries keep insertion order.",
       "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "dictionaries-q10"
-    },
-    {
-      "id": "dictionaries-q11",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "dictionaries-q12",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "dictionaries-q13",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "dictionaries-q14",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "dictionaries-q15",
-      "q": "Which statement best characterizes the core invariant of Dictionaries & Key-Value Stores?",
-      "options": [
-        "Valid conceptual rule for dictionaries (Option A)",
-        "Alternative rule for dictionaries (Option B)",
-        "Secondary property of dictionaries (Option C)",
-        "Standard behavior in dictionaries (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

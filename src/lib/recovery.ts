@@ -34,7 +34,7 @@ export function normalizePhone(raw: string): string | null {
   return `+${digits}`;
 }
 
-/** Last two digits only — enough to recognise the number, useless to an attacker. */
+/** Last two digits only, enough to recognise the number, useless to an attacker. */
 export function maskPhone(phone: string): string {
   const digits = phone.replace(/[^0-9]/g, "");
   return `•••••${digits.slice(-2)}`;
@@ -73,7 +73,7 @@ export function generateOtp(): string {
   return first + rest;
 }
 
-/** Codes are stored hashed, like passwords — a leaked table must not leak codes. */
+/** Codes are stored hashed, like passwords, a leaked table must not leak codes. */
 export function hashCode(code: string): string {
   const pepper = process.env.RECOVERY_PEPPER;
   if (process.env.NODE_ENV === "production" && (!pepper || pepper.length < 32)) throw new Error("RECOVERY_PEPPER is not configured");

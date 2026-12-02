@@ -1,16 +1,12 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { Files, HardDrive, Users } from "lucide-react";
-import {
-  Card,
-  PageHeader,
-  Progress,
-} from "@/components/ui";
+import { Progress } from "@/components/ui";
+import { PageHero, SectionHead } from "@/components/run-it";
 import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
 import { DriveRefresh } from "@/components/drive-refresh";
-import { globalStorageStatus, listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed } from "@/db/queries/files";
+import { listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
 import { currentUser, signInPath } from "@/lib/session";
 import {
   ALLOWED_EXTENSIONS,
@@ -44,7 +40,8 @@ export default async function FilesPage() {
     listFiles(user.id),
     listFilesSharedWithUser(user.id, user.role),
     storageUsed(user.id),
-    globalStorageStatus(),
+    // One indexed read; the full admin storage status would scan every learner's files.
+    uploadAdmissionStatus(),
   ]);
   const files = ownedFiles.map((file) => ({
     id: file.id,
@@ -69,93 +66,73 @@ export default async function FilesPage() {
   const remaining = Math.max(0, MAX_TOTAL_BYTES - used);
   const usedPercent = (used / MAX_TOTAL_BYTES) * 100;
 
-  return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <DriveRefresh />
-      <PageHeader
-        eyebrow="Cloud Storage"
-        title="PyLabs Drive"
-        lead="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
-      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] gap-6 items-stretch">
-        <div className="h-full">
-          <Card className="h-full flex flex-col justify-between space-y-4 hover-lift p-6 border-border/80" data-testid="storage-meter">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
-                    <HardDrive size={18} />
-                  </div>
-                  <h2 className="text-lg font-bold text-fg">Storage Quota</h2>
-                </div>
-                <p className="text-sm font-semibold tabular-nums text-muted-fg">
-                  {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
-                </p>
+  return (
+    <div className="page-stack">
+      <DriveRefresh />
+      <PageHero
+        id="files-title"
+        className="head-wide"
+        title="PyLabs Drive"
+        lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
+        panel={
+          <div data-testid="storage-meter">
+            <p className="text-item tabular-nums">
+              {formatBytes(used)} of {formatBytes(MAX_TOTAL_BYTES)} used
+            </p>
+            <Progress value={usedPercent} label="Storage used" className="mt-2" />
+            {/* The three limits apart, as on the live Drive (owner, 2026-12-01). */}
+            <dl className="mt-3 grid grid-cols-3 gap-x-4 text-base tabular-nums">
+              <div>
+                <dt className="text-sm text-muted-foreground">Files</dt>
+                <dd className="font-semibold">{files.length}</dd>
               </div>
-              <Progress value={usedPercent} label="Storage used" className="progress-shimmer" />
-              <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-              <div className="sm:justify-self-start text-left">
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Files
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">{files.length}</dd>
+              <div>
+                <dt className="text-sm text-muted-foreground">Space left</dt>
+                <dd className="font-semibold">{formatBytes(remaining)}</dd>
               </div>
-              <div className="sm:justify-self-center text-left">
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Space left
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {formatBytes(remaining)}
-                </dd>
-              </div>
-              <div className="sm:justify-self-end text-right">
-                <dt className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-                  Per file
-                </dt>
-                <dd className="mt-1 font-medium tabular-nums">
-                  {formatBytes(MAX_FILE_BYTES)}
-                </dd>
+              <div>
+                <dt className="text-sm text-muted-foreground">Per file</dt>
+                <dd className="font-semibold">{formatBytes(MAX_FILE_BYTES)}</dd>
               </div>
             </dl>
           </div>
+        }
+      />
 
-          <div className="mt-auto pt-3 border-t border-border/60 text-2xs break-words leading-relaxed text-muted-fg">
-            Accepted file types: {ALLOWED_EXTENSIONS.join(" ")}
-          </div>
-          </Card>
-        </div>
-
-        <div className="h-full">
-          <FileUploader
-            maxFileBytes={MAX_FILE_BYTES}
-            maxFileLabel={formatBytes(MAX_FILE_BYTES)}
-            extensions={ALLOWED_EXTENSIONS}
-            isGlobalLimitReached={globalStatus.isExceeded}
-            globalResetDate={globalStatus.resetDateFormatted}
-          />
-        </div>
-      </div>
-
-      <section className="space-y-4">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <Files size={18} className="text-primary" /> Your files
+      {/* One column, as on the live Drive: add a file, then your files, then what is shared with you. */}
+      <section aria-labelledby="files-upload" className="space-y-4">
+        <h2 id="files-upload" className="text-title">
+          Add a file
         </h2>
+        <FileUploader
+          maxFileBytes={MAX_FILE_BYTES}
+          maxFileLabel={formatBytes(MAX_FILE_BYTES)}
+          extensions={ALLOWED_EXTENSIONS}
+          isGlobalLimitReached={globalStatus.isExceeded}
+          globalResetDate={globalStatus.resetDateFormatted}
+        />
+        {/* Always shown, as on the live Drive (owner, 2026-12-01). */}
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold">Accepted file types:</span>{" "}
+          <span className="font-mono text-xs break-words">{ALLOWED_EXTENSIONS.join(" ")}</span>
+        </p>
+      </section>
+
+      <section aria-labelledby="files-yours" className="space-y-4">
+        <SectionHead id="files-yours" title="Your files" />
         <FileList
           files={files}
-          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total, for these types: ${ALLOWED_EXTENSIONS.join(" ")}`}
+          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
         />
       </section>
 
-      <section className="space-y-4" data-testid="shared-with-me">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Users size={18} className="text-primary" /> Shared with you
-          </h2>
-          <p className="mt-1 text-sm text-muted-fg">
-            Files other learners have deliberately made available to your ID.
-          </p>
-        </div>
+      <section aria-labelledby="files-shared" className="space-y-4" data-testid="shared-with-me">
+        <SectionHead
+          id="files-shared"
+          title="Shared with you"
+          lede="Files other learners have deliberately made available to your ID."
+        />
         <SharedFileList files={sharedWithMe} />
       </section>
     </div>

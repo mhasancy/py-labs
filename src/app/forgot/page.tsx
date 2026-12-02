@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { RecoverAside } from "@/components/auth-aside";
 import { ForgotForm } from "@/components/forgot-form";
 import { currentUser } from "@/lib/session";
 
@@ -11,9 +12,13 @@ export default async function ForgotPage() {
   if (await currentUser()) redirect("/account");
 
   return (
-    <div className="page-center slide-up">
-      <div className="w-full max-w-md">
+    <div className="page-gate">
+      <div className="gate-form">
         <ForgotForm />
+      </div>
+      {/* After the form in the DOM so the form's h1 comes first; the left half from lg. */}
+      <div className="gate-side field">
+        <RecoverAside />
       </div>
     </div>
   );

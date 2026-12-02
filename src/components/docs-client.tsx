@@ -1,39 +1,37 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import {
   BookOpen,
+  Camera,
   CheckCircle2,
   ChevronDown,
   Clock,
   Code2,
+  Database,
   GraduationCap,
   HardDrive,
   HelpCircle,
   Keyboard,
   Layers,
+  MessageSquare,
   Play,
+  Rocket,
   Search,
   ShieldCheck,
-  Sparkles,
+  Smartphone,
   Trophy,
-  Zap,
   Type,
-  MessageSquare,
-  Lightbulb,
+  Zap,
 } from "lucide-react";
-import { Badge, Button, ButtonLink, Card, Progress } from "@/components/ui";
-import { FAQ_ITEMS } from "@/lib/faq";
-import { useXpTimer } from "@/hooks/use-xp-timer";
-import { submitTimerCompletion } from "@/app/actions/timer";
-import { XpTimerBanner } from "@/components/xp-timer-banner";
-import { emitXpToast } from "@/components/xp-toast";
-import { XP_VALUES } from "@/lib/xp/contracts";
-import { studyTimeLabel, timerRequiredSeconds } from "@/lib/xp/study-time";
-
-const DOCS_SECONDS = timerRequiredSeconds("docs");
-const CHEAT_SHEET_SECONDS = timerRequiredSeconds("cheatsheet");
+import { Badge, Button, ButtonLink, Card, inputClass } from "@/components/ui";
+import { PageHero, Pointer, SectionHead } from "@/components/run-it";
+import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
+import { cn } from "@/lib/utils";
+import type { FaqItem } from "@/lib/faq";
+import type { DocsFacts } from "@/lib/docs-facts";
+import { XP_RULES } from "@/lib/xp/rules";
 
 type DocSection = {
   id: string;
@@ -44,37 +42,15 @@ type DocSection = {
   content: React.ReactNode;
 };
 
-export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
+/**
+ * /docs body. `facts` and `faq` are built on the server from the generated
+ * content bundle (src/lib/docs-facts.ts, FAQ_ITEMS in src/lib/faq.ts), so the
+ * counts and course list follow the curriculum without shipping the bundle.
+ */
+export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }) {
   const [search, setSearch] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
-  const [xpNotice, setXpNotice] = useState<number | null>(null);
 
-  const {
-    formattedActive,
-    formattedRequired,
-    progressPercent,
-    isCompleted,
-    isPaused,
-    pauseReason,
-  } = useXpTimer({
-    feature: "docs",
-    requiredSeconds: DOCS_SECONDS,
-    resetOnReload: true,
-    enabled: signedIn,
-    onComplete: async (secs) => {
-      if (!signedIn) return;
-      try {
-        const result = await submitTimerCompletion("docs", secs);
-        if (result.ok && result.xpAwarded > 0) {
-          setXpNotice(result.xpAwarded);
-          emitXpToast(result.xpAwarded, "Docs study time completed");
-          window.setTimeout(() => setXpNotice(null), 4000);
-        }
-      } catch {
-        // Silently handle network errors
-      }
-    },
-  });
 
   const toggleFaq = (id: string) => {
     setExpandedFaq((prev) => (prev === id ? null : id));
@@ -84,52 +60,52 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
     () => [
       {
         id: "getting-started",
-        title: "1. Getting Started & Account Creation",
-        icon: Sparkles,
+        title: "Getting started and account creation",
+        icon: Rocket,
         badge: "Basics",
         description:
           "Learn how PyLabs works, how to create an ID without mandatory email, and how to configure your profile.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
               PyLabs is a modern, interactive platform designed to teach Python by
               actually writing and running code directly in your browser. No
               installation, complex terminal setups, or compilers are required.
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 pt-2">
-              <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4">
-                <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2 pt-2">
+              <div className="space-y-2 border-t border-border pt-4">
+                <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-semibold">
                     1
                   </span>
-                  Username-First Account
-                </h4>
-                <p className="mt-1.5 text-xs text-muted-fg">
+                  Username-first account
+                </h3>
+                <p className="text-base text-muted-foreground">
                   You can register with just a unique username (4–15 characters:
                   lowercase letters, digits, dots, hyphens and underscores,
                   starting with a letter) and a password. An email address is
                   entirely optional, putting your privacy and simplicity first.
                 </p>
               </div>
-              <div className="rounded-xl border border-border/80 bg-bg-subtle/50 p-4">
-                <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
+              <div className="space-y-2 border-t border-border pt-4">
+                <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                  <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-semibold">
                     2
                   </span>
-                  Personalized Learning Profile
-                </h4>
-                <p className="mt-1.5 text-xs text-muted-fg">
-                  Set your display name, optional school/institution, daily lesson
-                  targets, and manage multiple recovery methods in your{" "}
-                  <Link href="/account" className="text-primary hover:underline">
+                  Personalized learning profile
+                </h3>
+                <p className="text-base text-muted-foreground">
+                  Set your display name and optional school, manage your recovery
+                  methods, or delete your account and its data in your{" "}
+                  <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
                     Account Settings
                   </Link>
                   .
                 </p>
               </div>
             </div>
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
-              <strong className="font-semibold text-fg">Tip:</strong> Google Sign-In
+            <div className="space-y-1 rounded-md border border-primary-border bg-primary-subtle px-4 py-3">
+              <strong className="font-semibold text-foreground">Tip:</strong> Google Sign-In
               is also available at the bottom of the sign-in and registration forms as a
               convenient one-click option. You can also link Google OAuth to your username
               at any time from Account Settings.
@@ -139,40 +115,51 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "curriculum-lessons",
-        title: "2. Curriculum & Interactive Lessons",
+        title: "Curriculum and interactive lessons",
         icon: BookOpen,
         badge: "Course",
-        description:
-          "Explore the 6 structured modules, 29 in-depth lessons, and client-side Python execution engine.",
+        description: `Explore ${facts.courses.length} courses, ${facts.modules} modules and ${facts.lessons} lessons, and the in-browser Python engine.`,
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
-              The course takes you from foundational syntax all the way to
-              object-oriented architecture and practical standard library usage:
+              The courses run in order, from your first program to iterators, decorators and
+              tested, robust code. Every course is open from the start; each builds on the one
+              before it, and a placement exam lets you check you are ready. Every lesson has a
+              Lab and a quiz.
             </p>
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              {[
-                { mod: "Module 1", name: "Python Fundamentals", lessons: "Lessons 1–5" },
-                { mod: "Module 2", name: "Control Flow & Logic", lessons: "Lessons 6–10" },
-                { mod: "Module 3", name: "Data Collections", lessons: "Lessons 11–15" },
-                { mod: "Module 4", name: "Functions & Scope", lessons: "Lessons 16–20" },
-                { mod: "Module 5", name: "Object-Oriented Programming", lessons: "Lessons 21–25" },
-                { mod: "Module 6", name: "Ecosystem & File I/O", lessons: "Lessons 26–29" },
-              ].map((m) => (
-                <div
-                  key={m.mod}
-                  className="rounded-lg border border-border/70 bg-card p-3 shadow-xs"
-                >
-                  <span className="text-3xs font-bold tracking-wider text-primary uppercase">
-                    {m.mod}
-                  </span>
-                  <h5 className="mt-0.5 text-xs font-semibold text-fg">{m.name}</h5>
-                  <p className="text-2xs text-muted-fg">{m.lessons}</p>
+            <div className="space-y-4">
+              {facts.courses.map((course, courseIndex) => (
+                <div key={course.id} className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-item text-foreground">
+                      Course {courseIndex + 1}: {course.name}
+                    </h3>
+                    <Badge tone="neutral" className="text-sm">{course.badge}</Badge>
+                    <span className="text-sm font-normal text-muted-foreground">
+                      {course.modules.length} modules, {course.lessons} lessons
+                    </span>
+                  </div>
+                  <div className="grid gap-x-column gap-y-4 sm:grid-cols-3">
+                    {course.modules.map((m, moduleIndex) => (
+                      <div
+                        key={m.id}
+                        className="space-y-2 border-t border-border pt-4"
+                      >
+                        <span className="text-sm font-semibold text-muted-foreground">
+                          Module {moduleIndex + 1}
+                        </span>
+                        <h4 className="mt-0.5 text-item text-foreground">{m.title}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {m.lessons} {m.lessons === 1 ? "lesson" : "lessons"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
             <div className="space-y-2 pt-2">
-              <h4 className="font-semibold text-fg text-sm">Client-Side WebAssembly Execution</h4>
+              <h3 className="text-foreground text-item">Client-side WebAssembly execution</h3>
               <p>
                 Every code editor runs on <strong>Pyodide (Python compiled to WebAssembly)</strong>.
                 When you press Run, Python executes in a disposable browser worker on a separate
@@ -186,71 +173,67 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "playground",
-        title: "3. In-Browser Python Playground & Cloud Save",
+        title: "In-browser Python playground and cloud save",
         icon: Play,
         badge: "Playground",
         description:
           "Write any script, adjust font size, auto-save to PyLabs Drive, and resize code/output panes.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
               The{" "}
-              <Link href="/playground" className="text-primary hover:underline font-medium">
-                Python Playground
+              <Link href="/playground" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                Python playground
               </Link>{" "}
               is a full in-browser IDE for running Python code, testing algorithms, and saving scripts to your personal cloud drive.
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <HardDrive size={16} className="text-primary" />
-                    Cloud Saving &amp; Autosave
-                  </h4>
-                  <Badge tone="good" className="text-3xs">Cloud Sync</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <HardDrive size={16} className="text-primary-text" />
+                    Cloud saving and autosave
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Click <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-fg">Save</kbd> to store scripts into PyLabs Drive. Toggle <strong>Autosave</strong> to automatically back up your code after a 1.5-second typing pause.
+                <p className="text-base text-muted-foreground">
+                  Click <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">Save</kbd> to store scripts into PyLabs Drive. Toggle <strong>Autosave</strong> to automatically back up your code after a 1.5-second typing pause.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <ShieldCheck size={16} className="text-primary" />
-                    Conflict &amp; Duplicate Protection
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">Version Safe</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <ShieldCheck size={16} className="text-primary-text" />
+                    Conflict and duplicate protection
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   When saving an existing file, choose to overwrite with optimistic version checking or click <strong>Save a copy</strong> to create a new script branch without losing changes.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Keyboard size={16} className="text-primary" />
-                    Interactive Console (input)
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">Live I/O</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Keyboard size={16} className="text-primary-text" />
+                    Interactive console (input)
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  When your code calls <code>input(&quot;prompt&quot;)</code>, the terminal pauses execution and opens a responsive input prompt to accept user keystrokes in real time.
+                <p className="text-base text-muted-foreground">
+                  When your code calls <code>input(&quot;prompt&quot;)</code>, the program pauses and a text field appears right after the prompt on the same terminal line. Type your answer and press Enter to continue the same run.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Code2 size={16} className="text-primary" />
-                    Customizable Editor
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">UI Controls</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Code2 size={16} className="text-primary-text" />
+                    Customizable editor
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Scale editor typography with <kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-fg">- 14px +</kbd> controls, and drag the central split divider to balance editor and console pane sizes.
+                <p className="text-base text-muted-foreground">
+                  Scale editor typography with <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">- 14px +</kbd> controls, and drag the central split divider to balance editor and console pane sizes.
                 </p>
               </div>
             </div>
@@ -259,200 +242,201 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "quizzes-exams-certificates",
-        title: "4. Quizzes, Exams & Verifiable Certificates",
+        title: "Quizzes, exams and verifiable certificates",
         icon: GraduationCap,
         badge: "Credentials",
-        description:
-          "Test your knowledge with 290 quiz questions, complete module exams, and earn your official certificate.",
+        description: `Test your knowledge with ${facts.questions} quiz questions, pass module exams, and earn a certificate for each course.`,
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
-              Reinforce what you learn through progressive assessments designed to validate your genuine Python proficiency:
+              Every lesson has a quiz, every module has a {facts.moduleExamSize}-question exam, and
+              every course ends with a final exam. All of them are marked on the server, so only
+              these results earn XP. Lesson quizzes show explanations as you go; exams wait until
+              you finish. Questions you miss come back later in{" "}
+              <Link href="/review" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                Spaced Review
+              </Link>
+              .
             </p>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              {/* Card 1: 29 Lesson Quizzes */}
-              <div className="rounded-2xl border border-border/80 bg-gradient-to-b from-card to-bg-subtle/30 p-5 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex size-9 items-center justify-center rounded-xl bg-good/10 text-good">
+            <div className="grid gap-x-column gap-y-group md:grid-cols-2">
+              {/* Card 1: Lesson quizzes */}
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="text-success-text">
                       <CheckCircle2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-fg text-sm">29 Lesson Quizzes</h4>
-                      <p className="text-2xs text-muted-fg">Tested after every lesson</p>
+                      <h3 className="text-foreground text-item">{facts.lessons} Lesson quizzes</h3>
+                      <p className="text-sm text-muted-foreground">One after every lesson</p>
                     </div>
                   </div>
-                  <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
-                    10 Questions
-                  </Badge>
+                  {facts.quizSize ? (
+                    <Badge tone="good" className="text-sm font-semibold px-2 py-0.5">
+                      {facts.quizSize} Questions
+                    </Badge>
+                  ) : null}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Time Budget</span>
-                    <span className="font-semibold text-fg">15 sec / question</span>
+                <div className="grid grid-cols-2 gap-x-block gap-y-4 text-sm">
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Time budget</span>
+                    <span className="font-semibold text-foreground">No countdown</span>
+                    <span className="mt-1 block text-muted-foreground">Submit within one hour of starting.</span>
                   </div>
-                  <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Prerequisite</span>
-                    <span className="font-semibold text-fg">Complete lesson timer</span>
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Prerequisite</span>
+                    <span className="font-semibold text-foreground">None</span>
+                    <span className="mt-1 block text-muted-foreground">Open any time. A few short lessons are completed by passing their quiz.</span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-2xs font-semibold text-muted-fg uppercase tracking-wider block">Scoring Breakdown</span>
-                  <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
-                    <div className="rounded-lg border border-good/30 bg-good/5 p-2">
-                      <span className="block font-bold text-good">+2 XP</span>
-                      <span className="text-3xs text-muted-fg">Correct</span>
+                  <span className="text-sm font-semibold text-muted-foreground block">Scoring breakdown</span>
+                  <div className="grid grid-cols-3 gap-x-4 gap-y-2 text-sm">
+                    <div className="space-y-1 border-t border-border-subtle pt-3">
+                      <span className="block font-semibold text-success-text">+{XP_RULES.quizPerCorrect} XP</span>
+                      <span className="text-sm text-muted-foreground">Per correct (best score)</span>
                     </div>
-                    <div className="rounded-lg border border-bad/30 bg-bad/5 p-2">
-                      <span className="block font-bold text-bad">-2 XP</span>
-                      <span className="text-3xs text-muted-fg">Incorrect</span>
+                    <div className="space-y-1 border-t border-border-subtle pt-3">
+                      <span className="block font-semibold text-primary-text">+{XP_RULES.quizPerfectBonus} XP</span>
+                      <span className="text-sm text-muted-foreground">Perfect bonus, once</span>
                     </div>
-                    <div className="rounded-lg border border-primary/30 bg-primary/5 p-2">
-                      <span className="block font-bold text-primary">+10 XP</span>
-                      <span className="text-3xs text-muted-fg">Perfect Bonus</span>
+                    <div className="space-y-1 border-t border-border-subtle pt-3">
+                      <span className="block font-semibold text-foreground">0 XP</span>
+                      <span className="text-sm text-muted-foreground">No penalties</span>
                     </div>
                   </div>
                 </div>
 
-                <p className="text-2xs text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
-                  <strong className="text-fg">First attempt only:</strong> XP is awarded once, on your first completed attempt at each quiz or exam. Retakes are for practice.
+                <p className="text-base border-t border-border-subtle pt-4 text-muted-foreground">
+                  <strong className="text-foreground">Retakes count:</strong> a retake earns only the improvement over your previous best score, so studying and trying again is always worth it.
                 </p>
 
-                <p className="text-2xs text-muted-fg bg-bg-subtle/50 rounded-lg p-2.5 border border-border/50">
-                  <strong className="text-fg">Auto-Submit:</strong> Quizzes automatically lock and grade on the server when the per-question countdown (15 seconds each) expires.
-                </p>
               </div>
 
               {/* Card 2: Comprehensive Final Exam */}
-              <div className="rounded-2xl border border-border/80 bg-gradient-to-b from-card to-bg-subtle/30 p-5 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="text-primary-text">
                       <GraduationCap size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-fg text-sm">Comprehensive Final Exam</h4>
-                      <p className="text-2xs text-muted-fg">Official course certification</p>
+                      <h3 className="text-foreground text-item">Course final exam</h3>
+                      <p className="text-sm text-muted-foreground">One certificate per course</p>
                     </div>
                   </div>
-                  <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
-                    30 Qs · 15 Min
+                  <Badge tone="primary" className="text-sm font-semibold px-2 py-0.5">
+                    {facts.finalExamSize} questions, {ATTEMPT_LIMIT}
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Passing Grade</span>
-                    <span className="font-semibold text-fg">80% or Higher</span>
+                <div className="grid grid-cols-2 gap-x-block gap-y-4 text-sm">
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Passing grade</span>
+                    <span className="font-semibold text-foreground">80% or higher</span>
                   </div>
-                  <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                    <span className="text-3xs uppercase font-bold tracking-wider text-muted-fg block">Completion Award</span>
-                    <span className="font-bold text-good">+50 XP Award</span>
+                  <div>
+                    <span className="text-sm text-muted-foreground block">Completion award</span>
+                    <span className="font-semibold text-success-text">+{XP_RULES.courseFinalPass} XP Award</span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-2xs font-semibold text-muted-fg uppercase tracking-wider block">Official Certificate Includes</span>
-                  <div className="rounded-lg border border-border/60 bg-bg-subtle/40 p-2.5 space-y-1 text-xs text-muted-fg">
-                    <div className="flex items-center gap-2 text-fg">
-                      <CheckCircle2 size={13} className="text-primary shrink-0" />
-                      <span>Tamper-proof cryptographic Verification ID &amp; QR hash</span>
+                  <span className="text-sm font-semibold text-muted-foreground block">The certificate includes</span>
+                  <div className="border-t border-border-subtle pt-4 space-y-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 text-foreground">
+                      <CheckCircle2 size={13} className="text-primary-text shrink-0" />
+                      <span>A random Verification ID with a fixed name and issue date</span>
                     </div>
-                    <div className="flex items-center gap-2 text-fg">
-                      <CheckCircle2 size={13} className="text-primary shrink-0" />
-                      <span>Permanent public URL verification for resume / LinkedIn</span>
+                    <div className="flex items-center gap-2 text-foreground">
+                      <CheckCircle2 size={13} className="text-primary-text shrink-0" />
+                      <span>A public verify page that shows only the essentials</span>
                     </div>
-                    <div className="flex items-center gap-2 text-fg">
-                      <CheckCircle2 size={13} className="text-primary shrink-0" />
-                      <span>High-resolution printable PDF certificate download</span>
+                    <div className="flex items-center gap-2 text-foreground">
+                      <CheckCircle2 size={13} className="text-primary-text shrink-0" />
+                      <span>Print it, or save it as a PDF from the print dialog</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="pt-0.5">
-                  <ButtonLink href="/certificate" size="sm" variant="outline" className="w-full justify-center text-xs">
-                    Open Certificate Portal →
+                  <ButtonLink href="/certificate" size="sm" variant="outline" className="w-full justify-center text-sm">
+                    Open certificate portal
                   </ButtonLink>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3.5 text-xs">
-              <span className="text-fg">
-                Check pending exam eligibility or review your earned certificates anytime in the portal:
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary-border bg-primary-subtle px-4 py-3">
+              <span className="text-foreground">
+                Check pending exam eligibility or review your earned certificates anytime in the certificate portal.
               </span>
-              <ButtonLink href="/certificate" size="sm" variant="outline" className="shrink-0 text-xs">
-                View Certificate Portal →
-              </ButtonLink>
             </div>
           </div>
         ),
       },
       {
         id: "drive-storage",
-        title: "5. PyLabs Cloud Drive & File Sharing",
+        title: "PyLabs cloud Drive and file sharing",
         icon: HardDrive,
         badge: "Storage",
         description:
           "Upload supported project files, grant specific recipients access, and open scripts in Playground.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
-              Every registered learner receives a personal encrypted Cloud Drive backed by Cloudflare R2 storage for saving scripts and assets:
+              Every registered learner receives a private Drive, backed by Cloudflare R2 storage, for saving scripts and project files:
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <HardDrive size={16} className="text-primary" />
-                    100 MiB Cloud Storage
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">10 MiB / file</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <HardDrive size={16} className="text-primary-text" />
+                    100 MiB cloud storage
+                  </h3>
+                  <Badge tone="neutral" className="text-sm">10 MiB / file</Badge>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Store Python scripts (<code>.py</code>), configuration files, text notes, JSON datasets, and reference documents securely up to your account allowance.
+                <p className="text-base text-muted-foreground">
+                  Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives, up to your account allowance.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Play size={16} className="text-good" />
-                    1-Click Playground Launch
-                  </h4>
-                  <Badge tone="good" className="text-3xs">Instant Run</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Play size={16} className="text-success-text" />
+                    1-click playground launch
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   Open any saved <code>.py</code> file directly into the Playground editor with one click to test, run, and continue coding without manual downloads.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <ShieldCheck size={16} className="text-primary" />
-                    Controlled File Sharing
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">Read-Only</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <ShieldCheck size={16} className="text-primary-text" />
+                    Controlled file sharing
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   Grant access to specific learners or share with the administrator. Shared files open in read-only mode, and recipients can clone them to their own Drive via <em>Save a copy</em>.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-primary" />
-                    Data Ownership &amp; Privacy
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">Self-Service</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <CheckCircle2 size={16} className="text-primary-text" />
+                    Data ownership and privacy
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   Download or delete your files at any time. File deletion instantly revokes access and queues underlying storage for automated garbage collection.
                 </p>
               </div>
@@ -462,129 +446,110 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "practice-flashcards",
-        title: "6. Practice Exercises, Worked Examples & Flashcards",
+        title: "Practice exercises, worked examples and flashcards",
         icon: Layers,
         badge: "Practice",
-        description:
-          "Work through 53 coding challenges, run modified worked examples, and review flashcards.",
+        description: `Work through ${facts.labTasks} Lab tasks, run worked examples, and review with flashcards and spaced review.`,
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
-              Mastery is reinforced through three distinct, hands-on practice formats available throughout the platform:
+              Practice is where you write the code yourself. It is hands-on and earns no XP:
             </p>
 
             <div className="space-y-4">
-              {/* Box 1: 53 Coding Challenges */}
-              <div className="rounded-2xl border border-border/80 bg-gradient-to-b from-card to-bg-subtle/30 p-5 space-y-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              {/* Box 1: Lab tasks */}
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="text-primary-text">
                       <Code2 size={18} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-fg text-sm">53 Coding Challenges</h4>
-                      <p className="text-2xs text-muted-fg">Graded practice problems across all curriculum modules</p>
+                      <h3 className="text-foreground text-item">{facts.labTasks} Lab tasks</h3>
+                      <p className="text-base text-muted-foreground">
+                        {facts.labTaskKinds} kinds, from write and fix to trace, refactor and challenge
+                      </p>
                     </div>
                   </div>
-                  <Badge tone="primary" className="text-xs font-semibold px-2 py-0.5">
-                    5 to 20 XP
+                  <Badge tone="neutral" className="text-sm font-semibold px-2 py-0.5">
+                    Practice, 0 XP
                   </Badge>
                 </div>
 
-                <div className="space-y-1.5">
-                  <span className="text-2xs font-semibold text-muted-fg uppercase tracking-wider block">XP Award by Difficulty</span>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                    <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-3xs text-muted-fg block">Easy</span>
-                      <span className="font-bold text-good">+5 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-3xs text-muted-fg block">Medium</span>
-                      <span className="font-bold text-good">+10 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-3xs text-muted-fg block">Hard</span>
-                      <span className="font-bold text-good">+15 XP</span>
-                    </div>
-                    <div className="rounded-lg border border-border/60 bg-bg-subtle/60 p-2.5">
-                      <span className="text-3xs text-muted-fg block">Very Hard</span>
-                      <span className="font-bold text-good">+20 XP</span>
-                    </div>
-                  </div>
-                </div>
+                <p className="text-base text-muted-foreground">
+                  Every lesson has a{" "}
+                  <Link href="/lab" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                    Lab
+                  </Link>{" "}
+                  of tasks, easy to hard, and modules add coding exercises and projects. Coding
+                  practice needs a free account. Every lab is open from the start.
+                </p>
 
-                <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                  <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-muted-fg">
-                    <span className="font-bold text-amber-500 shrink-0 inline-flex items-center gap-1.5">
-                      <Lightbulb size={14} className="shrink-0" />
-                      Hint Penalty:
-                    </span>
-                    <span>Each revealed hint deducts <strong>10% of base XP</strong> (minimum 1 XP). XP never drops below 0.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-bg-subtle/50 p-2.5 text-muted-fg">
-                    <span className="font-bold text-fg shrink-0">🚫 Solution Reveal:</span>
-                    <span>Opening the full solution instantly zeroes out XP (<strong>0 XP</strong>) to preserve academic integrity.</span>
-                  </div>
-                </div>
+                <p className="border-t border-border-subtle pt-4 text-base text-muted-foreground">
+                  Practice earns no XP: output produced in your browser never proves mastery. Solved tasks count toward Lab progress, badges and streaks, and hints or a revealed solution never cost you anything.
+                </p>
               </div>
 
               {/* 2-Column Row for Worked Examples & Active Recall Cards */}
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-x-column gap-y-group md:grid-cols-2">
                 {/* Box 2: Worked Examples */}
-                <div className="rounded-2xl border border-border/80 bg-gradient-to-b from-card to-bg-subtle/30 p-5 space-y-3.5 shadow-xs">
-                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-9 items-center justify-center rounded-xl bg-good/10 text-good">
-                        <Sparkles size={18} />
+                <div className="space-y-4 border-t border-border pt-4">
+                  <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="text-success-text">
+                        <BookOpen size={18} />
                       </div>
                       <div>
-                        <h4 className="font-bold text-fg text-sm">Worked Examples</h4>
-                        <p className="text-2xs text-muted-fg">Interactive lesson demonstrations</p>
+                        <h3 className="text-foreground text-item">Worked examples</h3>
+                        <p className="text-sm text-muted-foreground">Interactive lesson demonstrations</p>
                       </div>
                     </div>
-                    <Badge tone="good" className="text-xs font-semibold px-2 py-0.5">
-                      +1 XP Each
+                    <Badge tone="neutral" className="text-sm font-semibold px-2 py-0.5">
+                      Practice
                     </Badge>
                   </div>
 
-                  <div className="space-y-2 text-xs text-muted-fg">
-                    <p className="leading-relaxed">
+                  <div className="space-y-2 text-base text-muted-foreground">
+                    <p>
                       Every lesson provides a runnable worked example demonstrating key concepts in action.
                     </p>
-                    <div className="rounded-lg border border-good/20 bg-good/5 p-2.5 space-y-1 text-fg">
-                      <span className="font-semibold text-xs block text-good">How to Claim XP:</span>
-                      <p className="text-2xs text-muted-fg leading-relaxed">
-                        Modify the starter code with your own changes and run it in the browser to produce valid fresh output.
+                    <div className="space-y-1 rounded-md border border-success-border bg-success-subtle px-4 py-3 text-foreground">
+                      <span className="font-semibold text-base block text-success-text">Try it:</span>
+                      <p className="text-base text-muted-foreground">
+                        Change the starter code and run it to see what happens. Examples are for exploring and earn no XP.
                       </p>
                     </div>
                   </div>
                 </div>
 
                 {/* Box 3: Active Recall Cards */}
-                <div className="rounded-2xl border border-border/80 bg-gradient-to-b from-card to-bg-subtle/30 p-5 space-y-3.5 shadow-xs">
-                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex size-9 items-center justify-center rounded-xl bg-warn/10 text-warn">
+                <div className="space-y-4 border-t border-border pt-4">
+                  <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="text-warning-text">
                         <Zap size={18} />
                       </div>
                       <div>
-                        <h4 className="font-bold text-fg text-sm">Active Recall Cards</h4>
-                        <p className="text-2xs text-muted-fg">Spaced repetition memory review</p>
+                        <h3 className="text-foreground text-item">Flashcards and spaced review</h3>
+                        <p className="text-sm text-muted-foreground">Recall what you learned</p>
                       </div>
                     </div>
-                    <Badge tone="neutral" className="text-xs font-semibold px-2 py-0.5">
-                      Smart Schedule
+                    <Badge tone="neutral" className="text-sm font-semibold px-2 py-0.5">
+                      Box ladder
                     </Badge>
                   </div>
 
-                  <div className="space-y-2 text-xs text-muted-fg">
-                    <p className="leading-relaxed">
-                      Interactive flashcards covering built-in functions, slice syntax, methods, and data structures.
+                  <div className="space-y-2 text-sm text-muted-foreground">
+                    <p>
+                      <Link href="/flashcards" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                        Flashcards
+                      </Link>{" "}
+                      are built from quiz questions: pick a module or mix a whole course, and flip each card when you are ready.
                     </p>
-                    <div className="rounded-lg border border-border/60 bg-bg-subtle/50 p-2.5 space-y-1 text-fg">
-                      <span className="font-semibold text-xs block text-fg">Leitner Retention Engine:</span>
-                      <p className="text-2xs text-muted-fg leading-relaxed">
-                        Cards are resurfaced on spaced review intervals to cement syntax into your long-term memory.
+                    <div className="border-t border-border-subtle pt-4 space-y-1 text-foreground">
+                      <span className="font-semibold text-base block text-foreground">Spaced Review:</span>
+                      <p className="text-base text-muted-foreground">
+                        Questions you miss in quizzes and exams return on a fixed box ladder, from ten minutes up to weeks. A correct recall moves a card up one box; a miss sends it back to the first.
                       </p>
                     </div>
                   </div>
@@ -596,124 +561,135 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "xp-leaderboard",
-        title: "7. XP Scoring, Streaks & Public Leaderboard",
+        title: "XP, levels, seasons and leaderboards",
         icon: Trophy,
-        badge: "Gamification",
+        badge: "XP & Seasons",
         description:
-          "Earn XP across study time, exercises, quizzes, and exploration. View full mechanics on the XP Tracker.",
+          "Earn XP from completed lessons and verified quiz and exam results, level up, and compete on season boards for each course.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
-              PyLabs features an intuitive, transparent XP reward system where every educational milestone is verified. Review complete mechanics on the{" "}
-              <Link href="/xp" className="text-primary hover:underline font-semibold">
+              XP rewards verified learning only: server-graded quizzes and exams, plus a small step for each completed lesson. There are no penalties. See the full table on the{" "}
+              <Link href="/xp" className="text-primary-text underline underline-offset-4 hover:no-underline font-semibold">
                 XP System &amp; Tracker page
               </Link>
               .
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
-                <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                  <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <Clock size={14} className="text-primary" /> Active Reading &amp; Study
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2 text-sm">
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                  <span className="font-semibold text-foreground flex items-center gap-1.5">
+                    <Clock size={14} className="text-primary-text" /> Lessons
                   </span>
-                  <Badge tone="neutral" className="text-3xs">Time-Based</Badge>
                 </div>
-                <div className="space-y-1.5 text-muted-fg">
+                <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Lesson Completion:</span>
-                    <span className="font-semibold text-good tabular-nums">+5 XP (+10 for projects)</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Cheat Sheet Study ({studyTimeLabel(CHEAT_SHEET_SECONDS)}):</span>
-                    <span className="font-semibold text-good tabular-nums">+{XP_VALUES.CHEAT_SHEET_TIMER} XP</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Documentation Study ({studyTimeLabel(DOCS_SECONDS)}):</span>
-                    <span className="font-semibold text-good tabular-nums">+{XP_VALUES.DOCS_TIMER} XP</span>
+                    <span>Lesson completed:</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.lessonComplete} XP, once</span>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
-                <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                  <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <HelpCircle size={14} className="text-purple-500" /> Quizzes &amp; Final Exam
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                  <span className="font-semibold text-foreground flex items-center gap-1.5">
+                    <HelpCircle size={14} className="text-highlight-text" /> Quizzes &amp; Exams
                   </span>
-                  <Badge tone="neutral" className="text-3xs">Assessments</Badge>
                 </div>
-                <div className="space-y-1.5 text-muted-fg">
+                <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Improved Answer (beats your best):</span>
-                    <span className="font-semibold text-good tabular-nums">+5 XP</span>
+                    <span>Lesson quiz, per correct (best score):</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.quizPerCorrect} XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>First 100% at Each Quiz:</span>
-                    <span className="font-semibold text-good tabular-nums">+15 XP</span>
+                    <span>Perfect lesson quiz:</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.quizPerfectBonus} XP, once</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Wrong Answers / Retakes:</span>
-                    <span className="font-semibold tabular-nums text-muted-fg">0 XP</span>
+                    <span>Module exam pass (80%+) / perfect:</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.moduleExamPass} / +{XP_RULES.moduleExamPerfectBonus} XP, once</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span>Course final pass (80%+):</span>
+                    <span className="font-semibold text-success-text tabular-nums">+{XP_RULES.courseFinalPass} XP, once</span>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
-                <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                  <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <Code2 size={14} className="text-emerald-500" /> Coding &amp; Exercises
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                  <span className="font-semibold text-foreground flex items-center gap-1.5">
+                    <Code2 size={14} className="text-success-text" /> Coding &amp; Exercises
                   </span>
-                  <Badge tone="neutral" className="text-3xs">Practical</Badge>
                 </div>
-                <div className="space-y-1.5 text-muted-fg">
+                <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Practice Challenges (Easy–V.Hard):</span>
-                    <span className="font-semibold text-good tabular-nums">5 to 20 XP</span>
+                    <span>Lab tasks and practice:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">0 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Worked Example Modified:</span>
-                    <span className="font-semibold text-good tabular-nums">+1 XP</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Hint Penalty:</span>
-                    <span className="font-semibold text-bad tabular-nums">-10% base XP</span>
+                    <span>Worked examples:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">0 XP</span>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-3.5 space-y-2">
-                <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                  <span className="font-semibold text-fg flex items-center gap-1.5">
-                    <Trophy size={14} className="text-amber-500" /> Identity &amp; Discovery
+              <div className="space-y-4 border-t border-border pt-4">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                  <span className="font-semibold text-foreground flex items-center gap-1.5">
+                    <Trophy size={14} className="text-warning-text" /> Account &amp; Discovery
                   </span>
-                  <Badge tone="neutral" className="text-3xs">One-Time</Badge>
                 </div>
-                <div className="space-y-1.5 text-muted-fg">
+                <div className="space-y-1.5 text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span>Security Question Setup:</span>
-                    <span className="font-semibold text-good tabular-nums">+10 XP</span>
+                    <span>Recovery setup, names, visits:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">0 XP</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span>Google Link / Phone Verification:</span>
-                    <span className="font-semibold text-good tabular-nums">+10 XP each</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Real Name Added / Removed:</span>
-                    <span className="font-semibold tabular-nums text-fg"><span className="text-good">+20</span> / <span className="text-bad">-20 XP</span></span>
+                    <span>Streaks and achievements:</span>
+                    <span className="font-semibold text-muted-foreground tabular-nums">Badges</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3.5 text-xs">
-              <div className="space-y-0.5">
-                <p className="font-semibold text-fg">Public Leaderboard Qualification:</p>
-                <p className="text-muted-fg">
-                  Learners must have <strong>more than 0 XP</strong> to appear on the rankings. This keeps the leaderboard active and free of inactive placeholders.
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2 text-sm">
+              <div className="space-y-2 border-t border-border pt-4">
+                <p className="font-semibold text-foreground">Levels</p>
+                <p className="text-muted-foreground">
+                  Your level comes from lifetime XP, and each level needs a little more than the last. Lifetime XP never resets and is never taken away.
                 </p>
               </div>
-              <ButtonLink href="/leaderboard" size="sm" variant="outline" className="shrink-0 text-xs">
-                View Leaderboard →
+              <div className="space-y-2 border-t border-border pt-4">
+                <p className="font-semibold text-foreground">Seasons</p>
+                <p className="text-muted-foreground">
+                  Seasons are fixed four-month periods in UTC: January to April, May to August, and September to December. XP you earn counts toward the current season and the course it came from.
+                </p>
+              </div>
+              <div className="space-y-2 border-t border-border pt-4">
+                <p className="font-semibold text-foreground">Course boards</p>
+                <p className="text-muted-foreground">
+                  Each course has its own season leaderboard, beside an overall season board and an all-time board. Ties go to more lessons completed, then to whoever reached that XP first.
+                </p>
+              </div>
+              <div className="space-y-2 border-t border-border pt-4">
+                <p className="font-semibold text-foreground">Season badges</p>
+                <p className="text-muted-foreground">
+                  An hour after a season ends its standings become final. The top 3, the top 10 and the top 10% of each course board earn a badge, which carries no XP.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="space-y-0.5">
+                <p className="font-semibold text-foreground">Who appears on a board:</p>
+                <p className="text-muted-foreground">
+                  Active learners with <strong>more than 0 XP</strong> for that board. Names are read live, so a name change or account deletion shows on past seasons too.
+                </p>
+              </div>
+              <ButtonLink href="/leaderboard" size="sm" variant="outline" className="shrink-0 text-sm">
+                View leaderboard
               </ButtonLink>
             </div>
           </div>
@@ -721,110 +697,118 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "security-recovery",
-        title: "8. Account Security & Recovery Methods",
+        title: "Account security and recovery methods",
         icon: ShieldCheck,
         badge: "Security",
         description:
-          "Explore our 3-tier recovery options, security questions, phone OTP, and Google linking.",
+          "Set up recovery with security questions, a verified phone, or a linked Google account.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
               PyLabs does not require an email at signup. To protect your access, three automated recovery methods are provided in your{" "}
-              <Link href="/account" className="text-primary hover:underline font-medium">
+              <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
                 Account Settings
               </Link>
               :
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <ShieldCheck size={16} className="text-primary" />
-                    Security Questions
-                  </h4>
-                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <ShieldCheck size={16} className="text-primary-text" />
+                    Security questions
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Choose 3 security prompts and configure secret answers. Answers are securely hashed, enabling self-service password reset if you forget credentials.
+                <p className="text-base text-muted-foreground">
+                  Choose two private security questions and set your answers. Answers are stored only as hashes, and answering both on the Forgot Password page lets you reset your password yourself.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-primary" />
-                    Verified Mobile Phone
-                  </h4>
-                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Smartphone size={16} className="text-primary-text" />
+                    Verified mobile phone
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   Attach an SMS-verified phone number to your account to receive one-time SMS passcodes for instantaneous password recovery.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-good" />
-                    Google Account Link
-                  </h4>
-                  <Badge tone="good" className="text-3xs">+10 XP</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <CheckCircle2 size={16} className="text-success-text" />
+                    Google account link
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   Link your Google identity for 1-click sign-in convenience and instant account recovery without remembering separate passwords.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <HelpCircle size={16} className="text-muted-fg" />
-                    Supervised Admin Help
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">Fail-Safe</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <HelpCircle size={16} className="text-muted-foreground" />
+                    Supervised admin help
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   If you lose access without any automated recovery channel configured, you can submit a recovery request directly to platform administrators.
                 </p>
               </div>
             </div>
+            <p>
+              <strong className="font-semibold text-foreground">Signed-in devices:</strong> Account Settings lists
+              every active session with its device type, system and browser. Use <strong>Log out other
+              sessions</strong> to keep only the device in front of you, or <strong>Log out of all
+              sessions</strong> to sign out everywhere.
+            </p>
           </div>
         ),
       },
       {
         id: "shortcuts-tips",
-        title: "9. Pro Tips & Keyboard Shortcuts",
+        title: "Pro tips and keyboard shortcuts",
         icon: Keyboard,
         badge: "Shortcuts",
         description:
           "Boost your learning speed with keyboard navigation and editor commands.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>Use these keyboard shortcuts inside any PyLabs code editor:</p>
-            <div className="grid gap-2 sm:grid-cols-2 text-xs">
-              <div className="flex items-center justify-between rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2">
-                <span className="text-fg font-medium">Run Code</span>
-                <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-fg">
+            <div className="grid gap-x-column sm:grid-cols-2 text-sm">
+              <div className="flex items-center justify-between border-t border-border-subtle py-3">
+                <span className="text-foreground font-medium">Run code</span>
+                <kbd className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono font-semibold text-foreground">
                   Ctrl + Enter
                 </kbd>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2">
-                <span className="text-fg font-medium">Run Code (macOS)</span>
-                <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-fg">
+              <div className="flex items-center justify-between border-t border-border-subtle py-3">
+                <span className="text-foreground font-medium">Run code (macOS)</span>
+                <kbd className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono font-semibold text-foreground">
                   Cmd + Enter
                 </kbd>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2">
-                <span className="text-fg font-medium">Auto-Indent / Tab</span>
-                <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-fg">
+              <div className="flex items-center justify-between border-t border-border-subtle py-3">
+                <span className="text-foreground font-medium">Run code (alternative)</span>
+                <kbd className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono font-semibold text-foreground">
+                  Shift + Enter
+                </kbd>
+              </div>
+              <div className="flex items-center justify-between border-t border-border-subtle py-3">
+                <span className="text-foreground font-medium">Indent (4 spaces)</span>
+                <kbd className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono font-semibold text-foreground">
                   Tab
                 </kbd>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-border/80 bg-bg-subtle/60 px-3 py-2">
-                <span className="text-fg font-medium">Comment Line</span>
-                <kbd className="rounded border border-border bg-card px-2 py-0.5 font-mono font-bold text-fg">
-                  Ctrl + /
+              <div className="flex items-center justify-between border-t border-border-subtle py-3">
+                <span className="text-foreground font-medium">Leave the editor</span>
+                <kbd className="rounded-sm border border-border bg-card px-2 py-0.5 font-mono font-semibold text-foreground">
+                  Esc
                 </kbd>
               </div>
             </div>
@@ -833,101 +817,97 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "accessibility-font-size",
-        title: "10. Text Size & Accessibility Zoom",
+        title: "Text size and accessibility zoom",
         icon: Type,
         badge: "Accessibility",
         description:
           "Scale reading and editor fonts globally or per-page, with persistent settings synced to your profile.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
               PyLabs includes a dedicated typography scaling engine designed for comfortable reading across all screen sizes and visual preferences:
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Type size={16} className="text-primary" />
-                    Two Scope Modes
-                  </h4>
-                  <Badge tone="primary" className="text-3xs">Global &amp; Local</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Type size={16} className="text-primary-text" />
+                    Two scope modes
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
+                <p className="text-base text-muted-foreground">
                   Choose <strong>All pages</strong> to apply text scaling globally across every course lesson and reference guide, or select <strong>This page only</strong> to set a custom zoom level exclusively on the current route.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-good" />
-                    Dual-Layer Persistence
-                  </h4>
-                  <Badge tone="good" className="text-3xs">Instant &amp; Synced</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Database size={16} className="text-success-text" />
+                    Dual-layer persistence
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Your chosen zoom factor (from 90% up to 130%) is cached in browser <code>localStorage</code> for zero-flicker rendering and automatically saved to your user profile in the database.
+                <p className="text-base text-muted-foreground">
+                  Your chosen zoom factor (from {facts.minFontPercent}% up to {facts.maxFontPercent}%) is cached in your browser for flicker-free rendering and, when you are signed in, saved to your account so it follows you to other devices.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-border/70 bg-card p-4 space-y-2 text-xs">
-              <h5 className="font-semibold text-fg">Where to find the controls:</h5>
-              <ul className="space-y-1 text-muted-fg">
-                <li>• <strong>Header Navigation:</strong> Click the text size dropdown (e.g. <code>100%</code>) in the top navigation bar.</li>
-                <li>• <strong>Lesson Headers:</strong> Inline steppers are embedded directly beside the lesson title and bookmark button.</li>
-                <li>• <strong>Mobile &amp; Tablets:</strong> A floating accessibility button is anchored on the bottom-left corner with iOS safe-area support.</li>
-              </ul>
+            <div className="space-y-1.5 border-t border-border pt-4 text-sm">
+              <h4 className="font-semibold text-foreground">Where to find the controls:</h4>
+              <p className="text-muted-foreground">
+                Use the text size button beside the feedback button: in the right margin on a wide screen, at the end of
+                the page on a phone or tablet. Its panel switches between{" "}
+                <strong>All pages</strong> and <strong>This page only</strong>.
+              </p>
             </div>
           </div>
         ),
       },
       {
         id: "feedback-support",
-        title: "11. Feedback, Bug Reporting & Support",
+        title: "Feedback, bug reporting and support",
         icon: MessageSquare,
         badge: "Support",
         description:
-          "Submit feedback with screenshots, receive solutions from administrators, and get assistance.",
+          "Send feedback with a screenshot and get replies from the administrator in your notifications.",
         content: (
-          <div className="space-y-4 text-sm leading-relaxed text-muted-fg">
+          <div className="space-y-block text-base text-muted-foreground">
             <p>
               We continuously improve PyLabs based on learner bug reports, suggestions, and feedback:
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <MessageSquare size={16} className="text-primary" />
-                    Bottom-Right Feedback Button
-                  </h4>
-                  <Badge tone="primary" className="text-3xs">Always Ready</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <MessageSquare size={16} className="text-primary-text" />
+                    The feedback button
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Click the floating chat icon at the bottom-right corner of any page to open the feedback panel. Type your observation or issue and hit send.
+                <p className="text-base text-muted-foreground">
+                  It is in the right margin on a wide screen and at the end of the page on a phone or tablet. Describe what happened and send it.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border/70 bg-bg-subtle/40 p-4 space-y-2">
+              <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-fg text-sm flex items-center gap-2">
-                    <Sparkles size={16} className="text-primary" />
-                    Screenshot Attachment &amp; Paste
-                  </h4>
-                  <Badge tone="neutral" className="text-3xs">Visual Proof</Badge>
+                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                    <Camera size={16} className="text-primary-text" />
+                    Screenshot attachment
+                  </h3>
                 </div>
-                <p className="text-xs text-muted-fg leading-relaxed">
-                  Attach an image file or simply paste an image directly from your clipboard (<kbd className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-2xs text-fg">Ctrl+V</kbd>). Screenshots are downscaled and kept for 30 days.
+                <p className="text-base text-muted-foreground">
+                  Attach an image file to show what you saw. Screenshots are downscaled, and messages and screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs space-y-1">
-              <strong className="font-semibold text-fg">Admin Solutions:</strong>
-              <p className="text-muted-fg">
-                When you report an exercise bug or confusion while signed in, administrators can review your diagnostic telemetry and reply with personalized solutions and explanations directly through your notification feed.
+            <div className="space-y-1 rounded-md border border-primary-border bg-primary-subtle px-4 py-3">
+              <strong className="font-semibold text-foreground">Admin solutions:</strong>
+              <p className="text-muted-foreground">
+                When you send feedback while signed in, the administrator can reply with a fix or an explanation, and the reply arrives in your notifications.
               </p>
             </div>
           </div>
@@ -935,35 +915,39 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
       },
       {
         id: "faq",
-        title: "12. Frequently Asked Questions (FAQ)",
+        title: "Frequently asked questions (FAQ)",
         icon: HelpCircle,
         badge: "FAQ",
         description: "Answers to the most common questions about PyLabs and Python learning.",
         content: (
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((faq, index) => {
+          <div>
+            {faq.map((item, index) => {
               const isOpen = expandedFaq === `faq-${index}`;
               return (
                 <div
                   key={index}
-                  className="rounded-xl border border-border/80 bg-card overflow-hidden transition-colors"
+                  className="border-t border-border last:border-b"
                 >
                   <button
                     type="button"
                     onClick={() => toggleFaq(`faq-${index}`)}
-                    className="flex w-full items-center justify-between p-4 text-left font-semibold text-sm text-fg hover:bg-bg-subtle/50 transition-colors"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-${index}-answer`}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 py-4 text-left text-item text-foreground"
                   >
-                    <span>{faq.q}</span>
+                    <span>{item.q}</span>
                     <ChevronDown
                       size={16}
-                      className={`shrink-0 text-muted-fg transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
+                      aria-hidden="true"
+                      className={cn("shrink-0 text-muted-foreground transition-transform", isOpen ? "rotate-180" : null)}
                     />
                   </button>
                   {isOpen ? (
-                    <div className="border-t border-border/60 p-4 pt-3 text-xs leading-relaxed text-muted-fg bg-bg-subtle/30">
-                      {faq.a}
+                    <div
+                      id={`faq-${index}-answer`}
+                      className="measure pb-panel text-base text-muted-foreground"
+                    >
+                      {item.a}
                     </div>
                   ) : null}
                 </div>
@@ -973,7 +957,7 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
         ),
       },
     ],
-    [expandedFaq],
+    [expandedFaq, facts, faq],
   );
 
   const filteredSections = useMemo(() => {
@@ -988,204 +972,86 @@ export function DocsClient({ signedIn = false }: { signedIn?: boolean }) {
   }, [sections, search]);
 
   return (
-    <div className="w-full space-y-8">
-      {/* Active Study Timer */}
-      {signedIn ? (
-        <div className="space-y-2.5" data-testid="docs-study-timer">
-          <XpTimerBanner isPaused={isPaused} reason={pauseReason} />
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-card/60 px-4 py-3 text-xs">
-            <div className="flex items-center gap-2">
-              <Clock size={15} className={isPaused ? "text-warn" : "text-primary"} />
-              <span className="font-semibold text-fg">Active Study Timer</span>
-              <Badge tone={isCompleted ? "good" : "neutral"} className="text-2xs">
-                {isCompleted ? "3m target reached" : `${formattedActive} / ${formattedRequired}`}
-              </Badge>
-              {isPaused && (
-                <Badge tone="warn" className="text-2xs">Paused</Badge>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              {xpNotice ? (
-                <span
-                  role="status"
-                  aria-live="polite"
-                  className="inline-flex items-center gap-1 rounded-full bg-good/20 px-2.5 py-0.5 text-xs font-semibold text-good animate-in fade-in"
-                >
-                  <Sparkles size={12} /> +{xpNotice} XP earned!
-                </span>
-              ) : (
-                <span className="text-muted-fg">
-                  +{XP_VALUES.DOCS_TIMER} XP for {studyTimeLabel(DOCS_SECONDS)} active study
-                </span>
-              )}
-            </div>
-          </div>
-          <Progress value={progressPercent} label="Docs study progress" />
-        </div>
-      ) : null}
-
-      {/* Hero Header */}
-      <header className="rounded-2xl border border-border/70 bg-gradient-to-br from-card via-bg-subtle/30 to-card p-6 sm:p-8 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <Badge tone="primary" className="px-2.5 py-0.5 font-semibold text-xs">
-                <BookOpen size={12} className="mr-1 inline" /> Platform Documentation
-              </Badge>
-              <span className="text-xs text-muted-fg">Complete User Guide</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-fg">
-              Learn Everything You Can Do on <span className="text-primary">PyLabs</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-fg leading-relaxed">
-              Your comprehensive handbook for interactive Python learning, the in-browser
-              playground, cloud drive saving, coding practice, verifiable certificates, and
-              platform features.
-            </p>
-          </div>
-
-          {/* Quick Search */}
-          <div className="w-full md:w-80 shrink-0">
+    <div className="page-stack">
+      <PageHero
+        id="docs-title"
+        className="head-wide"
+        title="How PyLabs works"
+        lede="Your handbook for the Python courses, the Lab, the playground, your Drive, quizzes and exams, XP seasons and certificates."
+        panel={
+          <div className="space-y-2">
+            <label htmlFor="docs-search" className="text-sm font-semibold">
+              Search the guide
+            </label>
             <div className="relative">
               <Search
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-fg"
+                size={17}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <input
+                id="docs-search"
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search topics (e.g. playground, certificate)..."
-                className="h-10 w-full rounded-xl border border-border/80 bg-card pl-10 pr-4 text-sm text-fg shadow-xs transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                placeholder="playground, certificate, recovery..."
+                // The staging field (owner, 2026-12-01): the soft edge and 14px text on wider screens.
+                className={cn(inputClass, "border-border pl-affix md:text-sm")}
               />
             </div>
-            {search && (
-              <p className="mt-1.5 text-2xs text-muted-fg text-right">
-                {filteredSections.length} {filteredSections.length === 1 ? "section" : "sections"} found
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {search
+                ? `${filteredSections.length} ${filteredSections.length === 1 ? "section" : "sections"} found`
+                : `${sections.length} sections, from your first account to keyboard shortcuts.`}
+            </p>
           </div>
-        </div>
-      </header>
+        }
+      />
 
-      {/* Two-Column Documentation Layout */}
-      <div className="lg:grid lg:grid-cols-[260px_1fr] xl:grid-cols-[280px_1fr] lg:gap-8 items-start">
-        {/* Sticky Table of Contents Sidebar */}
-        <aside className="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto space-y-4 pr-1">
-          <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-xs space-y-3">
-            <div className="flex items-center justify-between pb-2.5 border-b border-border/50">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-fg flex items-center gap-1.5">
-                <BookOpen size={13} className="text-primary" /> On This Page
-              </span>
-              <Badge tone="neutral" className="text-3xs font-semibold px-1.5 py-0.5">
-                {filteredSections.length} / {sections.length}
-              </Badge>
-            </div>
-            <nav className="space-y-1">
-              {filteredSections.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-fg hover:bg-bg-subtle hover:text-fg transition-all group"
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <Icon size={14} className="shrink-0 text-muted-fg group-hover:text-primary transition-colors" />
-                      <span className="truncate">{s.title.replace(/^\d+\.\s*/, "")}</span>
-                    </span>
-                    <span className="text-3xs text-muted-fg shrink-0 font-normal">{s.badge}</span>
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-        </aside>
-
-        {/* Content Column */}
-        <div className="min-w-0 space-y-6">
-          {/* Mobile Quick Nav Pills */}
-          <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none text-xs">
+      <div className="frame-xl gap-y-group">
+        <nav aria-label="Documentation sections" className="rail-out xl:reader-rail xl:col-span-3 xl:self-start">
+          <ol className="max-xl:grid max-xl:gap-x-column max-xl:border-b max-xl:border-border-subtle max-xl:pb-block max-xl:sm:grid-cols-2">
             {filteredSections.map((s) => (
-              <a
-                key={s.id}
-                href={`#${s.id}`}
-                className="shrink-0 rounded-lg border border-border/70 bg-card px-2.5 py-1.5 font-medium text-muted-fg hover:text-primary hover:border-primary/40 transition-colors flex items-center gap-1.5"
-              >
-                <s.icon size={12} className="text-primary" />
-                <span>{s.badge}</span>
-              </a>
+              <li key={s.id}>
+                <a href={`#${s.id}`} className="rail-link max-xl:min-h-11">
+                  {s.title}
+                </a>
+              </li>
             ))}
-          </div>
+          </ol>
+        </nav>
 
-          {/* Section Cards */}
+        <div className="min-w-0 space-y-section xl:col-span-9 [&_:is(p,li)]:max-w-[68ch]">
           {filteredSections.length > 0 ? (
-            filteredSections.map((sec) => {
-              const Icon = sec.icon;
-              return (
-                <section
-                  key={sec.id}
-                  id={sec.id}
-                  className="scroll-mt-24 rounded-2xl border border-border/70 bg-card p-5 sm:p-7 shadow-xs"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon size={18} />
-                      </div>
-                      <div>
-                        <h2 className="text-lg sm:text-xl font-bold text-fg">
-                          {sec.title}
-                        </h2>
-                        <p className="text-xs text-muted-fg mt-0.5">
-                          {sec.description}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge tone="neutral" className="text-xs font-semibold">
-                      {sec.badge}
-                    </Badge>
-                  </div>
-
-                  <div className="mt-5">{sec.content}</div>
-                </section>
-              );
-            })
+            filteredSections.map((sec) => (
+              <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`} className="scroll-mt-20 space-y-block">
+                <SectionHead id={`${sec.id}-title`} title={sec.title} lede={sec.description} />
+                <div>{sec.content}</div>
+              </section>
+            ))
           ) : (
-            <Card className="p-12 text-center">
-              <HelpCircle size={32} className="mx-auto text-muted-fg/40" />
-              <h3 className="mt-3 text-base font-semibold text-fg">
-                No documentation sections found
-              </h3>
-              <p className="mt-1 text-xs text-muted-fg">
+            <div className="space-y-3">
+              <h2 className="text-title">No documentation sections found</h2>
+              <p className="text-base text-muted-foreground">
                 Try searching for something else, like &quot;playground&quot;, &quot;saving&quot;, or &quot;certificate&quot;.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSearch("")}
-                className="mt-4"
-              >
+              <Button variant="outline" size="sm" onClick={() => setSearch("")}>
                 Clear search filter
               </Button>
-            </Card>
+            </div>
           )}
 
-          {/* Call to Action Footer */}
-          <Card className="p-6 sm:p-8 bg-gradient-to-r from-primary/10 via-card to-primary/5 text-center">
-            <h3 className="text-lg font-bold text-fg">Ready to start coding?</h3>
-            <p className="mt-1 text-xs sm:text-sm text-muted-fg max-w-xl mx-auto">
-              Jump into lesson one or open the playground right now to test out your Python skills.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <ButtonLink href="/course" variant="primary">
-                Start Learning Course →
+          <section aria-labelledby="docs-start" className="space-y-block border-t border-border pt-section">
+            <SectionHead id="docs-start" title="Ready to start?" lede="Open lesson one, or try something in the playground right now." />
+            <div className="flex flex-wrap items-center gap-2">
+              <ButtonLink href="/courses" size="lg">
+                <Pointer /> Choose a course
               </ButtonLink>
-              <ButtonLink href="/playground" variant="outline">
-                Open Python Playground
+              <ButtonLink href="/playground" size="lg" variant="outline">
+                Open playground
               </ButtonLink>
             </div>
-          </Card>
+          </section>
         </div>
       </div>
     </div>

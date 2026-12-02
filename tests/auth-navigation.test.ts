@@ -22,4 +22,10 @@ describe("safeInternalDestination", () => {
       expect(safeInternalDestination(value, "/account")).toBe("/account");
     }
   });
+
+  it("keeps normalized in-app paths and rejects a normalized double slash", () => {
+    expect(safeInternalDestination("/docs/../account?tab=profile", "/dashboard"))
+      .toBe("/account?tab=profile");
+    expect(safeInternalDestination("/docs/..//", "/dashboard")).toBe("/dashboard");
+  });
 });

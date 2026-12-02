@@ -1,7 +1,7 @@
 /**
  * Google sign-in, implemented directly against Google's OAuth 2.0 endpoints.
  *
- * Why not an auth library: the app already owns a session model — an opaque
+ * Why not an auth library: the app already owns a session model, an opaque
  * token in an httpOnly cookie backed by a `sessions` row. Dropping in Auth.js
  * would introduce a second, parallel notion of "who is signed in", plus its own
  * cookie, adapter and callback surface. Google's authorization-code flow is

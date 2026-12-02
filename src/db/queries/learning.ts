@@ -1,11 +1,11 @@
 /** Server-only learning data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { getDb, rawGet, rawRun, rawAll, rawBatch } from "@/db/client";
-import { activity, notes, bookmarks, achievements } from "@/db/schema";
+import { notes, achievements } from "@/db/schema";
 import type { QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
 import { assessmentReviewStats } from "@/lib/assessment";
-import { ACHIEVEMENTS } from "@/lib/achievements";
+import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
 import { MODULES } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
@@ -27,13 +27,7 @@ const moduleIdForLesson = (lessonId: string): string =>
 
 /* --------------------------------------------------------------- activity */
 
-export async function logActivity(
-  userId: number | null,
-  kind: string,
-  detail = "",
-): Promise<void> {
-  await (await getDb()).insert(activity).values({ userId, kind, detail, createdAt: now() }).run();
-}
+export { logActivity } from "./activity";
 
 /* --------------------------------------------------------------- progress */
 
@@ -88,36 +82,6 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
 
 /* --------------------------------------------------------- notes & saves */
 
-/**
- * Primary read: has the learner completed every one of these lessons and
- * finalized a verified quiz for each? Gates module labs (see practice-lock).
- */
-/** Primary read: it gates a lesson quiz, so it never comes from a read replica. */
-export async function isLessonCompleted(userId: number, lessonId: string): Promise<boolean> {
-  const row = await rawGet<{ completed: number }>(
-    "SELECT completed FROM lesson_progress WHERE user_id = ? AND lesson_id = ?",
-    userId, lessonId,
-  );
-  return row?.completed === 1 || (await lessonTimerOffIds(userId)).includes(lessonId);
-}
-
-export async function lessonsAndQuizzesComplete(userId: number, lessonIds: readonly string[]): Promise<boolean> {
-  if (lessonIds.length === 0) return true;
-  if (lessonIds.length > 40) throw new RangeError("Too many lessons for one check");
-  // Timer-off lessons waive both the completion and the quiz requirement.
-  const off = new Set(await lessonTimerOffIds(userId));
-  const needCompleted = lessonIds.filter((id) => !off.has(id));
-  if (needCompleted.length === 0) return true;
-  const marks = needCompleted.map(() => "?").join(",");
-  const row = await rawGet<{ lessons: number; quizzes: number }>(
-    `SELECT
-       (SELECT COUNT(DISTINCT lesson_id) FROM lesson_progress WHERE user_id = ? AND completed = 1 AND lesson_id IN (${marks})) AS lessons,
-       (SELECT COUNT(*) FROM learning_quiz_best WHERE user_id = ? AND scope = 'lesson' AND target_id IN (${marks})) AS quizzes`,
-    userId, ...needCompleted, userId, ...needCompleted,
-  );
-  return row?.lessons === needCompleted.length && row?.quizzes === needCompleted.length;
-}
-
 export async function getNote(userId: number, lessonId: string): Promise<string> {
   const row = await (await getDb()).select()
     .from(notes)
@@ -126,22 +90,38 @@ export async function getNote(userId: number, lessonId: string): Promise<string>
   return row?.body ?? "";
 }
 
-/** Writing an empty note deletes it, so the notebook never fills with blanks. */
-export async function saveNote(userId: number, lessonId: string, body: string): Promise<void> {
+/**
+ * Writing an empty note deletes it, so the notebook never fills with blanks.
+ * Returns what happened, so callers sync note badges only when a note is new
+ * (editing or deleting one can never earn a badge).
+ */
+export async function saveNote(userId: number, lessonId: string, body: string): Promise<"created" | "updated" | "deleted"> {
   const trimmed = body.trim();
   if (!trimmed) {
     await (await getDb()).delete(notes)
       .where(and(eq(notes.userId, userId), eq(notes.lessonId, lessonId)))
       .run();
-    return;
+    return "deleted";
   }
-  await (await getDb()).insert(notes)
-    .values({ userId, lessonId, body: trimmed, updatedAt: now() })
-    .onConflictDoUpdate({
-      target: [notes.userId, notes.lessonId],
-      set: { body: trimmed, updatedAt: now() },
-    })
-    .run();
+  const stamp = now();
+  // Insert first: only a new note returns a row. An existing note is updated
+  // in place; if it was deleted between the two statements, insert again.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const created = await rawGet<{ id: number }>(
+      `INSERT INTO notes(user_id,lesson_id,body,updated_at) VALUES(?,?,?,?)
+       ON CONFLICT(user_id,lesson_id) DO NOTHING RETURNING id`,
+      userId, lessonId, trimmed, stamp,
+    );
+    if (created) return "created";
+    const updated = await rawRun("UPDATE notes SET body=?,updated_at=? WHERE user_id=? AND lesson_id=?", trimmed, stamp, userId, lessonId);
+    if (updated > 0) return "updated";
+  }
+  throw new Error("Note could not be saved");
+}
+
+/** Number of notes a learner has written, counted in SQL rather than by loading bodies. */
+export async function countNotes(userId: number): Promise<number> {
+  return (await rawGet<{ n: number }>("SELECT COUNT(*) AS n FROM notes WHERE user_id=?", userId))?.n ?? 0;
 }
 
 export async function listNotes(userId: number) {
@@ -149,62 +129,6 @@ export async function listNotes(userId: number) {
     .from(notes)
     .where(eq(notes.userId, userId))
     .orderBy(desc(notes.updatedAt))
-    .all();
-}
-
-export type BookmarkKind = "lesson" | "reference" | "cheatsheet";
-
-/** Returns the state after the toggle, so the caller can render immediately. */
-export async function toggleBookmark(
-  userId: number,
-  kind: BookmarkKind,
-  targetId: string,
-): Promise<boolean> {
-  const existing = await (await getDb()).select()
-    .from(bookmarks)
-    .where(
-      and(
-        eq(bookmarks.userId, userId),
-        eq(bookmarks.kind, kind),
-        eq(bookmarks.targetId, targetId),
-      ),
-    )
-    .get();
-
-  if (existing) {
-    await (await getDb()).delete(bookmarks).where(eq(bookmarks.id, existing.id)).run();
-    return false;
-  }
-  await (await getDb()).insert(bookmarks)
-    .values({ userId, kind, targetId, createdAt: now() })
-    .run();
-  return true;
-}
-
-export async function isBookmarked(
-  userId: number,
-  kind: BookmarkKind,
-  targetId: string,
-): Promise<boolean> {
-  return Boolean(
-    await (await getDb()).select({ id: bookmarks.id })
-      .from(bookmarks)
-      .where(
-        and(
-          eq(bookmarks.userId, userId),
-          eq(bookmarks.kind, kind),
-          eq(bookmarks.targetId, targetId),
-        ),
-      )
-      .get(),
-  );
-}
-
-export async function listBookmarks(userId: number) {
-  return await (await getDb()).select()
-    .from(bookmarks)
-    .where(eq(bookmarks.userId, userId))
-    .orderBy(desc(bookmarks.createdAt))
     .all();
 }
 
@@ -250,46 +174,47 @@ export async function listAchievements(userId: number) {
 }
 
 /**
+ * The counters every badge predicate reads. The snapshot and the three extra
+ * reads are independent, so they run together.
+ */
+export async function achievementStats(userId: number): Promise<AchievementStats> {
+  const [snapshot, reviews, playgroundRuns, notesWritten] = await Promise.all([
+    progressSnapshot(userId),
+    reviewStats(userId),
+    getPlaygroundRunCount(userId),
+    countNotes(userId),
+  ]);
+  const quizzes = Object.values(snapshot.quizzes);
+  const finalRatio = bestFinalRatio(snapshot.quizzes);
+  return {
+    lessonsCompleted: Object.values(snapshot.lessons).filter((l) => l.completed).length,
+    // These badges are explicitly labelled practice; they award no mastery XP.
+    exercisesPassed: Object.values(snapshot.exercises).filter((exercise) => exercise.passed).length,
+    quizzesTaken: quizzes.length,
+    perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total).length,
+    modulesCompleted: MODULES.filter((courseModule) =>
+      courseModule.lessons.every((lesson) => snapshot.lessons[lesson.id]?.completed),
+    ).length,
+    finalExamPassed: finalRatio >= FINAL_PASS_RATIO,
+    finalExamScore: Math.round(finalRatio * 100),
+    streak: snapshot.streak,
+    xp: snapshot.xp,
+    reviewsCleared: reviews.reviewsCleared,
+    notesWritten,
+    playgroundRuns,
+  };
+}
+
+/**
  * Re-evaluates every badge and inserts the newly earned ones.
  *
  * Called after any progress write. Because each predicate reads a snapshot
  * rather than an event, running it twice is harmless and a badge can be added to
- * the list later and still be awarded retroactively.
+ * the list later and still be awarded retroactively. A caller that already
+ * holds fresh stats passes them in to skip the reads.
  */
-export async function syncAchievements(userId: number): Promise<string[]> {
-  const snapshot = await progressSnapshot(userId);
-  const quizzes = Object.values(snapshot.quizzes);
-  const reviews = await reviewStats(userId);
-
-  const modulesCompleted = MODULES.filter((courseModule) =>
-    courseModule.lessons.every(
-      (lesson) => snapshot.lessons[lesson.id]?.completed,
-    ),
-  ).length;
-
-  const playgroundRuns = await getPlaygroundRunCount(userId);
-
-  const stats: AchievementStats = {
-    lessonsCompleted: Object.values(snapshot.lessons).filter((l) => l.completed)
-      .length,
-    // These badges are explicitly labelled practice; they award no mastery XP.
-    exercisesPassed: Object.values(snapshot.exercises).filter((exercise) => exercise.passed).length,
-    quizzesTaken: quizzes.length,
-    perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total)
-      .length,
-    modulesCompleted,
-    finalExamPassed: Boolean(
-      snapshot.quizzes["final:all"] &&
-      snapshot.quizzes["final:all"].best /
-        snapshot.quizzes["final:all"].total >=
-        FINAL_PASS_RATIO,
-    ),
-    streak: snapshot.streak,
-    xp: snapshot.xp,
-    reviewsCleared: reviews.reviewsCleared,
-    notesWritten: (await listNotes(userId)).length,
-    playgroundRuns,
-  };
+export async function syncAchievements(userId: number, known?: AchievementStats): Promise<string[]> {
+  const stats = known ?? await achievementStats(userId);
 
   const eligible = ACHIEVEMENTS.filter((achievement) => achievement.earned(stats)).map((achievement) => achievement.code);
   if (eligible.length === 0) return [];
@@ -304,44 +229,4 @@ export async function syncAchievements(userId: number): Promise<string[]> {
 
 export async function achievementStatsFor(userId: number) {
   return { earned: await listAchievements(userId), all: ACHIEVEMENTS };
-}
-
-/* ------------------------------------------------------- admin timer switch */
-
-/** Lesson ids whose study timer an admin turned off for this learner. */
-export async function lessonTimerOffIds(userId: number): Promise<string[]> {
-  const rows = await rawAll<{ lesson_id: string }>(
-    `SELECT lesson_id FROM user_lesson_timer_off WHERE user_id = ?`,
-    userId,
-  );
-  return rows.map((row) => row.lesson_id);
-}
-
-export async function setLessonTimerOff(userId: number, lessonId: string, off: boolean): Promise<void> {
-  if (off) {
-    await rawRun(
-      `INSERT INTO user_lesson_timer_off (user_id, lesson_id, created_at) VALUES (?, ?, ?)
-       ON CONFLICT(user_id, lesson_id) DO NOTHING`,
-      userId,
-      lessonId,
-      now(),
-    );
-  } else {
-    await rawRun(`DELETE FROM user_lesson_timer_off WHERE user_id = ? AND lesson_id = ?`, userId, lessonId);
-  }
-}
-
-/** Bulk form of setLessonTimerOff; bounded atomic batches of one statement per lesson. */
-export async function setLessonTimersOff(userId: number, lessonIds: readonly string[], off: boolean): Promise<void> {
-  const ts = now();
-  const statements = lessonIds.map((lessonId) =>
-    off
-      ? {
-          sql: `INSERT INTO user_lesson_timer_off (user_id, lesson_id, created_at) VALUES (?, ?, ?)
-                ON CONFLICT(user_id, lesson_id) DO NOTHING`,
-          params: [userId, lessonId, ts],
-        }
-      : { sql: `DELETE FROM user_lesson_timer_off WHERE user_id = ? AND lesson_id = ?`, params: [userId, lessonId] },
-  );
-  for (let i = 0; i < statements.length; i += 100) await rawBatch(statements.slice(i, i + 100));
 }

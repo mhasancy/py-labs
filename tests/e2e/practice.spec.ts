@@ -1,22 +1,28 @@
 import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
-import { GOOD_PASSWORD, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { QUIZ_COMPLETED_LESSONS } from "../../src/lib/lesson-completion-rules";
+import { FULL_LESSONS } from "../helpers/lessons";
+import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
 
 /**
- * Unlocks a module's labs the way a learner does: study every lesson, then
- * finish every lesson quiz (any score counts). Needs `page.clock.install()`
- * before sign-up, for `studyLesson`.
+ * Unlocks a module's labs the way a learner does: complete every lesson, then
+ * finish every lesson quiz. A quiz-completed lesson (first-program) has no
+ * complete button; passing its quiz completes it, so every quiz is answered
+ * correctly. Needs `page.clock.install()` before sign-up, for `studyLesson`.
  */
 async function completeModule(page: Page, moduleId: string): Promise<void> {
-  for (const lesson of getModule(moduleId)!.lessons) {
-    await page.goto(`/lesson/${lesson.id}`);
-    await studyLesson(page);
+  for (const meta of getModule(moduleId)!.lessons) {
+    const lesson = FULL_LESSONS.find((item) => item.id === meta.id)!;
+    if (!QUIZ_COMPLETED_LESSONS.has(lesson.id)) {
+      await page.goto(`/lesson/${lesson.id}`);
+      await studyLesson(page);
+    }
     await page.goto(`/quiz/${lesson.id}`);
     await page.getByTestId("button-start-quiz").click();
     for (let index = 0; index < lesson.quiz.length; index++) {
-      await page.getByTestId("option-0").click();
+      await answerQuestion(page, lesson.quiz[index], true);
       if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
       else await page.getByTestId("button-finish-quiz").click();
     }
@@ -24,73 +30,78 @@ async function completeModule(page: Page, moduleId: string): Promise<void> {
   }
 }
 
-test("Practice is discoverable and grouped by every curriculum module", async ({
+test("the Lab is discoverable and grouped by every curriculum module", async ({
   page,
 }) => {
   await page.goto("/");
-  // Practice is a permanent quick action in the navbar at every viewport. It
-  // no longer needs a duplicate entry in the hamburger drawer.
-  await expect(page.getByTestId("link-practice")).toBeVisible();
-  await page.getByTestId("link-practice").click();
+  // The Lab is a top-level link at lg and up, and in the mobile menu below it.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await page.getByTestId("link-lab").click();
+  } else {
+    await page.getByTestId("button-menu").click();
+    await page.getByTestId("menu-panel").getByRole("link", { name: "Lab", exact: true }).click();
+  }
 
-  await expect(page).toHaveURL(/\/practice$/);
+  await expect(page).toHaveURL(/\/lab$/);
   await expect(
     page.getByRole("heading", { name: "Learn Python by writing Python" }),
   ).toBeVisible();
   for (const id of [
     "basics",
     "flow",
-    "data-structures",
+    "sequences",
     "functions",
-    "next-steps",
-    "projects",
+    "errors",
+    "iteration",
   ]) {
-    await expect(page.getByTestId(`button-practice-${id}`)).toBeVisible();
+    await expect(page.getByTestId(`button-lab-${id}`)).toBeVisible();
   }
 });
 
-test("guests see coding practice locked on the hub and on module labs", async ({ page }) => {
+test("old Practice addresses land on the Lab", async ({ page }) => {
   await page.goto("/practice");
-  await expect(page.getByRole("heading", { name: "Sign in to practise" })).toBeVisible();
+  await expect(page).toHaveURL(/\/lab$/);
+  await page.goto("/practice/basics");
+  await expect(page).toHaveURL(/\/lab\/module\/basics$/);
+});
+
+test("guests are asked to sign in on the Lab hub and on module labs", async ({ page }) => {
+  await page.goto("/lab");
+  await expect(page.getByRole("heading", { name: "Sign in to use the Lab" })).toBeVisible();
   await expect(page.getByText("Every editor and check works now")).toHaveCount(0);
 
   await page.goto("/module/basics");
   const labs = page.getByTestId("exercise-collection");
-  await expect(labs).toContainText("Coding practice needs an account.");
+  await expect(labs).toContainText("The Lab needs an account.");
   await expect(labs).not.toContainText("this visit");
-  await expect(labs.getByTestId("exercise-locked").first()).toBeVisible();
-  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", "/signin");
+  await expect(labs.getByTestId("exercise-signin").first()).toBeVisible();
+  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", `/signin?next=${encodeURIComponent("/module/basics")}`);
 });
 
-test("module practice stays locked until the module's lessons and quizzes are done", async ({
+test("a module Lab is open to any signed-in learner from the start", async ({
   page,
 }) => {
   // A guest is asked to sign in and is brought back here afterwards.
-  await page.goto("/practice/basics");
-  const locked = page.getByTestId("practice-locked");
-  await expect(locked).toContainText("Coding Practice Locked");
-  await expect(locked.getByRole("link", { name: "Sign in to practice" })).toHaveAttribute(
+  await page.goto("/lab/module/basics");
+  const signin = page.getByTestId("lab-signin");
+  await expect(signin).toContainText("Sign in to use this Lab");
+  await expect(signin.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute(
     "href",
-    `/signin?next=${encodeURIComponent("/practice/basics")}`,
+    `/signin?next=${encodeURIComponent("/lab/module/basics")}`,
   );
   // Topic reading stays open to everyone.
   const reading = page.getByTestId("further-reading").first();
   await expect(reading.getByRole("link").first()).toBeVisible();
   await expect(reading).not.toContainText("Programiz:");
 
-  // A new learner is shown what is left and where to go next, but no drills yet.
+  // A new learner gets the drills at once: there is no progression lock.
   await signUp(page, uniqueUsername("drills"), GOOD_PASSWORD);
-  await page.goto("/practice/basics");
-  await expect(page.getByTestId("practice-locked")).toContainText("Module Practice Locked");
-  await expect(
-    page.getByTestId("practice-locked").getByRole("link", { name: /^Next lesson:/ }),
-  ).toBeVisible();
-  await expect(page.locator("[data-exercise-id]")).toHaveCount(0);
+  await page.goto("/lab/module/basics");
+  await expect(page.getByTestId("lab-signin")).toHaveCount(0);
+  await expect(page.locator("[data-exercise-id]").first()).toBeVisible();
 
-  // The module page applies the same lock to its labs.
   await page.goto("/module/basics");
-  await expect(page.getByTestId("labs-locked")).toContainText("0/5 lessons complete");
-  await expect(page.getByTestId("exercise-collection")).toHaveCount(0);
+  await expect(page.getByTestId("labs-locked")).toHaveCount(0);
 });
 
 test("a module lab pass is saved and shared with the module page", async ({
@@ -100,8 +111,8 @@ test("a module lab pass is saved and shared with the module page", async ({
   await page.clock.install();
   await signUp(page, uniqueUsername("practice"), GOOD_PASSWORD);
   await completeModule(page, "basics");
-  await page.goto("/practice/basics");
-  await expect(page.getByTestId("practice-locked")).toHaveCount(0);
+  await page.goto("/lab/module/basics");
+  await expect(page.getByTestId("lab-signin")).toHaveCount(0);
 
   const lab = page.locator("#exercise-practice-basics-lab-hello");
   // The page re-renders once after the quizzes' progress refresh; wait for the

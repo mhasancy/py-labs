@@ -41,12 +41,7 @@ export function ConfirmModal({
   const Icon =
     CustomIcon ?? (tone === "danger" ? Trash2 : AlertTriangle);
 
-  const iconBg =
-    tone === "danger"
-      ? "bg-bad/15 text-bad border-bad/30"
-      : tone === "warn"
-        ? "bg-warn/15 text-warn border-warn/30"
-        : "bg-primary/15 text-primary border-primary/30";
+  const iconTone = tone === "danger" ? "text-danger-text" : tone === "warn" ? "text-warning-text" : "text-primary-text";
 
   const buttonVariant =
     tone === "danger"
@@ -57,28 +52,19 @@ export function ConfirmModal({
 
   return (
     <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
-      <DialogContent className="sm:max-w-md border border-border bg-card/95 backdrop-blur-xl shadow-2xl p-6">
-        <DialogHeader className="gap-3 sm:gap-3 text-left">
-          <div className="flex items-center gap-3">
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${iconBg}`}
-            >
-              <Icon size={20} />
-            </div>
-            <DialogTitle className="text-lg font-semibold text-fg">
-              {title}
-            </DialogTitle>
-          </div>
-          <DialogDescription className="text-sm text-muted-fg leading-relaxed break-words pt-1">
-            {description}
-          </DialogDescription>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-start gap-3">
+            <Icon size={22} className={`mt-0.5 shrink-0 ${iconTone}`} aria-hidden="true" />
+            {title}
+          </DialogTitle>
+          <DialogDescription className="break-words">{description}</DialogDescription>
         </DialogHeader>
 
-        <DialogFooter className="mt-4 flex flex-row justify-end gap-2 sm:gap-2">
+        <DialogFooter className="mt-2 flex flex-row flex-wrap justify-end gap-2">
           <Button
             type="button"
-            variant="ghost"
-            size="sm"
+            variant="outline"
             disabled={pending}
             onClick={() => onOpenChange(false)}
             data-testid="modal-button-cancel"
@@ -88,7 +74,6 @@ export function ConfirmModal({
           <Button
             type="button"
             variant={buttonVariant}
-            size="sm"
             disabled={pending}
             onClick={async () => {
               await onConfirm();

@@ -1,633 +1,565 @@
 {
+  "id": "dictionaries",
+  "title": "Dictionaries & Hash Maps",
+  "summary": "Look values up by name instead of position with dictionaries: add, change and remove entries, read safely with get(), loop over keys, values and items, and count things.",
+  "minutes": 8,
+  "exercise": {
+    "prompt": "<p>Define a dictionary <code>metrics = {\"cpu\": 45, \"memory\": 72, \"disk\": 88}</code>. Increase <code>memory</code> by <code>5</code>, insert <code>\"network\": 12</code>, and print <code>Memory: 77, Network: 12</code>.</p>",
+    "starter": "# Initialize metrics dictionary\n# Modify memory and add network\n# Print the requested line\n",
+    "solution": "metrics = {\"cpu\": 45, \"memory\": 72, \"disk\": 88}\nmetrics[\"memory\"] += 5\nmetrics[\"network\"] = 12\nprint(f\"Memory: {metrics['memory']}, Network: {metrics['network']}\")\n",
+    "expectedOutput": "Memory: 77, Network: 12",
+    "hints": [
+      "metrics['memory'] += 5 increments the memory value.",
+      "metrics['network'] = 12 inserts the new key.",
+      "Use an f-string to format the exact output line."
+    ],
+    "tests": "assert metrics['memory'] == 77, 'Memory should be 77.'\nassert metrics['network'] == 12, 'Network should be 12.'\nassert OUTPUT.strip() == 'Memory: 77, Network: 12', 'Output must match exactly.'"
+  },
   "lesson_id": "dictionaries",
   "module_id": "dictionaries-sets",
-  "title": "Dictionaries & Hash Maps",
+  "module": "dictionaries-sets",
+  "readingTime": 8,
   "enriched_content": {
-    "learning_objectives": [
-      "Construct dictionaries using diverse paradigms: literal syntax, dict() keyword constructor, zip() pairing, and dict.fromkeys().",
-      "Perform safe key retrieval and membership testing, analyzing why 'key in d' is an instantaneous O(1) hash lookup while 'val in d.values()' is O(N).",
-      "Iterate across keys, values, and items efficiently, leveraging dynamic dictionary view objects and their set-like algebra capabilities.",
-      "Deconstruct and mutate dictionary state with del, .pop(key, default), and .popitem() (LIFO order).",
-      "Analyze CPython's PEP 468 compact dictionary memory architecture: dense entry arrays, sparse index tables, and insertion order preservation.",
-      "Implement production key-value patterns: layered configuration fallbacks, token frequency counters, and TTL-based in-memory cache eviction."
+    "title": "Dictionaries: Key-Value Stores and Hash Maps",
+    "prerequisites": [
+      "sets-dicts"
     ],
-    "why_this_matters": "The dictionary is the foundational data structure of Python itself. Module namespaces, class attribute tables (`__dict__`), function keyword arguments (`**kwargs`), and global symbol tables (`globals()`) are all implemented as Python dictionaries. In production engineering, dictionaries power JSON serialization for web microservices, relational database record projections, document store query results (MongoDB), and in-memory caches (Redis-style storage). Mastering dictionary mechanics—including dynamic view objects, LIFO eviction, and CPython's compact hash memory architecture—is mandatory for every Python engineer building high-throughput systems.",
-    "time_estimate_minutes": 15,
-    "concept_explanation": "### 1.1 The Ubiquitous Python Dictionary\nA Python **dictionary** (`dict`) is an associative array mapping unique, immutable **keys** to arbitrary **values**. Unlike sequence collections (lists and tuples) where elements are accessed via positional indices `0, 1, 2, ...`, dictionaries allow instantaneous access using semantic identifiers: `user[\"email\"]`, `metrics[\"p99_latency\"]`, or `coordinates[(40.7128, -74.0060)]`.\n\nSince Python 3.7 (and CPython 3.6+), Python guarantees that dictionaries **preserve insertion order**. When you iterate over a dictionary, items yield in the exact order they were inserted.\n\n---\n\n### 1.2 Under the Hood: CPython's Compact Dictionary (PEP 468)\nIn historical versions of Python (prior to 3.6), dictionaries were implemented as a classic sparse hash table: an array where each row contained a 24-byte entry `(hash, key, value)`. Because hash tables require a low load factor ($< 66\\%$) to minimize collisions, roughly one-third of the array was always empty (`DKIX_EMPTY`), wasting massive RAM and producing nondeterministic iteration order.\n\n**The Modern Compact Dict Architecture:**\nCPython split the hash table into two distinct arrays:\n1. **A Dense Entries Table:** Stores active items contiguously in strict insertion order:\n   `entries = [ [hash0, key0, val0], [hash1, key1, val1], ... ]`\n2. **A Sparse Indices Array:** A tiny array of integers (`int8`, `int16`, or `int32`) indexed by the hashed key, storing the index pointing into the dense `entries` array!\n\n```\nHistorical Sparse Dict (Pre-3.6): Massive Memory Waste\nIndex  Hash       Key        Value\n------------------------------------------\n0      -          EMPTY      EMPTY       <-- 24 bytes wasted\n1      1928471    \"name\"     \"Alice\"     <-- 24 bytes\n2      -          EMPTY      EMPTY       <-- 24 bytes wasted\n3      8391024    \"role\"     \"Admin\"     <-- 24 bytes\n\nModern Compact Dict (PEP 468): 20-25% Less Memory + Guaranteed Order!\nSparse Indices Array (int8):\n[-1, 0, -1, 1, -1, -1, -1, -1]   <-- Tiny 1-byte indices!\n\nDense Entries Array (Contiguous & Ordered):\nRow 0: [hash(\"name\"), \"name\", \"Alice\"]\nRow 1: [hash(\"role\"), \"role\", \"Admin\"]\n```\n\nThis brilliant design reduced dictionary memory footprint by **20% to 25%**, made dictionary iteration over `entries` blazing fast and cache-friendly, and naturally guaranteed deterministic insertion order!\n\n---\n\n### 1.3 Dynamic Dictionary Views: keys(), values(), items()\nCalling `d.keys()`, `d.values()`, or `d.items()` does **not** allocate a new list of elements. Instead, they return lightweight **view objects** (`dict_keys`, `dict_values`, `dict_items`):\n- **Dynamic Reflection:** Views reflect mutations to the underlying dictionary instantly without re-querying!\n- **Set-Like Operations:** Both `d.keys()` and `d.items()` support set algebra operations (`&`, `|`, `-`, `^`) because keys and `(key, value)` pairs are guaranteed to be unique and hashable!\n  ```python\n  shared_keys = dict_a.keys() & dict_b.keys()  # Instantaneous O(min(len(a), len(b))) set intersection!\n  ```\n\n---\n\n### 1.4 Time Complexity: Keys vs. Values\nA fundamental mistake in Python performance is searching values instead of keys:\n- **`key in d`:** $O(1)$ constant-time lookup. CPython computes `hash(key)` and checks the sparse index table directly.\n- **`val in d.values()`:** $O(N)$ linear-time search. CPython must scan every value in the dense table one by one until a match is found.\n- **Rule:** Never use `val in d.values()` inside loops when dealing with large datasets; maintain a reverse lookup dictionary `{val: key}` if constant-time value queries are required.\n\n---\n\n### 1.5 Deletion and LIFO Eviction: del, pop(), and popitem()\nPython offers three distinct deletion mechanisms:\n1. **`del d[key]`:** Deletes the key-value pair. Raises `KeyError` if `key` is absent.\n2. **`d.pop(key, [default])`:** Removes the key and returns its value. If absent, returns `default`; if no default is provided, raises `KeyError`.\n3. **`d.popitem()`:** Removes and returns the **last inserted** `(key, value)` pair in LIFO (Last-In, First-Out) order. Raises `KeyError` if the dictionary is empty. Perfect for stack-like caches and depth-first traversals!",
-    "syntax_reference": "```python\n# 1. Construction paradigms\nd_literal = {\"a\": 1, \"b\": 2}                   # Standard literal\nd_constructor = dict(a=1, b=2)                 # Keyword constructor (clean strings)\nd_pairs = dict([(\"a\", 1), (\"b\", 2)])          # From list of key-value tuples\nd_default = dict.fromkeys([\"a\", \"b\", \"c\"], 0)  # Initialized with uniform default: {'a': 0, 'b': 0, 'c': 0}\nd_zip = dict(zip([\"x\", \"y\"], [10, 20]))       # Paired from two parallel iterables\n\n# 2. Key access & containment\nval = d_literal[\"a\"]                          # Direct access (raises KeyError if missing)\nsafe_val = d_literal.get(\"z\", \"default\")      # Safe access: returns 'default' if missing\nhas_key = \"a\" in d_literal                    # True (O(1) hash check)\nhas_val = 1 in d_literal.values()             # True (O(N) linear scan!)\n\n# 3. Mutation and updates\nd_literal[\"c\"] = 3                            # Insert new key\nd_literal[\"a\"] = 100                          # Update existing key\nd_literal.update({\"d\": 4, \"e\": 5})            # Batch update / merge\n\n# 4. Deletion mechanisms\nremoved_val = d_literal.pop(\"c\")              # Removes 'c', returns 3\nsafe_pop = d_literal.pop(\"unknown\", None)     # Returns None, no KeyError\nlast_pair = d_literal.popitem()               # Returns ('e', 5) in LIFO order\ndel d_literal[\"a\"]                            # Deletes key 'a'\nd_literal.clear()                             # Empties the dictionary\n\n# 5. Iteration over views\nconfig = {\"env\": \"prod\", \"debug\": False, \"port\": 443}\n\nfor key in config:                            # Iterates over keys\n    print(key)\nfor key, value in config.items():             # Iterates over (key, value) pairs\n    print(f\"{key} = {value}\")\nfor value in config.values():                 # Iterates over values\n    print(value)\n\n# 6. Set algebra on dictionary keys\ncfg_dev = {\"host\": \"localhost\", \"port\": 8000, \"debug\": True}\ncfg_prod = {\"host\": \"0.0.0.0\", \"port\": 443, \"ssl\": True}\n\noverlapping = cfg_dev.keys() & cfg_prod.keys() # {'host', 'port'}\nexclusive_dev = cfg_dev.keys() - cfg_prod.keys() # {'debug'}\n```",
+    "learning_objectives": [
+      "Create a dictionary and read, add, change and remove entries by key.",
+      "Avoid KeyError with in and get(), and supply a default value.",
+      "Loop over keys, values and items, and use update(), pop() and setdefault().",
+      "Count and group things with the dictionary counting pattern."
+    ],
+    "why_this_matters": "A list answers \"what is at position 3?\", but most real questions are \"what is Ana's phone number?\" or \"how many of each item are in stock?\". A dictionary answers those directly: you give it a key and it gives back the value, instantly, however many entries there are. Settings, scores per player, word counts and almost every piece of data sent over the web are dictionaries.",
+    "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "cards",
+        "id": "toolkit",
+        "nav": "Toolkit",
+        "title": "Look things up by name",
+        "intro": "A dictionary pairs each key with a value, like a word with its meaning. You find a value by its key, not by its position.",
+        "cards": [
+          {
+            "icon": "book",
+            "title": "Keys and values",
+            "body": "Curly brackets, a colon in each pair: `ages = {\"Ana\": 14, \"Bo\": 12}`."
+          },
+          {
+            "icon": "brain",
+            "title": "Look up",
+            "body": "`ages[\"Ana\"]` gives 14. `ages.get(\"Cy\", 0)` gives 0 instead of an error when the key is missing."
+          },
+          {
+            "icon": "repeat",
+            "title": "Change",
+            "body": "`ages[\"Cy\"] = 11` adds or replaces a pair. `pop()` and `del` take one out."
+          },
+          {
+            "icon": "star",
+            "title": "Loop",
+            "body": "`for name, age in ages.items():` visits every pair."
+          }
+        ],
+        "more": {
+          "title": "Lookups all around you",
+          "intro": "Whenever you find something by its name, a dictionary is a good fit.",
+          "cards": [
+            {
+              "icon": "globe",
+              "title": "Contacts",
+              "body": "A name is the key and the phone number is the value."
+            },
+            {
+              "icon": "gamepad",
+              "title": "Inventories",
+              "body": "Each item a player carries maps to how many they have."
+            },
+            {
+              "icon": "music",
+              "title": "Translations",
+              "body": "An English word maps to the same word in another language."
+            },
+            {
+              "icon": "zap",
+              "title": "Settings",
+              "body": "`{\"volume\": 7, \"dark_mode\": True}` keeps every option under a clear name."
+            }
+          ]
+        }
+      },
+      {
+        "type": "anatomy",
+        "id": "inside-dict",
+        "nav": "Inside a line",
+        "title": "Storing under a key",
+        "intro": "This line adds or changes one pair. Tap each part to see its job.",
+        "code": "stock[\"apples\"] = 7",
+        "parts": [
+          {
+            "text": "stock",
+            "kind": "name",
+            "label": "dictionary",
+            "note": "An existing dictionary, for example `stock = {\"pears\": 2}`."
+          },
+          {
+            "text": "[",
+            "kind": "punctuation"
+          },
+          {
+            "text": "\"apples\"",
+            "kind": "string",
+            "label": "key",
+            "note": "The key goes in square brackets. If it is new, a new pair is added; if it exists, its value is replaced."
+          },
+          {
+            "text": "]",
+            "kind": "punctuation"
+          },
+          {
+            "text": " = ",
+            "kind": "operator",
+            "label": "store",
+            "note": "Store the value on the right under that key."
+          },
+          {
+            "text": "7",
+            "kind": "number",
+            "label": "value",
+            "note": "The value. Any kind works: numbers, text, even a list."
+          }
+        ]
+      },
+      {
+        "type": "playground",
+        "id": "try-it",
+        "nav": "Try it",
+        "title": "Look up and update",
+        "intro": "Pick an example, change it, then press Run. Say what you expect to see before you press.",
+        "presets": [
+          {
+            "label": "Look up",
+            "icon": "brain",
+            "about": "Brackets need the key to exist. `get()` lets you choose a fallback.",
+            "code": "capitals = {\"France\": \"Paris\", \"Japan\": \"Tokyo\", \"Kenya\": \"Nairobi\"}\nprint(capitals[\"Japan\"])\nprint(capitals.get(\"Peru\", \"not saved yet\"))",
+            "task": "Add Peru and its capital, Lima, then look it up again."
+          },
+          {
+            "label": "Add and change",
+            "icon": "repeat",
+            "about": "The same line adds a new key or replaces an old value.",
+            "code": "bag = {\"apples\": 2}\nbag[\"pears\"] = 4\nbag[\"apples\"] = 5\nbag[\"apples\"] += 1\nprint(bag)",
+            "task": "Remove the pears with `bag.pop(\"pears\")` and print the bag again."
+          },
+          {
+            "label": "Loop",
+            "icon": "star",
+            "about": "`.items()` gives each key and value together.",
+            "code": "scores = {\"Ana\": 9, \"Bo\": 7, \"Cy\": 8}\nfor name, score in scores.items():\n    print(f\"{name} scored {score}\")",
+            "task": "Only print the people who scored 8 or more."
+          },
+          {
+            "label": "Count votes",
+            "icon": "zap",
+            "about": "The counting pattern: start each new key at 0 with `get()`, then add 1.",
+            "code": "votes = [\"pizza\", \"tacos\", \"pizza\", \"curry\", \"pizza\"]\ncounts = {}\nfor food in votes:\n    counts[food] = counts.get(food, 0) + 1\nprint(counts)",
+            "task": "Add three more votes and find which food wins."
+          },
+          {
+            "label": "Keys and values",
+            "icon": "book",
+            "about": "Ask for just the keys, just the values, or how many pairs there are.",
+            "code": "prices = {\"tea\": 2, \"cake\": 3, \"juice\": 2}\nprint(list(prices.keys()))\nprint(sum(prices.values()))\nprint(len(prices), \"items\")",
+            "task": "Print the most expensive price with `max()`."
+          },
+          {
+            "label": "Fix the bug",
+            "icon": "bug",
+            "about": "One pair is missing a character. Run it and read Python's message.",
+            "code": "pet = {\"name\": \"Rex\", \"age\" 3}\nprint(pet)",
+            "task": "Press Run, read the last line of the red message, then add the missing piece.",
+            "tip": "Every key needs a colon between it and its value."
+          }
+        ]
+      },
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a backpack fill up",
+        "intro": "Press Step to run one line at a time. Watch keys appear and values change in the names box.",
+        "code": "inventory = {\"sword\": 1}\ninventory[\"potion\"] = 3\ninventory[\"potion\"] -= 1\ninventory[\"shield\"] = inventory.get(\"shield\", 0) + 1\nprint(inventory)\nprint(len(inventory), \"kinds of item\")",
+        "steps": [
+          {
+            "line": 1,
+            "note": "A dictionary with one pair: one sword.",
+            "vars": {
+              "inventory": "{'sword': 1}"
+            }
+          },
+          {
+            "line": 2,
+            "note": "A new key, so a new pair is added.",
+            "vars": {
+              "inventory": "{'sword': 1, 'potion': 3}"
+            }
+          },
+          {
+            "line": 3,
+            "note": "The key already exists, so its value changes: one potion used.",
+            "vars": {
+              "inventory": "{'sword': 1, 'potion': 2}"
+            }
+          },
+          {
+            "line": 4,
+            "note": "`get()` gives 0 because there is no shield yet, then 1 is added and stored.",
+            "vars": {
+              "inventory": "{'sword': 1, 'potion': 2, 'shield': 1}"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Every pair, in the order they were added.",
+            "output": "{'sword': 1, 'potion': 2, 'shield': 1}",
+            "vars": {
+              "inventory": "{'sword': 1, 'potion': 2, 'shield': 1}"
+            }
+          },
+          {
+            "line": 6,
+            "note": "`len()` counts the pairs. Then the program ends.",
+            "output": "3 kinds of item",
+            "vars": {
+              "inventory": "{'sword': 1, 'potion': 2, 'shield': 1}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "guess",
+        "id": "instincts",
+        "nav": "Guess",
+        "title": "Quick guesses",
+        "intro": "Guess first, then read why. A wrong guess is where the learning happens. Nothing here is scored.",
+        "questions": [
+          {
+            "q": "The same key twice: what prints?",
+            "code": "d = {\"a\": 1, \"a\": 2}\nprint(d)",
+            "options": [
+              "{'a': 1, 'a': 2}",
+              "{'a': 2}",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Keys are unique. The second pair replaces the first."
+          },
+          {
+            "q": "Missing key with get(): what prints?",
+            "code": "ages = {\"Ana\": 14}\nprint(ages.get(\"Bo\", 0))",
+            "options": [
+              "0",
+              "None",
+              "An error"
+            ],
+            "answer": 0,
+            "explain": "`get()` hands back the fallback you gave it when the key is missing."
+          },
+          {
+            "q": "How many pairs now?",
+            "code": "d = {\"x\": 1}\nd[\"y\"] = 2\nprint(len(d))",
+            "options": [
+              "1",
+              "2",
+              "3"
+            ],
+            "answer": 1,
+            "explain": "`y` was a new key, so a second pair was added."
+          },
+          {
+            "q": "Number keys: what prints?",
+            "code": "d = {1: \"one\", 2: \"two\"}\nprint(d[2])",
+            "options": [
+              "one",
+              "two",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "Here 2 is a key, not a position. It finds the pair whose key is 2."
+          },
+          {
+            "q": "What does this print?",
+            "code": "prices = {\"tea\": 2, \"cake\": 3}\nprint(sum(prices.values()))",
+            "options": [
+              "2",
+              "5",
+              "An error"
+            ],
+            "answer": 1,
+            "explain": "`values()` gives 2 and 3, and `sum()` adds them up."
+          },
+          {
+            "q": "After pop(): what prints?",
+            "code": "d = {\"k\": 5}\nd.pop(\"k\")\nprint(d)",
+            "options": [
+              "{'k': 5}",
+              "{}",
+              "5"
+            ],
+            "answer": 1,
+            "explain": "`pop()` took the only pair out, leaving an empty dictionary."
+          }
+        ]
+      },
+      {
+        "type": "myths",
+        "id": "myths",
+        "nav": "Misconceptions",
+        "title": "Common dictionary misconceptions",
+        "intro": "Each card is something beginners often believe. Tap it to see what Python really does.",
+        "myths": [
+          {
+            "myth": "Dictionaries have positions like lists.",
+            "truth": "You reach a value by its key, never by `[0]`. Pairs do stay in the order you added them."
+          },
+          {
+            "myth": "Keys must be text.",
+            "truth": "Numbers and tuples work too, so `{(0, 1): \"tree\"}` can store a map square."
+          },
+          {
+            "myth": "Looping over a dictionary gives the values.",
+            "truth": "It gives the keys. Use `.values()` for values or `.items()` for both."
+          },
+          {
+            "myth": "Finding a key gets slow in a big dictionary.",
+            "truth": "Looking up a key stays fast even with millions of pairs. That is what dictionaries are built for."
+          }
+        ]
+      }
+    ],
+    "concept_explanation": "## Looking values up by key\n\nA **dictionary** stores **key-value pairs**. You write it in curly braces, with a colon between each key and its value and commas between pairs.\n\n```python\nages = {\"Ana\": 14, \"Bo\": 12, \"Cy\": 15}\nprint(ages[\"Bo\"])          # 12\nprint(len(ages))           # 3\n```\n\nYou read a value with square brackets and the **key**, not a position. Keys are usually strings, but numbers and tuples work too. Values can be anything, including lists and other dictionaries. Each key appears at most once; values may repeat.\n\n### Adding, changing and removing\n\nDictionaries are mutable. Assigning to a key adds it if it is new and replaces its value if it already exists.\n\n```python\nstock = {\"apples\": 5}\nstock[\"pears\"] = 3         # new key: added\nstock[\"apples\"] = 8        # existing key: replaced\nstock[\"apples\"] += 2       # update from the old value\ndel stock[\"pears\"]         # remove a key\nprint(stock)               # {'apples': 10}\n```\n\n`pop(key)` removes a key and returns its value, which is useful when you want both. `update(other)` copies every pair from another dictionary in, replacing values for keys that already exist.\n\n### Missing keys\n\nReading a key that is not there raises `KeyError`. There are two calm ways to deal with that.\n\n```python\nprices = {\"tea\": 2.5, \"cake\": 3.0}\nif \"coffee\" in prices:\n    print(prices[\"coffee\"])\nprint(prices.get(\"coffee\"))        # None\nprint(prices.get(\"coffee\", 0))     # 0, the default you chose\n```\n\nA `KeyError` is not a bug in Python; it is Python telling you that your program assumed something that was not true. Typos in keys are the usual cause, and keys are case sensitive, so `\"Tea\"` and `\"tea\"` are different keys. Printing the dictionary, or `list(d)` for just its keys, usually shows the problem at once. `in` checks whether a **key** exists; it does not look at the values. `get(key)` returns the value, or `None` if the key is missing, and `get(key, default)` returns your default instead. Use square brackets when a missing key is a real error you want to hear about, and `get()` when missing is normal.\n\n### Looping\n\nA for loop over a dictionary gives its keys. The methods `keys()`, `values()` and `items()` give views of the keys, the values, or both as pairs. Dictionaries remember the order in which keys were added, so loops visit them in that order.\n\n```python\nscores = {\"Ana\": 82, \"Bo\": 95, \"Cy\": 77}\nfor name in scores:\n    print(name)\nfor name, score in scores.items():\n    print(f\"{name}: {score}\")\nprint(sum(scores.values()) / len(scores))\n```\n\n`items()` with unpacking, `for key, value in d.items()`, is the loop you will write most. To visit keys in alphabetical order, loop over `sorted(scores)`, which sorts the keys.\n\nDo not add or remove keys while looping over the same dictionary; Python raises `RuntimeError`. Changing the value of an existing key during the loop is fine.\n\n### The counting pattern\n\nCounting how often each thing appears is one of the most common jobs in programming, and dictionaries make it short. For each item, look up its current count with a default of 0 and add one.\n\n```python\nvotes = [\"tea\", \"coffee\", \"tea\", \"juice\", \"tea\"]\ncounts = {}\nfor drink in votes:\n    counts[drink] = counts.get(drink, 0) + 1\nprint(counts)              # {'tea': 3, 'coffee': 1, 'juice': 1}\n```\n\nA close relative is **grouping**, where each key holds a list. `setdefault(key, [])` returns the existing list for a key, or inserts and returns a new empty list if the key is missing, so you can append in one line.\n\n```python\nwords = [\"apple\", \"avocado\", \"banana\", \"blueberry\", \"cherry\"]\nby_letter = {}\nfor word in words:\n    by_letter.setdefault(word[0], []).append(word)\nprint(by_letter[\"b\"])      # ['banana', 'blueberry']\n```\n\n### What can be a key\n\nKeys must be **hashable**: values that cannot change, such as strings, numbers and tuples of them. Python turns each key into a number called a hash and uses it to find the value immediately, which is why lookups stay fast even in a dictionary with a million entries. A list cannot be a key, because it could change after being stored, which would make its hash wrong; trying raises `TypeError: unhashable type: 'list'`. Use a tuple instead, for example `(row, column)` as the key for a grid square.\n\n### Building dictionaries\n\nBesides writing one out, you can build a dictionary with `dict()`. `dict(name=\"Ana\", age=14)` uses keyword arguments, and `dict(zip(keys, values))` pairs up two lists. An empty dictionary is `{}`. Copying works like lists: `b = a` shares one dictionary, and `a.copy()` makes an independent one.\n\n### Merging two dictionaries\n\nSettings are a common case for merging: a program has defaults, and a user's choices override some of them. `defaults | choices` builds a **new** dictionary with every key from both, where the right side wins for keys they share. `defaults.update(choices)` does the same but changes `defaults` in place. Both leave the keys that only one side has untouched.\n\n```python\ndefaults = {\"theme\": \"light\", \"font\": 14, \"sound\": True}\nchoices = {\"theme\": \"dark\"}\nsettings = defaults | choices\nprint(settings)    # {'theme': 'dark', 'font': 14, 'sound': True}\n```\n\n### Dictionary or list?\n\nUse a list when order or position is what matters and the items are all the same kind of thing. Use a dictionary when you look things up by a name or an id, or when each value has a label. Many programs combine both: a list of dictionaries is a table of records, which the nested data lesson explores.",
+    "syntax_reference": "d = {\"a\": 1, \"b\": 2}     d = {}     d = dict(a=1, b=2)\nd[\"a\"]                   # KeyError if missing\nd.get(\"z\")   d.get(\"z\", 0)\nd[\"c\"] = 3   d[\"a\"] += 1   del d[\"b\"]   d.pop(\"c\")\n\"a\" in d                 # checks keys\nfor k in d:   for v in d.values():   for k, v in d.items():\ncounts[x] = counts.get(x, 0) + 1\ngroups.setdefault(key, []).append(item)\n",
     "worked_examples": [
       {
-        "title": "🟢 Level 1 (Foundation): Hierarchical Application Configuration Manager",
+        "title": "A small phone book",
         "difficulty": "Beginner",
-        "problem": "Build an enterprise settings resolution engine. An application receives configuration from three tiers with cascading priority: 1) Command-line arguments (highest priority); 2) Environment variables (medium priority); 3) Default internal settings (fallback). Build a resolver that produces the final unified settings dictionary.",
-        "solution": "def resolve_application_config(\n    cli_flags: dict[str, any],\n    env_vars: dict[str, any],\n    base_defaults: dict[str, any]\n) -> dict[str, any]:\n    \"\"\"\n    Resolves settings with priority: CLI Flags > Environment Variables > Base Defaults.\n    \"\"\"\n    # 1. Start with a clone of base defaults\n    resolved = base_defaults.copy()\n    \n    # 2. Layer environment variables (only for recognized setting keys)\n    for key in base_defaults.keys():\n        if key in env_vars and env_vars[key] is not None:\n            resolved[key] = env_vars[key]\n            \n    # 3. Layer CLI flags (highest priority; skip None values)\n    for key, val in cli_flags.items():\n        if key in resolved and val is not None:\n            resolved[key] = val\n            \n    return resolved\n\n# Configuration fixtures:\ndefaults = {\n    \"HOST\": \"127.0.0.1\",\n    \"PORT\": 8000,\n    \"WORKERS\": 4,\n    \"LOG_LEVEL\": \"INFO\",\n    \"ENABLE_TELEMETRY\": True\n}\n\nenvironment = {\n    \"PORT\": 8080,\n    \"LOG_LEVEL\": \"DEBUG\",\n    \"HOST\": \"0.0.0.0\"\n}\n\ncommand_line = {\n    \"PORT\": 9000,           # Overrides both env and default!\n    \"WORKERS\": 16,          # Overrides default\n    \"HOST\": None            # Ignored: CLI flag was not supplied\n}\n\nprint(\"=\" * 65)\nprint(f\"{'HIERARCHICAL CONFIGURATION RESOLVER':^65}\")\nprint(\"=\" * 65)\n\nfinal_config = resolve_application_config(command_line, environment, defaults)\n\nfor setting, value in final_config.items():\n    print(f\"{setting:<20}: {value}\")\nprint(\"=\" * 65)\n\n# Assert correctness\nassert final_config[\"PORT\"] == 9000       # CLI won\nassert final_config[\"HOST\"] == \"0.0.0.0\"  # Env won because CLI was None\nassert final_config[\"WORKERS\"] == 16      # CLI won\nassert final_config[\"ENABLE_TELEMETRY\"] is True # Default preserved\nprint(\"Configuration Cascade Hierarchy Verified!\")\n",
-        "output": "=================================================================\n               HIERARCHICAL CONFIGURATION RESOLVER               \n=================================================================\nHOST                : 0.0.0.0\nPORT                : 9000\nWORKERS             : 16\nLOG_LEVEL           : DEBUG\nENABLE_TELEMETRY    : True\n=================================================================\nConfiguration Cascade Hierarchy Verified!\n",
-        "explanation": "This beginner example demonstrates dictionary layering and dictionary copying. Starting with `base_defaults.copy()` guarantees that default configuration values are never mutated in place. By iterating through keys and testing membership with `key in env_vars` and checking for `None`, parameters cascade deterministically from defaults to environment and finally command-line overrides."
+        "problem": "Store three contacts, add a new one, change a number, then look up a name that exists and one that does not without crashing.",
+        "solution": "phone = {\"Ana\": \"0711 111\", \"Bo\": \"0722 222\", \"Cy\": \"0733 333\"}\nphone[\"Dee\"] = \"0744 444\"\nphone[\"Bo\"] = \"0799 999\"\nfor name in [\"Bo\", \"Eve\"]:\n    print(name, phone.get(name, \"not found\"))\nprint(sorted(phone))\n",
+        "output": "Bo 0799 999\nEve not found\n['Ana', 'Bo', 'Cy', 'Dee']",
+        "explanation": "Assigning to `\"Dee\"` adds a contact and assigning to `\"Bo\"` replaces the old number. `get()` with a default handles the missing name politely. `sorted(phone)` sorts the keys, giving an alphabetical list of names."
       },
       {
-        "title": "🟡 Level 2 (Building Up): High-Performance Word Frequency & Inverted Indexer",
-        "difficulty": "Intermediate",
-        "problem": "Construct a text analysis tokenizer that scans document text, strips standard punctuation, computes word occurrence counts using the dict.get(word, 0) pattern, and calculates the top-N most frequent terms and vocabulary diversity metrics.",
-        "solution": "def analyze_document_frequencies(corpus: str, top_n: int = 3) -> dict:\n    \"\"\"\n    Computes token occurrences and extracts top-N vocabulary terms.\n    \"\"\"\n    # 1. Clean and tokenize text\n    for char in [\",\", \".\", \"!\", \"?\", \";\", \":\", \"\\\"\"]:\n        corpus = corpus.replace(char, \" \")\n        \n    tokens = corpus.lower().split()\n    \n    # 2. Tally occurrences using dict.get()\n    frequencies = {}\n    for token in tokens:\n        frequencies[token] = frequencies.get(token, 0) + 1\n        \n    # 3. Sort by occurrence count descending, then alphabetically ascending\n    sorted_items = sorted(frequencies.items(), key=lambda item: (-item[1], item[0]))\n    top_terms = sorted_items[:top_n]\n    \n    # 4. Compute metrics\n    total_words = len(tokens)\n    unique_words = len(frequencies)\n    lexical_diversity = round(unique_words / total_words, 3) if total_words > 0 else 0.0\n    \n    return {\n        \"frequencies\": frequencies,\n        \"top_terms\": top_terms,\n        \"total_tokens\": total_words,\n        \"unique_tokens\": unique_words,\n        \"lexical_diversity\": lexical_diversity\n    }\n\nsample_doc = \"\"\"\n  Python is fast. Python is simple, and Python is productive.\n  Engineers love Python because Python makes development productive and robust!\n\"\"\"\n\nprint(\"=\" * 60)\nprint(f\"{'CORPUS TOKEN FREQUENCY ANALYZER':^60}\")\nprint(\"=\" * 60)\n\nstats = analyze_document_frequencies(sample_doc, top_n=3)\nprint(f\"Total Tokens Processed:  {stats['total_tokens']}\")\nprint(f\"Unique Vocabulary Terms: {stats['unique_tokens']}\")\nprint(f\"Lexical Diversity:       {stats['lexical_diversity']}\")\nprint(\"-\" * 60)\nprint(\"Top 3 Most Frequent Terms:\")\nfor word, count in stats[\"top_terms\"]:\n    print(f\"  '{word:<12}' -> {count} occurrences\")\nprint(\"=\" * 60)\n",
-        "output": "============================================================\n              CORPUS TOKEN FREQUENCY ANALYZER               \n============================================================\nTotal Tokens Processed:  19\nUnique Vocabulary Terms: 12\nLexical Diversity:       0.632\n------------------------------------------------------------\nTop 3 Most Frequent Terms:\n  'python      ' -> 5 occurrences\n  'is          ' -> 3 occurrences\n  'and         ' -> 2 occurrences\n============================================================\n",
-        "explanation": "This intermediate example highlights the idiomatic `frequencies[token] = frequencies.get(token, 0) + 1` counter idiom. Using `.get(token, 0)` eliminates the need for an explicit `if token not in frequencies:` guard before incrementing. Sorting `frequencies.items()` with a composite tuple lambda key `(-item[1], item[0])` provides predictable top-frequency rank ordering."
-      },
-      {
-        "title": "🔴 Level 3 (Mastery): Thread-Safe TTL In-Memory Cache Store with Lazy Eviction",
-        "difficulty": "Advanced",
-        "problem": "Implement a lightweight in-memory key-value cache store. The cache must support: 1) setting keys with an expiration timestamp (Time-To-Live); 2) getting keys with lazy on-access expiration eviction; 3) a bulk purge method that removes all expired keys using list comprehension snapshotting to avoid mutation-during-iteration errors; 4) LIFO cache size trimming using .popitem().",
-        "solution": "class InMemoryTTLCache:\n    def __init__(self, max_capacity: int = 1000):\n        self._store = {}\n        self.max_capacity = max_capacity\n        \n    def set(self, key: str, value: any, ttl_seconds: int, current_timestamp: int):\n        \"\"\"Stores key with expiration timestamp. Trims oldest LIFO item if at capacity.\"\"\"\n        # Evict if capacity reached\n        if len(self._store) >= self.max_capacity and key not in self._store:\n            evicted_key, _ = self._store.popitem()  # LIFO eviction\n            print(f\"[CAPACITY EVICT] Evicted key '{evicted_key}'\")\n            \n        self._store[key] = {\n            \"val\": value,\n            \"expires_at\": current_timestamp + ttl_seconds\n        }\n        \n    def get(self, key: str, current_timestamp: int) -> any:\n        \"\"\"Retrieves value. Evicts lazily if expired.\"\"\"\n        entry = self._store.get(key)\n        if not entry:\n            return None\n            \n        # Check expiration\n        if current_timestamp >= entry[\"expires_at\"]:\n            del self._store[key]  # Lazy eviction\n            print(f\"[LAZY EVICT] Key '{key}' expired and purged.\")\n            return None\n            \n        return entry[\"val\"]\n        \n    def purge_expired(self, current_timestamp: int) -> int:\n        \"\"\"Purges all expired keys safely without mutating during iteration.\"\"\"\n        # Snapshot expired keys first to prevent 'RuntimeError: dictionary changed size'\n        expired_keys = [\n            k for k, entry in self._store.items()\n            if current_timestamp >= entry[\"expires_at\"]\n        ]\n        for k in expired_keys:\n            del self._store[k]\n        return len(expired_keys)\n        \n    def __len__(self):\n        return len(self._store)\n\n# Test the cache engine:\ncache = InMemoryTTLCache(max_capacity=3)\nclock = 1000  # Simulated epoch second\n\nprint(\"=\" * 65)\nprint(f\"{'IN-MEMORY TTL KEY-VALUE CACHE STORE':^65}\")\nprint(\"=\" * 65)\n\n# Insert 3 keys with varying TTLs\ncache.set(\"session:u101\", {\"user\": \"Alice\"}, ttl_seconds=30, current_timestamp=clock)\ncache.set(\"session:u102\", {\"user\": \"Bob\"}, ttl_seconds=60, current_timestamp=clock)\ncache.set(\"session:u103\", {\"user\": \"Carol\"}, ttl_seconds=10, current_timestamp=clock)\n\nprint(f\"Cache Size at t={clock}: {len(cache)} entries\")\nprint(\"-\" * 65)\n\n# Advance clock to t=1015 (u103 expired)\nclock = 1015\nval_u101 = cache.get(\"session:u101\", current_timestamp=clock) # Still valid\nval_u103 = cache.get(\"session:u103\", current_timestamp=clock) # Expired!\n\nprint(f\"Lookup u101 (valid):   {val_u101}\")\nprint(f\"Lookup u103 (expired): {val_u103}\")\nprint(f\"Cache Size at t={clock}: {len(cache)} entries\")\nprint(\"-\" * 65)\n\n# Bulk purge at t=1070 (u101 and u102 now expired)\nclock = 1070\npurged = cache.purge_expired(current_timestamp=clock)\nprint(f\"Bulk Purge at t={clock}: Purged {purged} expired entries.\")\nprint(f\"Final Cache Size:       {len(cache)} entries\")\nprint(\"=\" * 65)\n",
-        "output": "=================================================================\n               IN-MEMORY TTL KEY-VALUE CACHE STORE               \n=================================================================\nCache Size at t=1000: 3 entries\n-----------------------------------------------------------------\n[LAZY EVICT] Key 'session:u103' expired and purged.\nLookup u101 (valid):   {'user': 'Alice'}\nLookup u103 (expired): None\nCache Size at t=1015: 2 entries\n-----------------------------------------------------------------\nBulk Purge at t=1070: Purged 2 expired entries.\nFinal Cache Size:       0 entries\n=================================================================\n",
-        "explanation": "This advanced example models key-value cache architectures like Redis or Memcached in pure Python. Crucially, in `purge_expired()`, we avoid the fatal `RuntimeError: dictionary changed size during iteration` by extracting a list of target keys with `[k for k, entry in self._store.items() if current_timestamp >= entry['expires_at']]` before deleting keys. It also utilizes `.popitem()` for constant-time LIFO cache capacity limiting."
+        "title": "Totals per category",
+        "difficulty": "Beginner",
+        "problem": "Given a list of purchases as (category, amount) pairs, total the spending per category and print the categories from highest to lowest spend.",
+        "solution": "purchases = [(\"food\", 12.5), (\"travel\", 30.0), (\"food\", 8.25), (\"fun\", 15.0), (\"travel\", 4.5)]\ntotals = {}\nfor category, amount in purchases:\n    totals[category] = totals.get(category, 0) + amount\nranked = []\nfor category, total in totals.items():\n    ranked.append((total, category))\nfor total, category in sorted(ranked, reverse=True):\n    print(f\"{category:<7}{total:>7.2f}\")\n",
+        "output": "travel   34.50\nfood     20.75\nfun      15.00",
+        "explanation": "The counting pattern works for sums as well as counts: start at 0 with `get()` and add the amount. To sort by total, the pairs are flipped into `(total, category)` tuples, because tuples sort by their first item."
       }
     ],
     "common_pitfalls": [
       {
-        "name": "🟢 Beginner Pitfall: The Unhandled KeyError on Missing Key Lookup",
-        "buggy_code": "user = {\"username\": \"dev_alex\"}\nemail = user[\"email\"]  # BUG: Raises KeyError!",
-        "error_behavior": "KeyError: 'email'",
-        "why_it_happens": "Direct indexing d[k] demands that k exists in the dictionary.",
-        "how_to_fix": "email = user.get(\"email\", \"no-reply@pylabs.org\")  # Safe retrieval with fallback"
+        "name": "Reading a missing key with brackets",
+        "buggy_code": "stock = {\"apples\": 5}\nprint(stock[\"pears\"])",
+        "error_behavior": "KeyError: 'pears'",
+        "why_it_happens": "Square brackets require the key to exist.",
+        "how_to_fix": "stock = {\"apples\": 5}\nprint(stock.get(\"pears\", 0))"
       },
       {
-        "name": "🟢 Beginner Pitfall: Searching Values Linearly Instead of Keys in O(1)",
-        "buggy_code": "user_roles = {\"usr1\": \"admin\", \"usr2\": \"viewer\"}\nif \"admin\" in user_roles:  # BUG: Checks KEYS, not values! Evaluates to False!\n    grant_access()",
-        "error_behavior": "Logic bug: Fails to find values because 'in d' queries keys.",
-        "why_it_happens": "The membership operator 'x in d' tests keys in O(1) time. Searching values requires 'x in d.values()' which runs in O(N).",
-        "how_to_fix": "if \"admin\" in user_roles.values():  # Correct value search\n    grant_access()"
+        "name": "Expecting in to search the values",
+        "buggy_code": "ages = {\"Ana\": 14}\nprint(14 in ages)",
+        "error_behavior": "Prints False",
+        "why_it_happens": "`in` on a dictionary checks keys only, and 14 is a value.",
+        "how_to_fix": "ages = {\"Ana\": 14}\nprint(14 in ages.values())"
       },
       {
-        "name": "🟡 Intermediate Pitfall: Mutating a Dictionary While Iterating Over It",
-        "buggy_code": "counts = {\"a\": 0, \"b\": 5, \"c\": 0}\nfor k, v in counts.items():\n    if v == 0:\n        del counts[k]  # BUG: Modifying dict during iteration!",
-        "error_behavior": "RuntimeError: dictionary changed size during iteration",
-        "why_it_happens": "Mutating the entries table invalidates the internal iterator pointer.",
-        "how_to_fix": "# Iterate over a list snapshot of keys:\nfor k in list(counts.keys()):\n    if counts[k] == 0:\n        del counts[k]"
-      },
-      {
-        "name": "🟡 Intermediate Pitfall: The dict.fromkeys() Shared Mutable Object Reference Trap",
-        "buggy_code": "grid = dict.fromkeys([\"row1\", \"row2\"], [])  # BUG: Shared list reference!\ngrid[\"row1\"].append(\"X\")\nprint(grid)  # {'row1': ['X'], 'row2': ['X']} - row2 was mutated!",
-        "error_behavior": "All keys point to the exact same list instance in memory.",
-        "why_it_happens": "dict.fromkeys assigns the exact same default object reference to every key.",
-        "how_to_fix": "# Use a dictionary comprehension for independent allocations:\ngrid = {k: [] for k in [\"row1\", \"row2\"]}"
-      },
-      {
-        "name": "🔴 Advanced Pitfall: Confusing dict.get() Default with Dictionary Mutation",
-        "buggy_code": "scores = {}\nval = scores.get(\"alice\", 100)\nprint(scores)  # BUG: {} - scores was NOT updated by get()!",
-        "error_behavior": "The key remains missing in the dictionary.",
-        "why_it_happens": "get() only returns the fallback value; it never modifies or inserts into the dictionary.",
-        "how_to_fix": "# Use setdefault() if you want to insert the fallback:\nval = scores.setdefault(\"alice\", 100)  # Inserts 'alice': 100"
-      },
-      {
-        "name": "🔴 Advanced Pitfall: Overwriting Variable Names with the Built-in dict",
-        "buggy_code": "dict = {\"name\": \"Alice\"}  # BUG: Overwriting built-in type 'dict'!\nnew_dict = dict(a=1)      # TypeError: 'dict' object is not callable",
-        "error_behavior": "TypeError: 'dict' object is not callable",
-        "why_it_happens": "Shadowing built-in names disables the constructor for the remainder of the scope.",
-        "how_to_fix": "user_dict = {\"name\": \"Alice\"}  # Use distinct, semantic variable names"
+        "name": "Using a list as a key",
+        "buggy_code": "grid = {}\ngrid[[0, 1]] = \"tree\"",
+        "error_behavior": "TypeError: unhashable type: 'list'",
+        "why_it_happens": "Keys must not be able to change, and lists can.",
+        "how_to_fix": "grid = {}\ngrid[(0, 1)] = \"tree\""
       }
     ],
     "real_world_examples": [
       {
-        "title": "🟢 Simple Script: Local Developer Automation Tool",
-        "industry": "Developer Productivity",
-        "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-        "code": "user = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])",
-        "output": "",
-        "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-      },
-      {
-        "title": "🟡 Scaled Service: Backend API Service Integration",
-        "industry": "Cloud Microservices",
-        "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-        "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-        "output": "",
-        "explanation": "A modular service handler integrating validation and structured responses."
-      },
-      {
-        "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-        "industry": "Distributed Systems",
-        "company_context": "CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.",
-        "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-        "output": "",
-        "explanation": "CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale."
-      }
-    ],
-    "exercises": [
-      {
-        "id": "dictionaries-ex1",
-        "title": "Alphanumeric Character Frequency Counter",
-        "difficulty": "Easy",
-        "prompt": "Write a function `count_alphanumeric_frequencies(text: str) -> dict[str, int]` that counts occurrences of case-insensitive alphanumeric characters in a string. Ignore all spaces, punctuation, and special symbols.",
-        "starter_code": "def count_alphanumeric_frequencies(text: str) -> dict[str, int]:\n    # TODO: Return dictionary of character counts\n    pass\n\n# Test:\n# count_alphanumeric_frequencies(\"Hello, World!\") -> {'h': 1, 'e': 1, 'l': 3, 'o': 2, 'w': 1, 'r': 1, 'd': 1}\n",
-        "solution": "def count_alphanumeric_frequencies(text: str) -> dict[str, int]:\n    counts = {}\n    for ch in text.lower():\n        if ch.isalnum():\n            counts[ch] = counts.get(ch, 0) + 1\n    return counts\n",
-        "test_cases": [
-          {
-            "input": "count_alphanumeric_frequencies('Hello, World!')",
-            "expected": "{'h': 1, 'e': 1, 'l': 3, 'o': 2, 'w': 1, 'r': 1, 'd': 1}"
-          },
-          {
-            "input": "count_alphanumeric_frequencies('---')",
-            "expected": "{}"
-          }
-        ],
-        "hints": [
-          "Normalize the string to lowercase using text.lower().",
-          "Use ch.isalnum() to filter out punctuation and spaces.",
-          "Increment the count using counts[ch] = counts.get(ch, 0) + 1."
-        ]
-      },
-      {
-        "id": "dictionaries-ex2",
-        "title": "Inverted Department Grouping Engine",
-        "difficulty": "Medium",
-        "prompt": "Write a function `invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]` that inverts an employee-to-department mapping. The output dictionary must map each department name to a sorted list of employee names belonging to that department.",
-        "starter_code": "def invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]:\n    # TODO: Invert mapping and group employees per department\n    pass\n\n# Test:\n# emp = {\"Alice\": \"Eng\", \"Bob\": \"Sales\", \"Carol\": \"Eng\"}\n# invert_and_group(emp) -> {\"Eng\": [\"Alice\", \"Carol\"], \"Sales\": [\"Bob\"]}\n",
-        "solution": "def invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]:\n    grouped = {}\n    for emp, dept in employee_depts.items():\n        grouped.setdefault(dept, []).append(emp)\n    return {dept: sorted(names) for dept, names in grouped.items()}\n",
-        "test_cases": [
-          {
-            "input": "invert_and_group({'Alice': 'Eng', 'Bob': 'Sales', 'Carol': 'Eng'})",
-            "expected": "{'Eng': ['Alice', 'Carol'], 'Sales': ['Bob']}"
-          }
-        ],
-        "hints": [
-          "Iterate over key-value pairs using employee_depts.items().",
-          "Use grouped.setdefault(dept, []).append(emp) to initialize and append to employee lists.",
-          "Sort the list of names for deterministic results before returning."
-        ]
-      }
-    ],
-    "quiz_questions": [
-      {
-        "id": "dictionaries-q1",
-        "q": "What data structure does a Python dictionary implement under the hood?",
-        "options": [
-          "A linked list",
-          "A binary search tree",
-          "A hash table",
-          "A contiguous array"
-        ],
-        "answer": 2,
-        "explain": "Dictionaries in Python are implemented as hash tables, allowing O(1) average-time lookups.",
-        "difficulty": "easy",
-        "kind": "concept"
-      },
-      {
-        "id": "dictionaries-q2",
-        "q": "What does this print?<pre>user = {\"name\": \"Sara\", \"age\": 22}\nprint(user[\"name\"])</pre>",
-        "options": [
-          "name",
-          "Sara",
-          "22",
-          "user"
-        ],
-        "answer": 1,
-        "explain": "Accessing user['name'] retrieves the value associated with key 'name'.",
-        "difficulty": "easy",
-        "kind": "predict-output"
-      },
-      {
-        "id": "dictionaries-q3",
-        "q": "What happens when you look up a key that does not exist using square brackets dict[key]?",
-        "options": [
-          "Returns None",
-          "Returns 0",
-          "Raises a KeyError",
-          "Creates the key with value None"
-        ],
-        "answer": 2,
-        "explain": "Bracket notation raises KeyError if the key is not in the dictionary.",
-        "difficulty": "easy",
-        "kind": "concept"
-      },
-      {
-        "id": "dictionaries-q4",
-        "q": "What does this print?<pre>info = {}\ninfo[\"score\"] = 100\nprint(len(info))</pre>",
-        "options": [
-          "0",
-          "1",
-          "100",
-          "2"
-        ],
-        "answer": 1,
-        "explain": "Adding a key-value pair increases the dictionary size to 1.",
-        "difficulty": "easy",
-        "kind": "predict-output"
-      },
-      {
-        "id": "dictionaries-q5",
-        "q": "What does this print?<pre>d = {\"a\": 1, \"b\": 2}\nprint(\"a\" in d)</pre>",
-        "options": [
-          "False",
-          "1",
-          "True",
-          "None"
-        ],
-        "answer": 2,
-        "explain": "The 'in' operator checks whether a key exists in the dictionary.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "dictionaries-q6",
-        "q": "Which of the following CANNOT be used as a dictionary key?",
-        "options": [
-          "\"username\"",
-          "42",
-          "(1, 2)",
-          "[1, 2]"
-        ],
-        "answer": 3,
-        "explain": "Lists are mutable and therefore unhashable. Dictionary keys must be immutable/hashable.",
-        "difficulty": "medium",
-        "kind": "concept"
-      },
-      {
-        "id": "dictionaries-q7",
-        "q": "Which line has a bug if you want to avoid a KeyError when reading an optional key?",
-        "options": [
-          "val = d.get(\"missing\", 0)",
-          "val = d[\"missing\"]",
-          "val = d.get(\"missing\")",
-          "val = d.setdefault(\"missing\", 0)"
-        ],
-        "answer": 1,
-        "explain": "d['missing'] raises a KeyError when 'missing' does not exist. Use .get() instead.",
-        "difficulty": "medium",
-        "kind": "spot-the-bug"
-      },
-      {
-        "id": "dictionaries-q8",
-        "q": "What does this print?<pre>d = {\"x\": 10}\nd[\"x\"] = 20\nprint(d[\"x\"])</pre>",
-        "options": [
-          "10",
-          "20",
-          "30",
-          "Error"
-        ],
-        "answer": 1,
-        "explain": "Assigning to an existing key replaces its previous value.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "dictionaries-q9",
-        "q": "Which syntax correctly initializes a dictionary with keys 'x' and 'y'?",
-        "options": [
-          "dict(x=1, y=2)",
-          "{x: 1, y: 2}",
-          "dict(['x', 1], ['y', 2])",
-          "{\"x\" = 1, \"y\" = 2}"
-        ],
-        "answer": 0,
-        "explain": "dict(x=1, y=2) is a valid, clean constructor syntax in Python.",
-        "difficulty": "hard",
-        "kind": "syntax"
-      },
-      {
-        "id": "dictionaries-q10",
-        "q": "What does this print?<pre>counts = {\"a\": 1, \"b\": 2}\nprint(sum(counts.values()))</pre>",
-        "options": [
-          "3",
-          "2",
-          "ab",
-          "1"
-        ],
-        "answer": 0,
-        "explain": "counts.values() yields [1, 2]. sum(1, 2) is 3.",
-        "difficulty": "hard",
-        "kind": "predict-output"
-      },
-      {
-        "id": "dictionaries-q11",
-        "q": "How does CPython's PEP 468 compact dictionary layout achieve 20-25% memory savings?",
-        "options": [
-          "By separating a sparse index array of small integers from a dense contiguous entries array",
-          "By compressing all strings using Huffman coding",
-          "By storing values on the hard drive rather than in RAM",
-          "By replacing hash tables with binary search trees"
-        ],
-        "answer": 0,
-        "explain": "PEP 468 splits the dictionary into a small sparse indices array and a dense contiguous entries array, eliminating unused 24-byte empty slots.",
-        "difficulty": "hard",
-        "kind": "concept"
-      },
-      {
-        "id": "dictionaries-q12",
-        "q": "What does dict.popitem() do in modern Python (3.7+)?",
-        "options": [
-          "Removes and returns the last inserted (key, value) pair in LIFO order",
-          "Removes and returns a random (key, value) pair",
-          "Removes the first item in FIFO order",
-          "Clears all items from the dictionary"
-        ],
-        "answer": 0,
-        "explain": "Since Python 3.7, dictionaries are insertion-ordered, and popitem() removes items in LIFO (Last-In, First-Out) order.",
-        "difficulty": "medium",
-        "kind": "concept"
-      },
-      {
-        "id": "dictionaries-q13",
-        "q": "What is the result of dict.fromkeys(['a', 'b'], []) followed by d['a'].append(1)?",
-        "options": [
-          "Both d['a'] and d['b'] become [1] because they share the same list reference",
-          "Only d['a'] becomes [1]; d['b'] remains []",
-          "Raises a TypeError: unhashable type: 'list'",
-          "Raises a KeyError"
-        ],
-        "answer": 0,
-        "explain": "dict.fromkeys assigns the exact same mutable object instance to all keys. Mutating d['a'] affects d['b'] as well.",
-        "difficulty": "hard",
-        "kind": "spot-the-bug"
-      },
-      {
-        "id": "dictionaries-q14",
-        "q": "What is the time complexity of 'x in d.keys()' versus 'x in d.values()' for a dictionary with N items?",
-        "options": [
-          "d.keys() is O(1); d.values() is O(N)",
-          "Both are O(1)",
-          "Both are O(N)",
-          "d.keys() is O(N); d.values() is O(1)"
-        ],
-        "answer": 0,
-        "explain": "Searching keys uses hash lookups in O(1) time. Searching values requires a linear scan across all entries in O(N) time.",
-        "difficulty": "medium",
-        "kind": "concept"
-      },
-      {
-        "id": "dictionaries-q15",
-        "q": "What happens when you delete a key using a for-loop directly: for k in d: del d[k]?",
-        "options": [
-          "Raises RuntimeError: dictionary changed size during iteration",
-          "Empties the dictionary without error",
-          "Deletes only the first key and stops",
-          "Raises a KeyError"
-        ],
-        "answer": 0,
-        "explain": "Mutating a dictionary while iterating directly over it is forbidden in Python and raises a RuntimeError.",
-        "difficulty": "medium",
-        "kind": "spot-the-bug"
-      },
-      {
-        "id": "dictionaries-q16",
-        "q": "What does this print?<pre>d1 = {'a': 1, 'b': 2}\nd2 = {'b': 20, 'c': 30}\nprint(sorted(d1.keys() & d2.keys()))</pre>",
-        "options": [
-          "['b']",
-          "['a', 'b', 'c']",
-          "[2]",
-          "Raises TypeError: unsupported operand type for &"
-        ],
-        "answer": 0,
-        "explain": "Dictionary keys views support set algebra operations. The intersection (&) of d1 and d2 keys yields {'b'}.",
-        "difficulty": "medium",
-        "kind": "predict-output"
-      },
-      {
-        "id": "dictionaries-q17",
-        "q": "What is the difference between d.get('k', 0) and d.setdefault('k', 0)?",
-        "options": [
-          "d.get() returns 0 without modifying the dict; d.setdefault() returns 0 AND inserts 'k': 0 into the dict if absent",
-          "d.setdefault() is deprecated in Python 3",
-          "d.get() mutates the dictionary; d.setdefault() is read-only",
-          "There is no difference"
-        ],
-        "answer": 0,
-        "explain": "d.get() is a pure query method; d.setdefault() mutates the dictionary by storing the fallback if the key is missing.",
-        "difficulty": "hard",
-        "kind": "concept"
+        "title": "A cafe order tally",
+        "industry": "Hospitality",
+        "company_context": "At the end of a shift, a cafe till counts how many of each drink was sold and works out the takings from a price list.",
+        "code": "prices = {\"tea\": 2.0, \"latte\": 3.2, \"juice\": 2.5}\norders = [\"latte\", \"tea\", \"latte\", \"juice\", \"latte\", \"tea\"]\nsold = {}\nfor drink in orders:\n    sold[drink] = sold.get(drink, 0) + 1\ntakings = 0\nfor drink, count in sold.items():\n    takings += count * prices[drink]\n    print(f\"{drink}: {count}\")\nprint(f\"Takings: {takings:.2f}\")\n",
+        "output": "latte: 3\ntea: 2\njuice: 1\nTakings: 16.10",
+        "explanation": "One dictionary is a fixed price list and the other is built by counting. Keys connect the two: each drink name looks up its price."
       }
     ],
     "key_takeaways": [
-      "Python dictionaries provide O(1) average-time lookups, insertions, and deletions backed by compact CPython hash tables.",
-      "Since Python 3.7, dictionaries strictly preserve insertion order by default.",
-      "Keys must be hashable; mutable containers like lists and sets cannot serve as dictionary keys.",
-      "d.get(key, default) avoids KeyError exceptions, while d.setdefault(key, default) inserts the fallback if missing.",
-      "Dictionary view objects (keys(), values(), items()) dynamically reflect mutations without allocating memory copies.",
-      "d.keys() supports set algebra operations (&, |, -, ^) for high-speed key comparisons.",
-      "Never use dict.fromkeys() with mutable default objects like []; use a dictionary comprehension instead."
-    ],
-    "summary_next_steps": "You have mastered dictionary fundamentals: compact memory layouts, dynamic views, LIFO eviction, and safe retrieval patterns. In the next lesson, 'Dictionary Methods & Merging', you will explore dictionary merging operators (| and |=), view set algebra, .setdefault() patterns, and recursive deep merges.",
-    "cheat_sheet_reference": [
-      "d[key] — Direct access (raises KeyError if missing).",
-      "d.get(key, default) — Safe query returning default if absent.",
-      "d.setdefault(key, default) — Return value; insert default if missing.",
-      "d.pop(key, [default]) — Remove key and return its value.",
-      "d.popitem() — Remove and return last inserted (key, val) in LIFO order.",
-      "d.keys() & other.keys() — Set intersection between dictionary keys.",
-      "d.update(other) — Batch update / overwrite keys from another dictionary.",
-      "dict.fromkeys(keys, default) — Initialize uniform keys (avoid mutable defaults!)."
+      "A dictionary maps unique, hashable keys to values: `{\"key\": value}`.",
+      "`d[key]` raises KeyError when missing; `d.get(key, default)` does not.",
+      "`in` checks keys; use `.values()` to search values.",
+      "Loop with `for key, value in d.items():`; dictionaries keep insertion order.",
+      "Count with `d[x] = d.get(x, 0) + 1` and group with `d.setdefault(key, []).append(x)`."
     ],
     "faq": [
       {
-        "question": "Why does dict.fromkeys(['a', 'b'], []) create a shared list bug?",
-        "answer": "The second argument to dict.fromkeys() is evaluated once and passed by reference to every key. If you pass a mutable list [], all keys point to the exact same list instance in memory. Modifying d['a'].append(1) mutates d['b'] as well! To avoid this, use a dict comprehension: {k: [] for k in ['a', 'b']}."
+        "question": "Are dictionaries ordered?",
+        "answer": "Yes. Since Python 3.7 they keep the order in which keys were first added. Changing a value does not move a key."
       },
       {
-        "question": "How does CPython preserve dictionary insertion order?",
-        "answer": "Starting with PEP 468 in Python 3.6/3.7, CPython splits dictionaries into a dense entries array and a sparse indices array. Because items are appended to the dense entries array in the exact order they are inserted, iterating over the entries array naturally preserves insertion order."
+        "question": "How do I sort a dictionary by its values?",
+        "answer": "Build a list of `(value, key)` tuples and sort it, as in the second worked example. A later course shows a shorter way with `key=`."
       },
       {
-        "question": "Why is 'val in d.values()' slow compared to 'key in d'?",
-        "answer": "Checking 'key in d' hashes the key and checks the sparse index table directly in O(1) time. In contrast, values are not indexed by hash codes; finding a value requires CPython to scan every element in the entries table in O(N) linear time."
+        "question": "What is the difference between {} and set()?",
+        "answer": "`{}` is an empty dictionary. An empty set has to be written `set()`, which the next lesson covers."
       },
       {
-        "question": "How can I safely delete items while iterating over a dictionary?",
-        "answer": "You cannot mutate a dictionary while iterating over it directly (doing so raises RuntimeError). Instead, create a static snapshot of the keys to delete: for k in [key for key, val in d.items() if condition]: del d[k] or iterate over list(d.keys())."
+        "question": "Can two keys have the same value?",
+        "answer": "Yes. Values can repeat freely, as in `{\"Ana\": 14, \"Bo\": 14}`. Only the keys must be unique, because each key has to point to exactly one value."
       }
+    ],
+    "summary_next_steps": "You can now look data up by key and count things. Next, Sets covers collections of unique values and the fast membership tests they share with dictionaries.",
+    "cheat_sheet_reference": [
+      "d.get(k, default)",
+      "for k, v in d.items():",
+      "d[x] = d.get(x, 0) + 1",
+      "\"k\" in d checks keys"
     ],
     "related_reference_entries": [
       "dict-get",
       "dict-items",
       "dict-keys"
-    ],
-    "title": "Dictionaries: Key-Value Stores and Hash Maps",
-    "prerequisites": [
-      "sets-dicts"
-    ],
-    "practice_tasks": []
+    ]
   },
-  "id": "dictionaries",
-  "prerequisites": [
-    "sets-dicts"
-  ],
-  "readingTime": 15,
-  "module": "dictionaries-sets",
-  "time_estimate_minutes": 15,
-  "concept_explanation": "> 💡 **Prerequisites**: `sets-dicts`\n> 🎯 **Learning Ladder**: 🟢 Level 1 (Foundation) ➔ 🟡 Level 2 (Building Up) ➔ 🔴 Level 3 (Mastery)\n\n### 🟢 Foundation: What is Dictionaries & Hash Maps?\nA dictionary is like a real dictionary or hotel key rack: each room number (key) instantly gives you access to the guest room (value).\n\nA Python **dictionary** (`dict`) is an associative array mapping unique, immutable **keys** to arbitrary **values**. Unlike sequence collections (\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nuser = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\nlists and tuples) where elements are accessed via positional indices `0, 1, 2, ...`, dictionaries allow instantaneous access using semantic identifiers: `user[\"email\"]`, `metrics[\"p99_latency\"]`, or `coordinates[(40.7128, -74.0060)]`.\n\nSince Python 3.7 (and CPython 3.6+), Python guarantees that dictionaries **preserve inserti\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nuser = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### Practical Patterns & Usage\non order**. When you iterate over a dictionary, items yield in the exact order they were inserted.\n\n---\n\n> *\"You can do this! Everyone starts at the foundation and builds upward step-by-step.\"*\n\n#### 🟢 Simple Foundation Example:\n```python\nuser = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])\n```\n\n### 🟡 Building Up: How It Works & Core Mechanics\n#### How It Works Under the Hood\nIn historical versions of Python (prior to 3.6), dictionaries were implemented as a classic sparse hash table: an array where each row contained a 24-byte entry `(hash, key, value)`. Because hash tables require a low load factor ($< 66\\%$) to minimize collisions, roughly one-third of the array was always empty (`DKIX_EMPTY`), wasting massive RAM\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n and producing nondeterministic iteration order.\n\n**The Modern Compact Dict Architecture:**\nCPython split the hash table into two distinct arrays:\n1. **A Dense Entries Table:** Stores active items contiguously in strict insertion order:\n   `entries = [ [hash0, key0, val0], [hash1, key1, val1], ... ]`\n2. **A Sparse Indices Array:** A tiny array of integers (`int8`, `int16`, or `int32`) indexed by the hashed key, storing the index pointing into the dense `entries` array!\n\n```\nHistorical Sparse Dict (Pre-3.6): Massive Memory Waste\nIndex  Hash       Key        Value\n------------------------------------------\n0      -          EMPTY   \n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Deep Dive & Advanced Architecture\n   EMPTY       <-- 24 bytes wasted\n1      1928471    \"name\"     \"Alice\"     <-- 24 bytes\n2      -          EMPTY      EMPTY       <-- 24 bytes wasted\n3      8391024    \"role\"     \"Admin\"     <-- 24 bytes\n\nModern Compact Dict (PEP 468): 20-25% Less Memory + Guaranteed Order!\nSparse Indices Array (int8):\n[-1, 0, -1, 1, -1, -1, -1, -1]   <-- Tiny 1-byte indices!\n\nDense Entries Array (Contiguous & Ordered):\nRow 0: [hash(\"name\"), \"name\", \"Alice\"]\nRow 1: [hash(\"role\"), \"role\", \"Admin\"]\n```\n\nThis brilliant design reduced dictionary memory footprint by **20% to 25%**, made dictionary iteration over `entries` blazing fast and cache-friendly, and naturally guaranteed deterministic insertion order!\n\n---\n\n#### Practical Applications & When to Use It\nCalling `d.keys()`, `d.values()`, or `d.items()` does **not** allocate a new list of elements. Instead, they return lightweight **view objects** (`dict_keys`, `dict_values`, `dict_items`):\n- **Dynamic Reflection:** Views reflect mutations to the underlying dictionary instantly without re-querying!\n- **Set-Like Operations:** Both `d.keys()` and `d.items()` support set algebra operations (`&`, `|`, `-`, `^`) because keys and `(key, value)` pairs are guaranteed to be unique and hashable!\n  ```python\n  shared_keys = dict_a.keys() & dict_b.keys()  # Instantaneous O(min(len(a), len(b))) set intersection!\n  ```\n\n---\n\n#### Architecture & Execution Flow\n```\nPython offers three distinct deletion mechanisms:\n1. **`del d[key]`:** Deletes the key-value pair. Raises `KeyError` if `key` is absent.\n2. **`d.pop(key, [default])`:** Removes the key and returns its value. If absent, returns `default`; if no default is provided, raises `KeyError`.\n3. **`d.popitem()`:** Removes and returns the **last inserted** `(key, value)` pair in LIFO (Last-In, First-Out) order. Raises `KeyError` if the dictionary is empty. Perfect for stack-like caches and depth-first traversals!\n```\n\n### 🔴 Mastery: Advanced Patterns & Deep Dive\n#### Edge Cases, Gotchas & When NOT to Use It\nA fundamental mistake in Python performance is searching values instead of keys:\n- **`key in d`:** $O(1)$ constant-time lookup. CPython computes `hash(key)` and checks the sparse index table directly.\n- **`val in d.values()`:** $O(N)$ linear-time search. CPython must scan every value in the dense table one by one until a match is found.\n- **Rule:** Never use `val in d.values()` inside loops when dealing with large datasets; maintain a reverse lookup dictionary `{val: key}` if constant-time value queries are required.\n\n---\n\n#### Enterprise Scale Context\nCPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.\n\n#### Enterprise Scale Context\nCPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.\n\n#### Enterprise Scale Context\nCPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.",
-  "syntax_reference": "```python\n# 1. Construction paradigms\nd_literal = {\"a\": 1, \"b\": 2}                   # Standard literal\nd_constructor = dict(a=1, b=2)                 # Keyword constructor (clean strings)\nd_pairs = dict([(\"a\", 1), (\"b\", 2)])          # From list of key-value tuples\nd_default = dict.fromkeys([\"a\", \"b\", \"c\"], 0)  # Initialized with uniform default: {'a': 0, 'b': 0, 'c': 0}\nd_zip = dict(zip([\"x\", \"y\"], [10, 20]))       # Paired from two parallel iterables\n\n# 2. Key access & containment\nval = d_literal[\"a\"]                          # Direct access (raises KeyError if missing)\nsafe_val = d_literal.get(\"z\", \"default\")      # Safe access: returns 'default' if missing\nhas_key = \"a\" in d_literal                    # True (O(1) hash check)\nhas_val = 1 in d_literal.values()             # True (O(N) linear scan!)\n\n# 3. Mutation and updates\nd_literal[\"c\"] = 3                            # Insert new key\nd_literal[\"a\"] = 100                          # Update existing key\nd_literal.update({\"d\": 4, \"e\": 5})            # Batch update / merge\n\n# 4. Deletion mechanisms\nremoved_val = d_literal.pop(\"c\")              # Removes 'c', returns 3\nsafe_pop = d_literal.pop(\"unknown\", None)     # Returns None, no KeyError\nlast_pair = d_literal.popitem()               # Returns ('e', 5) in LIFO order\ndel d_literal[\"a\"]                            # Deletes key 'a'\nd_literal.clear()                             # Empties the dictionary\n\n# 5. Iteration over views\nconfig = {\"env\": \"prod\", \"debug\": False, \"port\": 443}\n\nfor key in config:                            # Iterates over keys\n    print(key)\nfor key, value in config.items():             # Iterates over (key, value) pairs\n    print(f\"{key} = {value}\")\nfor value in config.values():                 # Iterates over values\n    print(value)\n\n# 6. Set algebra on dictionary keys\ncfg_dev = {\"host\": \"localhost\", \"port\": 8000, \"debug\": True}\ncfg_prod = {\"host\": \"0.0.0.0\", \"port\": 443, \"ssl\": True}\n\noverlapping = cfg_dev.keys() & cfg_prod.keys() # {'host', 'port'}\nexclusive_dev = cfg_dev.keys() - cfg_prod.keys() # {'debug'}\n```",
-  "worked_examples": [
+  "labTasks": [
     {
-      "title": "🟢 Level 1 (Foundation): Hierarchical Application Configuration Manager",
-      "difficulty": "Beginner",
-      "problem": "Build an enterprise settings resolution engine. An application receives configuration from three tiers with cascading priority: 1) Command-line arguments (highest priority); 2) Environment variables (medium priority); 3) Default internal settings (fallback). Build a resolver that produces the final unified settings dictionary.",
-      "solution": "def resolve_application_config(\n    cli_flags: dict[str, any],\n    env_vars: dict[str, any],\n    base_defaults: dict[str, any]\n) -> dict[str, any]:\n    \"\"\"\n    Resolves settings with priority: CLI Flags > Environment Variables > Base Defaults.\n    \"\"\"\n    # 1. Start with a clone of base defaults\n    resolved = base_defaults.copy()\n    \n    # 2. Layer environment variables (only for recognized setting keys)\n    for key in base_defaults.keys():\n        if key in env_vars and env_vars[key] is not None:\n            resolved[key] = env_vars[key]\n            \n    # 3. Layer CLI flags (highest priority; skip None values)\n    for key, val in cli_flags.items():\n        if key in resolved and val is not None:\n            resolved[key] = val\n            \n    return resolved\n\n# Configuration fixtures:\ndefaults = {\n    \"HOST\": \"127.0.0.1\",\n    \"PORT\": 8000,\n    \"WORKERS\": 4,\n    \"LOG_LEVEL\": \"INFO\",\n    \"ENABLE_TELEMETRY\": True\n}\n\nenvironment = {\n    \"PORT\": 8080,\n    \"LOG_LEVEL\": \"DEBUG\",\n    \"HOST\": \"0.0.0.0\"\n}\n\ncommand_line = {\n    \"PORT\": 9000,           # Overrides both env and default!\n    \"WORKERS\": 16,          # Overrides default\n    \"HOST\": None            # Ignored: CLI flag was not supplied\n}\n\nprint(\"=\" * 65)\nprint(f\"{'HIERARCHICAL CONFIGURATION RESOLVER':^65}\")\nprint(\"=\" * 65)\n\nfinal_config = resolve_application_config(command_line, environment, defaults)\n\nfor setting, value in final_config.items():\n    print(f\"{setting:<20}: {value}\")\nprint(\"=\" * 65)\n\n# Assert correctness\nassert final_config[\"PORT\"] == 9000       # CLI won\nassert final_config[\"HOST\"] == \"0.0.0.0\"  # Env won because CLI was None\nassert final_config[\"WORKERS\"] == 16      # CLI won\nassert final_config[\"ENABLE_TELEMETRY\"] is True # Default preserved\nprint(\"Configuration Cascade Hierarchy Verified!\")\n",
-      "output": "=================================================================\n               HIERARCHICAL CONFIGURATION RESOLVER               \n=================================================================\nHOST                : 0.0.0.0\nPORT                : 9000\nWORKERS             : 16\nLOG_LEVEL           : DEBUG\nENABLE_TELEMETRY    : True\n=================================================================\nConfiguration Cascade Hierarchy Verified!\n",
-      "explanation": "This beginner example demonstrates dictionary layering and dictionary copying. Starting with `base_defaults.copy()` guarantees that default configuration values are never mutated in place. By iterating through keys and testing membership with `key in env_vars` and checking for `None`, parameters cascade deterministically from defaults to environment and finally command-line overrides."
-    },
-    {
-      "title": "🟡 Level 2 (Building Up): High-Performance Word Frequency & Inverted Indexer",
-      "difficulty": "Intermediate",
-      "problem": "Construct a text analysis tokenizer that scans document text, strips standard punctuation, computes word occurrence counts using the dict.get(word, 0) pattern, and calculates the top-N most frequent terms and vocabulary diversity metrics.",
-      "solution": "def analyze_document_frequencies(corpus: str, top_n: int = 3) -> dict:\n    \"\"\"\n    Computes token occurrences and extracts top-N vocabulary terms.\n    \"\"\"\n    # 1. Clean and tokenize text\n    for char in [\",\", \".\", \"!\", \"?\", \";\", \":\", \"\\\"\"]:\n        corpus = corpus.replace(char, \" \")\n        \n    tokens = corpus.lower().split()\n    \n    # 2. Tally occurrences using dict.get()\n    frequencies = {}\n    for token in tokens:\n        frequencies[token] = frequencies.get(token, 0) + 1\n        \n    # 3. Sort by occurrence count descending, then alphabetically ascending\n    sorted_items = sorted(frequencies.items(), key=lambda item: (-item[1], item[0]))\n    top_terms = sorted_items[:top_n]\n    \n    # 4. Compute metrics\n    total_words = len(tokens)\n    unique_words = len(frequencies)\n    lexical_diversity = round(unique_words / total_words, 3) if total_words > 0 else 0.0\n    \n    return {\n        \"frequencies\": frequencies,\n        \"top_terms\": top_terms,\n        \"total_tokens\": total_words,\n        \"unique_tokens\": unique_words,\n        \"lexical_diversity\": lexical_diversity\n    }\n\nsample_doc = \"\"\"\n  Python is fast. Python is simple, and Python is productive.\n  Engineers love Python because Python makes development productive and robust!\n\"\"\"\n\nprint(\"=\" * 60)\nprint(f\"{'CORPUS TOKEN FREQUENCY ANALYZER':^60}\")\nprint(\"=\" * 60)\n\nstats = analyze_document_frequencies(sample_doc, top_n=3)\nprint(f\"Total Tokens Processed:  {stats['total_tokens']}\")\nprint(f\"Unique Vocabulary Terms: {stats['unique_tokens']}\")\nprint(f\"Lexical Diversity:       {stats['lexical_diversity']}\")\nprint(\"-\" * 60)\nprint(\"Top 3 Most Frequent Terms:\")\nfor word, count in stats[\"top_terms\"]:\n    print(f\"  '{word:<12}' -> {count} occurrences\")\nprint(\"=\" * 60)\n",
-      "output": "============================================================\n              CORPUS TOKEN FREQUENCY ANALYZER               \n============================================================\nTotal Tokens Processed:  19\nUnique Vocabulary Terms: 12\nLexical Diversity:       0.632\n------------------------------------------------------------\nTop 3 Most Frequent Terms:\n  'python      ' -> 5 occurrences\n  'is          ' -> 3 occurrences\n  'and         ' -> 2 occurrences\n============================================================\n",
-      "explanation": "This intermediate example highlights the idiomatic `frequencies[token] = frequencies.get(token, 0) + 1` counter idiom. Using `.get(token, 0)` eliminates the need for an explicit `if token not in frequencies:` guard before incrementing. Sorting `frequencies.items()` with a composite tuple lambda key `(-item[1], item[0])` provides predictable top-frequency rank ordering."
-    },
-    {
-      "title": "🔴 Level 3 (Mastery): Thread-Safe TTL In-Memory Cache Store with Lazy Eviction",
-      "difficulty": "Advanced",
-      "problem": "Implement a lightweight in-memory key-value cache store. The cache must support: 1) setting keys with an expiration timestamp (Time-To-Live); 2) getting keys with lazy on-access expiration eviction; 3) a bulk purge method that removes all expired keys using list comprehension snapshotting to avoid mutation-during-iteration errors; 4) LIFO cache size trimming using .popitem().",
-      "solution": "class InMemoryTTLCache:\n    def __init__(self, max_capacity: int = 1000):\n        self._store = {}\n        self.max_capacity = max_capacity\n        \n    def set(self, key: str, value: any, ttl_seconds: int, current_timestamp: int):\n        \"\"\"Stores key with expiration timestamp. Trims oldest LIFO item if at capacity.\"\"\"\n        # Evict if capacity reached\n        if len(self._store) >= self.max_capacity and key not in self._store:\n            evicted_key, _ = self._store.popitem()  # LIFO eviction\n            print(f\"[CAPACITY EVICT] Evicted key '{evicted_key}'\")\n            \n        self._store[key] = {\n            \"val\": value,\n            \"expires_at\": current_timestamp + ttl_seconds\n        }\n        \n    def get(self, key: str, current_timestamp: int) -> any:\n        \"\"\"Retrieves value. Evicts lazily if expired.\"\"\"\n        entry = self._store.get(key)\n        if not entry:\n            return None\n            \n        # Check expiration\n        if current_timestamp >= entry[\"expires_at\"]:\n            del self._store[key]  # Lazy eviction\n            print(f\"[LAZY EVICT] Key '{key}' expired and purged.\")\n            return None\n            \n        return entry[\"val\"]\n        \n    def purge_expired(self, current_timestamp: int) -> int:\n        \"\"\"Purges all expired keys safely without mutating during iteration.\"\"\"\n        # Snapshot expired keys first to prevent 'RuntimeError: dictionary changed size'\n        expired_keys = [\n            k for k, entry in self._store.items()\n            if current_timestamp >= entry[\"expires_at\"]\n        ]\n        for k in expired_keys:\n            del self._store[k]\n        return len(expired_keys)\n        \n    def __len__(self):\n        return len(self._store)\n\n# Test the cache engine:\ncache = InMemoryTTLCache(max_capacity=3)\nclock = 1000  # Simulated epoch second\n\nprint(\"=\" * 65)\nprint(f\"{'IN-MEMORY TTL KEY-VALUE CACHE STORE':^65}\")\nprint(\"=\" * 65)\n\n# Insert 3 keys with varying TTLs\ncache.set(\"session:u101\", {\"user\": \"Alice\"}, ttl_seconds=30, current_timestamp=clock)\ncache.set(\"session:u102\", {\"user\": \"Bob\"}, ttl_seconds=60, current_timestamp=clock)\ncache.set(\"session:u103\", {\"user\": \"Carol\"}, ttl_seconds=10, current_timestamp=clock)\n\nprint(f\"Cache Size at t={clock}: {len(cache)} entries\")\nprint(\"-\" * 65)\n\n# Advance clock to t=1015 (u103 expired)\nclock = 1015\nval_u101 = cache.get(\"session:u101\", current_timestamp=clock) # Still valid\nval_u103 = cache.get(\"session:u103\", current_timestamp=clock) # Expired!\n\nprint(f\"Lookup u101 (valid):   {val_u101}\")\nprint(f\"Lookup u103 (expired): {val_u103}\")\nprint(f\"Cache Size at t={clock}: {len(cache)} entries\")\nprint(\"-\" * 65)\n\n# Bulk purge at t=1070 (u101 and u102 now expired)\nclock = 1070\npurged = cache.purge_expired(current_timestamp=clock)\nprint(f\"Bulk Purge at t={clock}: Purged {purged} expired entries.\")\nprint(f\"Final Cache Size:       {len(cache)} entries\")\nprint(\"=\" * 65)\n",
-      "output": "=================================================================\n               IN-MEMORY TTL KEY-VALUE CACHE STORE               \n=================================================================\nCache Size at t=1000: 3 entries\n-----------------------------------------------------------------\n[LAZY EVICT] Key 'session:u103' expired and purged.\nLookup u101 (valid):   {'user': 'Alice'}\nLookup u103 (expired): None\nCache Size at t=1015: 2 entries\n-----------------------------------------------------------------\nBulk Purge at t=1070: Purged 2 expired entries.\nFinal Cache Size:       0 entries\n=================================================================\n",
-      "explanation": "This advanced example models key-value cache architectures like Redis or Memcached in pure Python. Crucially, in `purge_expired()`, we avoid the fatal `RuntimeError: dictionary changed size during iteration` by extracting a list of target keys with `[k for k, entry in self._store.items() if current_timestamp >= entry['expires_at']]` before deleting keys. It also utilizes `.popitem()` for constant-time LIFO cache capacity limiting."
-    }
-  ],
-  "common_pitfalls": [
-    {
-      "name": "🟢 Beginner Pitfall: The Unhandled KeyError on Missing Key Lookup",
-      "buggy_code": "user = {\"username\": \"dev_alex\"}\nemail = user[\"email\"]  # BUG: Raises KeyError!",
-      "error_behavior": "KeyError: 'email'",
-      "why_it_happens": "Direct indexing d[k] demands that k exists in the dictionary.",
-      "how_to_fix": "email = user.get(\"email\", \"no-reply@pylabs.org\")  # Safe retrieval with fallback"
-    },
-    {
-      "name": "🟢 Beginner Pitfall: Searching Values Linearly Instead of Keys in O(1)",
-      "buggy_code": "user_roles = {\"usr1\": \"admin\", \"usr2\": \"viewer\"}\nif \"admin\" in user_roles:  # BUG: Checks KEYS, not values! Evaluates to False!\n    grant_access()",
-      "error_behavior": "Logic bug: Fails to find values because 'in d' queries keys.",
-      "why_it_happens": "The membership operator 'x in d' tests keys in O(1) time. Searching values requires 'x in d.values()' which runs in O(N).",
-      "how_to_fix": "if \"admin\" in user_roles.values():  # Correct value search\n    grant_access()"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: Mutating a Dictionary While Iterating Over It",
-      "buggy_code": "counts = {\"a\": 0, \"b\": 5, \"c\": 0}\nfor k, v in counts.items():\n    if v == 0:\n        del counts[k]  # BUG: Modifying dict during iteration!",
-      "error_behavior": "RuntimeError: dictionary changed size during iteration",
-      "why_it_happens": "Mutating the entries table invalidates the internal iterator pointer.",
-      "how_to_fix": "# Iterate over a list snapshot of keys:\nfor k in list(counts.keys()):\n    if counts[k] == 0:\n        del counts[k]"
-    },
-    {
-      "name": "🟡 Intermediate Pitfall: The dict.fromkeys() Shared Mutable Object Reference Trap",
-      "buggy_code": "grid = dict.fromkeys([\"row1\", \"row2\"], [])  # BUG: Shared list reference!\ngrid[\"row1\"].append(\"X\")\nprint(grid)  # {'row1': ['X'], 'row2': ['X']} - row2 was mutated!",
-      "error_behavior": "All keys point to the exact same list instance in memory.",
-      "why_it_happens": "dict.fromkeys assigns the exact same default object reference to every key.",
-      "how_to_fix": "# Use a dictionary comprehension for independent allocations:\ngrid = {k: [] for k in [\"row1\", \"row2\"]}"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Confusing dict.get() Default with Dictionary Mutation",
-      "buggy_code": "scores = {}\nval = scores.get(\"alice\", 100)\nprint(scores)  # BUG: {} - scores was NOT updated by get()!",
-      "error_behavior": "The key remains missing in the dictionary.",
-      "why_it_happens": "get() only returns the fallback value; it never modifies or inserts into the dictionary.",
-      "how_to_fix": "# Use setdefault() if you want to insert the fallback:\nval = scores.setdefault(\"alice\", 100)  # Inserts 'alice': 100"
-    },
-    {
-      "name": "🔴 Advanced Pitfall: Overwriting Variable Names with the Built-in dict",
-      "buggy_code": "dict = {\"name\": \"Alice\"}  # BUG: Overwriting built-in type 'dict'!\nnew_dict = dict(a=1)      # TypeError: 'dict' object is not callable",
-      "error_behavior": "TypeError: 'dict' object is not callable",
-      "why_it_happens": "Shadowing built-in names disables the constructor for the remainder of the scope.",
-      "how_to_fix": "user_dict = {\"name\": \"Alice\"}  # Use distinct, semantic variable names"
-    }
-  ],
-  "real_world_examples": [
-    {
-      "title": "🟢 Simple Script: Local Developer Automation Tool",
-      "industry": "Developer Productivity",
-      "company_context": "Individual developers and IT administrators automate everyday repetitive workflows.",
-      "code": "user = {\"id\": 101, \"name\": \"Elena\", \"role\": \"admin\"}\nprint(\"User name:\", user[\"name\"])",
-      "output": "",
-      "explanation": "A clean standalone script providing fast, local automation with zero dependencies."
-    },
-    {
-      "title": "🟡 Scaled Service: Backend API Service Integration",
-      "industry": "Cloud Microservices",
-      "company_context": "SaaS platforms run backend microservices processing requests concurrently.",
-      "code": "# Service integration layer\ndef handle_request(payload: dict) -> dict:\n    return {\"status\": \"success\", \"processed\": True}",
-      "output": "",
-      "explanation": "A modular service handler integrating validation and structured responses."
-    },
-    {
-      "title": "🔴 Enterprise Production: High-Throughput Cloud Architecture",
-      "industry": "Distributed Systems",
-      "company_context": "CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale.",
-      "code": "# High-resilience production pattern\nimport time\n\ndef process_stream(events: list) -> int:\n    processed = 0\n    for event in events:\n        if event:\n            processed += 1\n    return processed",
-      "output": "",
-      "explanation": "CPython’s compact dictionary hash table uses open addressing and pseudo-random probing to guarantee O(1) lookups at scale."
-    }
-  ],
-  "key_takeaways": [
-    "Python dictionaries provide O(1) average-time lookups, insertions, and deletions backed by compact CPython hash tables.",
-    "Since Python 3.7, dictionaries strictly preserve insertion order by default.",
-    "Keys must be hashable; mutable containers like lists and sets cannot serve as dictionary keys.",
-    "d.get(key, default) avoids KeyError exceptions, while d.setdefault(key, default) inserts the fallback if missing.",
-    "Dictionary view objects (keys(), values(), items()) dynamically reflect mutations without allocating memory copies.",
-    "d.keys() supports set algebra operations (&, |, -, ^) for high-speed key comparisons.",
-    "Never use dict.fromkeys() with mutable default objects like []; use a dictionary comprehension instead."
-  ],
-  "keyTakeaways": [
-    "Python dictionaries provide O(1) average-time lookups, insertions, and deletions backed by compact CPython hash tables.",
-    "Since Python 3.7, dictionaries strictly preserve insertion order by default.",
-    "Keys must be hashable; mutable containers like lists and sets cannot serve as dictionary keys.",
-    "d.get(key, default) avoids KeyError exceptions, while d.setdefault(key, default) inserts the fallback if missing.",
-    "Dictionary view objects (keys(), values(), items()) dynamically reflect mutations without allocating memory copies.",
-    "d.keys() supports set algebra operations (&, |, -, ^) for high-speed key comparisons.",
-    "Never use dict.fromkeys() with mutable default objects like []; use a dictionary comprehension instead."
-  ],
-  "faq": [
-    {
-      "question": "Why does dict.fromkeys(['a', 'b'], []) create a shared list bug?",
-      "answer": "The second argument to dict.fromkeys() is evaluated once and passed by reference to every key. If you pass a mutable list [], all keys point to the exact same list instance in memory. Modifying d['a'].append(1) mutates d['b'] as well! To avoid this, use a dict comprehension: {k: [] for k in ['a', 'b']}."
-    },
-    {
-      "question": "How does CPython preserve dictionary insertion order?",
-      "answer": "Starting with PEP 468 in Python 3.6/3.7, CPython splits dictionaries into a dense entries array and a sparse indices array. Because items are appended to the dense entries array in the exact order they are inserted, iterating over the entries array naturally preserves insertion order."
-    },
-    {
-      "question": "Why is 'val in d.values()' slow compared to 'key in d'?",
-      "answer": "Checking 'key in d' hashes the key and checks the sparse index table directly in O(1) time. In contrast, values are not indexed by hash codes; finding a value requires CPython to scan every element in the entries table in O(N) linear time."
-    },
-    {
-      "question": "How can I safely delete items while iterating over a dictionary?",
-      "answer": "You cannot mutate a dictionary while iterating over it directly (doing so raises RuntimeError). Instead, create a static snapshot of the keys to delete: for k in [key for key, val in d.items() if condition]: del d[k] or iterate over list(d.keys())."
-    }
-  ],
-  "exercises": [
-    {
-      "id": "dictionaries-ex1",
-      "title": "Alphanumeric Character Frequency Counter",
-      "difficulty": "Easy",
-      "prompt": "Write a function `count_alphanumeric_frequencies(text: str) -> dict[str, int]` that counts occurrences of case-insensitive alphanumeric characters in a string. Ignore all spaces, punctuation, and special symbols.",
-      "starter_code": "def count_alphanumeric_frequencies(text: str) -> dict[str, int]:\n    # TODO: Return dictionary of character counts\n    pass\n\n# Test:\n# count_alphanumeric_frequencies(\"Hello, World!\") -> {'h': 1, 'e': 1, 'l': 3, 'o': 2, 'w': 1, 'r': 1, 'd': 1}\n",
-      "solution": "def count_alphanumeric_frequencies(text: str) -> dict[str, int]:\n    counts = {}\n    for ch in text.lower():\n        if ch.isalnum():\n            counts[ch] = counts.get(ch, 0) + 1\n    return counts\n",
-      "test_cases": [
-        {
-          "input": "count_alphanumeric_frequencies('Hello, World!')",
-          "expected": "{'h': 1, 'e': 1, 'l': 3, 'o': 2, 'w': 1, 'r': 1, 'd': 1}"
-        },
-        {
-          "input": "count_alphanumeric_frequencies('---')",
-          "expected": "{}"
-        }
-      ],
+      "id": "predict-get",
+      "kind": "predict",
+      "title": "Predict lookups and defaults",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "stock = {\"pens\": 4, \"pads\": 0}\nstock[\"pens\"] += 1\nprint(stock[\"pens\"])\nprint(stock.get(\"ink\"))\nprint(stock.get(\"ink\", 10))\nprint(\"pads\" in stock, 0 in stock)\n",
+      "expectedOutput": "5\nNone\n10\nTrue False",
       "hints": [
-        "Normalize the string to lowercase using text.lower().",
-        "Use ch.isalnum() to filter out punctuation and spaces.",
-        "Increment the count using counts[ch] = counts.get(ch, 0) + 1."
+        "get without a default gives None for a missing key.",
+        "in checks keys, and 0 is a value, not a key."
       ]
     },
     {
-      "id": "dictionaries-ex2",
-      "title": "Inverted Department Grouping Engine",
-      "difficulty": "Medium",
-      "prompt": "Write a function `invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]` that inverts an employee-to-department mapping. The output dictionary must map each department name to a sorted list of employee names belonging to that department.",
-      "starter_code": "def invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]:\n    # TODO: Invert mapping and group employees per department\n    pass\n\n# Test:\n# emp = {\"Alice\": \"Eng\", \"Bob\": \"Sales\", \"Carol\": \"Eng\"}\n# invert_and_group(emp) -> {\"Eng\": [\"Alice\", \"Carol\"], \"Sales\": [\"Bob\"]}\n",
-      "solution": "def invert_and_group(employee_depts: dict[str, str]) -> dict[str, list[str]]:\n    grouped = {}\n    for emp, dept in employee_depts.items():\n        grouped.setdefault(dept, []).append(emp)\n    return {dept: sorted(names) for dept, names in grouped.items()}\n",
-      "test_cases": [
-        {
-          "input": "invert_and_group({'Alice': 'Eng', 'Bob': 'Sales', 'Carol': 'Eng'})",
-          "expected": "{'Eng': ['Alice', 'Carol'], 'Sales': ['Bob']}"
-        }
-      ],
+      "id": "capitals",
+      "kind": "write",
+      "title": "Capitals",
+      "prompt": "<p>Create a dictionary <code>capitals</code> mapping <code>\"France\"</code> to <code>\"Paris\"</code> and <code>\"Japan\"</code> to <code>\"Tokyo\"</code>. Add <code>\"Kenya\"</code> with <code>\"Nairobi\"</code>. Then print <code>The capital of Japan is Tokyo</code> using a lookup, and print how many countries there are: <code>3</code>.</p>",
+      "starter": "# Create the dictionary, add a country, look one up\n",
+      "solution": "capitals = {\"France\": \"Paris\", \"Japan\": \"Tokyo\"}\ncapitals[\"Kenya\"] = \"Nairobi\"\nprint(f\"The capital of Japan is {capitals['Japan']}\")\nprint(len(capitals))\n",
+      "expectedOutput": "The capital of Japan is Tokyo\n3",
       "hints": [
-        "Iterate over key-value pairs using employee_depts.items().",
-        "Use grouped.setdefault(dept, []).append(emp) to initialize and append to employee lists.",
-        "Sort the list of names for deterministic results before returning."
+        "Add a key with capitals[\"Kenya\"] = \"Nairobi\".",
+        "Inside an f-string with double quotes, use single quotes for the key."
+      ],
+      "tests": "assert capitals == {\"France\": \"Paris\", \"Japan\": \"Tokyo\", \"Kenya\": \"Nairobi\"}, \"capitals should hold the three countries.\"\n"
+    },
+    {
+      "id": "complete-items",
+      "kind": "complete",
+      "title": "Complete the report loop",
+      "prompt": "<p>Replace each <code>___</code> so the program prints each subject and mark, then the average: <code>maths 72</code>, <code>art 90</code>, <code>music 84</code>, <code>Average: 82.0</code>.</p>",
+      "starter": "marks = {\"maths\": 72, \"art\": 90, \"music\": 84}\nfor subject, mark in marks.___():\n    print(subject, mark)\nprint(\"Average:\", sum(marks.___()) / len(marks))\n",
+      "solution": "marks = {\"maths\": 72, \"art\": 90, \"music\": 84}\nfor subject, mark in marks.items():\n    print(subject, mark)\nprint(\"Average:\", sum(marks.values()) / len(marks))\n",
+      "expectedOutput": "maths 72\nart 90\nmusic 84\nAverage: 82.0",
+      "hints": [
+        "items() gives key and value pairs.",
+        "values() gives just the marks for sum()."
+      ],
+      "tests": "assert LINES[-1] == \"Average: 82.0\", \"The average of 72, 90 and 84 is 82.0.\"\n"
+    },
+    {
+      "id": "fix-key-error",
+      "kind": "fix",
+      "title": "Fix the missing key",
+      "prompt": "<p>This program crashes with a <code>KeyError</code> when a product is not in the price list. Fix it so a missing product costs <code>0</code> and the program prints <code>Basket: 4.5</code>.</p>",
+      "starter": "prices = {\"bread\": 1.5, \"milk\": 1.0, \"jam\": 2.0}\nbasket = [\"bread\", \"jam\", \"eggs\", \"milk\"]\ntotal = 0\nfor item in basket:\n    total += prices[item]\nprint(\"Basket:\", total)\n",
+      "solution": "prices = {\"bread\": 1.5, \"milk\": 1.0, \"jam\": 2.0}\nbasket = [\"bread\", \"jam\", \"eggs\", \"milk\"]\ntotal = 0\nfor item in basket:\n    total += prices.get(item, 0)\nprint(\"Basket:\", total)\n",
+      "expectedOutput": "Basket: 4.5",
+      "hints": [
+        "eggs is not a key in prices.",
+        "prices.get(item, 0) returns 0 for a missing key."
+      ],
+      "tests": "assert total == 4.5, \"bread, jam and milk add up to 4.5.\"\n"
+    },
+    {
+      "id": "trace-counting",
+      "kind": "trace",
+      "title": "Trace the counting pattern",
+      "prompt": "<p>Each row shows <code>colour</code> and <code>counts</code> each time either changes, once both exist. Write dictionaries the way Python prints them.</p>",
+      "starter": "counts = {}\nfor colour in [\"red\", \"blue\", \"red\"]:\n    counts[colour] = counts.get(colour, 0) + 1\n",
+      "hints": [
+        "The first time a colour appears, get returns 0.",
+        "The second red raises its count to 2."
+      ],
+      "trace": {
+        "columns": [
+          "colour",
+          "counts"
+        ],
+        "rows": [
+          [
+            "'red'",
+            "{}"
+          ],
+          [
+            "'red'",
+            "{'red': 1}"
+          ],
+          [
+            "'blue'",
+            "{'red': 1}"
+          ],
+          [
+            "'blue'",
+            "{'red': 1, 'blue': 1}"
+          ],
+          [
+            "'red'",
+            "{'red': 1, 'blue': 1}"
+          ],
+          [
+            "'red'",
+            "{'red': 2, 'blue': 1}"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "use-get",
+      "kind": "refactor",
+      "title": "Count with get",
+      "prompt": "<p>This counter uses an if-else to handle new keys. Rewrite the loop body as one line using <code>get()</code> with a default, with no <code>if</code>. The output must not change.</p>",
+      "starter": "animals = [\"cat\", \"dog\", \"cat\", \"fish\", \"cat\"]\ncounts = {}\nfor animal in animals:\n    if animal in counts:\n        counts[animal] += 1\n    else:\n        counts[animal] = 1\nprint(counts)\n",
+      "solution": "animals = [\"cat\", \"dog\", \"cat\", \"fish\", \"cat\"]\ncounts = {}\nfor animal in animals:\n    counts[animal] = counts.get(animal, 0) + 1\nprint(counts)\n",
+      "expectedOutput": "{'cat': 3, 'dog': 1, 'fish': 1}",
+      "hints": [
+        "get returns 0 for an animal not seen yet.",
+        "Add 1 to whatever get returns and store it back."
+      ],
+      "rule": "Use counts.get(animal, 0) + 1 instead of an if-else.",
+      "requires": [
+        "\\.get\\(\\s*animal\\s*,\\s*0\\s*\\)"
+      ],
+      "forbids": [
+        "\\bif\\b",
+        "\\belse\\b"
       ]
+    },
+    {
+      "id": "word-count",
+      "kind": "challenge",
+      "title": "Count the words",
+      "prompt": "<p>Count how often each word appears in <code>sentence</code>, storing the counts in the dictionary <code>counts</code>. Then print each word and its count, in alphabetical order, one pair per line (for example <code>and 2</code>).</p>",
+      "starter": "sentence = \"the cat and the hat and the bat\"\ncounts = {}\n# Count each word, then print each word and its count in alphabetical order\n",
+      "solution": "sentence = \"the cat and the hat and the bat\"\ncounts = {}\nfor word in sentence.split():\n    counts[word] = counts.get(word, 0) + 1\nfor word in sorted(counts):\n    print(word, counts[word])\n",
+      "expectedOutput": "and 2\nbat 1\ncat 1\nhat 1\nthe 3",
+      "hints": [
+        "sentence.split() gives a list of the words.",
+        "counts.get(word, 0) + 1 works for a word you have not seen yet; sorted(counts) gives the keys in order."
+      ],
+      "tests": "assert counts == {\"the\": 3, \"cat\": 1, \"and\": 2, \"hat\": 1, \"bat\": 1}, \"counts should map every word to how often it appears.\"\n"
     }
-  ],
-  "practice_tasks": []
+  ]
 }

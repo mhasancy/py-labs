@@ -38,7 +38,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
      aria-label="Report file"
      aria-haspopup="dialog"
      onClick={()=>{setOpen(true);setMessage(null);}}
-     className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-accent hover:text-fg cursor-pointer"
+     className="inline-flex size-10 cursor-pointer pointer-coarse:size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
      data-testid={`button-report-${fileId}`}
     >
      <Flag size={18}/>
@@ -46,20 +46,20 @@ export function FileReportControl({fileId}:{fileId:number}) {
    </NavTooltip>
    <Dialog open={open} onOpenChange={setOpen}>
     <DialogContent
-     className="sm:max-w-md border border-border bg-card/95 backdrop-blur-xl shadow-2xl p-6"
+     className="sm:max-w-md"
      data-testid={`dialog-report-${fileId}`}
     >
-     <DialogHeader className="gap-1 text-left">
-      <DialogTitle className="text-lg font-bold text-fg">Report this file</DialogTitle>
-      <DialogDescription className="text-xs text-muted-fg leading-relaxed">
+     <DialogHeader>
+      <DialogTitle>Report this file</DialogTitle>
+      <DialogDescription>
        Describe the safety concern in 10–500 characters. An administrator will review your report.
       </DialogDescription>
      </DialogHeader>
      <form
-      className="mt-3 space-y-3"
+      className="space-y-3"
       onSubmit={event=>{event.preventDefault();submit();}}
      >
-      <label htmlFor={`file-report-${fileId}`} className="block text-xs font-semibold text-muted-fg">
+      <label htmlFor={`file-report-${fileId}`} className="block text-sm font-medium">
        Safety concern
       </label>
       <textarea
@@ -73,23 +73,23 @@ export function FileReportControl({fileId}:{fileId:number}) {
        disabled={pending}
        placeholder="What feels unsafe about this file?"
        data-testid={`input-report-reason-${fileId}`}
-       className="w-full rounded-lg border border-border bg-bg p-3 text-sm text-fg placeholder:text-muted-fg/60 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+       className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
       />
       {message?(
        <p
         role={message.ok?"status":"alert"}
-        className={`text-xs ${message.ok?"text-good":"text-bad"}`}
+        className={`text-sm ${message.ok?"text-success-text":"text-danger-text"}`}
         data-testid="text-report-status"
        >
         {message.text}
        </p>
       ):null}
       <DialogFooter>
-       <Button type="submit" size="sm" disabled={pending} data-testid={`button-report-submit-${fileId}`}>
+       <Button type="submit" disabled={pending} data-testid={`button-report-submit-${fileId}`}>
         Submit report
        </Button>
        <DialogClose asChild>
-        <Button type="button" size="sm" variant="outline">
+        <Button type="button" variant="outline">
          {message?.ok?"Done":"Cancel"}
         </Button>
        </DialogClose>
@@ -103,5 +103,5 @@ export function FileReportControl({fileId}:{fileId:number}) {
 
 export function FileModerationControl({fileId,quarantined}:{fileId:number;quarantined:boolean}) {
  const [message,setMessage]=useState("");const [pending,startTransition]=useTransition();
- return <div><Button variant="ghost" disabled={pending} onClick={()=>startTransition(async()=>{try{const result=await setFileQuarantine(fileId,!quarantined);setMessage(result.message??"");}catch{setMessage("Moderation unavailable.");}})}>{quarantined?"Lift quarantine":"Quarantine file"}</Button><p role="status" className="text-sm">{message}</p></div>;
+ return <div><Button variant="outline" size="sm" disabled={pending} onClick={()=>startTransition(async()=>{try{const result=await setFileQuarantine(fileId,!quarantined);setMessage(result.message??"");}catch{setMessage("Moderation unavailable.");}})}>{quarantined?"Lift quarantine":"Quarantine file"}</Button><p role="status" className="text-sm">{message}</p></div>;
 }

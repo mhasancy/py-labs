@@ -1,4 +1,4 @@
-# Performance changes and measurement history — v1.9.0
+# Performance changes and measurement history, v1.9.0
 
 ## v1.9.0 Server Performance, D1 Read Optimization & Device Accessibility
 

@@ -21,7 +21,9 @@ paths = [
   '''^\.wrangler/''',
   '''^artifacts/''',
   '''^coverage/''',
-  '''^test-results/'''
+  '''^test-results/''',
+  '''^RELEASE_SHA256\.json$''',
+  '''^graphify-out/'''
 ]
 
 [[allowlists]]

@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Bookmark, Search } from "lucide-react";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  PageHeader,
-  inputClass,
-} from "@/components/ui";
-import { getCheatSheet, getLesson, getReferenceEntry, searchContent, type SearchResult } from "@/content";
-import { currentUser } from "@/lib/session";
-import { listBookmarks } from "@/db/queries/learning";
+import Link from "@/components/link";
+import { Search } from "lucide-react";
+import { inlineCode } from "@/components/lesson/text";
+import { Button, EmptyState, inputClass } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import { searchContent, type SearchResult } from "@/content";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -25,6 +18,13 @@ const LABELS = {
   cheatsheet: "Cheat sheets",
 } as const;
 
+/** A piece of text can start or end inside a pair of backticks: the one left over is not shown. */
+function excerptText(snippet: string) {
+  const ticks = snippet.split("`").length - 1;
+  const last = snippet.lastIndexOf("`");
+  return inlineCode(ticks % 2 === 1 ? snippet.slice(0, last) + snippet.slice(last + 1) : snippet);
+}
+
 export default async function SearchPage({
   searchParams,
 }: {
@@ -32,204 +32,90 @@ export default async function SearchPage({
 }) {
   const { q: value } = await searchParams;
   const query = typeof value === "string" ? value.trim() : "";
-  const lowerQuery = query.toLowerCase();
 
-  const user = await currentUser();
-  const userBookmarks = user ? await listBookmarks(user.id) : [];
-  const bookmarkedTargetIds = new Set(userBookmarks.map((b) => b.targetId));
-
-  const isBookmarkQuery =
-    lowerQuery.includes("bookmark") ||
-    lowerQuery.includes("saved") ||
-    lowerQuery === "bookmarks" ||
-    lowerQuery === "my bookmarks" ||
-    lowerQuery === "saved items";
-
-  const results = query ? searchContent(query) : [];
-
-  // If query is specifically about bookmarks, also surface all user bookmarked items
-  const extraBookmarkResults: SearchResult[] = [];
-  if (isBookmarkQuery && userBookmarks.length > 0) {
-    for (const b of userBookmarks) {
-      if (b.kind === "lesson") {
-        const l = getLesson(b.targetId);
-        if (l && !results.some((r) => r.id === l.id && r.kind === "lesson")) {
-          extraBookmarkResults.push({
-            kind: "lesson",
-            id: l.id,
-            href: `/lesson/${l.id}`,
-            title: l.title,
-            subtitle: "Saved Lesson",
-            haystack: l.title.toLowerCase(),
-            score: 100,
-            snippet: l.summary,
-          });
-        }
-      } else if (b.kind === "reference") {
-        const r = getReferenceEntry(b.targetId);
-        if (r && !results.some((res) => res.id === r.entry.id && res.kind === "reference")) {
-          extraBookmarkResults.push({
-            kind: "reference",
-            id: r.entry.id,
-            href: `/reference/${r.group.category}/${r.entry.id}`,
-            title: r.entry.name,
-            subtitle: "Saved Reference",
-            haystack: r.entry.name.toLowerCase(),
-            score: 100,
-            snippet: r.entry.summary,
-          });
-        }
-      } else if (b.kind === "cheatsheet") {
-        const s = getCheatSheet(b.targetId);
-        if (s && !results.some((res) => res.id === s.moduleId && res.kind === "cheatsheet")) {
-          extraBookmarkResults.push({
-            kind: "cheatsheet",
-            id: s.moduleId,
-            href: `/cheatsheet/${s.moduleId}`,
-            title: s.title,
-            subtitle: "Saved Cheat Sheet",
-            haystack: s.title.toLowerCase(),
-            score: 100,
-            snippet: s.intro,
-          });
-        }
-      }
-    }
-  }
-
-  const combinedResults = [...extraBookmarkResults, ...results];
+  const results = query ? await searchContent(query) : [];
   const groups = new Map<SearchResult["kind"], SearchResult[]>();
-  for (const result of combinedResults) {
+  for (const result of results) {
     groups.set(result.kind, [...(groups.get(result.kind) ?? []), result]);
   }
 
-  const hasAnyMatches = isBookmarkQuery || combinedResults.length > 0;
-
   return (
-    <div className="mx-auto max-w-4xl space-y-7">
-      <PageHeader
-        eyebrow="Search"
-        title="Find your next answer"
-        lead="Search lessons, reference entries, cheat sheets, and your bookmarks."
-      />
-      <form
-        action="/search"
-        className="card flex flex-col gap-2 p-3 sm:flex-row sm:items-center"
-      >
-        <label htmlFor="search-query" className="sr-only">
-          Search PyLabs
-        </label>
-        <div className="relative min-w-0 flex-1">
-          <Search
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-500 dark:text-zinc-300"
-          />
-          <input
-            id="search-query"
-            name="q"
-            type="search"
-            defaultValue={query}
-            className={`${inputClass} pl-9`}
-            placeholder="Search Python topics or 'my bookmarks'..."
-            data-testid="input-search"
-          />
-        </div>
-        <Button type="submit" size="md" className="h-10 px-4">
-          Search
-        </Button>
-      </form>
+    <div className="space-y-10">
+      {/* Spacing as on staging (owner, 2026-12-01): 40px between blocks, not the page-stack rhythm. */}
+      <section aria-labelledby="search-title" className="space-y-4">
+        <h1 id="search-title" className="text-page">
+          Find your next answer
+        </h1>
+        <form action="/search" className="flex gap-2">
+          <label htmlFor="search-query" className="sr-only">
+            Search PyLabs
+          </label>
+          <div className="relative min-w-0 flex-1">
+            <Search
+              size={20}
+              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              id="search-query"
+              name="q"
+              type="search"
+              defaultValue={query}
+              // The staging field (owner, 2026-12-01): as tall as the button, larger text, the soft edge.
+              className={cn(inputClass, "h-14 border-border pl-12 text-lg pointer-fine:h-14")}
+              placeholder="Lists, print, try and except..."
+              data-testid="input-search"
+            />
+          </div>
+          <Button type="submit" className="h-14 px-panel text-base">
+            Search
+          </Button>
+        </form>
+      </section>
 
       {!query ? (
-        <EmptyState
-          title="Start with a topic"
-          body="Enter a lesson title, a method name, a Python concept, or 'bookmarks' to search."
-        />
+        <EmptyState title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, reference entries and cheat sheets are searched together." />
       ) : null}
 
-      {query && !hasAnyMatches ? (
+      {query && results.length === 0 ? (
         <EmptyState
           title="No matches found"
-          body={`Nothing matched “${query}”. Try a method name such as append, a topic such as dictionaries, or 'bookmarks'.`}
+          body={`Nothing matched “${query}”. Try a method name such as append or a topic such as dictionaries.`}
         />
       ) : null}
 
-      {/* Surface Bookmarks feature card if user queries bookmark or saved */}
-      {query && isBookmarkQuery ? (
-        <section className="rounded-xl border border-primary/40 bg-primary/5 p-4 sm:p-5" data-testid="search-feature-bookmarks">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                <Bookmark size={20} />
-              </span>
-              <div>
-                <Badge tone="primary" className="mb-1">Platform Feature</Badge>
-                <h3 className="text-lg font-semibold text-fg">
-                  <Link href="/bookmarks" className="hover:underline">
-                    My Bookmarks &amp; Saved Items
-                  </Link>
+      {query && results.length > 0 ? (
+        <section aria-labelledby="search-results" className="space-y-10">
+          <h2 id="search-results" className="text-title" aria-live="polite">
+            <span className="font-semibold tabular-nums text-foreground">{results.length}</span> result
+            {results.length === 1 ? "" : "s"} for “{query}”
+          </h2>
+          {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
+            const matches = groups.get(kind) ?? [];
+            return matches.length ? (
+              <section key={kind} aria-labelledby={`search-${kind}`} className="grid gap-x-16 gap-y-2 lg:grid-cols-[12rem_minmax(0,1fr)]">
+                <h3 id={`search-${kind}`} className="text-subtitle">
+                  {LABELS[kind]} <span className="text-base font-normal tabular-nums text-muted-foreground">{matches.length}</span>
                 </h3>
-                <p className="mt-1 text-sm text-muted-fg">
-                  View and manage all your saved lessons, reference entries, and cheat sheets across sessions and devices.
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/bookmarks"
-              className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              Open Bookmarks
-            </Link>
-          </div>
+                <ul className="border-b border-border-subtle">
+                  {matches.map((result) => (
+                    <li key={`${result.kind}-${result.id}`} className="border-t border-border-subtle">
+                      <Link href={result.href} className="row-link block py-4 hover:bg-muted">
+                        <span className="flex flex-wrap items-baseline gap-x-4">
+                          <span className={cn("text-item", result.kind === "reference" ? "font-mono text-syn-def" : null)}>
+                            {result.title}
+                          </span>
+                          <span className="text-sm text-muted-foreground">{result.subtitle}</span>
+                        </span>
+                        <span className="measure mt-0.5 line-clamp-2 text-base text-muted-foreground">{excerptText(result.snippet)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })}
         </section>
-      ) : null}
-
-      {query && combinedResults.length > 0 ? (
-        <>
-          <p className="text-sm text-muted-fg">
-            <span className="font-medium text-fg">{combinedResults.length}</span> result
-            {combinedResults.length === 1 ? "" : "s"} for “{query}”
-          </p>
-          <div className="space-y-7">
-            {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
-              const matches = groups.get(kind) ?? [];
-              return matches.length ? (
-                <section key={kind}>
-                  <h2 className="mb-3 text-xl font-semibold">{LABELS[kind]}</h2>
-                  <div className="space-y-2">
-                    {matches.map((result) => {
-                      const isSaved = bookmarkedTargetIds.has(result.id);
-                      return (
-                        <Link
-                          key={`${result.kind}-${result.id}`}
-                          href={result.href}
-                          className="block"
-                        >
-                          <Card className="transition-colors hover:border-primary/45">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Badge tone="primary">{result.kind}</Badge>
-                              {isSaved ? (
-                                <Badge tone="good" className="gap-1">
-                                  <Bookmark size={11} fill="currentColor" /> Saved
-                                </Badge>
-                              ) : null}
-                              <h3 className="font-semibold">{result.title}</h3>
-                              <span className="ml-auto text-xs text-muted-fg">
-                                {result.subtitle}
-                              </span>
-                            </div>
-                            <p className="mt-2 text-sm leading-relaxed text-muted-fg">
-                              {result.snippet}
-                            </p>
-                          </Card>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </section>
-              ) : null;
-            })}
-          </div>
-        </>
       ) : null}
     </div>
   );

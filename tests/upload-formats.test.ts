@@ -29,11 +29,17 @@ vi.mock("@/db/queries/files", () => ({
   getFile: vi.fn(), revokeFileShare: vi.fn(), renameFile: vi.fn(),
   shareFileWithAdmin: vi.fn(), shareFileWithUser: vi.fn(),
 }));
-vi.mock("@/lib/storage-accounting", () => ({
-  writeFileWithReservation: boundary.write,
-  deleteFileWithReconciliation: vi.fn(),
-  storageErrorMessage: (error: unknown) => error instanceof Error ? error.message : "Storage failed",
-}));
+vi.mock("@/lib/storage-accounting", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/storage-accounting")>();
+  return {
+    ...actual,
+    writeFileWithReservation: boundary.write,
+    admitAndSaveFile: (input: Parameters<typeof actual.admitAndSaveFile>[0]) =>
+      actual.admitAndSaveFile(input, boundary.write),
+    deleteFileWithReconciliation: vi.fn(),
+    storageErrorMessage: (error: unknown) => error instanceof Error ? error.message : "Storage failed",
+  };
+});
 vi.mock("@/lib/rate-limit", () => ({
   enforceRateLimit: async () => true,
 }));

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, it, expect, beforeAll, vi } from "vite-plus/test";
 import Database from "better-sqlite3";
 import { applyLocalMigrations } from "../script/migrations";
+import { completeLesson } from "./helpers/xp";
 
 // Set environment for test DB
 process.env.PYLABS_DB = join(
@@ -54,21 +55,11 @@ beforeAll(async () => {
     )
     .run(learnerTwo.id, learnerTwo.email, "rafayat", learnerTwo.name, "learner", now);
 
-  // Give learnerOne some progress
-  sqlite
-    .prepare(
-      `INSERT INTO lesson_progress (user_id, lesson_id, module_id, completed, viewed_at, completed_at)
-       VALUES (?, 'm1-01', 'm1', 1, ?, ?)`,
-    )
-    .run(learnerOne.id, now, now);
+  // Give learnerOne some progress (and its ledger XP, as the app writes it)
+  completeLesson(sqlite, learnerOne.id, "m1-01", { moduleId: "m1", at: now });
 
   // Give admin some progress
-  sqlite
-    .prepare(
-      `INSERT INTO lesson_progress (user_id, lesson_id, module_id, completed, viewed_at, completed_at)
-       VALUES (?, 'm1-01', 'm1', 1, ?, ?)`,
-    )
-    .run(adminUser.id, now, now);
+  completeLesson(sqlite, adminUser.id, "m1-01", { moduleId: "m1", at: now });
 
   queries = await import("@/lib/queries");
 });

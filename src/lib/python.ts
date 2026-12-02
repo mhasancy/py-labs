@@ -29,14 +29,36 @@ export function prewarmPython(): () => void {
 export function submitPythonInput(input: InputRequest, value: string): boolean {
   return submitInputInWorker(input, value);
 }
+const RUNTIME_FRAME = /pyodide|\/lib\/python3|CodeRunner|run_async|coroutine = eval/;
+/**
+ * A traceback as the learner's program caused it. Pyodide's own frames and the one
+ * line of ours that starts the program (it is called <exec> too) stand above the
+ * learner's frames; each is dropped whole, with the source lines and the
+ * `...<9 lines>...` under it.
+ */
 export function cleanTraceback(raw: string): string {
-  // Pyodide's own bootstrap frames (CodeRunner/run_async) leak into PythonError
-  // messages; learners must see their code's frames, not the interpreter's.
-  return raw.split("\n").filter((line) =>
-    !line.includes("pyodide") && !line.includes("/lib/python3") &&
-    !line.includes("_pyodide") && !line.includes("CodeRunner") &&
-    !line.includes("run_async") && !line.includes("coroutine = eval"))
-    .join("\n").replaceAll("<exec>", "your code").trim();
+  const kept: string[] = [];
+  let runtime = false; // this traceback began in the runtime, so our starting line follows
+  let dropping = false;
+  const lines = raw.split("\n");
+  lines.forEach((line, index) => {
+    if (line.startsWith("Traceback ")) {
+      runtime = false;
+      dropping = false;
+    } else if (/^ {2}File "/.test(line)) {
+      if (RUNTIME_FRAME.test(line)) {
+        runtime = true;
+        dropping = true;
+        return;
+      }
+      const more = lines.slice(index + 1).some((next) => /^ {2}File "/.test(next));
+      dropping = runtime && line.includes('"<exec>"') && more;
+      if (dropping) runtime = false;
+    } else if (!/^ {4}/.test(line)) dropping = false;
+    if (dropping || RUNTIME_FRAME.test(line)) return;
+    kept.push(line);
+  });
+  return kept.join("\n").replaceAll("<exec>", "your code").trim();
 }
 export function errorLine(raw: string): number | null {
   const match = [...raw.matchAll(/File "(?:<exec>|your code)", line (\d+)/g)].at(-1);
@@ -82,8 +104,8 @@ export async function runPython(source: string, options: RunOptions = {}): Promi
       // replaying the same failure from reused state.
       stopPython();
     }
-    return { ok: result.exitCode === 0, output: result.stdout, error: cleanTraceback(result.stderr),
-      errorLine: errorLine(result.stderr), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled };
+    const error = cleanTraceback(result.stderr);
+    return { ok: result.exitCode === 0, output: result.stdout, error, errorLine: errorLine(error), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled };
   } catch (error) {
     if (ownGeneration === generation) setState("error");
     throw error;

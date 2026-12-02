@@ -3,213 +3,179 @@
   "questions": [
     {
       "id": "lambda-builtins-q1",
-      "q": "What does lambda number: number * 2 return for 4?",
+      "q": "What does a lambda expression create?",
       "options": [
-        "2",
-        "4",
-        "6",
-        "8"
+        "A small function written as one expression",
+        "A loop that runs once",
+        "A new list",
+        "A named variable that cannot change"
       ],
-      "answer": 3,
-      "explain": "The lambda multiplies its input by 2, so 4 becomes 8.",
+      "answer": 0,
+      "explain": "lambda builds a function object inline; its single expression is the return value.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "lambda-builtins-q2",
-      "q": "What does filter keep?",
+      "q": "What does this print?<pre>add = lambda a, b: a + b\nprint(add(3, 4))</pre>",
       "options": [
-        "Only the first item",
-        "Items whose test is true",
-        "Every item twice",
-        "Only strings"
+        "34",
+        "7",
+        "add",
+        "None"
       ],
       "answer": 1,
-      "explain": "filter keeps the items for which its function returns True.",
+      "explain": "The lambda returns a + b, so add(3, 4) gives 7.",
       "difficulty": "easy",
-      "kind": "concept"
+      "kind": "predict-output"
     },
     {
       "id": "lambda-builtins-q3",
-      "q": "Which built-in checks whether every value is true?",
+      "q": "What does this print?<pre>words = [\"ccc\", \"a\", \"bb\"]\nprint(sorted(words, key=len))</pre>",
       "options": [
-        "any",
-        "all",
-        "sum",
-        "zip"
+        "['a', 'ccc', 'bb']",
+        "['ccc', 'bb', 'a']",
+        "['a', 'bb', 'ccc']",
+        "['bb', 'a', 'ccc']"
       ],
-      "answer": 1,
-      "explain": "all returns True only when every value is truthy.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 2,
+      "explain": "key=len compares the lengths 3, 1 and 2, so the shortest word comes first.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
       "id": "lambda-builtins-q4",
-      "q": "What does this print?<pre>double = lambda number: number * 2\nprint(double(3))</pre>",
-      "options": [
-        "3",
-        "5",
-        "6",
-        "An error"
-      ],
-      "answer": 2,
-      "explain": "The lambda expression multiplies its argument by 2.",
+      "q": "True or false: zip stops when the shortest of its inputs runs out.",
+      "answer": true,
+      "explain": "zip pairs items position by position and stops at the end of the shortest input, dropping any leftovers.",
       "difficulty": "easy",
-      "kind": "predict-output"
+      "kind": "true-false"
     },
     {
       "id": "lambda-builtins-q5",
-      "q": "What does this print?<pre>numbers = [1, 2, 3]\nprint(list(map(lambda n: n + 1, numbers)))</pre>",
+      "q": "Which lambda correctly returns the first item of a tuple?",
       "options": [
-        "[1, 2, 3]",
-        "[2, 3, 4]",
-        "[1, 4, 9]",
-        "[2, 4, 6]"
+        "lambda t: return t[0]",
+        "lambda(t): t[0]",
+        "lambda t -> t[0]",
+        "lambda t: t[0]"
       ],
-      "answer": 1,
-      "explain": "map applies the lambda to every number, adding one to each.",
+      "answer": 3,
+      "explain": "A lambda is lambda parameters: expression, with no parentheses around the parameters and no return keyword.",
       "difficulty": "easy",
-      "kind": "predict-output"
+      "kind": "syntax"
     },
     {
       "id": "lambda-builtins-q6",
-      "q": "What does this print?<pre>numbers = [1, 2, 3, 4]\nprint(list(filter(lambda n: n % 2 == 0, numbers)))</pre>",
+      "q": "What does this print?<pre>nums = [5, 12, 7, 20]\nprint(list(filter(lambda n: n > 6, nums)))</pre>",
       "options": [
-        "[1, 3]",
-        "[0, 2, 4]",
-        "[2, 4]",
-        "[1, 2, 3, 4]"
+        "[12, 7, 20]",
+        "[12, 20]",
+        "[5]",
+        "[True, False, True, True]"
       ],
-      "answer": 2,
-      "explain": "filter keeps the numbers for which the condition is True: the even numbers.",
+      "answer": 0,
+      "explain": "filter keeps the items for which the lambda is true: 12, 7 and 20.",
       "difficulty": "medium",
       "kind": "predict-output"
     },
     {
       "id": "lambda-builtins-q7",
-      "q": "Which line is the bug if you want to sort words by their length?",
+      "q": "This should print the longest word. Which line is the bug?<pre>words = ['ox', 'horse', 'cat']\nlongest = max(words, key=len())\nprint(longest)</pre>",
       "options": [
-        "sorted(words, key=lambda word: len(word))",
-        "sorted(words)",
-        "sorted(words, lambda word: len(word))",
-        "words.sort()"
+        "words = ['ox', 'horse', 'cat']",
+        "longest = max(words, key=len())",
+        "print(longest)",
+        "There is no bug"
       ],
-      "answer": 2,
-      "explain": "The custom sorting rule must be passed with the keyword key=.",
+      "answer": 1,
+      "explain": "key=len() calls len with no argument. The key must be the function itself: key=len.",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
       "id": "lambda-builtins-q8",
-      "q": "Which expression gives the absolute value of -8?",
+      "q": "Which of these return a one-use iterator rather than a list? Choose all that apply.",
       "options": [
-        "abs(-8)",
-        "min(-8)",
-        "round(-8)",
-        "sum(-8)"
+        "map(f, xs)",
+        "sorted(xs)",
+        "filter(f, xs)",
+        "zip(a, b)",
+        "max(xs)"
       ],
-      "answer": 0,
-      "explain": "abs() returns a number's distance from zero, so it changes -8 to 8.",
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "map, filter and zip are lazy iterators. sorted always returns a new list, and max returns a single item.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "multi-select"
     },
     {
       "id": "lambda-builtins-q9",
-      "q": "What does this print?<pre>values = [-3, 2, 5]\nprint(sum(values))\nprint(max(values))</pre>",
-      "options": [
-        "4\n5",
-        "0\n5",
-        "4\n2",
-        "10\n5"
+      "q": "Fill the blank so the program prints the cheapest item, ('pen', 2).",
+      "code": "items = [(\"book\", 12), (\"pen\", 2), (\"bag\", 30)]\nprint(____(items, key=lambda item: item[1]))",
+      "answer": [
+        "min"
       ],
-      "answer": 0,
-      "explain": "sum adds all the values to get 4, and max finds the largest value, 5.",
-      "difficulty": "hard",
-      "kind": "predict-output"
+      "output": "('pen', 2)",
+      "explain": "min with a key compares the prices and returns the whole tuple with the smallest one.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "lambda-builtins-q10",
-      "q": "What does this print?<pre>print(list(zip([1, 2], ['a', 'b'])))</pre>",
+      "q": "When is a named def a better choice than a lambda?",
       "options": [
-        "[[1, 'a'], [2, 'b']]",
-        "{1: 'a', 2: 'b'}",
-        "(1, 'a', 2, 'b')",
-        "[(1, 'a'), (2, 'b')]"
+        "Whenever the function takes an argument",
+        "When the logic needs several statements or a name to explain it",
+        "Only when the function returns a number",
+        "Never, a lambda is always clearer"
       ],
-      "answer": 3,
-      "explain": "zip pairs items at matching positions, and list displays those pairs as tuples.",
-      "difficulty": "hard",
-      "kind": "predict-output"
+      "answer": 1,
+      "explain": "A lambda holds one expression. Logic with several steps, or that benefits from a descriptive name, reads better as a def.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "lambda-builtins-q11",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
+      "q": "Put the lines in order so the program prints Ben 95 then Ana 82.",
+      "lines": [
+        "scores = {\"Ana\": 82, \"Ben\": 95}",
+        "ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)",
+        "for name, score in ranked:",
+        "    print(name, score)"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "Ben 95\nAna 82",
+      "explain": "The dictionary must exist before it is sorted, the sorted list before the loop, and the print belongs inside the loop body.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "lambda-builtins-q12",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(list(map(lambda x: x + 1, [1, 2])))",
+          "output": "[2, 3]"
+        },
+        {
+          "code": "print(list(zip('ab', [1, 2, 3])))",
+          "output": "[('a', 1), ('b', 2)]"
+        },
+        {
+          "code": "print(all([]))",
+          "output": "True"
+        },
+        {
+          "code": "print(any([0, '', None]))",
+          "output": "False"
+        }
       ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "lambda-builtins-q13",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "lambda-builtins-q14",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "lambda-builtins-q15",
-      "q": "Which statement best characterizes the core invariant of Lambda and Built-in Functions?",
-      "options": [
-        "Valid conceptual rule for lambda-builtins (Option A)",
-        "Alternative rule for lambda-builtins (Option B)",
-        "Secondary property of lambda-builtins (Option C)",
-        "Standard behavior in lambda-builtins (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "map adds 1 to each item, zip stops after two pairs, all of an empty list is True, and any is False when every item is falsy.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

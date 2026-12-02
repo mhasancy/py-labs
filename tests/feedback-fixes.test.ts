@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { LESSONS } from "../src/content";
-import { XP } from "../src/lib/scoring";
+import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
+import { XP_RULES, assessmentXpRule } from "../src/lib/xp/rules";
 import { renderQuizOptionText } from "../src/components/quiz";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +8,7 @@ import path from "node:path";
 describe("feedback fixes regression test suite", () => {
   it("verifies header is fixed with layout spacer (#23, item 1)", () => {
     const file = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/nav.tsx"),
+      path.resolve(__dirname, "../src/components/shell/site-header.tsx"),
       "utf-8",
     );
     // Accessibility targets/labels may be added without changing fixed positioning.
@@ -23,30 +23,29 @@ describe("feedback fixes regression test suite", () => {
     expect(file).not.toContain('<header className="sticky top-0');
   });
 
-  it("verifies quiz start card and finish show XP earned (#33, item 2)", () => {
-    expect(XP.quizCorrect).toBe(2);
-    expect(XP.quizIncorrect).toBe(2);
-    expect(XP.perfectQuizBonus).toBe(10);
-    const quizFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/quiz.tsx"),
-      "utf-8",
-    );
-    expect(quizFile).toContain("Your best so far:");
-    expect(quizFile).toContain("XP.quizCorrect");
-    expect(quizFile).toContain("XP.quizIncorrect");
-    expect(quizFile).toContain("XP.perfectQuizBonus");
-    expect(quizFile).toContain("<QuizXpAward earnedXp={0} guest />");
-    expect(quizFile).toContain("Guest practice awards no XP.");
+  it("verifies quiz start card and finish show XP earned (#33, item 2; X2 rules)", () => {
+    expect(XP_RULES.quizPerCorrect).toBe(2);
+    expect(XP_RULES.quizPerfectBonus).toBe(6);
+    expect(assessmentXpRule("lesson")).toContain("improvement over your previous best");
+    const runner = fs.readFileSync(path.resolve(__dirname, "../src/components/quiz-runner.tsx"), "utf-8");
+    expect(runner).toContain("assessmentXpRule(scope");
+    expect(runner).not.toContain("-2 XP");
+    const quizFile = fs.readFileSync(path.resolve(__dirname, "../src/components/quiz.tsx"), "utf-8");
+    // The award is said once, and an attempt that pays nothing is not called an award.
+    expect(quizFile).toContain("No new XP: this result does not beat what you are already credited for.");
+    expect(quizFile).not.toContain("XP deducted");
   });
 
   it("verifies exam answer defense protects answers when not signed in (#27, #28, item 3)", () => {
-    const quizFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/quiz.tsx"),
+    // Since R4 the assessment runner renders no question at all for a guest:
+    // the exam is replaced by a sign-in card, so no answer or explanation can leak.
+    const runner = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/quiz-runner.tsx"),
       "utf-8",
     );
-    expect(quizFile).toContain('{mode === "exam" && !signedIn ?');
-    expect(quizFile).toContain("Exam answers and explanations are protected");
-    expect(quizFile).toContain("Sign in to view answers");
+    expect(runner).toContain("if (!signedIn) {");
+    expect(runner).toContain('data-testid="quiz-signin"');
+    expect(runner).toContain('Sign in to start {mode === "exam" ? "exam" : "quiz"}');
   });
 
   it("verifies exercise solution defense prompts sign-in when not logged in (#item 3)", () => {
@@ -71,16 +70,6 @@ describe("feedback fixes regression test suite", () => {
     expect(achievementsFile).toContain("Unlocked milestones");
     expect(achievementsFile).toContain("In progress");
     expect(achievementsFile).toContain("Still ahead");
-  });
-
-  it("verifies sets-dicts-q7 has valid Python options with colors |= {'green'} (#31, item 5)", () => {
-    const lesson = LESSONS.find((l) => l.id === "sets-dicts");
-    expect(lesson).toBeDefined();
-    const q7 = lesson?.quiz.find((q) => q.id === "sets-dicts-q7");
-    expect(q7).toBeDefined();
-    expect(q7?.options).toContain("colors |= {'green'}");
-    expect(q7?.options).not.toContain("colors = {'green'}");
-    expect(q7?.answer).toBe(0); // colors.append('green')
   });
 
   it("verifies variables-constants exercise tests accept both newline and space separated output (#30, item 6)", () => {
@@ -112,14 +101,15 @@ describe("feedback fixes regression test suite", () => {
     expect(file).not.toContain('<Link\n        href="/forgot"');
   });
 
-  it("verifies nav icons are distinct and course has an icon (#34)", () => {
-    const file = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/nav.tsx"),
-      "utf-8",
-    );
-    expect(file).toContain('LINK_COURSE: NavLinkItem = { href: "/course", label: "Course", icon: GraduationCap }');
-    expect(file).toContain('LINK_ACHIEVEMENTS: NavLinkItem = { href: "/achievements", label: "Achievements", icon: Medal }');
-    expect(file).toContain('LINK_LEADERBOARD: NavLinkItem = { href: "/leaderboard", label: "Leaderboard", icon: Trophy }');
+  it("verifies nav icons are distinct and courses have an icon (#34)", async () => {
+    const items = await import("../src/components/shell/nav-items");
+    const all = [...items.PRIMARY_NAV, ...items.MORE_NAV, ...items.PROFILE_NAV, ...items.PROFILE_EXTRA_NAV, items.ADMIN_NAV, items.DOCS_NAV];
+    expect(new Set(all.map((item) => item.icon)).size).toBe(all.length);
+    expect(items.PRIMARY_NAV[0]).toMatchObject({ href: "/courses", label: "Courses", icon: "courses" });
+    const icons = fs.readFileSync(path.resolve(__dirname, "../src/components/shell/nav-icon.tsx"), "utf-8");
+    expect(icons).toContain("courses: GraduationCap,");
+    expect(icons).toContain("achievements: Medal,");
+    expect(icons).toContain("leaderboard: Trophy,");
   });
 
   it("verifies globals.css does not use background-attachment: fixed or SVG feTurbulence (#21)", () => {
@@ -141,18 +131,18 @@ describe("feedback fixes regression test suite", () => {
     // Text tokens are measured in accessibility-tokens.test.ts. This legacy
     // check retains editor styling coverage without treating a hex value as proof.
     expect(css).toContain(".cm-s-PyLabs .CodeMirror-linenumber");
-    expect(css).toContain("color: #475569;");
-    // CodeMirror comments boosted
-    expect(css).toContain("color: #2e6161;");
+    // Editor colours are --syn-* tokens declared with the palette.
+    expect(css).toContain("color: var(--syn-line-number);");
+    expect(css).toContain("--syn-comment: #666d66;");
 
-    const terminalFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/terminal-typing.tsx"),
+    const codeWindowFile = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/run-it/code-window.tsx"),
       "utf-8",
     );
-    // Terminal comments boosted from text-slate-400 to text-slate-600
-    expect(terminalFile).toContain("text-slate-600 dark:text-zinc-400 italic");
-    // Terminal strings boosted from text-amber-600 to text-amber-700
-    expect(terminalFile).toContain("text-amber-700 dark:text-[#fde047]");
+    // The Home code window colours code with the editor's token classes
+    // (the R4 replacement for the retired Home terminal).
+    expect(codeWindowFile).toContain("cm-s-PyLabs");
+    expect(codeWindowFile).toContain("text-syn-fg");
 
     const accountFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/account/page.tsx"),
@@ -160,7 +150,7 @@ describe("feedback fixes regression test suite", () => {
     );
     // Admin badge now uses the shared --good token (light/dark aware) instead
     // of the one-off emerald palette.
-    expect(accountFile).toContain("border-good/30 bg-good/10 px-2 py-0.5 text-2xs font-semibold text-good");
+    expect(accountFile).toContain("border-success-border bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text");
   });
 
   it("verifies dark mode contrast tokens and search box readability", () => {
@@ -168,21 +158,16 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/app/globals.css"),
       "utf-8",
     );
-    // Dark mode border boosted to 0.14 for crisp card & input boundaries
-    expect(css).toContain("--border: rgba(255, 255, 255, 0.14);");
-    // Explicit dark mode input border token (0.20) for >3:1 non-text contrast
-    expect(css).toContain("--input: rgba(255, 255, 255, 0.20);");
+    // Borders are palette surfaces in both flavours; fields get an edge of their own (3:1, accessibility-tokens).
+    expect(css).toContain("--border: #0f1f101f;");
+    expect(css).toContain("--input: #7f8a7f;");
+    expect(css).toContain("--input: #657366;");
+    expect(css).toContain("--border: #ffffff24;");
 
     const searchTypewriterFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/search-typewriter.tsx"),
       "utf-8",
     );
-    // Elevated glass pill in dark mode
-    expect(searchTypewriterFile).toContain("dark:bg-white/[0.08]");
-    expect(searchTypewriterFile).toContain("dark:border-white/20");
-    // High contrast search icon & placeholder
-    expect(searchTypewriterFile).toContain("dark:text-zinc-300");
-    expect(searchTypewriterFile).toContain("dark:placeholder:text-zinc-400");
     // Keyboard shortcut affordance
     expect(searchTypewriterFile).toContain("<kbd");
 
@@ -192,31 +177,24 @@ describe("feedback fixes regression test suite", () => {
     );
     // Recessed dark well and crisp borders on inputClass. The dark surface is
     // owned by the --input-bg token so it stays consistent across every input.
-    expect(uiFile).toContain("bg-input-bg");
-    expect(css).toContain("--input-bg: #080812;");
-    expect(uiFile).toContain("dark:border-white/20");
-    expect(uiFile).toContain("dark:placeholder:text-zinc-400");
+    expect(uiFile).toContain("bg-popover");
+    expect(css).toContain("--popover: #122413;");
 
     const searchPageFile = fs.readFileSync(
       path.resolve(__dirname, "../src/app/search/page.tsx"),
       "utf-8",
     );
-    expect(searchPageFile).toContain("dark:text-zinc-300");
+    expect(searchPageFile).not.toContain("dark:text-zinc");
   });
 
-  it("verifies user dropdown menu items have consistent icon and text colors", () => {
-    const dropdownFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/user-nav-dropdown.tsx"),
+  it("verifies profile menu items share one icon colour rule", () => {
+    const menus = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/shell/menu-panels.tsx"),
       "utf-8",
     );
-    // All items should have text-muted-fg on their icons (no ad-hoc text-primary on Dashboard or Certificate)
-    expect(dropdownFile).not.toContain('<LayoutDashboard size={15} className="text-primary"');
-    expect(dropdownFile).not.toContain('<Award size={15} className="text-primary"');
-    expect(dropdownFile).toContain('<LayoutDashboard size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<Award size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<UserRound size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<HardDrive size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<Trophy size={15} className="text-muted-fg shrink-0"');
-    expect(dropdownFile).toContain('<Shield size={15} className="text-muted-fg shrink-0"');
+    // Every menu row renders its icon through MenuLink: the current page's icon
+    // is primary, every other one muted. No per-item ad-hoc colours.
+    expect(menus).toContain('active ? "text-primary-text" : "text-muted-foreground"');
+    expect(menus).not.toMatch(/<(LayoutDashboard|Award|UserRound|HardDrive|Trophy|Shield)/);
   });
 });

@@ -109,8 +109,10 @@ export const quizAttempts = sqliteTable(
     targetId: text("target_id").notNull(),
     verified: integer("verified").notNull().default(0),
     issuedAttemptId: text("issued_attempt_id"),
-    /** Immutable actual incremental award; historical attempts remain unknown. */
+    /** Immutable actual incremental award written before migration 0031; historical NULL remains unknown. */
     xpEarned: integer("xp_earned"),
+    /** 1 since migration 0031: the award is the ledger rows keyed by this attempt, and xp_earned is NULL. */
+    xpInLedger: integer("xp_in_ledger").notNull().default(0),
     score: integer("score").notNull(),
     total: integer("total").notNull(),
     seconds: integer("seconds").notNull().default(0),
@@ -320,7 +322,7 @@ export const fileShares = sqliteTable(
 /**
  * One-time codes for password recovery over SMS. Only a hash of the code is
  * stored, each code is single-use and short-lived, and repeated wrong entries
- * burn the code — the same shape banks use.
+ * burn the code, the same shape banks use.
  */
 export const recoveryCodes = sqliteTable(
   "recovery_codes",

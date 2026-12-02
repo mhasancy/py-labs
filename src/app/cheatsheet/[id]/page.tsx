@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, Lightbulb, Terminal } from "lucide-react";
-import { ButtonLink, PageHeader } from "@/components/ui";
+import { BookOpen } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
+import { PageHero, SectionHead } from "@/components/run-it";
 import { PythonCode } from "@/components/python-code";
 import { getCheatSheet, getModule, CHEATSHEETS } from "@/content";
 import { Crumbs } from "@/components/crumbs";
-import { SaveButton } from "@/components/save-button";
-import { currentUser } from "@/lib/session";
-import { isBookmarked } from "@/db/queries/learning";
-import { CheatSheetTimer } from "@/components/cheatsheet-timer";
 
 export function generateStaticParams() {
   return CHEATSHEETS.map((sheet) => ({ id: sheet.moduleId }));
@@ -25,6 +22,9 @@ export async function generateMetadata({
   return { title: sheet.title, description: sheet.intro };
 }
 
+/** A section heading's in-page anchor. */
+const anchor = (heading: string) => `sheet-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
 export default async function CheatSheetPage({
   params,
 }: {
@@ -35,77 +35,55 @@ export default async function CheatSheetPage({
   const courseModule = getModule(id);
   if (!sheet) notFound();
 
-  const user = await currentUser();
-  const isSaved = user
-    ? await isBookmarked(user.id, "cheatsheet", sheet.moduleId)
-    : false;
-
   return (
-    <div className="mx-auto max-w-4xl space-y-7">
-      <Crumbs
-        items={[
-          { label: "Cheat sheets", href: "/cheatsheets" },
-          { label: sheet.title },
-        ]}
-      />
-      <PageHeader
-        eyebrow={courseModule?.title ?? "Course reference"}
-        title={sheet.title}
-        lead={sheet.intro}
-        actions={
-          <>
-            {courseModule ? (
-              <ButtonLink
-                href={`/module/${courseModule.id}`}
-                variant="outline"
-              >
-                <BookOpen size={16} /> Open module
+    <div className="frame-xl max-xl:gap-y-block">
+      <div className="xl:col-span-12">
+        <PageHero
+          crumbs={<Crumbs items={[{ label: "Cheat sheets", href: "/cheatsheets" }, { label: sheet.title }]} />}
+          id="cheatsheet-title"
+          title={sheet.title}
+          lede={sheet.intro}
+          actions={
+            courseModule ? (
+              <ButtonLink href={`/module/${courseModule.id}`} variant="outline" size="sm">
+                <BookOpen aria-hidden="true" /> Open module: {courseModule.title}
               </ButtonLink>
-            ) : null}
-            {user ? (
-              <SaveButton
-                kind="cheatsheet"
-                targetId={sheet.moduleId}
-                initialSaved={isSaved}
-              />
-            ) : null}
-          </>
-        }
-      />
-      <CheatSheetTimer signedIn={Boolean(user)} />
-      <div className="space-y-7">
+            ) : null
+          }
+        />
+      </div>
+      <nav aria-label="On this sheet" className="xl:reader-rail max-xl:border-b max-xl:border-border-subtle max-xl:pb-block xl:col-span-3 xl:self-start">
+        <ol className="rail-out max-xl:grid max-xl:grid-cols-2">
+          {sheet.sections.map((section) => (
+            <li key={section.heading}>
+              <a href={`#${anchor(section.heading)}`} className="rail-link max-xl:min-h-11">
+                {section.heading}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="min-w-0 space-y-section xl:col-span-9">
         {sheet.sections.map((section) => (
-          <section key={section.heading}>
-            <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold">
-              <span className="rounded-md bg-primary/10 p-1.5 text-primary">
-                <Terminal size={14} />
-              </span>
-              {section.heading}
-            </h2>
-            <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <section key={section.heading} aria-labelledby={anchor(section.heading)} className="scroll-mt-20">
+            <SectionHead id={anchor(section.heading)} title={section.heading} className="scroll-mt-20 pb-4" />
+            <div className="border-b border-border-subtle">
               {section.rows.map((row) => (
-                <div
-                  key={row.code}
-                  className="grid gap-3 border-b border-border p-4 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6"
-                >
+                <div key={row.code} className="grid gap-x-column gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center">
                   <PythonCode code={row.code} />
-                  <div className="flex items-start gap-2 self-center text-sm leading-relaxed text-muted-fg">
-                    <Lightbulb
-                      size={14}
-                      className="mt-0.5 shrink-0 text-primary/70"
-                      aria-hidden="true"
-                    />
-                    <div dangerouslySetInnerHTML={{ __html: row.note }} />
-                  </div>
+                  <div
+                    className="prose-lesson text-base text-muted-foreground"
+                    dangerouslySetInnerHTML={{ __html: row.note }}
+                  />
                 </div>
               ))}
             </div>
           </section>
         ))}
+        <ButtonLink href="/cheatsheets" variant="outline">
+          All cheat sheets
+        </ButtonLink>
       </div>
-      <ButtonLink href="/cheatsheets" variant="outline">
-        <ArrowLeft size={16} /> All cheat sheets
-      </ButtonLink>
     </div>
   );
 }

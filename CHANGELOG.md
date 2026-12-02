@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-28
+
+- Three released courses (Python Foundations, Practical Python, Python in Depth), each with six modules, module exams, its own final exam and certificate (`/courses`, `/course/[courseId]`).
+- The Lab (`/lab`, `/lab/module/[moduleId]`): coding practice requires sign-in, a module's labs unlock once every lesson in it is complete and every lesson quiz has a verified attempt, and passes are self-reported practice with no XP.
+- Lesson pages hold learning only: hands-on activities in every Python Foundations lesson (toolkit cards, tap-to-inspect lines, playground presets, code tours, guess cards, misconceptions), with the quiz on its own page (`/quiz/[lessonId]`) and spaced review of missed questions.
+- XP ledger and seasons (migrations 0030 to 0034): every award is one `xp_ledger` row, XP comes only from verified learning, retakes pay only the improvement, seasons are fixed UTC thirds, and season and all-time leaderboards rank live eligible learners. Season badges and levels are display-time views. See [XP_SEASONS_PLAN.md](docs/XP_SEASONS_PLAN.md).
+- Design system tokens across the app ([DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).
+- Privacy policy and terms updated to describe the XP history, season standings, public leaderboards, Lab and the 300-second program lifetime.
+
+Apply all outstanding migrations through **0034** before running this code. The list below was written while 2.0.0 was in progress; where it conflicts with the points above (for example browser-checked exercise XP or the name penalty), the points above and [AGENTS.md](AGENTS.md) describe current behavior.
+
 - Local pre-commit hook (script/git-hooks/pre-commit) blocks direct commits to main so changes go through a PR and CI.
 - Migration **0026_drop_progress_backups.sql** irreversibly drops the 16 `backup_*` tables that 0022 created, because account erasure never reached them (audit F007). Export them to access-controlled storage before applying it only if an archive is wanted.
 - Migration **0027_xp_ledger_completeness.sql** records a ledger event for each quiz receipt and lesson completion from now on, counts them in daily XP without applying them twice, and adds a backfilled `other_xp` counter that the leaderboard reads instead of summing each learner's event history (audit F016). Earlier awards are not backfilled.

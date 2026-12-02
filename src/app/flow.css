@@ -1,0 +1,1811 @@
+/*
+ * Flow: the motion layer on top of Trace (docs/MOTION_REDESIGN.md). The pointer
+ * leads: it enters with a page's title, walks the header, runs the pinned
+ * scenes, steps into the row under the mouse and names the next page.
+ *
+ * Rules: colour comes from tokens only. Every scene sits behind
+ * `prefers-reduced-motion: no-preference` and `html:not([data-motion="off"])`,
+ * and the rule outside those blocks is the finished, readable state. Scroll
+ * scenes are CSS scroll timelines; where one needs a number, a component writes
+ * a custom property. Reading, coding, assessment and admin pages have none.
+ */
+
+:root,
+.dark {
+  --split: calc((100% + 1.5rem) * 5 / 12 - 1.5rem) minmax(0, 1fr);
+  --split-room: clamp(0.5rem, 3.5vw, 3.5rem);
+  /* The three fields and the ink on them, resolved here so a scope that renames
+     --primary (the header over a field) can still reach them. */
+  --field-1: var(--primary);
+  --field-2: var(--highlight);
+  --field-3: var(--info);
+  --field-ink: var(--on-solid);
+}
+
+/* Progress written by the scroll scenes. Not inherited, so a write restyles the
+   one element it is set on and not everything inside it. */
+@property --run {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --reach {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Home's one split line: five columns of a twelve-column grid with a 24px gutter.
+   Every section in two parts starts its right part on it, so the eye finds the
+   same edge all the way down. The room between the parts is padding on the left
+   one, never a wider gutter. */
+@utility split {
+  @media (width >= 64rem) {
+    grid-template-columns: var(--split);
+    column-gap: 1.5rem;
+  }
+}
+
+/* The room a section takes on a browse page. */
+@utility section-y {
+  padding-block: clamp(5rem, 3rem + 7vw, 10rem);
+}
+
+/* A band across the whole page whose children lay themselves out. It is a block,
+   not a grid, because a sticky grid item cannot leave its own row. */
+.page-full > .band-full {
+  display: block;
+  grid-column: full;
+  min-width: 0;
+}
+
+/* ---- Entrances ------------------------------------------------------------
+   Once, on load: a title rises line by line, what follows it arrives, and the
+   pointer rides the rule under the head. Nothing starts fully hidden. */
+@keyframes rise-line {
+  from {
+    translate: 0 78%;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.15;
+    translate: 0 1rem;
+  }
+}
+@keyframes ride-rule {
+  0% {
+    inset-inline-start: 0;
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    inset-inline-start: 100%;
+    opacity: 0;
+  }
+}
+@keyframes rule-draw {
+  from {
+    scale: 0 1;
+  }
+}
+.rise {
+  display: block;
+  overflow: clip;
+  /* Room for descenders inside the mask. */
+  padding-block: 0.06em 0.14em;
+  margin-block: -0.06em -0.14em;
+}
+.rise > span {
+  display: block;
+  animation: rise-line var(--motion-enter) var(--ease-settle) backwards;
+}
+.rise:nth-of-type(2) > span {
+  animation-delay: 90ms;
+}
+.rise-block {
+  animation: arrive var(--motion-enter) var(--ease-settle) backwards;
+}
+.hero-lede,
+.hero-actions {
+  animation: arrive var(--motion-enter) var(--ease-settle) 220ms backwards;
+}
+.hero-actions {
+  animation-delay: 300ms;
+}
+
+.page-head {
+  position: relative;
+}
+.page-head h1 {
+  animation: arrive var(--motion-enter) var(--ease-settle) backwards;
+}
+.page-head h1 ~ * {
+  animation: arrive var(--motion-enter) var(--ease-settle) 70ms backwards;
+}
+.page-head::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--primary-text);
+  transform-origin: left;
+  animation: rule-draw var(--motion-enter) var(--ease-settle) backwards;
+}
+.page-head::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -0.375rem;
+  inset-inline-start: 100%;
+  width: 0.6rem;
+  height: 0.75rem;
+  translate: -100% 0;
+  opacity: 0;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: ride-rule var(--motion-enter) var(--ease-settle);
+}
+
+/* ---- Typing ----------------------------------------------------------------
+   Letters hold their place from the start and appear in order, so nothing
+   reflows while a title types. */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes letter-down {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes letter-caret {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-inline: 0.04em;
+  vertical-align: -0.14em;
+  background: currentColor;
+  animation: caret-blink 1.06s steps(1) infinite;
+}
+/* A caret stands still while the keys go down and blinks when the hand rests. */
+.caret[data-busy] {
+  animation: none;
+}
+.code-line[data-unwritten]::before {
+  visibility: hidden;
+}
+.typed-line {
+  display: block;
+}
+.text-hero .caret {
+  width: 0.4em;
+  height: 0.76em;
+  margin-inline: 0.06em 0;
+  vertical-align: -0.04em;
+  /* A caret takes no room, so a blinking one never moves the words after it. */
+  margin-inline-end: -0.46em;
+}
+.text-hero span:has(+ .caret:not(.caret-late)) {
+  margin-inline-end: 0;
+}
+.text-hero .caret:not(.caret-late) {
+  margin-inline-end: 0.04em;
+}
+.typed-text {
+  position: relative;
+}
+.typed-text > .caret {
+  width: 0.42em;
+  height: 0.78em;
+  margin-inline: 0.06em -0.48em;
+  vertical-align: -0.06em;
+}
+.typed-text[data-mode="wait"] > span {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .tc {
+    position: relative;
+    animation: letter-down 1ms steps(1) backwards;
+    animation-delay: calc(260ms + var(--i) * 52ms);
+  }
+  html:not([data-motion="off"]) .tc::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.2em 0.06em;
+    inset-inline-start: calc(100% + 0.06em);
+    width: 0.4em;
+    background: currentColor;
+    opacity: 0;
+    animation: letter-caret 52ms steps(1);
+    animation-delay: calc(260ms + var(--i) * 52ms);
+  }
+  html:not([data-motion="off"]) .text-hero[data-settled] .tc,
+  html:not([data-motion="off"]) .text-hero[data-settled] .tc::after {
+    animation: none;
+  }
+  html:not([data-motion="off"]) .caret-late {
+    animation:
+      letter-down 1ms steps(1) 1660ms backwards,
+      caret-blink 1.06s steps(1) 1660ms infinite;
+  }
+  html:not([data-motion="off"]) .typed-text[data-mode="run"] > span:not(.caret) {
+    position: relative;
+    animation: letter-down 1ms steps(1) backwards;
+    animation-delay: calc(var(--i) * var(--pace));
+  }
+  /* The caret stands after the letter that has just come down, then at the end. */
+  html:not([data-motion="off"]) .typed-text[data-mode="run"] > span:not(.caret)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.22em 0.08em;
+    inset-inline-start: calc(100% + 0.06em);
+    width: 0.42em;
+    background: currentColor;
+    opacity: 0;
+    animation: letter-caret var(--pace) steps(1);
+    animation-delay: calc(var(--i) * var(--pace));
+  }
+  html:not([data-motion="off"]) .typed-text[data-mode="run"] > .caret {
+    animation:
+      letter-down 1ms steps(1) calc(var(--n) * var(--pace)) backwards,
+      caret-blink 1.06s steps(1) calc(var(--n) * var(--pace)) infinite;
+  }
+}
+/* A resting page has no blinking marks. */
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    display: none;
+  }
+}
+html[data-motion="off"] .caret {
+  display: none;
+}
+
+/* ---- Frame -----------------------------------------------------------------
+   Content edges drawn as hairlines, with the pointer where they meet the top. */
+.framed {
+  position: relative;
+}
+.framed::before,
+.framed::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--border-subtle);
+}
+.framed::before {
+  inset-inline-start: calc(-0.5 * var(--gutter));
+}
+.framed::after {
+  inset-inline-end: calc(-0.5 * var(--gutter));
+}
+.framed {
+  background:
+    linear-gradient(var(--border-subtle), var(--border-subtle)) calc(50%) 0 / calc(100% + var(--gutter)) 1px no-repeat;
+}
+
+/* Sign-in, sign-up and recovery: the field beside the form opens in the pointer's shape. */
+@keyframes gate-open {
+  from {
+    clip-path: polygon(0 0, 55% 0, 75% 50%, 55% 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 125% 50%, 100% 100%, 0 100%);
+  }
+}
+.gate-side {
+  animation: gate-open var(--motion-enter) var(--ease-settle);
+}
+
+/* ---- Links -----------------------------------------------------------------
+   One rule a reader can learn once (docs/DESIGN_SYSTEM.md, Links):
+   text that is a link is underlined, a row that opens something ends in a
+   chevron (a way back starts with one), a button has a ground or a border, and
+   the wedge never means "press me": it means "you are here" or "do this next". */
+@utility text-link {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition:
+    text-decoration-color var(--motion-quick) var(--ease-crisp),
+    color var(--motion-quick) var(--ease-crisp);
+  &:hover {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+}
+.row-link {
+  position: relative;
+  padding-inline-end: 2.25rem;
+}
+.line > .line-hit {
+  padding-inline-end: 2.5rem;
+}
+.row-link::after,
+.line > .line-hit::before,
+.sheet-row::after,
+.go-mark {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.75rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--muted-foreground);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+  translate: 0 -50%;
+  transition:
+    translate var(--motion-base) var(--ease-settle),
+    border-color var(--motion-quick) var(--ease-crisp);
+}
+.sheet-row::after {
+  inset-inline-end: 0.25rem;
+  border-color: currentColor;
+}
+.row-link[data-dir="back"] {
+  padding-inline: 2.25rem 1.5rem;
+}
+.row-link[data-dir="back"]::after {
+  inset-inline: 0.75rem auto;
+  rotate: -135deg;
+}
+.row-link:is(:hover, :focus-visible)::after,
+.line > .line-hit:is(:hover, :focus-visible)::before,
+.story-line:is(:hover, :focus-visible) > .go-mark {
+  translate: 0.2rem -50%;
+  border-color: var(--primary-text);
+}
+.row-link[data-dir="back"]:is(:hover, :focus-visible)::after {
+  translate: -0.2rem -50%;
+}
+.sheet-row:is(:hover, :focus-visible)::after {
+  translate: 0.25rem -50%;
+}
+/* Short rows in the A to Z list: the chevron waits closer. */
+.row-link:is(.min-h-10) {
+  padding-inline-end: 1.25rem;
+}
+.row-link:is(.min-h-10)::after {
+  inset-inline-end: 0.25rem;
+  width: 0.375rem;
+  height: 0.375rem;
+}
+/* Icon-only tools say their name when pointed at or focused. */
+@media (width >= 80rem) {
+  .dock-button:is(:hover, :focus-visible) > .dock-label {
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + 0.5rem);
+    width: max-content;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    translate: 0 -50%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--popover);
+    padding: 0.25rem 0.5rem;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}
+
+/* ---- Header ---------------------------------------------------------------- */
+/* Where a page's state reaches the header, the header is the subject of the rule
+   (`#navigation:has(~ main ...)`), never body: a body subject restyles the whole
+   page whenever anything the rule mentions changes. */
+/* The header over a field takes the field's ground and ink by renaming tokens
+   for its own subtree; nothing in it needs to know. */
+#navigation:has(~ main [data-top-field="1"]) {
+  --ground: var(--field-1);
+}
+#navigation:has(~ main [data-top-field="2"]) {
+  --ground: var(--field-2);
+}
+#navigation:has(~ main [data-top-field="3"]) {
+  --ground: var(--field-3);
+}
+#navigation:not([data-off-field]):has(~ main [data-top-field]) {
+  --background: var(--ground);
+  --popover: color-mix(in srgb, var(--field-ink) 7%, var(--ground));
+  --card: color-mix(in srgb, var(--field-ink) 7%, var(--ground));
+  --muted: color-mix(in srgb, var(--field-ink) 12%, var(--ground));
+  --border: color-mix(in srgb, var(--field-ink) 24%, var(--ground));
+  --border-subtle: color-mix(in srgb, var(--field-ink) 18%, var(--ground));
+  --foreground: var(--field-ink);
+  --muted-foreground: color-mix(in srgb, var(--field-ink) 84%, var(--ground));
+  --primary: var(--field-ink);
+  --primary-foreground: var(--ground);
+  --primary-text: var(--field-ink);
+  --highlight-text: var(--field-ink);
+  --danger-text: var(--field-ink);
+  color: var(--field-ink);
+}
+#navigation:not([data-off-field]):has(~ main [data-top-field]):not(:has(details[open])) {
+  border-bottom-color: transparent;
+}
+
+/* The gliding pointer (nav-glide.tsx). Once it is live, the links' own pointers rest. */
+.nav-glide-pointer {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.125rem;
+  width: 0.4rem;
+  height: 0.55rem;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: var(--glide-x, 0) -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate var(--motion-slow) var(--ease-settle),
+    opacity var(--motion-quick) var(--ease-crisp);
+}
+[data-nav-glide][data-glide="on"] > .nav-glide-pointer {
+  opacity: 1;
+}
+[data-nav-glide][data-glide] .shell-link::after {
+  opacity: 0 !important;
+}
+
+/* How far the page has been read. Only where the page flows (smooth-scroll.tsx). */
+.run-line {
+  display: none;
+}
+@keyframes run-line {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-flow="on"] .run-line {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 51;
+      display: block;
+      height: 0.75rem;
+      overflow: clip;
+      pointer-events: none;
+    }
+    html[data-flow="on"] .run-line > span {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: var(--primary-text);
+      animation: run-line linear both;
+      animation-timeline: scroll(root);
+    }
+    html[data-flow="on"] .run-line > span::after {
+      content: "";
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      width: 0.6rem;
+      height: 0.5rem;
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+    #navigation:not([data-off-field]):has(~ main [data-top-field]) ~ .run-line > span {
+      background: var(--field-ink);
+    }
+  }
+}
+html.lenis {
+  height: auto;
+}
+html.lenis,
+html.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* The mobile menu opens as a page: its blocks arrive one after another. */
+.group[open] .menu-sheet > * {
+  animation: arrive var(--motion-slow) var(--ease-settle) backwards;
+}
+.group[open] .menu-sheet > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.group[open] .menu-sheet > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.group[open] .menu-sheet > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+/* ---- Hover layer ----------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  /* A button's new ground comes in from the pointer's side. */
+  [data-slot="button"]:is([data-variant="default"], [data-variant="inverse"], [data-variant="inverse-outline"]) {
+    background-image: linear-gradient(to right, var(--btn-to) 50%, transparent 50%);
+    background-size: 202% 100%;
+    background-position: 100% 0;
+    transition:
+      background-position var(--motion-slow) var(--ease-settle),
+      color var(--motion-base) var(--ease-crisp),
+      transform var(--motion-press) var(--ease-crisp);
+  }
+  [data-slot="button"][data-variant="default"] {
+    --btn-to: var(--foreground);
+  }
+  [data-slot="button"][data-variant="inverse"] {
+    --btn-to: var(--field-ink);
+  }
+  [data-slot="button"][data-variant="inverse-outline"] {
+    --btn-to: var(--field-ink);
+  }
+  [data-slot="button"]:is([data-variant="default"], [data-variant="inverse"], [data-variant="inverse-outline"]):hover {
+    background-position: 0 0;
+  }
+  [data-slot="button"][data-variant="default"]:hover {
+    background-color: var(--primary);
+  }
+  [data-slot="button"][data-variant="inverse"]:hover {
+    background-color: var(--background);
+    color: var(--field-hover-text, var(--field-1));
+  }
+  [data-slot="button"][data-variant="inverse-outline"]:hover {
+    background-color: transparent;
+    color: var(--field-hover-text, var(--field-1));
+  }
+  [data-course-tone="2"] {
+    --field-hover-text: var(--field-2);
+  }
+  [data-course-tone="3"] {
+    --field-hover-text: var(--field-3);
+  }
+
+  /* A tab's underline is drawn toward it before it is chosen. */
+  .tab {
+    background: linear-gradient(var(--primary), var(--primary)) no-repeat 0 100% / 0 2px;
+    transition:
+      background-size var(--motion-base) var(--ease-settle),
+      color var(--motion-quick) var(--ease-crisp),
+      border-color var(--motion-quick) var(--ease-crisp);
+  }
+  .tab:hover {
+    background-size: 100% 2px;
+  }
+
+}
+
+/* ---- Home: hero ------------------------------------------------------------
+   The first screen holds still while the program to trace slides over it. */
+.hero-run {
+  position: relative;
+  background: var(--primary);
+}
+.hero-stage {
+  position: relative;
+  display: grid;
+  min-height: max(32rem, calc(100svh - var(--nav-h)));
+  overflow: clip;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.75rem;
+  padding-block: clamp(2rem, 5svh, 4.5rem) clamp(2rem, 6svh, 4rem);
+  pointer-events: none;
+}
+.hero-copy > * {
+  pointer-events: auto;
+  width: fit-content;
+}
+.hero-copy h1 {
+  max-width: 100%;
+}
+.hero-lede {
+  align-self: end;
+  max-width: 31rem;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+/* The bars run behind these words, so they stand on the field's own colour. */
+.hero-actions > :last-child,
+.lesson-field-hint {
+  background-color: var(--primary);
+}
+.lesson-field {
+  position: absolute;
+  inset: 0;
+}
+.lesson-field > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--ease-crisp);
+}
+.lesson-field[data-ready="true"] > canvas {
+  opacity: 1;
+}
+/* Without WebGL: the same rows once, flat, on the side the scene would take. */
+.lesson-field-still {
+  position: absolute;
+  inset-block: 6rem 4rem;
+  inset-inline: 56% var(--gutter);
+  display: none;
+  columns: 3;
+  column-gap: 2rem;
+  overflow: clip;
+}
+.lesson-field-still > span {
+  display: block;
+  height: 0.5rem;
+  margin-block-end: 0.5rem;
+  margin-inline-start: 0.75rem;
+  background: color-mix(in srgb, var(--primary-foreground) 28%, transparent);
+  break-inside: avoid;
+}
+.lesson-field-still > span[data-head="true"] {
+  margin-inline-start: 0;
+  background: color-mix(in srgb, var(--primary-foreground) 52%, transparent);
+}
+@media (width >= 64rem) {
+  .lesson-field-still {
+    display: block;
+  }
+}
+/* The text's side of the scene clears, so ink never sits on ink. */
+@media (width < 64rem) {
+  /* A band of its own between the headline and the lede. */
+  .lesson-field > canvas {
+    inset-block: 19% auto;
+    height: 37%;
+    mask-image: linear-gradient(to bottom, transparent, black 22%, black 80%, transparent);
+  }
+}
+@media (width >= 64rem) {
+  .lesson-field > canvas {
+    mask-image: linear-gradient(100deg, transparent 30%, black 54%);
+  }
+  .hero-copy {
+    grid-template-rows: 1fr auto auto;
+    gap: 1.5rem;
+  }
+  .hero-copy h1 {
+    align-self: center;
+  }
+}
+.lesson-field-label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  max-width: 22rem;
+  border-radius: var(--radius-sm);
+  background: var(--primary-foreground);
+  color: var(--primary);
+  padding: 0.25rem 0.625rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  pointer-events: none;
+  animation: arrive var(--motion-quick) var(--ease-crisp);
+}
+.lesson-field-hint {
+  position: absolute;
+  inset-block-end: clamp(1rem, 4svh, 2.5rem);
+  inset-inline-end: calc(max(var(--gutter), calc((100% - var(--shell-max)) / 2 + var(--gutter))) + 3.5rem);
+  z-index: 2;
+  display: none;
+  max-width: 19rem;
+  min-height: 2.75rem;
+  align-items: center;
+  border-radius: var(--radius-md);
+  padding-inline: 0.75rem;
+  text-align: end;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--primary-foreground);
+}
+@media (width >= 64rem) and (hover: hover) and (pointer: fine) {
+  .lesson-field-hint {
+    display: flex;
+  }
+}
+.lesson-field-pause {
+  position: absolute;
+  inset-block-end: clamp(1rem, 4svh, 2.5rem);
+  inset-inline-end: max(var(--gutter), calc((100% - var(--shell-max)) / 2 + var(--gutter)));
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--primary-foreground);
+  border-radius: var(--radius-md);
+  color: var(--primary-foreground);
+  background: var(--primary);
+  cursor: pointer;
+}
+.lesson-field-pause:hover {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+.hero-sheet {
+  position: relative;
+  z-index: 2;
+  background: var(--background);
+  padding-block: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 3rem);
+}
+.today {
+  min-height: min(44rem, calc(100svh - var(--nav-h)));
+  align-content: center;
+}
+@keyframes hero-copy-out {
+  to {
+    translate: 0 -14svh;
+    opacity: 0.1;
+  }
+}
+@keyframes sheet-window {
+  from {
+    scale: 0.9;
+    translate: 0 4rem;
+  }
+}
+
+/* ---- Home: story -----------------------------------------------------------
+   Rest state: the program and its steps one after another. */
+.story-stage {
+  display: grid;
+  gap: 2.5rem;
+}
+.story-code {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--code-ground);
+  padding-block-end: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: 2.25;
+  color: var(--syn-fg);
+}
+.story-file {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block-end: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-inline: 1rem;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--foreground);
+}
+.code-window .story-line {
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+  background: linear-gradient(var(--color-code-line), var(--color-code-line)) no-repeat 0 0 / calc(var(--run, 0) * 100%) 100%;
+}
+.code-window .story-line[data-mark="now"] {
+  background-color: transparent;
+}
+.code-window .story-line:hover {
+  background-color: var(--color-code-line);
+}
+.story-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.story-step {
+  border-top: 1px solid var(--border);
+  padding-block: 2.5rem;
+}
+.story-quote {
+  max-width: 20ch;
+  /* A sentence, not a title: it needs room between its lines. */
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.story-quote code {
+  font-family: var(--font-mono);
+  color: var(--primary-text);
+}
+.story-text {
+  display: grid;
+  gap: 0.75rem;
+}
+.story-show {
+  margin-block-start: 1.5rem;
+  min-width: 0;
+}
+@media (width < 48rem) {
+  .story-code {
+    display: none;
+  }
+}
+@media (width >= 48rem) {
+  .story-stage {
+    grid-template-columns: var(--split);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  .story-head {
+    grid-column: 1;
+    padding-inline-end: var(--split-room);
+  }
+  .story-code {
+    grid-column: 1;
+    margin-inline-end: var(--split-room);
+  }
+  html:not([data-motion="off"]) .story-text {
+    padding-inline-end: var(--split-room);
+  }
+  .story-steps {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@media (width >= 48rem) and (height >= 30rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not([data-motion="off"]) .story {
+    height: calc(var(--steps) * 85svh + 100svh);
+  }
+  html:not([data-motion="off"]) .story-stage {
+    position: sticky;
+    inset-block-start: 0;
+    height: 100svh;
+    overflow: clip;
+    grid-template-columns: var(--split);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: clamp(1.25rem, 3svh, 2.5rem) 1.5rem;
+    align-items: start;
+    padding-block: calc(var(--nav-h) + clamp(1rem, 4svh, 3rem)) clamp(1rem, 4svh, 3rem);
+  }
+  html:not([data-motion="off"]) :is(.story-steps, .story-step) {
+    display: contents;
+  }
+  html:not([data-motion="off"]) .story-text {
+    grid-column: 1;
+    grid-row: 3;
+    transition:
+      opacity var(--motion-slow) var(--ease-crisp),
+      translate var(--motion-draw) var(--ease-settle);
+  }
+  html:not([data-motion="off"]) .story-text > .story-call {
+    display: none;
+  }
+  html:not([data-motion="off"]) .story-show {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+    margin: 0;
+    padding: clamp(1.5rem, 3vw, 3.5rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+    transition:
+      opacity var(--motion-slow) var(--ease-crisp),
+      translate var(--motion-enter) var(--ease-settle),
+      scale var(--motion-enter) var(--ease-settle);
+  }
+  html:not([data-motion="off"]) .story-step[data-state="past"] .story-text {
+    opacity: 0;
+    translate: 0 -1.5rem;
+    pointer-events: none;
+  }
+  html:not([data-motion="off"]) .story-step[data-state="next"] .story-text {
+    opacity: 0;
+    translate: 0 1.5rem;
+    pointer-events: none;
+  }
+  html:not([data-motion="off"]) .story-step[data-state="past"] .story-show {
+    opacity: 0;
+    translate: 0 -18svh;
+    scale: 0.94;
+    pointer-events: none;
+  }
+  /* The stage fills with the pointer's shape while its line runs. */
+  html:not([data-motion="off"]) .story-show::before {
+    --run: inherit;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--primary-subtle);
+    clip-path: polygon(
+      0 0,
+      calc(var(--run, 0) * 130% - 30%) 0,
+      calc(var(--run, 0) * 130%) 50%,
+      calc(var(--run, 0) * 130% - 30%) 100%,
+      0 100%
+    );
+  }
+  html:not([data-motion="off"]) .story-show .code-window pre {
+    padding-block: 1.25rem;
+    font-size: var(--text-lg);
+    line-height: 2;
+  }
+  /* Below the stage, not only invisible: a demo that plays when it is seen waits its turn. */
+  html:not([data-motion="off"]) .story-step[data-state="next"] .story-show {
+    translate: 0 110svh;
+    pointer-events: none;
+  }
+}
+
+/* The same stage on a laptop: 1366 x 768 leaves the page about 600px. */
+@media (width >= 48rem) and (height >= 30rem) and (height < 46rem), (width >= 48rem) and (width < 72rem) {
+  .story .story-head :is(h2) {
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
+  .story .story-head p {
+    display: none;
+  }
+  .story-code {
+    font-size: var(--text-sm);
+    line-height: 1.95;
+  }
+  .story .story-text > p {
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+  .story .story-text > h3 {
+    font-size: var(--text-2xl);
+  }
+  html:not([data-motion="off"]) .story-show {
+    padding: clamp(1rem, 2vw, 2rem);
+  }
+  html:not([data-motion="off"]) .story-show .code-window pre {
+    padding-block: 0.75rem;
+    font-size: var(--text-sm);
+    line-height: 1.75;
+  }
+  .story-quote {
+    font-size: var(--text-title);
+  }
+}
+
+/* ---- Write, run, fix --------------------------------------------------------
+   A program typed by the scroll. Rest state: the finished program beside its
+   five steps. */
+.wrf-stage {
+  display: grid;
+  gap: 2rem;
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding: clamp(4rem, 8vw, 8rem) var(--gutter);
+}
+.wrf-steps {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.75rem;
+}
+.wrf-steps > li {
+  position: relative;
+  padding-inline-start: 1.5rem;
+}
+.wrf-steps > li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.4em;
+  inset-inline-start: 0;
+  width: 0.55rem;
+  height: 0.72rem;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: -0.6rem 0;
+  opacity: 0;
+  transition:
+    translate var(--motion-slow) var(--ease-settle),
+    opacity var(--motion-base) var(--ease-crisp);
+}
+.wrf-step-title {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color var(--motion-base) var(--ease-crisp);
+}
+.wrf-step-body {
+  max-width: 26rem;
+  font-size: var(--text-base);
+  color: var(--muted-foreground);
+}
+.wrf-steps > li[data-state="now"]::before {
+  translate: 0 0;
+  opacity: 1;
+}
+.wrf-steps > li:is([data-state="past"], [data-state="next"]) .wrf-step-title {
+  color: var(--muted-foreground);
+}
+/* Only the step in hand is spelled out; the row grows, the list keeps its place. */
+.wrf-steps > li:not([data-state="rest"]) {
+  display: grid;
+  grid-template-rows: auto 0fr;
+  transition: grid-template-rows var(--motion-slow) var(--ease-settle);
+}
+.wrf-steps > li[data-state="now"] {
+  grid-template-rows: auto 1fr;
+}
+.wrf-steps > li:not([data-state="rest"]) .wrf-step-body {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-crisp);
+}
+.wrf-steps > li[data-state="now"] .wrf-step-body {
+  opacity: 1;
+}
+.wrf-window {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--code-ground);
+  font-family: var(--font-mono);
+}
+.wrf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--border);
+  padding-inline: 1rem;
+  font-size: var(--text-xs);
+}
+.wrf-run {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 6rem;
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  transition: scale var(--motion-press) var(--ease-crisp);
+}
+.wrf-run[data-pressed] {
+  scale: 0.92;
+}
+/* The press leaves the pointer's shape behind it. */
+.wrf-run[data-pressed]::before {
+  content: "";
+  position: absolute;
+  inset: -0.35rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+  animation: wrf-ping var(--motion-draw) var(--ease-settle);
+  opacity: 0;
+}
+@keyframes wrf-ping {
+  from {
+    scale: 0.9;
+    opacity: 1;
+  }
+  to {
+    scale: 1.35;
+    opacity: 0;
+  }
+}
+.wrf-cursor {
+  position: absolute;
+  inset-block-start: 55%;
+  inset-inline-start: 62%;
+  z-index: 2;
+  fill: var(--foreground);
+  stroke: var(--background);
+  opacity: min(1, calc(var(--reach) * 4));
+  translate: calc((1 - var(--reach)) * -15rem) calc((1 - var(--reach)) * 13rem);
+}
+.wrf-code {
+  min-height: calc(3 * 2.1em + 2rem);
+  padding-block: 1rem;
+  overflow-x: auto;
+  font-size: var(--text-base);
+  line-height: 2.1;
+  color: var(--syn-fg);
+  scrollbar-width: none;
+}
+.wrf-letter {
+  border-radius: 2px;
+  background: var(--highlight-subtle);
+  color: var(--highlight-text);
+  animation: arrive var(--motion-base) var(--ease-settle);
+}
+.wrf-terminal {
+  min-height: calc(5 * 1.75em + 1.75rem);
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  white-space: pre;
+  scrollbar-width: none;
+}
+.wrf-terminal > p {
+  width: fit-content;
+}
+.wrf-error {
+  color: var(--danger-text);
+}
+.wrf-error[data-read] {
+  border-radius: 2px;
+  background: var(--danger-subtle);
+  box-shadow: 0 0 0 0.25rem var(--danger-subtle);
+}
+.wrf-out {
+  font-weight: 600;
+  color: var(--success-text);
+}
+.wrf-idle {
+  color: var(--muted-foreground);
+}
+/* While Python works, the pointer steps in front of the words. */
+.wrf-running {
+  color: var(--muted-foreground);
+}
+.wrf-running::before {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.7em;
+  margin-inline-end: 1.1em;
+  background: var(--primary-text);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: wrf-running 0.72s steps(3) infinite;
+}
+@keyframes wrf-running {
+  to {
+    translate: 0.75em 0;
+  }
+}
+.wrf-tests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+.wrf-tests > li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+  transition: color var(--motion-base) var(--ease-crisp);
+}
+.wrf-tests > li[data-pass] {
+  color: var(--foreground);
+}
+.wrf-tick {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  color: transparent;
+  transition: color var(--motion-base) var(--ease-crisp);
+}
+/* Not a box: an empty box beside a label is a checkbox to anyone who sees it. */
+.wrf-tests > li:not([data-pass]) .wrf-tick::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 0.375rem;
+  height: 2px;
+  background: var(--muted-foreground);
+}
+.wrf-tick > svg {
+  grid-area: 1 / 1;
+}
+.wrf-tests > li[data-pass] .wrf-tick {
+  color: var(--success-text);
+}
+@media (width >= 48rem) {
+  .wrf-stage {
+    grid-template-columns: var(--split);
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .wrf-copy {
+    padding-inline-end: var(--split-room);
+  }
+}
+@media (height >= 30rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  html:not([data-motion="off"]) .wrf {
+    height: 520svh;
+  }
+  html:not([data-motion="off"]) .wrf-stage {
+    position: sticky;
+    inset-block-start: 0;
+    min-height: 100svh;
+    align-content: center;
+    padding-block: calc(var(--nav-h) + 0.5rem) 1rem;
+  }
+}
+@media (width < 48rem) {
+  .wrf-code {
+    font-size: var(--text-code);
+  }
+  .wrf-terminal {
+    font-size: var(--text-xs);
+  }
+  .wrf-copy :is(h2) {
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
+  .wrf-steps {
+    gap: 0.25rem;
+    margin-block-start: 1rem;
+  }
+  .wrf-steps > li:not([data-state="rest"]) .wrf-step-title {
+    font-size: var(--text-base);
+  }
+  .wrf-step-body {
+    font-size: var(--text-sm);
+  }
+}
+@media (width >= 48rem) and (height < 46rem), (width >= 48rem) and (width < 72rem) {
+  .wrf-copy :is(h2) {
+    font-size: var(--text-title);
+    line-height: 1.1;
+  }
+  .wrf-steps {
+    gap: 0.75rem;
+    margin-block-start: 1.25rem;
+  }
+  .wrf-code {
+    font-size: var(--text-sm);
+  }
+  .wrf-terminal {
+    font-size: var(--text-code);
+  }
+}
+
+/* ---- Course sheets ---------------------------------------------------------
+   A course is a full-width sheet in its own tone. On a wide screen each one
+   stops at the top and the next slides over it. */
+.sheets {
+  display: block;
+}
+.sheet-in {
+  display: grid;
+  gap: 3rem 5rem;
+  padding-block: clamp(2rem, 8svh, 7rem);
+}
+.sheet-copy {
+  align-self: center;
+}
+.sheet-list {
+  align-self: center;
+}
+.sheet-line,
+.sheet-list > li {
+  border-top: 1px solid currentColor;
+}
+.sheet-list > li:last-child {
+  border-bottom: 1px solid currentColor;
+}
+.sheet-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding-inline-end: 2rem;
+  transition: color var(--motion-base) var(--ease-crisp);
+  min-height: clamp(3rem, 9svh, 4.25rem);
+  padding-block: 0.5rem;
+  isolation: isolate;
+}
+/* The row fills with the sheet's ink from the left, and its words turn to the sheet. */
+.sheet-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-0.5 * var(--gutter));
+  z-index: -1;
+  background: var(--on-solid);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale var(--motion-slow) var(--ease-settle);
+}
+.sheet-row-title {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  font-weight: 650;
+  transition:
+    color var(--motion-base) var(--ease-crisp),
+    translate var(--motion-slow) var(--ease-settle);
+}
+.sheet-row .minimap {
+  position: relative;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sheet-row:hover::before {
+    scale: 1 1;
+  }
+  .sheet-row:hover {
+    color: var(--mm-ink);
+  }
+  .field .sheet-row:hover .mm-bar {
+    background: var(--mm-ink);
+  }
+}
+.sheet-row:focus-visible::before {
+  scale: 1 1;
+}
+.sheet-row:focus-visible {
+  color: var(--mm-ink);
+}
+@media (width >= 48rem) {
+  .sheet-in {
+    grid-template-columns: var(--split);
+    gap: 2rem 1.5rem;
+  }
+  .sheet-copy {
+    padding-inline-end: var(--split-room);
+  }
+  .sheet-in h3 {
+    font-size: min(var(--text-page), 5.4vw);
+  }
+  .sheet-in:has(> [role="group"]) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 2rem;
+  }
+}
+@keyframes sheet-recede {
+  to {
+    scale: 0.94;
+    translate: 0 -4svh;
+    /* As faint as the text may get and still be read (4.5:1) while it is covered. */
+    opacity: 0.72;
+  }
+}
+
+/* ---- Statement -------------------------------------------------------------
+   The counts, read at scrolling speed. At rest the sentence is simply there. */
+.statement {
+  padding-block: clamp(6rem, 22svh, 14rem);
+}
+.statement-words {
+  max-width: 72rem;
+}
+@keyframes word-lit {
+  from {
+    /* Still AA while it waits. */
+    color: var(--muted-foreground);
+  }
+}
+
+/* ---- Certificate -----------------------------------------------------------
+   The name is written as the specimen comes into view. */
+@keyframes signed {
+  from {
+    clip-path: inset(-0.2em 100% -0.2em 0);
+  }
+  to {
+    clip-path: inset(-0.2em 0 -0.2em 0);
+  }
+}
+
+/* ---- Flood -----------------------------------------------------------------
+   The last screen. At rest, a field. On scroll, the pointer grows until it is one. */
+.flood-stage {
+  display: grid;
+}
+.flood-layer {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: min(52rem, 100svh);
+  padding: 5rem var(--gutter);
+  text-align: center;
+}
+.flood-layer > :is(h2, p) {
+  max-width: 13ch;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.flood-layer[aria-hidden] {
+  visibility: hidden;
+  /* Room for the buttons of the other layer, so both headings stand on one line. */
+  padding-block-end: calc(5rem + 5.5rem);
+}
+.flood-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-block-start: 2.5rem;
+  min-height: 3rem;
+}
+@keyframes flood {
+  from {
+    clip-path: polygon(calc(50% - 4rem) calc(50% - 5rem), calc(50% + 5rem) 50%, calc(50% - 4rem) calc(50% + 5rem));
+  }
+  to {
+    clip-path: polygon(calc(50% - 95vmax) calc(50% - 170vmax), calc(50% + 200vmax) 50%, calc(50% - 95vmax) calc(50% + 170vmax));
+  }
+}
+
+/* ---- Section bar -----------------------------------------------------------
+   Every section of a long page by name, the pointer on the one being read. */
+.page-guide {
+  display: none;
+}
+@media (width >= 64rem) and (height >= 30rem) {
+  .page-guide {
+    position: fixed;
+    inset-block-end: 0.625rem;
+    inset-inline-start: 50%;
+    z-index: 30;
+    display: block;
+    translate: -50% 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--popover);
+    box-shadow: var(--shadow-card);
+    transition:
+      translate var(--motion-slow) var(--ease-settle),
+      opacity var(--motion-base) var(--ease-crisp),
+      visibility var(--motion-slow);
+  }
+  .page-guide[data-shown="false"] {
+    visibility: hidden;
+    opacity: 0;
+    translate: -50% 1rem;
+  }
+  .page-guide > ul {
+    display: flex;
+    padding: 0.25rem;
+  }
+  .page-guide a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    border-radius: var(--radius-sm);
+    padding-inline: 1.125rem 0.625rem;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    transition: color var(--motion-quick) var(--ease-crisp);
+  }
+  .page-guide a:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .page-guide a::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0.375rem;
+    width: 0.4rem;
+    height: 0.55rem;
+    background: var(--primary-text);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    translate: -0.25rem -50%;
+    opacity: 0;
+    transition:
+      translate var(--motion-base) var(--ease-settle),
+      opacity var(--motion-quick) var(--ease-crisp);
+  }
+  .page-guide a[aria-current] {
+    color: var(--foreground);
+    font-weight: 650;
+  }
+  .page-guide a[aria-current]::before {
+    translate: 0 -50%;
+    opacity: 1;
+  }
+  /* The pinned stages leave the bar its room. */
+  html:not([data-motion="off"]) :is(.story-stage, .wrf-stage) {
+    padding-block-end: 3.75rem;
+  }
+}
+
+/* ---- Next band -------------------------------------------------------------- */
+.next-band {
+  border-bottom: 1px solid var(--border);
+}
+.next-band > a {
+  position: relative;
+  display: block;
+  overflow: clip;
+  isolation: isolate;
+}
+.next-band > a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--primary);
+  clip-path: polygon(0 0, 0 0, 0 50%, 0 100%, 0 100%);
+  transition: clip-path var(--motion-enter) var(--ease-settle);
+}
+.next-band-row {
+  display: grid;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  transition: color var(--motion-base) var(--ease-crisp);
+}
+.next-band-kicker,
+.next-band-line {
+  font-size: var(--text-lede);
+  color: var(--muted-foreground);
+  transition: color var(--motion-base) var(--ease-crisp);
+}
+.next-band-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: var(--text-headline);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.038em;
+  transition: translate var(--motion-slow) var(--ease-settle);
+}
+@media (width >= 64rem) {
+  .next-band-row {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+  }
+}
+/* The flood is the pointer's own shape, let loose from the left edge. */
+.next-band > a:focus-visible::before {
+  clip-path: polygon(0 0, 100% 0, 130% 50%, 100% 100%, 0 100%);
+}
+.next-band > a:focus-visible :is(.next-band-row, .next-band-kicker, .next-band-line) {
+  color: var(--primary-foreground);
+}
+.next-band > a:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .next-band > a:hover::before {
+    clip-path: polygon(0 0, 100% 0, 130% 50%, 100% 100%, 0 100%);
+  }
+  .next-band > a:hover :is(.next-band-row, .next-band-kicker, .next-band-line) {
+    color: var(--primary-foreground);
+  }
+  .next-band > a:hover .next-band-label {
+    translate: 0.35em 0;
+  }
+}
+
+/* ---- Wordmark ---------------------------------------------------------------- */
+.wordmark {
+  position: relative;
+  container-type: inline-size;
+  margin-block-start: 1rem;
+  overflow: clip;
+  user-select: none;
+}
+.wordmark > span {
+  display: block;
+  font-size: 31.3cqi;
+  line-height: 0.92;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  padding-block-end: 0.14em;
+}
+.wordmark-rest {
+  color: var(--muted);
+}
+.wordmark-ink {
+  position: absolute;
+  inset: 0;
+  color: var(--primary);
+}
+.wordmark > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Drawn in lines (wordmark-lines.tsx): the set type steps aside and keeps the room. */
+.wordmark[data-live="true"] > span {
+  visibility: hidden;
+}
+@keyframes wordmark-ink {
+  from {
+    clip-path: polygon(0 0, 0 0, 6% 50%, 0 100%, 0 100%);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 106% 50%, 100% 100%, 0 100%);
+  }
+}
+
+/* ---- Minimap that draws itself once, on load ------------------------------- */
+.mm-enter :is(.mm-bar, .mm-head) {
+  transform-origin: left center;
+  animation: mm-grow var(--motion-enter) var(--ease-settle) 120ms backwards;
+}
+
+/* ---- Scroll scenes ----------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"]) .statement-words {
+      view-timeline: --statement block;
+    }
+    html:not([data-motion="off"]) .statement-words > span {
+      animation: word-lit linear both;
+      animation-timeline: --statement;
+      animation-range: cover calc(22% + var(--i) * 1.5%) cover calc(28% + var(--i) * 1.5%);
+    }
+    html:not([data-motion="off"]) .signed {
+      animation: signed linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 45%;
+    }
+    html:not([data-motion="off"]) .wordmark-ink {
+      animation: wordmark-ink linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+
+    html:not([data-motion="off"]) .flood {
+      height: 230svh;
+      view-timeline: --flood block;
+    }
+    html:not([data-motion="off"]) .flood-stage {
+      position: sticky;
+      inset-block-start: 0;
+      height: 100svh;
+      overflow: clip;
+    }
+    html:not([data-motion="off"]) .flood-layer {
+      min-height: 100svh;
+    }
+    html:not([data-motion="off"]) .flood-layer[aria-hidden] {
+      visibility: visible;
+    }
+    html:not([data-motion="off"]) .flood-over {
+      animation: flood linear both;
+      animation-timeline: --flood;
+      animation-range: contain 4% contain 72%;
+    }
+    /* A control inside the field must be seen when the keyboard reaches it. */
+    html:not([data-motion="off"]) .flood-over:focus-within {
+      animation: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
+    html:not([data-motion="off"]) .hero-stage {
+      position: sticky;
+      inset-block-start: 0;
+    }
+    html:not([data-motion="off"]) .hero-copy {
+      animation: hero-copy-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 10svh 90svh;
+    }
+    html:not([data-motion="off"]) .hero-sheet [data-testid="home-trace"] {
+      animation: sheet-window linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (width >= 48rem) and (height >= 30rem) {
+    html:not([data-motion="off"]) .sheets {
+      timeline-scope: --sheet-2, --sheet-3;
+    }
+    html:not([data-motion="off"]) .sheet {
+      position: sticky;
+      inset-block-start: 0;
+      min-height: 100svh;
+      overflow: clip;
+      display: grid;
+    }
+    /* Courses: each sheet rests a while before the next one comes, and its
+       course stands in the middle of the screen at every height. */
+    html:not([data-motion="off"]) .sheets-pick > .sheet:not(:last-child) {
+      margin-block-end: 34svh;
+    }
+    html:not([data-motion="off"]) .sheets-pick > .sheet > .sheet-in {
+      align-content: center;
+    }
+    html:not([data-motion="off"]) .sheet:nth-child(2) {
+      view-timeline: --sheet-2 block;
+    }
+    html:not([data-motion="off"]) .sheet:nth-child(3) {
+      view-timeline: --sheet-3 block;
+    }
+    html:not([data-motion="off"]) .sheet:nth-child(1) > .sheet-in {
+      animation: sheet-recede linear both;
+      animation-timeline: --sheet-2;
+      animation-range: entry 10% entry 100%;
+    }
+    html:not([data-motion="off"]) .sheet:nth-child(2) > .sheet-in {
+      animation: sheet-recede linear both;
+      animation-timeline: --sheet-3;
+      animation-range: entry 10% entry 100%;
+    }
+  }
+}
+
+/* ---- Keyboard ---------------------------------------------------------------
+   With Tab the thing focused is there at once: its step of the story stands,
+   and the section bar, which floats over the page, steps out of the way. */
+html[data-keys] :is(.story-show, .story-text, .story-step) {
+  transition: none;
+}
+html[data-keys] .page-guide:not(:focus-within) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ---- Touch -----------------------------------------------------------------
+   A finger needs 44px. The compact sizes stay for a mouse; on a touch screen
+   every control grows to it, without a class on each one. */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  .press,
+  .row-link,
+  .rail-link,
+  .dock-button,
+  .shell-link,
+  .wrf-run,
+  main summary,
+  main label:has(> input[type="checkbox"]),
+  .tap {
+    min-height: 2.75rem;
+  }
+  [data-slot="button"]:is([data-size^="icon"], :has(> .max-sm\:sr-only), .px-2),
+  .press,
+  .tab,
+  .crumbs a,
+  .tap {
+    min-width: 2.75rem;
+  }
+  .tab {
+    justify-content: center;
+  }
+  .crumbs a {
+    min-height: 2.75rem;
+  }
+  /* A field is pressed too. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [data-terminal-input]),
+  [data-slot="select-trigger"] {
+    min-height: 2.75rem;
+  }
+  .text-link:not(p .text-link, li p .text-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}

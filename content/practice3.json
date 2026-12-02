@@ -41,44 +41,9 @@
       }
     ]
   },
-  "scope-recursion": {
-    "example": {
-      "scenario": "Count down exam days with recursion — the function calls itself on a smaller problem until it hits the base case.",
-      "code": "def countdown(days):\n    if days == 0:\n        return \"Exam day!\"\n    print(days)\n    return countdown(days - 1)\n\nprint(countdown(3))\n",
-      "output": "3\n2\n1\nExam day!",
-      "steps": [
-        "Each call prints the current number, then delegates to days-1.",
-        "The base case (days == 0) stops the descent.",
-        "Without a base case Python raises RecursionError."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "scope-recursion-ex1",
-        "title": "Task 1: Scope and Recursion",
-        "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for scope-recursion task 1\npass\n"
-      },
-      {
-        "id": "scope-recursion-ex2",
-        "title": "Task 2: Scope and Recursion",
-        "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for scope-recursion task 2\npass\n"
-      },
-      {
-        "id": "scope-recursion-ex3",
-        "title": "Task 3: Scope and Recursion",
-        "prompt": "Practice applying concepts from Scope and Recursion in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for scope-recursion task 3\npass\n"
-      }
-    ]
-  },
   "lambda-builtins": {
     "example": {
-      "scenario": "Sort students by marks without writing a def — a lambda supplies the sort key inline.",
+      "scenario": "Sort students by marks without writing a def, a lambda supplies the sort key inline.",
       "code": "students = [(\"Mim\", 78), (\"Rafi\", 64), (\"Joe\", 91)]\ntop_first = sorted(students, key=lambda pair: pair[1], reverse=True)\nprint(top_first[0])\n",
       "output": "('Joe', 91)",
       "steps": [
@@ -120,7 +85,7 @@
   },
   "modules-packages": {
     "example": {
-      "scenario": "Splitting a bill fairly per head needs ceiling maths — import it from the standard library instead of reinventing it.",
+      "scenario": "Splitting a bill fairly per head needs ceiling maths, import it from the standard library instead of reinventing it.",
       "code": "import math\n\ntotal = 1000\npeople = 3\nper_head = math.ceil(total / people)\nprint(per_head)\n",
       "output": "334",
       "steps": [
@@ -155,13 +120,13 @@
   },
   "errors-exceptions": {
     "example": {
-      "scenario": "Splitting a bill when someone types 0 people would crash — handle it gracefully with try/except.",
+      "scenario": "Splitting a bill when someone types 0 people would crash, handle it gracefully with try/except.",
       "code": "try:\n    total, people = 900, 0\n    print(total / people)\nexcept ZeroDivisionError:\n    print(\"People must be more than zero\")\n",
       "output": "People must be more than zero",
       "steps": [
         "Python tries the risky block first.",
         "ZeroDivisionError fires and jumps straight to except.",
-        "The program keeps running — no red traceback."
+        "The program keeps running, no red traceback."
       ]
     },
     "exercises": [
@@ -239,13 +204,13 @@
   },
   "oop-classes": {
     "example": {
-      "scenario": "Model a student once, then stamp out as many as needed — data (name, marks) plus behaviour (grade) live together.",
+      "scenario": "Model a student once, then stamp out as many as needed, data (name, marks) plus behaviour (grade) live together.",
       "code": "class Student:\n    def __init__(self, name, marks):\n        self.name = name\n        self.marks = marks\n\n    def grade(self):\n        return \"A\" if self.marks >= 80 else \"B\"\n\nprint(Student(\"Mim\", 84).grade())\n",
       "output": "A",
       "steps": [
         "__init__ runs automatically on creation, filling self.",
         "self.name / self.marks belong to THIS student.",
-        "Methods read attributes through self — grade() checks this object's marks."
+        "Methods read attributes through self, grade() checks this object's marks."
       ]
     },
     "exercises": [
@@ -281,12 +246,12 @@
   },
   "inheritance": {
     "example": {
-      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist — code reuse plus specialisation.",
+      "scenario": "Every vehicle honks, but buses charge fare. Bus inherits Vehicle and adds its own twist, code reuse plus specialisation.",
       "code": "class Vehicle:\n    def describe(self):\n        return \"A vehicle\"\n\nclass Bus(Vehicle):\n    def fare(self, km):\n        return km * 2.5\n\nbus = Bus()\nprint(bus.describe(), bus.fare(10))\n",
       "output": "A vehicle 25.0",
       "steps": [
         "class Bus(Vehicle) means Bus gets everything Vehicle has.",
-        "describe() was never written twice — inheritance supplied it.",
+        "describe() was never written twice, inheritance supplied it.",
         "fare() exists only on Bus: specialisation."
       ]
     },
@@ -316,7 +281,7 @@
   },
   "iterators-generators": {
     "example": {
-      "scenario": "Hand out daily pocket money one day at a time with a generator — values appear lazily, none stored up front.",
+      "scenario": "Hand out daily pocket money one day at a time with a generator, values appear lazily, none stored up front.",
       "code": "def pocket_money(amount, days):\n    for _ in range(days):\n        yield amount\n\nwallet = pocket_money(20, 3)\nprint(next(wallet), next(wallet))\n",
       "output": "20 20",
       "steps": [
@@ -362,7 +327,7 @@
       "code": "import random\n\nrng = random.Random(42)\nsecret = rng.randint(1, 10)\nguesses = [5, secret]\nattempts = 0\nfor guess in guesses:\n    attempts += 1\n    if guess == secret:\n        break\nprint(secret, attempts)\n",
       "output": "2 2",
       "steps": [
-        "random.Random(42) is a seeded generator — same sequence everywhere, unlike random.randint directly.",
+        "random.Random(42) is a seeded generator, same sequence everywhere, unlike random.randint directly.",
         "The loop stands in for a player: keep guessing until the secret matches.",
         "attempts counts turns taken, the score of the game."
       ]
@@ -404,7 +369,7 @@
       "code": "bill = 2400\nservice = bill * 10 / 100\ntotal = bill + service\nshare = round(total / 4, 2)\nprint(total, share)\n",
       "output": "2640.0 660.0",
       "steps": [
-        "Percentage = multiply by 10 / 100 — or simply * 0.10.",
+        "Percentage = multiply by 10 / 100, or simply * 0.10.",
         "Grand total adds the charge to the original.",
         "Divide by heads and round for clean taka amounts."
       ]
@@ -442,12 +407,12 @@
   },
   "project-word-stats": {
     "example": {
-      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally — the core of any text tool.",
+      "scenario": "Analyse a sentence from an essay: word count, longest word and vowel tally, the core of any text tool.",
       "code": "text = \"learning python opens doors\"\nwords = text.split()\nlongest = max(words, key=len)\nvowels = sum(1 for ch in text if ch in \"aeiou\")\nprint(len(words), longest, vowels)\n",
       "output": "4 learning 8",
       "steps": [
         "split() with no arguments cuts on any whitespace.",
-        "max(key=len) finds the longest WORD — ties go to the first seen, so 'learning' (8 letters).",
+        "max(key=len) finds the longest WORD, ties go to the first seen, so 'learning' (8 letters).",
         "A generator expression counts vowels in one pass."
       ]
     },
@@ -481,7 +446,7 @@
       "code": "tasks = [\n    {\"title\": \"Math homework\", \"done\": True},\n    {\"title\": \"Buy eggs\", \"done\": False},\n]\npending = [task[\"title\"] for task in tasks if not task[\"done\"]]\nprint(pending)\n",
       "output": "['Buy eggs']",
       "steps": [
-        "Each task is a dict — fields accessed by name.",
+        "Each task is a dict, fields accessed by name.",
         "The comprehension filters on the done flag.",
         "Only unfinished titles survive."
       ]
@@ -507,88 +472,6 @@
         "prompt": "Practice applying concepts from Project: To-Do List Manager in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for project-todo-list task 3\npass\n"
-      }
-    ]
-  },
-  "operator-precedence": {
-    "example": {
-      "scenario": "A delivery app calculating the final bill with discount, tax, and delivery fee.",
-      "code": "subtotal = 50.0\ndiscount = 10.0\ntax_rate = 0.08\ndelivery = 4.99\nfinal_total = (subtotal - discount) * (1 + tax_rate) + delivery\nprint(f\"{final_total:.2f}\")\n",
-      "output": "48.19",
-      "steps": [
-        "Subtract the discount from subtotal inside parentheses: 50.0 - 10.0 = 40.0.",
-        "Calculate tax factor (1 + 0.08) = 1.08.",
-        "Multiply discounted subtotal by tax factor: 40.0 * 1.08 = 43.20.",
-        "Add delivery fee: 43.20 + 4.99 = 48.19."
-      ]
-    },
-    "exercises": [
-      {
-        "title": "Fix the Broken Financial Formula",
-        "type": "Debugging",
-        "difficulty": "Beginner",
-        "xp_reward": 5,
-        "starter_code": "# The formula below is supposed to calculate total price:\n# base price $100 with a 15% discount, plus $5 shipping.\n# Formula: price * (1 - discount) + shipping\n# Expected result: 90.0\n\nprice = 100\ndiscount = 0.15\nshipping = 5\n\n# BUG: Missing parentheses causes incorrect calculation\ntotal = price * 1 - discount + shipping\nprint(total)\n",
-        "instructions": "Add grouping parentheses around (1 - discount) so the discount is subtracted from 1 before multiplying by price.",
-        "hints": [
-          "Multiplication has higher precedence than subtraction.",
-          "Wrap (1 - discount) in parentheses.",
-          "Change total = price * (1 - discount) + shipping"
-        ],
-        "test_cases": "assert globals().get(\"total\") == 90.0, \"total must equal 90.0\"\nassert \"90.0\" in OUTPUT, \"Output must display 90.0\"\n",
-        "solution": "price = 100\ndiscount = 0.15\nshipping = 5\ntotal = price * (1 - discount) + shipping\nprint(total)\n",
-        "expected_output": "90.0\n",
-        "common_mistakes": [
-          "Wrapping price * 1 in parentheses instead of (1 - discount).",
-          "Putting parentheses around the whole expression without fixing the discount order."
-        ]
-      },
-      {
-        "title": "Secure Access Evaluator with Grouped Logic",
-        "type": "Code Completion",
-        "difficulty": "Intermediate",
-        "xp_reward": 5,
-        "starter_code": "# Complete the function using parentheses to enforce the access rule:\n# Access granted if (is_manager OR has_token) AND is_mfa_verified\ndef check_access(is_manager: bool, has_token: bool, is_mfa_verified: bool) -> bool:\n    # Your code here:\n    pass\n\nprint(check_access(True, False, True))\nprint(check_access(True, False, False))\n",
-        "instructions": "Return True if either is_manager or has_token is True, AND is_mfa_verified is True. Use parentheses to enforce precedence.",
-        "hints": [
-          "Use parentheses: (is_manager or has_token)",
-          "Combine with: and is_mfa_verified",
-          "return (is_manager or has_token) and is_mfa_verified"
-        ],
-        "test_cases": "assert check_access(True, False, True) is True, \"Manager with MFA must be True\"\nassert check_access(True, False, False) is False, \"Manager without MFA must be False\"\nassert check_access(False, True, True) is True, \"User with token and MFA must be True\"\n",
-        "solution": "def check_access(is_manager: bool, has_token: bool, is_mfa_verified: bool) -> bool:\n    return (is_manager or has_token) and is_mfa_verified\n\nprint(check_access(True, False, True))\nprint(check_access(True, False, False))\n",
-        "expected_output": "True\nFalse\n",
-        "common_mistakes": [
-          "Omitting parentheses: is_manager or has_token and is_mfa_verified allows unverified managers!",
-          "Swapping and and or."
-        ]
-      },
-      {
-        "title": "Safe Fallback Extractor with Truthiness Guard",
-        "type": "Mini-Project",
-        "difficulty": "Intermediate",
-        "xp_reward": 10,
-        "starter_code": "# Extract user display name from a dictionary safely:\n# 1. If 'display_name' exists and is non-empty, use it\n# 2. Otherwise if 'username' exists and is non-empty, use it\n# 3. Otherwise fall back to 'Anonymous User'\n\ndef resolve_name(profile: dict) -> str:\n    # Use short-circuit or chaining\n    # Your code here:\n    pass\n\nprint(resolve_name({\"display_name\": \"Alex R.\", \"username\": \"alex99\"}))\nprint(resolve_name({\"display_name\": \"\", \"username\": \"alex99\"}))\nprint(resolve_name({}))\n",
-        "instructions": "Use dictionary .get() and short-circuit 'or' logic to return display_name or username or 'Anonymous User'.",
-        "hints": [
-          "profile.get('display_name') returns '' if empty or None if missing.",
-          "Chain using or: profile.get('display_name') or profile.get('username') or 'Anonymous User'",
-          "Return the result."
-        ],
-        "test_cases": "assert resolve_name({\"display_name\": \"Alex R.\", \"username\": \"alex99\"}) == \"Alex R.\", \"Must prefer display_name\"\nassert resolve_name({\"display_name\": \"\", \"username\": \"alex99\"}) == \"alex99\", \"Must fallback to username if display_name is empty\"\nassert resolve_name({}) == \"Anonymous User\", \"Must fallback to Anonymous User if both missing\"\n",
-        "solution": "def resolve_name(profile: dict) -> str:\n    return profile.get(\"display_name\") or profile.get(\"username\") or \"Anonymous User\"\n\nprint(resolve_name({\"display_name\": \"Alex R.\", \"username\": \"alex99\"}))\nprint(resolve_name({\"display_name\": \"\", \"username\": \"alex99\"}))\nprint(resolve_name({}))\n",
-        "expected_output": "Alex R.\nalex99\nAnonymous User\n",
-        "common_mistakes": [
-          "Using direct indexing profile['display_name'] which raises a KeyError on empty dicts.",
-          "Using complex if/else chains when short-circuit 'or' expresses the fallback concisely."
-        ]
-      },
-      {
-        "id": "operator-precedence-ex4",
-        "title": "Task 4: Operator Precedence and Truthiness",
-        "prompt": "Practice applying concepts from Operator Precedence and Truthiness in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for operator-precedence task 4\npass\n"
       }
     ]
   },
@@ -649,85 +532,6 @@
         "prompt": "Practice applying concepts from String Methods & Text Processing in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for string-methods task 3\npass\n"
-      }
-    ]
-  },
-  "list-algorithms": {
-    "example": {
-      "scenario": "Sorting e-commerce products by customer rating descending.",
-      "code": "products = [(\"Phone\", 4.7), (\"Laptop\", 4.9), (\"Cable\", 4.2)]\nproducts.sort(key=lambda item: item[1], reverse=True)\nfor name, rating in products:\n    print(f\"{name}: {rating}\")\n",
-      "output": "Laptop: 4.9\nPhone: 4.7\nCable: 4.2",
-      "steps": [
-        "Define list of products with rating tuples.",
-        "Sort in place using lambda item: item[1] as the key.",
-        "Pass reverse=True to rank highest rated first.",
-        "Iterate and print formatted ranking."
-      ]
-    },
-    "exercises": [
-      {
-        "title": "Case-Insensitive & Normalized String Sorter",
-        "type": "Code Completion",
-        "difficulty": "Beginner",
-        "xp_reward": 5,
-        "starter_code": "# Sort the list of user tags case-insensitively using sorted() and key=str.lower\ntags = [\"python\", \"Django\", \"API\", \"database\", \"docker\"]\n\n# 1. Produce sorted_tags sorted case-insensitively\nsorted_tags = []\n\n# 2. Produce reversed_tags sorted in reverse case-insensitive order\nreversed_tags = []\n\nprint(\"Sorted:\", sorted_tags)\nprint(\"Reversed:\", reversed_tags)\n",
-        "instructions": "Use sorted() with key=str.lower to create sorted_tags. Use reverse=True to create reversed_tags. Print both lists.",
-        "hints": [
-          "sorted_tags = sorted(tags, key=str.lower)",
-          "reversed_tags = sorted(tags, key=str.lower, reverse=True)"
-        ],
-        "test_cases": "assert globals().get(\"sorted_tags\") == [\"API\", \"database\", \"Django\", \"docker\", \"python\"], \"Tags must be sorted alphabetically ignoring case\"\nassert globals().get(\"reversed_tags\") == [\"python\", \"docker\", \"Django\", \"database\", \"API\"], \"Reversed tags must be in reverse order\"\n",
-        "solution": "tags = [\"python\", \"Django\", \"API\", \"database\", \"docker\"]\n\nsorted_tags = sorted(tags, key=str.lower)\nreversed_tags = sorted(tags, key=str.lower, reverse=True)\n\nprint(\"Sorted:\", sorted_tags)\nprint(\"Reversed:\", reversed_tags)\n",
-        "expected_output": "Sorted: ['API', 'database', 'Django', 'docker', 'python']\nReversed: ['python', 'docker', 'Django', 'database', 'API']\n",
-        "common_mistakes": [
-          "Calling tags.sort() and assigning the return value (which is None) to sorted_tags.",
-          "Using key=str.upper() without parentheses vs key=str.lower (either works, but key must be a callable without ())."
-        ]
-      },
-      {
-        "title": "Employee Department & Salary Ranker",
-        "difficulty": "Intermediate",
-        "type": "Code Completion",
-        "xp_reward": 5,
-        "starter_code": "employees = [\n    {\"name\": \"Eva\", \"dept\": \"Eng\", \"salary\": 110000},\n    {\"name\": \"Dan\", \"dept\": \"Sales\", \"salary\": 85000},\n    {\"name\": \"Carol\", \"dept\": \"Eng\", \"salary\": 125000},\n    {\"name\": \"Bob\", \"dept\": \"Sales\", \"salary\": 95000},\n    {\"name\": \"Alice\", \"dept\": \"Eng\", \"salary\": 110000}\n]\n\n# Sort employees in place by:\n# 1. dept ascending ('Eng' before 'Sales')\n# 2. salary descending (highest salary first)\n# 3. name ascending (alphabetical tie-breaker)\n\n# Write sorting code here:\n\nfor e in employees:\n    print(f\"{e['dept']:<6} ${e['salary']:>7} {e['name']}\")\n",
-        "instructions": "Sort employees in-place using .sort() with a lambda key returning a 3-element tuple: department ascending, salary descending (-e['salary']), and name ascending.",
-        "hints": [
-          "employees.sort(key=lambda e: (e['dept'], -e['salary'], e['name']))"
-        ],
-        "test_cases": "expected_names = [\"Carol\", \"Alice\", \"Eva\", \"Bob\", \"Dan\"]\nassert [e[\"name\"] for e in globals().get(\"employees\")] == expected_names, \"Employees must match hierarchical sorting rules\"\n",
-        "solution": "employees = [\n    {\"name\": \"Eva\", \"dept\": \"Eng\", \"salary\": 110000},\n    {\"name\": \"Dan\", \"dept\": \"Sales\", \"salary\": 85000},\n    {\"name\": \"Carol\", \"dept\": \"Eng\", \"salary\": 125000},\n    {\"name\": \"Bob\", \"dept\": \"Sales\", \"salary\": 95000},\n    {\"name\": \"Alice\", \"dept\": \"Eng\", \"salary\": 110000}\n]\n\nemployees.sort(key=lambda e: (e[\"dept\"], -e[\"salary\"], e[\"name\"]))\n\nfor e in employees:\n    print(f\"{e['dept']:<6} ${e['salary']:>7} {e['name']}\")\n",
-        "expected_output": "Eng    $ 125000 Carol\nEng    $ 110000 Alice\nEng    $ 110000 Eva\nSales  $  95000 Bob\nSales  $  85000 Dan\n",
-        "common_mistakes": [
-          "Forgetting to negate salary (-e['salary']) to achieve descending order.",
-          "Using sorted() instead of employees.sort(), leaving employees unsorted."
-        ]
-      },
-      {
-        "title": "Logarithmic Range Filter with bisect",
-        "type": "Mini-Project",
-        "difficulty": "Intermediate",
-        "xp_reward": 10,
-        "starter_code": "import bisect\n\n# Pre-sorted list of sensor calibration thresholds\nthresholds = [10, 25, 30, 45, 50, 65, 70, 85, 90, 95]\n\ndef extract_threshold_range(data: list[int], low: int, high: int) -> list[int]:\n    # Use bisect_left for low bound and bisect_right for high bound to slice data in O(log N)\n    pass\n\nactive = extract_threshold_range(thresholds, 40, 80)\nprint(\"Active thresholds:\", active)\n",
-        "instructions": "Implement extract_threshold_range using bisect.bisect_left(data, low) and bisect.bisect_right(data, high). Slice and return the sublist between these indices.",
-        "hints": [
-          "start_idx = bisect.bisect_left(data, low)",
-          "end_idx = bisect.bisect_right(data, high)",
-          "return data[start_idx:end_idx]"
-        ],
-        "test_cases": "res = extract_threshold_range([10, 25, 30, 45, 50, 65, 70, 85, 90, 95], 40, 80)\nassert res == [45, 50, 65, 70], \"Must extract [45, 50, 65, 70]\"\n",
-        "solution": "import bisect\n\nthresholds = [10, 25, 30, 45, 50, 65, 70, 85, 90, 95]\n\ndef extract_threshold_range(data: list[int], low: int, high: int) -> list[int]:\n    left_idx = bisect.bisect_left(data, low)\n    right_idx = bisect.bisect_right(data, high)\n    return data[left_idx:right_idx]\n\nactive = extract_threshold_range(thresholds, 40, 80)\nprint(\"Active thresholds:\", active)\n",
-        "expected_output": "Active thresholds: [45, 50, 65, 70]\n",
-        "common_mistakes": [
-          "Using linear list comprehension ([x for x in data if low <= x <= high]) which is O(N) instead of O(log N) bisect.",
-          "Swapping bisect_left and bisect_right."
-        ]
-      },
-      {
-        "id": "list-algorithms-ex4",
-        "title": "Task 4: List Sorting, Searching and Copying",
-        "prompt": "Practice applying concepts from List Sorting, Searching and Copying in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for list-algorithms task 4\npass\n"
       }
     ]
   },
@@ -798,65 +602,6 @@
         "prompt": "Practice applying concepts from Dictionaries & Key-Value Stores in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for dictionaries task 4\npass\n"
-      }
-    ]
-  },
-  "dict-methods": {
-    "example": {
-      "scenario": "Safely read an optional setting from user configuration with a default fallback.",
-      "code": "config = {\"theme\": \"dark\"}\nlang = config.get(\"language\", \"en-US\")\nprint(f\"Language: {lang}\")\n",
-      "output": "Language: en-US",
-      "steps": [
-        ".get(key, default) avoids crashing with KeyError.",
-        "If key exists, its value is returned.",
-        "If missing, the fallback 'en-US' is returned."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "dict-methods-ex1",
-        "title": "Session State Updater & Blacklist Purger",
-        "difficulty": "Easy",
-        "prompt": "Write a function `manage_session(session: dict, updates: dict, expire_keys: list[str]) -> dict` that: 1) updates `session` in place with all key-value pairs from `updates` using the `|=` operator; 2) removes each key listed in `expire_keys` using `.pop(key, None)` so that non-existent keys do not raise errors; 3) returns the mutated session dictionary.",
-        "starter_code": "def manage_session(session: dict, updates: dict, expire_keys: list[str]) -> dict:\n    # TODO: Update session in-place and purge expired keys\n    pass\n\n# Test:\n# s = {\"id\": \"s1\", \"ip\": \"1.1.1.1\", \"auth\": True}\n# manage_session(s, {\"ip\": \"2.2.2.2\", \"role\": \"admin\"}, [\"auth\", \"missing\"])\n# -> {\"id\": \"s1\", \"ip\": \"2.2.2.2\", \"role\": \"admin\"}\n",
-        "solution": "def manage_session(session: dict, updates: dict, expire_keys: list[str]) -> dict:\n    session |= updates\n    for k in expire_keys:\n        session.pop(k, None)\n    return session\n",
-        "test_cases": [
-          {
-            "input": "manage_session({'id': 's1', 'ip': '1.1.1.1', 'auth': True}, {'ip': '2.2.2.2', 'role': 'admin'}, ['auth', 'missing'])",
-            "expected": "{'id': 's1', 'ip': '2.2.2.2', 'role': 'admin'}"
-          }
-        ],
-        "hints": [
-          "Use the in-place merge operator session |= updates.",
-          "Loop over expire_keys and call session.pop(k, None) to avoid KeyError."
-        ]
-      },
-      {
-        "id": "dict-methods-ex2",
-        "title": "Email Domain Grouping with setdefault",
-        "difficulty": "Medium",
-        "prompt": "Write a function `group_emails_by_domain(emails: list[str]) -> dict[str, list[str]]` that parses a list of email addresses and groups usernames by domain. The keys must be lowercase domain names, and the values must be sorted lists of lowercase usernames belonging to each domain. Ignore strings that do not contain an '@' character.",
-        "starter_code": "def group_emails_by_domain(emails: list[str]) -> dict[str, list[str]]:\n    # TODO: Group usernames by domain\n    pass\n\n# Test:\n# emails = [\"Alice@pylabs.org\", \"Bob@gmail.com\", \"carol@pylabs.org\", \"dave@gmail.com\"]\n# group_emails_by_domain(emails) -> {\"gmail.com\": [\"bob\", \"dave\"], \"pylabs.org\": [\"alice\", \"carol\"]}\n",
-        "solution": "def group_emails_by_domain(emails: list[str]) -> dict[str, list[str]]:\n    domain_map = {}\n    for email in emails:\n        clean = email.strip().lower()\n        if \"@\" in clean:\n            username, domain = clean.split(\"@\", 1)\n            domain_map.setdefault(domain, []).append(username)\n    return {domain: sorted(users) for domain, users in domain_map.items()}\n",
-        "test_cases": [
-          {
-            "input": "group_emails_by_domain(['Alice@pylabs.org', 'Bob@gmail.com', 'carol@pylabs.org', 'dave@gmail.com'])",
-            "expected": "{'gmail.com': ['bob', 'dave'], 'pylabs.org': ['alice', 'carol']}"
-          }
-        ],
-        "hints": [
-          "Clean and normalize each address with email.strip().lower().",
-          "Split on '@' using clean.split('@', 1).",
-          "Use domain_map.setdefault(domain, []).append(username) to accumulate names.",
-          "Sort the username lists in a dictionary comprehension before returning."
-        ]
-      },
-      {
-        "id": "dict-methods-ex3",
-        "title": "Task 3: Dictionary Methods & Merging",
-        "prompt": "Practice applying concepts from Dictionary Methods & Merging in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for dict-methods task 3\npass\n"
       }
     ]
   },
@@ -961,39 +706,6 @@
       }
     ]
   },
-  "variable-arguments": {
-    "example": {
-      "scenario": "Calculate geometric mean or product of any count of input numbers using *args.",
-      "code": "def prod(*nums):\n    total = 1\n    for n in nums: total *= n\n    return total\nprint(prod(2, 3, 4))\n",
-      "output": "24",
-      "steps": [
-        "*nums collects all positional arguments into a tuple."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "variable-arguments-ex1",
-        "title": "Task 1: *args, **kwargs & Parameter Unpacking",
-        "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for variable-arguments task 1\npass\n"
-      },
-      {
-        "id": "variable-arguments-ex2",
-        "title": "Task 2: *args, **kwargs & Parameter Unpacking",
-        "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for variable-arguments task 2\npass\n"
-      },
-      {
-        "id": "variable-arguments-ex3",
-        "title": "Task 3: *args, **kwargs & Parameter Unpacking",
-        "prompt": "Practice applying concepts from *args, **kwargs & Parameter Unpacking in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for variable-arguments task 3\npass\n"
-      }
-    ]
-  },
   "recursion": {
     "example": {
       "scenario": "Compute power of a number x^n recursively using repeated multiplication.",
@@ -1025,80 +737,6 @@
         "prompt": "Practice applying concepts from Recursion & Call Stack Mechanics in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for recursion task 3\npass\n"
-      }
-    ]
-  },
-  "introspection": {
-    "example": {
-      "scenario": "Inspect a function's name and documentation at runtime.",
-      "code": "def ping(): \"\"\"Send ping packet.\"\"\" pass\nprint(f\"{ping.__name__}: {ping.__doc__.strip()}\")\n",
-      "output": "ping: Send ping packet.",
-      "steps": [
-        "Functions store their identifier in __name__ and docstring in __doc__."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "introspection-ex1",
-        "title": "Task 1: Function Introspection & Type Hints",
-        "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for introspection task 1\npass\n"
-      },
-      {
-        "id": "introspection-ex2",
-        "title": "Task 2: Function Introspection & Type Hints",
-        "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for introspection task 2\npass\n"
-      },
-      {
-        "id": "introspection-ex3",
-        "title": "Task 3: Function Introspection & Type Hints",
-        "prompt": "Practice applying concepts from Function Introspection & Type Hints in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for introspection task 3\npass\n"
-      }
-    ]
-  },
-  "map-filter-reduce": {
-    "example": {
-      "scenario": "Convert a list of Celsius temperatures to Fahrenheit in one functional line.",
-      "code": "celsius = [0, 100]\nfahr = list(map(lambda c: int(c * 9/5 + 32), celsius))\nprint(fahr)\n",
-      "output": "[32, 212]",
-      "steps": [
-        "map() applies the formula element-wise.",
-        "list() evaluates the lazy iterator."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "map-filter-reduce-ex1",
-        "title": "Task 1: Map, Filter & Reduce Pipelines",
-        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for map-filter-reduce task 1\npass\n"
-      },
-      {
-        "id": "map-filter-reduce-ex2",
-        "title": "Task 2: Map, Filter & Reduce Pipelines",
-        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for map-filter-reduce task 2\npass\n"
-      },
-      {
-        "id": "map-filter-reduce-ex3",
-        "title": "Task 3: Map, Filter & Reduce Pipelines",
-        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for map-filter-reduce task 3\npass\n"
-      },
-      {
-        "id": "map-filter-reduce-ex4",
-        "title": "Task 4: Map, Filter & Reduce Pipelines",
-        "prompt": "Practice applying concepts from Map, Filter & Reduce Pipelines in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for map-filter-reduce task 4\npass\n"
       }
     ]
   },
@@ -1870,39 +1508,6 @@
       }
     ]
   },
-  "datetime-parsing": {
-    "example": {
-      "scenario": "Format a date object as an ISO string.",
-      "code": "from datetime import date\nprint(date(2026, 9, 14).strftime(\"%Y/%m/%d\"))\n",
-      "output": "2026/09/14",
-      "steps": [
-        "strftime() converts datetime to custom formatted string."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "datetime-parsing-ex1",
-        "title": "Task 1: Date Parsing & Formatting (strptime/strftime)",
-        "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for datetime-parsing task 1\npass\n"
-      },
-      {
-        "id": "datetime-parsing-ex2",
-        "title": "Task 2: Date Parsing & Formatting (strptime/strftime)",
-        "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for datetime-parsing task 2\npass\n"
-      },
-      {
-        "id": "datetime-parsing-ex3",
-        "title": "Task 3: Date Parsing & Formatting (strptime/strftime)",
-        "prompt": "Practice applying concepts from Date Parsing & Formatting (strptime/strftime) in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for datetime-parsing task 3\npass\n"
-      }
-    ]
-  },
   "random-module": {
     "example": {
       "scenario": "Pick a random item deterministically using a seed.",
@@ -1936,39 +1541,6 @@
       }
     ]
   },
-  "math-statistics": {
-    "example": {
-      "scenario": "Compute the average of test scores with statistics.mean.",
-      "code": "import statistics\nprint(int(statistics.mean([10, 20, 30])))\n",
-      "output": "20",
-      "steps": [
-        "statistics.mean computes the arithmetic average."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "math-statistics-ex1",
-        "title": "Task 1: Math, Numeric Precision & Statistics",
-        "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for math-statistics task 1\npass\n"
-      },
-      {
-        "id": "math-statistics-ex2",
-        "title": "Task 2: Math, Numeric Precision & Statistics",
-        "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for math-statistics task 2\npass\n"
-      },
-      {
-        "id": "math-statistics-ex3",
-        "title": "Task 3: Math, Numeric Precision & Statistics",
-        "prompt": "Practice applying concepts from Math, Numeric Precision & Statistics in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for math-statistics task 3\npass\n"
-      }
-    ]
-  },
   "project-caesar-cipher": {
     "example": {
       "scenario": "Encrypt a single letter using Caesar shift of 1.",
@@ -1999,39 +1571,6 @@
         "prompt": "Practice applying concepts from Project: Caesar Cipher Cryptography in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for project-caesar-cipher task 3\npass\n"
-      }
-    ]
-  },
-  "project-credit-card": {
-    "example": {
-      "scenario": "Double a digit and reduce if greater than 9 for Luhn algorithm.",
-      "code": "d = 7; doubled = d * 2\nval = doubled - 9 if doubled > 9 else doubled\nprint(val)\n",
-      "output": "5",
-      "steps": [
-        "7 * 2 is 14; 14 - 9 is 5."
-      ]
-    },
-    "exercises": [
-      {
-        "id": "project-credit-card-ex1",
-        "title": "Exercise 1: Project: Credit Card Validator (Luhn Algorithm)",
-        "prompt": "Write a function that generates a complete 16-digit fake card number starting with '4' that satisfies the Luhn algorithm.",
-        "starter": "# Write your code here\n",
-        "solution": "import random\n\ndef generate_valid_visa():\n    prefix = [4] + [random.randint(0, 9) for _ in range(14)]\n    total = 0\n    for i, d in enumerate(reversed(prefix)):\n        if i % 2 == 0: # When calculating check digit, alternate starts at index 0\n            v = d * 2\n            total += v - 9 if v > 9 else v\n        else:\n            total += d\n    check_digit = (10 - (total % 10)) % 10\n    return ''.join(map(str, prefix + [check_digit]))\n\ncard = generate_valid_visa()\nprint('Generated Visa:', card)"
-      },
-      {
-        "id": "project-credit-card-ex2",
-        "title": "Exercise 2: Project: Credit Card Validator (Luhn Algorithm)",
-        "prompt": "Write a function that detects whether two adjacent digits in a card number were accidentally swapped.",
-        "starter": "# Write your code here\n",
-        "solution": "def test_transposition(card_str):\n    digits = [int(c) for c in card_str if c.isdigit()]\n    # Swap adjacent digits\n    swapped = list(digits)\n    swapped[2], swapped[3] = swapped[3], swapped[2]\n    return ''.join(map(str, digits)), ''.join(map(str, swapped))\n\norig, trans = test_transposition('79927398713')\nprint('Original vs Transposed:', orig, trans)"
-      },
-      {
-        "id": "project-credit-card-ex3",
-        "title": "Task 3: Project: Credit Card Validator (Luhn Algorithm)",
-        "prompt": "Practice applying concepts from Project: Credit Card Validator (Luhn Algorithm) in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for project-credit-card task 3\npass\n"
       }
     ]
   },
@@ -2308,74 +1847,6 @@
         "prompt": "Practice applying concepts from Your First Python Program in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for first-program task 4\npass\n"
-      }
-    ]
-  },
-  "syntax-comments": {
-    "lesson_id": "syntax-comments",
-    "exercises": [
-      {
-        "title": "Fix the Broken Indentation Block",
-        "type": "Debugging",
-        "difficulty": "Beginner",
-        "xp_reward": 5,
-        "starter_code": "# Fix the IndentationError in the code below\nis_active = True\nif is_active:\nprint(\"User account is active\")\nprint(\"Session token validated\")\nprint(\"Ready for requests\")\n",
-        "instructions": "The code currently raises an IndentationError because the statements under 'if is_active:' are not indented. Indent the first two print statements by 4 spaces, leaving the final print statement unindented.",
-        "hints": [
-          "Statements inside an if block must be indented by 4 spaces.",
-          "Add 4 spaces before print(\"User account is active\") and print(\"Session token validated\").",
-          "Leave print(\"Ready for requests\") at column 0."
-        ],
-        "test_cases": "assert \"User account is active\\nSession token validated\\nReady for requests\" in OUTPUT, \"All three messages must print in order.\"\nassert len(LINES) == 3, \"Output must contain exactly 3 lines.\"\n",
-        "solution": "is_active = True\nif is_active:\n    print(\"User account is active\")\n    print(\"Session token validated\")\nprint(\"Ready for requests\")\n",
-        "expected_output": "User account is active\nSession token validated\nReady for requests\n",
-        "common_mistakes": [
-          "Using 2 spaces or tabs instead of 4 standard spaces.",
-          "Indenting the final print statement when it should remain outside the if block.",
-          "Accidentally deleting the colon at the end of if is_active:."
-        ]
-      },
-      {
-        "title": "Create a Documented Function with Docstring",
-        "type": "Code Completion",
-        "difficulty": "Intermediate",
-        "xp_reward": 5,
-        "starter_code": "# Write a function named 'calculate_vat' that takes 'amount' and 'rate'\n# 1. Include the exact docstring: \"\"\"Calculate value added tax for a purchase.\"\"\"\n# 2. Return amount multiplied by rate\n\n# Your code here:\n",
-        "instructions": "Define the function calculate_vat(amount, rate). Provide the required docstring as its first statement, and return amount * rate.",
-        "hints": [
-          "Place \"\"\"Calculate value added tax for a purchase.\"\"\" on the line immediately following def calculate_vat(amount, rate):.",
-          "Indent both the docstring and the return statement by 4 spaces.",
-          "Return amount * rate."
-        ],
-        "test_cases": "assert calculate_vat(100, 0.20) == 20.0, \"calculate_vat(100, 0.20) must return 20.0\"\nassert calculate_vat.__doc__.strip() == \"Calculate value added tax for a purchase.\", \"Docstring must match exactly.\"\n",
-        "solution": "def calculate_vat(amount, rate):\n    \"\"\"Calculate value added tax for a purchase.\"\"\"\n    return amount * rate\n",
-        "expected_output": "",
-        "common_mistakes": [
-          "Placing a comment (#) before the docstring, which prevents Python from recognizing the docstring.",
-          "Misspelling the docstring text or omitting the triple quotes.",
-          "Forgetting to indent the docstring by 4 spaces inside the function."
-        ]
-      },
-      {
-        "title": "Format a Multi-line Financial Calculation",
-        "type": "Mini-Project",
-        "difficulty": "Intermediate",
-        "xp_reward": 10,
-        "starter_code": "# Cleanly format this long calculation using parentheses across multiple lines\n# Each component must have an inline comment:\n# base_fare = 250\n# fuel_surcharge = 45\n# airport_tax = 35\n# baggage_fee = 30\n\n# Calculate total_fare across 4 indented lines inside parentheses\n# Your code here:\n",
-        "instructions": "Assign total_fare using parenthetical line continuation. Each line inside the parentheses should contribute one fee with an inline comment, and finally print('Total Ticket Price:', total_fare).",
-        "hints": [
-          "Start with total_fare = (",
-          "Put each value on its own line: 250 + # base fare, etc.",
-          "Close the parentheses on its own line and print the total."
-        ],
-        "test_cases": "assert \"Total Ticket Price: 360\" in OUTPUT, \"Total ticket price must equal 360.\"\n",
-        "solution": "total_fare = (\n    250 +  # Base ticket fare\n    45 +   # Fuel surcharge\n    35 +   # Airport international tax\n    30     # Checked baggage fee\n)\nprint(\"Total Ticket Price:\", total_fare)\n",
-        "expected_output": "Total Ticket Price: 360\n",
-        "common_mistakes": [
-          "Using backslashes instead of parentheses for line continuation.",
-          "Leaving a plus sign (+) after the last item inside the parentheses.",
-          "Putting comments before the plus signs in a way that breaks syntax."
-        ]
       }
     ]
   },
@@ -3089,67 +2560,6 @@
         "prompt": "Practice applying concepts from Comprehensions in a standalone script.",
         "starter": "# Implement your solution below\n",
         "solution": "# Solution for comprehensions task 3\npass\n"
-      }
-    ]
-  },
-  "sets-dicts": {
-    "lesson_id": "sets-dicts",
-    "exercises": [
-      {
-        "id": "sets-dicts-ex1",
-        "title": "Mutual Friends Finder",
-        "difficulty": "Easy",
-        "prompt": "Write a function `find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]` that takes two lists of friend usernames and returns a sorted list containing only the mutual friends shared by both users.",
-        "starter_code": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    # TODO: Return sorted list of mutual friends\n    pass\n\n# Test:\n# find_mutual_friends([\"alice\", \"bob\", \"carol\"], [\"bob\", \"dave\", \"carol\"]) -> [\"bob\", \"carol\"]\n",
-        "solution": "def find_mutual_friends(user_a: list[str], user_b: list[str]) -> list[str]:\n    return sorted(set(user_a) & set(user_b))\n",
-        "test_cases": [
-          {
-            "input": "find_mutual_friends(['alice', 'bob', 'carol'], ['bob', 'dave', 'carol'])",
-            "expected": "['bob', 'carol']"
-          },
-          {
-            "input": "find_mutual_friends(['alice'], ['bob'])",
-            "expected": "[]"
-          }
-        ],
-        "hints": [
-          "Convert both lists into sets using set().",
-          "Use the intersection operator & to find common items.",
-          "Wrap the result in sorted() to return a sorted list."
-        ]
-      },
-      {
-        "id": "sets-dicts-ex2",
-        "title": "Multi-Store Inventory Merger",
-        "difficulty": "Medium",
-        "prompt": "Write a function `merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]` that combines item stock counts from two store branches. If an item exists in both stores, its quantities must be summed. If an item exists in only one store, its quantity is preserved.",
-        "starter_code": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    # TODO: Merge two inventories summing shared items\n    pass\n\n# Test:\n# merge_inventories({\"apples\": 5, \"oranges\": 10}, {\"apples\": 3, \"bananas\": 8})\n# -> {\"apples\": 8, \"oranges\": 10, \"bananas\": 8}\n",
-        "solution": "def merge_inventories(store_a: dict[str, int], store_b: dict[str, int]) -> dict[str, int]:\n    all_keys = set(store_a.keys()) | set(store_b.keys())\n    return {item: store_a.get(item, 0) + store_b.get(item, 0) for item in all_keys}\n",
-        "test_cases": [
-          {
-            "input": "merge_inventories({'apples': 5, 'oranges': 10}, {'apples': 3, 'bananas': 8})",
-            "expected": "{'apples': 8, 'oranges': 10, 'bananas': 8}"
-          }
-        ],
-        "hints": [
-          "Use set union on keys: set(store_a.keys()) | set(store_b.keys()).",
-          "Use .get(item, 0) to retrieve stock counts with a fallback of 0 for missing items.",
-          "Assemble the merged result with a dictionary comprehension."
-        ]
-      },
-      {
-        "id": "sets-dicts-ex3",
-        "title": "Task 3: Sets and Dictionaries",
-        "prompt": "Practice applying concepts from Sets and Dictionaries in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for sets-dicts task 3\npass\n"
-      },
-      {
-        "id": "sets-dicts-ex4",
-        "title": "Task 4: Sets and Dictionaries",
-        "prompt": "Practice applying concepts from Sets and Dictionaries in a standalone script.",
-        "starter": "# Implement your solution below\n",
-        "solution": "# Solution for sets-dicts task 4\npass\n"
       }
     ]
   },

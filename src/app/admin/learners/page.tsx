@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
-import { ButtonLink, Card, PageHeader } from "@/components/ui";
+import { PageHero } from "@/components/run-it";
+import { adminDenied } from "@/components/admin-denied";
 import { AdminLearnersTable } from "@/components/admin-learners-table";
 import { adminUsers } from "@/db/queries/admin";
 import type { AdminUserSortField, AdminUserSortOrder } from "@/db/queries/admin";
@@ -28,19 +28,7 @@ export default async function AdminLearnersPage({
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED")
       redirect(await signInPath("/admin/learners"));
-    return (
-      <div className="mx-auto max-w-xl">
-        <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
-          <h1 className="mt-4 text-2xl font-semibold">
-            You need an admin account
-          </h1>
-          <p className="mt-2 text-sm text-muted-fg">
-            This console is only available to administrators.
-          </p>
-        </Card>
-      </div>
-    );
+    return adminDenied();
   }
 
   const params = await searchParams;
@@ -76,22 +64,19 @@ export default async function AdminLearnersPage({
   );
 
   return (
-    <div className="space-y-6">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin" },
-          { label: "Learners" },
-        ]}
-      />
-      <PageHeader
-        eyebrow="User Management"
-        title="Learners"
-        lead="Search learners, update account access, adjust administrator privileges, and review learner activity."
-        actions={
-          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
-            <ArrowLeft size={16} /> Admin console
-          </ButtonLink>
+    <div className="page-stack">
+      <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "Learners" },
+            ]}
+          />
         }
+        id="admin-learners-title"
+        title="Learners"
+        lede="Search learners, update account access, adjust administrator privileges, and review learner activity."
       />
 
       <AdminLearnersTable

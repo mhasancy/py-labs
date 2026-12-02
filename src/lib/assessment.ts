@@ -1,32 +1,43 @@
 import "server-only";
 import { z } from "zod";
-import { rawAll, rawGet, rawRun } from "@/db/client";
-import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, getLesson, getModule, moduleQuestions, sampleQuestions, MODULES } from "@/content";
+import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
+import { xpImprovementStatement, xpKeys, type XpGuard } from "@/lib/xp/ledger";
+import { assessmentAwards } from "@/lib/xp/rules";
+import { resolveFinalTarget } from "@/lib/courses";
+import { LESSONS, MODULE_EXAM_SIZE, FINAL_EXAM_SIZE, courseQuestions, getModule, loadLesson, moduleForLesson, moduleQuestions, sampleQuestions } from "@/content";
 import type { QuizQuestion } from "@/content";
-import { publicQuestion, optionId, quizSubmissionSchema } from "@/lib/assessment-contract";
-import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission } from "@/lib/assessment-contract";
+import { publicQuestion, quizSubmissionSchema, responseOf, reviewSubmissionSchema } from "@/lib/assessment-contract";
+import type { AssessmentScope, IssuedAssessment, AssessmentResult, QuizSubmission, ReviewResult } from "@/lib/assessment-contract";
+import { gradeResponse, InvalidResponseError, unanswered } from "@/lib/quiz-kinds";
+import type { GradedAnswer, QuizResponse } from "@/lib/quiz-kinds";
 import { MASTERED_BOX, schedule } from "@/lib/review";
+import { findExercise, practicePassed } from "@/lib/exercise-projection";
+import { ATTEMPT_HOURS } from "@/lib/attempt-limit";
 
-const issueSchema = z.object({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)}).strict();
-export function attemptDurationMs(questionCount: number): number {
-  return Math.max(1, questionCount) * 15_000;
-}
-export const MAX_ATTEMPT_MS = 60 * 60_000;
+const issueSchema = z.strictObject({scope:z.enum(["lesson","module","final"]),targetId:z.string().min(1).max(100)});
+/**
+ * Issued attempts expire after a fixed hour. This is an integrity bound on a
+ * stale attempt, not a countdown: the UI shows no timer and never auto-submits.
+ */
+export const MAX_ATTEMPT_MS = ATTEMPT_HOURS * 3600_000;
 const storedRevisions = new Map<string, Promise<void>>();
 export class AssessmentError extends Error {}
 export async function sha256(value: string): Promise<string> {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
   return Array.from(bytes, byte => byte.toString(16).padStart(2,"0")).join("");
 }
-function poolFor(scope: AssessmentScope, targetId: string): QuizQuestion[] {
-  if (scope === "lesson") return getLesson(targetId)?.quiz ?? [];
-  if (scope === "module") return getModule(targetId) ? moduleQuestions(targetId) : [];
-  return targetId === "all" ? LESSONS.flatMap(lesson => lesson.quiz) : [];
+async function poolFor(scope: AssessmentScope, targetId: string): Promise<QuizQuestion[]> {
+  if (scope === "lesson") return (await loadLesson(targetId))?.quiz ?? [];
+  if (scope === "module") return getModule(targetId) ? await moduleQuestions(targetId) : [];
+  const final = resolveFinalTarget(targetId);
+  return final ? await courseQuestions(final.course.id) : [];
 }
+/** One placement attempt per course per 24 hours, counted from issue, including abandoned attempts. */
+export const PLACEMENT_RETRY_MS = 24 * 3600_000;
 export async function createQuizAttempt(userId: number, scope: AssessmentScope, targetId: string): Promise<IssuedAssessment> {
   const parsed = issueSchema.safeParse({scope,targetId});
   if (!parsed.success) throw new AssessmentError("Unknown assessment.");
-  const pool = poolFor(scope,targetId);
+  const pool = await poolFor(scope,targetId);
   if (!pool.length) throw new AssessmentError("Unknown assessment.");
   const questions = scope === "lesson" ? pool : sampleQuestions(pool,scope === "final" ? FINAL_EXAM_SIZE : MODULE_EXAM_SIZE);
   if (questions.length > 100 || new Set(questions.map(q=>q.id)).size !== questions.length) throw new Error("Invalid curriculum question IDs");
@@ -40,27 +51,34 @@ export async function createQuizAttempt(userId: number, scope: AssessmentScope, 
     storedRevisions.set(revision, snapshotWrite);
   }
   try { await snapshotWrite; } catch (error) { storedRevisions.delete(revision); throw error; }
-  const expiresAt = stamp + attemptDurationMs(questions.length);
+  const expiresAt = stamp + MAX_ATTEMPT_MS;
+  const placement = scope === "final" && resolveFinalTarget(targetId)?.placement === true;
+  // A non-placement attempt passes a window that can never match (created_at > stamp).
+  const placementSince = placement ? stamp - PLACEMENT_RETRY_MS : stamp;
   // Atomic bounded issue budget, including abandoned attempts. No read/count race.
   const created = await rawRun(`INSERT INTO issued_assessment_attempts(id,user_id,scope,target_id,curriculum_revision,questions_json,created_at,expires_at)
-    SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM issued_assessment_attempts WHERE user_id=? AND created_at>?) < 30`,
-    attemptId,userId,scope,targetId,revision,JSON.stringify(questions.map(q => q.id)),stamp,expiresAt,userId,stamp-3600_000);
-  if (created !== 1) throw new AssessmentError("Too many attempts. Please try again in an hour.");
+    SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM issued_assessment_attempts WHERE user_id=? AND created_at>?) < 30
+      AND NOT EXISTS(SELECT 1 FROM issued_assessment_attempts WHERE user_id=? AND scope='final' AND target_id=? AND created_at>?)`,
+    attemptId,userId,scope,targetId,revision,JSON.stringify(questions.map(q => q.id)),stamp,expiresAt,userId,stamp-3600_000,userId,targetId,placementSince);
+  if (created !== 1) throw new AssessmentError(placement ? "A placement exam can be taken once every 24 hours." : "Too many attempts. Please try again in an hour.");
   return {attemptId,expiresAt,questions:questions.map(publicQuestion)};
 }
 
 type IssuedRow = {id:string;user_id:number;scope:AssessmentScope;target_id:string;curriculum_revision:string;questions_json:string;created_at:number;expires_at:number;finalized_at:number|null};
+/** Grades one answer with the server-held key; a malformed answer is an AssessmentError. */
+function grade(question: QuizQuestion, response: QuizResponse): GradedAnswer {
+  try { return gradeResponse(question, response); }
+  catch (error) { if (error instanceof InvalidResponseError) throw new AssessmentError(error.message); throw error; }
+}
 /** Strict exact membership validation. Missing answers count wrong; extra/repeated answers are rejected. */
 export function scoreSelections(questions: QuizQuestion[], selections: QuizSubmission["selections"]) {
-  const chosen = new Map<string,number>();
+  const graded = new Map<string,GradedAnswer>();
   for (const selection of selections) {
     const question = questions.find(q=>q.id===selection.questionId);
-    if (!question || chosen.has(selection.questionId)) throw new AssessmentError("Answers do not match this attempt.");
-    const index = question.options.findIndex((_,i)=>optionId(question.id,i)===selection.chosenOptionId);
-    if (index < 0) throw new AssessmentError("Invalid answer option.");
-    chosen.set(question.id,index);
+    if (!question || graded.has(selection.questionId)) throw new AssessmentError("Answers do not match this attempt.");
+    graded.set(question.id,grade(question,responseOf(selection)));
   }
-  const answers = questions.map(q=>({questionId:q.id,chosen:chosen.get(q.id)??-1,correct:chosen.get(q.id)===q.answer}));
+  const answers = questions.map(q=>graded.get(q.id)??unanswered(q));
   return {score:answers.filter(answer=>answer.correct).length,total:questions.length,answers};
 }
 export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<AssessmentResult> {
@@ -74,57 +92,81 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   if (questions.length !== (JSON.parse(issued.questions_json) as string[]).length || !questions.length) throw new Error("Assessment snapshot incomplete");
   const scored = scoreSelections(questions,parsed.data.selections);
   const existing = await storedResult(userId,issued.id,questions);
-  if (existing) return existing;
+  if (existing) return {...existing,scope:issued.scope,targetId:issued.target_id};
   const stamp = Date.now();
   if (issued.expires_at <= stamp) throw new AssessmentError("This attempt expired. Start a fresh attempt.");
-  // Snapshot keys remain authoritative across curriculum deployments. Record the
-  // exact award in the same statement, before summary triggers advance this
-  // target's best-score statistics and add the receipt to the XP total
-  // (migration 0024). The PK join cannot sweep history or confuse another
-  // target's concurrent XP with this attempt's award.
-  //
-  // Policy: XP is awarded once, on the learner's first completed attempt for
-  // this scope/target — +2 per correct, -2 per incorrect (floored at zero),
-  // plus +10 when the attempt is perfect. Later attempts earn nothing.
-  // learning_quiz_best.attempts counts committed verified attempts only, so
-  // the second of two concurrent finalizations sees attempts >= 1 and the
-  // first-attempt award can never be claimed twice.
-  await rawRun(`INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id,xp_earned)
-    SELECT a.user_id,a.scope,a.target_id,?,?,?,?,?,1,a.id,
-      CASE WHEN COALESCE(b.attempts,0)=0 THEN
-        MAX(2*(2*?-?),0)
-        + CASE WHEN ?=? THEN 10 ELSE 0 END
-      ELSE 0 END
-    FROM issued_assessment_attempts a
-    LEFT JOIN learning_quiz_best b ON b.user_id=a.user_id AND b.scope=a.scope AND b.target_id=a.target_id
-    WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?
-    ON CONFLICT(issued_attempt_id) DO NOTHING`,scored.score,scored.total,Math.floor((stamp-issued.created_at)/1000),JSON.stringify(scored.answers),stamp,
-    scored.score,scored.total,scored.score,scored.total,issued.id,userId,stamp);
+  // Snapshot keys remain authoritative across curriculum deployments. The XP
+  // awards (XP_SEASONS_PLAN.md section 3, src/lib/xp/rules.ts) and the verified
+  // attempt commit in one batch. Every statement re-checks that the issued
+  // attempt is still open and unexpired, and the attempt insert closes it
+  // (verified_quiz_finalize), so a concurrent or replayed finalization adds
+  // neither a second attempt nor a second award. Each award pays only what the
+  // learner is not yet credited for its source and target (pre-switch baseline
+  // plus earlier ledger rows): a lesson quiz pays the improvement of its best
+  // score, a pass or perfect bonus pays once. The receipt is the sum of the
+  // attempt's two ledger keys (migration 0031: xp_in_ledger = 1).
+  const open: XpGuard = {
+    sql: "EXISTS (SELECT 1 FROM issued_assessment_attempts WHERE id = ? AND user_id = ? AND finalized_at IS NULL AND expires_at > ?)",
+    params: [issued.id, userId, stamp],
+  };
+  const final = issued.scope === "final" ? resolveFinalTarget(issued.target_id) : undefined;
+  const courseId = (issued.scope === "final" ? final?.course.id : issued.scope === "module" ? getModule(issued.target_id)?.course : moduleForLesson(issued.target_id)?.course) ?? null;
+  const awards = assessmentAwards(issued.scope, scored.score, scored.total, final?.placement === true).map((award) =>
+    xpImprovementStatement({
+      userId, source: award.source, targetId: issued.target_id, courseId,
+      key: award.bonus ? xpKeys.attemptBonus(userId, issued.id) : xpKeys.attempt(userId, issued.id),
+      earned: award.earned, cap: award.cap, at: stamp, guard: open,
+    }));
+  await rawBatch([
+    ...awards,
+    {
+      sql: `INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id,xp_earned,xp_in_ledger)
+        SELECT a.user_id,a.scope,a.target_id,?,?,?,?,?,1,a.id,NULL,1
+        FROM issued_assessment_attempts a
+        WHERE a.id=? AND a.user_id=? AND a.finalized_at IS NULL AND a.expires_at>?
+        ON CONFLICT(issued_attempt_id) DO NOTHING`,
+      params: [scored.score,scored.total,Math.floor((stamp-issued.created_at)/1000),JSON.stringify(scored.answers),stamp,issued.id,userId,stamp],
+    },
+  ]);
 
   // The trigger queues lesson-scope mistakes; module and final exams need this.
   if (issued.scope !== "lesson") await queueExamReviewCards(userId,scored.answers);
   const result = await storedResult(userId,issued.id,questions);
   if (!result) throw new AssessmentError("This attempt could not be finalized. Start a fresh attempt.");
-  return result;
+  return {...result,scope:issued.scope,targetId:issued.target_id};
 }
+/**
+ * The committed result. Attempts finalized since migration 0031 read their XP
+ * receipt from the ledger rows keyed by the attempt; earlier ones keep their
+ * immutable xp_earned, where NULL still means unknown.
+ */
 async function storedResult(userId:number,attemptId:string,questions:QuizQuestion[]):Promise<AssessmentResult|undefined> {
-  const row = await rawGet<{score:number;total:number;seconds:number;answers:string;xp_earned:number|null}>("SELECT score,total,seconds,answers,xp_earned FROM quiz_attempts WHERE issued_attempt_id=? AND user_id=? AND verified=1",attemptId,userId);
-  return row ? {attemptId,score:row.score,total:row.total,seconds:row.seconds,xpEarned:row.xp_earned,answers:JSON.parse(row.answers) as AssessmentResult["answers"],questions} : undefined;
+  const row = await rawGet<{score:number;total:number;seconds:number;answers:string;xp_earned:number|null;xp_in_ledger:number;ledger_xp:number}>(
+    `SELECT q.score,q.total,q.seconds,q.answers,q.xp_earned,q.xp_in_ledger,
+      (SELECT COALESCE(SUM(l.amount),0) FROM xp_ledger l WHERE l.user_id=q.user_id AND l.idempotency_key IN (?,?)) AS ledger_xp
+     FROM quiz_attempts q WHERE q.issued_attempt_id=? AND q.user_id=? AND q.verified=1`,
+    xpKeys.attempt(userId,attemptId),xpKeys.attemptBonus(userId,attemptId),attemptId,userId);
+  if (!row) return undefined;
+  const xpEarned = row.xp_in_ledger === 1 ? row.ledger_xp : row.xp_earned;
+  return {attemptId,score:row.score,total:row.total,seconds:row.seconds,xpEarned,answers:JSON.parse(row.answers) as AssessmentResult["answers"],questions};
 }
 
-export const practiceSubmissionSchema = z.object({lessonId:z.string().max(100),code:z.string().min(1).max(20000),reportedOutput:z.string().max(20000).default(""),hintsUsed:z.number().int().min(0).max(10).default(0),
+export const practiceSubmissionSchema = z.strictObject({lessonId:z.string().max(100),code:z.string().min(1).max(20000),reportedOutput:z.string().max(20000).default(""),hintsUsed:z.number().int().min(0).max(10).default(0),
 // Accepted and ignored here: every client save reports whether the reference
 // solution was ever revealed (used by the XP path, not the pass/fail check)
 // and may repeat the display difficulty. Unknown keys are still rejected.
-solutionViewed:z.boolean().optional(),difficulty:z.enum(["easy","medium","hard","very_hard"]).optional()}).strict();
+solutionViewed:z.boolean().optional(),difficulty:z.enum(["easy","medium","hard","very_hard"]).optional(),
+// A "predict" Lab task sends the learner's typed prediction; the server compares it with the expected output.
+prediction:z.string().max(20000).optional()});
 export async function recordPractice(userId:number,input:unknown):Promise<void> {
   const parsed = practiceSubmissionSchema.safeParse(input);
   if (!parsed.success) throw new AssessmentError("Invalid practice attempt.");
-  const {lessonId,code,reportedOutput,hintsUsed} = parsed.data;
-  const exercise = getLesson(lessonId)?.exercise ?? MODULES.flatMap(m=>m.practice?.labs??[]).find(lab=>`practice:${lab.id}`===lessonId);
+  const {lessonId,code,reportedOutput,hintsUsed,prediction} = parsed.data;
+  const exercise = await findExercise(lessonId);
   if (!exercise) throw new AssessmentError("Unknown coding exercise.");
+  if ("kind" in exercise && exercise.kind === "trace") throw new AssessmentError("Check this task with its trace table.");
   // Output comparison is feedback only: browser output can be forged. Never award verified mastery or execution XP.
-  const completed = exercise.expectedOutput !== undefined && reportedOutput.trim() === exercise.expectedOutput.trim();
+  const completed = practicePassed(exercise,{code,reportedOutput,prediction});
   const stamp=Date.now();
   const written = await rawRun(`INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at,practice_only,practice_completed,reported_output)
     SELECT ?,?,0,?,?,?,1,?,? WHERE (SELECT COUNT(*) FROM exercise_attempts WHERE user_id=? AND created_at>?) < 120`,
@@ -136,8 +178,8 @@ type ReviewRow={id:number;lesson_id:string;question_id:string|null;question_inde
 export type DueReviewCard = {id:number;lessonId:string;questionId:string;revision:number;curriculumRevision:string;question:ReturnType<typeof publicQuestion>};
 let revisionMap: Promise<string> | undefined;
 function currentRevisionMap(): Promise<string> {
-  revisionMap ??= Promise.all(LESSONS.map(async lesson => [lesson.id, await sha256(JSON.stringify(lesson.quiz))] as const))
-    .then(entries => JSON.stringify(Object.fromEntries(entries)));
+  // Digests are precomputed by script/content.mjs, so no lesson body is loaded here.
+  revisionMap ??= Promise.resolve(JSON.stringify(Object.fromEntries(LESSONS.map(lesson => [lesson.id, lesson.quizRevision]))));
   return revisionMap;
 }
 /** Retired/positional and changed curriculum rows remain historical, never due. */
@@ -155,19 +197,21 @@ export async function dueAssessmentReviews(userId:number):Promise<DueReviewCard[
   const rows=await rawAll<ReviewRow>(`SELECT r.* FROM review_items r
     JOIN json_each(?) curriculum ON curriculum.key=r.lesson_id AND curriculum.value=r.curriculum_revision
     WHERE r.user_id=? AND r.due_at<=? AND r.question_id IS NOT NULL ORDER BY r.due_at LIMIT 20`,await currentRevisionMap(),userId,Date.now());
-  return rows.flatMap(row=>{
-    const question=getLesson(row.lesson_id)?.quiz.find(q=>q.id===row.question_id);
+  const cards=await Promise.all(rows.map(async row=>{
+    const question=(await loadLesson(row.lesson_id))?.quiz.find(q=>q.id===row.question_id);
     return question&&row.curriculum_revision ? [{id:row.id,lessonId:row.lesson_id,questionId:question.id,revision:row.revision,curriculumRevision:row.curriculum_revision,question:publicQuestion(question)}] : [];
-  });
+  }));
+  return cards.flat();
 }
 /** Maps each question id to its owning lesson and position within that quiz. */
 async function questionOwners(): Promise<Map<string,{lessonId:string;questionIndex:number;revision:string}>> {
   const revisions = JSON.parse(await currentRevisionMap()) as Record<string,string>;
   const owners = new Map<string,{lessonId:string;questionIndex:number;revision:string}>();
-  for (const lesson of LESSONS) {
-    const revision = revisions[lesson.id];
+  for (const meta of LESSONS) {
+    const revision = revisions[meta.id];
     if (!revision) continue;
-    lesson.quiz.forEach((question, questionIndex) => owners.set(question.id, { lessonId: lesson.id, questionIndex, revision }));
+    const lesson = await loadLesson(meta.id);
+    lesson?.quiz.forEach((question, questionIndex) => owners.set(question.id, { lessonId: meta.id, questionIndex, revision }));
   }
   return owners;
 }
@@ -199,20 +243,21 @@ async function queueExamReviewCards(userId:number, answers:{questionId:string;co
     userId,stamp,stamp,stamp,JSON.stringify(seeds));
 }
 
-export const reviewSubmissionSchema=z.object({id:z.number().int().positive(),questionId:z.string().min(1).max(120),chosenOptionId:z.string().min(1).max(160),revision:z.number().int().nonnegative(),curriculumRevision:z.string().regex(/^[a-f0-9]{64}$/)}).strict();export async function finalizeReview(userId:number,input:unknown):Promise<{correct:boolean;answer:number;explain:string}> {
+export { reviewSubmissionSchema };
+/** Grades one due review card on primary; the key and explanation come back only with the committed result. */
+export async function finalizeReview(userId:number,input:unknown):Promise<ReviewResult> {
   const parsed=reviewSubmissionSchema.safeParse(input);
   if(!parsed.success) throw new AssessmentError("Invalid review submission.");
   const value=parsed.data,stamp=Date.now();
   const row=await rawGet<ReviewRow>("SELECT * FROM review_items WHERE id=? AND user_id=?",value.id,userId);
   if(!row||row.due_at>stamp||row.revision!==value.revision||row.question_id!==value.questionId||row.curriculum_revision!==value.curriculumRevision) throw new AssessmentError("This review changed or is no longer due. Refresh the page.");
-  const lesson=getLesson(row.lesson_id),question=lesson?.quiz.find(q=>q.id===value.questionId);
+  const lesson=await loadLesson(row.lesson_id),question=lesson?.quiz.find(q=>q.id===value.questionId);
   if(!lesson||!question||await sha256(JSON.stringify(lesson.quiz))!==value.curriculumRevision) throw new AssessmentError("This question changed. Retake the lesson quiz.");
-  const chosen=question.options.findIndex((_,i)=>optionId(question.id,i)===value.chosenOptionId);
-  if(chosen<0) throw new AssessmentError("Invalid answer option.");
-  const correct=chosen===question.answer,next=schedule(row,correct,stamp);
+  const graded=grade(question,responseOf(value));
+  const correct=graded.correct,next=schedule(row,correct,stamp);
   const written=await rawRun(`UPDATE review_items SET box=?,due_at=?,lapses=?,reviews=?,last_result=?,updated_at=?,revision=revision+1
     WHERE id=? AND user_id=? AND revision=? AND due_at<=? AND question_id=? AND curriculum_revision=?`,
     next.box,next.dueAt,next.lapses,next.reviews,next.lastResult,stamp,row.id,userId,value.revision,stamp,value.questionId,value.curriculumRevision);
   if(written!==1) throw new AssessmentError("This review was already answered. Refresh the page.");
-  return {correct,answer:question.answer,explain:question.explain};
+  return {correct,answer:graded,question};
 }

@@ -8,10 +8,6 @@
       "builtin-print",
       "builtin-str"
     ],
-    "syntax-comments": [
-      "builtin-help",
-      "builtin-dir"
-    ],
     "variables-constants": [
       "builtin-id",
       "builtin-type"
@@ -61,12 +57,6 @@
       "string-strip",
       "string-replace"
     ],
-    "sets-dicts": [
-      "set-add",
-      "set-union",
-      "dict-get",
-      "dict-items"
-    ],
     "comprehensions": [
       "builtin-map",
       "builtin-filter",
@@ -79,10 +69,6 @@
     "function-arguments": [
       "builtin-zip",
       "builtin-map"
-    ],
-    "scope-recursion": [
-      "builtin-globals",
-      "builtin-locals"
     ],
     "lambda-builtins": [
       "builtin-sorted",
@@ -140,30 +126,15 @@
       "list-copy",
       "list-sort"
     ],
-    "operator-precedence": [
-      "builtin-bool",
-      "builtin-pow",
-      "builtin-round"
-    ],
     "string-methods": [
       "string-split",
       "string-strip",
       "string-replace"
     ],
-    "list-algorithms": [
-      "list-sort",
-      "list-copy",
-      "builtin-sorted"
-    ],
     "dictionaries": [
       "dict-get",
       "dict-items",
       "dict-keys"
-    ],
-    "dict-methods": [
-      "dict-pop",
-      "dict-setdefault",
-      "dict-update"
     ],
     "sets": [
       "set-add",
@@ -178,22 +149,8 @@
       "dict-copy",
       "list-copy"
     ],
-    "variable-arguments": [
-      "builtin-tuple",
-      "builtin-dict"
-    ],
     "recursion": [
       "builtin-len"
-    ],
-    "introspection": [
-      "builtin-callable",
-      "builtin-isinstance",
-      "builtin-hasattr",
-      "builtin-getattr"
-    ],
-    "map-filter-reduce": [
-      "builtin-map",
-      "builtin-filter"
     ],
     "decorators": [
       "builtin-callable"
@@ -280,17 +237,8 @@
     "datetime-dates": [
       "builtin-format"
     ],
-    "datetime-parsing": [
-      "builtin-format",
-      "string-split"
-    ],
     "random-module": [
       "builtin-round"
-    ],
-    "math-statistics": [
-      "builtin-sum",
-      "builtin-min",
-      "builtin-max"
     ]
   },
   "modules": {
@@ -304,7 +252,7 @@
       "builtin-range",
       "builtin-enumerate"
     ],
-    "data-structures": [
+    "sequences": [
       "list-copy",
       "dict-get",
       "string-split",
@@ -315,12 +263,12 @@
       "builtin-locals",
       "builtin-sorted"
     ],
-    "next-steps": [
+    "errors": [
       "builtin-open",
       "builtin-isinstance",
       "builtin-iter"
     ],
-    "projects": [
+    "foundations-projects": [
       "builtin-input",
       "dict-get",
       "list-copy"
@@ -330,7 +278,7 @@
       "dict-items",
       "set-union"
     ],
-    "functional-python": [
+    "functional-tools": [
       "builtin-map",
       "builtin-filter"
     ],
@@ -343,11 +291,11 @@
       "builtin-property",
       "builtin-classmethod"
     ],
-    "protocols-advanced": [
+    "iteration": [
       "builtin-iter",
       "builtin-next"
     ],
-    "stdlib-tools": [
+    "stdlib": [
       "builtin-round",
       "string-replace"
     ]

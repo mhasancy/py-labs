@@ -2,214 +2,181 @@
   "lessonId": "custom-exceptions",
   "questions": [
     {
-      "q": "Which base class should custom user-defined exceptions inherit from in Python?",
+      "id": "custom-exceptions-q1",
+      "q": "What does raise do inside a function?",
       "options": [
-        "Exception",
-        "BaseException",
-        "ErrorClass",
-        "object"
-      ],
-      "answer": 0,
-      "explain": "User-defined exceptions should inherit from Exception (BaseException is reserved for system exits).",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "custom-exceptions-q1"
-    },
-    {
-      "q": "What keyword is used to trigger an exception manually in Python code?",
-      "options": [
-        "throw",
-        "raise",
-        "error",
-        "trigger"
-      ],
-      "answer": 1,
-      "explain": "The 'raise' keyword triggers an exception explicitly: raise ValueError('Invalid input').",
-      "difficulty": "easy",
-      "kind": "concept",
-      "id": "custom-exceptions-q2"
-    },
-    {
-      "q": "What does this print?<pre>class AppError(Exception): pass\ntry:\n    raise AppError(\"failed\")\nexcept AppError as e:\n    print(str(e))</pre>",
-      "options": [
-        "AppError",
-        "Error",
-        "failed",
-        "None"
-      ],
-      "answer": 2,
-      "explain": "Converting the exception to a string yields its error message 'failed'.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "custom-exceptions-q3"
-    },
-    {
-      "q": "What does this print?<pre>class CustomErr(Exception): pass\nprint(issubclass(CustomErr, Exception))</pre>",
-      "options": [
-        "False",
-        "Exception",
-        "CustomErr",
-        "True"
-      ],
-      "answer": 3,
-      "explain": "CustomErr inherits from Exception, so issubclass is True.",
-      "difficulty": "easy",
-      "kind": "predict-output",
-      "id": "custom-exceptions-q4"
-    },
-    {
-      "q": "What does 'raise ... from err' accomplish in exception chaining?",
-      "options": [
-        "Links the new exception to the original cause via __cause__",
-        "Deletes the original error",
-        "Prevents logging",
+        "Prints a warning and carries on",
+        "Returns None",
+        "Stops the function and sends an exception to the caller",
         "Restarts the function"
       ],
-      "answer": 0,
-      "explain": "Explicit exception chaining (raise NewError from err) preserves the causal chain for debugging.",
-      "difficulty": "medium",
-      "kind": "concept",
-      "id": "custom-exceptions-q5"
-    },
-    {
-      "q": "What does this print?<pre>class ValidationError(ValueError): pass\ntry:\n    raise ValidationError(\"bad format\")\nexcept ValueError:\n    print(\"caught by parent\")</pre>",
-      "options": [
-        "ValidationError",
-        "caught by parent",
-        "bad format",
-        "Error"
-      ],
-      "answer": 1,
-      "explain": "Because ValidationError is a subclass of ValueError, an except ValueError catches it.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "custom-exceptions-q6"
-    },
-    {
-      "q": "Which line has a bug when creating a custom exception class?",
-      "options": [
-        "class MyError(Exception): pass",
-        "class MyError(ValueError): pass",
-        "class MyError: pass",
-        "class MyError(KeyError): pass"
-      ],
       "answer": 2,
-      "explain": "In Python 3, exceptions MUST inherit from BaseException or Exception; a plain class cannot be raised.",
-      "difficulty": "medium",
-      "kind": "spot-the-bug",
-      "id": "custom-exceptions-q7"
+      "explain": "raise ends the function at once, like return, but hands the caller an exception instead of a value.",
+      "difficulty": "easy",
+      "kind": "concept"
     },
     {
-      "q": "What does this print?<pre>class BalanceError(Exception):\n    def __init__(self, amt):\n        self.amt = amt\ntry:\n    raise BalanceError(50)\nexcept BalanceError as e:\n    print(e.amt)</pre>",
+      "id": "custom-exceptions-q2",
+      "q": "Which line defines a custom exception correctly?",
       "options": [
-        "Error",
-        "BalanceError",
-        "None",
-        "50"
+        "def StockError(Exception):\n    pass",
+        "exception StockError:\n    pass",
+        "class StockError:\n    raise",
+        "class StockError(Exception):\n    pass"
       ],
       "answer": 3,
-      "explain": "Custom exceptions can store custom attributes like e.amt = 50.",
-      "difficulty": "medium",
-      "kind": "predict-output",
-      "id": "custom-exceptions-q8"
+      "explain": "A custom exception is a class that inherits from Exception; pass means it needs nothing more.",
+      "difficulty": "easy",
+      "kind": "syntax"
     },
     {
-      "q": "Which syntax correctly re-raises the currently active exception inside an except block?",
+      "id": "custom-exceptions-q3",
+      "q": "True or false: except AppError also catches an exception whose class inherits from AppError.",
+      "answer": true,
+      "explain": "A subclass is a kind of its base class, so a base-class except matches every member of the family.",
+      "difficulty": "easy",
+      "kind": "true-false"
+    },
+    {
+      "id": "custom-exceptions-q4",
+      "q": "What does this print?<pre>try:\n    raise ValueError(\"too big\")\nexcept ValueError as e:\n    print(\"caught:\", e)</pre>",
       "options": [
-        "raise",
-        "raise current",
-        "throw",
-        "raise this"
+        "caught: too big",
+        "ValueError",
+        "caught:",
+        "too big"
       ],
       "answer": 0,
-      "explain": "A bare 'raise' statement inside an except block re-raises the active exception unchanged.",
-      "difficulty": "hard",
-      "kind": "syntax",
-      "id": "custom-exceptions-q9"
+      "explain": "The message given to ValueError becomes the text of the exception object e.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
-      "q": "What does this print?<pre>class Base(Exception): pass\nclass Sub(Base): pass\ntry:\n    raise Sub()\nexcept Base:\n    print(\"Base caught\")\nexcept Sub:\n    print(\"Sub caught\")</pre>",
+      "id": "custom-exceptions-q5",
+      "q": "What does this print?<pre>class TooLong(Exception):\n    pass\n\ntry:\n    raise TooLong(\"12 chars max\")\nexcept TooLong as e:\n    print(type(e).__name__)</pre>",
       "options": [
-        "Sub caught",
-        "Base caught",
-        "None",
-        "Error"
+        "Exception",
+        "TooLong",
+        "12 chars max",
+        "e"
       ],
       "answer": 1,
-      "explain": "Python matches except blocks top-to-bottom. Since Sub is an instance of Base, except Base matches first.",
-      "difficulty": "hard",
-      "kind": "predict-output",
-      "id": "custom-exceptions-q10"
+      "explain": "type(e).__name__ is the class name of the exception that was caught.",
+      "difficulty": "easy",
+      "kind": "predict-output"
+    },
+    {
+      "id": "custom-exceptions-q6",
+      "q": "Raising this exception fails with TypeError: exceptions must derive from BaseException. Which line is the bug?<pre>class LimitError:\n    pass\nraise LimitError('over the limit')</pre>",
+      "options": [
+        "class LimitError:",
+        "    pass",
+        "raise LimitError('over the limit')",
+        "There is no bug"
+      ],
+      "answer": 0,
+      "explain": "The class must inherit from Exception: class LimitError(Exception):.",
+      "difficulty": "medium",
+      "kind": "spot-the-bug"
+    },
+    {
+      "id": "custom-exceptions-q7",
+      "q": "What does this print?<pre>class ShopError(Exception):\n    pass\n\nclass OutOfStock(ShopError):\n    pass\n\ntry:\n    raise OutOfStock(\"no mugs\")\nexcept ShopError:\n    print(\"shop\")\nexcept OutOfStock:\n    print(\"stock\")</pre>",
+      "options": [
+        "stock",
+        "shop\nstock",
+        "shop",
+        "no mugs"
+      ],
+      "answer": 2,
+      "explain": "OutOfStock is a kind of ShopError, so the first except matches and the second never runs.",
+      "difficulty": "medium",
+      "kind": "predict-output"
+    },
+    {
+      "id": "custom-exceptions-q8",
+      "q": "Which are good reasons to raise an exception rather than return None? Choose all that apply.",
+      "options": [
+        "The caller cannot sensibly continue if it fails",
+        "The problem must not be silently ignored",
+        "Looking up a value that is often missing is normal",
+        "The error should stop the program if nobody handles it"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "When missing is an ordinary answer, returning a value, as dict.get does, is the better design.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "custom-exceptions-q9",
+      "q": "Fill the blank so the new exception keeps the KeyError as its cause and the program prints KeyError.",
+      "code": "class AppError(Exception):\n    pass\n\ntry:\n    try:\n        {}[\"x\"]\n    except KeyError as err:\n        raise AppError(\"missing\") ____ err\nexcept AppError as e:\n    print(type(e.__cause__).__name__)",
+      "answer": [
+        "from"
+      ],
+      "output": "KeyError",
+      "explain": "raise ... from err records err as the new exception's __cause__.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "custom-exceptions-q10",
+      "q": "Where is the best place to catch an exception?",
+      "options": [
+        "Always in the function that raises it",
+        "At the very first line of the program",
+        "Nowhere, exceptions should always stop the program",
+        "Where the code knows what to do about the problem"
+      ],
+      "answer": 3,
+      "explain": "Raise where a problem is detected and catch where the program can decide how to respond.",
+      "difficulty": "medium",
+      "kind": "concept"
     },
     {
       "id": "custom-exceptions-q11",
-      "q": "Why should domain exceptions inherit from Exception rather than BaseException?",
-      "options": [
-        "BaseException is deprecated in Python 3",
-        "BaseException is the root for system-exiting signals like KeyboardInterrupt and SystemExit, which user exceptions should not inadvertently intercept",
-        "Exception classes inheriting from BaseException cannot accept constructor arguments",
-        "Python does not permit subclassing BaseException directly"
+      "q": "Put the lines in order so the program prints blocked: age 12.",
+      "lines": [
+        "class AgeError(Exception):",
+        "    pass",
+        "try:",
+        "    raise AgeError('age 12')",
+        "except AgeError as e:",
+        "    print('blocked:', e)"
       ],
-      "answer": 1,
-      "explain": "BaseException is reserved for control-flow interrupts like KeyboardInterrupt and SystemExit. Inheriting from Exception ensures standard 'except Exception:' clauses can catch your domain errors without swallowing process termination signals.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "blocked: age 12",
+      "explain": "The class must be defined before it is raised, and the raise sits in the try body with its except after it.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "custom-exceptions-q12",
-      "q": "What attribute is populated on the new exception when using 'raise NewError() from original_err'?",
-      "options": [
-        "__parent__",
-        "__cause__",
-        "__root__",
-        "__trace__"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "class A(Exception):\n    pass\nprint(issubclass(A, Exception))",
+          "output": "True"
+        },
+        {
+          "code": "class A(Exception):\n    pass\nclass B(A):\n    pass\nprint(issubclass(A, B))",
+          "output": "False"
+        },
+        {
+          "code": "class A(Exception):\n    pass\nprint(str(A(\"hi\")))",
+          "output": "hi"
+        },
+        {
+          "code": "class A(Exception):\n    pass\ntry:\n    raise A\nexcept Exception as e:\n    print(repr(str(e)))",
+          "output": "''"
+        }
       ],
-      "answer": 1,
-      "explain": "The 'from original_err' clause explicitly sets the __cause__ attribute on the new exception, establishing an explicit causal chain.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "custom-exceptions-q13",
-      "q": "What is the effect of 'raise NewError() from None'?",
-      "options": [
-        "It raises None instead of NewError",
-        "It suppresses the display of the preceding exception context in the traceback and sets __suppress_context__ to True",
-        "It deletes the traceback history completely",
-        "It causes a TypeError at runtime"
-      ],
-      "answer": 1,
-      "explain": "'from None' explicitly disables exception chaining output, setting __cause__ to None and __suppress_context__ to True so internal implementation details remain hidden from callers.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "custom-exceptions-q14",
-      "q": "What does issubclass(SpecificError, DomainBaseError) return if SpecificError inherits from DomainBaseError?",
-      "options": [
-        "False",
-        "True",
-        "None",
-        "TypeError"
-      ],
-      "answer": 1,
-      "explain": "issubclass(child, parent) returns True when child directly or indirectly inherits from parent.",
-      "difficulty": "easy",
-      "kind": "concept"
-    },
-    {
-      "id": "custom-exceptions-q15",
-      "q": "What does this code print?<pre>class AppError(Exception): pass\nclass AuthError(AppError): pass\nerr = AuthError('unauthorized')\nprint(isinstance(err, (ValueError, AppError)))</pre>",
-      "options": [
-        "False",
-        "True",
-        "None",
-        "TypeError"
-      ],
-      "answer": 1,
-      "explain": "isinstance() checks whether an instance belongs to any of the types in the provided tuple. Because AuthError is a subclass of AppError, it evaluates to True.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "A inherits from Exception, but the base A is not a kind of its subclass B; the message is the exception's text, and an exception raised with no message has an empty one.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

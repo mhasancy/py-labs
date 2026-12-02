@@ -6,7 +6,7 @@
  * the validation can never drift apart. Green tick = met, red cross = missing.
  */
 import { CheckCircle2, XCircle } from "lucide-react";
-import { PASSWORD_RULES } from "@/lib/scoring";
+import { PASSWORD_RULES } from "@/lib/account-rules";
 
 export function PasswordChecklist({
   password,
@@ -29,7 +29,7 @@ export function PasswordChecklist({
           <li
             key={rule.label}
             className={`flex items-center gap-1.5 text-xs font-medium ${
-              pass ? "text-good" : "text-bad"
+              pass ? "text-success-text" : "text-danger-text"
             }`}
           >
             {pass ? (
@@ -45,7 +45,7 @@ export function PasswordChecklist({
         <li
           role="status"
           className={`flex items-center gap-1.5 text-xs font-medium ${
-            matchState === "match" ? "text-good" : "text-bad"
+            matchState === "match" ? "text-success-text" : "text-danger-text"
           }`}
           data-testid="text-confirm-status"
         >

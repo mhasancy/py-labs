@@ -1,218 +1,373 @@
-import Link from "next/link";
-import {
-  ArrowRight,
-  Code2,
-  Library,
-  ListChecks,
-  Play,
-  Terminal,
-  Trophy,
-} from "lucide-react";
-import { Badge, ButtonLink, Card, Progress } from "@/components/ui";
-import { Logo } from "@/components/logo";
+import type { CSSProperties } from "react";
+import Link from "@/components/link";
+import { Terminal } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
-import { CodeRain } from "@/components/code-rain";
-import { TerminalTyping } from "@/components/terminal-typing";
-import { TypewriterHeading } from "@/components/typewriter-heading";
-import { MODULES, STATS, LESSONS } from "@/content";
+import { CodeWindow, Minimap, Pointer, SectionHead } from "@/components/run-it";
+import { LessonField } from "@/components/flow/lesson-field";
+import type { FieldRow } from "@/components/flow/lesson-field-scene";
+import { TypedHeadline } from "@/components/flow/typed-headline";
+import { PageGuide } from "@/components/flow/page-guide";
+import { FixItPlay } from "@/components/home/fix-it-play";
+import { LessonLoop, type LoopStep } from "@/components/home/lesson-loop";
+import { OrderLinesDemo } from "@/components/home/order-lines-demo";
+import { WriteRunFix } from "@/components/home/write-run-fix";
+import { TraceDemo } from "@/components/home/trace-demo";
+import { STATS, LESSONS, type Module } from "@/content";
+import { courseCatalog, formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
+import { COURSES_PATH, LAB_PATH } from "@/lib/course-url";
+import { lessonHref } from "@/lib/lesson-url";
+import { LAB_TASK_KINDS } from "@/lib/lab-tasks";
+import { QUIZ_KINDS } from "@/lib/quiz-kinds";
+import { XP_RULES } from "@/lib/xp/rules";
+import { SEASON_MONTHS } from "@/lib/xp/seasons";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { EMPTY_PROGRESS } from "@/lib/scoring";
+import { EMPTY_PROGRESS, type ProgressSnapshot } from "@/lib/scoring";
 
-const HIGHLIGHTS = [
-  {
-    icon: Play,
-    title: "Real Python, in the tab",
-    body: "Every example, exercise and the playground runs on CPython 3.14 compiled to WebAssembly. No install. Examples and the playground need no account; coding practice needs a free ID.",
-  },
-  {
-    icon: ListChecks,
-    title: `${STATS.questions} quiz questions`,
-    body: "Ten per lesson plus module exams and a final, including concept checks, predict-the-output, and spot-the-bug challenges.",
-  },
-  {
-    icon: Library,
-    title: `${STATS.referenceEntries} reference entries`,
-    body: "Built-in functions and every list, dict, string, set, tuple and file method, each with runnable examples.",
-  },
-  {
-    icon: Trophy,
-    title: "Progress that sticks",
-    body: "Sign in and your lessons, exercise results, quiz marks, streak and leaderboard rank are saved. A username and a password is the whole signup, with no email address asked for.",
-  },
-];
+/** The minimap rows of some modules, with the learner's finished lessons filled in. */
+const mapModules = (modules: readonly Module[], progress: ProgressSnapshot, allDone = false) =>
+  modules.map((unit) => ({
+    id: unit.id,
+    title: unit.title,
+    lessons: unit.lessons.map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title,
+      done: allDone || Boolean(progress.lessons[lesson.id]?.completed),
+    })),
+  }));
 
+/** The rows of the hero's field: every module heading and lesson title, in course order. */
+const fieldRows = (catalog: readonly CourseSummary[]): FieldRow[] =>
+  catalog.flatMap((summary, course) =>
+    summary.modules.flatMap((unit) => [
+      { course, head: true, title: unit.title, href: `/module/${unit.id}` },
+      ...unit.lessons.map((lesson) => ({ course, head: false, title: lesson.title, href: lessonHref(lesson.id) })),
+    ]),
+  );
+
+/**
+ * Home: the pointer leads (docs/MOTION_REDESIGN.md). The first screen is the
+ * brand field with the curriculum as a moving field of code; a program to trace
+ * slides over it; a pinned loop runs the parts of a lesson; the three courses
+ * stack as sheets; the counts light up word by word; what is kept; the ID pitch
+ * (signed out only); and the wedge floods the last screen. A signed-in learner
+ * gets the next lesson as the headline instead. Every fact comes from the
+ * content bundle or the XP rules, every moving part rests under reduced or
+ * paused motion, and the server HTML holds each section in full.
+ */
 export default async function HomePage() {
   const user = await currentUser();
   const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
 
-  const completed = LESSONS.filter(
-    (lesson) => progress.lessons[lesson.id]?.completed,
-  ).length;
-  const nextUp =
-    LESSONS.find((lesson) => !progress.lessons[lesson.id]?.completed) ??
-    LESSONS[0];
-  const pct = Math.round((completed / LESSONS.length) * 100);
+  const completed = user ? LESSONS.filter((lesson) => progress.lessons[lesson.id]?.completed).length : 0;
+  const nextUp = user
+    ? (LESSONS.find((lesson) => !progress.lessons[lesson.id]?.completed) ?? LESSONS[0])
+    : LESSONS[0];
+  const catalog = courseCatalog(progress);
+
+  const xpRows = [
+    { what: "Complete a lesson", xp: `${XP_RULES.lessonComplete} XP` },
+    { what: "Each correct answer in a lesson quiz", xp: `${XP_RULES.quizPerCorrect} XP` },
+    { what: "A perfect lesson quiz", xp: `+${XP_RULES.quizPerfectBonus} XP` },
+    { what: "Pass a module exam at 80%", xp: `${XP_RULES.moduleExamPass} XP` },
+    { what: "Pass a course final at 80%", xp: `${XP_RULES.courseFinalPass} XP` },
+    { what: "Lab practice", xp: "0 XP" },
+  ];
+
+  const loop: LoopStep[] = [
+    {
+      id: "read",
+      call: "read(lesson.idea)",
+      title: "One idea, in plain words",
+      body: "A lesson teaches a single thing. Here is the one behind the loop you just traced.",
+      show: (
+        <p className="story-quote text-headline">
+          A <code className="font-mono text-primary-text">for</code> loop takes one item at a time from a collection and runs the
+          indented lines for it.
+        </p>
+      ),
+    },
+    {
+      id: "run",
+      call: "run(lesson.example)",
+      title: "An example you can change",
+      body: "Every example is an editor with a Run button. Real CPython answers, in the page, with nothing to install.",
+      show: (
+        <CodeWindow
+          file="example.py"
+          label="Example: a for loop over three words"
+          lines={['for word in ["red", "green", "blue"]:', "    print(word, len(word))"]}
+          output={
+            <span className="whitespace-pre">
+              <span className="sr-only">Output: </span>
+              {"red 3\ngreen 5\nblue 4"}
+            </span>
+          }
+        />
+      ),
+    },
+    {
+      id: "lab",
+      call: "solve(lesson.lab)",
+      title: "A Lab you solve yourself",
+      body: `${STATS.labTasks} tasks in ${LAB_TASK_KINDS.length} kinds, easy to hard: write it, fix it, predict it, trace it. Tests tell you what is still wrong.`,
+      show: <FixItPlay />,
+    },
+    {
+      id: "quiz",
+      call: "answer(lesson.quiz)",
+      title: "A quiz the server marks",
+      body: `${STATS.questions} questions in ${QUIZ_KINDS.length} kinds. The answer keys stay on the server until you finish, and every code answer was run in real Python first. Try one.`,
+      show: <OrderLinesDemo />,
+    },
+  ];
+
+  const statement = `${STATS.lessons} lessons. ${STATS.labTasks} Lab tasks. ${STATS.questions} quiz questions. Score 80% on a course final and the certificate carries your name.`;
+  const closing = user && completed > 0 ? nextUp.title : "Your first program is one line long";
 
   return (
-    <div className="space-y-14">
-      {/* ── Floating orbs from mahadi.net theme ── */}
-      <div className="orb orb-1" aria-hidden="true" />
-      <div className="orb orb-2" aria-hidden="true" />
-      <div className="orb orb-3" aria-hidden="true" />
-
-      {/* ── Hero section with code rain background ── */}
-      <section className="relative overflow-hidden rounded-2xl">
-        <div className="hero-aura -top-20 -left-20 h-80 w-80 bg-primary/25" />
-        <div className="hero-aura -bottom-20 -right-20 h-80 w-80 bg-violet-500/20" />
-        <div className="glass-card card-glow-top relative overflow-hidden rounded-2xl border border-primary/25 p-6 sm:p-8 lg:p-10 gradient-border-spin">
-          <CodeRain className="opacity-65 dark:opacity-75" />
-
-          <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-stretch">
-            {/* Left Column: Hero Copy & CTA Controls */}
-            <div className="space-y-5 lg:col-span-7 flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-primary slide-up slide-up-1">
-                  <Logo size={30} />
-                  <span className="text-xs font-bold tracking-[0.2em] uppercase text-primary">
-                    PyLabs
-                  </span>
-                </div>
-
-                <div className="slide-up slide-up-2">
-                  <TypewriterHeading />
-                </div>
-
-                <p className="max-w-xl text-base text-muted-fg sm:text-lg slide-up slide-up-3 leading-relaxed">
-                  {STATS.modules} modules, {STATS.lessons} lessons, {STATS.exercises}{" "}
-                  graded exercises and {STATS.questions} quiz questions: taking you from your
-                  first <code>print()</code> to classes, generators and four small
-                  projects.
+    <div className="page-full flush-top flush-bottom" data-top-field="1">
+      <PageGuide
+        stops={[
+          { id: "start", label: "Start" },
+          { id: "write", label: "Write, run, fix" },
+          { id: "loop", label: "The lesson loop" },
+          { id: "path", label: "The path" },
+          { id: "numbers", label: "The numbers" },
+          { id: "worth", label: "What counts" },
+          ...(user ? [] : [{ id: "why-sign-up", label: "Your ID" }]),
+          { id: "begin", label: "Begin" },
+        ]}
+      />
+      {/* Hero. The field is the first screen; the tracer stands on its lower edge. */}
+      {user ? (
+        <section id="start" aria-labelledby="home-title" className="bleed field today overflow-hidden">
+          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-end">
+            <div className="lg:col-span-8" data-testid="home-today">
+              <p className="text-lede">
+                {completed} of {LESSONS.length} lessons complete, {progress.xp} XP
+              </p>
+              <h1 id="home-title" className="rise-block mt-3 text-hero">
+                {completed === 0 ? "Line 1 is yours to run" : completed === LESSONS.length ? "Every line has run" : "Pick up where you stopped"}
+              </h1>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
+                  <Pointer />
+                  {completed > 0 ? "Continue learning" : "Start module 1"}
+                </ButtonLink>
+                <ButtonLink href="/playground" size="lg" variant="inverse-outline">
+                  <Terminal aria-hidden="true" /> Open playground
+                </ButtonLink>
+              </div>
+              <p className="mt-5 text-base">
+                Up next:{" "}
+                <Link href={lessonHref(nextUp.id)} className="font-bold underline underline-offset-4" data-testid="button-up-next">
+                  {nextUp.title}
+                </Link>
+              </p>
+            </div>
+            <div className="lg:col-span-4">
+              <p className="mb-3 text-sm">Your three courses, one line a lesson</p>
+              <div className="grid grid-cols-3 gap-5">
+                {catalog.map((summary) => (
+                  <Minimap key={summary.course.id} nextId={nextUp.id} modules={mapModules(summary.modules, progress)} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="band-full hero-run">
+            <section id="start" aria-labelledby="home-title" className="field hero-stage" data-field-host>
+              <LessonField rows={fieldRows(catalog)} />
+              <div className="shell-container hero-copy">
+                <TypedHeadline id="home-title" />
+                <p className="hero-lede text-lede">
+                  Three courses take you from your first <code className="font-mono">print()</code> to your own classes and
+                  generators. You learn by running the code, changing it and fixing what breaks.
                 </p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex flex-wrap gap-2.5 slide-up slide-up-4 pt-1">
-                  <ButtonLink
-                    href={`/lesson/${nextUp.id}`}
-                    size="lg"
-                    data-testid="button-start"
-                    className="pulse-ring bg-primary text-primary-fg font-semibold hover:bg-primary-hover shadow-lg shadow-primary/20"
-                  >
-                    {completed > 0 ? "Continue learning" : "Start module 1"}
-                    <ArrowRight size={16} />
+                <div className="hero-actions">
+                  <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
+                    <Pointer /> Start module 1
                   </ButtonLink>
-                  <ButtonLink href="/playground" size="lg" variant="outline" className="border-border/80 hover:border-primary/50">
-                    <Terminal size={16} className="text-primary" /> Open playground
+                  <ButtonLink href="/playground" size="lg" variant="inverse-outline">
+                    <Terminal aria-hidden="true" /> Open playground
                   </ButtonLink>
-                  {user ? null : (
-                    <CreateIdBenefitsLink />
-                  )}
                 </div>
-
-                {user ? (
-                  <div className="max-w-md slide-up slide-up-5 pt-2">
-                    <div className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="font-medium">
-                        {completed} of {LESSONS.length} lessons complete
-                      </span>
-                      <span className="text-primary font-mono font-semibold tabular-nums">
-                        {progress.xp} XP
-                      </span>
-                    </div>
-                    <Progress value={pct} label="Course progress" className="progress-shimmer" />
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-fg">
-                      <span>Up next:</span>
-                      <ButtonLink
-                        href={`/lesson/${nextUp.id}`}
-                        variant="outline"
-                        size="sm"
-                        className="h-7 px-2.5 text-xs"
-                        data-testid="button-up-next"
-                      >
-                        {nextUp.title}
-                        <ArrowRight size={13} />
-                      </ButtonLink>
-                    </div>
-                  </div>
-                ) : null}
+              </div>
+            </section>
+            <div className="hero-sheet">
+              <div className="shell-container">
+                <TraceDemo className="shadow-card" />
+                <div className="mt-4 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+                  <p>Lessons and the playground open without an account.</p>
+                  <CreateIdBenefitsLink />
+                </div>
               </div>
             </div>
-
-            {/* Right Column: Code Terminal */}
-            <div className="relative w-full lg:col-span-5 slide-up slide-up-4 flex flex-col justify-stretch lg:pt-20">
-              <TerminalTyping />
-            </div>
           </div>
+        </>
+      )}
+
+      {/* A program that types itself as you scroll, fails, and is fixed. */}
+      <section id="write" aria-labelledby="home-write" className="band-full">
+        <WriteRunFix
+          header={
+            <h2 id="home-write" className="text-headline">
+              Write it, run it, fix what breaks
+            </h2>
+          }
+        />
+      </section>
+
+      {/* The loop every lesson follows, told by the real parts. */}
+      <section id="loop" aria-labelledby="home-method" className="framed section-y">
+        <LessonLoop
+          steps={loop}
+          header={
+            <SectionHead
+              id="home-method"
+              size="xl"
+              title="Every lesson is the same loop"
+              lede="Read it, run it, change it, prove it. You always know what comes next, so the only new thing is the Python."
+            />
+          }
+        />
+      </section>
+
+      {/* The whole curriculum: a sheet per course, one line a lesson, real titles. */}
+      <section id="path" aria-labelledby="home-courses" className="band-full">
+        <div className="shell-container section-y">
+          <SectionHead
+            id="home-courses"
+            size="xl"
+            title="The whole path, seen from far away"
+            lede={`${STATS.lessons} lessons in ${STATS.modules} modules across three courses. Each line is a lesson. They are all open from the start, so begin where you need to.`}
+            action={
+              <ButtonLink href={COURSES_PATH} variant="outline" data-testid="link-home-courses">
+                All courses
+              </ButtonLink>
+            }
+          />
         </div>
+        <ol className="sheets" aria-label="Courses">
+          {catalog.map((summary, index) => (
+            <li key={summary.course.id} className="sheet field" data-course-tone={index + 1}>
+              <div className="sheet-in shell-container">
+                <div className="sheet-copy">
+                  <p className="text-lede">
+                    {summary.course.badge}, {summary.lessons} lessons, {formatStudyTime(summary.minutes)}
+                    {user && summary.completed > 0 ? `, ${summary.completed} done` : ""}
+                  </p>
+                  <h3 className="mt-3 text-headline">{summary.course.name}</h3>
+                  {summary.href ? (
+                    <ButtonLink href={summary.href} size="lg" variant="inverse" className="mt-8">
+                      <Pointer /> Open {summary.course.name}
+                    </ButtonLink>
+                  ) : null}
+                </div>
+                <ul className="mm-draw sheet-list" aria-label={`Modules in ${summary.course.name}`}>
+                  {summary.modules.map((unit) => (
+                    <li key={unit.id}>
+                      <Link href={`/module/${unit.id}`} className="sheet-row">
+                        <span className="sheet-row-title">
+                          {unit.title}
+                        </span>
+                        <Minimap heads={false} nextId={user ? nextUp.id : undefined} modules={mapModules([unit], progress, !user)} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* ── Highlights grid with staggered entrance + hover lift ── */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 stagger-grid">
-        {HIGHLIGHTS.map(({ icon: Icon, title, body }) => (
-          <Card
-            key={title}
-            className="space-y-2 hover-lift card-glow-top p-5 sm:p-6 border-border/80 hover:border-primary/40"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-              <Icon size={18} />
-            </div>
-            <h2 className="text-md font-bold text-fg pt-1">{title}</h2>
-            <p className="text-xs leading-relaxed text-muted-fg">{body}</p>
-          </Card>
-        ))}
-      </section>
-
-      {/* ── The course modules ── */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-3 slide-up">
-          <div>
-            <h2 className="text-2xl font-extrabold gradient-heading">The Course Syllabus</h2>
-            <p className="mt-1 text-sm text-muted-fg">
-              Work through it in order, or jump to whatever you need.
-            </p>
-          </div>
-          <ButtonLink href="/course" variant="outline" size="sm">
-            Full outline <ArrowRight size={15} />
+      {/* The counts, as one sentence you can check, lit word by word. */}
+      <section id="numbers" aria-labelledby="home-numbers" className="framed statement">
+        <h2 id="home-numbers" className="sr-only">
+          The courses in numbers
+        </h2>
+        <p className="statement-words text-headline">
+          {statement.split(" ").map((word, index) => (
+            <span key={index} style={{ "--i": index } as CSSProperties}>
+              {word}{" "}
+            </span>
+          ))}
+        </p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <ButtonLink href={LAB_PATH} variant="outline" size="lg" data-testid="link-home-lab">
+            Open the Lab
+          </ButtonLink>
+          <ButtonLink href="/quizzes" variant="outline" size="lg" data-testid="link-home-quizzes">
+            Browse quizzes
           </ButtonLink>
         </div>
+      </section>
 
-        <ol className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3 stagger-grid">
-          {MODULES.map((courseModule, index) => {
-            const doneCount = courseModule.lessons.filter(
-              (lesson) => progress.lessons[lesson.id]?.completed,
-            ).length;
-            return (
-              <li key={courseModule.id}>
-                <Link
-                  href={`/module/${courseModule.id}`}
-                  className="block h-full"
-                >
-                  <Card className="hover-lift card-glow-top flex h-full flex-col justify-between space-y-0 p-5 sm:p-6 border-border/80 hover:border-primary/45">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Badge tone="primary">Module {index + 1}</Badge>
-                        <span className="text-xs text-muted-fg tabular-nums font-medium">
-                          {doneCount}/{courseModule.lessons.length} lessons
-                        </span>
-                      </div>
-                      <h3 className="font-bold text-base text-fg">{courseModule.title}</h3>
-                      <p className="text-xs leading-relaxed text-muted-fg">
-                        {courseModule.blurb}
-                      </p>
-                    </div>
-                    <Progress
-                      className="mt-5 progress-shimmer"
-                      value={(doneCount / courseModule.lessons.length) * 100}
-                      label={`${courseModule.title} progress`}
-                    />
-                  </Card>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+      {/* Seasons and certificates: the real rules, no sample boards. */}
+      <section id="worth" aria-labelledby="home-seasons" className="framed section-y grid split gap-y-14 lg:items-start">
+        <div className="lg:pr-(--split-room)">
+          <SectionHead
+            id="home-seasons"
+            size="xl"
+            title="What counts, and what it is worth"
+            lede={`XP is paid once for verified learning: lessons, quizzes and exams. A season lasts ${SEASON_MONTHS} months and each course keeps its own board.`}
+          />
+          <ButtonLink href="/leaderboard" variant="outline" className="mt-6" data-testid="link-home-leaderboard">
+            See the leaderboard
+          </ButtonLink>
+          <table className="mt-8 w-full text-base">
+            <caption className="sr-only">XP for each kind of verified learning</caption>
+            <tbody>
+              {xpRows.map((row) => (
+                <tr key={row.what} className="border-t border-border-subtle last:border-b">
+                  <th scope="row" className="py-3 pr-4 text-left font-normal text-foreground">
+                    {row.what}
+                  </th>
+                  <td className="py-3 text-right font-semibold whitespace-nowrap tabular-nums">{row.xp}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <figure>
+          {/* A specimen of the certificate: the real fields, plainly marked as a sample. */}
+          <div
+            className="flex min-h-80 w-full flex-col justify-between gap-8 rounded-lg border border-highlight-border bg-highlight-subtle p-6 sm:aspect-[7/5] sm:p-10"
+            aria-hidden="true"
+          >
+            <div className="flex items-start justify-between gap-6">
+              <p className="text-lede font-semibold">{catalog[0].course.name}</p>
+              <p className="font-note text-highlight-text">sample</p>
+            </div>
+            <div>
+              <p className="text-base text-muted-foreground">This certifies that</p>
+              <p className="signed text-headline">Your name here</p>
+              <p className="mt-2 max-w-md text-base leading-relaxed">completed the course and scored 80% or more on its final exam.</p>
+            </div>
+            <div className="flex items-end justify-between gap-6 text-sm">
+              <p className="text-muted-foreground">Issued once, with a code anyone can look up</p>
+              <Minimap
+                className="w-16"
+                style={{ "--mm-ink": "var(--highlight)", "--mm-h": "0.1875rem", "--mm-gap": "0.125rem" } as CSSProperties}
+                modules={mapModules(catalog[0].modules, progress, true)}
+              />
+            </div>
+          </div>
+          <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-base">
+            <span className="text-muted-foreground">
+              Score 80% or more on a course final and the certificate is issued in your name.
+            </span>
+            <Link href="/certificate/verify" className="tap inline-flex items-center font-semibold underline underline-offset-4">
+              Check a certificate
+            </Link>
+          </figcaption>
+        </figure>
       </section>
 
       {/* Signed-out visitors only: once you have an ID, the pitch is noise. */}
@@ -220,52 +375,46 @@ export default async function HomePage() {
         <section
           id="why-sign-up"
           tabIndex={-1}
-          className="scroll-mt-20 rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-card to-violet-500/10 p-5 sm:p-8 slide-up relative overflow-hidden card-glow-top"
+          aria-labelledby="home-id"
+          className="section-y scroll-mt-20 border-t border-border"
         >
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                Free learner ID
-              </p>
-              <h2 className="mt-1 text-2xl font-extrabold gradient-heading">What an ID Gets You</h2>
-              <p className="mt-1 max-w-2xl text-sm text-muted-fg leading-relaxed">
-                Store your files, save lesson and exercise progress, keep quiz
-                marks, use review tools, collect XP and continue on another
-                device. The course itself stays open without an account.
-              </p>
-            </div>
-            <ButtonLink
-              href="/signup"
-              data-testid="button-signup-benefits"
-              className="pulse-ring"
-            >
-              Create a free ID <ArrowRight size={16} />
-            </ButtonLink>
-          </div>
-          <div className="mt-6">
+          <SectionHead
+            id="home-id"
+            size="xl"
+            title="What an ID gets you"
+            lede="Your progress, quiz marks and files stay with you on any device. The course itself is open without an account."
+            action={
+              <ButtonLink href="/signup" size="lg" data-testid="button-signup-benefits">
+                <Pointer /> Create a free ID
+              </ButtonLink>
+            }
+          />
+          <div className="mt-12">
             <SignupBenefits />
           </div>
         </section>
       )}
 
-      {/* Bottom CTA with animated gradient border */}
-      <section className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8 gradient-border-spin rounded-xl slide-up card-glow-top">
-        <div>
-          <h2 className="text-xl font-extrabold gradient-heading">Ready to be tested?</h2>
-          <p className="mt-1 max-w-xl text-sm text-muted-fg leading-relaxed">
-            Quizzes are front and center, featuring {STATS.questions}{" "}
-            questions across lesson checks, six module exams and a {30}-question
-            final drawn from the whole bank.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/practice" variant="outline">
-            <Code2 size={16} className="text-primary" /> Coding practice
-          </ButtonLink>
-          <ButtonLink href="/quizzes" variant="outline">
-            Browse quizzes
-          </ButtonLink>
-          <ButtonLink href="/exam/final" className="bg-primary text-primary-fg font-semibold hover:bg-primary-hover shadow-md shadow-primary/20">Final exam</ButtonLink>
+      {/* Close: the pointer grows until it is the screen. The words underneath are the same words, in the page's ink. */}
+      <section id="begin" aria-labelledby="home-close" className="band-full flood">
+        <div className="flood-stage">
+          <div className="flood-layer" aria-hidden="true">
+            <p className="text-close">{closing}</p>
+          </div>
+          <div className="flood-layer flood-over field">
+            <h2 id="home-close" className="text-close">
+              {closing}
+            </h2>
+            <div className="flood-actions">
+              <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-close-start">
+                <Pointer />
+                {user && completed > 0 ? "Continue" : "Start lesson one"}
+              </ButtonLink>
+              <ButtonLink href={COURSES_PATH} size="lg" variant="inverse-outline">
+                All courses
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       </section>
     </div>

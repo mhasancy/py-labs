@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { LESSONS } from "../../src/content";
+import { lessonHref } from "../../src/lib/lesson-url";
 import {
   fillFullName,
   GOOD_PASSWORD,
@@ -35,12 +36,13 @@ test("a new ID needs only a username, a name and a password", async ({
   const username = uniqueUsername("fresh");
   await signUp(page, username, GOOD_PASSWORD, "Olivia Brown");
 
-  // Signup lands on /account rather than the dashboard, because a brand new ID
-  // has no way back in and that is the moment to say so.
-  await expect(page).toHaveURL(/\/account/);
+  // Signup lands on the dashboard, where the first lesson is the next step and
+  // the missing way back in is one line.
+  await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole("main").getByTestId("text-no-recovery")).toContainText(
     /No recovery method configured/i,
   );
+  await page.goto("/account");
   await expect(page.getByTestId("text-account-username")).toContainText(
     `@${username}`,
   );
@@ -52,35 +54,38 @@ test("a new ID needs only a username, a name and a password", async ({
   await expect(page.getByTestId("text-account-email")).not.toContainText(
     /pylabs\.local|accounts\.invalid/,
   );
-  const accountTrigger = page.getByRole("button", { name: "Account menu for Olivia Brown" });
+  const accountTrigger = page.getByRole("button", { name: "Account menu for O Olivia Brown" });
   await expect(accountTrigger).toBeVisible();
 
   // Dashboard and profile live in the account dropdown at every viewport.
   await accountTrigger.click();
   const accountMenu = page.getByRole("menu");
   await expect(accountMenu.getByRole("menuitem", { name: "Dashboard", exact: true })).toBeVisible();
-  await expect(accountMenu.getByRole("menuitem", { name: "Account & Profile", exact: true })).toBeVisible();
-  await expect(accountMenu.getByRole("menuitem", { name: "My Drive", exact: true })).toBeVisible();
+  for (const name of ["XP and level", "Certificates", "Account", "Files"]) {
+    await expect(accountMenu.getByRole("menuitem", { name, exact: true })).toBeVisible();
+  }
   await accountMenu.getByRole("menuitem", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  // The desktop primary links collapse into a smaller resource drawer on mobile.
+  // The desktop top level collapses into the mobile menu below lg; signed in,
+  // the menu also carries the profile pages.
   if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    for (const testId of ["link-practice", "link-playground", "link-drive"]) {
+    for (const testId of ["link-courses", "link-lab", "link-quizzes", "link-leaderboard", "link-playground"]) {
       await expect(page.getByTestId(testId)).toBeVisible();
     }
   } else {
     await page.getByTestId("button-menu").click();
     const menu = page.getByTestId("menu-panel");
-    await expect(menu.getByRole("link", { name: "Course", exact: true })).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Quizzes", exact: true })).toBeVisible();
+    for (const name of ["Courses", "Lab", "Quiz", "Files"]) {
+      await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    }
   }
 
   await page.goto("/");
   const upNext = page.getByTestId("button-up-next");
   // A learner with no progress is pointed at the first lesson of the course.
   await expect(upNext).toContainText(LESSONS[0].title);
-  await expect(upNext).toHaveAttribute("href", `/lesson/${LESSONS[0].id}`);
+  await expect(upNext).toHaveAttribute("href", lessonHref(LESSONS[0].id));
 });
 
 test("a username cannot be claimed twice, in any case", async ({ page }) => {
@@ -164,8 +169,8 @@ test("a refused sign-up keeps every field, and the retry goes through", async ({
   const free = uniqueUsername("freed");
   await page.getByTestId("input-username").fill(free);
   await page.getByTestId("button-submit-auth").click();
-  // A new ID lands on Account, which carries the recovery-method notice.
-  await page.waitForURL(/\/account/);
+  // A new ID lands on the dashboard, which carries the recovery-method notice.
+  await page.waitForURL(/\/dashboard/);
   await expect(page.getByTestId("text-no-recovery")).toBeVisible();
 });
 
@@ -267,6 +272,7 @@ test("a recovery number can be saved, masked and removed again", async ({
 
 test("a number that is not a number is refused", async ({ page }) => {
   await signUp(page, uniqueUsername("badphone"), GOOD_PASSWORD);
+  await page.goto("/account");
   await page.getByTestId("input-phone").fill("not a phone at all");
   await page.getByTestId("button-save-phone").click();
   await expect(page.getByTestId("text-phone-status")).toContainText(

@@ -42,6 +42,7 @@ Run the gates that match your change. The full list is in AGENTS.md, [Release an
 - `vp lint` (Oxlint) must report zero warnings. The type-aware promise rules in the `lint` block of `vite.config.ts` (`no-floating-promises`, `no-misused-promises`, `await-thenable`, `require-await`) catch a missing `await` on the async data layer.
 - The coverage gate requires 70% lines, functions and statements, 60% branches and 95% for every metric in the password module. Do not lower thresholds or exclude files to pass; see [COVERAGE_POLICY.md](../docs/COVERAGE_POLICY.md).
 - `pnpm test:security` and `pnpm test:integration` run named file lists in `package.json`. Add a new security or integration test file to that list, or CI will not run it in that gate.
+- UI colour comes only from the tokens in `src/app/globals.css`, used as described in `docs/DESIGN_SYSTEM.md` (Rules for agents). `tests/theme-tokens.test.ts` fails on a colour value, a Tailwind default-palette class, an opacity modifier on a colour token, a `dark:` colour class or a pixel text size.
 - No formatter is configured. `.editorconfig` sets UTF-8, LF line endings, final newlines and indentation for editors; beyond that, match the surrounding style and do not reformat lines your change does not touch.
 
 ## Where things go

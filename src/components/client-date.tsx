@@ -114,18 +114,14 @@ export function ClientDate({
       <time
         dateTime={new Date(stamp).toISOString()}
         suppressHydrationWarning
-        className={cn("inline-flex flex-col text-left leading-tight", className)}
+        className={cn("inline-flex flex-col text-left text-sm", className)}
       >
-        {timePart ? (
-          <span className="font-medium text-fg/90">
-            {prefix}
-            {timePart}
-          </span>
-        ) : null}
-        <span className="text-2xs text-muted-fg">
+        <span className="text-muted-foreground">
+          {prefix}
           {datePart}
           {suffix}
         </span>
+        {timePart ? <span className="text-xs text-foreground">{timePart}</span> : null}
       </time>
     );
   }

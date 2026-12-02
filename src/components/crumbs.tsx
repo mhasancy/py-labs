@@ -1,12 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { headers } from "next/headers";
-import { ChevronRight } from "lucide-react";
 import { canonicalUrl, serializeJsonLd } from "@/lib/seo";
 
 export async function Crumbs({
   items,
 }: {
-  items: { label: string; href?: string }[];
+  items: { label: string; href?: string; testId?: string }[];
 }) {
   // Middleware mints a per-response CSP nonce; without it this script is
   // blocked in production and the rich result silently disappears.
@@ -32,28 +31,28 @@ export async function Crumbs({
       nonce={nonce}
       dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
     />
-    <nav
-      aria-label="Breadcrumb"
-      className="mb-5 flex flex-wrap items-center gap-1 text-sm"
-    >
+    <nav aria-label="Breadcrumb" className="crumbs flex flex-wrap items-center gap-x-2 text-sm">
       {items.map((item, index) => (
-        <span
-          key={`${item.label}-${index}`}
-          className="flex items-center gap-1"
-        >
-          {index > 0 ? (
-            <ChevronRight size={14} className="text-muted-fg" />
-          ) : null}
+        <span key={`${item.label}-${index}`} className="flex items-center gap-x-2">
           {item.href ? (
             <Link
               href={item.href}
-              className="text-muted-fg hover:text-fg hover:underline"
+              data-testid={item.testId}
+              className="text-link inline-flex min-h-8 items-center text-muted-foreground hover:text-foreground"
             >
               {item.label}
             </Link>
           ) : (
-            <span className="font-medium">{item.label}</span>
+            <span aria-current="page" className="inline-flex min-h-8 items-center font-medium">
+              {item.label}
+            </span>
           )}
+          {/* After its item, so a wrapped line never starts with the slash. */}
+          {index < items.length - 1 ? (
+            <span aria-hidden="true" className="text-muted-foreground">
+              /
+            </span>
+          ) : null}
         </span>
       ))}
     </nav>

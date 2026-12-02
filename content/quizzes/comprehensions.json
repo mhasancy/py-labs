@@ -3,213 +3,179 @@
   "questions": [
     {
       "id": "comprehensions-q1",
-      "q": "What does [n * 2 for n in [1, 2]] produce?",
+      "q": "What does this print?<pre>print([n + 1 for n in [1, 2, 3]])</pre>",
       "options": [
-        "[1, 2]",
-        "[2, 4]",
-        "(2, 4)",
-        "{2, 4}"
+        "[1, 2, 3]",
+        "[2, 3, 4]",
+        "[3, 4, 5]",
+        "6"
       ],
       "answer": 1,
-      "explain": "The expression doubles each item and square brackets create a list.",
+      "explain": "The expression n + 1 runs for every item, so each number goes up by one.",
       "difficulty": "easy",
-      "kind": "concept"
+      "kind": "predict-output"
     },
     {
       "id": "comprehensions-q2",
-      "q": "Where does an if filter go in a list comprehension?",
+      "q": "What does a list comprehension do to the list it loops over?",
       "options": [
-        "Before the opening bracket",
-        "After the for part",
-        "Inside print() only",
-        "It cannot be used"
+        "It changes that list in place",
+        "It empties that list",
+        "It leaves it unchanged and builds a new list",
+        "It sorts it first"
       ],
-      "answer": 1,
-      "explain": "A filter follows the for clause, such as [n for n in values if n > 0].",
+      "answer": 2,
+      "explain": "A comprehension reads the source and creates a separate new list; the original stays as it was.",
       "difficulty": "easy",
       "kind": "concept"
     },
     {
       "id": "comprehensions-q3",
-      "q": "Which brackets create a set comprehension?",
+      "q": "What does this print?<pre>words = ['hi', 'hello', 'hey']\nprint([w for w in words if len(w) == 3])</pre>",
       "options": [
-        "[]",
-        "()",
-        "{}",
-        "<>"
+        "['hi']",
+        "['hello']",
+        "[3]",
+        "['hey']"
       ],
-      "answer": 2,
-      "explain": "Curly braces with one expression create a set comprehension.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "answer": 3,
+      "explain": "Only hey has exactly three letters, so it is the only item kept by the filter.",
+      "difficulty": "easy",
+      "kind": "predict-output"
     },
     {
       "id": "comprehensions-q4",
-      "q": "What does this print?<pre>numbers = [1, 2, 3]\nprint([n + 1 for n in numbers])</pre>",
-      "options": [
-        "[2, 3, 4]",
-        "[1, 2, 3]",
-        "[1, 4, 9]",
-        "(2, 3, 4)"
-      ],
-      "answer": 0,
-      "explain": "The expression adds one to each item and produces a new list.",
+      "q": "True or false: {} creates an empty set.",
+      "answer": false,
+      "explain": "Empty curly braces make an empty dictionary. Use set() for an empty set.",
       "difficulty": "easy",
-      "kind": "predict-output"
+      "kind": "true-false"
     },
     {
       "id": "comprehensions-q5",
-      "q": "What does this print?<pre>numbers = [1, 2, 3, 4]\nprint([n for n in numbers if n % 2 == 0])</pre>",
+      "q": "Which line builds a dictionary from each name to its length?",
       "options": [
-        "[2, 4]",
-        "[1, 3]",
-        "[1, 2, 3, 4]",
-        "[0, 2, 4]"
+        "{name: len(name) for name in names}",
+        "[name: len(name) for name in names]",
+        "{name, len(name) for name in names}",
+        "{for name in names: len(name)}"
       ],
       "answer": 0,
-      "explain": "The filter keeps values whose remainder after division by 2 is zero.",
+      "explain": "A dictionary comprehension uses curly braces and a key: value pair before the for clause.",
       "difficulty": "easy",
-      "kind": "predict-output"
+      "kind": "syntax"
     },
     {
       "id": "comprehensions-q6",
-      "q": "What does this print?<pre>pairs = [(n, letter) for n in [1, 2] for letter in ['a', 'b']]\nprint(pairs)</pre>",
+      "q": "What does this print?<pre>marks = [40, 75, 52]\nprint(['ok' if m >= 50 else 'low' for m in marks])</pre>",
       "options": [
-        "[(1, 'a'), (2, 'b')]",
-        "[(1, 2), ('a', 'b')]",
-        "[(1, 'b'), (2, 'a')]",
-        "[(1, 'a'), (1, 'b'), (2, 'a'), (2, 'b')]"
+        "['ok', 'ok']",
+        "['low', 'ok', 'ok']",
+        "['low', 'ok']",
+        "['ok', 'low', 'ok']"
       ],
-      "answer": 3,
-      "explain": "For each number, the rightmost loop runs through both letters.",
+      "answer": 1,
+      "explain": "A conditional expression at the front picks a value for every item, so the result has three labels.",
       "difficulty": "medium",
       "kind": "predict-output"
     },
     {
       "id": "comprehensions-q7",
-      "q": "Which line is the bug if you want a dictionary comprehension mapping each word to its length?",
+      "q": "This should keep every reading but turn negatives into 0. Which part is the bug?<pre>readings = [3, -1, 5]\nclean = [r for r in readings if r >= 0 else 0]</pre>",
       "options": [
-        "lengths = {word: len(word) for word in words}",
-        "lengths = [word: len(word) for word in words]",
-        "print({word: len(word) for word in words})",
-        "lengths = {word: len(word) for word in words if word}"
+        "readings = [3, -1, 5]",
+        "The if ... else is at the end of the comprehension",
+        "The square brackets should be curly braces",
+        "There is no bug"
       ],
       "answer": 1,
-      "explain": "Square brackets cannot contain a key: value pair in a comprehension; use braces for a dictionary.",
+      "explain": "A filter at the end cannot have an else. The choice must come first: [r if r >= 0 else 0 for r in readings].",
       "difficulty": "medium",
       "kind": "spot-the-bug"
     },
     {
       "id": "comprehensions-q8",
-      "q": "Which expression creates a generator expression?",
+      "q": "Which of these build a set? Choose all that apply.",
       "options": [
-        "[n * 10 for n in range(3)]",
-        "{n * 10 for n in range(3)}",
-        "(n * 10 for n in range(3))",
-        "<n * 10 for n in range(3)>"
+        "{x for x in items}",
+        "{}",
+        "set()",
+        "{x: 1 for x in items}",
+        "{1, 2, 3}"
       ],
-      "answer": 2,
-      "explain": "Parentheses around the expression and for clause create a generator expression.",
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "A set comprehension, set() and braces with plain values make sets. Empty braces and key: value pairs make dictionaries.",
       "difficulty": "medium",
-      "kind": "syntax"
+      "kind": "multi-select"
     },
     {
       "id": "comprehensions-q9",
-      "q": "What does this print?<pre>words = ['ant', 'bee', 'ant']\nprint(sorted({word[0] for word in words}))</pre>",
-      "options": [
-        "['a', 'a', 'b']",
-        "{'a', 'b'}",
-        "['a', 'b']",
-        "['ant', 'bee']"
+      "q": "Fill the blank so the program prints [4, 16].",
+      "code": "nums = [1, 2, 3, 4]\nprint([n * n for n in nums ____ n % 2 == 0])",
+      "answer": [
+        "if"
       ],
-      "answer": 2,
-      "explain": "A set comprehension removes the duplicate 'a', and sorted() makes the display order predictable.",
-      "difficulty": "hard",
-      "kind": "predict-output"
+      "output": "[4, 16]",
+      "explain": "An if at the end keeps only the even numbers, which are then squared.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
     },
     {
       "id": "comprehensions-q10",
-      "q": "What does this print?<pre>steps = (n * 10 for n in range(3))\nprint(list(steps))</pre>",
+      "q": "What does this print?<pre>print([f'{a}{b}' for a in 'xy' for b in '12'])</pre>",
       "options": [
-        "[10, 20, 30]",
-        "(0, 10, 20)",
-        "[0, 1, 2]",
-        "[0, 10, 20]"
+        "['x1', 'y2']",
+        "['x1', 'y1', 'x2', 'y2']",
+        "['x1', 'x2', 'y1', 'y2']",
+        "['xy12']"
       ],
-      "answer": 3,
-      "explain": "The generator makes 0, 10, and 20 as list() consumes it.",
-      "difficulty": "hard",
+      "answer": 2,
+      "explain": "The first for is the outer loop, so each letter is paired with every digit before moving to the next letter.",
+      "difficulty": "medium",
       "kind": "predict-output"
     },
     {
       "id": "comprehensions-q11",
-      "q": "Which statement best characterizes the core invariant of Comprehensions?",
-      "options": [
-        "Valid conceptual rule for comprehensions (Option A)",
-        "Alternative rule for comprehensions (Option B)",
-        "Secondary property of comprehensions (Option C)",
-        "Standard behavior in comprehensions (Option D)"
+      "q": "Put the lines in order so the program prints {'a': 2, 'b': 1}.",
+      "lines": [
+        "text = 'aba'",
+        "letters = sorted(set(text))",
+        "counts = {ch: text.count(ch) for ch in letters}",
+        "print(counts)"
       ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "output": "{'a': 2, 'b': 1}",
+      "explain": "The text must exist before its letters are found, and the letters before the dictionary that counts them.",
+      "difficulty": "hard",
+      "kind": "order-lines"
     },
     {
       "id": "comprehensions-q12",
-      "q": "Which statement best characterizes the core invariant of Comprehensions?",
-      "options": [
-        "Valid conceptual rule for comprehensions (Option A)",
-        "Alternative rule for comprehensions (Option B)",
-        "Secondary property of comprehensions (Option C)",
-        "Standard behavior in comprehensions (Option D)"
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print([x * 2 for x in range(3)])",
+          "output": "[0, 2, 4]"
+        },
+        {
+          "code": "print([x for x in range(6) if x % 3 == 0])",
+          "output": "[0, 3]"
+        },
+        {
+          "code": "print({x % 2 for x in range(5)})",
+          "output": "{0, 1}"
+        },
+        {
+          "code": "print({x: x * x for x in range(1, 3)})",
+          "output": "{1: 1, 2: 4}"
+        }
       ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "comprehensions-q13",
-      "q": "Which statement best characterizes the core invariant of Comprehensions?",
-      "options": [
-        "Valid conceptual rule for comprehensions (Option A)",
-        "Alternative rule for comprehensions (Option B)",
-        "Secondary property of comprehensions (Option C)",
-        "Standard behavior in comprehensions (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "comprehensions-q14",
-      "q": "Which statement best characterizes the core invariant of Comprehensions?",
-      "options": [
-        "Valid conceptual rule for comprehensions (Option A)",
-        "Alternative rule for comprehensions (Option B)",
-        "Secondary property of comprehensions (Option C)",
-        "Standard behavior in comprehensions (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "comprehensions-q15",
-      "q": "Which statement best characterizes the core invariant of Comprehensions?",
-      "options": [
-        "Valid conceptual rule for comprehensions (Option A)",
-        "Alternative rule for comprehensions (Option B)",
-        "Secondary property of comprehensions (Option C)",
-        "Standard behavior in comprehensions (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "explain": "The first doubles 0 to 2, the second keeps multiples of three, the set collapses remainders to {0, 1}, and the dictionary maps 1 and 2 to their squares.",
+      "difficulty": "hard",
+      "kind": "match-output"
     }
   ]
 }

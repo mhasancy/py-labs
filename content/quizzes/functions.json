@@ -30,20 +30,6 @@
       "kind": "concept"
     },
     {
-      "id": "functions-q3",
-      "q": "What does return do in a function?",
-      "options": [
-        "Repeats the function",
-        "Sends a value back to the caller",
-        "Prints every variable",
-        "Creates a module"
-      ],
-      "answer": 1,
-      "explain": "return ends the function's work and provides a result to the calling code.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
       "id": "functions-q4",
       "q": "What does this print?<pre>def greet():\n    print('Hi')\n\ngreet()</pre>",
       "options": [
@@ -70,6 +56,14 @@
       "explain": "The function returns the sum of its two arguments, and print displays that returned value.",
       "difficulty": "easy",
       "kind": "predict-output"
+    },
+    {
+      "id": "functions-q16",
+      "q": "True or false: a function without a return statement gives back None.",
+      "answer": true,
+      "explain": "When a function ends without returning a value, Python returns None for it.",
+      "difficulty": "easy",
+      "kind": "true-false"
     },
     {
       "id": "functions-q6",
@@ -114,102 +108,74 @@
       "kind": "syntax"
     },
     {
-      "id": "functions-q9",
-      "q": "What does this print?<pre>def split_pair():\n    return 'left', 'right'\n\na, b = split_pair()\nprint(b)</pre>",
+      "id": "functions-q17",
+      "q": "Which statements about return are true? Choose all that apply.",
       "options": [
-        "left",
-        "right",
-        "('left', 'right')",
-        "An error"
+        "It ends the function straight away",
+        "It prints the value on the screen",
+        "It can send back several values as a tuple",
+        "A function can have more than one return",
+        "It must be the first line of the function"
       ],
-      "answer": 1,
-      "explain": "Returning two values makes a tuple that can be unpacked into a and b.",
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "return ends the call and hands a value back, which can be a tuple of several values, and different branches can each have their own return. It does not print anything and can go anywhere in the body.",
+      "difficulty": "medium",
+      "kind": "multi-select"
+    },
+    {
+      "id": "functions-q18",
+      "q": "Fill the blank so the program prints 10.",
+      "code": "def double(n):\n    ____ n * 2\n\nprint(double(5))",
+      "answer": [
+        "return"
+      ],
+      "output": "10",
+      "explain": "return hands n * 2 back to the caller, and print shows the returned value.",
+      "difficulty": "medium",
+      "kind": "fill-blank"
+    },
+    {
+      "id": "functions-q19",
+      "q": "Put the lines in order so the program prints 9.",
+      "lines": [
+        "def square(n):",
+        "    return n * n",
+        "result = square(3)",
+        "print(result)"
+      ],
+      "output": "9",
+      "explain": "The function must be defined before it is called, its body is indented, and the result is printed after the call.",
       "difficulty": "hard",
-      "kind": "predict-output"
+      "kind": "order-lines"
     },
     {
-      "id": "functions-q10",
-      "q": "Which description best fits a docstring?",
-      "options": [
-        "A short string explaining what a function does",
-        "A variable passed to a function",
-        "The final value from return",
-        "A list of imported modules"
+      "id": "functions-q20",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "def f():\n    return 5\nprint(f())",
+          "output": "5"
+        },
+        {
+          "code": "def f():\n    print(5)\nx = f()\nprint(x)",
+          "output": "5\nNone"
+        },
+        {
+          "code": "def f(a, b):\n    return b, a\nprint(f(1, 2))",
+          "output": "(2, 1)"
+        },
+        {
+          "code": "def f(n):\n    return n\n    print('done')\nprint(f(7))",
+          "output": "7"
+        }
       ],
-      "answer": 0,
-      "explain": "A docstring is a string placed under a definition to describe the function's purpose.",
+      "explain": "A returned value can be printed, a function that only prints returns None, two returned values form a tuple, and nothing after return runs.",
       "difficulty": "hard",
-      "kind": "concept"
-    },
-    {
-      "id": "functions-q11",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "functions-q12",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 1,
-      "explain": "Option B accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "functions-q13",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 2,
-      "explain": "Option C accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "functions-q14",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 3,
-      "explain": "Option D accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
-    },
-    {
-      "id": "functions-q15",
-      "q": "Which statement best characterizes the core invariant of Functions?",
-      "options": [
-        "Valid conceptual rule for functions (Option A)",
-        "Alternative rule for functions (Option B)",
-        "Secondary property of functions (Option C)",
-        "Standard behavior in functions (Option D)"
-      ],
-      "answer": 0,
-      "explain": "Option A accurately describes the language semantics and data model invariant.",
-      "difficulty": "medium",
-      "kind": "concept"
+      "kind": "match-output"
     }
   ]
 }

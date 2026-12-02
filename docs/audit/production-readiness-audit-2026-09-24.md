@@ -1,4 +1,4 @@
-# Production-readiness and security audit — 2026-09-24
+# Production-readiness and security audit, 2026-09-24
 
 Static audit of `production-hardening` at `08526b3`, followed by Phase 1
 remediation on `claude/tender-wozniak-d47myk`. Learner names and addresses

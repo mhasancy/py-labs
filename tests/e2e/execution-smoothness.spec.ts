@@ -18,6 +18,8 @@ type ObservedWindow = Window & { __finishExecutionObservation?: () => PaintObser
 
 async function replaceSource(scope: Locator, source: string) {
   const editor = scope.locator(".CodeMirror");
+  // Snippet editors are built only when near the screen (buildWhenNear).
+  await scope.scrollIntoViewIfNeeded();
   await expect(editor).toBeVisible();
   await editor.evaluate((element, value) => {
     const host = element as HTMLElement & { CodeMirror: { setValue: (code: string) => void } };
@@ -85,6 +87,9 @@ async function finishObservation(page: Page, testInfo: TestInfo) {
   return metrics;
 }
 
+/** The whole transcript; the terminal does not draw the newline that ends it. */
+const printed = async (output: Locator) => (await output.textContent())?.trimEnd();
+
 test("Playground batches a large transcript and keeps input ordering and the output node", async ({ page }, testInfo) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await page.goto("/playground");
@@ -92,16 +97,16 @@ test("Playground batches a large transcript and keeps input ordering and the out
   await replaceSource(workspace, 'print("PREVIOUS OUTPUT")\n');
   await workspace.getByTestId("button-run").click();
   const output = workspace.getByTestId("text-output");
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe("PREVIOUS OUTPUT\n");
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe("PREVIOUS OUTPUT");
   await expect(workspace.getByTestId("button-run")).toBeEnabled();
   await replaceSource(workspace, `${BURST_SOURCE}name = input("Name: ")\nprint("Hello", name)\n`);
   await observeOutput(output);
   await workspace.getByTestId("button-run").click();
   await expect.poll(() => workspace.getByTestId("text-input-prompt").textContent(), { timeout: PYTHON_TIMEOUT }).toBe("Name: ");
-  await expect.poll(() => output.textContent()).toBe(`${BURST_OUTPUT}Name: `);
+  await expect.poll(() => printed(output)).toBe(`${BURST_OUTPUT}Name:`);
   await workspace.getByTestId("input-answer").fill("Ada");
-  await workspace.getByTestId("button-answer").click();
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe(`${BURST_OUTPUT}Name: Ada\nHello Ada\n`);
+  await workspace.getByTestId("input-answer").press("Enter");
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe(`${BURST_OUTPUT}Name: Ada\nHello Ada`);
   await expect(workspace.getByTestId("button-run")).toBeEnabled();
   await finishObservation(page, testInfo);
 });
@@ -113,28 +118,31 @@ test("lesson code cards preserve their output node and publish an exact large tr
   await replaceSource(card, 'print("LESSON PREVIOUS")\n');
   await card.getByTestId("button-run").click();
   const output = card.getByTestId("text-output");
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe("LESSON PREVIOUS\n");
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe("LESSON PREVIOUS");
   await expect(card.getByTestId("button-run")).toBeEnabled();
   await replaceSource(card, BURST_SOURCE);
   await observeOutput(output);
   await card.getByTestId("button-run").click();
-  await expect.poll(() => output.textContent(), { timeout: PYTHON_TIMEOUT }).toBe(BURST_OUTPUT);
+  await expect.poll(() => printed(output), { timeout: PYTHON_TIMEOUT }).toBe(BURST_OUTPUT.trimEnd());
   await expect(card.getByTestId("button-run")).toBeEnabled();
   await expect(card.getByTestId("button-stop")).toBeDisabled();
   await finishObservation(page, testInfo);
 });
 
-test("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
+// The lesson page no longer hosts a practice exercise (owner decision
+// 2026-11-27: practice lives in the Lab). Move this check to a Lab task once a
+// fixture can unlock a module's Lab (every lesson complete, every quiz verified).
+test.fixme("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await signUp(page, uniqueUsername("smoothsave"), GOOD_PASSWORD);
-  await page.goto("/lesson/first-program");
-  const exercise = page.locator("#exercise-first-program");
-  const source = 'print("red", "green", "blue", sep=" | ")\n# ASYNC_EXECUTION_UI\n';
+  await page.goto("/lesson/variables-constants");
+  const exercise = page.locator("#exercise-variables-constants");
+  const source = 'first = "sun"\nsecond = "moon"\nfirst, second = second, first\nprint(first, second)\n# ASYNC_EXECUTION_UI\n';
   await replaceSource(exercise, source);
   let release: () => void = () => {};
   const pendingDelivery = new Promise<void>((resolve) => { release = resolve; });
   let persisted = false;
-  await page.route("**/lesson/first-program", async (route) => {
+  await page.route("**/lesson/variables-constants", async (route) => {
     const request = route.request();
     if (request.method() !== "POST" || !request.headers()["next-action"] || !request.postData()?.includes("ASYNC_EXECUTION_UI")) {
       await route.continue(); return;
@@ -151,7 +159,7 @@ test("an exercise is runnable while its completed result is still being saved", 
     await expect.poll(() => persisted, { timeout: 30_000 }).toBe(true);
     await expect(exercise.getByTestId("button-check")).toBeEnabled();
     await expect(exercise.getByTestId("button-stop")).toBeDisabled();
-    await expect.poll(() => exercise.getByTestId("text-output").textContent()).toBe("red | green | blue\n");
+    await expect.poll(() => exercise.getByTestId("text-output").textContent()).toBe("Indented correctly\n");
     // A second execution must not wait behind a pending save of the first one.
     await replaceSource(exercise, 'print("SECOND EXECUTION")\n');
     await exercise.getByTestId("button-check").click();
@@ -163,12 +171,9 @@ test("an exercise is runnable while its completed result is still being saved", 
   }
 });
 
-test("a large lesson snippet keeps editor DOM bounded and its last line reachable without starting Python", async ({ page }) => {
-  const runnerRequests: string[] = [];
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.port === "8788" || url.pathname.startsWith("/pyodide/")) runnerRequests.push(url.pathname);
-  });
+// Mounting an editor warms the runner on purpose (AGENTS.md, Python and browser
+// boundaries), so this checks the editor DOM only, not the network.
+test("a large lesson snippet keeps editor DOM bounded and its last line reachable", async ({ page }) => {
   await page.goto("/lesson/first-program");
   const card = page.locator("[data-python-editor]").filter({ has: page.getByTestId("button-run") }).first();
   const editor = card.locator(".CodeMirror");
@@ -194,5 +199,4 @@ test("a large lesson snippet keeps editor DOM bounded and its last line reachabl
   await expect(editor.locator(".CodeMirror-code")).toContainText("LAST SNIPPET LINE");
   await expect(editor).toHaveAttribute("data-smoothness-identity", "same-editor");
   await expect.poll(() => editor.locator(".CodeMirror-code .CodeMirror-line").count()).toBeLessThan(200);
-  expect(runnerRequests, "Editing alone must not create Python network requests").toEqual([]);
 });

@@ -1,198 +1,111 @@
-import { issueCertificate } from "@/db/queries/certificates";
-import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
+import Link from "@/components/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Award, BookOpen, CheckCircle2, GraduationCap } from "lucide-react";
-import { Logo } from "@/components/logo";
-import { PrintCertificateButton } from "@/components/print-certificate-button";
-import { ButtonLink, Card, PageHeader, Progress } from "@/components/ui";
-import { LESSONS } from "@/content";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { Minimap, PageHero } from "@/components/run-it";
+import { Badge } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import { COURSES } from "@/content";
+import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
+import { summarizeCourse } from "@/lib/course-catalog";
+import { finalTargetId } from "@/lib/courses";
+import { certificateHref } from "@/lib/course-url";
 import { currentUser, signInPath } from "@/lib/session";
+import { progressSnapshot } from "@/db/queries/analytics";
+import { certificateForUser } from "@/db/queries/certificates";
 
 export const metadata: Metadata = {
-  title: "Certificate",
-  description: "Your PyLabs course completion certificate.",
+  title: "Certificates",
+  description: "Your PyLabs course certificates, one per course.",
 };
 
-import { formatDateTime } from "@/lib/date";
+type State = { tone: "good" | "bad" | "primary" | "warn" | "neutral"; label: string };
 
-const formatDate = (stamp: number) => formatDateTime(stamp);
-
-export default async function CertificatePage() {
+/**
+ * Every course's certificate state in one list (THREE_COURSE_PLAN section 5):
+ * in progress, ready for the final, earned or revoked. Display only;
+ * issuing happens on the course's own certificate page, rechecked in SQL.
+ */
+export default async function CertificatesPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/certificate"));
-
-  const snapshot = await progressSnapshot(user.id);
-  const lessonsCompleted = Object.values(snapshot.lessons).filter(
-    (lesson) => lesson.completed,
-  ).length;
-  const finalExam = snapshot.quizzes["final:all"];
-  const finalRatio = finalExam ? finalExam.best / finalExam.total : 0;
-  const finalScore = Math.round(finalRatio * 100);
-  const courseComplete = LESSONS.every(
-    (lesson) => snapshot.lessons[lesson.id]?.completed,
+  const progress = await progressSnapshot(user.id);
+  const passPercent = Math.round(FINAL_PASS_RATIO * 100);
+  const rows = await Promise.all(
+    COURSES.filter((course) => course.released).map(async (course) => {
+      const summary = summarizeCourse(course, progress);
+      const certificate = await certificateForUser(user.id, course.id);
+      const final = progress.quizzes[`final:${finalTargetId(course)}`];
+      const state: State = certificate && certificate.revoked === 0
+        ? { tone: "good", label: "Earned" }
+        : certificate
+          ? { tone: "bad", label: "Revoked" }
+          : summary.lessons > 0 && summary.completed === summary.lessons
+            ? { tone: "primary", label: "Ready for the final" }
+            : summary.completed > 0
+              ? { tone: "warn", label: "In progress" }
+              : { tone: "neutral", label: "Not started" };
+      return { course, summary, state, final, earned: Boolean(certificate && certificate.revoked === 0) };
+    }),
   );
-  const finalPassed = finalRatio >= FINAL_PASS_RATIO;
-  const issuance = courseComplete && finalPassed ? await issueCertificate(user.id) : undefined;
-  const eligible = Boolean(issuance && issuance.revoked === 0);
-
-  const nextIncompleteLesson = LESSONS.find(
-    (lesson) => !snapshot.lessons[lesson.id]?.completed,
-  );
-
-  const completionAt = issuance?.issued_at ?? user.createdAt;
-  const verificationId = issuance?.id ?? "";
-
-  if (!eligible || !issuance || !finalExam) {
-    return (
-      <div className="mx-auto max-w-5xl space-y-8">
-        <PageHeader
-          eyebrow="Course certificate"
-          title="Keep going"
-          lead={issuance?.revoked ? "This certificate was revoked. Contact support for review." : "Complete the requirements below to unlock your printable certificate."}
-        />
-        <div className="space-y-4">
-          {!courseComplete ? (
-            <Card className="p-5 sm:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <BookOpen size={18} className="text-primary" /> Complete every lesson
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-fg">
-                    {LESSONS.length - lessonsCompleted} lesson
-                    {LESSONS.length - lessonsCompleted === 1
-                      ? " remains"
-                      : "s remain"}
-                    .
-                  </p>
-                </div>
-                <p className="text-sm font-medium tabular-nums">
-                  {lessonsCompleted}/{LESSONS.length}
-                </p>
-              </div>
-              <Progress
-                value={(lessonsCompleted / LESSONS.length) * 100}
-                label="Lessons completed"
-                className="mt-4"
-              />
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
-                <ButtonLink
-                  href={nextIncompleteLesson ? `/lesson/${nextIncompleteLesson.id}` : "/course"}
-                  size="sm"
-                  data-testid="button-resume-lesson"
-                >
-                  {nextIncompleteLesson ? `Resume: ${nextIncompleteLesson.title}` : "Go to lessons"}
-                  <ArrowRight size={14} className="ml-1.5" />
-                </ButtonLink>
-                <ButtonLink href="/course" variant="outline" size="sm">
-                  View course outline
-                </ButtonLink>
-              </div>
-            </Card>
-          ) : null}
-          {!finalPassed ? (
-            <Card className="p-5 sm:p-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <div>
-                  <h2 className="flex items-center gap-2 text-lg font-semibold">
-                    <GraduationCap size={18} className="text-primary" /> Score 80% on the final exam
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-fg">
-                    {finalExam
-                      ? `Your best score is ${finalExam.best}/${finalExam.total} (${finalScore}%). You need 80% to pass.`
-                      : "Take the 30-question final exam covering all six modules to certify your skills."}
-                  </p>
-                </div>
-                <p className="text-sm font-medium tabular-nums">
-                  {finalScore}%
-                </p>
-              </div>
-              <Progress
-                value={finalScore}
-                label="Final exam score"
-                className="mt-4"
-              />
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
-                <ButtonLink href="/exam/final" size="sm" data-testid="button-take-final-exam">
-                  {finalExam ? "Retake final exam" : "Take final exam"}
-                  <ArrowRight size={14} className="ml-1.5" />
-                </ButtonLink>
-                <ButtonLink href="/quizzes" variant="outline" size="sm">
-                  Practice quiz bank
-                </ButtonLink>
-              </div>
-            </Card>
-          ) : null}
-        </div>
-      </div>
-    );
-  }
 
   return (
-    <div className="certificate-page mx-auto max-w-5xl space-y-8">
-      <PageHeader
-        eyebrow="Course certificate"
-        title="Your certificate is ready"
-        lead="Print it now or save it as a PDF for your records."
-        actions={<PrintCertificateButton />}
+    <div className="space-y-8">
+      {/* Spacing as on staging (owner, 2026-12-01), not the page-stack rhythm. */}
+      <PageHero
+        id="certificates-title"
+        title="One certificate per course"
+        lede={`Complete every lesson of a course, then score ${passPercent}% or more on its final exam. Each certificate has its own verification code.`}
       />
-      <section
-        id="certificate"
-        data-testid="certificate"
-        className="certificate rounded-2xl border-2 border-primary/35 bg-card p-6 shadow-[var(--shadow-card)] sm:p-10"
-      >
-        <div className="flex items-start justify-between gap-5 text-primary">
-          <Logo size={54} />
-          <Award size={36} aria-hidden="true" />
-        </div>
-        <div className="mt-10 border-y border-border py-8 text-center sm:py-12">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-            Certificate of completion
-          </p>
-          <p className="mt-6 text-sm text-muted-fg">This certifies that</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            {issuance.recipient_name}
-          </h2>
-          <p className="mt-7 text-sm text-muted-fg">has completed</p>
-          <p className="mt-2 text-xl font-semibold">
-            PyLabs | Python from scratch
-          </p>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted-fg">
-            The course lessons were completed and the server-scored final exam
-            was passed with a score of at least 80%.
-          </p>
-        </div>
-        <div className="mt-7 grid gap-5 text-sm sm:grid-cols-3">
-          <div>
-            <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Issue date
-            </p>
-            <p className="mt-1 font-medium">{formatDate(completionAt)}</p>
-          </div>
-          <div>
-            <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Assessment standard
-            </p>
-            <p className="mt-1 font-medium tabular-nums">
-              80% final exam
-            </p>
-          </div>
-          <div>
-            <p className="text-xs font-medium tracking-wide text-muted-fg uppercase">
-              Verification ID
-            </p>
-            <p className="mt-1 break-all font-mono text-xs font-medium">
-              {verificationId}
-            </p>
-          </div>
-        </div>
-        <p className="mt-5 text-sm"><a className="underline" href={`/certificate/verify/${verificationId}`}>Verify this certificate</a>. Completion is based on lesson participation and a server-scored, unproctored final exam.</p>
-        <div className="mt-9 flex items-center gap-2 border-t border-border pt-5 text-sm text-good">
-          <CheckCircle2 size={17} /> Server-scored course completion
-        </div>
-      </section>
+      {rows.length === 0 ? (
+        <p className="py-1 text-base text-muted-foreground">No course is open yet.</p>
+      ) : (
+        <ul className="grid gap-6 md:grid-cols-3" data-testid="certificate-list">
+          {rows.map(({ course, summary, state, final, earned }, index) => (
+            <li key={course.id} data-course-tone={index + 1}>
+              <Link
+                href={certificateHref(course.id)}
+                className={cn(
+                  "flex h-full flex-col justify-between gap-block rounded-lg border p-panel",
+                  earned ? "border-highlight-border bg-highlight-subtle" : "border-border hover:border-muted-foreground",
+                )}
+                data-testid={`certificate-course-${course.id}`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <Badge tone={state.tone}>{state.label}</Badge>
+                    <h2 className="mt-3 text-title">{course.name}</h2>
+                  </div>
+                <Minimap
+                  modules={summary.modules.map((unit) => ({
+                    id: unit.id,
+                    title: unit.title,
+                    lessons: unit.lessons.map((lesson) => ({
+                      id: lesson.id,
+                      title: lesson.title,
+                      done: Boolean(progress.lessons[lesson.id]?.completed),
+                    })),
+                  }))}
+                  className="w-20 shrink-0 [--mm-gap:0.125rem] [--mm-h:0.125rem]"
+                />
+                </div>
+                <div className="space-y-1 text-base">
+                  <p className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Lessons</span>
+                    <span className="font-semibold tabular-nums">
+                      {summary.completed}/{summary.lessons}
+                    </span>
+                  </p>
+                  <p className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Best final</span>
+                    <span className="font-semibold tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
+                  </p>
+                  <p className="pt-3 font-semibold underline underline-offset-4">{earned ? "View certificate" : "See the checks"}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

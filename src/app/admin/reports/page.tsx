@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
-import { Badge, ButtonLink, Card, EmptyState, PageHeader, Stat } from "@/components/ui";
+import { Badge, EmptyState } from "@/components/ui";
+import { PageHero, StatStrip } from "@/components/run-it";
+import { adminDenied } from "@/components/admin-denied";
 import { Crumbs } from "@/components/crumbs";
 import { FileModerationControl } from "@/components/file-report-control";
 import { UserHandle } from "@/components/user-handle";
@@ -23,19 +24,7 @@ export default async function FileReportsPage() {
   } catch (error) {
     if (error instanceof Error && error.message === "UNAUTHENTICATED")
       redirect(await signInPath("/admin/reports"));
-    return (
-      <div className="mx-auto max-w-xl">
-        <Card className="p-6 text-center">
-          <ShieldAlert size={30} className="mx-auto text-warn" />
-          <h1 className="mt-4 text-2xl font-semibold">
-            You need an admin account
-          </h1>
-          <p className="mt-2 text-sm text-muted-fg">
-            This console is only available to administrators.
-          </p>
-        </Card>
-      </div>
-    );
+    return adminDenied();
   }
 
   const [reports, overview, quarantinedFiles] = await Promise.all([
@@ -45,112 +34,91 @@ export default async function FileReportsPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <Crumbs
-        items={[
-          { label: "Admin console", href: "/admin" },
-          { label: "File safety reports" },
+    <div className="page-stack">
+
+
+      <PageHero
+        crumbs={
+          <Crumbs
+            items={[
+              { label: "Admin console", href: "/admin", testId: "link-admin" },
+              { label: "File safety reports" },
+            ]}
+          />
+        }
+        id="admin-reports-title"
+        title="File safety reports"
+        lede="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
+      />
+
+      <StatStrip
+        label="File safety reports"
+        stats={[
+          { label: "Total reports", value: overview.total.toLocaleString() },
+          {
+            label: "Awaiting review",
+            value: overview.open.toLocaleString(),
+            hint: overview.open > 0 ? "Needs attention" : "All reviewed",
+          },
+          { label: "Reported files", value: overview.files.toLocaleString() },
+          {
+            label: "Quarantined",
+            value: overview.quarantined.toLocaleString(),
+            hint: "Access blocked",
+          },
         ]}
       />
-
-      <PageHeader
-        eyebrow="Moderation"
-        title="File safety reports"
-        lead="Reports filed by owners or recipients of a file. Review each concern and restrict access when needed; file contents stay bound to the owner's sharing grants."
-        actions={
-          <ButtonLink href="/admin" variant="outline" data-testid="link-admin">
-            <ArrowLeft size={16} />
-            Admin console
-          </ButtonLink>
-        }
-      />
-
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Total reports" value={overview.total.toLocaleString()} />
-        <Stat
-          label="Awaiting review"
-          value={overview.open.toLocaleString()}
-          hint={overview.open > 0 ? "Needs attention" : "All reviewed"}
-        />
-        <Stat label="Reported files" value={overview.files.toLocaleString()} />
-        <Stat
-          label="Quarantined"
-          value={overview.quarantined.toLocaleString()}
-          hint="Access blocked"
-        />
-      </section>
 
       {/* Quarantined Files Management Section */}
       <AdminQuarantinedFiles initialFiles={quarantinedFiles} />
 
       {reports.length ? (
-        <div className="space-y-4">
+        <ul className="border-b border-border-subtle">
           {reports.map((report) => (
-            <Card key={report.id} className="space-y-4 p-5 sm:p-6">
+            <li key={report.id} className="space-y-4 border-t border-border-subtle py-block">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-base font-semibold text-fg">
-                      {report.fileName}
-                    </h2>
+                    <h2 className="truncate text-subtitle">{report.fileName}</h2>
                     <Badge>{report.fileKind}</Badge>
-                    {report.resolvedAt ? (
-                      <Badge tone="good">Reviewed</Badge>
-                    ) : (
-                      <Badge tone="warn">Open</Badge>
-                    )}
-                    {report.quarantined ? (
-                      <Badge tone="bad">Quarantined</Badge>
-                    ) : null}
+                    {report.resolvedAt ? <Badge tone="good">Reviewed</Badge> : <Badge tone="warn">Open</Badge>}
+                    {report.quarantined ? <Badge tone="bad">Quarantined</Badge> : null}
                   </div>
-                  <p className="mt-1 text-xs text-muted-fg">
-                    File #{report.fileId} · {formatBytes(report.fileSize)}
+                  <p className="text-sm text-muted-foreground tabular-nums">
+                    File #{report.fileId}, {formatBytes(report.fileSize)}
                   </p>
                 </div>
-                <FileModerationControl
-                  fileId={report.fileId}
-                  quarantined={!!report.quarantined}
-                />
+                <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
               </div>
 
-              <div className="grid gap-3 border-t border-border pt-3 text-xs sm:grid-cols-3">
+              <blockquote className="max-w-3xl rounded-md border border-border-subtle bg-muted px-4 py-3 text-base">{report.reason}</blockquote>
+
+              <dl className="flex flex-wrap gap-x-column gap-y-3 text-sm">
                 <div className="min-w-0">
-                  <span className="text-muted-fg">Owner</span>
-                  <p className="mt-0.5 truncate font-medium text-fg">
-                    {report.ownerName}
-                  </p>
-                  <UserHandle
-                    username={report.ownerUsername}
-                    email={`user${report.ownerId}`}
-                    size="xs"
-                  />
+                  <dt className="text-muted-foreground">Owner</dt>
+                  <dd className="font-medium">{report.ownerName}</dd>
+                  <dd>
+                    <UserHandle username={report.ownerUsername} email={`user${report.ownerId}`} size="xs" />
+                  </dd>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-muted-fg">Reported by</span>
-                  <p className="mt-0.5 truncate font-medium text-fg">
-                    {report.reporterName ?? "Unknown reporter"}
-                  </p>
-                  <UserHandle username={report.reporterUsername} size="xs" />
+                  <dt className="text-muted-foreground">Reported by</dt>
+                  <dd className="font-medium">{report.reporterName ?? "Unknown reporter"}</dd>
+                  <dd>
+                    <UserHandle username={report.reporterUsername} size="xs" />
+                  </dd>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-muted-fg">Reported</span>
-                  <p className="mt-0.5 font-medium tabular-nums text-fg">
-                    {formatDateOnly(report.createdAt)}
-                  </p>
+                  <dt className="text-muted-foreground">Reported</dt>
+                  <dd className="font-medium tabular-nums">{formatDateOnly(report.createdAt)}</dd>
                   {report.resolvedAt ? (
-                    <p className="text-muted-fg">
-                      Reviewed {formatDateOnly(report.resolvedAt)}
-                    </p>
+                    <dd className="text-muted-foreground">Reviewed {formatDateOnly(report.resolvedAt)}</dd>
                   ) : null}
                 </div>
-              </div>
-
-              <blockquote className="rounded-lg border border-border/70 bg-bg-subtle/40 p-3 text-sm leading-relaxed text-fg">
-                {report.reason}
-              </blockquote>
-            </Card>
+              </dl>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         <EmptyState
           title="No safety reports"

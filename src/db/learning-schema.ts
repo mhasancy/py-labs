@@ -68,20 +68,6 @@ export const userWorkedExampleRecords = sqliteTable("user_worked_example_records
   index("worked_example_user_idx").on(table.userId, table.lessonId),
 ]);
 
-export const userTimerRecords = sqliteTable("user_timer_records", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  timerKey: text("timer_key").notNull(),
-  activeSeconds: integer("active_seconds").notNull().default(0),
-  completed: integer("completed").notNull().default(0),
-  xpAwarded: integer("xp_awarded").notNull().default(0),
-  completedAt: integer("completed_at"),
-  updatedAt: integer("updated_at").notNull(),
-}, (table) => [
-  uniqueIndex("timer_records_unique").on(table.userId, table.timerKey),
-  index("timer_records_user_idx").on(table.userId, table.timerKey),
-]);
-
 export const userNotificationXp = sqliteTable("user_notification_xp", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -114,4 +100,105 @@ export const userXpEvents = sqliteTable("user_xp_events", {
   createdAt: integer("created_at").notNull(),
 }, (table) => [
   index("xp_events_user_idx").on(table.userId, sql`${table.createdAt} DESC`),
+]);
+
+/** Append-only XP ledger (migration 0030); write through src/lib/xp/ledger.ts only. */
+export const xpLedger = sqliteTable("xp_ledger", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  amount: integer("amount").notNull(),
+  source: text("source").notNull(),
+  targetId: text("target_id"),
+  courseId: text("course_id"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  createdAt: integer("created_at").notNull(),
+  seasonId: text("season_id").generatedAlwaysAs(sql`CASE WHEN source = 'legacy' THEN NULL ELSE
+      strftime('%Y', created_at / 1000, 'unixepoch') || '-S' ||
+      ((CAST(strftime('%m', created_at / 1000, 'unixepoch') AS INTEGER) + 3) / 4)
+    END`, { mode: "stored" }),
+}, (table) => [
+  uniqueIndex("xp_ledger_idempotency_key").on(table.idempotencyKey),
+  index("xp_ledger_user_time").on(table.userId, sql`${table.createdAt} DESC`),
+  index("xp_ledger_user_target").on(table.userId, table.source, table.targetId, table.amount),
+  // Migration 0032: the season summary guards' per-learner aggregate.
+  index("xp_ledger_user_season").on(table.userId, table.seasonId, table.courseId, table.source, table.amount, table.createdAt)
+    .where(sql`${table.seasonId} IS NOT NULL`),
+]);
+
+/**
+ * Frozen pre-switch credit (migration 0031, XP plan X2): XP the current rules
+ * treat as already paid for one learner, source and target, net of the ledger
+ * rows the 0030 bridges wrote for it. Never written after the migration.
+ */
+export const xpAwardBaseline = sqliteTable("xp_award_baseline", {
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  source: text("source").notNull(),
+  targetId: text("target_id").notNull(),
+  credit: integer("credit").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.source, table.targetId] }),
+]);
+
+/**
+ * Season summaries (migration 0032, XP plan X3), derived from `xp_ledger` by
+ * its insert trigger and guarded to equal it. Read-only for application code.
+ * `reachedAt` is the learner's latest award time in that season.
+ */
+export const userSeasonCourseXp = sqliteTable("user_season_course_xp", {
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  seasonId: text("season_id").notNull(),
+  courseId: text("course_id").notNull(),
+  xp: integer("xp").notNull(),
+  lessonsCompleted: integer("lessons_completed").notNull(),
+  reachedAt: integer("reached_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.seasonId, table.courseId] }),
+  index("season_course_rank").on(table.seasonId, table.courseId, sql`${table.xp} DESC`, sql`${table.lessonsCompleted} DESC`, table.reachedAt, table.userId),
+]);
+
+export const userSeasonXp = sqliteTable("user_season_xp", {
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  seasonId: text("season_id").notNull(),
+  xp: integer("xp").notNull(),
+  lessonsCompleted: integer("lessons_completed").notNull(),
+  reachedAt: integer("reached_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.seasonId] }),
+  index("season_rank").on(table.seasonId, sql`${table.xp} DESC`, sql`${table.lessonsCompleted} DESC`, table.reachedAt, table.userId),
+]);
+
+/**
+ * Season close (migration 0033, XP plan X4). `closedAt` is set once by the
+ * close job, together with both archives; guards refuse any later change.
+ * Archives hold ids, rank and XP only. Read-only for application code.
+ */
+export const seasons = sqliteTable("seasons", {
+  seasonId: text("season_id").primaryKey(),
+  startsAt: integer("starts_at").notNull(),
+  endsAt: integer("ends_at").notNull(),
+  closedAt: integer("closed_at"),
+  archivedRows: integer("archived_rows").notNull().default(0),
+});
+
+export const seasonArchive = sqliteTable("season_archive", {
+  seasonId: text("season_id").notNull().references(() => seasons.seasonId),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rank: integer("rank").notNull(),
+  xp: integer("xp").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.seasonId, table.userId] }),
+  uniqueIndex("season_archive_rank").on(table.seasonId, table.rank),
+  index("season_archive_user").on(table.userId, table.seasonId, table.rank),
+]);
+
+export const seasonCourseArchive = sqliteTable("season_course_archive", {
+  seasonId: text("season_id").notNull().references(() => seasons.seasonId),
+  courseId: text("course_id").notNull(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rank: integer("rank").notNull(),
+  xp: integer("xp").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.seasonId, table.courseId, table.userId] }),
+  uniqueIndex("season_course_archive_rank").on(table.seasonId, table.courseId, table.rank),
+  index("season_course_archive_user").on(table.userId, table.seasonId, table.courseId, table.rank),
 ]);

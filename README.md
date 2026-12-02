@@ -1,8 +1,8 @@
-# PyLabs — v1.9.0
+# PyLabs, v2.0.0
 
-PyLabs is a self-paced Python course with server-scored quizzes and exams, browser-run coding practice, a Python playground, private file storage and an administrator console. The app uses Next.js/OpenNext on Cloudflare Workers with native D1/R2 bindings. Learner Python executes in disposable browser workers on an independent origin.
+PyLabs is a set of three self-paced Python courses with server-scored quizzes and exams, a sign-in Lab for browser-run coding practice, XP seasons with leaderboards, a Python playground, private file storage and an administrator console. The app uses Next.js/OpenNext on Cloudflare Workers with native D1/R2 bindings. Learner Python executes in disposable browser workers on an independent origin.
 
-This source carries the P0/P1 security fixes, the P2 operations and performance work, the v1.9.0 accessibility and multi-device changes, and the remediation of the [2026-09-24 audit](docs/audit/production-readiness-audit-2026-09-24.md). Migrations extend through **0027_xp_ledger_completeness.sql**; apply all outstanding migrations before starting the app. Start with the [developer guide](docs/DEVELOPER_GUIDE.md).
+This source carries the P0/P1 security fixes, the P2 operations and performance work, the v1.9.0 accessibility and multi-device changes, the remediation of the [2026-09-24 audit](docs/audit/production-readiness-audit-2026-09-24.md), and the v2.0.0 courses, Lab, lesson activities and XP ledger with seasons. Migrations extend through **0034_season_badge_indexes.sql**; apply all outstanding migrations before starting the app. Start with the [developer guide](docs/DEVELOPER_GUIDE.md).
 
 [![Coverage gate thresholds: 70 percent statements, lines and functions; 60 percent branches; password 95 percent](docs/coverage-policy.svg)](docs/COVERAGE_POLICY.md)
 
@@ -10,12 +10,12 @@ The badge states the configured thresholds. Actual measured results are in [test
 
 ## What it is
 
-- **Course.** Modules of lessons with worked examples, lesson quizzes, module exams and a final exam (`/course`, `/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final`). The server issues and scores every assessment; client scores are rejected. Curriculum counts are in the [learning engine](docs/CONTENT_AND_LEARNING_ENGINE.md).
-- **Certificates.** A verified final exam at 80% or better issues a certificate with a public verification page (`/certificate`, `/certificate/verify/[id]`).
-- **Coding practice.** Lesson exercises, module labs and the practice hub (`/practice`) require sign-in. A module's labs unlock once every lesson in it is complete and every lesson quiz has a verified attempt. Exercise checks run in the browser, so exercise XP is practice, not verified mastery ([decision D-14](docs/decision-log.md)).
+- **Courses.** The course picker (`/courses`) lists Python Foundations, Practical Python and Python in Depth with their prerequisites. A course page (`/course/[courseId]`) has its modules, progress, final exam and certificate state; `/course` redirects to Foundations and an unknown course id is a 404. Each course is six modules of lessons with worked examples, lesson quizzes, module exams and its own final exam (`/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final/[courseId]`). The server issues and scores every assessment; client scores are rejected. Curriculum counts are in the [learning engine](docs/CONTENT_AND_LEARNING_ENGINE.md).
+- **Certificates.** A verified final exam at 80% or better issues that course's certificate, with a public verification page (`/certificate`, `/certificate/[courseId]`, `/certificate/verify/[id]`).
+- **Lab.** Lesson exercises, module Labs (`/lab/module/[moduleId]`) and the Lab hub (`/lab`) require sign-in; the old `/practice` addresses redirect there. A module's labs unlock once every lesson in it is complete and every lesson quiz has a verified attempt. Exercise checks run in the browser, so a pass is saved as self-reported practice and earns no XP ([decision D-19](docs/decision-log.md)).
 - **Playground.** `/playground` is open to guests. Programs run in a fresh interpreter per Run, with live `input()` where the browser supports it and a Stop control. Previous output stays visible until new output arrives.
-- **Study tools.** Spaced review (`/review`), flashcards, a reference library, cheat sheets, notes, bookmarks, search and a user guide (`/docs`).
-- **Progress.** Dashboard, XP history (`/xp`), achievements, leaderboard, notifications, and global or per-page text size saved to the account.
+- **Study tools.** Spaced review (`/review`), flashcards, a reference library, cheat sheets, notes, search and a user guide (`/docs`).
+- **Progress.** Dashboard, XP history (`/xp`), levels, achievements, season and all-time leaderboards with season badges, notifications, and global or per-page text size saved to the account.
 - **Drive.** `/files` keeps private files in R2: 10 MiB per file, 100 MiB per learner, the 56 extensions listed in `src/lib/storage.ts`. Downloads are always attachments. A shared Python file opens read-only, and Save creates the recipient's own copy.
 - **Accounts.** Username and password sign-in, optional Google sign-in and SMS recovery, administrator-assisted recovery, per-device session management and self-service account erasure (`/account`).
 - **Feedback.** A message with an optional JPEG screenshot, kept for 30 days. The stored fields are listed in the [developer guide](docs/DEVELOPER_GUIDE.md).
@@ -75,7 +75,6 @@ Local values go in `.env.local` (from `.env.example`). On Workers, non-secret va
 | `ADMIN_EMAIL` | Yes, for an operator | The one administrator address. A reserved placeholder address never qualifies. |
 | `RECOVERY_PEPPER`, `RATE_LIMIT_SECRET`, `CRON_SECRET`, `HEALTH_CHECK_TOKEN` | Yes in production (secrets) | Independent random values of at least 32 characters; readiness returns `error` if any is shorter. `CRON_SECRET` authorizes scheduled maintenance and `HEALTH_CHECK_TOKEN` authorizes `/api/health?ready=1`. |
 | `PBKDF2_ITERATIONS`, `PBKDF2_VALIDATED_ITERATIONS` | Yes in production | Password work factor, 100,000–600,000 (default target 600,000). Production refuses to hash unless both match; set them from `pnpm password:probe`. |
-| `NEXT_PUBLIC_STUDY_TIMER_MAX_SECONDS` | Optional | Caps every study timer (lessons, cheat sheets, docs) and the matching server XP check, in seconds; empty means 180, `0` means the full targets. A build input. All durations live in `src/lib/xp/study-time.ts`; each lesson's own minutes are in the curriculum content. |
 | `STORAGE_PAUSED` | Optional | `true` pauses uploads (`PAUSE_STORAGE` and `STORAGE_LOCKED` are accepted aliases). |
 | `ALIAS_HOSTS` | Optional | Comma-separated extra hostnames that redirect to the canonical origin. Every non-canonical route must be listed. |
 | `PUBLIC_EMBED_ORIGINS` | Optional | Exact HTTPS parent origins allowed to embed `/playground`, `/reference` and `/cheatsheets`; empty means same origin only. |
@@ -104,16 +103,16 @@ P2 schema files are **0014** and **0015**; v1.7.1 adds **0016_read_budget.sql** 
 
 ## Deploy
 
-Production and staging are separate Workers, runners, D1 databases and R2 buckets, configured in `wrangler.jsonc` and `runner/wrangler.jsonc`. Production defaults retain the original `mahadi.net` / `mahadi-labs` configuration; confirm ownership of both environments' resources before use. Follow the [Cloudflare deployment runbook](docs/CLOUDFLARE_DEPLOYMENT.md) and complete the [deployment checklist](docs/DEPLOYMENT_CHECKLIST.md). Set real secrets, then apply migrations explicitly (`pnpm db:migrate:d1:staging` / `pnpm db:migrate:d1`). Deploy the runner (`pnpm runner:deploy:staging` / `pnpm runner:deploy`), then the app (`pnpm deploy:cf:staging` / `pnpm deploy:cf`), in the same change window. The app deploy runs the preflight, refuses a dirty tree or unapplied D1 migrations, and runs the type, lint, coverage, audit, build and Worker gates before deploying.
+Production and staging are separate Workers, runners, D1 databases and R2 buckets, configured in `wrangler.jsonc` and `runner/wrangler.jsonc`. Production defaults retain the original `mahadi.net` / `mahadi-labs` configuration; confirm ownership of both environments' resources before use. Follow the [Cloudflare deployment runbook](docs/CLOUDFLARE_DEPLOYMENT.md) and complete the [deployment checklist](docs/DEPLOYMENT_CHECKLIST.md). Set real secrets. Deploy the runner (`pnpm runner:deploy:staging` / `pnpm runner:deploy`), then the app (`pnpm deploy:cf:staging` / `pnpm deploy:cf`), in the same change window. The app deploy runs the preflight, refuses a dirty tree, runs the type, lint, coverage, audit, build and Worker gates, and applies pending D1 migrations itself: expand migrations before the Worker deploy, contract migrations (such as `0029_drop_study_timers.sql`) after it, archiving their dropped tables to gitignored `backups/` first. Do not pre-apply migrations with `pnpm db:migrate:d1` while a contract migration is pending.
 
 ## Known limitations
 
 - **No hosted evidence.** No hosted load, capacity, D1 Row Metrics, read-replication, alert-delivery, backup-restore or rollback result is recorded. The operator gates in the [deployment checklist](docs/DEPLOYMENT_CHECKLIST.md) remain open, including the PBKDF2 hosted probe for the accepted 100,000-round work factor (D-15), GitHub's purge of cached pull-request refs after the F001 history rewrite, and the F003 certificate review.
 - **Contrast and focus visibility.** In the light theme, `--primary` (`#0891b2`) on the page background measures 3.52:1 and `--warn` (`#d97706`) 2.91–3.04:1 on light surfaces, below the 4.5:1 minimum for normal text. The `ring-ring/50` focus ring on the shadcn primitives measures roughly 1.2–1.3:1. These are planned for Phase 4 and are not fixed in this source. Automated axe results do not establish WCAG conformance or assistive-technology usability.
 - **Interpreter limits.** Browser JavaScript cannot enforce a memory limit per interpreter. The five-second, 120-second and 300-second watchdogs bound elapsed time and responsiveness, not CPU or memory.
-- **Practice trust.** Expected exercise output reaches the browser for local checks, so a learner who knows it can claim an exercise's XP once (D-14).
+- **Practice trust.** Expected exercise output reaches the browser for local checks, so a learner who knows it can mark an exercise complete. Practice earns no XP, so this grants no credit (D-19).
 - **Uploads.** Executable-prefix rejection is not a malware scan; no antivirus runs on uploads.
-- **Browser coverage in CI.** CI does not run the Playwright suites (`test:a11y`, `test:runner`, `test:e2e`); run them locally against their configured fixtures.
+- **Browser coverage in CI.** On pull requests CI runs `test:e2e:critical` (job `e2e`) and the R7 browser checks, `test:a11y` then `test:verification` (job `browser-checks`, reports uploaded as the `browser-checks` artifact). `test:runner`, the full `test:e2e` (Python specs) and `test:visual` (machine-bound baselines) stay local.
 
 ## Contributing and verification
 
@@ -137,6 +136,7 @@ Then exercise browser and Worker boundaries. Build/test commands sharing `.next`
 ```bash
 pnpm exec playwright install chromium
 pnpm test:a11y
+pnpm test:verification
 pnpm test:runner
 pnpm build:cf
 pnpm verify:bundle
