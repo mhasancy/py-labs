@@ -14,7 +14,8 @@ import type { FieldRow, LessonFieldHandle } from "./lesson-field-scene";
  * the whole list is written out further down the page. A mouse can name a row
  * and open it. The scene arrives after first paint, its loop stops off screen
  * and in a hidden tab, and reduced or paused motion draws one still frame.
- * Without WebGL the same rows are drawn once, flat, as a still picture.
+ * Software WebGL (no GPU) draws one still frame too. Without WebGL the same
+ * rows are drawn once, flat, as a still picture.
  */
 export function LessonField({ rows, className }: { rows: readonly FieldRow[]; className?: string }) {
   const paused = useMotionPaused();
@@ -24,9 +25,10 @@ export function LessonField({ rows, className }: { rows: readonly FieldRow[]; cl
   const handle = useRef<LessonFieldHandle | null>(null);
   const [ready, setReady] = useState(false);
   const [refused, setRefused] = useState(false);
+  const [software, setSoftware] = useState(false);
   const held = useHeroHeld();
   const [row, setRow] = useState<FieldRow | null>(null);
-  const still = paused || held;
+  const still = paused || held || software;
 
   useEffect(() => {
     const node = canvas.current;
@@ -44,6 +46,7 @@ export function LessonField({ rows, className }: { rows: readonly FieldRow[]; cl
         return;
       }
       handle.current = made;
+      setSoftware(made.software);
       setReady(true);
     };
     // After the first paint and the first idle moment, so the hero's text is never waiting on it.
@@ -161,7 +164,7 @@ export function LessonField({ rows, className }: { rows: readonly FieldRow[]; cl
         </Link>
       ) : null}
       {ready ? <p className="lesson-field-hint">Each line is a lesson. Point at one to read its name, press to open it.</p> : null}
-      {ready && !paused ? (
+      {ready && !paused && !software ? (
         <button
           type="button"
           aria-pressed={held}

@@ -15,7 +15,7 @@ import { ButtonLink } from "@/components/ui";
 import { labModuleHref } from "@/lib/course-url";
 import { labLessonHref } from "@/lib/lab-tasks";
 import type { CheatRow } from "@/lib/lesson-cheat-sheet";
-import { LessonCheatSheet } from "@/components/lesson/cheat-sheet-dialog";
+import { LessonCheatSheet } from "@/components/lesson/cheat-sheet-button";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { XP_RULES } from "@/lib/xp/rules";
 
