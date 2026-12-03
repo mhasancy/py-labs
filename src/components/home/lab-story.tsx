@@ -3,92 +3,110 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMotionPaused } from "@/components/motion";
 import { cn } from "@/lib/utils";
-import { FIX_IT_DONE, FixItDemo, type FixItStep } from "./fix-it-demo";
+import { FixItDemo, type FixItStep } from "./fix-it-demo";
 
 const STEPS: { title: string; body: ReactNode; shows: FixItStep }[] = [
   {
     title: "Read the task",
-    body: "It should add up the even numbers and print 30. It prints 15.",
+    body: "Add up the even numbers. The correct answer is 30, but the program prints 15.",
     shows: 0,
   },
   {
-    title: "Find the line",
-    body: "Odd numbers pass the test on line 5, so they are added instead.",
+    title: "Trace the condition",
+    body: "Line 5 checks for a remainder of 1. Only the odd numbers pass that test.",
     shows: 1,
   },
   {
-    title: "Change one character",
+    title: "Change the condition",
     body: (
       <>
-        <code className="font-mono text-code">n % 2 == 1</code> becomes{" "}
-        <code className="font-mono text-code">n % 2 == 0</code>.
+        Change <code className="font-mono text-code text-syn-fg">n % 2 == 1</code> to{" "}
+        <code className="font-mono text-code text-syn-fg">n % 2 == 0</code> to select the even numbers.
       </>
     ),
     shows: 2,
   },
   {
-    title: "Run it, pass the tests",
-    body: "Real CPython runs it in the page. Practice is saved; it earns no XP, quizzes do.",
+    title: "Run the checks",
+    body: "The repaired loop prints 30 and passes all three checks.",
     shows: 4,
   },
 ];
 
-/**
- * "A Lab for every lesson": four steps scroll past while the Lab window stays
- * in view (sticky from `lg`) and shows the step in the middle of the screen.
- * The server, small screens without scrolling and paused motion show the
- * solved window; the steps read in order as plain text either way.
- */
 export function LabStory() {
   const paused = useMotionPaused();
-  const [active, setActive] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [scrolled, setScrolled] = useState(0);
   const list = useRef<HTMLOListElement>(null);
+  const current = selected ?? (paused ? 0 : scrolled);
 
   useEffect(() => {
     const root = list.current;
     if (paused || !root || typeof IntersectionObserver === "undefined") return;
+    const wide = window.matchMedia("(min-width: 64rem)");
     const items = Array.from(root.querySelectorAll<HTMLElement>("[data-step]"));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.step));
-        }
-      },
-      // A band across the middle of the screen picks the current step.
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    items.forEach((item) => observer.observe(item));
+    let observer: IntersectionObserver | undefined;
+    const observeSteps = () => {
+      observer?.disconnect();
+      if (!wide.matches) return;
+      const viewportHeight = window.innerHeight;
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.findLast((item) => item.isIntersecting);
+          if (!entry) return;
+          const index = items.findIndex((item) => item === entry.target);
+          if (index < 0) return;
+          setScrolled(index);
+          if (!root.contains(document.activeElement)) setSelected(null);
+        },
+        { rootMargin: `-${Math.round(viewportHeight * 0.36)}px 0px -${Math.round(viewportHeight * 0.44)}px 0px` },
+      );
+      items.forEach((item) => observer?.observe(item));
+    };
+    observeSteps();
+    window.addEventListener("resize", observeSteps);
     return () => {
-      observer.disconnect();
-      setActive(null);
+      observer?.disconnect();
+      window.removeEventListener("resize", observeSteps);
     };
   }, [paused]);
 
-  const current = paused ? null : active;
-  const shown: FixItStep = current === null ? FIX_IT_DONE : STEPS[current].shows;
-
   return (
-    <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-      <ol ref={list} className="space-y-4 lg:col-span-5 lg:space-y-0 lg:py-[20vh]" aria-label="Solving a Fix it task">
+    <div className="home-lab-story grid min-w-0 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+      <ol ref={list} className="grid grid-cols-4 gap-2 lg:block lg:space-y-5" aria-label="Debugging steps">
         {STEPS.map((step, index) => (
-          <li
-            key={step.title}
-            data-step={index}
-            data-active={current === index ? "true" : undefined}
-            className={cn(
-              "rounded-xl border border-border p-5 transition-colors duration-(--motion-quick) ease-crisp lg:min-h-[45vh] lg:border-0 lg:border-l-2 lg:rounded-none lg:py-6",
-              current === index && "border-primary-border lg:border-primary",
-            )}
-          >
-            <p className="font-mono text-xs text-primary-text">Step {index + 1}</p>
-            <h3 className="mt-1 text-xl font-semibold tracking-tight">{step.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+          <li key={step.title} data-step={index} className="min-w-0 lg:flex lg:items-center">
+            <div
+              className={cn(
+                "w-full rounded-lg border transition-colors duration-(--motion-quick) ease-crisp",
+                current === index ? "border-primary-border bg-primary-subtle" : "border-border bg-background hover:bg-muted",
+              )}
+            >
+              <button
+                type="button"
+                aria-controls="home-lab-panel"
+                aria-pressed={current === index}
+                aria-describedby={`home-lab-step-${index}`}
+                onClick={() => setSelected(index)}
+                className="press flex min-h-11 w-full items-center justify-center gap-3 rounded-lg px-3 text-left lg:justify-start lg:px-5"
+              >
+                <span className="font-mono text-sm font-medium text-primary-text">{String(index + 1).padStart(2, "0")}</span>
+                <span className="sr-only text-lg font-semibold leading-snug lg:not-sr-only">{step.title}</span>
+              </button>
+              <p id={`home-lab-step-${index}`} className="hidden pb-4 pl-12 pr-5 text-sm leading-relaxed text-muted-foreground lg:block">
+                {step.body}
+              </p>
+            </div>
           </li>
         ))}
       </ol>
-      <div className="lg:col-span-7">
-        <div className="lg:sticky lg:top-[calc(var(--nav-h)+2rem)]">
-          <FixItDemo step={shown} />
+      <div className="min-w-0 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start">
+        <div id="home-lab-panel" className="space-y-4">
+          <div className="min-h-24 lg:hidden">
+            <h3 className="text-lg font-semibold">{STEPS[current].title}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{STEPS[current].body}</p>
+          </div>
+          <FixItDemo step={STEPS[current].shows} />
         </div>
       </div>
     </div>

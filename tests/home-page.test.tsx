@@ -1,11 +1,6 @@
 // @vitest-environment jsdom
 /**
- * R4 Home (/). The page is rendered on the server path (renderToString) with
- * session and progress stubbed, then the two client demos are driven in jsdom.
- * What is checked: the e2e contracts (calls to action, the ID pitch for
- * signed-out visitors only, Up next), the facts come from the bundle, the
- * server HTML holds each demo's final state, and the order-lines sample checks
- * and moves lines with buttons only.
+ * The homepage's server-rendered entry points, curriculum facts and practice demos.
  */
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
@@ -33,6 +28,7 @@ vi.mock("next/link", () => ({
 
 import HomePage from "../src/app/page";
 import { FixItDemo } from "../src/components/home/fix-it-demo";
+import { LabStory } from "../src/components/home/lab-story";
 import { OrderLinesDemo } from "../src/components/home/order-lines-demo";
 import { LESSONS, STATS } from "../src/content";
 import { lessonHref } from "../src/lib/lesson-url";
@@ -61,8 +57,8 @@ afterEach(cleanup);
 describe("Home page", () => {
   it("offers a visitor the first lesson, the playground and the ID pitch", async () => {
     const page = await html();
-    expect(page).toMatch(/<h1[^>]*>Python courses that run in your browser<\/h1>/);
-    expect(page).toContain("Start module 1");
+    expect(page).toMatch(/<h1[^>]*>Learn Python by <span>writing it\.<\/span><\/h1>/);
+    expect(page).toContain("Start learning");
     expect(page).toContain("Open playground");
     expect(page).toContain('id="why-sign-up"');
     expect(page).toContain("What an ID Gets You");
@@ -82,26 +78,25 @@ describe("Home page", () => {
     expect(page).not.toContain('id="why-sign-up"');
   });
 
-  it("states the real numbers and one tile per lesson", async () => {
+  it("states the curriculum totals", async () => {
     const page = await html();
     for (const value of [STATS.lessons, STATS.labTasks, STATS.questions]) {
       expect(page).toContain(value.toLocaleString("en-US"));
     }
-    expect(page.match(/class="size-4 rounded-sm/g)?.length).toBe(LESSONS.length);
   });
 
-  it("server-renders the Fix it demo solved", async () => {
+  it("server-renders the starter program and the first debugging step", async () => {
     const page = await html();
-    expect(page).toContain("Practice saved");
-    expect(page).toContain('data-rolled="true"');
-    expect(page).not.toContain("1 test failing");
+    expect(page).toContain("signal.py");
+    expect(page).toContain("Expected output");
+    expect(page).toContain("2 checks failed");
   });
 });
 
 describe("Fix it demo", () => {
-  it("starts with one failing test and prints 15", () => {
+  it("starts with two failing checks and prints 15", () => {
     render(<FixItDemo step={0} />);
-    expect(screen.getByText("1 test failing")).toBeTruthy();
+    expect(screen.getByText("2 checks failed")).toBeTruthy();
     expect(screen.getByText("15")).toBeTruthy();
     expect(screen.getAllByText(/, failed/)).toHaveLength(2);
   });
@@ -113,6 +108,16 @@ describe("Fix it demo", () => {
     expect(container.querySelector("[data-mark]")).toBeNull();
     expect(screen.getByText("30")).toBeTruthy();
     expect(screen.getAllByText(/, passed/)).toHaveLength(3);
+  });
+
+  it("lets a reader advance and revisit steps with motion reduced", () => {
+    render(<LabStory />);
+    const run = screen.getByRole("button", { name: /Run the checks/ });
+    fireEvent.click(run);
+    expect(run.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Checks passed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Trace the condition/ }));
+    expect(screen.getByText("2 checks failed")).toBeTruthy();
   });
 });
 

@@ -1,5 +1,15 @@
 # Performance changes and measurement history, v1.9.0
 
+## PyLabs redesign local measurements
+
+On 2026-11-28, `pnpm benchmark:database` ran 40 sequential warm-cache iterations using SQLite 3.53.4 with a synthetic 10,000 users and 500,000 exercise attempts. The current admin practice summary measured 0.0054 ms p95, the learner practice query 0.012 ms, and the learning heatmap 0.0083 ms. These are local query measurements. Hosted capacity requires a separate workload test.
+
+The final local Wrangler dry-run measured 18,585,086 bytes for the generated Worker and 4,259.41 KiB gzip. The bundle emitted 2,295,407 bytes of browser JavaScript across the application. That total includes chunks for routes outside the homepage.
+
+The initial 1440 × 900 homepage measurement captured 0.180 cumulative layout shift as CodeMirror mounted above the static starter source. The final Chromium measurement recorded 0 at 1440 × 900 and 1024 × 768 after both occupied the same reserved grid cell. The final six-width check peaked at 0.027 at 390 × 844.
+
+The design skill's final performance check repeated three runs each at 1440 and 390 pixels. Both samples reported 0.000 layout shift. The JavaScript budget was still exceeded at both sizes, with 1,536.3 KiB parsed and 484.3 KiB transferred for JavaScript.
+
 ## v1.9.0 Server Performance, D1 Read Optimization & Device Accessibility
 
 Measured on 2026-09-14 with Node 24, pnpm 12.4, Next 16.3.4, and Wrangler-pinned Miniflare/workerd native D1 runtime.

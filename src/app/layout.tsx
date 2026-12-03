@@ -37,6 +37,7 @@ export const metadata: Metadata = {
   description:
     `Three Python courses from beginner to advanced: ${COURSE_COUNTS} and a full method reference, running real CPython in your browser.`,
   applicationName: "PyLabs",
+  other: { "page-type": "software", "site-kind": "software" },
   keywords: [
     "Python",
     "Learn Python",
@@ -155,6 +156,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      data-type="software"
       className={`${outfit.variable} ${dmMono.variable} ${firaCode.variable}${theme === "dark" ? " dark" : ""}`}
       style={{
         "--font-scale": String(initialScale),
@@ -171,7 +173,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className="flex min-h-dvh flex-col antialiased dot-grid-bg"
+        className="flex min-h-dvh flex-col antialiased"
       >
         <Script
           id="pylabs-font-preferences"

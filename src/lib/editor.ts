@@ -18,7 +18,26 @@ export type CmEditor = {
   removeLineClass: (line: number | CmLineHandle, where: string, className?: string) => void;
   lineCount: () => number;
   on: (event: string, handler: (...args: unknown[]) => void) => void;
+  display?: {
+    input?: {
+      readDOMTimeout?: number | null;
+      updateFromDOM?: () => void;
+      ensurePolled?: () => void;
+    };
+  };
 };
+
+/** Read the buffer after the pinned editor has consumed any pending native input. */
+export function readEditorValue(editor: CmEditor): string {
+  const input = editor.display?.input;
+  if (input?.readDOMTimeout != null) {
+    // CodeMirror 5's contenteditable input debounces DOM updates on touch devices.
+    input.updateFromDOM?.();
+  } else {
+    input?.ensurePolled?.();
+  }
+  return editor.getValue();
+}
 
 type CodeMirrorFactory = ((
   host: HTMLElement,

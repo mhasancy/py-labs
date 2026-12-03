@@ -13,14 +13,14 @@ import { ButtonLink } from "@/components/ui";
 export function CreateIdBenefitsLink() {
   const revealBenefits = (event: MouseEvent<HTMLAnchorElement>) => {
     const section = document.getElementById("why-sign-up");
-    if (!section) return;
+    if (!section || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     section.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: reducedMotion || document.documentElement.dataset.motion === "off" ? "instant" : "smooth",
       block: "start",
     });
     section.focus({ preventScroll: true });
@@ -36,12 +36,12 @@ export function CreateIdBenefitsLink() {
       href="#why-sign-up"
       size="lg"
       variant="outline"
-      className="border-primary-border bg-primary-subtle text-primary-text hover:bg-primary-subtle"
+      className="press min-h-11 rounded-full border-border bg-background text-foreground hover:bg-muted"
       onClick={revealBenefits}
       aria-controls="why-sign-up"
       data-testid="button-create-id"
     >
-      <Gift size={16} /> See ID benefits
+      <Gift size={16} aria-hidden="true" /> See ID benefits
     </ButtonLink>
   );
 }

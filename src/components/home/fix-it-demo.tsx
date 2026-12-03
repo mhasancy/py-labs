@@ -8,17 +8,15 @@ import { cn } from "@/lib/utils";
 
 /**
  * The Home page's Fix it task, told in five steps. A picture of the Lab, not
- * the Lab: nothing runs here, and the real Lab lives at /lab. The server and
- * paused motion always show the last step (fixed, run, passing).
+ * the Lab: nothing runs here, and the real Lab lives at /lab.
  *
- *   0 the program as given: it prints 15 and one test fails
+ *   0 the program as given: it prints 15 and two tests fail
  *   1 the wrong line is marked
  *   2 its 1 rolls to 0
  *   3 Run prints 30
- *   4 the tests pass and practice is saved
+ *   4 the tests pass
  */
 export type FixItStep = 0 | 1 | 2 | 3 | 4;
-export const FIX_IT_DONE: FixItStep = 4;
 
 const TESTS = [
   { label: "Prints 30", passesFrom: 3 },
@@ -57,20 +55,20 @@ export function FixItDemo({ step, className }: { step: FixItStep; className?: st
   const status =
     step === 4 ? (
       <span className="inline-flex items-center gap-1.5 font-medium text-success-text">
-        <Check size={13} aria-hidden="true" /> Practice saved
+        <Check size={13} aria-hidden="true" /> Checks passed
       </span>
     ) : step === 3 ? (
       <span className="text-muted-foreground">Ran</span>
     ) : fixed ? (
-      <span className="text-muted-foreground">Edited, not run</span>
+      <span className="text-muted-foreground">Ready to run</span>
     ) : (
-      <span className="font-medium text-danger-text">1 test failing</span>
+      <span className="font-medium text-danger-text">2 checks failed</span>
     );
 
   return (
     <CodeWindow
       className={className}
-      file="for loop Lab · Fix it · fix_it.py"
+      file="fix_it.py"
       label="Fix it task: add up the even numbers"
       status={status}
       lines={lines}

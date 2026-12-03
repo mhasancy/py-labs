@@ -242,7 +242,7 @@ describe("course catalog", () => {
     expect(html).toContain("Coming soon");
     expect(html).toContain("Builds on Python Foundations.");
     expect(html).toContain("Opens to everyone when it is released.");
-    expect(html).not.toContain("<a");
+    expect(html).not.toMatch(/<a\b/);
   });
 
   it("renders the open course with its link and, when signed in, progress", () => {

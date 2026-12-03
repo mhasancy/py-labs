@@ -23,6 +23,26 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-03: Back up local work to GitHub and remove extra worktrees and branches
+
+- **Agent:** Claude Code (Claude Sonnet 5.5).
+- **Goal:** Owner asked to commit all local PyLabs work, then remove every local worktree and branch except `main`.
+- **Files changed:** Pre-existing uncommitted work committed as is on `redesign-gpt` and on `backup/*` branches. Untracked `.taste-skill` output stays on disk, uncommitted.
+- **Rationale:** Everything is pushed to the private GitHub repository before any local deletion.
+- **Risks:** Committed work was not tested. Git-ignored local databases and artifacts in removed folders are deleted for good, except `.env.local`.
+- **Rollback:** `git fetch origin`, then `git switch <branch>` or `git worktree add <path> origin/<branch>`.
+- **Evidence:** none; no tests were run.
+
+## 2026-11-28: PyLabs redesign with a live homepage workbench
+
+- **Agent:** Codex (GPT-6), branch `redesign-gpt` from `feat/cleanup-leftovers`.
+- **Goal:** Redesign the public site and learning experience with responsive layouts, useful micro-interactions and scroll-driven motion.
+- **Files changed:** Homepage and course catalog, the shared site shell and page headers, the homepage Lab story and code editor presentation, design system documentation, and the related browser and unit tests.
+- **Rationale:** A visitor can use the product immediately through the existing isolated runner. The catalog follows the released-course policy. A focused debugging sequence adds motion while allowing direct keyboard and touch control.
+- **Risks:** The new homepage editor warms Python assets on entry. First-run latency varies with the browser, connection and cache.
+- **Rollback:** Revert the redesign commit once committed. Before committing, the original branch is available in a separate checkout with `git worktree add ../py-labs-original feat/cleanup-leftovers`.
+- **Evidence:** [Testing evidence](TESTING_EVIDENCE.md#addendum-2026-11-28-pylabs-redesign).
+
 ## 2026-11-28: Favicon matches the logo, page copy refreshed, production backup, staging deploy
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `feat/cleanup-leftovers`.

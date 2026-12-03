@@ -92,7 +92,7 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
 - **Shadow:** `shadow-card` (`--shadow-card`) is the only card elevation; it is tuned separately for each theme.
 - **Fonts:** `font-sans` is Outfit and `font-mono` is DM Mono (code, the terminal and stat values), both self-hosted through `next/font/local` from `src/app/fonts/` (SIL OFL 1.1, licences beside the files), with system fallbacks. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python"); everything else keeps `font-mono`.
 - **Headings:** `h1–h4` get `-0.02em` tracking and balanced wrapping. Page headings come from the Run it `PageHero` (`h1`) and `SectionHead`; the kit `PageHeader` (`>` prompt, gradient title, blinking cursor) was retired in R6.
-- **Type scale:** Tailwind's `text-xs` (12px) … `text-4xl`, plus four app sizes defined in `@theme` in `globals.css`. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
+- **Type scale:** Tailwind's `text-xs` (12px) … `text-4xl`, plus the app sizes defined in `@theme` in `globals.css`. Do not write `text-[11px]`: pixel sizes ignore the learner's font-size setting.
 
   | Utility | Size at 100% | Use for |
   |---|---|---|
@@ -100,11 +100,12 @@ A callout is always `border border-X-border bg-X-subtle` with `text-X-text` for 
   | `text-2xs` | 11px (0.6875rem) | Captions, metadata, table hints |
   | `text-code` | 13px (0.8125rem) | Code blocks and program output |
   | `text-md` | 15px (0.9375rem) | Lesson prose and quiz prompts |
+  | `text-display` | 2.25rem to 4.5rem, responsive | The main marketing headline on `/` |
 - **Scales for new work.** Existing pages still contain values outside these scales; do not add more.
 
   | Thing | Allowed |
   |---|---|
-  | Text size | `3xs`, `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl` |
+  | Text size | `3xs`, `2xs`, `xs`, `sm`, `base`, `lg`, `xl`, `2xl`, `3xl`, `4xl`, `display` for the homepage headline |
   | Weight | `font-medium`, `font-semibold`, `font-bold` |
   | Letter spacing | `tracking-tight` (headings), default, `tracking-wider` (small caps labels) |
   | Line height | default, `leading-snug` (headings), `leading-relaxed` (prose) |
@@ -138,8 +139,8 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 
 | Class | Effect |
 |---|---|
-| `dot-grid-bg` | Page background: dot grid plus soft color glows (on `<body>`) |
-| `glass-card`, `nav-glass` | Frosted translucent surfaces (the header falls back to opaque without blur support) |
+| `glass-card` | Frosted translucent card |
+| `home-hero`, `home-intro`, `home-stage` | Homepage grid and one entrance for the text and live workbench |
 | `glow-card`, `hover-lift`, `card-glow-top` | Card hover glow, lift, and the thin primary line along the top |
 | `gradient-heading` | Gradient heading text |
 | `float-up` (+ `-1…-9` delays), `slide-up` (+ `-1…-5`), `pop-in`, `stagger-grid` | Entrance animations |
@@ -151,7 +152,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `code-window` (+ `code-line`, `data-mark="bug"\|"focus"`) | Run it code window: numbered, highlighted lines (`src/components/run-it`) |
 | `lesson-jump` | The lesson section bar's offset under the site header (moves up while the header hides, CSS `:has`) |
 | `digit-roll` | One character rolls to the next (the Home Fix it demo) |
-| `scroll-rise`, `scroll-light`, `iris-open`, `rail-draw`, `tile-settle` | Scroll-driven moments (Home): rise in, words light up, the lime band opens, the course rail draws (`data-axis="y"` for the vertical one on `/courses`), lesson tiles settle. Only with `animation-timeline` support and unpaused motion; otherwise the end state |
+| `rail-draw` | The rail on course and module outlines draws into view with `animation-timeline` and unpaused motion |
 | `page-center` | Vertically centered sparse pages (sign-in, errors) |
 
 `prefers-reduced-motion: reduce` shortens every animation and transition to near zero and stops the cursors blinking. A new animation needs nothing extra to respect it.
@@ -204,15 +205,15 @@ Shared by the Tier 1 pages (`src/components/run-it/`, server components):
 - XP blocks (X5, `src/components/xp/`): `LevelMeter` (level, a `Progress` bar to the next level and the two XP lines; server-safe) on the XP page and dashboard; `SeasonBadges` (top 3 on the amber `highlight` ground like the podium champion, top 10 on `primary`, top 10% on `info`; icon and words name the tier, never colour alone). Course tabs on `/leaderboard` are pill links with `aria-current="page"`; the season picker is the kit `Select`.
 - XP moments (`xp-toast.tsx`, `nav-xp-badge.tsx`): the nav pill shows "Lv N" and pops its number in on each award; the "+N XP" toast and the level-up card arrive with `pop-in`, the card's level disc with `pulse-ring`. All rest under reduced or paused motion; one polite live region stays mounted.
 
-Home's client demos live in `src/components/home/` (`HeroLab`, `LabStory`, `OrderLinesDemo`, `FixItDemo`). Each server-renders its final state and rests there under reduced or paused motion.
+Home uses the shared `CodeCard` in its workbench layout, with an identified expected output before the learner runs the starter. `src/components/home/` contains `LabStory`, `FixItDemo` and `OrderLinesDemo`. The Lab walkthrough follows scroll position on desktop and supports manual selection at every width, including with reduced or paused motion.
 
 ## Shell
 
 The R3 shell, in the Run it direction (`src/components/shell/`).
 
 - **One list of places.** `nav-items.ts` holds every destination as plain data (the icon is a name, mapped in `nav-icon.tsx`), so the server header can pass items to client islands. Top level: Courses, Lab, Quiz, Leaderboard, Playground. "More": Reference, Cheat sheets, Review, Flashcards. Profile: Dashboard, XP and level, Certificates, Account, Files, then Achievements, Bookmarks and (for the administrator) Admin console.
-- **Header.** `SiteHeader` is a server component on a frosted bar (`nav-glass`) that hides while reading (`nav-scroll-hide`). Top-level links are text with a drawn underline (`shell-link`); the current section gets `aria-current="page"` and keeps the underline. Below `lg` the top level and More move into the mobile menu (a native `details`), which also carries the profile pages when signed in. Search is a field at `md` and from `xl`, an icon at `lg`. "Start free" is a pill with `press`.
-- **Footer.** `SiteFooter` (Run it footer-dark): wordmark and one line, the top-level sections, Docs and certificate lookup, then a legal row with the version, "Pause motion" and the maker link.
+- **Header.** `SiteHeader` uses the opaque page background and hides while reading (`nav-scroll-hide`). Top-level links are text with a drawn underline (`shell-link`). The current section gets `aria-current="page"` and keeps the underline. Below `lg` the top level and More move into the mobile menu (a native `details`), which also carries the profile pages when signed in. Search has a static prompt and keyboard shortcut when the field is visible. "Start free" is a pill with `press`.
+- **Footer.** `SiteFooter` puts learning and reference links beside the wordmark, with support, privacy, terms and the motion preference below.
 - **Pause motion.** A button with a constant label and `aria-pressed`. It sets `<html data-motion="off">` and a `pylabs_motion=off` cookie; the root layout reads the cookie, so the first byte already rests and no inline script is needed. Paused, every motion token is zero, the header stops hiding, smooth scrolling stops, and Motion React lands on end states.
 - **Layout grid.** `shell-container` is the one content edge (80rem, 1rem side padding, 1.5rem from `sm`) shared by header, main and footer.
 - **Page transition.** `src/app/template.tsx` wraps each page in `page-enter`: a short rise from 40% opacity with the motion tokens, no fill mode (nothing is left on the wrapper, so `position: fixed` inside a page keeps the viewport) and never from zero opacity (first paint still counts for LCP). Reduced or paused motion makes it instant. The template remounts per top-level section, so moving between two lessons does not replay it.

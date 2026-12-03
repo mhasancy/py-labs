@@ -118,9 +118,8 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
   }
 
   function handleCardKeys(event: React.KeyboardEvent<HTMLDivElement>) {
-    // Let controls inside the card (deck select, Previous/Flip/Next) own their
-    // own keys; otherwise Space on the select would flip the card too.
-    if ((event.target as HTMLElement).closest("button, a, select, input")) return;
+    // Nested controls and scrollable code keep their own keyboard behavior.
+    if ((event.target as HTMLElement).closest("button, a, select, input, pre")) return;
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       flip();
@@ -137,9 +136,9 @@ export function FlashcardDeck({ decks, signedIn }: FlashcardDeckProps) {
     }
   }
 
-  /** Tapping anywhere on the card flips it, except on the controls themselves. */
+  /** Tapping the card flips it. Controls and code remain available for interaction. */
   function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
-    if ((event.target as HTMLElement).closest("button, a, select, input")) return;
+    if ((event.target as HTMLElement).closest("button, a, select, input, pre")) return;
     flip();
   }
 

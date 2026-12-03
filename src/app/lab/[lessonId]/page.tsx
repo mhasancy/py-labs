@@ -69,7 +69,7 @@ export default async function LessonLabPage({ params }: { params: Promise<{ less
     <div className="mx-auto max-w-6xl space-y-10">
       <Crumbs items={[{ label: "Lab", href: LAB_PATH }, { label: courseModule.title, href: labModuleHref(courseModule.id) }, { label: lesson.title }]} />
 
-      <section aria-labelledby="lesson-lab-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <section aria-labelledby="lesson-lab-title" className="studio-header grid gap-8 rounded-xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="space-y-4 lg:col-span-8">
           <Eyebrow>Lab, {courseModule.title}</Eyebrow>
           <h1 id="lesson-lab-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
