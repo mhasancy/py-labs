@@ -23,6 +23,56 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-11-07: Add independent Codex R1 comparison gallery
+
+- **Agent:** Codex lead agent, branch feat/three-courses, uncommitted working copy.
+- **Goal:** Deliver an independent agent-authored R1 research and design set while retaining the other agent's work for owner comparison.
+- **Files changed:** docs/CODEX_R1_TASKS.md; docs/design/codex-r1 gallery, research, token snapshot, captures and validation scripts; this log and TESTING_EVIDENCE.md.
+- **Rationale:** Separate directory and three delegated directions keep the earlier gallery and recorded selection intact. Shared evidence is integrated serially. Review fixes address title spacing, code contrast, bounded hint regions and UTF-8 punctuation.
+- **Risks:** Static sample states do not implement production authentication, Python execution or progress. Authenticated Mobbin flows and device/assistive-technology acceptance remain outside this pass.
+- **Rollback:** Remove only docs/design/codex-r1 and docs/CODEX_R1_TASKS.md, then remove this session's four log entries and named evidence addendum. Preserve docs/design/mockups and all other existing artifacts.
+- **Evidence:** [Codex R1 comparison](TESTING_EVIDENCE.md#addendum-2026-11-07-codex-r1-comparison).
+
+## 2026-11-07: Codex R1 Atlas direction
+
+- **Agent:** Codex subagent r1_atlas, branch feat/three-courses.
+- **Goal:** Create an original Home/Lab alternative centered on a visible learning route.
+- **Files changed:** docs/design/codex-r1/atlas/.
+- **Rationale:** Numbered prerequisites and a task roadmap provide orientation with light-default surfaces and existing tokens.
+- **Risks:** Sample feedback is independent of code; real authorization, runner and assessment integration are separate work.
+- **Rollback:** Remove only docs/design/codex-r1/atlas and this entry.
+- **Evidence:** [Codex R1 comparison](TESTING_EVIDENCE.md#addendum-2026-11-07-codex-r1-comparison).
+
+## 2026-11-07: Codex R1 Workshop direction
+
+- **Agent:** Codex subagent r1_workshop, branch feat/three-courses.
+- **Goal:** Create an original project-first Home/Lab alternative.
+- **Files changed:** docs/design/codex-r1/workshop/.
+- **Rationale:** A receipt artifact and course shelves connect concepts to useful outcomes; sample feedback is explicit.
+- **Risks:** Static project examples are illustrative; production integration and real-device acceptance are separate.
+- **Rollback:** Remove only docs/design/codex-r1/workshop and this entry.
+- **Evidence:** [Codex R1 comparison](TESTING_EVIDENCE.md#addendum-2026-11-07-codex-r1-comparison).
+
+## 2026-11-07: Codex R1 Studio direction
+
+- **Agent:** Codex subagent r1_studio, branch feat/three-courses.
+- **Goal:** Create an original focused Home/Lab learning workspace.
+- **Files changed:** docs/design/codex-r1/studio/.
+- **Rationale:** A clear course sequence and stable workbench demonstrate the learning loop using existing tokens.
+- **Risks:** Static fixtures do not implement authentication, Python execution, assessment or persistence.
+- **Rollback:** Remove only docs/design/codex-r1/studio and this entry.
+- **Evidence:** [Codex R1 comparison](TESTING_EVIDENCE.md#addendum-2026-11-07-codex-r1-comparison).
+
+## 2026-11-07: R1 design directions: mockup checks and markup fixes
+
+- **Agent:** Claude Code (Opus 5.5), branch feat/three-courses, uncommitted working copy.
+- **Goal:** Continue R1 task 4: check all three Home/Lab mockup directions across themes, mobile and keyboard, and repair the gaps found. Then record the owner's pick (A for guests; A plus a "today's mission" reminder layer when signed in) and mock up the signed-in Home.
+- **Files changed:** `docs/design/mockups/*.html` (prototype notice is now `aside`, mock bar is now `nav`, c-lab wrapper is now `main`, c-home `.steps` gets `role="img"`); new `docs/design/mockups/a-home-signed-in.html` and its three screenshots; `index.html` link; selection in `docs/design/directions.md`; `docs/design/R1_TASKS.md`; `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Landmark and ARIA fixes only change markup, with classes kept, so no visual change follows. Light-theme contrast failures come from production `globals.css` tokens. R1 keeps that file unchanged, so they are recorded as R2 inputs and not patched in the mockups.
+- **Risks:** The original screenshots were not regenerated. Contrast failures remain in light theme until R2 changes the tokens. The signed-in mockup shows sample data, and its mission order is a proposal, not an approved rule.
+- **Rollback:** `git checkout -- docs/design/mockups docs/design/R1_TASKS.md` and remove this entry and the R1 addendum.
+- **Evidence:** [R1 design directions](TESTING_EVIDENCE.md#addendum-2026-11-07-r1-design-directions).
+
 ## 2026-11-07: Complete P0 cleanup and restore verification
 
 - **Agent:** Codex, branch feat/three-courses, stacked on feat/catppuccin-theme by owner choice.

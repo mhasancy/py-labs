@@ -1,27 +1,27 @@
 {
   "release": "1.9.0",
   "label": "current",
-  "measuredAt": "2026-11-06T20:52:13.041Z",
+  "measuredAt": "2026-11-06T21:05:53.173Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 28686778,
+    "bytes": 28686769,
     "limitBytes": 67108864,
-    "remainingBytes": 38422086,
+    "remainingBytes": 38422095,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 28686778
+        "bytes": 28686769
       }
     ]
   },
   "openNext": {
-    "totalBytes": 85020122,
+    "totalBytes": 85020287,
     "files": 2481,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 24414761
+        "bytes": 24414750
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.4.5_@babel+core@7.2_bbefa007c661f0aa498974bf0db14983/node_modules/next/dist/server/capsize-font-metrics.json",
@@ -63,7 +63,7 @@
   },
   "browser": {
     "allEmittedJavaScriptBytes": 8271326,
-    "allEmittedJavaScriptGzipBytes": 2064439,
+    "allEmittedJavaScriptGzipBytes": 2064423,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"

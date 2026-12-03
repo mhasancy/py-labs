@@ -52,7 +52,7 @@
   "loader": {
     "check": "pinned Pyodide accepts stdLibURL alias and executes Python standard-library imports",
     "status": "pass",
-    "runtime": "Node v24.22.1 with Pyodide 314.0.5",
+    "runtime": "Node v26.13.0 with Pyodide 314.0.5",
     "moduleAndWasmSource": "manifest-verified local files",
     "standardLibrarySource": "live native Miniflare/workerd HTTP ASSETS extensionless alias",
     "standardLibraryPath": "/pyodide/v314.0.5/stdlib",
