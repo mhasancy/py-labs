@@ -11,7 +11,6 @@ import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
 import { NavXpBadge } from "@/components/nav-xp-badge";
 import { NotificationBell } from "@/components/notification-bell";
-import { SearchTypewriter } from "@/components/search-typewriter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ButtonLink, buttonClass } from "@/components/ui";
 import { signOut } from "@/app/actions/sign-out";
@@ -22,6 +21,7 @@ import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { MobileMenu } from "./mobile-menu";
+import { HeaderSearch } from "./header-search";
 import { MoreMenu, ProfileMenu } from "./menus";
 import { DrawerLink, NavLink } from "./nav-link";
 import { ADMIN_NAV, DOCS_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
@@ -66,7 +66,7 @@ export async function SiteHeader() {
         id="navigation"
         tabIndex={-1}
         aria-label="Site navigation"
-        className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border nav-glass nav-scroll-hide"
+        className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border bg-background nav-scroll-hide"
       >
         <div className="shell-container flex h-14 items-center gap-2 sm:gap-3">
           <HomeLogoLink />
@@ -80,7 +80,7 @@ export async function SiteHeader() {
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <div className="hidden md:block lg:hidden xl:block">
-              <SearchTypewriter />
+              <HeaderSearch />
             </div>
             <Link
               href="/search"
@@ -103,7 +103,7 @@ export async function SiteHeader() {
                 <ButtonLink href="/signin" variant="ghost" size="sm" className="hidden text-muted-foreground hover:text-foreground sm:inline-flex">
                   Sign in
                 </ButtonLink>
-                <ButtonLink href="/signup" size="sm" className="press rounded-full px-4" data-testid="link-signup">
+                <ButtonLink href="/signup" size="sm" className="press min-h-10 rounded-full px-4" data-testid="link-signup">
                   Start free
                 </ButtonLink>
               </>
@@ -113,16 +113,16 @@ export async function SiteHeader() {
               <summary
                 className={cn(
                   buttonClass({ variant: "ghost", size: "icon" }),
-                  "flex size-9 cursor-pointer list-none items-center justify-center rounded-full border border-border hover:bg-muted",
+                  "flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-border hover:bg-muted",
                 )}
-                aria-label="Open navigation menu"
+                aria-label="Navigation menu"
                 title="Navigation menu"
                 data-testid="button-menu"
               >
                 <Menu size={18} aria-hidden="true" />
               </summary>
               <div
-                className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-4.5rem)] w-72 space-y-3 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-3 text-left shadow-card sm:w-80"
+                className="fixed inset-x-0 top-(--nav-h) z-50 max-h-[calc(100dvh-var(--nav-h))] space-y-3 overflow-y-auto overscroll-contain border-b border-border bg-popover p-4 text-left shadow-card sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:rounded-xl sm:border"
                 data-testid="menu-panel"
               >
                 <form action="/search" role="search">

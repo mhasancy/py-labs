@@ -162,12 +162,12 @@ describe("feedback fixes regression test suite", () => {
     expect(css).toContain("--input: var(--border);");
     expect(css).toContain("--border: #ffffff24;");
 
-    const searchTypewriterFile = fs.readFileSync(
-      path.resolve(__dirname, "../src/components/search-typewriter.tsx"),
+    const headerSearch = fs.readFileSync(
+      path.resolve(__dirname, "../src/components/shell/header-search.tsx"),
       "utf-8",
     );
     // Keyboard shortcut affordance
-    expect(searchTypewriterFile).toContain("<kbd");
+    expect(headerSearch).toContain("<kbd");
 
     const uiFile = fs.readFileSync(
       path.resolve(__dirname, "../src/components/ui.tsx"),

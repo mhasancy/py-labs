@@ -1,5 +1,31 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-28 PyLabs redesign
+
+Local Windows verification on `redesign-gpt`, using Node v26.13.0 and the available pnpm 12.16.1 after disabling automatic package-manager switching. The browser fixture used a disposable database and a separate loopback Python runner.
+
+| Check | Result |
+|---|---|
+| TypeScript and Worker typecheck | `pnpm typecheck` passed. |
+| Lint | The pnpm wrapper returned an empty ESLint result. `node node_modules/vite-plus/bin/vp lint --max-warnings=0` passed with the repository configuration. |
+| Full Vitest suite | 1451 passed across 139 files after enabling local Miniflare connections. |
+| Security and integration suites | 540 security tests and 189 integration tests passed. |
+| Coverage gate | 85.67% lines, 91.64% functions, 77.56% branches, 82.51% statements. Password metrics met their configured thresholds. |
+| OpenAPI and content verification | `pnpm docs:validate` and `pnpm verify` passed, including the client assessment boundary and pinned editor assets. |
+| Browser response headers | The local production fixture returned private, no-store homepage HTML with separate CSP nonces for consecutive requests, the separate runner frame origin in CSP, and public CORS on static CSS only. |
+| Public browser suite | 49 passed. The desktop scroll test was skipped on narrow screens, where the walkthrough uses manual controls. Covered starter execution, immediate execution of edited code on desktop and touch, reset, keyboard controls, course links, signup and navigation. |
+| Responsive startup | Chromium measured six sizes from 320 × 720 through 1440 × 900. The main action and workbench controls fit at all six. Layout shift scores were 0.007, 0.027, 0.002, 0.001, 0 and 0 in ascending width order. |
+| Targeted accessibility | 30 checks passed for guest and signed-in views, light and dark themes, and desktop and touch projects. Included homepage, courses, first lesson, playground, dashboard and keyboard skip links. |
+| Full accessibility sweep and rerun | 181 of 186 initially passed. Four detail-page cases encountered a hydration error when an HTML list was inside the `abs()` return paragraph. One mobile flashcard case found horizontally scrolling code without keyboard focus. After the markup fixes, all 12 targeted accessibility cases passed across detail pages, flashcards and the first quiz. All four follow-up reference and flashcard browser behavior checks passed. |
+| Design check and previews | Final captures produced at 390, 768, 820, 1024 and 1440 pixels. The design gate remained open with 47 findings, including starter-template wrappers, focus and copy heuristics. The standalone layout checker stopped while interpreting the Next.js page structure. The independent six-width Chromium measurement completed. |
+| Browser performance check | The design script reported 0.000 layout shift across three runs at both 1440 and 390 pixels. Its JavaScript budget check failed at 1,536.3 KiB parsed, with 484.3 KiB transferred for JavaScript. |
+| Native runner assets and Node input | The Miniflare ASSETS and pinned Node loader check passed. Node 26 rejected the script's obsolete JSPI flag. The same runtime test file passed all 10 checks when run directly with JSPI already available. |
+| Standalone Python browser fixture | `pnpm test:runner` passed all 12 checks. |
+| Cloudflare artifacts and native Worker | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm analyze:bundle` and `pnpm test:worker` passed. All 15 runtime smoke checks passed, including production CSP and the static asset binding. |
+| Local database benchmark | `pnpm benchmark:database` completed. The run used warm, in-memory SQLite and synthetic data. See [performance measurements](PERFORMANCE_IMPROVEMENTS.md#pylabs-redesign-local-measurements). |
+| Dependency audit and inventories | The high-severity gate passed. The registry reported 6 moderate and 2 low findings. Both generated CycloneDX 1.7 inventories validated, with 186 production and 934 total components. |
+| Secret scan | The first command hit the Windows `python3` alias. Running the scanner directly with installed Python reported that the pinned Linux scanners were missing. The scan remained incomplete. |
+
 ## Addendum, 2026-11-28 favicon, page copy and production backup
 
 Executed locally on Windows, branch `feat/cleanup-leftovers`:

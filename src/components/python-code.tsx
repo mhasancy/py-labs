@@ -330,7 +330,7 @@ export function QuizCodeBlock({ code }: { code: string }) {
           <div key={index}>{index + 1}</div>
         ))}
       </div>
-      <pre className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg">
+      <pre tabIndex={0} className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg">
         <code>{highlightPython(code)}</code>
       </pre>
     </div>

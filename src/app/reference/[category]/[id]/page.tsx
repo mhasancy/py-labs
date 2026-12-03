@@ -98,7 +98,7 @@ export default async function ReferenceEntryPage({
 
         <section aria-labelledby="reference-returns" className="space-y-3">
           <SectionHead id="reference-returns" eyebrow="Result" title="Returns" size="md" />
-          <p
+          <div
             className="prose-lesson leading-relaxed"
             dangerouslySetInnerHTML={{ __html: entry.returns }}
           />

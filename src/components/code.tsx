@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Play,
@@ -17,7 +17,7 @@ import {
   AlertTriangle,
   LogIn,
 } from "lucide-react";
-import { loadCodeMirror, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { loadCodeMirror, readEditorValue, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { createOutputBatcher } from "@/lib/output-batcher";
 import {
@@ -34,11 +34,14 @@ import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
+import { cn } from "@/lib/utils";
+import { highlightPython } from "@/components/python-code";
 
 /* --------------------------------------------------------------- editor */
 
 type EditorProps = {
   value: string;
+  editorRef?: RefObject<CmEditor | null>;
   onChange?: (value: string) => void;
   onRun?: () => void;
   minHeight?: number;
@@ -50,6 +53,7 @@ type EditorProps = {
 
 function useEditor({
   value,
+  editorRef: outerEditorRef,
   onChange,
   onRun,
   readOnly,
@@ -58,7 +62,8 @@ function useEditor({
   onPasteBlocked,
 }: EditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const editorRef = useRef<CmEditor | null>(null);
+  const localEditorRef = useRef<CmEditor | null>(null);
+  const editorRef = outerEditorRef ?? localEditorRef;
   const errorHandleRef = useRef<CmLineHandle | null>(null);
   const [ready, setReady] = useState(false);
   const [failedToLoad, setFailedToLoad] = useState(false);
@@ -145,7 +150,7 @@ function useEditor({
   useEffect(() => {
     const editor = editorRef.current;
     if (editor && editor.getValue() !== value) editor.setValue(value);
-  }, [value]);
+  }, [editorRef, value]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -161,7 +166,7 @@ function useEditor({
       errorHandleRef.current = editor.addLineClass(errorLine - 1, "background", "cm-error-line");
       editor.addLineClass(errorLine - 1, "gutter", "cm-error-gutter");
     }
-  }, [errorLine]);
+  }, [editorRef, errorLine]);
 
   return { hostRef, editorRef, ready, failedToLoad };
 }
@@ -175,6 +180,8 @@ type CodeCardProps = {
   runnable?: boolean;
   /** Drops the outer vertical margin, for cards placed inside a spaced panel rather than in prose. */
   flush?: boolean;
+  /** The public workbench shows the starter program's expected result before its first run. */
+  workbench?: { previewOutput: string };
 };
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
@@ -193,6 +200,7 @@ export function CodeCard({
   expectedOutput,
   runnable = true,
   flush = false,
+  workbench,
 }: CodeCardProps) {
   // Content often ends with a newline, which the editor shows as an empty numbered last line.
   const code = rawCode.replace(/\s+$/, "");
@@ -206,10 +214,12 @@ export function CodeCard({
   const [line, setLine] = useState<number | null>(null);
   const [stdin, setStdin] = useState("");
   const [stopped, setStopped] = useState(false);
+  const editorRef = useRef<CmEditor | null>(null);
   const activeRunRef = useRef<AbortController | null>(null);
   const outputBatchRef = useRef<ReturnType<typeof createOutputBatcher> | null>(null);
   const stdinId = useId();
   const needsStdin = /input\s*\(/.test(source);
+  const showsPreview = Boolean(workbench && source === code && output === null && !busy);
   /*
     Lesson code blocks ship the output they are documented as producing, and the
     captions invite the reader to check it. That comparison was declared as a
@@ -219,6 +229,7 @@ export function CodeCard({
     rather than a fault.
   */
   const comparable =
+    !workbench &&
     expectedOutput !== undefined &&
     output !== null &&
     concluded &&
@@ -276,7 +287,8 @@ export function CodeCard({
     // first run instead of flashing the note.
     setPreviousOutput(!isPythonPrepared());
     try {
-      const result = await runPython(source, {
+      const program = editorRef.current ? readEditorValue(editorRef.current) : source;
+      const result = await runPython(program, {
         stdin,
         interactive: false,
         signal: controller.signal,
@@ -315,14 +327,13 @@ export function CodeCard({
         const holdMs = settled ? Math.max(0, 320 - (Date.now() - dispatchedAt)) : 0;
         if (holdMs <= 0) setBusy(false);
         else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
-      } else {
-        setBusy(false);
       }
     }
   }, [source, stdin]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
+    editorRef,
     onChange: setSource,
     onRun: run,
     readOnly: !runnable,
@@ -340,76 +351,12 @@ export function CodeCard({
   };
 
   const parsedCaption = caption ? parseTierHeading(caption) : null;
-
-  return (
-    <div data-python-editor className={`${flush ? "" : "my-6 "}overflow-hidden rounded-lg border border-border bg-card`}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2">
-        <span className="min-w-0 flex-1 basis-full text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:basis-auto flex flex-wrap items-center gap-2">
-          {parsedCaption?.tier ? (
-            <span className={parsedCaption.tier.className}>
-              {parsedCaption.tier.label}
-            </span>
-          ) : null}
-          <span className="truncate max-w-full">
-            {parsedCaption ? parsedCaption.cleanTitle : caption ?? "Python"}
-          </span>
-        </span>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          onClick={copy}
-          data-testid="button-copy"
-        >
-          {copied ? (
-            <Check className="h-3.5 w-3.5" />
-          ) : (
-            <Copy className="h-3.5 w-3.5" />
-          )}
-          {copied ? "Copied" : "Copy"}
-        </Button>
-        {runnable && (
-          <>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                stopRun();
-                setStopped(false);
-                setSource(code);
-                setOutput(null);
-                setPreviousOutput(false);
-                setLine(null);
-              }}
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </Button>
-            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={run}
-              disabled={busy}
-              className="w-24 shrink-0 transition-colors hover:translate-y-0 active:scale-100"
-              data-testid="button-run"
-            >
-              {busy ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Play className="h-3.5 w-3.5" />
-              )}
-              {busy ? "Running" : "Run"}
-            </Button>
-          </>
-        )}
-      </div>
-
+  const editor = (
+    <>
       <div ref={hostRef} className="cm-bounded text-sm" />
       {!ready && !failedToLoad && (
-        <pre className="overflow-x-auto bg-muted p-4 text-code leading-relaxed text-foreground">
-          {source}
+        <pre className={cn("overflow-x-auto bg-muted p-4 text-code leading-relaxed text-foreground", workbench && "cm-s-PyLabs")}>
+          {workbench ? <code>{highlightPython(source)}</code> : source}
         </pre>
       )}
       {failedToLoad ? (
@@ -421,7 +368,7 @@ export function CodeCard({
             value={source}
             onChange={(event) => setSource(event.target.value)}
             readOnly={!runnable}
-            rows={Math.max(5, source.split("\n").length + 1)}
+            rows={workbench ? 5 : Math.max(5, source.split("\n").length + 1)}
             aria-label={caption ? `${caption} code` : "Python code"}
             className="w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-code leading-relaxed text-foreground"
           />
@@ -444,28 +391,125 @@ export function CodeCard({
           />
         </div>
       )}
+    </>
+  );
 
-      {/* Always shown for runnable code, so the card keeps its shape and the first Run does not push the page down. */}
-      {(runnable || output !== null || busy) && (
-        <div className="border-t border-border" role="region" aria-label="Python execution output">
-          <div className="flex items-center justify-between px-3 py-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <Terminal className="h-3.5 w-3.5" /> Output
+  return (
+    <div
+      data-python-editor
+      className={cn(
+        "overflow-hidden rounded-lg border border-border bg-card",
+        !flush && "my-6",
+        workbench && "home-workbench rounded-xl border-primary-border bg-popover shadow-card",
+      )}
+    >
+      <div className={cn(
+        "flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2",
+        workbench && "home-workbench-bar gap-1 bg-popover sm:gap-2 sm:px-4",
+      )}>
+        <span className={cn(
+          "flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:basis-auto",
+          workbench && "basis-auto font-mono font-medium normal-case tracking-normal text-foreground",
+        )}>
+          {workbench ? <Terminal size={16} className="text-primary-text" aria-hidden="true" /> : null}
+          {parsedCaption?.tier ? (
+            <span className={parsedCaption.tier.className}>
+              {parsedCaption.tier.label}
             </span>
+          ) : null}
+          <span className="truncate max-w-full">
+            {parsedCaption ? parsedCaption.cleanTitle : caption ?? "Python"}
+          </span>
+        </span>
+        {!workbench ? (
+          <Button type="button" size="sm" variant="ghost" onClick={copy} data-testid="button-copy">
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        ) : null}
+        {runnable && (
+          <>
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              disabled={busy || output === null}
+              aria-label={workbench ? "Reset code" : undefined}
+              title={workbench ? "Reset code" : undefined}
+              className={workbench ? "press min-h-11 min-w-11 rounded-full" : undefined}
               onClick={() => {
+                stopRun();
+                setStopped(false);
+                setSource(code);
                 setOutput(null);
                 setPreviousOutput(false);
                 setLine(null);
-                setStopped(false);
               }}
             >
-              <Eraser className="h-3.5 w-3.5" /> Clear
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className={workbench ? "sr-only" : undefined}>Reset</span>
             </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={stopRun}
+              disabled={!busy}
+              className={cn(
+                "w-20 shrink-0 transition-colors hover:translate-y-0 active:scale-100",
+                workbench && "min-h-11 w-auto rounded-full",
+              )}
+              data-testid="button-stop"
+            >
+              <Square className="h-3.5 w-3.5" /> Stop
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={run}
+              disabled={busy}
+              className={cn("w-24 shrink-0 transition-colors hover:translate-y-0 active:scale-100", workbench && "press min-h-11 w-20 rounded-full sm:w-24")}
+              data-testid="button-run"
+            >
+              {busy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Play className="h-3.5 w-3.5" />
+              )}
+              {busy ? "Running" : "Run"}
+            </Button>
+          </>
+        )}
+      </div>
+
+      {workbench ? <div className="home-workbench-editor">{editor}</div> : editor}
+
+      {/* Always shown for runnable code, so the card keeps its shape and the first Run does not push the page down. */}
+      {(runnable || output !== null || busy) && (
+        <div
+          className={cn("border-t border-border", workbench && "home-workbench-output min-w-0")}
+          role="region"
+          aria-label="Python execution output"
+        >
+          <div className="flex items-center justify-between px-3 py-2">
+            <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <Terminal className="h-3.5 w-3.5" /> {showsPreview ? "Expected output" : "Output"}
+            </span>
+            {!workbench ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={busy || output === null}
+                onClick={() => {
+                  setOutput(null);
+                  setPreviousOutput(false);
+                  setLine(null);
+                  setStopped(false);
+                }}
+              >
+                <Eraser className="h-3.5 w-3.5" /> Clear
+              </Button>
+            ) : null}
           </div>
           {previousOutput && output ? (
             <div className="h-5 px-4 text-3xs text-muted-foreground" data-testid="previous-output-label">
@@ -481,7 +525,9 @@ export function CodeCard({
             data-testid="text-output"
           >
             {output === null && !busy ? (
-              <span className="font-sans text-sm text-muted-foreground">Press Run to see what it prints.</span>
+              showsPreview ? <span className="block text-syn-fg">{workbench?.previewOutput}</span> : (
+                <span className="font-sans text-sm text-muted-foreground">Press Run to see what it prints.</span>
+              )
             ) : (
               <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
             )}

@@ -100,13 +100,13 @@ export function OrderLinesDemo() {
         })}
       </ol>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button size="sm" className="press rounded-full" onClick={check} data-testid="button-home-order-check">
+        <Button size="sm" className="press min-h-11 rounded-full" onClick={check} data-testid="button-home-order-check">
           Check the order
         </Button>
         <Button
           size="sm"
           variant="outline"
-          className="press rounded-full"
+          className="press min-h-11 rounded-full"
           onClick={() => {
             setOrder(START);
             setVerdict(null);

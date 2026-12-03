@@ -12,8 +12,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
   const learn = lesson.learn ?? [];
   return (
-    <header className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-12 lg:gap-10">
-      <div className={learn.length > 0 ? "space-y-5 lg:col-span-7" : "space-y-5 lg:col-span-12"}>
+    <header className="studio-header grid gap-8 rounded-xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-12 lg:gap-10">
+      <div className={learn.length > 0 ? "min-w-0 space-y-5 lg:col-span-7" : "min-w-0 space-y-5 lg:col-span-12"}>
         {lesson.moduleNumber && lesson.lessonNumber ? (
           <Eyebrow>
             Module {pad(lesson.moduleNumber)} · Lesson {pad(lesson.lessonNumber)}
@@ -36,7 +36,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
         </ul>
       </div>
       {learn.length > 0 ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-popover lg:col-span-5">
+        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-popover lg:col-span-5">
           <h2 className="border-b border-border-subtle px-4 py-2.5 font-mono text-xs font-medium text-muted-foreground">
             What you will learn
           </h2>

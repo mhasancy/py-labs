@@ -241,13 +241,12 @@ export function CodeAnatomyInspector({
                 key={index}
                 type="button"
                 aria-pressed={active}
-                aria-label={`${piece.label}: ${piece.text.trim()}`}
                 onClick={() => choose(index)}
                 className={`press group flex flex-col transition-colors duration-(--motion-quick) ease-crisp focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-border ${
                   active ? "bg-primary-subtle" : "hover:bg-muted"
                 }`}
               >
-                <span className="flex flex-1 items-center justify-center whitespace-pre px-3 py-3 text-lg leading-tight sm:px-4 sm:text-2xl" aria-hidden="true">
+                <span className="flex flex-1 items-center justify-center whitespace-pre px-3 py-3 text-lg leading-tight sm:px-4 sm:text-2xl">
                   {pieces.map((bit, at) => (
                     <span key={at} className={bit.main ? `font-semibold ${KIND_CLASS[bit.kind ?? ""] ?? "text-syn-fg"}` : "font-normal text-syn-comment"}>
                       {bit.text}
@@ -258,7 +257,6 @@ export function CodeAnatomyInspector({
                   className={`flex items-center justify-center gap-1 whitespace-nowrap border-t px-3 py-2 font-sans text-xs sm:px-4 sm:text-sm ${
                     active ? "border-primary-border font-semibold text-primary-text" : "border-border-subtle bg-card font-medium text-muted-foreground group-hover:text-foreground"
                   }`}
-                  aria-hidden="true"
                 >
                   {seen.has(index) && !active ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success-text" aria-hidden="true" /> : null}
                   {piece.label}

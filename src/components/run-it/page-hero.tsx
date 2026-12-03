@@ -5,8 +5,7 @@ import { Eyebrow } from "./section-head";
 
 /**
  * The Run it page hero for Tier 2 pages (R5): eyebrow, a large tight `h1`,
- * one lede, pill actions and an optional window panel on the right. The same
- * ground as the R4 heroes (`rounded-2xl` card section, 7/5 columns from `lg`).
+ * one lede, pill actions and an optional window panel on the right.
  * Server-safe. `id` names the heading for the section's `aria-labelledby`.
  */
 export function PageHero({
@@ -41,7 +40,7 @@ export function PageHero({
       aria-labelledby={id}
       data-testid={testId}
       className={cn(
-        "grid rounded-2xl border border-border bg-card",
+        "studio-header grid min-w-0 rounded-xl border border-border bg-card",
         compact ? "gap-6 p-5 sm:p-6 lg:gap-8" : "gap-8 p-6 sm:p-8 lg:gap-12 lg:p-10",
         panel ? "lg:grid-cols-12 lg:items-center" : null,
         className,
@@ -146,7 +145,7 @@ export function PageHeroSkeleton({ panel = false, size = "full" }: { panel?: boo
   return (
     <div
       className={cn(
-        "grid rounded-2xl border border-border bg-card",
+        "studio-header grid min-w-0 rounded-xl border border-border bg-card",
         compact ? "gap-6 p-5 sm:p-6 lg:gap-8" : "gap-8 p-6 sm:p-8 lg:gap-12 lg:p-10",
         panel ? "lg:grid-cols-12 lg:items-center" : null,
       )}

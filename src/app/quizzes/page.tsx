@@ -63,7 +63,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-6xl space-y-12">
-      <section aria-labelledby="quizzes-title" className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
+      <section aria-labelledby="quizzes-title" className="studio-header grid gap-8 rounded-xl border border-border bg-card p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
         <div className="space-y-5 lg:col-span-7">
           <Eyebrow>Knowledge checks</Eyebrow>
           <h1 id="quizzes-title" className="text-3xl font-bold leading-snug tracking-tight sm:text-4xl">
