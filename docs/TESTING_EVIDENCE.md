@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## Addendum, 2026-11-07 R1 design directions
+
+Run by Claude Code (Opus 5.5) on `feat/three-courses`, in the `latest-branches-display-cb8ebe` working copy. Windows, Node 26.13.0, `@playwright/test` 1.64.1 driving installed Google Chrome (`channel: "chrome"`, because the pinned Playwright Chromium build was not downloaded), `@axe-core/playwright` 4.14.0. The script was ad hoc (session scratchpad, not committed) and served `docs/design/` from a local static server. Scope: the seven static mockups in `docs/design/mockups/` only, not production routes.
+
+| Executed check | Result |
+|---|---|
+| 7 pages (index, A/B/C Home and Lab) x desktop 1280x800 and mobile 375x740 x dark/light, desktop also with reduced motion: 42 page loads | No script errors. The only console error was `/favicon.ico` 404. Stored theme was applied on every load. No horizontal overflow at 375px. |
+| axe, first pass | `region` on every page (prototype notice and mock bar outside landmarks), `landmark-one-main` on c-lab, `aria-prohibited-attr` on the c-home `.steps` div, and light-theme `color-contrast`. |
+| Markup fixes, then the same 42 loads again | `region`, `landmark-one-main` and `aria-prohibited-attr` cleared. Only light-theme `color-contrast` remains (below). |
+| Keyboard: 40 Tab presses per page, desktop dark | 37 to 38 focus stops per page. Every focused element showed an outline or box-shadow ring. |
+| Lab Run (A, B, C), desktop dark | Editor bounding box identical before and after Run. Terminal, checks and result status regions updated. |
+| Remaining light-theme contrast (production tokens, unchanged by R1) | `--syn-string` `#40a02b` 3.05:1 on `#f1f5f9` and 3.34:1 on white; `--syn-keyword` `#8839ef` 4.28:1 on `#dae7ed`; `--syn-comment` `#7c7f93` 3.95:1 on white; Run label `--on-solid` white on `--success` `#059669` 3.76:1. All at 13 to 14px. These values come from `src/app/globals.css`, so they are R2 inputs, not mockup defects. |
+| New `a-home-signed-in.html`, same setup: 6 loads (desktop dark/light with and without reduced motion, mobile dark/light) | No script errors besides the favicon 404. No axe violations in either theme, no horizontal overflow, 39 focus stops, all with a visible ring. Screenshots `a-home-signed-in-{dark,light,mobile}.jpg` captured with reduced motion. |
+| Not run | Screen readers, real touch devices, Firefox/Safari, Lighthouse, bundle size, production integration. The original screenshots in `docs/design/screenshots/` were not regenerated; the markup fixes change no styling. |
+
 ## Addendum, 2026-11-07 P0 completion follow-up
 
 Run by Codex on `feat/three-courses`, in the existing `latest-branches-display-cb8ebe` working copy. Windows; Node 26.13.0 for unit/integration/coverage tools, Node 24.22.1 for emitted runner and production browser fixtures. Final CI/merge status is recorded by [stacked PR #28](https://github.com/mhasancy/py-labs/pull/28); no green final-head result is inferred from an earlier head. Tests use disposable local databases only; no persistent or hosted migration applied.
@@ -1357,3 +1372,23 @@ hosted checks.
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
 | `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
 | Not run | Playwright suites, hosted staging |
+
+## Addendum 2026-11-07: Codex R1 comparison
+
+Scope: independent R1 research and static design prototypes in `docs/design/codex-r1/`, created by Codex lead plus `r1_studio`, `r1_atlas` and `r1_workshop` on the existing `feat/three-courses` worktree. Application source, dependencies, database and deployment configuration were not changed by this session. Prior uncommitted files were retained.
+
+| Executed check | Result |
+|---|---|
+| Public reference browsing and `node.exe docs/design/codex-r1/capture-references.cjs` | Framer education, Motion examples, shadcn blocks and GSAP showcase returned HTTP 200 and produced attributed screenshots. Images were visually inspected. |
+| Wider reference access | Land-book, Magic UI, Aceternity, React Bits and Mobbin public pages were accessible. No authenticated Mobbin flows inspected. Godly redirected to an inaccessible Recent page; Awwwards timed out; Codrops returned 403 in the text browser. No findings claimed from inaccessible pages. |
+| `node.exe docs/design/codex-r1/verify.cjs` | Final full run: 50 viewport/theme/session checks passed. Edge 157.0.4341.42 through Playwright, 1440px and 360px, six pages in light/dark and guest/signed-in states, plus the gallery at both widths. No detected WCAG 2 A/AA or WCAG 2.1 AA axe violations, horizontal document overflow or captured page/console errors. |
+| Interaction assertions in the same run | Guest editors and sample controls disabled; keyboard sign-in preview and theme toggles work; missions visible; hints and sample results retain exact editor/output document bounds; Atlas mismatch state retains bounds; task switching and Escape preserve drafts; Tab leaves the editor. All assertions passed at both widths for all three Labs. |
+| Preview response policy | Local docs-only server applies default-src none, same-origin external scripts/styles/images/fonts, no connect sources, base-uri none and object-src none. No unsafe-inline or unsafe-eval permission is supplied. Mockup scripts operated under that policy. This is not a production nonce/Worker test. |
+| Reduced-motion emulation and screenshots | All browser contexts used reduced motion. Default and signed-in desktop/mobile captures were generated. Home/Lab compositions and the gallery were visually inspected; no real-device or assistive-technology compliance claim. |
+| Preservation inventory | All 45 pre-existing docs/design files matched their initial SHA-256 values byte-for-byte. Existing direction selection and gallery were not overwritten. |
+| `node.exe docs/design/codex-r1/inspect.cjs` | Passed: 101 local href/src targets, three script syntax checks, token snapshot matches globals.css, no undefined style tokens, inline script/handler, prohibited color literals, em dashes or detected UTF-8 mojibake in prototype sources. |
+| `node.exe node_modules/@redocly/cli/bin/cli.js lint openapi.yaml` | Passed. Invoked the installed validator directly because pnpm/pnpm.cmd was unavailable in this shell. OpenAPI was not edited. |
+
+Initial checks and repairs: bundled Playwright Chromium was absent, so the installed Edge channel was used. An early browser run reached Atlas before its files were ready; another exposed the harness requirement to use an explicit browser context for axe. Both harness issues were corrected. The first complete Studio/Workshop pass found light-theme contrast failures in inherited syntax tokens; affected code spans now use existing syn-fg without modifying tokens. Visual review caught collapsed mobile course-title spacing. Hint space was bounded to prevent panel movement. Static inspection caught Workshop UTF-8 punctuation corruption after a PowerShell edit; it was repaired and a mojibake guard added. The first preservation attempt used an unavailable Get-FileHash command; the successful manifest uses Node SHA-256.
+
+Not executed in this R1-only session: the full application release suite (typecheck, lint, unit/security/integration/coverage, runner/browser fixtures, verify, Worker build/bundle/runtime, database benchmarks, dependency audit, SBOM and secret scan), production Lighthouse, hosted deployment, mobile hardware or assistive-technology tests. No production code or package changed, and no prior run is presented as new evidence. No animation dependency was installed or production performance budget measured. The owner has not selected from the new Codex set; the earlier agent's selection remains untouched.
