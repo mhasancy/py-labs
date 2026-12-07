@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ActivityHeatmap } from "@/components/dashboard/activity-heatmap";
+import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
 import { RecentQuizAttempts } from "@/components/dashboard/recent-quiz-attempts";
 import { DashboardSectionSkeleton } from "@/components/dashboard/section-skeleton";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
@@ -54,7 +55,7 @@ export default async function DashboardPage() {
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
   ]);
-  const noRecoveryYet = !providers.includes("google") && !user.phoneVerifiedAt && securityQuestions.length < 2;
+  const noRecoveryYet = !providers.includes("google") && !(PHONE_RECOVERY_ENABLED && user.phoneVerifiedAt) && securityQuestions.length < 2;
   const completedLessons = Object.values(progress.lessons).filter(
     (lesson) => lesson.completed,
   ).length;

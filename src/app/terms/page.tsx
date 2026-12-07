@@ -77,7 +77,7 @@ export default function TermsPage() {
             <p>You can register with a unique username and password. You are responsible for safeguarding your credentials. Never share passwords or OTP codes with others.</p>
           </LegalBox>
           <LegalBox title="Configuring recovery">
-            <p>We strongly advise setting up at least one recovery channel (security questions, SMS phone verification, or Google OAuth) to avoid losing access to your learning progress.</p>
+            <p>We strongly advise setting up at least one recovery channel (security questions or Google OAuth) to avoid losing access to your learning progress. SMS phone recovery is paused.</p>
           </LegalBox>
           <LegalBox title="Profile names and fair play">
             <p>Your display name appears on your profile, leaderboards and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
