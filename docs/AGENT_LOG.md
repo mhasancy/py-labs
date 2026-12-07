@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-07: Phase 4, leaderboard every 4 hours
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/leaderboard-4h`.
+- **Goal:** Phase 4 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: freeze the top 20 for 4 hours instead of 2.
+- **Task list:**
+  - [x] Change the constant and build the page text from it.
+  - [x] Update comments, test names and docs.
+  - [x] Typecheck, lint, related tests.
+- **Files changed:** `src/db/queries/analytics.ts`, `src/app/leaderboard/page.tsx`, two test files, docs.
+- **Rationale:** One constant drives the windows and the page text.
+- **Risks:** XP earned now can take up to 4 hours to change the top 20.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-07: Phase 4 leaderboard".
+
 ## 2026-12-07: Plan for navigation, sessions, messages and notes
 
 - **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.

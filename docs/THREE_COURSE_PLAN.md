@@ -61,7 +61,7 @@ Lesson ids never change; lessons move between courses, so progress rows stay val
 
 ## 6. Leaderboards (one per course)
 
-Today `/leaderboard` ranks `user_learning_stats` (global verified XP) with a frozen 2-hour top 20.
+Today `/leaderboard` ranks `user_learning_stats` (global verified XP) with a frozen 4-hour top 20.
 
 - Superseded by [XP_SEASONS_PLAN.md](XP_SEASONS_PLAN.md) (season and course leaderboards from one XP ledger). Original idea: new migration `0029_course_learning_stats.sql`: table `user_course_stats(user_id, course_id, xp, lessons_completed, updated_at, PRIMARY KEY(user_id, course_id))`, rank index `(course_id, xp DESC, lessons_completed DESC, user_id)`, `ON DELETE CASCADE` from users.
 - `user_learning_stats` stays the verified XP authority. Course rows are derived: the existing atomic quiz-award batch adds one conditional UPSERT for the lesson's course, using the lesson-to-course map from the content bundle. No XP is invented for history.
