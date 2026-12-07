@@ -42,7 +42,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "What should I do if I forget my password?",
-    a: "Visit the Forgot Password page (/forgot). If you linked Google, verified a phone number, or saved two security questions, you can reset it yourself. If not, you can request supervised admin recovery.",
+    a: "Visit the Forgot Password page (/forgot). If you linked Google or saved two security questions, you can reset it yourself. Phone recovery is paused. If not, you can request supervised admin recovery.",
   },
   {
     q: "Can I use PyLabs on mobile phones and tablets?",

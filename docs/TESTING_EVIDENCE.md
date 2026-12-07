@@ -2554,3 +2554,12 @@ hosted checks.
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
 | `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
 | Not run | Playwright suites, hosted staging |
+
+## 2026-12-07: Phase 3 phone recovery pause
+
+Local, branch `feat/phone-recovery-pause`:
+
+- `pnpm typecheck`: passed.
+- `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on 19 files that touch the changed pages and actions, plus `theme-tokens` and `ui-rules`: 19 files, 317 tests passed.
+- Not run: browser, e2e, accessibility, full Vitest, coverage, builds.

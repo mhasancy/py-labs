@@ -28,6 +28,7 @@ import {
 import { Badge, Button, ButtonLink, Card, inputClass } from "@/components/ui";
 import { PageHero, Pointer, SectionHead } from "@/components/run-it";
 import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
+import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
 import { cn } from "@/lib/utils";
 import type { FaqItem } from "@/lib/faq";
 import type { DocsFacts } from "@/lib/docs-facts";
@@ -701,11 +702,13 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
         icon: ShieldCheck,
         badge: "Security",
         description:
-          "Set up recovery with security questions, a verified phone, or a linked Google account.",
+          PHONE_RECOVERY_ENABLED
+          ? "Set up recovery with security questions, a verified phone, or a linked Google account."
+          : "Set up recovery with security questions or a linked Google account.",
         content: (
           <div className="space-y-block text-base text-muted-foreground">
             <p>
-              PyLabs does not require an email at signup. To protect your access, three automated recovery methods are provided in your{" "}
+              PyLabs does not require an email at signup. To protect your access, {PHONE_RECOVERY_ENABLED ? "three" : "two"} automated recovery methods are provided in your{" "}
               <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
                 Account Settings
               </Link>
@@ -725,17 +728,19 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                 </p>
               </div>
 
-              <div className="space-y-4 border-t border-border pt-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Smartphone size={16} className="text-primary-text" />
-                    Verified mobile phone
-                  </h3>
+              {PHONE_RECOVERY_ENABLED ? (
+                <div className="space-y-4 border-t border-border pt-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="flex items-center gap-2 text-subtitle text-foreground">
+                      <Smartphone size={16} className="text-primary-text" />
+                      Verified mobile phone
+                    </h3>
+                  </div>
+                  <p className="text-base text-muted-foreground">
+                    Attach an SMS-verified phone number to your account to receive one-time SMS passcodes for instantaneous password recovery.
+                  </p>
                 </div>
-                <p className="text-base text-muted-foreground">
-                  Attach an SMS-verified phone number to your account to receive one-time SMS passcodes for instantaneous password recovery.
-                </p>
-              </div>
+              ) : null}
 
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">

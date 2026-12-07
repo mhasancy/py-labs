@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-07: Phase 3, phone recovery paused
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/phone-recovery-pause`.
+- **Goal:** Phase 3 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: pause SMS recovery without losing stored numbers.
+- **Task list:**
+  - [x] Add `PHONE_RECOVERY_ENABLED = false` and refuse the phone actions.
+  - [x] Hide the phone card and phone copy (account, dashboard, FAQ, terms, privacy).
+  - [x] Add the paused test; keep the phone-flow test with the flag on.
+  - [x] Typecheck, lint, related tests.
+- **Files changed:** `src/lib/recovery-channels.ts` (new), `src/app/actions/auth.ts`, account, dashboard, privacy and terms pages, `src/components/auth-aside.tsx`, `src/components/docs-client.tsx`, `src/lib/faq.ts`, `tests/critical-paths.test.ts`.
+- **Rationale:** One code constant, so restoring is a one-line change. The recovery aside and the Guide text also advertised SMS, so they follow the flag too (not listed in the plan).
+- **Risks:** A learner whose only recovery method was a phone now needs admin help, and the dashboard and account page tell them to set up another. The hidden card also hides "remove number"; the number goes only with account deletion until the flag is back. FAQ, terms and privacy text do not follow the flag and need editing when it is restored.
+- **Rollback:** Set `PHONE_RECOVERY_ENABLED` to `true` and restore the copy, or revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-07: Phase 3 phone recovery pause".
+
 ## 2026-12-07: Plan for navigation, sessions, messages and notes
 
 - **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.

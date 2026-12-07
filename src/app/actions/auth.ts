@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
 import { signOut as leanSignOut } from "./sign-out";
 import { eraseOwnAccount } from "@/lib/account-erasure";
 import { errorCode, logEvent } from "@/lib/observability";
@@ -313,11 +314,14 @@ export type PhoneVerificationStart =
   | { ok: true; stage: "code"; phone: string; maskedPhone: string; message: string }
   | { ok: false; stage: "error"; message: string };
 
+const PHONE_PAUSED = "Phone recovery is paused. Use your security questions or ask for admin help.";
+
 /** Sends an OTP but does not trust or save the number yet. */
 export async function startPhoneVerification(
   _prev: unknown,
   formData: FormData,
 ): Promise<PhoneVerificationStart> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, stage: "error", message: PHONE_PAUSED };
   const me = await requireUser();
   await requireRecentAuthentication();
   if (!await enforceRateLimit("sms", String(me.id))) return { ok: false, stage: "error", message: "Please wait before trying again." };
@@ -368,6 +372,7 @@ export async function confirmPhoneVerification(
   _prev: unknown,
   formData: FormData,
 ): Promise<FormResult> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, message: PHONE_PAUSED };
   const me = await requireUser();
   if (!await enforceRateLimit("reset", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const code = String(formData.get("code") ?? "").trim();
@@ -619,7 +624,7 @@ export async function startRecovery(
     username,
     google: (await linkedProviders(user.id)).includes("google"),
     phone:
-      user.phone && user.phoneVerifiedAt
+      PHONE_RECOVERY_ENABLED && user.phone && user.phoneVerifiedAt
         ? { maskedPhone: maskPhone(user.phone) }
         : null,
     questions: questions.length === 2 && !isAdminEmail(user.email) ? questions : [],
@@ -632,6 +637,7 @@ export async function sendRecoveryPhoneCode(
   _prev: unknown,
   formData: FormData,
 ): Promise<RecoveryCodeStart> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, message: PHONE_PAUSED };
   const identity = String(formData.get("identity") ?? "");
   const user = await getUserByIdentity(identity);
   if (!await enforceRateLimit("sms", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
@@ -722,6 +728,7 @@ export async function confirmRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, message: PHONE_PAUSED };
   const identifier = String(formData.get("identity") ?? "").trim();
   const user = await getUserByIdentity(identifier);
   if (!await enforceRateLimit("reset", accountRateKey(user, identifier))) return { ok: false, message: "Please wait before trying again." };
