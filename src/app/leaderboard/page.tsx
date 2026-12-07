@@ -16,6 +16,7 @@ import {
   seasonRankForUser,
   seasonXpForUser,
   xpForUser,
+  LEADERBOARD_REFRESH_MS,
 } from "@/db/queries/analytics";
 import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
@@ -89,7 +90,7 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
       rows,
       yourRank,
       yourXp,
-      note: `Top ${LEADERBOARD_TOP} by lifetime XP, refreshed every 2 hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`,
+      note: `Top ${LEADERBOARD_TOP} by lifetime XP, refreshed every ${LEADERBOARD_REFRESH_MS / 3_600_000} hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`,
     };
   }
 
@@ -130,7 +131,7 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
     rows,
     yourRank,
     yourXp,
-    note: `Top ${LEADERBOARD_TOP} by season XP, then lessons completed this season and who reached it first. Refreshed every 2 hours; last updated ${utcClock(live.updatedAt)}, next refresh in ${untilLabel(live.msUntilRefresh)}.`,
+    note: `Top ${LEADERBOARD_TOP} by season XP, then lessons completed this season and who reached it first. Refreshed every ${LEADERBOARD_REFRESH_MS / 3_600_000} hours; last updated ${utcClock(live.updatedAt)}, next refresh in ${untilLabel(live.msUntilRefresh)}.`,
   };
 }
 

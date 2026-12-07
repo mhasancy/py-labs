@@ -289,7 +289,7 @@ describe("season leaderboards", () => {
     expect(await analytics.seasonRankForUser(ids[24], board)).toBe(24);
   });
 
-  it("freezes the top 20 per 2-hour window, with live names, exclusion and erasure", async () => {
+  it("freezes the top 20 per 4-hour window, with live names, exclusion and erasure", async () => {
     const season = S(2031, 2);
     const board = { seasonId: season.id, courseId: IN_DEPTH };
     const ids = Array.from({ length: 22 }, () => addUser());
@@ -300,7 +300,7 @@ describe("season leaderboards", () => {
     expect(first.rows).toHaveLength(analytics.LEADERBOARD_TOP);
     expect(first.updatedAt).toBe(Date.UTC(2031, 5, 1, 8));
     expect(first.nextRefreshAt - first.updatedAt).toBe(analytics.LEADERBOARD_REFRESH_MS);
-    expect(first.msUntilRefresh).toBe(Date.UTC(2031, 5, 1, 10) - now);
+    expect(first.msUntilRefresh).toBe(Date.UTC(2031, 5, 1, 12) - now);
 
     // A new award inside the window does not reorder the frozen board.
     await award(ids[21], 1000, season.at + 1);

@@ -2554,3 +2554,11 @@ hosted checks.
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
 | `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
 | Not run | Playwright suites, hosted staging |
+
+## 2026-12-07: Phase 4 leaderboard
+
+Local, branch `feat/leaderboard-4h`:
+
+- `pnpm typecheck` and `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on `analytics`, `xp-seasons`, `page-smoke` and `ui-rules`: 131 tests; one failed on the old window boundary, fixed, and `xp-seasons` (20 tests) passed on rerun.
+- Not run: browser, e2e, accessibility, full Vitest, coverage, builds.

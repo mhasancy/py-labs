@@ -224,12 +224,12 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
   }));
 }
 
-export const LEADERBOARD_REFRESH_MS = 2 * 3_600_000;
+export const LEADERBOARD_REFRESH_MS = 4 * 3_600_000;
 export const LEADERBOARD_TOP = 20;
 let boardSnapshot: { bucket: number; rows: LeaderboardRow[] } | null = null;
 
 /**
- * Top-20 order and XP are frozen per UTC 2-hour window to skip the ranking sort.
+ * Top-20 order and XP are frozen per UTC 4-hour window to skip the ranking sort.
  * Eligibility and names are re-read on primary for just those rows, so exclusion
  * and erasure still apply immediately. Snapshot is per isolate; ponytail: windows
  * can differ slightly between isolates, move it to D1/KV if exact sync matters.
@@ -346,7 +346,7 @@ const SEASON_SNAPSHOT_BOARDS = 32;
 const seasonSnapshots = new Map<string, { bucket: number; rows: SeasonBoardRow[] }>();
 
 /**
- * The season board's top 20, frozen per UTC 2-hour window like the all-time
+ * The season board's top 20, frozen per UTC 4-hour window like the all-time
  * board (same `LEADERBOARD_REFRESH_MS` buckets), one snapshot per season and
  * course. Order and XP come from the snapshot; names and eligibility are
  * re-read on primary for just those rows, so exclusion and erasure apply

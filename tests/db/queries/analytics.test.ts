@@ -30,7 +30,7 @@ describe("analytics domain summary contracts", () => {
       expect(frozen.rows.some((row) => row.userId === 6)).toBe(true);
       expect(frozen.nextRefreshAt - frozen.updatedAt).toBe(analytics.LEADERBOARD_REFRESH_MS);
       await users.deleteUser(6);
-      // Same 2-hour window: frozen order is reused but erasure applies immediately.
+      // Same 4-hour window: frozen order is reused but erasure applies immediately.
       expect((await analytics.leaderboardSnapshot(now)).rows.some((row) => row.userId === 6)).toBe(false);
       expect((await analytics.leaderboard()).some((row) => row.userId === 6)).toBe(false);
       expect(await analytics.rankForUser(6)).toBeNull();
