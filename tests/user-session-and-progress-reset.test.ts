@@ -65,7 +65,7 @@ describe("User session persistence, progress reset, and bonus XP", () => {
     expect(navFile).not.toContain('<FontSizeControl variant="inline"');
 
     const lessonPage = fs.readFileSync(
-      path.resolve(__dirname, "../src/app/lesson/[id]/page.tsx"),
+      path.resolve(__dirname, "../src/app/courses/[course]/[module]/[lesson]/page.tsx"),
       "utf-8",
     );
     expect(lessonPage).not.toContain("<FontSizeControl");

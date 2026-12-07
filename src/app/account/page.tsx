@@ -102,7 +102,7 @@ export default async function AccountPage({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <ButtonLink href="/certificate" variant="outline" size="sm" data-testid="link-account-certificate">
+              <ButtonLink href="/certificates" variant="outline" size="sm" data-testid="link-account-certificate">
                 Certificate
               </ButtonLink>
               <form action={signOut}>

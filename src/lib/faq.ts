@@ -2,7 +2,7 @@
  * Public FAQ pairs shown on /docs and mirrored as FAQPage structured data.
  *
  * Single-sourced on purpose: src/app/docs/page.tsx passes this list to
- * docs-client.tsx and serializes the same entries for crawlers, so the
+ * guide-client.tsx and serializes the same entries for crawlers, so the
  * visible answers and the indexed answers cannot drift apart. Counts come
  * from the generated content bundle, so they follow the curriculum. Server
  * only: the client component receives the list as a prop.

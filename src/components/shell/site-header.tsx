@@ -27,7 +27,7 @@ import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
 import { NavGround } from "./nav-ground";
 import { DrawerLink, NavLink } from "./nav-link";
-import { ADMIN_NAV, DOCS_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
+import { ADMIN_NAV, GUIDE_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
 
 function DrawerSection({ title, items }: { title: string; items: readonly NavItem[] }) {
   return (
@@ -154,7 +154,7 @@ export async function SiteHeader() {
                       <DrawerLink key={item.href} item={item} size="lg" />
                     ))}
                   </div>
-                  <DrawerSection title="Study aids" items={[...MORE_NAV, DOCS_NAV]} />
+                  <DrawerSection title="Study aids" items={[...MORE_NAV, GUIDE_NAV]} />
                   {user ? <DrawerSection title="Your work" items={[...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ...(user.role === "admin" ? [ADMIN_NAV] : [])]} /> : null}
 
                   <div className="border-t border-border pt-4">

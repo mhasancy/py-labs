@@ -12,7 +12,6 @@ import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import type { ClientExercise, ClientLab } from "@/lib/exercise-projection";
-import { labModuleHref } from "@/lib/course-url";
 const practiceLabProgressId = (labId: string) => `practice:${labId}`;
 
 export type ExerciseCollectionItem = {
@@ -182,17 +181,16 @@ export function ExerciseCollection({
 }
 
 export function ModuleLabs({
-  moduleId,
   labs,
   signedIn,
+  signInNext,
   initialPassed = {},
-  showPracticeLink = true,
 }: {
-  moduleId: string;
   labs: ClientLab[];
   signedIn: boolean;
+  /** Where sign-in returns: the module Lab page these tasks stand on. */
+  signInNext: string;
   initialPassed?: Record<string, boolean>;
-  showPracticeLink?: boolean;
 }) {
   const items = labs.map((lab, index) => ({
     progressId: practiceLabProgressId(lab.id),
@@ -208,14 +206,13 @@ export function ModuleLabs({
 
   return (
     <ExerciseCollection
-      signInNext={showPracticeLink ? `/module/${moduleId}` : labModuleHref(moduleId)}
+      signInNext={signInNext}
       title="Lab: write it yourself"
       description="Real Python, real checks: write your answer, press Run checks, and keep going until it passes."
       items={items}
       signedIn={signedIn}
       initialPassed={saved}
       sectionId="coding-practice"
-      allHref={showPracticeLink ? labModuleHref(moduleId) : undefined}
       icon="lab"
     />
   );

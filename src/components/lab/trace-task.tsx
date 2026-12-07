@@ -9,13 +9,14 @@
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "@/components/link";
+import { usePathname } from "next/navigation";
 import { AlertTriangle, CircleAlert, CircleCheck, Eye, Lightbulb, Table2 } from "lucide-react";
 import { checkLabTrace, revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { CodeCard } from "@/components/code";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { Badge, Button } from "@/components/ui";
 import type { ClientLabTask } from "@/lib/exercise-projection";
-import { TRACE_LIMITS, labLessonHref } from "@/lib/lab-tasks";
+import { TRACE_LIMITS } from "@/lib/lab-tasks";
 
 type TraceTaskProps = {
   task: ClientLabTask & { trace: NonNullable<ClientLabTask["trace"]> };
@@ -32,8 +33,8 @@ const cellKey = (row: number, column: number) => `${row}:${column}`;
 export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPassed }: TraceTaskProps) {
   const { columns, rowCount } = task.trace;
   const captionId = useId();
-  // `lab:<lessonId>:<taskId>`: a visitor who signs in comes back to this Lab.
-  const back = encodeURIComponent(labLessonHref(task.progressId.split(":")[1] ?? ""));
+  // A visitor who signs in comes back to this Lab page.
+  const back = encodeURIComponent(usePathname());
   const [cells, setCells] = useState(() => emptyTable(rowCount, columns.length));
   const [wrong, setWrong] = useState<Set<string>>(new Set());
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);

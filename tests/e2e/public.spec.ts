@@ -44,25 +44,33 @@ test("the course picker shows every course open, and what each one builds on", a
   }
   await expect(page.getByTestId("course-card-practical-python-v1")).toContainText("Builds on Python Foundations.");
   await page.getByTestId("button-open-course-python-foundations-v1").click();
-  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
+  await expect(page).toHaveURL(/\/courses\/python-foundations$/);
 });
 
 test("old Course address lands on Foundations, and the removed course is 404", async ({ page }) => {
   await page.goto("/course");
-  await expect(page).toHaveURL(/\/course\/python-foundations-v1$/);
-  const response = await page.goto("/course/python-from-scratch-v1");
+  await expect(page).toHaveURL(/\/courses\/python-foundations$/);
+  await page.goto("/course/python-foundations-v1");
+  await expect(page).toHaveURL(/\/courses\/python-foundations$/);
+  await page.goto("/module/basics");
+  await expect(page).toHaveURL(/\/courses\/python-foundations\/basics$/);
+  await page.goto("/docs");
+  await expect(page).toHaveURL(/\/guide$/);
+  const response = await page.goto("/courses/python-from-scratch");
   expect(response?.status()).toBe(404);
 });
 
 test("a merged lesson's old address lands on the lesson that absorbed it", async ({ page }) => {
   await page.goto("/lesson/syntax-comments");
-  await expect(page).toHaveURL(/\/lesson\/first-program$/);
+  await expect(page).toHaveURL(/\/courses\/python-foundations\/basics\/first-program$/);
+  await page.goto("/quiz/syntax-comments");
+  await expect(page).toHaveURL(/\/quizzes\/python-foundations\/basics\/first-program$/);
 });
 
 test("the course page reaches a lesson through its module", async ({
   page,
 }) => {
-  await page.goto("/course/python-foundations-v1");
+  await page.goto("/courses/python-foundations");
   await expect(
     page.getByRole("heading", { name: "Python Foundations", level: 1 }),
   ).toBeVisible();
@@ -72,18 +80,18 @@ test("the course page reaches a lesson through its module", async ({
   await expect(page.getByTestId("link-lesson-what-is-python")).toBeVisible();
 
   await page.getByTestId("link-lesson-first-program").click();
-  await expect(page).toHaveURL(/\/lesson\/first-program$/);
+  await expect(page).toHaveURL(/\/courses\/python-foundations\/basics\/first-program$/);
   await expect(
     page.getByRole("heading", { name: "Your First Python Program", level: 1 }),
   ).toBeVisible();
 });
 
 test("a module page collects its lessons and its exam", async ({ page }) => {
-  await page.goto("/module/basics");
+  await page.goto("/courses/python-foundations/basics");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Getting Started");
   await expect(page.getByTestId("button-module-exam")).toBeVisible();
   await page.getByTestId("button-module-exam").click();
-  await expect(page).toHaveURL(/\/exam\/module\/basics$/);
+  await expect(page).toHaveURL(/\/quizzes\/python-foundations\/basics\/exam$/);
   // Exams are graded on the server, so a visitor is asked to sign in first.
   await expect(page.getByTestId("quiz-signin")).toBeVisible();
 });
@@ -96,13 +104,13 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
     page.getByRole("heading", { name: "Quizzes and exams", level: 1 }),
   ).toBeVisible();
 
-  const quizPath = "/quiz/first-program";
+  const quizPath = "/quizzes/python-foundations/basics/first-program";
   await page.locator(`a[href="${quizPath}"]`).first().click();
   await expect(page).toHaveURL(quizPath);
   await expect(page.getByTestId("quiz-signin")).toBeVisible();
 
   await page.goto("/quizzes");
-  const finalPath = "/exam/final/python-foundations-v1";
+  const finalPath = "/quizzes/python-foundations/final-exam";
   await page.getByTestId("final-exam-python-foundations-v1").getByTestId("button-final-exam").click();
   await expect(page).toHaveURL(finalPath);
   await page.getByTestId("quiz-signin").getByRole("link", { name: "Sign in to start exam" }).click();
@@ -113,7 +121,7 @@ test("the quiz hub leads to a lesson quiz and to the final exam", async ({
 test("an exam is locked to visitors and issues no questions", async ({
   page,
 }) => {
-  await page.goto("/exam/final/python-foundations-v1");
+  await page.goto("/quizzes/python-foundations/final-exam");
   const locked = page.getByTestId("quiz-signin");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: /^Sign in to start exam$/ })).toHaveAttribute(
@@ -176,7 +184,7 @@ test("search says so when there is nothing to show", async ({ page }) => {
 test("an unknown address offers a way back into the course", async ({
   page,
 }) => {
-  const response = await page.goto("/lesson/no-such-lesson");
+  const response = await page.goto("/courses/python-foundations/basics/no-such-lesson");
   expect(response?.status()).toBe(404);
   await expect(
     page.getByRole("heading", { name: "That page is not here" }),
@@ -196,7 +204,7 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/account",
     "/review",
     "/notes",
-    "/certificate",
+    "/certificates",
     "/files",
   ]) {
     await page.goto(path);
@@ -221,7 +229,7 @@ test("the burger drawer carries the learning links at this width", async ({
   // It replaces the whole top level and the More menu at this width, since
   // those inline links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Courses", "Lab", "Quiz", "Leaderboard", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards"]) {
+  for (const label of ["Courses", "Labs", "Quizzes", "Leaderboard", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.getByTestId("link-lab")).toBeHidden();
@@ -238,7 +246,7 @@ test("the burger drawer carries the learning links at this width", async ({
 });
 
 test("lesson code samples become editors on the client", async ({ page }) => {
-  await page.goto("/lesson/first-program");
+  await page.goto("/courses/python-foundations/basics/first-program");
   // Runnable samples are plain pre blocks until CodeMirror is fetched from the
   // CDN and mounted, which is also what makes them editable and runnable. Each
   // is built only when near the screen (buildWhenNear), so scroll to the first.

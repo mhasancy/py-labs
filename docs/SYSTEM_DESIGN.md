@@ -22,11 +22,11 @@ The release carries P0/P1 security fixes, P2 operations/performance work, v1.9.0
 PyLabs is a course platform where learners progress through modules of lessons with worked examples, lesson quizzes, module exams, and a final exam. The server issues and scores every assessment; client scores are rejected. Certified learners (80%+ on the verified final) receive certificates with a public verification page.
 
 Core features:
-- **Course:** modules, lessons, worked examples, quizzes, exams (`/course`, `/lesson/[id]`, `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final`)
-- **Certificates:** verified final exam at 80%+, public verification page (`/certificate`, `/certificate/verify/[id]`)
+- **Course:** modules, lessons, worked examples, quizzes, exams (`/courses/[course]/[module]/[lesson]`, `/quizzes/[course]/[module]/[lesson]`, `/quizzes/[course]/[module]/exam`, `/quizzes/[course]/final-exam`)
+- **Certificates:** verified final exam at 80%+, public verification page (`/certificates`, `/certificate/verify/[id]`)
 - **Coding practice:** lesson exercises, module labs, practice hub (`/practice`) — sign-in required; XP is practice, not verified mastery
 - **Playground** (`/playground`): open to guests, programs run in a fresh interpreter per Run with live `input()` where supported
-- **Study tools:** spaced review (`/review`), flashcards, reference library, cheat sheets, notes, bookmarks, search, user guide (`/docs`)
+- **Study tools:** spaced review (`/review`), flashcards, reference library, cheat sheets, notes, bookmarks, search, user guide (`/guide`)
 - **Progress:** dashboard, XP history (`/xp`), achievements, leaderboard, notifications, per-page text size saved to account
 - **Drive** (`/files`): private file storage in R2 (10 MiB/file, 100 MiB/user, 56 extensions)
 - **Accounts:** username/password, optional Google sign-in, SMS recovery, admin-assisted recovery, per-device sessions, self-service erasure (`/account`)
@@ -75,16 +75,16 @@ src/app/
 
 | Route | Purpose |
 |---|---|
-| `/course` | Module/lesson catalog with server-rendered progress bars |
-| `/lesson/[id]` | Lesson view with worked examples, CodeMirror snippets, quizzes |
-| `/quiz/[lessonId]`, `/exam/module/[id]`, `/exam/final` | Server-issued assessments |
-| `/practice` | Coding practice hub (sign-in required) |
+| `/courses`, `/courses/[course]`, `/courses/[course]/[module]` | Course and module catalog with server-rendered progress |
+| `/courses/[course]/[module]/[lesson]` | Lesson view with worked examples and CodeMirror snippets; a switch links its Lab and Quiz |
+| `/quizzes/...` | Server-issued assessments: lesson quizzes, module exams (`.../exam`), course finals (`/final-exam`) and placement exams (`/placement-exam`) |
+| `/labs/...` | Lab hub, module Labs (drills and capstone) and lesson Labs (sign-in required) |
 | `/playground` | Guest-open Python playground |
 | `/review` | Spaced-repetition review queue / flashcards |
 | `/files` | Private file storage in R2 |
 | `/account` | Sign-in, profile, sessions, self-service erasure |
 | `/admin` | Administrator console (`ADMIN_EMAIL` only) |
-| `/docs`, `/certificate`, `/certificate/verify/[id]` | Reference library, certificate issuance/verification |
+| `/guide`, `/certificates`, `/certificate/verify/[id]` | User guide, certificate issuance/verification |
 
 ### Server Actions vs HTTP Routes
 

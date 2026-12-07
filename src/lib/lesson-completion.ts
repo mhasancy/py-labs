@@ -5,7 +5,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
-import { lessonHref } from "@/lib/lesson-url";
+import { pathForLesson, pathForModule } from "@/lib/routes";
 import { markLessonViewed, logActivity, syncAchievements } from "@/db/queries/learning";
 import { awardXp, xpKeys } from "@/lib/xp/ledger";
 import { XP_RULES } from "@/lib/xp/rules";
@@ -53,12 +53,12 @@ export async function recordLessonProgress(userId: number, lessonId: string, mod
   if (completed) {
     // Refresh every surface that displays lesson progress. The literal lesson
     // path also refreshes its header badge in the same Server Action response.
-    revalidatePath(lessonHref(lessonId));
-    revalidatePath(`/module/${moduleId}`);
+    revalidatePath(pathForLesson(lessonId));
+    revalidatePath(pathForModule(moduleId));
     revalidatePath("/courses");
-    revalidatePath("/course/[courseId]", "page");
-    revalidatePath("/lab");
-    revalidatePath("/lab/module/[moduleId]", "page");
+    revalidatePath("/courses/[course]", "page");
+    revalidatePath("/labs");
+    revalidatePath("/labs/[course]/[module]", "page");
     revalidatePath("/");
     revalidatePath("/dashboard");
     revalidatePath("/leaderboard");
