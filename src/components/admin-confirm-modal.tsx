@@ -23,6 +23,7 @@ export type AdminConfirmModalProps = {
   tone?: "danger" | "warn" | "neutral";
   icon?: "ban" | "unban" | "logout" | "delete" | "warn";
   children?: ReactNode;
+  confirmDisabled?: boolean;
   onConfirm: () => Promise<void> | void;
 };
 
@@ -36,11 +37,13 @@ export function AdminConfirmModal({
   tone = "neutral",
   icon = "warn",
   children,
+  confirmDisabled = false,
   onConfirm,
 }: AdminConfirmModalProps) {
   const [pending, startTransition] = useTransition();
 
   const handleConfirm = () => {
+    if (confirmDisabled) return;
     startTransition(async () => {
       await onConfirm();
       onOpenChange(false);
@@ -88,7 +91,7 @@ export function AdminConfirmModal({
           <Button
             type="button"
             variant={tone === "danger" ? "danger" : tone === "warn" ? "warn" : "primary"}
-            disabled={pending}
+            disabled={pending || confirmDisabled}
             onClick={handleConfirm}
           >
             {pending ? <Loader2 size={14} className="animate-spin" /> : null}
