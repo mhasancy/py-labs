@@ -149,15 +149,13 @@ export function AdminUserActions({
         confirmDisabled={!deleteConfirmed}
         onConfirm={handleConfirmDelete}
       >
-        <div className="space-y-3">
+        <div className="space-y-4">
           {learnerIdentityTarget}
-          <div className="space-y-1.5">
-            <label htmlFor={`confirm-delete-${userId}`} className="block text-sm text-muted-foreground">
+          <div className="space-y-2">
+            <label htmlFor={`confirm-delete-${userId}`} className="block text-sm font-medium">
               Type{" "}
-              <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-sm font-semibold text-foreground">
-                {deleteConfirmTarget}
-              </code>{" "}
-              to confirm deletion.
+              <span className="font-mono font-semibold text-foreground">{deleteConfirmTarget}</span>{" "}
+              to confirm deletion
             </label>
             <Input
               id={`confirm-delete-${userId}`}

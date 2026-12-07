@@ -79,7 +79,7 @@ export function AdminConfirmModal({
 
         {children}
 
-        <DialogFooter className="mt-4 gap-2 sm:gap-2">
+        <DialogFooter className="gap-2 pt-2 sm:gap-2">
           <Button
             type="button"
             variant="ghost"
