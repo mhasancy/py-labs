@@ -145,7 +145,7 @@ export default function PrivacyPolicyPage() {
         <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox tone="success" title="What we use (essential and accessibility only)">
             <LegalList>
-              <li><strong>Session cookie:</strong> Host-only, <LegalCode>Secure</LegalCode>, <LegalCode>HttpOnly</LegalCode>, <LegalCode>SameSite=Lax</LegalCode> token for authenticated access.</li>
+              <li><strong>Session cookie:</strong> Host-only, <LegalCode>Secure</LegalCode>, <LegalCode>HttpOnly</LegalCode>, <LegalCode>SameSite=Lax</LegalCode> token for authenticated access. It lasts 30 days from your last visit and renews while you use the site, so you stay signed in; after 30 days away you sign in again. A second cookie, kept for one day, only records that the session cookie was already renewed today.</li>
               <li><strong>Theme preference:</strong> A cookie that stores your chosen theme (<LegalCode>light</LegalCode> or <LegalCode>dark</LegalCode>).</li>
               <li><strong>Pause motion:</strong> A cookie that remembers when you pause page animations.</li>
               <li><strong>Accessibility and font size:</strong> Stores your text zoom scaling factor in a cookie and <LegalCode>localStorage</LegalCode> and syncs it to your account so pages render at your preferred reading size.</li>

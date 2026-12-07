@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { queryFixture } from "./fixture";
+import { readFileSync } from "node:fs";
 import { sessionTokenHash } from "@/lib/auth-security";
 vi.mock("server-only", () => ({}));
 const fixture = queryFixture("users");
@@ -45,7 +46,7 @@ describe("users domain primary identity contracts", () => {
     await users.setUserActive(2, true);
     expect(await auth.getSessionUser(token)).toBeUndefined();
   });
-  it("refuses and prunes a session that has been idle for 90 days (F010)", async () => {
+  it("refuses and prunes a session that has been idle for 30 days (F010, D6)", async () => {
     const idle = "b".repeat(43);
     const active = "c".repeat(43);
     await auth.createSession(3, idle);
@@ -53,13 +54,38 @@ describe("users domain primary identity contracts", () => {
     const day = 86_400_000;
     const age = (token: string, days: number) =>
       fixture.sqlite.prepare("UPDATE sessions SET last_seen_at = ? WHERE token = ?").run(Date.now() - days * day, sessionTokenHash(token));
-    age(idle, 91);
-    age(active, 89);
+    age(idle, 31);
+    age(active, 29);
     expect(await auth.getSessionUser(idle)).toBeUndefined();
     expect((await auth.getSessionUser(active))?.id).toBe(3);
     await auth.pruneExpiredSessions();
     const remaining = fixture.sqlite.prepare("SELECT token FROM sessions WHERE user_id = 3").all() as { token: string }[];
     expect(remaining.map((row) => row.token)).toEqual([sessionTokenHash(active)]);
+  });
+  it("slides a learner session to 30 days from its last use on the throttled touch", async () => {
+    const day = 86_400_000;
+    const token = "s".repeat(43);
+    await auth.createSession(3, token);
+    const row = () => fixture.sqlite.prepare("SELECT expires_at, last_seen_at FROM sessions WHERE token = ?").get(sessionTokenHash(token)) as { expires_at: number; last_seen_at: number };
+    const created = row();
+    expect(created.expires_at - created.last_seen_at).toBe(30 * day);
+
+    // Used 10 days ago and due to expire in 20: the next use slides it to 30 days from now.
+    fixture.sqlite.prepare("UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE token = ?").run(Date.now() - 10 * day, Date.now() + 20 * day, sessionTokenHash(token));
+    const before = Date.now();
+    expect((await auth.getSessionUser(token))?.id).toBe(3);
+    const slid = row();
+    expect(slid.expires_at).toBeGreaterThanOrEqual(before + 30 * day);
+    expect(slid.expires_at).toBeLessThanOrEqual(Date.now() + 30 * day);
+    expect(slid.last_seen_at).toBeGreaterThanOrEqual(before);
+
+    // Within the five-minute throttle nothing is written again.
+    expect((await auth.getSessionUser(token))?.id).toBe(3);
+    expect(row()).toEqual(slid);
+
+    // Past its expiry the session is refused, whatever its last use.
+    fixture.sqlite.prepare("UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE token = ?").run(Date.now() - 6 * 60_000, Date.now() - 1, sessionTokenHash(token));
+    expect(await auth.getSessionUser(token)).toBeUndefined();
   });
   it("limits an operator session to 8 hours and 30 idle minutes", async () => {
     const operator = (await users.getUserByIdentity("operator@example.com"))
@@ -73,6 +99,41 @@ describe("users domain primary identity contracts", () => {
     expect((await auth.getSessionUser(fresh))?.id).toBe(operator.id);
     expect(await auth.getSessionUser(idle)).toBeUndefined();
     expect(await auth.getSessionUser(old)).toBeUndefined();
+
+    // A touch refreshes the operator's activity but never slides the 8-hour expiry.
+    const expiry = (fixture.sqlite.prepare("SELECT expires_at FROM sessions WHERE token = ?").get(sessionTokenHash(fresh)) as { expires_at: number }).expires_at;
+    fixture.sqlite.prepare("UPDATE sessions SET last_seen_at = ? WHERE token = ?").run(Date.now() - 6 * 60_000, sessionTokenHash(fresh));
+    expect((await auth.getSessionUser(fresh))?.id).toBe(operator.id);
+    const after = fixture.sqlite.prepare("SELECT expires_at, last_seen_at FROM sessions WHERE token = ?").get(sessionTokenHash(fresh)) as { expires_at: number; last_seen_at: number };
+    expect(after.expires_at).toBe(expiry);
+    expect(after.last_seen_at).toBeGreaterThan(Date.now() - 60_000);
+  });
+  it("migration 0036 gives every live session 30 days from the deploy and signs nobody out", () => {
+    const day = 86_400_000;
+    const stamp = Date.now();
+    const insert = fixture.sqlite.prepare("INSERT INTO sessions (token, user_id, created_at, expires_at, last_seen_at) VALUES (?, 3, ?, ?, ?)");
+    const rows = {
+      tenYear: [stamp - day, stamp + 3650 * day, stamp - day],
+      idle60: [stamp - 70 * day, stamp + 3000 * day, stamp - 60 * day],
+      idle100: [stamp - 120 * day, stamp + 3000 * day, stamp - 100 * day],
+      expired: [stamp - 40 * day, stamp - day, stamp - 35 * day],
+      short: [stamp - 3_600_000, stamp + 7 * 3_600_000, stamp - 60_000],
+    } as const;
+    for (const [name, [created, expires, seen]] of Object.entries(rows)) insert.run(`m0036-${name}`, created, expires, seen);
+    fixture.sqlite.exec(readFileSync("migrations/0036_session_thirty_days.sql", "utf8"));
+    const read = (name: string) => fixture.sqlite.prepare("SELECT expires_at, last_seen_at FROM sessions WHERE token = ?").get(`m0036-${name}`) as { expires_at: number; last_seen_at: number };
+    const near = (value: number, target: number) => Math.abs(value - target) < 5_000;
+
+    expect(near(read("tenYear").expires_at, stamp + 30 * day)).toBe(true);
+    expect(read("tenYear").last_seen_at).toBe(rows.tenYear[2]);
+    // Valid under the old 90-day idle limit, so it is kept alive under the new 30-day one.
+    expect(near(read("idle60").expires_at, stamp + 30 * day)).toBe(true);
+    expect(near(read("idle60").last_seen_at, stamp)).toBe(true);
+    // Already dead under the old limit: not revived.
+    expect(read("idle100").last_seen_at).toBe(rows.idle100[2]);
+    expect(read("expired")).toEqual({ expires_at: rows.expired[1], last_seen_at: rows.expired[2] });
+    expect(read("short").expires_at).toBe(rows.short[1]);
+    fixture.sqlite.prepare("DELETE FROM sessions WHERE token LIKE 'm0036-%'").run();
   });
   it("edits display/profile/password fields and clamps a daily goal", async () => {
     await users.setUserName(3, "Changed");

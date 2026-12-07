@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-07 30-day sliding sessions (Phase 2), local checks only
+
+Branch `feat/session-30-day`, working tree on Windows. Per the owner's standing instruction no browser, e2e, coverage or full-suite run was made.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm typecheck` | Passed with exit 0 after `next typegen` refreshed stale route types. |
+| `pnpm lint --max-warnings=0` | Passed with exit 0. |
+| Targeted Vitest, 12 files | All passed: the new `tests/session-renewal.test.ts` (renewal rules and the middleware's `Set-Cookie` headers), `tests/db/queries/users.test.ts` (30-day idle refusal, learner expiry slides on the throttled touch, operator expiry does not, migration 0036 run against seeded rows), `tests/user-session-and-progress-reset.test.ts` (29 days away kept, 31 refused), `auth-security`, `recent-auth`, `turnstile`, `critical-paths`, `security/account-erasure-action`, `integration/account-erasure`, `free-plan-cpu`, `curriculum-route` and `page-smoke`. |
+| Not run | The full Vitest suite, `pnpm test:security`, `pnpm test:integration`, coverage, `pnpm verify`, `pnpm build:cf`, Worker checks and every Playwright suite. Migration 0036 ran on local SQLite only, not on D1. No browser checked that the renewed cookie is stored. |
+
 ## 2026-12-03 production deploy of main at 4e943f7
 
 Deployed from a detached clean worktree of `main` (PR #74: home word rotator, lesson lines, leaderboard course leaders) with a frozen-lockfile install, Wrangler 4.164.0. `08bc9a2..4e943f7` changes no migrations, `runner/` or `wrangler.jsonc`, so the runner was not redeployed.

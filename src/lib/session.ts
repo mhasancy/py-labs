@@ -24,11 +24,12 @@ import {
   verifyPassword,
 } from "./password";
 import type { AuthUser } from "./scoring";
+import { SESSION_COOKIE, SESSION_DAYS, SESSION_MAX_AGE_SECONDS, SESSION_RENEWED_COOKIE } from "./session-cookie";
 
 export { hashPassword, passwordHashNeedsUpgrade, verifyPassword };
 
-export const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-MahadiLabs_session" : "MahadiLabs_session";
-const SESSION_DAYS = 3650;
+// Names and the 30-day sliding lifetime live in session-cookie.ts, which the middleware also reads.
+export { SESSION_COOKIE };
 
 export function newToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -105,7 +106,7 @@ export async function startSession(userId: number, verifiedPasswordHash?: string
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: SESSION_DAYS * 86_400,
+    maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
 
@@ -114,6 +115,7 @@ export async function endSession(): Promise<void> {
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await deleteSession(token);
   store.delete(SESSION_COOKIE);
+  store.delete(SESSION_RENEWED_COOKIE);
 }
 
 /** Recovery-channel enrollment and administrative access require a fresh login within 15 minutes. */

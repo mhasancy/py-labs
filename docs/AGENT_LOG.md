@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-07: 30-day sliding sessions (plan phase 2)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/session-30-day` (from the plan commit, separate from phase 1).
+- **Goal:** Owner asked that the sign-in cookie last 30 days instead of 10 years and renew itself, so an active learner never signs in again.
+- **Task list:**
+  - [x] `src/lib/session-cookie.ts` (no imports): cookie names, `SESSION_DAYS = 30`, and the renewal rule.
+  - [x] `startSession` issues 30-day sessions; sign-out and erasure also clear the renewal marker.
+  - [x] `getSessionUser` slides a learner's `expires_at` 30 days ahead on its existing throttled write; operator sessions do not slide. Idle limit 90 to 30 days.
+  - [x] Middleware renews the cookie at most daily on page GETs outside `/api/`, no database access.
+  - [x] Migration 0036 and its rollback note: expiries cut to 30 days from deploy, sessions idle 30 to 90 days kept alive, nobody signed out.
+  - [x] Privacy copy, AGENTS.md, IMPLEMENTATION_AUTH, CREDENTIAL_ROTATION, DATABASE_AND_MIGRATIONS.
+  - [x] Targeted tests; plan checklist ticked.
+- **Files changed:** `src/lib/{session-cookie,session}.ts`, `src/db/queries/sessions.ts`, `src/middleware.ts`, `src/app/actions/auth.ts`, `src/app/privacy/page.tsx`, `migrations/0036_session_thirty_days.sql`, `migrations/rollback/0036_session_thirty_days.sql`, `tests/session-renewal.test.ts` (new), `tests/db/queries/users.test.ts`, `tests/user-session-and-progress-reset.test.ts`, the docs above.
+- **Rationale:** The database row stays the authority: its expiry slides on the activity write that already runs every five minutes, so no new D1 write. The cookie is renewed in middleware from the request alone, at most once a day, and only on page GETs, so a sign-in, sign-out or OAuth response never carries the old token beside a new one. The active-sessions card was left showing what it shows today.
+- **Risks:** A learner away for more than 30 days signs in once (D6). If a browser drops the renewed cookie, the session still ends 30 days after the last renewal it kept. Migration 0036 is untested on D1.
+- **Rollback:** Revert the branch. Migration 0036 needs no reversal: older code accepts its rows.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-07 30-day sliding sessions](TESTING_EVIDENCE.md#2026-12-07-30-day-sliding-sessions-phase-2-local-checks-only).
+
 ## 2026-12-07: Plan for navigation, sessions, messages and notes
 
 - **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.
