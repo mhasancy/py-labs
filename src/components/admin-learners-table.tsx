@@ -427,7 +427,6 @@ export function AdminLearnersTable({
                       username={row.username}
                       active={row.active}
                       role={row.role}
-                      forceNameChange={row.forceNameChange}
                       mode="cells"
                     />
                   </tr>

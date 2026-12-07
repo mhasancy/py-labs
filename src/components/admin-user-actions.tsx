@@ -18,7 +18,6 @@ type AdminUserActionsProps = {
   name: string;
   username?: string | null;
   role?: string;
-  forceNameChange?: boolean;
   /** False on the learner detail page, where the link points at the page itself. */
   showView?: boolean;
   mode?: "cells" | "inline";
@@ -29,7 +28,6 @@ export function AdminUserActions({
   active,
   name,
   username = null,
-  forceNameChange = false,
   showView = true,
   mode = "inline",
 }: AdminUserActionsProps) {
@@ -42,10 +40,8 @@ export function AdminUserActions({
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [overrideUsername, setOverrideUsername] = useState<string | null>(null);
   const [overrideName, setOverrideName] = useState<string | null>(null);
-  const [overrideForceName, setOverrideForceName] = useState<boolean | null>(null);
   const activeUsername = overrideUsername ?? username;
   const activeName = overrideName ?? name;
-  const activeForceName = overrideForceName ?? forceNameChange;
 
   const invoke = (work: () => Promise<{ ok: boolean; message?: string }>) =>
     startTransition(async () => {
@@ -100,11 +96,9 @@ export function AdminUserActions({
         userId={userId}
         currentName={activeName}
         username={activeUsername}
-        initialForceNameChange={activeForceName}
-        onNameUpdated={(newName, force) => {
+        onNameUpdated={(newName) => {
           setOverrideName(newName);
-          setOverrideForceName(force);
-          setMessage(`Updated to ${newName}${force ? " (Forced)" : ""}`);
+          setMessage(`Updated to ${newName}`);
         }}
       />
 
@@ -230,14 +224,10 @@ export function AdminUserActions({
       onClick={() => setEditNameOpen(true)}
       className={cellSize}
       data-testid={`button-edit-name-${userId}`}
-      title={activeForceName ? "Name change requested. Change learner's name" : "Change learner's name or force name update"}
+      title="Change learner's name"
     >
-      {activeForceName ? (
-        <span className="pointer shrink-0 text-warning-text" aria-hidden="true" />
-      ) : (
-        <User aria-hidden="true" />
-      )}
-      {label(activeForceName ? "Edit name (change requested)" : "Edit name")}
+      <User aria-hidden="true" />
+      {label("Edit name")}
     </Button>
   );
 

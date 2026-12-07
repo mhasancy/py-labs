@@ -24,7 +24,6 @@ const adminWrites = [
   "updateUserUsername",
   "toggleLeaderboardVisibility",
   "adminUpdateUserName",
-  "adminToggleForceNameChange",
 ];
 
 function bodyOf(source: string, name: string): string {

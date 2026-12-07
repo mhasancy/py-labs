@@ -531,7 +531,6 @@ export default async function AdminLearnerPage({
             username={user.username}
             active={active}
             role={user.role}
-            forceNameChange={Boolean(user.forceNameChange)}
             showView={false}
           />
         </div>
