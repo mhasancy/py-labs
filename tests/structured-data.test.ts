@@ -7,11 +7,11 @@ const crumbs = readFileSync(
   "utf8",
 );
 const docsPage = readFileSync(
-  new URL("../src/app/docs/page.tsx", import.meta.url),
+  new URL("../src/app/guide/page.tsx", import.meta.url),
   "utf8",
 );
 const docsClient = readFileSync(
-  new URL("../src/components/docs-client.tsx", import.meta.url),
+  new URL("../src/components/guide-client.tsx", import.meta.url),
   "utf8",
 );
 

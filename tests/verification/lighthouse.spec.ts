@@ -29,7 +29,7 @@ const BUDGET = { performance: 0.88, accessibility: 1, "best-practices": 0.96, se
 
 const PAGES = [
   { name: "home", path: "/" },
-  { name: "lesson", path: "/lesson/first-program" },
+  { name: "lesson", path: "/courses/python-foundations/basics/first-program" },
 ] as const;
 
 function freePort(): Promise<number> {

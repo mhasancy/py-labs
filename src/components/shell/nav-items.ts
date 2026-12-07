@@ -38,9 +38,9 @@ export type NavItem = {
 
 /** Top level, in this order (owner decision 2026-11-07). */
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { href: "/courses", label: "Courses", icon: "courses", match: ["/courses", "/course", "/module", "/lesson"], testId: "link-courses" },
-  { href: "/lab", label: "Lab", icon: "lab", match: ["/lab"], testId: "link-lab" },
-  { href: "/quizzes", label: "Quiz", icon: "quiz", match: ["/quizzes", "/quiz", "/exam"], testId: "link-quizzes" },
+  { href: "/courses", label: "Courses", icon: "courses", match: ["/courses"], testId: "link-courses" },
+  { href: "/labs", label: "Labs", icon: "lab", match: ["/labs"], testId: "link-lab" },
+  { href: "/quizzes", label: "Quizzes", icon: "quiz", match: ["/quizzes"], testId: "link-quizzes" },
   { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", match: ["/leaderboard"], testId: "link-leaderboard" },
   { href: "/playground", label: "Playground", icon: "playground", match: ["/playground"], testId: "link-playground" },
 ];
@@ -48,7 +48,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 /** The "More" menu. */
 export const MORE_NAV: readonly NavItem[] = [
   { href: "/reference", label: "Reference", icon: "reference", description: "Built-in functions and every type's methods", match: ["/reference"], testId: "link-more-reference" },
-  { href: "/cheatsheets", label: "Cheat sheets", icon: "cheatsheets", description: "One page of syntax per module", match: ["/cheatsheets", "/cheatsheet"], testId: "link-more-cheatsheets" },
+  { href: "/cheatsheets", label: "Cheat sheets", icon: "cheatsheets", description: "One page of syntax per module", match: ["/cheatsheets"], testId: "link-more-cheatsheets" },
   { href: "/review", label: "Review", icon: "review", description: "Spaced review of questions you missed", match: ["/review"], testId: "link-more-review" },
   { href: "/flashcards", label: "Flashcards", icon: "flashcards", description: "Short cards for syntax you keep forgetting", match: ["/flashcards"], testId: "link-more-flashcards" },
 ];
@@ -57,7 +57,7 @@ export const MORE_NAV: readonly NavItem[] = [
 export const PROFILE_NAV: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: "dashboard", match: ["/dashboard"], testId: "link-profile-dashboard" },
   { href: "/xp", label: "XP and level", icon: "xp", match: ["/xp"], testId: "link-profile-xp" },
-  { href: "/certificate", label: "Certificates", icon: "certificate", match: ["/certificate"], testId: "link-dropdown-certificate" },
+  { href: "/certificates", label: "Certificates", icon: "certificate", match: ["/certificates", "/certificate"], testId: "link-dropdown-certificate" },
   { href: "/account", label: "Account", icon: "account", match: ["/account"], testId: "link-profile-account" },
   { href: "/files", label: "Files", icon: "files", match: ["/files"], testId: "link-profile-files" },
 ];
@@ -70,7 +70,7 @@ export const PROFILE_EXTRA_NAV: readonly NavItem[] = [
 
 export const ADMIN_NAV: NavItem = { href: "/admin", label: "Admin console", icon: "admin", match: ["/admin"], testId: "link-profile-admin" };
 
-export const DOCS_NAV: NavItem = { href: "/docs", label: "Docs", icon: "docs", match: ["/docs"], testId: "link-docs" };
+export const GUIDE_NAV: NavItem = { href: "/guide", label: "Guide", icon: "docs", match: ["/guide"], testId: "link-guide" };
 
 /** True when `pathname` is inside the item's section (exact path or a deeper segment). */
 export function isNavActive(pathname: string | null, item: Pick<NavItem, "match">): boolean {

@@ -3,7 +3,7 @@ let revision = 0;
 const refreshedRoutes = new Map<string, number>();
 const MAX_REMEMBERED_ROUTES = 64;
 const progressPages = new Set([
-  "/", "/dashboard", "/courses", "/lab", "/achievements", "/leaderboard",
+  "/", "/dashboard", "/courses", "/labs", "/achievements", "/leaderboard",
 ]);
 
 export function markLearningDirty(): void {
@@ -13,8 +13,8 @@ export function markLearningDirty(): void {
 function learningPath(pathname: string): string | null {
   const path = pathname === "/" ? pathname : pathname.replace(/\/$/, "");
   if (progressPages.has(path)) return path;
-  // Public curriculum slugs only. Never retain arbitrary URLs or query strings.
-  return /^\/(?:lesson|module|course|lab\/module|lab)\/[a-z0-9][a-z0-9-]{0,99}$/.test(path) ? path : null;
+  // Public curriculum slugs only (course, module, lesson): never arbitrary URLs or query strings.
+  return /^\/(?:courses|labs)(?:\/[a-z0-9][a-z0-9-]{0,99}){1,3}$/.test(path) ? path : null;
 }
 
 /** A controller belongs to the mounted root layout. Save completion alone does

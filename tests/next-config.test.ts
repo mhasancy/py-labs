@@ -71,10 +71,15 @@ describe("next.config", () => {
     // follow the learner's current course later.
     const rules = await config.redirects!();
     const bySource = new Map(rules.map((rule) => [rule.source, rule]));
-    expect(bySource.get("/practice")).toMatchObject({ destination: "/lab", permanent: true });
-    expect(bySource.get("/practice/:moduleId")).toMatchObject({ destination: "/lab/module/:moduleId", permanent: true });
+    expect(bySource.get("/practice")).toMatchObject({ destination: "/labs", permanent: true });
+    // /practice/[moduleId] is a 308 route handler now (tests/routes.test.ts), one hop to the module Lab.
+    expect(bySource.get("/practice/:moduleId")).toBeUndefined();
     const { DEFAULT_COURSE_PATH } = await import("../src/lib/course-catalog");
     expect(bySource.get("/course")).toMatchObject({ destination: DEFAULT_COURSE_PATH, permanent: false });
+    // Docs became the Guide (2026-12-07).
+    expect(bySource.get("/docs")).toMatchObject({ destination: "/guide", permanent: true });
+    // Old singular lesson, quiz and exam paths are route handlers, not a growing list here.
+    expect(rules.some((rule) => /^\/(lesson|quiz|exam\/module)\//.test(rule.source))).toBe(false);
   });
 
   it("does not ask OpenNext to package better-sqlite3 as an external", () => {

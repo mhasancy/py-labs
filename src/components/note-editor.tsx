@@ -1,10 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "@/components/link";
 import { ButtonLink } from "@/components/ui";
 import { updateNote } from "@/app/actions/learn";
-import { lessonHref } from "@/lib/lesson-url";
 
 type NoteEditorProps = {
   lessonId: string;
@@ -17,6 +17,7 @@ export function NoteEditor({
   initialNote,
   signedIn,
 }: NoteEditorProps) {
+  const here = usePathname() || "/notes";
   const [body, setBody] = useState(initialNote);
   const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
   const savedBody = useRef(initialNote);
@@ -63,7 +64,7 @@ export function NoteEditor({
           <h2 className="text-title">Your notes</h2>
           <p className="text-base text-muted-foreground">Sign in to keep private notes alongside this lesson.</p>
         </div>
-        <ButtonLink href={`/signin?next=${encodeURIComponent(lessonHref(lessonId))}`} size="sm" variant="outline" className="w-fit shrink-0">
+        <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm" variant="outline" className="w-fit shrink-0">
           Sign in to take notes
         </ButtonLink>
       </div>

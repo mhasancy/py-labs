@@ -25,7 +25,8 @@ export function canonicalUrl(
 /**
  * First path segments that must never appear in search results: signed-in
  * tools, account/admin surfaces and thin interactive runners. Public learning
- * content (course, lessons, reference, docs, leaderboard) stays indexable.
+ * content (course, lessons, reference, guide, leaderboard) stays indexable.
+ * The /quizzes hub is indexable; every quiz and exam beneath it is not.
  */
 export const NOINDEX_PATH_PREFIXES = [
   "/admin",
@@ -36,18 +37,21 @@ export const NOINDEX_PATH_PREFIXES = [
   "/notes",
   "/search",
   "/certificate",
+  "/certificates",
   "/signin",
   "/signup",
   "/forgot",
-  "/quiz",
-  "/exam",
   "/review",
   "/playground",
 ] as const;
 
+/** A hub that stays indexable while every page beneath it does not. */
+const NOINDEX_BELOW_HUB = "/quizzes";
+
 /** True when the path itself or anything beneath it is non-indexable. */
 export function isNoIndexPath(pathname: string): boolean {
   const path = pathname.split(/[?#]/)[0] || "/";
+  if (path.startsWith(`${NOINDEX_BELOW_HUB}/`)) return true;
   return NOINDEX_PATH_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`),
   );

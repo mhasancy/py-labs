@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-07 section-first URLs (Phase 1), local checks only
+
+Branch `feat/section-urls`, working tree on Windows, Node via pnpm. Per the owner's standing instruction no browser, e2e, visual, accessibility, coverage or full-suite run was made.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm exec next typegen` | Route types regenerated for the moved pages. |
+| `pnpm typecheck` | `tsc --noEmit` and `tsc -p tsconfig.worker.json` passed with exit 0, including the test files. |
+| `pnpm lint --max-warnings=0` | Passed with exit 0 (`vp lint`). |
+| Targeted Vitest, 31 files | 582 tests passed: the new `tests/routes.test.ts` (builders, resolvers, all 18 legacy 308 handlers) and `tests/legacy-paths.test.ts` (no old literal path in `src`), plus page-smoke, shell, seo, sitemap, next-config, link-integrity, ui-rules, guide-page, placement-page, site-pages, structured-data, quiz-economy, home-page, feedback-fixes, answer-key-boundary, scanner-paths, turnstile, motion-primitives, user-session-and-progress-reset, lesson-body, learning-refresh, theme-tokens, quiz-feedback, quiz-question-map, critical-paths, course-unlock, lesson-budget, lab-engine and error-redaction. |
+| Not run | The full Vitest suite, `pnpm test:security`, `pnpm test:integration`, coverage, `pnpm verify`, `pnpm build:cf` and the Worker checks, and every Playwright suite (e2e specs and `tests/verification` were edited for the new paths but not executed). No page was opened in a browser, so the 308 handlers, Labs and Quizzes pages and the lesson switch are unproven in a real Next server. |
+
 ## 2026-12-03 production deploy of main at 4e943f7
 
 Deployed from a detached clean worktree of `main` (PR #74: home word rotator, lesson lines, leaderboard course leaders) with a frozen-lockfile install, Wrangler 4.164.0. `08bc9a2..4e943f7` changes no migrations, `runner/` or `wrangler.jsonc`, so the runner was not redeployed.

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
-import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, answerQuestion, pagesOf, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 // Its bank ends with an order-lines and a match-output question, which a wrong answer leaves unanswered.
 const lesson = LESSONS.find(item => item.id === "variables-constants")!;
-const quizPath = `/quiz/${lesson.id}`;
+const quizPath = pagesOf(lesson.id).quiz;
 
 /**
  * Quiz XP policy from XP_SEASONS_PLAN.md X2 (src/lib/xp/rules.ts): 2 XP per
@@ -26,7 +26,7 @@ test("selected quiz colors persist through navigation and review shows authorita
   await page.clock.install();
   await signUp(page, uniqueUsername("quizcolour"), GOOD_PASSWORD);
   // A lesson quiz unlocks once the learner marks the lesson complete.
-  await page.goto(`/lesson/${lesson.id}`);
+  await page.goto(pagesOf(lesson.id).read);
   await studyLesson(page);
   await page.goto(quizPath);
   await page.getByTestId("button-start-quiz").click();
