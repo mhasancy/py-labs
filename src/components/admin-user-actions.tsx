@@ -7,7 +7,7 @@ import {
   revokeSessions,
   updateActive,
 } from "@/app/actions/admin";
-import { Button, ButtonLink } from "@/components/ui";
+import { Button, ButtonLink, Input } from "@/components/ui";
 import { AdminEditUsernameModal } from "@/components/admin-edit-username-modal";
 import { AdminEditNameModal } from "@/components/admin-edit-name-modal";
 import { AdminConfirmModal } from "@/components/admin-confirm-modal";
@@ -38,10 +38,13 @@ export function AdminUserActions({
   const [confirmBanOpen, setConfirmBanOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [overrideUsername, setOverrideUsername] = useState<string | null>(null);
   const [overrideName, setOverrideName] = useState<string | null>(null);
   const activeUsername = overrideUsername ?? username;
   const activeName = overrideName ?? name;
+  const deleteConfirmTarget = activeUsername || activeName;
+  const deleteConfirmed = deleteConfirmation.trim() === deleteConfirmTarget;
 
   const invoke = (work: () => Promise<{ ok: boolean; message?: string }>) =>
     startTransition(async () => {
@@ -134,15 +137,40 @@ export function AdminUserActions({
 
       <AdminConfirmModal
         open={confirmDeleteOpen}
-        onOpenChange={setConfirmDeleteOpen}
+        onOpenChange={(nextOpen) => {
+          setConfirmDeleteOpen(nextOpen);
+          if (!nextOpen) setDeleteConfirmation("");
+        }}
         title="Delete this account?"
         description="This cannot be undone. All learning progress, quiz scores, exercise submissions, notes, and uploaded files will be permanently deleted."
         confirmLabel="Delete Account"
         tone="danger"
         icon="delete"
+        confirmDisabled={!deleteConfirmed}
         onConfirm={handleConfirmDelete}
       >
-        {learnerIdentityTarget}
+        <div className="space-y-3">
+          {learnerIdentityTarget}
+          <div className="space-y-1.5">
+            <label htmlFor={`confirm-delete-${userId}`} className="block text-sm text-muted-foreground">
+              Type{" "}
+              <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-sm font-semibold text-foreground">
+                {deleteConfirmTarget}
+              </code>{" "}
+              to confirm deletion.
+            </label>
+            <Input
+              id={`confirm-delete-${userId}`}
+              type="text"
+              value={deleteConfirmation}
+              onChange={(e) => setDeleteConfirmation(e.target.value)}
+              placeholder={deleteConfirmTarget}
+              autoComplete="off"
+              spellCheck={false}
+              data-testid={`input-confirm-delete-${userId}`}
+            />
+          </div>
+        </div>
       </AdminConfirmModal>
     </>
   );
