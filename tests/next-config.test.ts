@@ -55,7 +55,7 @@ describe("next.config", () => {
 
   it("bounds Server Action parsing independently of streaming file uploads", () => {
     // Files use /api/files/upload, whose authenticated reservation precedes
-    // body reads. Ordinary actions must not inherit the 10 MiB file allowance.
+    // body reads. Ordinary actions must not inherit the 25 MiB file allowance.
     const limit = config.experimental?.serverActions?.bodySizeLimit;
     expect(limit).toBeDefined();
     const megabytes = Number(String(limit).replace(/mb$/i, ""));

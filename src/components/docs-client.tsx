@@ -398,10 +398,10 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                     <HardDrive size={16} className="text-primary-text" />
                     100 MiB cloud storage
                   </h3>
-                  <Badge tone="neutral" className="text-sm">10 MiB / file</Badge>
+                  <Badge tone="neutral" className="text-sm">10 files, 25 MB at a time</Badge>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives, up to your account allowance.
+                  Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives. Upload up to 10 files and 25 MB at a time; each learner has 100 MB of storage.
                 </p>
               </div>
 

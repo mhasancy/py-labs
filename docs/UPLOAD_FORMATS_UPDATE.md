@@ -33,7 +33,7 @@ The patch includes the previously delivered `next.config.ts` correction, `allowe
 
 Audit finding references: original storage/shared-file safety sections §3 and §10, cumulative summary rows 3.8 and 10.11. This is an explicitly requested change to the earlier conservative policy, not a newly implemented antivirus service. Extension and executable-prefix checks do not validate whole file formats or detect macros, embedded payloads or all malware. Files remain authenticated attachments with `nosniff` and private/no-store caching; the app does not extract archives or render uploaded HTML/SVG. Quotas, reservations, immutable object keys, sharing permissions and moderation remain enforced.
 
-Drive retains the existing **10 MiB per-file** and **100 MiB per-account** limits and upload budgets. The compatibility Server Action retains its framework-level **1 MiB request cap**; use the normal Drive uploader for larger files. Emergency storage pauses and reconciliation requirements still apply.
+Drive allows **25 MiB per file** (10 files and 25 MiB per batch, owner 2026-12-07), keeps the **100 MiB per-account** limit and upload budgets. The compatibility Server Action retains its framework-level **1 MiB request cap**; use the normal Drive uploader for larger files. Emergency storage pauses and reconciliation requirements still apply.
 
 ## Previously quarantined files
 

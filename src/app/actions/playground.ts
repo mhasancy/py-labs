@@ -4,14 +4,14 @@ import { z } from "zod";
 import { canDownloadFile, findUserFileByName, getFile, listUserCodeFiles } from "@/db/queries/files";
 import { currentUser } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { MAX_FILE_BYTES, readObject, readTextBounded, sanitizeName } from "@/lib/storage";
+import { MAX_TEXT_READ_BYTES, formatBytes, readObject, readTextBounded, sanitizeName } from "@/lib/storage";
 import { recordStorageRead, storageErrorMessage, writeFileWithReservation } from "@/lib/storage-accounting";
 
 export type SavePlaygroundFileResult =
  | { ok: true; fileId: number; version: number; filename: string; message: string }
  | { ok: false; signedIn?: boolean; duplicate?: boolean; existingFileId?: number; existingVersion?: number; filename?: string; suggestedName?: string; message: string };
 
-const saveSchema = z.object({ fileId: z.number().int().positive().nullish(), filename: z.string().max(120), code: z.string().max(MAX_FILE_BYTES), overwrite: z.boolean().optional(), expectedVersion: z.number().int().positive().optional() });
+const saveSchema = z.object({ fileId: z.number().int().positive().nullish(), filename: z.string().max(120), code: z.string().max(MAX_TEXT_READ_BYTES), overwrite: z.boolean().optional(), expectedVersion: z.number().int().positive().optional() });
 
 export async function savePlaygroundFile(input: {
  fileId?: number | null; filename: string; code: string; overwrite?: boolean; expectedVersion?: number;
@@ -26,7 +26,7 @@ export async function savePlaygroundFile(input: {
  let name = sanitizeName(parsed.data.filename.trim() || "main.py");
  if (!name.toLowerCase().endsWith(".py")) name += ".py";
  const bytes = new TextEncoder().encode(parsed.data.code);
- if (bytes.byteLength > MAX_FILE_BYTES) return { ok: false, message: "File exceeds 10MB limit." };
+ if (bytes.byteLength > MAX_TEXT_READ_BYTES) return { ok: false, message: `File exceeds the ${formatBytes(MAX_TEXT_READ_BYTES)} editor limit.` };
  try {
   const existing = await findUserFileByName(user.id, name);
   if (existing && existing.id !== input.fileId && !input.overwrite) {
@@ -61,6 +61,7 @@ export async function loadPlaygroundFile(fileId: number): Promise<
  try {
   const file=await getFile(fileId);
   if (!file || file.quarantined || !file.name.toLowerCase().endsWith(".py") || !(await canDownloadFile(file,user))) return {ok:false,message:"File not found or access denied."};
+  if (file.size > MAX_TEXT_READ_BYTES) return {ok:false,message:`This file is larger than the ${formatBytes(MAX_TEXT_READ_BYTES)} editor limit. Download it from Drive instead.`};
   await recordStorageRead();
   const object=await readObject(file.storageKey);
   if (!object) return {ok:false,message:"File content is not available."};

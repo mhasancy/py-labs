@@ -28,7 +28,7 @@ export const ACCOUNT_BENEFITS: Item[] = [
   },
   {
     title: "A drive for your own files",
-    body: "Keep your own .py scripts and notes, up to 10 MB per file.",
+    body: "Keep your own .py scripts and notes, up to 10 files and 25 MB at a time.",
   },
   {
     title: "Wrong answers come back",

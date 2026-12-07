@@ -1,8 +1,14 @@
 /** Native R2 storage with an explicit local development adapter. Accounting lives in storage-accounting.ts. */
 import "server-only";
 
-/** Per-file ceiling. Big enough for a notebook or a dataset, small enough to stream. */
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/**
+ * Per-file ceiling, streamed and never buffered. One file may fill a whole upload
+ * batch. The reservation trigger holds the same number (migration 0039).
+ */
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
+/** Ceiling for text read into memory, so a Playground open stays bounded. */
+export const MAX_TEXT_READ_BYTES = 10 * 1024 * 1024;
 
 /** Per-account ceiling, so one learner cannot fill the disk. */
 export const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
@@ -280,7 +286,7 @@ export function uploadPolicy(name: string): { allowed: boolean; reason?: string 
     : { allowed: false, reason: "Unsupported file type." };
 }
 
-export async function readTextBounded(body: ReadableStream<Uint8Array>, limit = MAX_FILE_BYTES): Promise<string> {
+export async function readTextBounded(body: ReadableStream<Uint8Array>, limit = MAX_TEXT_READ_BYTES): Promise<string> {
   const reader = body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let result = "", size = 0;
