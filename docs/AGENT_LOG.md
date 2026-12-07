@@ -23,6 +23,25 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-07: Plan for navigation, sessions, messages and notes
+
+- **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.
+- **Goal:** Owner asked for a detailed, agent-portable plan: labs only in the Lab section and readable section-first URLs, a 30-day self-renewing session cookie, phone recovery paused, a 4-hour leaderboard, multi-file 25 MB uploads, notifications replaced by one-time messages, and notes moved into a dock modal. Plan only, no code.
+- **Task list:**
+  - [x] Map current routes, labs on the module page and path helpers.
+  - [x] Read the session cookie and DB expiry logic.
+  - [x] Read phone recovery, leaderboard cadence and upload limits.
+  - [x] Map every notification touch point and the feedback reply path.
+  - [x] Map the notes feature and the Feedback dock pattern.
+  - [x] Write `docs/NAVIGATION_AND_CLEANUP_PLAN.md` with model and effort per phase.
+  - [x] Owner revision: uploads are 10 files and 25 MB in total per batch; every lesson gets lesson-wise Lab and Quiz pages with a shared Read, Lab, Quiz switch; migration 0037 also drops `notifications` and every pre-ledger XP table (owner confirmed); `/docs` becomes `/guide`.
+  - [x] Owner approved all 13 server-call cuts; added as Phase 8 (8a jobs and client batching, 8b pages and sessions), decisions D15 to D17, migration 0038 reserved; old Phase 8 is now Phase 9.
+- **Files changed:** `docs/NAVIGATION_AND_CLEANUP_PLAN.md` (new), this log.
+- **Rationale:** One plan file with findings (file and line), owner decisions with defaults, phases with branch, model, effort, steps, done criteria and rollback, so any agent can execute a phase alone. Old URLs become per-path 308 route handlers instead of a long `next.config` redirect list, to keep per-request CPU low on Workers.
+- **Risks:** Line numbers drift as phases land; agents re-grep before editing. Defaults in section 3 of the plan stand until the owner changes them.
+- **Rollback:** Delete the plan file and this entry.
+- **Evidence:** None; nothing was run.
+
 ## 2026-12-03: Champion cards in each course's colour
 
 - **Agent:** Claude Code (Opus 5.5), `feat/leaderboard-course-tones`.
