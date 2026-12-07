@@ -5,6 +5,7 @@ import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers
 import { isNoIndexPath } from "@/lib/seo";
 import { aliasRedirect } from "@/lib/canonical-host";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import { SESSION_COOKIE, SESSION_RENEWED_COOKIE, sessionRenewalCookies } from "@/lib/session-cookie";
 
 export function middleware(request: NextRequest) {
   const canonical = aliasRedirect(request.nextUrl, process.env.NEXT_PUBLIC_APP_URL, process.env.ALIAS_HOSTS);
@@ -48,6 +49,16 @@ export function middleware(request: NextRequest) {
   if (isNoIndexPath(request.nextUrl.pathname)) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
+  // Keep an active learner signed in: send the sign-in cookie again with a
+  // fresh 30-day lifetime, at most once a day per browser (session-cookie.ts).
+  const renewal = sessionRenewalCookies({
+    method: request.method,
+    pathname,
+    token: request.cookies.get(SESSION_COOKIE)?.value,
+    renewed: request.cookies.has(SESSION_RENEWED_COOKIE),
+    production: process.env.NODE_ENV === "production",
+  });
+  for (const cookie of renewal) response.cookies.set(cookie.name, cookie.value, cookie.options);
   return response;
 }
 
