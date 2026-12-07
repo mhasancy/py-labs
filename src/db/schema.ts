@@ -43,7 +43,6 @@ export const users = sqliteTable(
     dailyGoal: integer("daily_goal").notNull().default(2),
     createdAt: integer("created_at").notNull(),
     lastSeenAt: integer("last_seen_at"),
-    forceNameChange: integer("force_name_change").notNull().default(0),
   },
   (table) => [uniqueIndex("users_email_unique").on(table.email)],
 );

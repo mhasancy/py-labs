@@ -40,7 +40,6 @@ import {
   getUserByUsername,
   setUserProfile,
   setUserPhone,
-  setForceNameChange,
 } from "@/db/queries/users";
 import {
   verifiedPhoneBelongsToAnother,
@@ -458,7 +457,6 @@ export async function updateMyProfile(
   // A name change never moves XP (XP_SEASONS_PLAN.md: no penalties).
 
   await setUserProfile(me.id, { name, school: school || null });
-  await setForceNameChange(me.id, false);
   await logActivity(me.id, "profile-change", school ? `${name} · ${school}` : name);
   revalidatePath("/account");
   revalidatePath("/dashboard");

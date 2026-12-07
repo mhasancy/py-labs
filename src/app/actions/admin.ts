@@ -7,7 +7,7 @@
  */
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
-import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName, setForceNameChange } from "@/db/queries/users";
+import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
 import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles, liftFileQuarantine } from "@/db/queries/files";
 import { deleteFileWithReconciliation } from "@/lib/storage-accounting";
 import { deleteSessionsForUser } from "@/db/queries/auth";
@@ -490,43 +490,5 @@ export async function adminUpdateUserName(
     ok: true,
     message: `Name updated to "${fullName}".`,
     name: fullName,
-  };
-}
-
-/**
- * Toggles the "force name change" requirement for a learner.
- * When enabled, the user sees a prominent banner requiring them to set their real name.
- */
-export async function adminToggleForceNameChange(
-  userId: number,
-  force: boolean,
-): Promise<{ ok: boolean; message: string; forced: boolean }> {
-  const me = await requireAdmin();
-  await requireRecentAuthentication();
-  const limited = await adminBudget(me.id);
-  if (limited) return { ...limited, forced: !force };
-  const target = await getUserById(userId);
-  if (!target) {
-    return { ok: false, message: "That user no longer exists.", forced: !force };
-  }
-
-  await setForceNameChange(userId, force);
-
-  await logActivity(
-    me.id,
-    "admin-force-name-toggle",
-    `${userId} (${target.name}) force_name_change → ${force ? 1 : 0}`,
-  );
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/learners");
-  revalidatePath(`/admin/users/${userId}`);
-
-  return {
-    ok: true,
-    message: force
-      ? `Name change requirement active for ${target.name}. They will see a notice to update their name.`
-      : `Name change requirement cleared for ${target.name}.`,
-    forced: force,
   };
 }

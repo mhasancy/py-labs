@@ -14,11 +14,9 @@ import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
 import { XpToastContainer } from "@/components/xp-toast";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
-import { ForceNameChangeBanner } from "@/components/force-name-change-banner";
 import { FontSizeProvider } from "@/components/font-size-provider";
 import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
-import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
@@ -140,11 +138,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [theme, initialScale, accountPreferences, user] = await Promise.all([
+  const [theme, initialScale, accountPreferences] = await Promise.all([
     getTheme(),
     getServerFontScale(),
     getAccountFontPreferences(),
-    currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   // "Pause motion" (footer) rides in a cookie so the first byte already rests.
@@ -230,10 +227,6 @@ export default async function RootLayout({
           </div>
           <XpToastContainer />
           <ForcePasswordChangeModal />
-          <ForceNameChangeBanner
-            forceRequired={Boolean(user?.forceNameChange)}
-            currentName={user?.name ?? ""}
-          />
         </FontSizeProvider>
         {analyticsToken ? (
           <Script

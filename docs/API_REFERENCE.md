@@ -57,7 +57,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `adminDeleteFileCompletely` | `(fileId)`: any file ID, including reported or quarantined files that were not shared with administrators; deletes the row, which queues durable object cleanup, then attempts the R2 delete inline and leaves a failed delete to the maintenance sweep. `{ok:true,message}` or `{ok:false,message}` |
 | `adminLiftQuarantine` | `(fileId)`: clears one file's quarantine flag and increments its version. `{ok:true,message}` or `{ok:false,message}` |
 | `adminUpdateUserName` | `(userId,firstName,lastName)`: normalized full name 2–80 characters. `{ok,message,name?}` |
-| `adminToggleForceNameChange` | `(userId,force:boolean)`: sets the learner's force-name-change flag. `{ok,message,forced}` |
 
 ### src/app/actions/sign-out.ts
 
