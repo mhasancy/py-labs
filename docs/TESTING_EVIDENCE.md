@@ -2554,3 +2554,11 @@ hosted checks.
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
 | `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
 | Not run | Playwright suites, hosted staging |
+
+## 2026-12-07: Phase 5 multi-file upload
+
+Local, branch `feat/drive-multi-upload`:
+
+- `pnpm typecheck` and `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on the upload, storage, database, middleware, page and security files: 27 files, 429 tests passed, including a 25 MiB reservation against migrated SQLite.
+- Not run: browser, e2e (`tests/e2e/drive.spec.ts` was updated but not run), accessibility, `pnpm audit:ui`, builds, Worker tests, a hosted upload over 10 MiB, full Vitest, coverage.

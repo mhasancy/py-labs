@@ -10,7 +10,7 @@ import {
 import { ACHIEVEMENTS } from "../src/lib/achievements";
 import { signupSchema } from "../src/lib/scoring";
 import { FINAL_PASS_RATIO } from "../src/lib/assessment-contract";
-import { MAX_FILE_BYTES } from "../src/lib/storage";
+import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "../src/lib/upload-limits";
 
 /**
  * The signup panels promise specific things. The file limit is written into
@@ -31,9 +31,8 @@ describe("signup benefits copy", () => {
     expect(PROSE).toContain(`pass at ${Math.round(FINAL_PASS_RATIO * 100)}%`);
   });
 
-  it("quotes the real per-file upload limit", () => {
-    const megabytes = MAX_FILE_BYTES / (1024 * 1024);
-    expect(PROSE).toContain(`${megabytes} MB per file`);
+  it("quotes the real upload batch limits", () => {
+    expect(PROSE).toContain(`up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time`);
   });
 
   it("quotes the badge count", () => {

@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-07: Phase 5, up to 10 files and 25 MB per upload
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/drive-multi-upload`.
+- **Goal:** Phase 5 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: multi-file upload, 25 MiB per batch and per file.
+- **Task list:**
+  - [x] Raise the per-file limit and add the batch limits.
+  - [x] Multi-file uploader with a one-at-a-time queue.
+  - [x] Migration 0039 for the database trigger; upload route outside middleware.
+  - [x] Copy, docs and tests; typecheck, lint, related tests.
+- **Files changed:** `src/lib/upload-limits.ts`, `src/lib/upload-queue.ts` (new), uploader, Drive page, `storage.ts`, `storage-accounting.ts`, upload route, `playground.ts`, `middleware.ts`, `migrations/0039_*` and its rollback, copy, docs, tests.
+- **Rationale:** Not in the plan: the 0010 trigger refused anything over 10 MiB, so a migration was needed (0039, because 0036 to 0038 are reserved). Next buffers bodies that pass through middleware and cuts them at 10 MB; excluding the one route keeps streaming, where raising `proxyClientMaxBodySize` would buffer 25 MiB on every matched route. The reservation lifetime went from 5 to 15 minutes. The route adds `stop: true` so a batch stops on storage refusals but not on one bad file.
+- **Risks:** No hosted or browser run with a file over 10 MiB. The upload response no longer carries the middleware headers (CSP, middleware request id). Cloudflare documents a 100 MB request body limit on Free and Pro zones (Workers platform limits page, checked 2026-12-07).
+- **Rollback:** Revert the commit; if 0039 was applied, then run `migrations/rollback/0039_upload_file_limit_25mib.sql`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-07: Phase 5 multi-file upload".
+
 ## 2026-12-07: Plan for navigation, sessions, messages and notes
 
 - **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.

@@ -28,7 +28,7 @@ Core features:
 - **Playground** (`/playground`): open to guests, programs run in a fresh interpreter per Run with live `input()` where supported
 - **Study tools:** spaced review (`/review`), flashcards, reference library, cheat sheets, notes, bookmarks, search, user guide (`/docs`)
 - **Progress:** dashboard, XP history (`/xp`), achievements, leaderboard, notifications, per-page text size saved to account
-- **Drive** (`/files`): private file storage in R2 (10 MiB/file, 100 MiB/user, 56 extensions)
+- **Drive** (`/files`): private file storage in R2 (25 MiB/file, 100 MiB/user, 56 extensions)
 - **Accounts:** username/password, optional Google sign-in, SMS recovery, admin-assisted recovery, per-device sessions, self-service erasure (`/account`)
 - **Feedback:** message with optional JPEG screenshot, retained 30 days
 - **Administration** (`/admin`): `ADMIN_EMAIL` only; learners, feedback, files/safety reports, notifications, recovery requests, activity log
@@ -343,7 +343,7 @@ Compatibility facades (`src/lib/queries.ts`, `src/db/queries.ts`, `src/lib/certi
 
 | Cap | Value |
 |---|---|
-| Per-file | 10 MiB |
+| Per-file | 25 MiB |
 | Per-user retained | 100 MiB |
 | Global retained cap | 9,800,000,000 bytes |
 | Monthly Class A operations | 900,000 |
