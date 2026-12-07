@@ -95,7 +95,7 @@ export function DocsClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] })
                   Personalized learning profile
                 </h3>
                 <p className="text-base text-muted-foreground">
-                  Set your display name and optional school, manage your recovery
+                  Set your display name and optional institute, manage your recovery
                   methods, or delete your account and its data in your{" "}
                   <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
                     Account Settings

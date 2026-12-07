@@ -62,7 +62,7 @@ export function ProfileNameForm({
 
       <input type="hidden" name="name" value={fullName} readOnly />
       <Field
-        label="School name (optional)"
+        label="Institute name (optional)"
         hint="Up to 60 characters. This stays on your profile and is not used to sign in."
       >
         <Input
@@ -70,7 +70,7 @@ export function ProfileNameForm({
           defaultValue={currentSchool ?? ""}
           maxLength={60}
           autoComplete="organization"
-          placeholder="Your school or learning group"
+          placeholder="Your institute or learning group"
           data-testid="input-school"
         />
       </Field>

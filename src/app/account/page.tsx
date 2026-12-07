@@ -171,7 +171,7 @@ export default async function AccountPage({
       ) : null}
 
       <div>
-        <SettingsRow id="account-profile" title="Profile" lede="Your name and school, as other learners see them.">
+        <SettingsRow id="account-profile" title="Profile" lede="Your name and institute, as other learners see them.">
           <ProfileNameForm currentName={user.name} currentSchool={user.school} username={user.username ?? ""} />
         </SettingsRow>
 

@@ -451,7 +451,7 @@ export async function updateMyProfile(
     };
   }
   if (school.length > 60) {
-    return { ok: false, message: "School names can be up to 60 characters." };
+    return { ok: false, message: "Institute names can be up to 60 characters." };
   }
 
   // A name change never moves XP (XP_SEASONS_PLAN.md: no penalties).
