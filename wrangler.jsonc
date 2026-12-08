@@ -63,8 +63,6 @@
       "head_sampling_rate": 0.05
     }
   },
-  // One hourly run. It also finalizes the previous UTC day (catchUpDailyStats),
-  // so no separate midnight trigger is needed.
   "triggers": {
     "crons": [
       "0 * * * *"
