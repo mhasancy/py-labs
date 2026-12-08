@@ -45,6 +45,42 @@
         "hints": [
           "Python can assign to two names at once: x, y = y, x"
         ]
+      },
+      {
+        "id": "basics-lab-type-change",
+        "title": "Watch a variable change type",
+        "prompt": "<p>Python variables can hold any type. Set <code>value = 5</code> and print <code>type(value).__name__</code>, then set <code>value = \"five\"</code> and print its type name again.</p><p>Expected output:</p><pre>int\nstr</pre>",
+        "starter": "value = 5\n# print the type name\n\nvalue = \"five\"\n# print the type name again\n",
+        "solution": "value = 5\nprint(type(value).__name__)\nvalue = \"five\"\nprint(type(value).__name__)\n",
+        "expectedOutput": "int\nstr",
+        "hints": [
+          "type(value) gives the class; .__name__ gives its name as text.",
+          "Call print() once after each assignment."
+        ]
+      },
+      {
+        "id": "basics-lab-convert",
+        "title": "Convert text to numbers",
+        "prompt": "<p>A form gives you <code>age_text = \"17\"</code> and <code>height_text = \"1.62\"</code>. Convert them with <code>int()</code> and <code>float()</code>, then print the age next year and the height in centimetres as a whole number.</p><p>Expected output:</p><pre>18\n162</pre>",
+        "starter": "age_text = \"17\"\nheight_text = \"1.62\"\n",
+        "solution": "age_text = \"17\"\nheight_text = \"1.62\"\nage = int(age_text)\nheight = float(height_text)\nprint(age + 1)\nprint(round(height * 100))\n",
+        "expectedOutput": "18\n162",
+        "hints": [
+          "int(\"17\") gives 17 and float(\"1.62\") gives 1.62.",
+          "Multiply metres by 100 and round() to get whole centimetres."
+        ]
+      },
+      {
+        "id": "basics-lab-receipt",
+        "title": "Module review: shop receipt",
+        "prompt": "<p>Bring the whole module together. The item is <code>\"Notebook\"</code>, the price arrives as the text <code>\"85\"</code> and the quantity is <code>3</code>. Convert the price, work out the total, and print one receipt line followed by the total type.</p><p>Expected output:</p><pre>Notebook x3 = 255 taka\nint</pre>",
+        "starter": "item = \"Notebook\"\nprice_text = \"85\"\nquantity = 3\n",
+        "solution": "item = \"Notebook\"\nprice_text = \"85\"\nquantity = 3\ntotal = int(price_text) * quantity\nprint(f\"{item} x{quantity} = {total} taka\")\nprint(type(total).__name__)\n",
+        "expectedOutput": "Notebook x3 = 255 taka\nint",
+        "hints": [
+          "Convert price_text with int() before multiplying.",
+          "An f-string such as f\"{item} x{quantity}\" builds the line."
+        ]
       }
     ]
   },
@@ -96,6 +132,66 @@
           "days -= 1 is short for days = days - 1.",
           "Forgetting to decrease creates an infinite loop!"
         ]
+      },
+      {
+        "id": "flow-lab-operators",
+        "title": "Floor division and remainder",
+        "prompt": "<p>235 minutes of study: print how many whole hours and leftover minutes that is using <code>//</code> and <code>%</code>, then print <code>2 ** 10</code>.</p><p>Expected output:</p><pre>3 h 55 min\n1024</pre>",
+        "starter": "minutes = 235\n",
+        "solution": "minutes = 235\nprint(minutes // 60, \"h\", minutes % 60, \"min\")\nprint(2 ** 10)\n",
+        "expectedOutput": "3 h 55 min\n1024",
+        "hints": [
+          "minutes // 60 gives whole hours; minutes % 60 gives what is left.",
+          "print() puts a space between its arguments."
+        ]
+      },
+      {
+        "id": "flow-lab-clean-input",
+        "title": "Tidy an answer",
+        "prompt": "<p>Pretend <code>answer = \"  25 \"</code> came from <code>input()</code>. Strip the spaces, convert it to a number and print double it using <code>sep</code> to join the parts: <code>25*2=50</code>.</p>",
+        "starter": "answer = \"  25 \"  # as if typed into input()\n",
+        "solution": "answer = \"  25 \"\nnumber = int(answer.strip())\nprint(number, \"*2=\", number * 2, sep=\"\")\n",
+        "expectedOutput": "25*2=50",
+        "hints": [
+          "answer.strip() removes the spaces at both ends.",
+          "print(a, b, c, sep=\"\") joins the parts with nothing between them."
+        ]
+      },
+      {
+        "id": "flow-lab-grade-band",
+        "title": "Grade band",
+        "prompt": "<p>For <code>marks = 72</code> print the grade: <code>A+</code> for 80 and above, <code>A</code> for 70 and above, <code>B</code> for 60 and above, otherwise <code>C</code>. Use <code>if</code>, <code>elif</code> and <code>else</code>.</p><p>Expected output: <code>A</code></p>",
+        "starter": "marks = 72\n",
+        "solution": "marks = 72\nif marks >= 80:\n    print(\"A+\")\nelif marks >= 70:\n    print(\"A\")\nelif marks >= 60:\n    print(\"B\")\nelse:\n    print(\"C\")\n",
+        "expectedOutput": "A",
+        "hints": [
+          "Check the highest band first.",
+          "Only the first true branch runs."
+        ]
+      },
+      {
+        "id": "flow-lab-skip-stop",
+        "title": "Skip and stop",
+        "prompt": "<p>Loop over <code>range(1, 11)</code>. Skip multiples of 3 with <code>continue</code> and stop the loop at 8 with <code>break</code>. Print the numbers on one line separated by spaces.</p><p>Expected output: <code>1 2 4 5 7</code></p>",
+        "starter": "kept = []\nfor n in range(1, 11):\n    pass\n",
+        "solution": "kept = []\nfor n in range(1, 11):\n    if n == 8:\n        break\n    if n % 3 == 0:\n        continue\n    kept.append(str(n))\nprint(\" \".join(kept))\n",
+        "expectedOutput": "1 2 4 5 7",
+        "hints": [
+          "Check for 8 first so the loop ends there.",
+          "Collect the numbers as text, then print \" \".join(kept)."
+        ]
+      },
+      {
+        "id": "flow-lab-fizzbuzz",
+        "title": "Module review: FizzBuzz",
+        "prompt": "<p>For 1 to 15 print <code>FizzBuzz</code> when the number divides by 3 and 5, <code>Fizz</code> for 3, <code>Buzz</code> for 5, otherwise the number. One line each.</p>",
+        "starter": "for n in range(1, 16):\n    pass\n",
+        "solution": "for n in range(1, 16):\n    if n % 15 == 0:\n        print(\"FizzBuzz\")\n    elif n % 3 == 0:\n        print(\"Fizz\")\n    elif n % 5 == 0:\n        print(\"Buzz\")\n    else:\n        print(n)\n",
+        "expectedOutput": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
+        "hints": [
+          "Test divisibility by 15 before 3 and 5.",
+          "n % 3 == 0 means n divides by 3."
+        ]
       }
     ]
   },
@@ -132,6 +228,54 @@
         "expectedOutput": "4",
         "hints": [
           "sum(1 for ch in text if ch in \"aeiou\") counts matches in one pass."
+        ]
+      },
+      {
+        "id": "seq-lab-slices",
+        "title": "Slice a list",
+        "prompt": "<p>With <code>nums = [10, 20, 30, 40, 50]</code> print the middle three items, the last item and the list reversed, one per line.</p><p>Expected output:</p><pre>[20, 30, 40]\n50\n[50, 40, 30, 20, 10]</pre>",
+        "starter": "nums = [10, 20, 30, 40, 50]\n",
+        "solution": "nums = [10, 20, 30, 40, 50]\nprint(nums[1:4])\nprint(nums[-1])\nprint(nums[::-1])\n",
+        "expectedOutput": "[20, 30, 40]\n50\n[50, 40, 30, 20, 10]",
+        "hints": [
+          "nums[1:4] stops before index 4.",
+          "A step of -1 walks backwards."
+        ]
+      },
+      {
+        "id": "seq-lab-unpack",
+        "title": "Unpack a tuple",
+        "prompt": "<p>Unpack <code>point = (3, 7)</code> into <code>x</code> and <code>y</code>, swap them in one line, then unpack <code>scores = [90, 75, 60, 40]</code> into <code>best</code> and <code>*rest</code>. Print both results.</p><p>Expected output:</p><pre>7 3\n90 [75, 60, 40]</pre>",
+        "starter": "point = (3, 7)\nscores = [90, 75, 60, 40]\n",
+        "solution": "point = (3, 7)\nx, y = point\nx, y = y, x\nprint(x, y)\nscores = [90, 75, 60, 40]\nbest, *rest = scores\nprint(best, rest)\n",
+        "expectedOutput": "7 3\n90 [75, 60, 40]",
+        "hints": [
+          "x, y = y, x swaps without a spare variable.",
+          "A starred name collects the rest into a list."
+        ]
+      },
+      {
+        "id": "seq-lab-clean-names",
+        "title": "Clean a name list",
+        "prompt": "<p>The text <code>\"  mim, RAFI ,sara  \"</code> holds three names. Split it on commas, strip and title-case each name, then join them with <code>\" | \"</code>.</p><p>Expected output: <code>Mim | Rafi | Sara</code></p>",
+        "starter": "raw = \"  mim, RAFI ,sara  \"\n",
+        "solution": "raw = \"  mim, RAFI ,sara  \"\nnames = [part.strip().title() for part in raw.split(\",\")]\nprint(\" | \".join(names))\n",
+        "expectedOutput": "Mim | Rafi | Sara",
+        "hints": [
+          "raw.split(\",\") gives three pieces.",
+          "Use .strip() then .title() on each piece, then \" | \".join(...)."
+        ]
+      },
+      {
+        "id": "seq-lab-initials",
+        "title": "Module review: initials and words",
+        "prompt": "<p>For <code>name = \"sheikh mahadi hasan\"</code> print the initials as <code>S.M.H.</code>, then the number of words, then the longest word in capitals.</p><p>Expected output:</p><pre>S.M.H.\n3\nSHEIKH</pre>",
+        "starter": "name = \"sheikh mahadi hasan\"\n",
+        "solution": "name = \"sheikh mahadi hasan\"\nwords = name.split()\nprint(\"\".join(word[0].upper() + \".\" for word in words))\nprint(len(words))\nprint(max(words, key=len).upper())\n",
+        "expectedOutput": "S.M.H.\n3\nSHEIKH",
+        "hints": [
+          "name.split() gives a list of words.",
+          "max(words, key=len) picks the longest; the first one wins a tie."
         ]
       }
     ]
@@ -206,6 +350,54 @@
         "hints": [
           ".get(key, fallback) never raises KeyError."
         ]
+      },
+      {
+        "id": "dict-lab-nested-average",
+        "title": "Average from nested data",
+        "prompt": "<p>Given <code>students = {\"Mim\": {\"math\": 80, \"english\": 70}, \"Rafi\": {\"math\": 64, \"english\": 90}}</code>, print each name with the average of their marks.</p><p>Expected output:</p><pre>Mim 75.0\nRafi 77.0</pre>",
+        "starter": "students = {\"Mim\": {\"math\": 80, \"english\": 70}, \"Rafi\": {\"math\": 64, \"english\": 90}}\n",
+        "solution": "students = {\"Mim\": {\"math\": 80, \"english\": 70}, \"Rafi\": {\"math\": 64, \"english\": 90}}\nfor name, marks in students.items():\n    print(name, sum(marks.values()) / len(marks))\n",
+        "expectedOutput": "Mim 75.0\nRafi 77.0",
+        "hints": [
+          "students.items() gives each name and its inner dictionary.",
+          "sum(marks.values()) / len(marks) is the average."
+        ]
+      },
+      {
+        "id": "dict-lab-counter",
+        "title": "Counter's most common",
+        "prompt": "<p>Use <code>collections.Counter</code> on <code>votes = [\"tea\", \"coffee\", \"tea\", \"juice\", \"tea\", \"coffee\"]</code> and print the two most common drinks.</p><p>Expected output: <code>[('tea', 3), ('coffee', 2)]</code></p>",
+        "starter": "from collections import Counter\nvotes = [\"tea\", \"coffee\", \"tea\", \"juice\", \"tea\", \"coffee\"]\n",
+        "solution": "from collections import Counter\nvotes = [\"tea\", \"coffee\", \"tea\", \"juice\", \"tea\", \"coffee\"]\nprint(Counter(votes).most_common(2))\n",
+        "expectedOutput": "[('tea', 3), ('coffee', 2)]",
+        "hints": [
+          "Counter(votes) counts each item.",
+          ".most_common(2) returns the top two as (item, count) pairs."
+        ]
+      },
+      {
+        "id": "dict-lab-group-letters",
+        "title": "Group words by first letter",
+        "prompt": "<p>Group <code>words = [\"apple\", \"bean\", \"avocado\", \"banana\", \"cherry\"]</code> by their first letter using <code>collections.defaultdict(list)</code>, then print the groups as a normal dictionary.</p><p>Expected output: <code>{'a': ['apple', 'avocado'], 'b': ['bean', 'banana'], 'c': ['cherry']}</code></p>",
+        "starter": "from collections import defaultdict\nwords = [\"apple\", \"bean\", \"avocado\", \"banana\", \"cherry\"]\n",
+        "solution": "from collections import defaultdict\nwords = [\"apple\", \"bean\", \"avocado\", \"banana\", \"cherry\"]\ngroups = defaultdict(list)\nfor word in words:\n    groups[word[0]].append(word)\nprint(dict(groups))\n",
+        "expectedOutput": "{'a': ['apple', 'avocado'], 'b': ['bean', 'banana'], 'c': ['cherry']}",
+        "hints": [
+          "A defaultdict(list) starts every new key with an empty list.",
+          "dict(groups) prints like an ordinary dictionary."
+        ]
+      },
+      {
+        "id": "dict-lab-review-club",
+        "title": "Module review: club members",
+        "prompt": "<p>Two clubs: <code>chess = {\"Mim\", \"Rafi\", \"Sara\"}</code> and <code>coding = {\"Sara\", \"Tanvir\", \"Mim\"}</code>. Print the sorted members of both clubs, of either club only once, and a dictionary of how many clubs each person joined (keys sorted).</p><p>Expected output:</p><pre>['Mim', 'Sara']\n['Mim', 'Rafi', 'Sara', 'Tanvir']\n{'Mim': 2, 'Rafi': 1, 'Sara': 2, 'Tanvir': 1}</pre>",
+        "starter": "chess = {\"Mim\", \"Rafi\", \"Sara\"}\ncoding = {\"Sara\", \"Tanvir\", \"Mim\"}\n",
+        "solution": "chess = {\"Mim\", \"Rafi\", \"Sara\"}\ncoding = {\"Sara\", \"Tanvir\", \"Mim\"}\nprint(sorted(chess & coding))\nprint(sorted(chess | coding))\ncounts = {}\nfor person in sorted(chess | coding):\n    counts[person] = (person in chess) + (person in coding)\nprint(counts)\n",
+        "expectedOutput": "['Mim', 'Sara']\n['Mim', 'Rafi', 'Sara', 'Tanvir']\n{'Mim': 2, 'Rafi': 1, 'Sara': 2, 'Tanvir': 1}",
+        "hints": [
+          "& is intersection and | is union.",
+          "True counts as 1 when you add booleans."
+        ]
       }
     ]
   },
@@ -254,6 +446,42 @@
         "hints": [
           "*bills collects arguments into a tuple; sum() adds it up."
         ]
+      },
+      {
+        "id": "functions-lab-keywords",
+        "title": "Call with keywords",
+        "prompt": "<p>Write <code>describe(name, city, age)</code> returning <code>\"name, age, from city\"</code>. Call it with keyword arguments in the order age, name, city for Mim, 17, Sylhet.</p><p>Expected output: <code>Mim, 17, from Sylhet</code></p>",
+        "starter": "def describe(name, city, age):\n    pass\n",
+        "solution": "def describe(name, city, age):\n    return f\"{name}, {age}, from {city}\"\n\nprint(describe(age=17, name=\"Mim\", city=\"Sylhet\"))\n",
+        "expectedOutput": "Mim, 17, from Sylhet",
+        "hints": [
+          "Keyword arguments can come in any order.",
+          "Return an f-string built from the three parameters."
+        ]
+      },
+      {
+        "id": "functions-lab-factorial",
+        "title": "Recursive factorial",
+        "prompt": "<p>Write a recursive <code>factorial(n)</code> where <code>factorial(0)</code> is 1. Print <code>factorial(5)</code> and <code>factorial(0)</code>.</p><p>Expected output:</p><pre>120\n1</pre>",
+        "starter": "def factorial(n):\n    pass\n",
+        "solution": "def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))\nprint(factorial(0))\n",
+        "expectedOutput": "120\n1",
+        "hints": [
+          "The base case stops the recursion: n == 0 returns 1.",
+          "Otherwise return n * factorial(n - 1)."
+        ]
+      },
+      {
+        "id": "functions-lab-review-stats",
+        "title": "Module review: mark statistics",
+        "prompt": "<p>Write <code>summary(*marks, label=\"Class\")</code> that returns a line with the label, the count, the highest mark and the average rounded to 1 decimal. Print <code>summary(70, 85, 64)</code> and <code>summary(90, 81, label=\"Top\")</code>.</p><p>Expected output:</p><pre>Class: 3 marks, best 85, average 73.0\nTop: 2 marks, best 90, average 85.5</pre>",
+        "starter": "def summary(*marks, label=\"Class\"):\n    pass\n",
+        "solution": "def summary(*marks, label=\"Class\"):\n    average = round(sum(marks) / len(marks), 1)\n    return f\"{label}: {len(marks)} marks, best {max(marks)}, average {average}\"\n\nprint(summary(70, 85, 64))\nprint(summary(90, 81, label=\"Top\"))\n",
+        "expectedOutput": "Class: 3 marks, best 85, average 73.0\nTop: 2 marks, best 90, average 85.5",
+        "hints": [
+          "*marks collects every positional argument into a tuple.",
+          "label after *marks can only be passed by keyword."
+        ]
       }
     ]
   },
@@ -279,6 +507,30 @@
         "expectedOutput": "2",
         "hints": [
           "A comprehension with `if not task[\"done\"]` filters for you."
+        ]
+      },
+      {
+        "id": "projects-lab-guess-check",
+        "title": "Number guessing rounds",
+        "prompt": "<p>The secret number is 42. Go through <code>guesses = [50, 30, 42]</code> and print <code>Too high</code> or <code>Too low</code> for each wrong guess. When a guess is right, print <code>Correct in N guesses</code> and stop.</p><p>Expected output:</p><pre>Too high\nToo low\nCorrect in 3 guesses</pre>",
+        "starter": "secret = 42\nguesses = [50, 30, 42]\n",
+        "solution": "secret = 42\nguesses = [50, 30, 42]\nfor count, guess in enumerate(guesses, start=1):\n    if guess > secret:\n        print(\"Too high\")\n    elif guess < secret:\n        print(\"Too low\")\n    else:\n        print(f\"Correct in {count} guesses\")\n        break\n",
+        "expectedOutput": "Too high\nToo low\nCorrect in 3 guesses",
+        "hints": [
+          "enumerate(guesses, start=1) counts the guesses for you.",
+          "break ends the loop at the right guess."
+        ]
+      },
+      {
+        "id": "projects-lab-todo-ops",
+        "title": "To-do manager operations",
+        "prompt": "<p>Start with <code>tasks = [{\"title\": \"Read\", \"done\": False}, {\"title\": \"Code\", \"done\": False}]</code>. Add a task <code>\"Rest\"</code>, mark <code>\"Read\"</code> as done, then print the pending tasks numbered from 1.</p><p>Expected output:</p><pre>1. Code\n2. Rest</pre>",
+        "starter": "tasks = [{\"title\": \"Read\", \"done\": False}, {\"title\": \"Code\", \"done\": False}]\n",
+        "solution": "tasks = [{\"title\": \"Read\", \"done\": False}, {\"title\": \"Code\", \"done\": False}]\ntasks.append({\"title\": \"Rest\", \"done\": False})\nfor task in tasks:\n    if task[\"title\"] == \"Read\":\n        task[\"done\"] = True\npending = [task[\"title\"] for task in tasks if not task[\"done\"]]\nfor number, title in enumerate(pending, start=1):\n    print(f\"{number}. {title}\")\n",
+        "expectedOutput": "1. Code\n2. Rest",
+        "hints": [
+          "Each task is a dictionary; change task[\"done\"] to mark it.",
+          "Filter the pending titles, then enumerate them from 1."
         ]
       }
     ]
@@ -329,6 +581,42 @@
         "hints": [
           "statistics.mean([10, 20, 30, 40])"
         ]
+      },
+      {
+        "id": "fp-lab-comprehensions",
+        "title": "List and dict comprehensions",
+        "prompt": "<p>Build the squares of the even numbers from 1 to 10 with a list comprehension, then a dictionary of each word in <code>[\"py\", \"lab\", \"code\"]</code> to its length with a dict comprehension.</p><p>Expected output:</p><pre>[4, 16, 36, 64, 100]\n{'py': 2, 'lab': 3, 'code': 4}</pre>",
+        "starter": "words = [\"py\", \"lab\", \"code\"]\n",
+        "solution": "words = [\"py\", \"lab\", \"code\"]\nprint([n * n for n in range(1, 11) if n % 2 == 0])\nprint({word: len(word) for word in words})\n",
+        "expectedOutput": "[4, 16, 36, 64, 100]\n{'py': 2, 'lab': 3, 'code': 4}",
+        "hints": [
+          "[expression for n in range(...) if condition] filters as it builds.",
+          "{key: value for word in words} builds a dictionary."
+        ]
+      },
+      {
+        "id": "fp-lab-modules",
+        "title": "Import from a module",
+        "prompt": "<p>Use <code>import math</code> to print the square root of 144, and <code>from math import pi</code> to print pi rounded to 2 decimals.</p><p>Expected output:</p><pre>12.0\n3.14</pre>",
+        "starter": "import math\n",
+        "solution": "import math\nfrom math import pi\nprint(math.sqrt(144))\nprint(round(pi, 2))\n",
+        "expectedOutput": "12.0\n3.14",
+        "hints": [
+          "math.sqrt returns a float.",
+          "from math import pi lets you write pi without math."
+        ]
+      },
+      {
+        "id": "fp-lab-review-names",
+        "title": "Module review: name tools",
+        "prompt": "<p>With <code>names = [\"Mim\", \"Tanvir\", \"Sara\", \"Al\"]</code>: sort by length using <code>sorted</code> and a lambda, keep names longer than 2 letters in capitals with a comprehension, and use <code>functools.reduce</code> to add up all the lengths.</p><p>Expected output:</p><pre>['Al', 'Mim', 'Sara', 'Tanvir']\n['MIM', 'TANVIR', 'SARA']\n15</pre>",
+        "starter": "from functools import reduce\nnames = [\"Mim\", \"Tanvir\", \"Sara\", \"Al\"]\n",
+        "solution": "from functools import reduce\nnames = [\"Mim\", \"Tanvir\", \"Sara\", \"Al\"]\nprint(sorted(names, key=lambda name: len(name)))\nprint([name.upper() for name in names if len(name) > 2])\nprint(reduce(lambda total, name: total + len(name), names, 0))\n",
+        "expectedOutput": "['Al', 'Mim', 'Sara', 'Tanvir']\n['MIM', 'TANVIR', 'SARA']\n15",
+        "hints": [
+          "key=lambda name: len(name) sorts by length.",
+          "reduce(function, items, 0) starts the total at 0."
+        ]
       }
     ]
   },
@@ -367,6 +655,54 @@
         "hints": [
           "print(json.dumps(data, indent=2))"
         ]
+      },
+      {
+        "id": "files-lab-write-read",
+        "title": "Write then read a text file",
+        "prompt": "<p>Write the lines <code>rice</code>, <code>oil</code> and <code>dates</code> to <code>shopping.txt</code>, then read the file back and print each line numbered.</p><p>Expected output:</p><pre>1 rice\n2 oil\n3 dates</pre>",
+        "starter": "items = [\"rice\", \"oil\", \"dates\"]\n",
+        "solution": "items = [\"rice\", \"oil\", \"dates\"]\nwith open(\"shopping.txt\", \"w\", encoding=\"utf-8\") as file:\n    for item in items:\n        file.write(item + \"\\n\")\nwith open(\"shopping.txt\", encoding=\"utf-8\") as file:\n    for number, line in enumerate(file, start=1):\n        print(number, line.strip())\n",
+        "expectedOutput": "1 rice\n2 oil\n3 dates",
+        "hints": [
+          "Open with \"w\" to write and add \"\\n\" after each item.",
+          "Reading a file line by line keeps the newline: use .strip()."
+        ]
+      },
+      {
+        "id": "files-lab-pathlib-folder",
+        "title": "Make a folder with pathlib",
+        "prompt": "<p>Build <code>Path(\"reports\") / \"2026\" / \"summary.txt\"</code>, create its parent folders, write <code>done</code> to it, then print the file name, the parent folder name, whether it exists and its text.</p><p>Expected output:</p><pre>summary.txt\n2026\nTrue\ndone</pre>",
+        "starter": "from pathlib import Path\n",
+        "solution": "from pathlib import Path\npath = Path(\"reports\") / \"2026\" / \"summary.txt\"\npath.parent.mkdir(parents=True, exist_ok=True)\npath.write_text(\"done\", encoding=\"utf-8\")\nprint(path.name)\nprint(path.parent.name)\nprint(path.exists())\nprint(path.read_text(encoding=\"utf-8\"))\n",
+        "expectedOutput": "summary.txt\n2026\nTrue\ndone",
+        "hints": [
+          "path.parent.mkdir(parents=True, exist_ok=True) makes every missing folder.",
+          "write_text and read_text handle opening and closing for you."
+        ]
+      },
+      {
+        "id": "files-lab-json-roundtrip",
+        "title": "Save and load JSON",
+        "prompt": "<p>Save <code>{\"name\": \"Mim\", \"scores\": [80, 92]}</code> to <code>profile.json</code> with <code>json.dump</code>, load it back with <code>json.load</code> and print the name and the best score.</p><p>Expected output: <code>Mim 92</code></p>",
+        "starter": "import json\nprofile = {\"name\": \"Mim\", \"scores\": [80, 92]}\n",
+        "solution": "import json\nprofile = {\"name\": \"Mim\", \"scores\": [80, 92]}\nwith open(\"profile.json\", \"w\", encoding=\"utf-8\") as file:\n    json.dump(profile, file)\nwith open(\"profile.json\", encoding=\"utf-8\") as file:\n    loaded = json.load(file)\nprint(loaded[\"name\"], max(loaded[\"scores\"]))\n",
+        "expectedOutput": "Mim 92",
+        "hints": [
+          "json.dump writes to an open file; json.load reads from one.",
+          "The loaded value is an ordinary dictionary."
+        ]
+      },
+      {
+        "id": "files-lab-csv-review",
+        "title": "Module review: CSV report",
+        "prompt": "<p>Write the rows <code>[\"name\", \"score\"]</code>, <code>[\"Mim\", 78]</code>, <code>[\"Rafi\", 91]</code> and <code>[\"Sara\", 85]</code> to <code>scores.csv</code> with <code>csv.writer</code>. Read it back with <code>csv.DictReader</code> and print the top scorer and the average.</p><p>Expected output:</p><pre>Top: Rafi 91\nAverage: 84.67</pre>",
+        "starter": "import csv\nrows = [[\"name\", \"score\"], [\"Mim\", 78], [\"Rafi\", 91], [\"Sara\", 85]]\n",
+        "solution": "import csv\nrows = [[\"name\", \"score\"], [\"Mim\", 78], [\"Rafi\", 91], [\"Sara\", 85]]\nwith open(\"scores.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as file:\n    csv.writer(file).writerows(rows)\nwith open(\"scores.csv\", newline=\"\", encoding=\"utf-8\") as file:\n    records = list(csv.DictReader(file))\nbest = max(records, key=lambda row: int(row[\"score\"]))\nprint(f\"Top: {best['name']} {best['score']}\")\naverage = sum(int(row[\"score\"]) for row in records) / len(records)\nprint(f\"Average: {average:.2f}\")\n",
+        "expectedOutput": "Top: Rafi 91\nAverage: 84.67",
+        "hints": [
+          "Open CSV files with newline=\"\".",
+          "DictReader gives text values: convert scores with int()."
+        ]
       }
     ]
   },
@@ -392,6 +728,42 @@
         "expectedOutput": "not a number",
         "hints": [
           "int(\"abc\") raises ValueError, not TypeError."
+        ]
+      },
+      {
+        "id": "errors-lab-two-errors",
+        "title": "Catch two kinds of error",
+        "prompt": "<p>For each value in <code>[\"10\", \"x\", \"0\"]</code> print <code>100 / int(value)</code>. Catch <code>ValueError</code> to print <code>bad number</code> and <code>ZeroDivisionError</code> to print <code>cannot divide by zero</code>.</p><p>Expected output:</p><pre>10.0\nbad number\ncannot divide by zero</pre>",
+        "starter": "values = [\"10\", \"x\", \"0\"]\n",
+        "solution": "values = [\"10\", \"x\", \"0\"]\nfor value in values:\n    try:\n        print(100 / int(value))\n    except ValueError:\n        print(\"bad number\")\n    except ZeroDivisionError:\n        print(\"cannot divide by zero\")\n",
+        "expectedOutput": "10.0\nbad number\ncannot divide by zero",
+        "hints": [
+          "One try can have several except blocks.",
+          "int(\"x\") raises ValueError; dividing by 0 raises ZeroDivisionError."
+        ]
+      },
+      {
+        "id": "errors-lab-else-finally",
+        "title": "else and finally",
+        "prompt": "<p>Convert <code>\"12\"</code> to an int inside <code>try</code>. In <code>else</code> print <code>converted 12</code>, and in <code>finally</code> print <code>check complete</code>.</p><p>Expected output:</p><pre>converted 12\ncheck complete</pre>",
+        "starter": "text = \"12\"\n",
+        "solution": "text = \"12\"\ntry:\n    number = int(text)\nexcept ValueError:\n    print(\"not a number\")\nelse:\n    print(\"converted\", number)\nfinally:\n    print(\"check complete\")\n",
+        "expectedOutput": "converted 12\ncheck complete",
+        "hints": [
+          "else runs only when the try block raised nothing.",
+          "finally always runs."
+        ]
+      },
+      {
+        "id": "errors-lab-custom",
+        "title": "Module review: your own exception",
+        "prompt": "<p>Define <code>class NegativeAmountError(Exception)</code>. Write <code>pay(amount)</code> that raises it with the message <code>amount must be positive</code> when <code>amount &lt;= 0</code> and returns <code>\"paid {amount}\"</code> otherwise. Call it with 500 and then -20, catching the error and printing its message.</p><p>Expected output:</p><pre>paid 500\namount must be positive</pre>",
+        "starter": "class NegativeAmountError(Exception):\n    pass\n\n\ndef pay(amount):\n    pass\n",
+        "solution": "class NegativeAmountError(Exception):\n    pass\n\n\ndef pay(amount):\n    if amount <= 0:\n        raise NegativeAmountError(\"amount must be positive\")\n    return f\"paid {amount}\"\n\n\nfor amount in [500, -20]:\n    try:\n        print(pay(amount))\n    except NegativeAmountError as error:\n        print(error)\n",
+        "expectedOutput": "paid 500\namount must be positive",
+        "hints": [
+          "raise NegativeAmountError(\"...\") stops the function.",
+          "except NegativeAmountError as error: print(error) shows the message."
         ]
       }
     ]
@@ -431,6 +803,42 @@
         "hints": [
           "Defining the method again in the child overrides the parent version."
         ]
+      },
+      {
+        "id": "oop-lab-class-attribute",
+        "title": "Class and instance attributes",
+        "prompt": "<p>Write a class <code>Student</code> with a class attribute <code>count = 0</code>. Each new student stores its <code>name</code> and adds 1 to <code>Student.count</code>. Create Mim and Rafi, then print the second name and the count.</p><p>Expected output: <code>Rafi 2</code></p>",
+        "starter": "class Student:\n    count = 0\n",
+        "solution": "class Student:\n    count = 0\n\n    def __init__(self, name):\n        self.name = name\n        Student.count += 1\n\n\nfirst = Student(\"Mim\")\nsecond = Student(\"Rafi\")\nprint(second.name, Student.count)\n",
+        "expectedOutput": "Rafi 2",
+        "hints": [
+          "self.name belongs to one object; Student.count is shared.",
+          "Increase Student.count inside __init__."
+        ]
+      },
+      {
+        "id": "oop-lab-super",
+        "title": "Extend with super()",
+        "prompt": "<p>Class <code>Shape</code> stores a <code>name</code> and has <code>describe()</code> returning <code>\"I am a {name}\"</code>. Write <code>Circle(Shape)</code> whose <code>__init__(self, radius)</code> calls <code>super().__init__(\"circle\")</code>, and whose <code>describe()</code> adds the radius.</p><p>Expected output: <code>I am a circle with radius 3</code></p>",
+        "starter": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        return f\"I am a {self.name}\"\n\n\nclass Circle(Shape):\n    pass\n",
+        "solution": "class Shape:\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        return f\"I am a {self.name}\"\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        super().__init__(\"circle\")\n        self.radius = radius\n\n    def describe(self):\n        return super().describe() + f\" with radius {self.radius}\"\n\n\nprint(Circle(3).describe())\n",
+        "expectedOutput": "I am a circle with radius 3",
+        "hints": [
+          "super().__init__(\"circle\") runs the parent's setup.",
+          "super().describe() reuses the parent's text."
+        ]
+      },
+      {
+        "id": "oop-lab-wallet",
+        "title": "Module review: wallet class",
+        "prompt": "<p>Write <code>Wallet(owner)</code> starting at balance 0, with <code>add(amount)</code> and <code>spend(amount)</code>. <code>spend</code> returns <code>False</code> and changes nothing when there is not enough money. Add 300, spend 120, try to spend 500, then print the owner and balance.</p><p>Expected output:</p><pre>True\nFalse\nMim 180</pre>",
+        "starter": "class Wallet:\n    pass\n",
+        "solution": "class Wallet:\n    def __init__(self, owner):\n        self.owner = owner\n        self.balance = 0\n\n    def add(self, amount):\n        self.balance += amount\n\n    def spend(self, amount):\n        if amount > self.balance:\n            return False\n        self.balance -= amount\n        return True\n\n\nwallet = Wallet(\"Mim\")\nwallet.add(300)\nprint(wallet.spend(120))\nprint(wallet.spend(500))\nprint(wallet.owner, wallet.balance)\n",
+        "expectedOutput": "True\nFalse\nMim 180",
+        "hints": [
+          "Store owner and balance on self in __init__.",
+          "Check the balance before subtracting."
+        ]
       }
     ]
   },
@@ -469,6 +877,54 @@
           "random.seed(5)",
           "picks = random.sample(...)"
         ]
+      },
+      {
+        "id": "stdlib-lab-regex-groups",
+        "title": "Capture groups",
+        "prompt": "<p>Use <code>re.search(r\"(\\w+)@(\\w+\\.com)\", text)</code> on <code>\"Contact: mim@example.com today\"</code> and print the user part and the domain on separate lines.</p><p>Expected output:</p><pre>mim\nexample.com</pre>",
+        "starter": "import re\ntext = \"Contact: mim@example.com today\"\n",
+        "solution": "import re\ntext = \"Contact: mim@example.com today\"\nmatch = re.search(r\"(\\w+)@(\\w+\\.com)\", text)\nprint(match.group(1))\nprint(match.group(2))\n",
+        "expectedOutput": "mim\nexample.com",
+        "hints": [
+          "Parentheses in a pattern make groups.",
+          "match.group(1) is the first group."
+        ]
+      },
+      {
+        "id": "stdlib-lab-date-format",
+        "title": "Format and shift a date",
+        "prompt": "<p>Take <code>date(2026, 12, 16)</code>, print it as <code>16 December 2026</code> with <code>strftime</code>, then print the date 30 days later in ISO form using <code>timedelta</code>.</p><p>Expected output:</p><pre>16 December 2026\n2027-01-15</pre>",
+        "starter": "from datetime import date, timedelta\nday = date(2026, 12, 16)\n",
+        "solution": "from datetime import date, timedelta\nday = date(2026, 12, 16)\nprint(day.strftime(\"%d %B %Y\"))\nprint(day + timedelta(days=30))\n",
+        "expectedOutput": "16 December 2026\n2027-01-15",
+        "hints": [
+          "%d is the day, %B the month name, %Y the year.",
+          "Adding a timedelta to a date gives a new date."
+        ]
+      },
+      {
+        "id": "stdlib-lab-secrets-token",
+        "title": "Secure tokens",
+        "prompt": "<p>Make a token with <code>secrets.token_hex(8)</code> and print its length, then check every character is a hex digit and print the result.</p><p>Expected output:</p><pre>16\nTrue</pre>",
+        "starter": "import secrets\n",
+        "solution": "import secrets\ntoken = secrets.token_hex(8)\nprint(len(token))\nprint(all(char in \"0123456789abcdef\" for char in token))\n",
+        "expectedOutput": "16\nTrue",
+        "hints": [
+          "token_hex(8) makes 8 random bytes, shown as 16 hex characters.",
+          "all(...) is True when every check passes."
+        ]
+      },
+      {
+        "id": "stdlib-lab-review-log",
+        "title": "Module review: dated log",
+        "prompt": "<p>From <code>\"2026-03-05 login; 2026-03-09 upload\"</code> find every date with a regular expression, turn each into a <code>date</code>, and print the days between the first and last.</p><p>Expected output: <code>4</code></p>",
+        "starter": "import re\nfrom datetime import date\nlog = \"2026-03-05 login; 2026-03-09 upload\"\n",
+        "solution": "import re\nfrom datetime import date\nlog = \"2026-03-05 login; 2026-03-09 upload\"\ndates = [date.fromisoformat(text) for text in re.findall(r\"\\d{4}-\\d{2}-\\d{2}\", log)]\nprint((dates[-1] - dates[0]).days)\n",
+        "expectedOutput": "4",
+        "hints": [
+          "re.findall(r\"\\d{4}-\\d{2}-\\d{2}\", log) returns the date texts.",
+          "date.fromisoformat turns \"2026-03-05\" into a date."
+        ]
       }
     ]
   },
@@ -483,6 +939,42 @@
         "expectedOutput": "5",
         "hints": [
           "split() cuts on whitespace and returns a list."
+        ]
+      },
+      {
+        "id": "projects-lab-expense-totals",
+        "title": "Expense totals by category",
+        "prompt": "<p>Total these expenses by category and print each category with its total, largest first.</p><pre>expenses = [(\"food\", 250), (\"bus\", 60), (\"food\", 180), (\"books\", 400), (\"bus\", 40)]</pre><p>Expected output:</p><pre>food 430\nbooks 400\nbus 100</pre>",
+        "starter": "expenses = [(\"food\", 250), (\"bus\", 60), (\"food\", 180), (\"books\", 400), (\"bus\", 40)]\n",
+        "solution": "expenses = [(\"food\", 250), (\"bus\", 60), (\"food\", 180), (\"books\", 400), (\"bus\", 40)]\ntotals = {}\nfor category, amount in expenses:\n    totals[category] = totals.get(category, 0) + amount\nfor category, total in sorted(totals.items(), key=lambda item: item[1], reverse=True):\n    print(category, total)\n",
+        "expectedOutput": "food 430\nbooks 400\nbus 100",
+        "hints": [
+          "totals.get(category, 0) + amount adds to a running total.",
+          "Sort totals.items() by the amount with reverse=True."
+        ]
+      },
+      {
+        "id": "projects-lab-bank-account",
+        "title": "Bank account with errors",
+        "prompt": "<p>Write <code>Account</code> with <code>deposit</code> and <code>withdraw</code>. <code>withdraw</code> raises <code>ValueError(\"insufficient funds\")</code> when the balance is too low. Deposit 1000, withdraw 300, try to withdraw 900, and print the error and the final balance.</p><p>Expected output:</p><pre>insufficient funds\n700</pre>",
+        "starter": "class Account:\n    pass\n",
+        "solution": "class Account:\n    def __init__(self):\n        self.balance = 0\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n\n\naccount = Account()\naccount.deposit(1000)\naccount.withdraw(300)\ntry:\n    account.withdraw(900)\nexcept ValueError as error:\n    print(error)\nprint(account.balance)\n",
+        "expectedOutput": "insufficient funds\n700",
+        "hints": [
+          "Raise the error before changing the balance.",
+          "Wrap the risky withdraw in try/except ValueError."
+        ]
+      },
+      {
+        "id": "projects-lab-word-stats",
+        "title": "Word statistics",
+        "prompt": "<p>For <code>text = \"the cat and the dog and the bird\"</code> print the most common word with its count, then the longest word.</p><p>Expected output:</p><pre>the 3\nbird</pre>",
+        "starter": "from collections import Counter\ntext = \"the cat and the dog and the bird\"\n",
+        "solution": "from collections import Counter\ntext = \"the cat and the dog and the bird\"\nwords = text.split()\nword, count = Counter(words).most_common(1)[0]\nprint(word, count)\nprint(max(words, key=len))\n",
+        "expectedOutput": "the 3\nbird",
+        "hints": [
+          "Counter(words).most_common(1)[0] is the top (word, count) pair.",
+          "max(words, key=len) returns the first longest word."
         ]
       }
     ]
@@ -510,6 +1002,54 @@
         "hints": [
           "list(itertools.islice(itertools.cycle([1, 2]), 5))"
         ]
+      },
+      {
+        "id": "iter-lab-next",
+        "title": "Drive an iterator by hand",
+        "prompt": "<p>Make <code>it = iter([\"a\", \"b\"])</code>, print <code>next(it)</code> twice, then call it once more inside <code>try</code> and print <code>done</code> when <code>StopIteration</code> is raised.</p><p>Expected output:</p><pre>a\nb\ndone</pre>",
+        "starter": "it = iter([\"a\", \"b\"])\n",
+        "solution": "it = iter([\"a\", \"b\"])\nprint(next(it))\nprint(next(it))\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"done\")\n",
+        "expectedOutput": "a\nb\ndone",
+        "hints": [
+          "next(it) returns the next item.",
+          "An empty iterator raises StopIteration."
+        ]
+      },
+      {
+        "id": "iter-lab-genexpr",
+        "title": "Lazy sum with a generator expression",
+        "prompt": "<p>Print the sum of the squares of 1 to 10 using a generator expression inside <code>sum()</code>, then print whether any number from 1 to 10 has a square above 90.</p><p>Expected output:</p><pre>385\nTrue</pre>",
+        "starter": "# print the sum of the squares of 1 to 10\n\n# print whether any square is above 90\n",
+        "solution": "print(sum(n * n for n in range(1, 11)))\nprint(any(n * n > 90 for n in range(1, 11)))\n",
+        "expectedOutput": "385\nTrue",
+        "hints": [
+          "sum(n * n for n in range(1, 11)) needs no extra brackets.",
+          "any() stops at the first True."
+        ]
+      },
+      {
+        "id": "iter-lab-class-iterator",
+        "title": "Write an iterator class",
+        "prompt": "<p>Write <code>Countdown(start)</code> with <code>__iter__</code> and <code>__next__</code> that yields start, start - 1, down to 1. Print <code>list(Countdown(4))</code>.</p><p>Expected output: <code>[4, 3, 2, 1]</code></p>",
+        "starter": "class Countdown:\n    pass\n",
+        "solution": "class Countdown:\n    def __init__(self, start):\n        self.current = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current < 1:\n            raise StopIteration\n        value = self.current\n        self.current -= 1\n        return value\n\n\nprint(list(Countdown(4)))\n",
+        "expectedOutput": "[4, 3, 2, 1]",
+        "hints": [
+          "__iter__ returns self.",
+          "__next__ raises StopIteration when it runs out."
+        ]
+      },
+      {
+        "id": "iter-lab-review-groupby",
+        "title": "Module review: group a stream",
+        "prompt": "<p>Chain <code>[\"apple\", \"avocado\"]</code> and <code>[\"banana\", \"blueberry\", \"cherry\"]</code> with <code>itertools.chain</code>, then use <code>itertools.groupby</code> on the first letter to print each letter with how many words start with it.</p><p>Expected output:</p><pre>a 2\nb 2\nc 1</pre>",
+        "starter": "from itertools import chain, groupby\n",
+        "solution": "from itertools import chain, groupby\nwords = chain([\"apple\", \"avocado\"], [\"banana\", \"blueberry\", \"cherry\"])\nfor letter, group in groupby(words, key=lambda word: word[0]):\n    print(letter, sum(1 for _ in group))\n",
+        "expectedOutput": "a 2\nb 2\nc 1",
+        "hints": [
+          "groupby groups items that sit next to each other.",
+          "Count a group with sum(1 for _ in group)."
+        ]
       }
     ]
   },
@@ -524,6 +1064,42 @@
         "expectedOutput": "[AUDIT]\nlogged\n[/AUDIT]",
         "hints": [
           "print before yield, print after yield in finally."
+        ]
+      },
+      {
+        "id": "deco-lab-shout",
+        "title": "A simple decorator",
+        "prompt": "<p>Write a decorator <code>shout</code> that turns a function's returned text into capitals. Decorate <code>greet(name)</code>, which returns <code>\"hello, \" + name</code>, and print <code>greet(\"mim\")</code>.</p><p>Expected output: <code>HELLO, MIM</code></p>",
+        "starter": "def shout(func):\n    pass\n",
+        "solution": "def shout(func):\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs).upper()\n    return wrapper\n\n\n@shout\ndef greet(name):\n    return \"hello, \" + name\n\n\nprint(greet(\"mim\"))\n",
+        "expectedOutput": "HELLO, MIM",
+        "hints": [
+          "A decorator returns a new function that wraps the old one.",
+          "Call func(*args, **kwargs) inside the wrapper and change its result."
+        ]
+      },
+      {
+        "id": "deco-lab-count-calls",
+        "title": "Count calls with wraps",
+        "prompt": "<p>Write a decorator <code>counted</code> that uses <code>functools.wraps</code> and counts calls in <code>wrapper.calls</code>. Decorate <code>add(a, b)</code>, call it three times, then print its name and its call count.</p><p>Expected output: <code>add 3</code></p>",
+        "starter": "from functools import wraps\n",
+        "solution": "from functools import wraps\n\n\ndef counted(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return func(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n\n@counted\ndef add(a, b):\n    return a + b\n\n\nadd(1, 2)\nadd(3, 4)\nadd(5, 6)\nprint(add.__name__, add.calls)\n",
+        "expectedOutput": "add 3",
+        "hints": [
+          "@wraps(func) keeps the original __name__.",
+          "Functions can hold attributes: set wrapper.calls = 0."
+        ]
+      },
+      {
+        "id": "ctx-lab-class-manager",
+        "title": "Module review: a context manager class",
+        "prompt": "<p>Write a class <code>Safe</code> with <code>__enter__</code> printing <code>enter</code> and <code>__exit__</code> printing <code>exit</code>. <code>__exit__</code> returns <code>True</code> for a <code>ZeroDivisionError</code> so it is swallowed. Run <code>1 / 0</code> inside it, then print <code>after</code>.</p><p>Expected output:</p><pre>enter\nexit\nafter</pre>",
+        "starter": "class Safe:\n    pass\n",
+        "solution": "class Safe:\n    def __enter__(self):\n        print(\"enter\")\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        print(\"exit\")\n        return exc_type is ZeroDivisionError\n\n\nwith Safe():\n    1 / 0\nprint(\"after\")\n",
+        "expectedOutput": "enter\nexit\nafter",
+        "hints": [
+          "__exit__ receives the exception type as its first argument.",
+          "Returning True from __exit__ suppresses the exception."
         ]
       }
     ]
@@ -562,6 +1138,42 @@
         "hints": [
           "@property def kelvin(self): return self._celsius + 273.15"
         ]
+      },
+      {
+        "id": "oop-lab-vector-dunder",
+        "title": "Operators with dunder methods",
+        "prompt": "<p>Write <code>Vector(x, y)</code> with <code>__add__</code>, <code>__eq__</code> and <code>__repr__</code> returning <code>Vector(x, y)</code>. Print <code>Vector(1, 2) + Vector(3, 4)</code> and whether it equals <code>Vector(4, 6)</code>.</p><p>Expected output:</p><pre>Vector(4, 6)\nTrue</pre>",
+        "starter": "class Vector:\n    pass\n",
+        "solution": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\n\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"\n\n\ntotal = Vector(1, 2) + Vector(3, 4)\nprint(total)\nprint(total == Vector(4, 6))\n",
+        "expectedOutput": "Vector(4, 6)\nTrue",
+        "hints": [
+          "+ calls __add__ and == calls __eq__.",
+          "print uses __repr__ when there is no __str__."
+        ]
+      },
+      {
+        "id": "oop-lab-staticmethod",
+        "title": "A static helper",
+        "prompt": "<p>Give class <code>Phone</code> a <code>@staticmethod</code> <code>is_valid(number)</code> that is <code>True</code> for an 11-digit text starting with <code>01</code>. Print the check for <code>\"01712345678\"</code> and <code>\"12345\"</code>.</p><p>Expected output:</p><pre>True\nFalse</pre>",
+        "starter": "class Phone:\n    pass\n",
+        "solution": "class Phone:\n    @staticmethod\n    def is_valid(number):\n        return len(number) == 11 and number.isdigit() and number.startswith(\"01\")\n\n\nprint(Phone.is_valid(\"01712345678\"))\nprint(Phone.is_valid(\"12345\"))\n",
+        "expectedOutput": "True\nFalse",
+        "hints": [
+          "A static method takes no self or cls.",
+          "Combine the checks with and."
+        ]
+      },
+      {
+        "id": "oop-lab-property-setter",
+        "title": "Module review: validated property",
+        "prompt": "<p>Write <code>Student</code> with a <code>marks</code> property whose setter raises <code>ValueError(\"marks must be 0 to 100\")</code> outside 0 to 100. Set 88 and print it, then try 120 and print the error message.</p><p>Expected output:</p><pre>88\nmarks must be 0 to 100</pre>",
+        "starter": "class Student:\n    pass\n",
+        "solution": "class Student:\n    def __init__(self):\n        self._marks = 0\n\n    @property\n    def marks(self):\n        return self._marks\n\n    @marks.setter\n    def marks(self, value):\n        if not 0 <= value <= 100:\n            raise ValueError(\"marks must be 0 to 100\")\n        self._marks = value\n\n\nstudent = Student()\nstudent.marks = 88\nprint(student.marks)\ntry:\n    student.marks = 120\nexcept ValueError as error:\n    print(error)\n",
+        "expectedOutput": "88\nmarks must be 0 to 100",
+        "hints": [
+          "@marks.setter defines what happens on student.marks = value.",
+          "Store the real value in self._marks."
+        ]
       }
     ]
   },
@@ -576,6 +1188,42 @@
         "expectedOutput": "Result: 2.5",
         "hints": [
           "def divide(a: float, b: float) -> float: return a / b"
+        ]
+      },
+      {
+        "id": "robust-lab-match",
+        "title": "Structural pattern matching",
+        "prompt": "<p>Write <code>handle(command)</code> using <code>match</code>: <code>(\"go\", direction)</code> returns <code>\"moving direction\"</code>, <code>(\"stop\",)</code> returns <code>\"stopping\"</code>, anything else returns <code>\"unknown\"</code>. Print the result for <code>(\"go\", \"north\")</code>, <code>(\"stop\",)</code> and <code>(\"jump\", 3)</code>.</p><p>Expected output:</p><pre>moving north\nstopping\nunknown</pre>",
+        "starter": "def handle(command):\n    pass\n",
+        "solution": "def handle(command):\n    match command:\n        case (\"go\", direction):\n            return f\"moving {direction}\"\n        case (\"stop\",):\n            return \"stopping\"\n        case _:\n            return \"unknown\"\n\n\nfor command in [(\"go\", \"north\"), (\"stop\",), (\"jump\", 3)]:\n    print(handle(command))\n",
+        "expectedOutput": "moving north\nstopping\nunknown",
+        "hints": [
+          "A name inside a case pattern captures that value.",
+          "case _: matches anything left over."
+        ]
+      },
+      {
+        "id": "robust-lab-assert",
+        "title": "Assertions as checks",
+        "prompt": "<p>Write <code>average(scores: list[int]) -&gt; float</code> that asserts the list is not empty with the message <code>no scores</code>. Print <code>average([70, 80])</code>, then call it with an empty list, catch <code>AssertionError</code> and print its message.</p><p>Expected output:</p><pre>75.0\nno scores</pre>",
+        "starter": "def average(scores: list[int]) -> float:\n    pass\n",
+        "solution": "def average(scores: list[int]) -> float:\n    assert scores, \"no scores\"\n    return sum(scores) / len(scores)\n\n\nprint(average([70, 80]))\ntry:\n    average([])\nexcept AssertionError as error:\n    print(error)\n",
+        "expectedOutput": "75.0\nno scores",
+        "hints": [
+          "assert condition, \"message\" raises AssertionError when the condition is false.",
+          "An empty list counts as false."
+        ]
+      },
+      {
+        "id": "robust-lab-review-shapes",
+        "title": "Module review: typed shape areas",
+        "prompt": "<p>Write <code>area(shape: dict) -&gt; float</code> using <code>match</code> on dictionaries: <code>{\"kind\": \"square\", \"side\": s}</code> and <code>{\"kind\": \"rect\", \"w\": w, \"h\": h}</code>. Any other shape fails an assertion with <code>unknown shape</code>. Print the area of a square of side 3, a 2 by 5 rectangle, and the message for a triangle.</p><p>Expected output:</p><pre>9\n10\nunknown shape</pre>",
+        "starter": "def area(shape: dict) -> float:\n    pass\n",
+        "solution": "def area(shape: dict) -> float:\n    match shape:\n        case {\"kind\": \"square\", \"side\": side}:\n            return side * side\n        case {\"kind\": \"rect\", \"w\": w, \"h\": h}:\n            return w * h\n        case _:\n            assert False, \"unknown shape\"\n\n\nprint(area({\"kind\": \"square\", \"side\": 3}))\nprint(area({\"kind\": \"rect\", \"w\": 2, \"h\": 5}))\ntry:\n    area({\"kind\": \"triangle\"})\nexcept AssertionError as error:\n    print(error)\n",
+        "expectedOutput": "9\n10\nunknown shape",
+        "hints": [
+          "A mapping pattern matches the keys it names.",
+          "assert False, \"unknown shape\" always fails with that message."
         ]
       }
     ]
@@ -592,6 +1240,82 @@
         "hints": [
           "b = text.encode('utf-8')",
           "len(b) gives the byte length."
+        ]
+      },
+      {
+        "id": "text-lab-named-groups",
+        "title": "Named groups with finditer",
+        "prompt": "<p>For each line in <code>\"ERROR disk full\\nINFO started\\nERROR no network\"</code> use <code>re.finditer</code> with the pattern <code>(?P&lt;level&gt;ERROR|INFO) (?P&lt;message&gt;.+)</code> and print only the ERROR messages.</p><p>Expected output:</p><pre>disk full\nno network</pre>",
+        "starter": "import re\nlog = \"ERROR disk full\\nINFO started\\nERROR no network\"\n",
+        "solution": "import re\nlog = \"ERROR disk full\\nINFO started\\nERROR no network\"\nfor match in re.finditer(r\"(?P<level>ERROR|INFO) (?P<message>.+)\", log):\n    if match[\"level\"] == \"ERROR\":\n        print(match[\"message\"])\n",
+        "expectedOutput": "disk full\nno network",
+        "hints": [
+          "(?P<name>...) names a group.",
+          "match[\"message\"] reads a named group; . does not cross line ends."
+        ]
+      },
+      {
+        "id": "text-lab-decode",
+        "title": "Decode bytes",
+        "prompt": "<p>The bytes <code>b\"caf\\xc3\\xa9\"</code> are UTF-8. Decode them and print the text, the number of characters and the number of bytes.</p><p>Expected output:</p><pre>café\n4\n5</pre>",
+        "starter": "data = b\"caf\\xc3\\xa9\"\n",
+        "solution": "data = b\"caf\\xc3\\xa9\"\ntext = data.decode(\"utf-8\")\nprint(text)\nprint(len(text))\nprint(len(data))\n",
+        "expectedOutput": "café\n4\n5",
+        "hints": [
+          "bytes.decode(\"utf-8\") gives text.",
+          "é takes two bytes in UTF-8 but is one character."
+        ]
+      },
+      {
+        "id": "text-lab-pipeline",
+        "title": "Module review: a generator pipeline",
+        "prompt": "<p>Build a pipeline of generators over the lines below: strip each line, drop blanks and lines starting with <code>#</code>, split <code>name,amount</code>, and total the amounts.</p><pre>lines = [\"# sales\", \"rice, 120\", \"\", \"oil,80 \", \"dates,45\"]</pre><p>Expected output: <code>245</code></p>",
+        "starter": "lines = [\"# sales\", \"rice, 120\", \"\", \"oil,80 \", \"dates,45\"]\n",
+        "solution": "lines = [\"# sales\", \"rice, 120\", \"\", \"oil,80 \", \"dates,45\"]\nstripped = (line.strip() for line in lines)\nkept = (line for line in stripped if line and not line.startswith(\"#\"))\namounts = (int(line.split(\",\")[1]) for line in kept)\nprint(sum(amounts))\n",
+        "expectedOutput": "245",
+        "hints": [
+          "Each stage is a generator expression over the one before.",
+          "int(\" 120\") ignores the leading space."
+        ]
+      }
+    ]
+  },
+  "depth-projects": {
+    "labs": [
+      {
+        "id": "depth-lab-caesar",
+        "title": "Caesar cipher",
+        "prompt": "<p>Write <code>shift(text, key)</code> that moves letters <code>key</code> places along the alphabet, keeps case, and leaves other characters alone. Print <code>shift(\"Hello, World\", 3)</code> and decode it again with <code>-3</code>.</p><p>Expected output:</p><pre>Khoor, Zruog\nHello, World</pre>",
+        "starter": "def shift(text, key):\n    pass\n",
+        "solution": "def shift(text, key):\n    result = []\n    for char in text:\n        if char.isalpha():\n            base = ord(\"A\") if char.isupper() else ord(\"a\")\n            result.append(chr((ord(char) - base + key) % 26 + base))\n        else:\n            result.append(char)\n    return \"\".join(result)\n\n\nsecret = shift(\"Hello, World\", 3)\nprint(secret)\nprint(shift(secret, -3))\n",
+        "expectedOutput": "Khoor, Zruog\nHello, World",
+        "hints": [
+          "ord turns a letter into a number and chr turns it back.",
+          "% 26 wraps past z back to a."
+        ]
+      },
+      {
+        "id": "depth-lab-log-status",
+        "title": "Log status counts",
+        "prompt": "<p>Count the status codes in these server log lines with <code>re</code> and <code>Counter</code>, then print them from most to least common.</p><pre>logs = [\"GET /home 200\", \"GET /login 404\", \"POST /login 200\", \"GET /admin 403\", \"GET /home 200\"]</pre><p>Expected output:</p><pre>200 3\n404 1\n403 1</pre>",
+        "starter": "import re\nfrom collections import Counter\nlogs = [\"GET /home 200\", \"GET /login 404\", \"POST /login 200\", \"GET /admin 403\", \"GET /home 200\"]\n",
+        "solution": "import re\nfrom collections import Counter\nlogs = [\"GET /home 200\", \"GET /login 404\", \"POST /login 200\", \"GET /admin 403\", \"GET /home 200\"]\ncodes = Counter(re.search(r\"(\\d{3})$\", line).group(1) for line in logs)\nfor code, count in codes.most_common():\n    print(code, count)\n",
+        "expectedOutput": "200 3\n404 1\n403 1",
+        "hints": [
+          "r\"(\\d{3})$\" finds three digits at the end of a line.",
+          "most_common() keeps first-seen order for ties."
+        ]
+      },
+      {
+        "id": "depth-lab-password-check",
+        "title": "Password strength check",
+        "prompt": "<p>Write <code>strong(password)</code> that is <code>True</code> only for 12 or more characters with a lowercase letter, an uppercase letter, a digit and a symbol from <code>string.punctuation</code>. Check <code>\"Py-Labs-2026!\"</code> and <code>\"password123\"</code>.</p><p>Expected output:</p><pre>True\nFalse</pre>",
+        "starter": "import string\n\n\ndef strong(password):\n    pass\n",
+        "solution": "import string\n\n\ndef strong(password):\n    return (\n        len(password) >= 12\n        and any(char.islower() for char in password)\n        and any(char.isupper() for char in password)\n        and any(char.isdigit() for char in password)\n        and any(char in string.punctuation for char in password)\n    )\n\n\nprint(strong(\"Py-Labs-2026!\"))\nprint(strong(\"password123\"))\n",
+        "expectedOutput": "True\nFalse",
+        "hints": [
+          "any(...) checks whether at least one character fits.",
+          "Join the rules with and."
         ]
       }
     ]

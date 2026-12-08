@@ -253,14 +253,18 @@ export default async function AccountPage({
               }
             >
               {googleEnabled() && !googleLinked ? (
-                <a
-                  href="/api/auth/google?mode=link&next=/account"
-                  className={buttonClass({ variant: "outline" })}
-                  data-testid="button-link-google"
-                >
-                  <GoogleMark size={15} />
-                  Link Google account
-                </a>
+                <form method="post" action="/api/auth/google">
+                  <input type="hidden" name="mode" value="link" />
+                  <input type="hidden" name="next" value="/account" />
+                  <button
+                    type="submit"
+                    className={buttonClass({ variant: "outline" })}
+                    data-testid="button-link-google"
+                  >
+                    <GoogleMark size={15} />
+                    Link Google account
+                  </button>
+                </form>
               ) : null}
             </RecoveryMethod>
 

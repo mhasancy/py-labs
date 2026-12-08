@@ -4,7 +4,7 @@ import { LabHub } from "@/components/lab/lab-hub";
 export const metadata: Metadata = {
   title: "Labs",
   description:
-    "Write, complete, fix, predict, trace and refactor Python for every lesson, then combine it in each module's capstone. Hints, answers and automatic checks.",
+    "Write, complete, fix, predict, trace and refactor Python for every lesson, then combine it in each module's Module Labs. Hints, answers and automatic checks.",
 };
 
 export default async function LabsPage({ searchParams }: { searchParams: Promise<{ kind?: string | string[] }> }) {

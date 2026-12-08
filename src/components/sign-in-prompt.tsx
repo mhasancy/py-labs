@@ -1,3 +1,4 @@
+import { StaleSession } from "@/components/stale-session";
 import type { ReactNode } from "react";
 import { Pointer } from "@/components/run-it/section-head";
 import { ButtonLink } from "@/components/ui";
@@ -24,6 +25,7 @@ export function SignInPrompt({
 }) {
   return (
     <section className={cn("field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel", className)} data-testid={testId}>
+      <StaleSession />
       <div className="max-w-2xl space-y-1">
         <h2 className="text-subtitle">{title}</h2>
         <p className="text-base [&_strong]:text-current">{body}</p>

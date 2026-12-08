@@ -62,6 +62,7 @@ export async function SiteHeader() {
     <>
       <header
         id="navigation"
+        data-signed-in={user ? "" : undefined}
         tabIndex={-1}
         aria-label="Site navigation"
         className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border nav-glass nav-scroll-hide"

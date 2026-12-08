@@ -121,7 +121,7 @@ async function actionRecords(response: Pick<Response, "status" | "headers" | "te
     typeof record === "object" && record !== null && "a" in record && "b" in record);
   expect(envelope, "Server Action response must contain its result envelope").toBeDefined();
   // Next leaves `f` (flight data) out when an action renders nothing.
-  expect(envelope?.f ?? "", "Autosave/list/load must return no active-page render payload").toBe("");
+  expect(envelope?.f ?? "", "Save/list/load must return no active-page render payload").toBe("");
   return records;
 }
 
@@ -159,8 +159,6 @@ test.describe("playground", () => {
     test.setTimeout(RUN_TIMEOUT + 30_000);
     await signUp(page, uniqueUsername("stable"), GOOD_PASSWORD);
     await page.goto("/playground");
-    // This regression isolates Run accounting from unrelated Drive autosaves.
-    await page.getByTestId("checkbox-autosave").uncheck();
     await replaceSource(page, 'print("ONE START")\nname = input("Name: ")\nprint("Hello", name)\n');
     await observeWorkspace(page);
     let accountingPosts = 0;
@@ -233,22 +231,21 @@ test.describe("playground", () => {
     expect(continuity).toEqual({ removed: [], hidden: [], placeholderAppeared: false });
   });
 
-  test("autosave returns no page render, preserves the transcript, and Drive loads the latest version", async ({ page }) => {
+  test("Save returns no page render, preserves the transcript, and Drive loads the latest version", async ({ page }) => {
     test.setTimeout(RUN_TIMEOUT + 45_000);
     await signUp(page, uniqueUsername("saveui"), GOOD_PASSWORD);
     await page.goto("/playground");
-    await page.getByTestId("checkbox-autosave").uncheck();
     await replaceSource(page, 'print("STABLE TRANSCRIPT")\n');
     await page.getByTestId("button-run").click();
     await expect(page.getByTestId("text-output")).toHaveText("STABLE TRANSCRIPT\n", { timeout: RUN_TIMEOUT });
     await expect(page.getByTestId("text-run-state")).toHaveText("Finished");
     await observeWorkspace(page, true);
-    const firstSource = 'print("AUTOSAVE_ONE")\n';
-    const latestSource = 'print("AUTOSAVE_TWO_UPDATED")\n';
+    const firstSource = 'print("SAVE_ONE")\n';
+    const latestSource = 'print("SAVE_TWO_UPDATED")\n';
     const firstSaved = page.waitForResponse((response) => isPlaygroundAction(response)
-      && Boolean(response.request().postData()?.includes("AUTOSAVE_ONE")));
+      && Boolean(response.request().postData()?.includes("SAVE_ONE")));
     await replaceSource(page, firstSource);
-    await page.getByTestId("checkbox-autosave").check();
+    await page.getByTestId("button-save-file").click();
     const firstRecords = await actionRecords(await firstSaved);
     const first = firstRecords.find((record): record is Record<string, unknown> =>
       typeof record === "object" && record !== null && "fileId" in record && "version" in record);
@@ -258,15 +255,16 @@ test.describe("playground", () => {
     await expect(page.getByTestId("badge-save-status")).toContainText("Saved");
 
     const updated = page.waitForResponse((response) => isPlaygroundAction(response)
-      && Boolean(response.request().postData()?.includes("AUTOSAVE_TWO_UPDATED")));
+      && Boolean(response.request().postData()?.includes("SAVE_TWO_UPDATED")));
     await replaceSource(page, latestSource);
+    await page.getByTestId("button-save-file").click();
     const updatedRecords = await actionRecords(await updated);
     expect(updatedRecords).toContainEqual(expect.objectContaining({ ok: true, fileId, filename: "main.py", version: 2 }));
     await expect(page.getByTestId("badge-save-status")).toContainText("Saved");
     await expect(page.getByTestId("text-output")).toHaveText("STABLE TRANSCRIPT\n");
     const continuity = await page.evaluate(() => {
       const stop = (window as WorkspaceObservationWindow).__stopWorkspaceObservation;
-      if (!stop) throw new Error("Autosave navigated away from the observed workspace");
+      if (!stop) throw new Error("Save navigated away from the observed workspace");
       return stop();
     });
     expect(continuity).toEqual({ removed: [], hidden: [], placeholderAppeared: false });
@@ -296,7 +294,6 @@ test.describe("playground", () => {
   test("a delayed save for file A cannot replace a new file B identity or source", async ({ page }) => {
     await signUp(page, uniqueUsername("latesv"), GOOD_PASSWORD);
     await page.goto("/playground");
-    await page.getByTestId("checkbox-autosave").uncheck();
     await renameEditorFile(page, "saved-a.py");
     await replaceSource(page, 'print("DELAYED_SAVE_A")\n');
 
@@ -386,7 +383,6 @@ test.describe("playground", () => {
     // tree. A hard reload would hide the stale-back-navigation regression.
     await page.getByTestId(`link-playground-${fileId}`).click();
     await expect(page).toHaveURL(new RegExp(`/playground\\?fileId=${fileId}$`));
-    await page.getByTestId("checkbox-autosave").uncheck();
     await replaceSource(page, latestSource);
     await observeWorkspace(page);
     const saved = page.waitForResponse((response) => isPlaygroundAction(response)
@@ -464,7 +460,8 @@ test.describe("playground", () => {
     const events = await runEvents(page);
     expect(events.map((event) => event.kind)).toEqual(["started", "result"]);
     expect(new Set(events.map((event) => event.runId)).size).toBe(1);
-    await expect.poll(() => learningWrites).toBe(1);
+    // A guest Run records nothing, so it sends no Server Action at all.
+    expect(learningWrites).toBe(0);
   });
 
   test("duplicate submission cannot answer the next input prompt", async ({ page }) => {

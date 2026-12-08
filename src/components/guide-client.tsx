@@ -194,11 +194,11 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <HardDrive size={16} className="text-primary-text" />
-                    Cloud saving and autosave
+                    Cloud saving
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Click <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">Save</kbd> to store scripts into PyLabs Drive. Toggle <strong>Autosave</strong> to automatically back up your code after a 1.5-second typing pause.
+                  Click <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">Save</kbd> (or press Ctrl+S) to store scripts in PyLabs Drive. The Playground saves only when you ask, never while you type.
                 </p>
               </div>
 

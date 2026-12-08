@@ -1,3 +1,4 @@
+import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -97,6 +98,7 @@ export default async function LessonPage({ params }: { params: Params }) {
     return (
       <article>
         <NoteScope noteKey={lesson.id} label={lesson.title} />
+        {user ? null : <StaleSession />}
         <Crumbs
           items={[
             { label: course.name, href: courseHref(course.id) },
@@ -104,9 +106,8 @@ export default async function LessonPage({ params }: { params: Params }) {
             { label: lesson.title },
           ]}
         />
-        <LessonSwitch pages={pages} current="read" title={lesson.title} className="mb-group" />
 
-        <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} quizHref={pages.quiz} />
+        <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} quizHref={pages.quiz} switcher={<LessonSwitch pages={pages} current="read" title={lesson.title} />} />
 
         <div className="lesson-after">
           {outro}

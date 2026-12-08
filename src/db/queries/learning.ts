@@ -50,15 +50,25 @@ export async function markLessonViewed(
     );
     return changed !== undefined;
   }
-  // A view changes only its timestamp; it never writes a stale completion value.
+  if (completed === undefined) {
+    // A plain view sets only `viewed_at`. Naming `completed` in the SET list,
+    // even unchanged, fires every `AFTER UPDATE OF completed` trigger (P: 12 W
+    // a view); this form fires only the daily-activity view trigger.
+    await rawRun(
+      `INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at)
+       VALUES(?,?,?,0,?,NULL) ON CONFLICT(user_id,lesson_id) DO UPDATE SET
+       viewed_at=MAX(lesson_progress.viewed_at,excluded.viewed_at)`,
+      userId, lessonId, moduleIdForLesson(lessonId), stamp,
+    );
+    return false;
+  }
+  // Marking incomplete resets the completion; it never writes a stale completion value.
   await rawRun(
     `INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at)
      VALUES(?,?,?,0,?,NULL) ON CONFLICT(user_id,lesson_id) DO UPDATE SET
      viewed_at=MAX(lesson_progress.viewed_at,excluded.viewed_at),
-     completed=CASE WHEN ?=1 THEN 0 ELSE lesson_progress.completed END,
-     completed_at=CASE WHEN ?=1 THEN NULL ELSE lesson_progress.completed_at END`,
+     completed=0,completed_at=NULL`,
     userId, lessonId, moduleIdForLesson(lessonId), stamp,
-    completed === false ? 1 : 0, completed === false ? 1 : 0,
   );
   return false;
 }

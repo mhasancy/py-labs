@@ -62,6 +62,6 @@ These drafts require incident-specific facts and human approval. They are not au
 
 ## Recovery and review
 
-Observe native errors, tail latency, D1 cost, storage admission, auth provider results and job age through the chosen stabilization interval. Verify hourly and daily Cron separately. The following day review missed notifications, delayed deletions and derived-stat reconciliation, not merely the public home page.
+Observe native errors, tail latency, D1 cost, storage admission, auth provider results and job age through the chosen stabilization interval. Verify the hourly Cron, including the first run after midnight UTC, which finalizes the previous day. The following day review missed notifications, delayed deletions and derived-stat reconciliation, not merely the public home page.
 
 Within the agreed review window record timeline, cause, user/data impact, triggering change, detection gap, measured RTO/RPO, mitigation and one owner/deadline per corrective action. Preserve only necessary sanitized evidence. Update the relevant test and runbook, rehearse the failure in staging and close the incident only after pending privacy/cleanup obligations have a tracked resolution.

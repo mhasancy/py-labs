@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
-import { ExerciseCollection, ModuleLabs, type ExerciseCollectionItem } from "@/components/module-labs";
+import { ExerciseCollection, type ExerciseCollectionItem } from "@/components/module-labs";
 import { FurtherReading } from "@/components/practice";
 import { BookOpen, Check } from "lucide-react";
 import { ButtonLink, Progress } from "@/components/ui";
@@ -35,9 +35,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /**
- * A module's Lab: a row for each lesson's own Lab, the lesson drills, then the
- * module's capstone tasks. Every Lab task of a module is here and nowhere on
- * the module's reading page (owner decision 2026-12-07).
+ * A module's Lab: a row for each lesson's own Lab, then one "Module labs" list
+ * holding a task per lesson and the labs that combine the module (owner
+ * decision 2026-12-08). Every Lab task of a module is here and nowhere on the
+ * module's reading page (owner decision 2026-12-07).
  */
 export default async function ModuleLabPage({ params }: { params: Params }) {
   const segments = await params;
@@ -62,25 +63,29 @@ export default async function ModuleLabPage({ params }: { params: Params }) {
     };
   });
 
-  // Only lessons that have an exercise load their body.
+  // One list: a task for each lesson (only lessons with an exercise load their
+  // body), then the module's labs that combine the lessons.
   const lessonItems: ExerciseCollectionItem[] = (
     await Promise.all(
-      courseModule.lessons.map(async (meta, index) => {
+      courseModule.lessons.map(async (meta) => {
         const lesson = meta.hasExercise ? await loadLesson(meta.id) : undefined;
         return lesson?.exercise
-          ? [{ progressId: lesson.id, title: `Lesson ${index + 1}: ${lesson.title}`, exercise: clientExercise(lesson.id, lesson.exercise) }]
+          ? [{ progressId: lesson.id, title: lesson.title, exercise: clientExercise(lesson.id, lesson.exercise) }]
           : [];
       }),
     )
   ).flat();
-  const lessonPassed = Object.fromEntries(
-    lessonItems.map((item) => [item.progressId, Boolean(exercises[item.progressId]?.passed)]),
-  );
+  const combinedItems: ExerciseCollectionItem[] = (courseModule.practice?.labs ?? []).map((lab) => ({
+    progressId: practiceLabProgressId(lab.id),
+    title: lab.title,
+    exercise: clientLab(lab),
+  }));
+  const labItems = [...lessonItems, ...combinedItems].map((item, index) => ({
+    ...item,
+    title: `Lab ${index + 1}: ${item.title}`,
+  }));
   const labPassed = Object.fromEntries(
-    (courseModule.practice?.labs ?? []).map((lab) => [
-      practiceLabProgressId(lab.id),
-      Boolean(exercises[practiceLabProgressId(lab.id)]?.passed),
-    ]),
+    labItems.map((item) => [item.progressId, Boolean(exercises[item.progressId]?.passed)]),
   );
 
   return (
@@ -99,7 +104,7 @@ export default async function ModuleLabPage({ params }: { params: Params }) {
           />
         }
         title={`${courseModule.title} Lab`}
-        lede="Start with the lesson drills, then combine the ideas in the capstone tasks. Every task has automatic checks, hints one at a time, reset and a solution."
+        lede="Practise each lesson, then put the whole module together. Every lab has automatic checks, hints one at a time, reset and a solution."
         actions={
           <ButtonLink href={moduleHref(course.id, courseModule.id)} variant="outline" size="sm">
             <BookOpen aria-hidden="true" /> Open the module lessons
@@ -128,7 +133,7 @@ export default async function ModuleLabPage({ params }: { params: Params }) {
             const finished = Boolean(user) && total > 0 && done === total;
             return (
               <li key={lesson.id} className="line" data-state={finished ? "done" : undefined}>
-                <Link href={href} className="line-hit flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 pr-3 pl-3" data-testid={`link-lesson-lab-${lesson.id}`}>
+                <Link href={href} className="line-hit col-span-full flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 pr-3 pl-3" data-testid={`link-lesson-lab-${lesson.id}`}>
                   <span className="text-item">
                     {lesson.title}
                     {finished ? <span className="sr-only">, all tasks passed</span> : null}
@@ -147,29 +152,21 @@ export default async function ModuleLabPage({ params }: { params: Params }) {
       {!user ? (
         <SignInPrompt
           title="Sign in to use this Lab"
-          body={<>Sign in to write and check the <strong className="text-foreground">{courseModule.title}</strong> drills and capstone tasks. The Lab saves your passes as practice; it does not award XP.</>}
+          body={<>Sign in to write and check the <strong className="text-foreground">{courseModule.title}</strong> module labs. The Lab saves your passes as practice; it does not award XP.</>}
           next={here}
           testId="lab-signin"
         />
       ) : (
-        <>
-          <ExerciseCollection
-            key={`lessons:${courseModule.id}`}
-            title="Lesson drills"
-            description="One focused editor task for every lesson in this module."
-            items={lessonItems}
-            signedIn={Boolean(user)}
-            initialPassed={lessonPassed}
-            sectionId="lesson-exercises"
-          />
-          <ModuleLabs
-            key={`labs:${courseModule.id}`}
-            labs={(courseModule.practice?.labs ?? []).map(clientLab)}
-            signedIn={Boolean(user)}
-            signInNext={here}
-            initialPassed={labPassed}
-          />
-        </>
+        <ExerciseCollection
+          key={`labs:${courseModule.id}`}
+          title="Module Labs"
+          description="Every task of this module in one place, one for each lesson and then labs that combine them. Write your answer, press Run checks and keep going until it passes."
+          items={labItems}
+          signedIn={Boolean(user)}
+          initialPassed={labPassed}
+          sectionId="coding-practice"
+          icon="lab"
+        />
       )}
 
       <FurtherReading references={courseModule.practice?.references ?? []} />

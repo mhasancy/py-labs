@@ -48,7 +48,7 @@ describe("maintenance failure", () => {
     vi.spyOn(console, "error").mockImplementation((line: string) => { logged.push(line); });
     const { POST } = await import("@/app/api/internal/maintenance/route");
     const response = await (POST as (request: Request) => Promise<Response>)(
-      new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${SECRET}`, "x-maintenance-schedule": "daily" } }),
+      new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${SECRET}` } }),
     );
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "Maintenance failed; retry is safe", step: "daily_stats" });

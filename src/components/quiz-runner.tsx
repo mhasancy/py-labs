@@ -1,5 +1,6 @@
 "use client";
 
+import { StaleSession } from "@/components/stale-session";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { RotateCcw } from "lucide-react";
@@ -121,6 +122,7 @@ export function QuizRunner({
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
       <section className="field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel" data-testid="quiz-signin">
+        <StaleSession />
         <div className="max-w-2xl space-y-1">
           <h2 className="text-subtitle">{title}</h2>
           <p className="text-base">

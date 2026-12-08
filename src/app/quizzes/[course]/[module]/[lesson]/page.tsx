@@ -62,7 +62,7 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
             ]}
           />
         }
-        title={lesson.title}
+        title={`Quiz: ${lesson.title}`}
         lede={
           <p>
             {count} questions. Answers and explanations appear when you finish.

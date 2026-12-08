@@ -35,7 +35,7 @@ flowchart LR
 
 ## Route map
 
-Each page decides access itself with `currentUser`, `requireUser` or `requireAdmin` from `src/lib/session.ts`. `robots.ts` and `sitemap.ts` are metadata routes. `src/app/_logs/` is a private folder (leading underscore), so its version-log page is not routed.
+Each page decides access itself with `currentUser`, `requireUser` or `requireAdmin` from `src/lib/session.ts`. `sitemap.ts` is a metadata route; `robots.txt` is a static file in `public/`, served by ASSETS without invoking the Worker. `src/app/_logs/` is a private folder (leading underscore), so its version-log page is not routed.
 
 | Area | Pages | Access |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ The ten route handlers under `src/app/api` match the paths in `openapi.yaml`; co
 
 | Area | Handler | Access |
 | --- | --- | --- |
-| Google OAuth | `GET /api/auth/google`, `GET /api/auth/google/callback` | Public sign-in with a state check; `mode=link` requires a signed-in learner with recent authentication. |
+| Google OAuth | `POST /api/auth/google` (form), `GET /api/auth/google/callback` | Public sign-in with a state check; `mode=link` requires a signed-in learner with recent authentication. |
 | Certificates | `GET /api/certificate/verify/[id]` | Public, minimal fields, `no-store`. |
 | Curriculum | `GET /api/curriculum/latest`, `GET /api/curriculum/[version]` | Public cache; projected titles and summaries only (`src/lib/public-curriculum.ts`). |
 | Files | `GET /api/files/[id]`, `POST /api/files/upload` | Signed in. Download needs an unquarantined file and ownership or an explicit share; upload needs the exact app `Origin`. |
@@ -137,7 +137,7 @@ Storage mutations reserve before consuming a stream or making a PUT. Immutable o
 
 ## Scheduled maintenance
 
-`wrangler.jsonc` declares two cron triggers for production and `staging`: `0 * * * *` (hourly) and `0 0 * * *` (00:00 UTC). The `scheduled` handler in `custom-worker.mjs` refuses to run without a `CRON_SECRET` of at least 32 characters, then passes a `POST /api/internal/maintenance` request straight to its own `fetch` handler, with no public network hop. It sends the secret as a bearer and `x-maintenance-schedule: daily` for the midnight cron, `hourly` otherwise. At 00:00 UTC both triggers fire, so both runs execute. A non-2xx response throws, so the invocation is recorded as failed.
+`wrangler.jsonc` declares one cron trigger for production and `staging`: `0 * * * *` (hourly). The `scheduled` handler in `custom-worker.mjs` refuses to run without a `CRON_SECRET` of at least 32 characters, then passes a `POST /api/internal/maintenance` request straight to its own `fetch` handler, with no public network hop. It sends the secret as a bearer. The run after 00:00 UTC finalizes the previous day through `catchUpDailyStats`, so there is no separate midnight trigger (removed 2026-12-08). A non-2xx response throws, so the invocation is recorded as failed.
 
 `src/app/api/internal/maintenance/route.ts` compares the bearer with `matchesSecret`, runs its steps in order and names the failing step in the `maintenance.failed` log and the 503 body ("retry is safe").
 

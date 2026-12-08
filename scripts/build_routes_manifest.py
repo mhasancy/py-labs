@@ -1,72 +1,9 @@
 import os
 import glob
 import re
-import sqlite3
 import json
 
 def build_routes_manifest():
-    print("Reading tail logs for production metrics...")
-    conn = sqlite3.connect(":memory:")
-    with open("tail-logger/pylabs-logs-export.sql", "r", encoding="utf-8") as f:
-        conn.executescript(f.read())
-    c = conn.cursor()
-
-    # Aggregate by path
-    c.execute("""
-        SELECT path, count(*), avg(cpu_ms), avg(wall_ms),
-               sum(case when outcome = 'exceededCpu' then 1 else 0 end),
-               sum(case when status >= 400 and status < 500 then 1 else 0 end),
-               sum(case when status >= 500 then 1 else 0 end)
-        FROM req_log
-        WHERE path IS NOT NULL
-        GROUP BY path
-    """)
-    telemetry = {}
-    for r in c.fetchall():
-        telemetry[r[0]] = {
-            "count": r[1],
-            "avg_cpu": round(r[2] or 0, 1),
-            "avg_wall": round(r[3] or 0, 1),
-            "cpu_exceeded": r[4],
-            "c4xx": r[5],
-            "c5xx": r[6]
-        }
-
-    # Helper to find metrics for a route pattern
-    def get_route_telemetry(pattern):
-        # exact match
-        if pattern in telemetry:
-            return telemetry[pattern]
-        
-        # dynamic match like /lesson/[id] -> sum of /lesson/*
-        if "[" in pattern:
-            prefix = pattern.split("[")[0]
-            matched_count = 0
-            cpu_sum = 0
-            wall_sum = 0
-            cpu_ex = 0
-            c4 = 0
-            c5 = 0
-            for path, data in telemetry.items():
-                if path.startswith(prefix):
-                    matched_count += data["count"]
-                    cpu_sum += data["avg_cpu"] * data["count"]
-                    wall_sum += data["avg_wall"] * data["count"]
-                    cpu_ex += data["cpu_exceeded"]
-                    c4 += data["c4xx"]
-                    c5 += data["c5xx"]
-            if matched_count > 0:
-                return {
-                    "count": matched_count,
-                    "avg_cpu": round(cpu_sum / matched_count, 1),
-                    "avg_wall": round(wall_sum / matched_count, 1),
-                    "cpu_exceeded": cpu_ex,
-                    "c4xx": c4,
-                    "c5xx": c5
-                }
-
-        return {"count": 0, "avg_cpu": 0, "avg_wall": 0, "cpu_exceeded": 0, "c4xx": 0, "c5xx": 0}
-
     # All routes definitions
     routes = [
         # --- PUBLIC CURRICULUM & CONTENT ---
@@ -81,7 +18,7 @@ def build_routes_manifest():
             "auth_desc": "Public landing page. If logged in, displays resume-learning button and current user progress.",
             "bindings": ["DB", "ASSETS"],
             "description": "Main landing page showcasing course syllabus, syllabus highlights, and dynamic call-to-actions.",
-            "cpu_risk": "Moderate (164.6ms avg CPU in tail logs; cold starts parse hero components)"
+            "cpu_risk": "Moderate (164.6ms avg CPU; cold starts parse hero components)"
         },
         {
             "path": "/course",
@@ -249,8 +186,8 @@ def build_routes_manifest():
             "render": "Dynamic SSR",
             "cache": "Private, no-store",
             "auth": "Public / Optional",
-            "auth_desc": "Open Python editor. Cloud autosave and saved snippets require signed-in session.",
-            "bindings": ["ASSETS", "Python Runner iframe", "DB (optional autosave)"],
+            "auth_desc": "Open Python editor. Saving to Drive (Save or Ctrl+S) requires signed-in session.",
+            "bindings": ["ASSETS", "Python Runner iframe", "DB (Save to Drive)"],
             "description": "Browser-based Python IDE with multi-file tabs, stdout/stderr terminal, JSPI live input, and shareable snippet links.",
             "cpu_risk": "Low-Moderate (36.1ms avg CPU; highly active with 3,692 requests)"
         },
@@ -423,7 +360,7 @@ def build_routes_manifest():
             "auth_desc": "Requires valid session cookie. Redirects unauthenticated users to /signin.",
             "bindings": ["DB", "ASSETS"],
             "description": "Main learner hub showing current module progress, continue-learning shortcut, XP velocity, streaks, and bookmarks.",
-            "cpu_risk": "HIGH (22 CPU limit exceeded incidents in tail logs! Complex aggregation of streaks and stats)"
+            "cpu_risk": "HIGH (22 CPU limit exceeded incidents! Complex aggregation of streaks and stats)"
         },
         {
             "path": "/account",
@@ -542,7 +479,7 @@ def build_routes_manifest():
             "auth_desc": "Accessible only when logged out. Redirects authenticated users to /dashboard.",
             "bindings": ["DB", "Turnstile", "ASSETS"],
             "description": "Sign-in portal with email/password authentication, Google OAuth button, and Turnstile CAPTCHA bot protection.",
-            "cpu_risk": "CRITICAL (31 CPU limit kills in tail logs! PBKDF2 hash verification consumes 161.7ms avg CPU)"
+            "cpu_risk": "CRITICAL (31 CPU limit kills! PBKDF2 hash verification consumes 161.7ms avg CPU)"
         },
         {
             "path": "/signup",
@@ -555,7 +492,7 @@ def build_routes_manifest():
             "auth_desc": "Accessible only when logged out. Redirects authenticated users to /dashboard.",
             "bindings": ["DB", "Turnstile", "ASSETS"],
             "description": "Learner registration form with password complexity validation, Turnstile challenge, and automatic session issuance.",
-            "cpu_risk": "CRITICAL (39 CPU limit kills in tail logs! PBKDF2 600,000-round hashing reaches 203.5ms avg CPU)"
+            "cpu_risk": "CRITICAL (39 CPU limit kills! PBKDF2 600,000-round hashing reaches 203.5ms avg CPU)"
         },
         {
             "path": "/forgot",
@@ -583,7 +520,7 @@ def build_routes_manifest():
             "auth_desc": "Strict requireAdmin() gate; matches exact ADMIN_EMAIL with primary database CAS.",
             "bindings": ["DB", "R2", "ASSETS"],
             "description": "Executive administration console: user stats, storage consumption, active sessions, and system metrics.",
-            "cpu_risk": "HIGH (20 CPU limit kills in tail logs! Complex admin dashboard queries)"
+            "cpu_risk": "HIGH (20 CPU limit kills! Complex admin dashboard queries)"
         },
         {
             "path": "/admin/activity",
@@ -688,19 +625,6 @@ def build_routes_manifest():
             "bindings": ["DB", "R2", "ASSETS"],
             "description": "Detailed learner profile inspector: session revocations, role promotion/demotion, and force-name-change flags.",
             "cpu_risk": "Moderate (~50ms avg CPU)"
-        },
-        {
-            "path": "/_logs",
-            "file": "src/app/_logs/page.tsx",
-            "type": "Page",
-            "category": "Administration",
-            "render": "Dynamic SSR",
-            "cache": "Private, no-store",
-            "auth": "Administrator Only",
-            "auth_desc": "Access restricted to administrators.",
-            "bindings": ["LOGDB / DB"],
-            "description": "Built-in application request and error log viewer.",
-            "cpu_risk": "Moderate (~40ms avg CPU)"
         },
 
         # --- API ENDPOINTS ---
@@ -877,23 +801,18 @@ def build_routes_manifest():
         },
         {
             "path": "/robots.txt",
-            "file": "src/lib/seo.ts & public",
+            "file": "public/robots.txt",
             "type": "Static Asset",
             "category": "Static Infrastructure",
-            "render": "Static / Dynamic Generator",
+            "render": "Static",
             "cache": "Public",
             "auth": "Public",
             "auth_desc": "Search engine crawler instructions.",
             "bindings": ["ASSETS"],
             "description": "Controls search engine crawler indexing rules and sitemap pointers.",
-            "cpu_risk": "Low (170ms in tail logs due to initial generation)"
+            "cpu_risk": "None (served by ASSETS without invoking the Worker)"
         }
     ]
-
-    # Populate telemetry
-    for r in routes:
-        t = get_route_telemetry(r["path"])
-        r["telemetry"] = t
 
     return routes
 

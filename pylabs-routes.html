@@ -620,8 +620,7 @@ tbody tr:hover {
         <h1>PyLabs • Routes, Rendering & Auth Architecture</h1>
         <p>
           <span>Cloudflare Workers (OpenNext v1.9)</span>
-          <span class="tag-badge mono">62 Discovered Routes</span>
-          <span class="tag-badge">Cross-Referenced with D1 Tail Telemetry</span>
+          <span class="tag-badge mono">61 Discovered Routes</span>
         </p>
       </div>
     </div>
@@ -643,12 +642,12 @@ tbody tr:hover {
 <div class="stats-grid">
   <div class="stat-card" style="--card-color: #6366f1;">
     <div class="stat-label">Total Routes</div>
-    <div class="stat-value mono">62</div>
+    <div class="stat-value mono">61</div>
     <div class="stat-sub">49 Pages, 10 APIs, 4 Static</div>
   </div>
   <div class="stat-card" style="--card-color: #3b82f6;">
     <div class="stat-label">Dynamic SSR</div>
-    <div class="stat-value mono">59</div>
+    <div class="stat-value mono">57</div>
     <div class="stat-sub">Request-time CSP nonce & layout</div>
   </div>
   <div class="stat-card" style="--card-color: #a855f7;">
@@ -658,7 +657,7 @@ tbody tr:hover {
   </div>
   <div class="stat-card" style="--card-color: #ef4444;">
     <div class="stat-label">Admin Only</div>
-    <div class="stat-value mono" style="color: #f87171;">10</div>
+    <div class="stat-value mono" style="color: #f87171;">9</div>
     <div class="stat-sub">requireAdmin() & exact email</div>
   </div>
   <div class="stat-card" style="--card-color: #f59e0b;">
@@ -670,11 +669,6 @@ tbody tr:hover {
     <div class="stat-label">Public / Open Routes</div>
     <div class="stat-value mono" style="color: #34d399;">30</div>
     <div class="stat-sub">Open access with optional progress</div>
-  </div>
-  <div class="stat-card" style="--card-color: #ec4899;">
-    <div class="stat-label">CPU Limit Hotspots</div>
-    <div class="stat-value mono" style="color: #f472b6;">36</div>
-    <div class="stat-sub">Observed CPU kills in tail logs</div>
   </div>
 </div>
 
@@ -709,16 +703,6 @@ tbody tr:hover {
       Identity comes from the HttpOnly <code>__Host-MahadiLabs_session</code> cookie verified on the <strong>primary D1 database</strong> (never read replicas). Administration requires exact match with <code>ADMIN_EMAIL</code>. Guests can view lessons and run code, but XP and persistent practice saves require sign-in.
     </div>
   </div>
-
-  <div class="guide-card">
-    <div class="guide-card-header">
-      <div class="guide-icon" style="color: #ec4899;">🔥</div>
-      <div class="guide-title">4. Free-Plan CPU Hotspots (perf/free-plan-cpu)</div>
-    </div>
-    <div class="guide-body">
-      On Cloudflare Free Plan (10ms CPU limit), the D1 tail logs identify <code>/signup</code> (39 kills, 203ms avg), <code>/signin</code> (31 kills, 161ms avg), and <code>/dashboard</code> (22 kills) as primary CPU exhaustion points due to PBKDF2 hashing (600,000 rounds) and complex aggregate queries.
-    </div>
-  </div>
 </div>
 
 <!-- Filters Bar -->
@@ -736,7 +720,7 @@ tbody tr:hover {
     </select>
     <select class="select-filter" id="authFilter" onchange="applyFilters()">
       <option value="">All Auth Requirements</option>
-      <option value="Admin">Admin Only (10)</option>
+      <option value="Admin">Admin Only (9)</option>
       <option value="Learner">Signed-in Learner (15)</option>
       <option value="Guest">Guest Only (3)</option>
       <option value="Public">Public / Optional (30)</option>
@@ -744,13 +728,13 @@ tbody tr:hover {
     </select>
     <select class="select-filter" id="renderFilter" onchange="applyFilters()">
       <option value="">All Rendering Modes</option>
-      <option value="Dynamic">Dynamic SSR (59)</option>
+      <option value="Dynamic">Dynamic SSR (57)</option>
       <option value="Static">Static / Precompiled (4)</option>
       <option value="Cached">Public Cached (6)</option>
     </select>
     <select class="select-filter" id="bindingFilter" onchange="applyFilters()">
       <option value="">All Cloudflare Bindings</option>
-      <option value="DB">Requires D1 DB (47)</option>
+      <option value="DB">Requires D1 DB (46)</option>
       <option value="R2">Requires R2 BUCKET (10)</option>
       <option value="Turnstile">Uses Turnstile Bot Defense</option>
       <option value="Runner">Uses Python Runner Iframe</option>
@@ -758,14 +742,13 @@ tbody tr:hover {
   </div>
 
   <div class="chips-row">
-    <div class="chip active" onclick="setQuickChip('all', this)">All Routes (62)</div>
-    <div class="chip" onclick="setQuickChip('admin', this)">Admin Only (10)</div>
+    <div class="chip active" onclick="setQuickChip('all', this)">All Routes (61)</div>
+    <div class="chip" onclick="setQuickChip('admin', this)">Admin Only (9)</div>
     <div class="chip" onclick="setQuickChip('learner', this)">Signed-in Learners (15)</div>
     <div class="chip" onclick="setQuickChip('guest', this)">Guest Auth Flow (3)</div>
     <div class="chip" onclick="setQuickChip('public', this)">Public Open (30)</div>
     <div class="chip" onclick="setQuickChip('cached', this)">Public Edge Cached (6)</div>
-    <div class="chip" onclick="setQuickChip('hotspot', this)">CPU Hotspots (36)</div>
-    <div class="chip" onclick="setQuickChip('d1', this)">D1 Database (47)</div>
+    <div class="chip" onclick="setQuickChip('d1', this)">D1 Database (46)</div>
     <div class="chip" onclick="setQuickChip('r2', this)">R2 Storage (10)</div>
   </div>
 </div>
@@ -774,7 +757,7 @@ tbody tr:hover {
 <div class="table-card">
   <div class="table-header-info">
     <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;" id="tableStats">
-      Showing <strong>0</strong> of <strong>62</strong> routes
+      Showing <strong>0</strong> of <strong>61</strong> routes
     </div>
     <div style="font-size: 12px; color: var(--text-dim);">
       Click any row to inspect complete architectural details & bindings
@@ -791,8 +774,6 @@ tbody tr:hover {
           <th onclick="sortTable('cache')">Cache Policy <span id="sort_cache"></span></th>
           <th onclick="sortTable('auth')">Auth Requirement <span id="sort_auth"></span></th>
           <th>Bindings & Services</th>
-          <th onclick="sortTable('traffic')">Production Logs <span id="sort_traffic"></span></th>
-          <th onclick="sortTable('cpu')">Avg CPU <span id="sort_cpu"></span></th>
         </tr>
       </thead>
       <tbody id="routesTableBody">
@@ -832,15 +813,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Main landing page showcasing course syllabus, syllabus highlights, and dynamic call-to-actions.",
-    "cpu_risk": "Moderate (164.6ms avg CPU in tail logs; cold starts parse hero components)",
-    "telemetry": {
-      "count": 2775,
-      "avg_cpu": 164.6,
-      "avg_wall": 264.6,
-      "cpu_exceeded": 15,
-      "c4xx": 1,
-      "c5xx": 15
-    }
+    "cpu_risk": "Moderate (164.6ms avg CPU; cold starts parse hero components)"
   },
   {
     "path": "/course",
@@ -856,15 +829,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Full course overview with 12 modules, lesson checklists, module progress badges, and prerequisites.",
-    "cpu_risk": "Moderate (Recently split in perf/free-plan-cpu so lesson bodies load lazily; 53.3ms avg CPU)",
-    "telemetry": {
-      "count": 2286,
-      "avg_cpu": 53.3,
-      "avg_wall": 138.5,
-      "cpu_exceeded": 6,
-      "c4xx": 0,
-      "c5xx": 5
-    }
+    "cpu_risk": "Moderate (Recently split in perf/free-plan-cpu so lesson bodies load lazily; 53.3ms avg CPU)"
   },
   {
     "path": "/module/[id]",
@@ -880,15 +845,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Deep-dive module page displaying lessons, practice labs, module exam requirements, and estimated completion time.",
-    "cpu_risk": "Low (Fast module index render; ~45ms avg CPU)",
-    "telemetry": {
-      "count": 2322,
-      "avg_cpu": 71.7,
-      "avg_wall": 132.2,
-      "cpu_exceeded": 37,
-      "c4xx": 7,
-      "c5xx": 37
-    }
+    "cpu_risk": "Low (Fast module index render; ~45ms avg CPU)"
   },
   {
     "path": "/lesson/[id]",
@@ -905,15 +862,7 @@ const ROUTES = [
       "Python Runner iframe"
     ],
     "description": "Primary interactive lesson view with embedded CodeMirror editor, Python Pyodide runner iframe, bespoke interactive diagrams, exercises, and explicit lesson completion.",
-    "cpu_risk": "Moderate (Loads bespoke lesson view chunks; ~45ms avg CPU; sandbox warms in iframe)",
-    "telemetry": {
-      "count": 2,
-      "avg_cpu": 14.0,
-      "avg_wall": 992.5,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Moderate (Loads bespoke lesson view chunks; ~45ms avg CPU; sandbox warms in iframe)"
   },
   {
     "path": "/docs",
@@ -928,15 +877,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Platform documentation, keyboard shortcuts, FAQ, and runner architecture guide.",
-    "cpu_risk": "Low (Static markdown/text; 30.8ms avg CPU)",
-    "telemetry": {
-      "count": 1553,
-      "avg_cpu": 30.8,
-      "avg_wall": 69.7,
-      "cpu_exceeded": 7,
-      "c4xx": 0,
-      "c5xx": 7
-    }
+    "cpu_risk": "Low (Static markdown/text; 30.8ms avg CPU)"
   },
   {
     "path": "/cheatsheets",
@@ -951,15 +892,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Visual directory of quick-reference guides across data structures, OOP, strings, and standard library.",
-    "cpu_risk": "Low (Fast static index; ~25ms avg CPU)",
-    "telemetry": {
-      "count": 326,
-      "avg_cpu": 70.5,
-      "avg_wall": 129.0,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 4
-    }
+    "cpu_risk": "Low (Fast static index; ~25ms avg CPU)"
   },
   {
     "path": "/cheatsheet/[id]",
@@ -975,15 +908,7 @@ const ROUTES = [
       "DB (optional bookmark)"
     ],
     "description": "Formatted cheatsheet page with printable syntax tables, code examples, and copy-to-clipboard.",
-    "cpu_risk": "Low (~28ms avg CPU)",
-    "telemetry": {
-      "count": 3,
-      "avg_cpu": 21.7,
-      "avg_wall": 471.3,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~28ms avg CPU)"
   },
   {
     "path": "/reference",
@@ -998,15 +923,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Complete Python 3 reference categories (Built-ins, Dict, List, String, Set, File, Math, etc.).",
-    "cpu_risk": "Low (~30ms avg CPU)",
-    "telemetry": {
-      "count": 628,
-      "avg_cpu": 51.6,
-      "avg_wall": 94.4,
-      "cpu_exceeded": 5,
-      "c4xx": 0,
-      "c5xx": 5
-    }
+    "cpu_risk": "Low (~30ms avg CPU)"
   },
   {
     "path": "/reference/[category]",
@@ -1021,15 +938,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Category method overview (e.g. all 40 string methods, all dict methods).",
-    "cpu_risk": "Low (~35ms avg CPU)",
-    "telemetry": {
-      "count": 3546,
-      "avg_cpu": 276.2,
-      "avg_wall": 298.9,
-      "cpu_exceeded": 206,
-      "c4xx": 0,
-      "c5xx": 206
-    }
+    "cpu_risk": "Low (~35ms avg CPU)"
   },
   {
     "path": "/reference/[category]/[id]",
@@ -1045,15 +954,7 @@ const ROUTES = [
       "DB (optional bookmark)"
     ],
     "description": "Detailed method reference with signatures, parameter tables, interactive example runner, and complexity analysis.",
-    "cpu_risk": "Moderate (Some complex reference pages like /reference/set/set-intersection hit 1200ms+ wall time; ~50-80ms CPU)",
-    "telemetry": {
-      "count": 3546,
-      "avg_cpu": 276.2,
-      "avg_wall": 298.9,
-      "cpu_exceeded": 206,
-      "c4xx": 0,
-      "c5xx": 206
-    }
+    "cpu_risk": "Moderate (Some complex reference pages like /reference/set/set-intersection hit 1200ms+ wall time; ~50-80ms CPU)"
   },
   {
     "path": "/search",
@@ -1069,15 +970,7 @@ const ROUTES = [
       "DB (optional history)"
     ],
     "description": "Instant search across all 72 lessons, 1080 quiz questions, and reference articles with keyword indexing.",
-    "cpu_risk": "Low (~35ms avg CPU)",
-    "telemetry": {
-      "count": 23,
-      "avg_cpu": 300.9,
-      "avg_wall": 705.4,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~35ms avg CPU)"
   },
   {
     "path": "/privacy",
@@ -1092,15 +985,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Privacy policy, cookie disclosures, data retention rules, and self-service account deletion policy.",
-    "cpu_risk": "Low (26.9ms avg CPU)",
-    "telemetry": {
-      "count": 1452,
-      "avg_cpu": 26.9,
-      "avg_wall": 60.3,
-      "cpu_exceeded": 7,
-      "c4xx": 1,
-      "c5xx": 6
-    }
+    "cpu_risk": "Low (26.9ms avg CPU)"
   },
   {
     "path": "/terms",
@@ -1115,15 +1000,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Platform terms of service and acceptable use policy.",
-    "cpu_risk": "Low (23.7ms avg CPU)",
-    "telemetry": {
-      "count": 1445,
-      "avg_cpu": 23.7,
-      "avg_wall": 53.4,
-      "cpu_exceeded": 6,
-      "c4xx": 1,
-      "c5xx": 5
-    }
+    "cpu_risk": "Low (23.7ms avg CPU)"
   },
   {
     "path": "/playground",
@@ -1133,22 +1010,14 @@ const ROUTES = [
     "render": "Dynamic SSR",
     "cache": "Private, no-store",
     "auth": "Public / Optional",
-    "auth_desc": "Open Python editor. Cloud autosave and saved snippets require signed-in session.",
+    "auth_desc": "Open Python editor. Saving to Drive (Save or Ctrl+S) requires signed-in session.",
     "bindings": [
       "ASSETS",
       "Python Runner iframe",
-      "DB (optional autosave)"
+      "DB (Save to Drive)"
     ],
     "description": "Browser-based Python IDE with multi-file tabs, stdout/stderr terminal, JSPI live input, and shareable snippet links.",
-    "cpu_risk": "Low-Moderate (36.1ms avg CPU; highly active with 3,692 requests)",
-    "telemetry": {
-      "count": 3692,
-      "avg_cpu": 36.1,
-      "avg_wall": 465.1,
-      "cpu_exceeded": 10,
-      "c4xx": 1,
-      "c5xx": 10
-    }
+    "cpu_risk": "Low-Moderate (36.1ms avg CPU; highly active with 3,692 requests)"
   },
   {
     "path": "/practice",
@@ -1164,15 +1033,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Practice catalog with graded coding exercises, difficulty filters, and module progression status.",
-    "cpu_risk": "Low (47.0ms avg CPU)",
-    "telemetry": {
-      "count": 2153,
-      "avg_cpu": 47.0,
-      "avg_wall": 125.6,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 4
-    }
+    "cpu_risk": "Low (47.0ms avg CPU)"
   },
   {
     "path": "/practice/[moduleId]",
@@ -1189,15 +1050,7 @@ const ROUTES = [
       "Python Runner iframe"
     ],
     "description": "Module lab workspace with automated test-case runner, feedback modal, and practice submission.",
-    "cpu_risk": "Low (~45ms avg CPU)",
-    "telemetry": {
-      "count": 1717,
-      "avg_cpu": 71.5,
-      "avg_wall": 262.5,
-      "cpu_exceeded": 36,
-      "c4xx": 0,
-      "c5xx": 36
-    }
+    "cpu_risk": "Low (~45ms avg CPU)"
   },
   {
     "path": "/quizzes",
@@ -1213,15 +1066,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Quizzes index across all lessons with verified score stars, attempt counts, and best scores.",
-    "cpu_risk": "Low (~40ms avg CPU)",
-    "telemetry": {
-      "count": 251,
-      "avg_cpu": 83.0,
-      "avg_wall": 150.9,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 5
-    }
+    "cpu_risk": "Low (~40ms avg CPU)"
   },
   {
     "path": "/quiz/[lessonId]",
@@ -1237,15 +1082,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Interactive multiple-choice assessment with instant explanation, option randomization, and server-side scoring.",
-    "cpu_risk": "Low-Moderate (~50-80ms avg CPU)",
-    "telemetry": {
-      "count": 593,
-      "avg_cpu": 294.4,
-      "avg_wall": 357.7,
-      "cpu_exceeded": 3,
-      "c4xx": 0,
-      "c5xx": 3
-    }
+    "cpu_risk": "Low-Moderate (~50-80ms avg CPU)"
   },
   {
     "path": "/exam/module/[id]",
@@ -1261,15 +1098,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Comprehensive module exam with timed questions, randomized choice sets, and module mastery badge unlock.",
-    "cpu_risk": "Moderate (~70ms avg CPU)",
-    "telemetry": {
-      "count": 852,
-      "avg_cpu": 90.2,
-      "avg_wall": 172.8,
-      "cpu_exceeded": 39,
-      "c4xx": 0,
-      "c5xx": 39
-    }
+    "cpu_risk": "Moderate (~70ms avg CPU)"
   },
   {
     "path": "/exam/final",
@@ -1285,15 +1114,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Final comprehensive exam covering all 12 modules. Successfully passing issues a cryptographic certificate record.",
-    "cpu_risk": "Moderate (~80ms avg CPU)",
-    "telemetry": {
-      "count": 115,
-      "avg_cpu": 100.6,
-      "avg_wall": 208.1,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 4
-    }
+    "cpu_risk": "Moderate (~80ms avg CPU)"
   },
   {
     "path": "/flashcards",
@@ -1309,15 +1130,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Interactive digital flashcards for Python syntax, built-ins, and data structures with 3D flip animation.",
-    "cpu_risk": "Low (~30ms avg CPU)",
-    "telemetry": {
-      "count": 136,
-      "avg_cpu": 110.3,
-      "avg_wall": 195.4,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~30ms avg CPU)"
   },
   {
     "path": "/review",
@@ -1333,15 +1146,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Spaced repetition (SM-2 based) review queue surfacing due quiz questions and syntax cards.",
-    "cpu_risk": "Low-Moderate (~50ms avg CPU)",
-    "telemetry": {
-      "count": 209,
-      "avg_cpu": 23.4,
-      "avg_wall": 771.1,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low-Moderate (~50ms avg CPU)"
   },
   {
     "path": "/leaderboard",
@@ -1357,15 +1162,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Global XP leaderboard. Optimized in perf/free-plan-cpu to top-20 on a 2-hour window per isolate to avoid heavy table scans.",
-    "cpu_risk": "Reduced (Previously expensive full table scan; now capped top-20 with 2hr window)",
-    "telemetry": {
-      "count": 470,
-      "avg_cpu": 82.0,
-      "avg_wall": 333.0,
-      "cpu_exceeded": 7,
-      "c4xx": 0,
-      "c5xx": 7
-    }
+    "cpu_risk": "Reduced (Previously expensive full table scan; now capped top-20 with 2hr window)"
   },
   {
     "path": "/certificate",
@@ -1381,15 +1178,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Personal certificate dashboard showing issuance status, verification link, and PDF download button.",
-    "cpu_risk": "Low (15.7ms avg CPU)",
-    "telemetry": {
-      "count": 658,
-      "avg_cpu": 15.7,
-      "avg_wall": 69.7,
-      "cpu_exceeded": 5,
-      "c4xx": 0,
-      "c5xx": 5
-    }
+    "cpu_risk": "Low (15.7ms avg CPU)"
   },
   {
     "path": "/certificate/verify",
@@ -1404,15 +1193,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Public certificate verification search box to validate certificate hashes.",
-    "cpu_risk": "Low (25.0ms avg CPU)",
-    "telemetry": {
-      "count": 1448,
-      "avg_cpu": 25.0,
-      "avg_wall": 61.0,
-      "cpu_exceeded": 5,
-      "c4xx": 0,
-      "c5xx": 5
-    }
+    "cpu_risk": "Low (25.0ms avg CPU)"
   },
   {
     "path": "/certificate/verify/[id]",
@@ -1428,15 +1209,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Public certificate proof page with tamper-evident cryptographic hash badge.",
-    "cpu_risk": "Low (~25ms avg CPU)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~25ms avg CPU)"
   },
   {
     "path": "/dashboard",
@@ -1452,15 +1225,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Main learner hub showing current module progress, continue-learning shortcut, XP velocity, streaks, and bookmarks.",
-    "cpu_risk": "HIGH (22 CPU limit exceeded incidents in tail logs! Complex aggregation of streaks and stats)",
-    "telemetry": {
-      "count": 371,
-      "avg_cpu": 51.2,
-      "avg_wall": 367.3,
-      "cpu_exceeded": 22,
-      "c4xx": 0,
-      "c5xx": 21
-    }
+    "cpu_risk": "HIGH (22 CPU limit exceeded incidents! Complex aggregation of streaks and stats)"
   },
   {
     "path": "/account",
@@ -1477,15 +1242,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "User profile settings: name updates, password changes, Google account linking, storage quotas, and self-service account deletion.",
-    "cpu_risk": "HIGH (15 CPU limit exceeded incidents; password re-hash and deletion flows)",
-    "telemetry": {
-      "count": 265,
-      "avg_cpu": 46.2,
-      "avg_wall": 236.1,
-      "cpu_exceeded": 15,
-      "c4xx": 0,
-      "c5xx": 15
-    }
+    "cpu_risk": "HIGH (15 CPU limit exceeded incidents; password re-hash and deletion flows)"
   },
   {
     "path": "/xp",
@@ -1501,15 +1258,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Detailed XP breakdown: daily streak calendar, module completion awards, quiz XP, and ranking eligibility.",
-    "cpu_risk": "Low (25.0ms avg CPU)",
-    "telemetry": {
-      "count": 1602,
-      "avg_cpu": 25.0,
-      "avg_wall": 88.4,
-      "cpu_exceeded": 5,
-      "c4xx": 1,
-      "c5xx": 5
-    }
+    "cpu_risk": "Low (25.0ms avg CPU)"
   },
   {
     "path": "/achievements",
@@ -1525,15 +1274,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Visual trophy cabinet with unlocked achievement badges, criteria, and completion dates.",
-    "cpu_risk": "Low (~30ms avg CPU)",
-    "telemetry": {
-      "count": 221,
-      "avg_cpu": 21.2,
-      "avg_wall": 131.5,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 3
-    }
+    "cpu_risk": "Low (~30ms avg CPU)"
   },
   {
     "path": "/bookmarks",
@@ -1549,15 +1290,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Personal library of bookmarked lessons, cheatsheets, and reference methods with quick navigation.",
-    "cpu_risk": "Low (~35ms avg CPU)",
-    "telemetry": {
-      "count": 211,
-      "avg_cpu": 20.9,
-      "avg_wall": 74.3,
-      "cpu_exceeded": 2,
-      "c4xx": 0,
-      "c5xx": 2
-    }
+    "cpu_risk": "Low (~35ms avg CPU)"
   },
   {
     "path": "/notes",
@@ -1573,15 +1306,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Personal markdown study notes organizer linked to specific lessons and modules.",
-    "cpu_risk": "Low (~30ms avg CPU)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~30ms avg CPU)"
   },
   {
     "path": "/saved",
@@ -1597,15 +1322,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Saved Python code snippets and playground scripts catalog.",
-    "cpu_risk": "Low (~28ms avg CPU)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~28ms avg CPU)"
   },
   {
     "path": "/files",
@@ -1622,15 +1339,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "File manager: upload datasets (CSV, JSON, TXT up to 10MB), view storage quota (100MB per learner), download and share files.",
-    "cpu_risk": "Low (27.1ms avg CPU; R2 operations stream independently)",
-    "telemetry": {
-      "count": 1585,
-      "avg_cpu": 27.1,
-      "avg_wall": 262.1,
-      "cpu_exceeded": 5,
-      "c4xx": 0,
-      "c5xx": 4
-    }
+    "cpu_risk": "Low (27.1ms avg CPU; R2 operations stream independently)"
   },
   {
     "path": "/notifications",
@@ -1646,15 +1355,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "System release announcements, course version updates, and achievement notifications.",
-    "cpu_risk": "Low (~25ms avg CPU)",
-    "telemetry": {
-      "count": 43,
-      "avg_cpu": 16.3,
-      "avg_wall": 135.8,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~25ms avg CPU)"
   },
   {
     "path": "/signin",
@@ -1671,15 +1372,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Sign-in portal with email/password authentication, Google OAuth button, and Turnstile CAPTCHA bot protection.",
-    "cpu_risk": "CRITICAL (31 CPU limit kills in tail logs! PBKDF2 hash verification consumes 161.7ms avg CPU)",
-    "telemetry": {
-      "count": 1853,
-      "avg_cpu": 161.7,
-      "avg_wall": 311.7,
-      "cpu_exceeded": 31,
-      "c4xx": 0,
-      "c5xx": 31
-    }
+    "cpu_risk": "CRITICAL (31 CPU limit kills! PBKDF2 hash verification consumes 161.7ms avg CPU)"
   },
   {
     "path": "/signup",
@@ -1696,15 +1389,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Learner registration form with password complexity validation, Turnstile challenge, and automatic session issuance.",
-    "cpu_risk": "CRITICAL (39 CPU limit kills in tail logs! PBKDF2 600,000-round hashing reaches 203.5ms avg CPU)",
-    "telemetry": {
-      "count": 1272,
-      "avg_cpu": 203.5,
-      "avg_wall": 253.1,
-      "cpu_exceeded": 39,
-      "c4xx": 0,
-      "c5xx": 39
-    }
+    "cpu_risk": "CRITICAL (39 CPU limit kills! PBKDF2 600,000-round hashing reaches 203.5ms avg CPU)"
   },
   {
     "path": "/forgot",
@@ -1721,15 +1406,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Password recovery initiation form generating secure recovery tokens.",
-    "cpu_risk": "Moderate (~50ms avg CPU)",
-    "telemetry": {
-      "count": 444,
-      "avg_cpu": 27.3,
-      "avg_wall": 87.1,
-      "cpu_exceeded": 2,
-      "c4xx": 0,
-      "c5xx": 2
-    }
+    "cpu_risk": "Moderate (~50ms avg CPU)"
   },
   {
     "path": "/admin",
@@ -1746,15 +1423,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Executive administration console: user stats, storage consumption, active sessions, and system metrics.",
-    "cpu_risk": "HIGH (20 CPU limit kills in tail logs! Complex admin dashboard queries)",
-    "telemetry": {
-      "count": 111,
-      "avg_cpu": 43.9,
-      "avg_wall": 327.2,
-      "cpu_exceeded": 20,
-      "c4xx": 0,
-      "c5xx": 19
-    }
+    "cpu_risk": "HIGH (20 CPU limit kills! Complex admin dashboard queries)"
   },
   {
     "path": "/admin/activity",
@@ -1770,15 +1439,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Real-time platform activity log showing logins, completed lessons, exam submissions, and security events.",
-    "cpu_risk": "Moderate (~60ms avg CPU)",
-    "telemetry": {
-      "count": 45,
-      "avg_cpu": 8.9,
-      "avg_wall": 28.9,
-      "cpu_exceeded": 3,
-      "c4xx": 0,
-      "c5xx": 3
-    }
+    "cpu_risk": "Moderate (~60ms avg CPU)"
   },
   {
     "path": "/admin/feedback",
@@ -1794,15 +1455,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Moderation inbox for student feedback, bug reports, and lesson ratings.",
-    "cpu_risk": "Low (~35ms avg CPU)",
-    "telemetry": {
-      "count": 53,
-      "avg_cpu": 89.1,
-      "avg_wall": 369.1,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 4
-    }
+    "cpu_risk": "Low (~35ms avg CPU)"
   },
   {
     "path": "/admin/files",
@@ -1819,15 +1472,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Global storage audit: file quarantine management, abuse reports, and forced R2 deletions.",
-    "cpu_risk": "Moderate (~45ms avg CPU)",
-    "telemetry": {
-      "count": 47,
-      "avg_cpu": 7.1,
-      "avg_wall": 14.3,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Moderate (~45ms avg CPU)"
   },
   {
     "path": "/admin/learners",
@@ -1843,15 +1488,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Directory of registered learners with pagination, search by email/username, and status toggles.",
-    "cpu_risk": "Moderate (~50ms avg CPU)",
-    "telemetry": {
-      "count": 51,
-      "avg_cpu": 22.9,
-      "avg_wall": 105.9,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Moderate (~50ms avg CPU)"
   },
   {
     "path": "/admin/notifications",
@@ -1867,15 +1504,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Broadcast notification authoring tool to broadcast release notes to all learners.",
-    "cpu_risk": "Low (~30ms avg CPU)",
-    "telemetry": {
-      "count": 42,
-      "avg_cpu": 7.0,
-      "avg_wall": 13.4,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~30ms avg CPU)"
   },
   {
     "path": "/admin/recovery",
@@ -1891,15 +1520,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Manual account recovery authorization workflow for locked-out learners.",
-    "cpu_risk": "Low (~35ms avg CPU)",
-    "telemetry": {
-      "count": 45,
-      "avg_cpu": 40.8,
-      "avg_wall": 375.5,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (~35ms avg CPU)"
   },
   {
     "path": "/admin/reports",
@@ -1916,15 +1537,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "System health and telemetry audit reports, storage limits, and D1 cost reports.",
-    "cpu_risk": "Moderate (~60ms avg CPU)",
-    "telemetry": {
-      "count": 42,
-      "avg_cpu": 8.0,
-      "avg_wall": 15.9,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Moderate (~60ms avg CPU)"
   },
   {
     "path": "/admin/users/[id]",
@@ -1941,38 +1554,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Detailed learner profile inspector: session revocations, role promotion/demotion, and force-name-change flags.",
-    "cpu_risk": "Moderate (~50ms avg CPU)",
-    "telemetry": {
-      "count": 208,
-      "avg_cpu": 21.6,
-      "avg_wall": 88.0,
-      "cpu_exceeded": 12,
-      "c4xx": 0,
-      "c5xx": 8
-    }
-  },
-  {
-    "path": "/_logs",
-    "file": "src/app/_logs/page.tsx",
-    "type": "Page",
-    "category": "Administration",
-    "render": "Dynamic SSR",
-    "cache": "Private, no-store",
-    "auth": "Administrator Only",
-    "auth_desc": "Access restricted to administrators.",
-    "bindings": [
-      "LOGDB / DB"
-    ],
-    "description": "Built-in application request and error log viewer.",
-    "cpu_risk": "Moderate (~40ms avg CPU)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Moderate (~50ms avg CPU)"
   },
   {
     "path": "/api/curriculum/[version]",
@@ -1987,15 +1569,7 @@ const ROUTES = [
       "Cloudflare Cache API"
     ],
     "description": "Immutable public curriculum metadata (modules and lesson titles). Content-addressed by SHA-256 hash. Returns 304 if ETag matches.",
-    "cpu_risk": "Minimal (Served directly from Cloudflare Edge Cache)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Minimal (Served directly from Cloudflare Edge Cache)"
   },
   {
     "path": "/api/curriculum/latest",
@@ -2010,15 +1584,7 @@ const ROUTES = [
       "Cloudflare Cache API"
     ],
     "description": "Returns current active curriculum version hash and URL. Cached at edge for 60 seconds.",
-    "cpu_risk": "Minimal (Lightweight pointer; edge cached)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Minimal (Lightweight pointer; edge cached)"
   },
   {
     "path": "/api/certificate/verify/[id]",
@@ -2033,15 +1599,7 @@ const ROUTES = [
       "DB"
     ],
     "description": "Validates certificate issuance record by ID. Returns JSON with valid status, recipient, course name, and timestamp.",
-    "cpu_risk": "Low (Fast single-row D1 indexed lookup; ~15ms avg CPU)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (Fast single-row D1 indexed lookup; ~15ms avg CPU)"
   },
   {
     "path": "/api/files/upload",
@@ -2057,15 +1615,7 @@ const ROUTES = [
       "R2 (BUCKET)"
     ],
     "description": "Streams raw file uploads directly to R2 after atomic quota check (max 10MB per file, 100MB per learner). Whitelist of 56 safe file types.",
-    "cpu_risk": "Low (Direct binary stream; no heavy memory buffering)",
-    "telemetry": {
-      "count": 17,
-      "avg_cpu": 77.0,
-      "avg_wall": 2592.4,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (Direct binary stream; no heavy memory buffering)"
   },
   {
     "path": "/api/files/[id]",
@@ -2081,15 +1631,7 @@ const ROUTES = [
       "R2 (BUCKET)"
     ],
     "description": "Authenticates learner, validates authorization, and streams byte ranges directly from Cloudflare R2 bucket with attachment disposition.",
-    "cpu_risk": "Low (Streamed HTTP response with 200 or 206 byte-range)",
-    "telemetry": {
-      "count": 44,
-      "avg_cpu": 81.6,
-      "avg_wall": 1832.0,
-      "cpu_exceeded": 4,
-      "c4xx": 0,
-      "c5xx": 4
-    }
+    "cpu_risk": "Low (Streamed HTTP response with 200 or 206 byte-range)"
   },
   {
     "path": "/api/auth/google",
@@ -2105,15 +1647,7 @@ const ROUTES = [
       "Cookies"
     ],
     "description": "Initiates Google OAuth 2.0 flow: generates cryptographic PKCE verifier, nonce, and state cookie, then 307 redirects to Google.",
-    "cpu_risk": "Low (~15ms avg CPU; fast crypto redirect)",
-    "telemetry": {
-      "count": 93,
-      "avg_cpu": 74.4,
-      "avg_wall": 399.1,
-      "cpu_exceeded": 3,
-      "c4xx": 0,
-      "c5xx": 24
-    }
+    "cpu_risk": "Low (~15ms avg CPU; fast crypto redirect)"
   },
   {
     "path": "/api/auth/google/callback",
@@ -2129,15 +1663,7 @@ const ROUTES = [
       "Google OAuth credentials"
     ],
     "description": "Exchanges authorization code for Google ID token, verifies user claims, creates or matches learner record, and sets session cookie.",
-    "cpu_risk": "Moderate (Network roundtrip to Google + D1 user touch; ~60ms avg CPU)",
-    "telemetry": {
-      "count": 22,
-      "avg_cpu": 176.9,
-      "avg_wall": 2056.6,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Moderate (Network roundtrip to Google + D1 user touch; ~60ms avg CPU)"
   },
   {
     "path": "/api/health",
@@ -2153,15 +1679,7 @@ const ROUTES = [
       "R2 (binding presence)"
     ],
     "description": "Cloudflare Worker liveness & protected readiness probe. Protected mode tests D1 and R2 binding presence without logging sensitive data.",
-    "cpu_risk": "Minimal (Zero I/O on liveness; <2ms CPU)",
-    "telemetry": {
-      "count": 24,
-      "avg_cpu": 54.2,
-      "avg_wall": 67.0,
-      "cpu_exceeded": 2,
-      "c4xx": 0,
-      "c5xx": 2
-    }
+    "cpu_risk": "Minimal (Zero I/O on liveness; <2ms CPU)"
   },
   {
     "path": "/api/internal/maintenance",
@@ -2177,15 +1695,7 @@ const ROUTES = [
       "R2"
     ],
     "description": "Triggered by hourly Cloudflare cron trigger: purges deleted object cleanup queue, sweeps stale sessions, and refreshes daily summary leases.",
-    "cpu_risk": "Low (Bounded batched deletes; ~20ms CPU)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Low (Bounded batched deletes; ~20ms CPU)"
   },
   {
     "path": "/api/telemetry",
@@ -2200,15 +1710,7 @@ const ROUTES = [
       "Telemetry event logger"
     ],
     "description": "Ingests anonymous client-side error digests and performance milestones (capped at 1KiB per event).",
-    "cpu_risk": "Minimal (<5ms CPU)",
-    "telemetry": {
-      "count": 23,
-      "avg_cpu": 83.6,
-      "avg_wall": 604.2,
-      "cpu_exceeded": 0,
-      "c4xx": 5,
-      "c5xx": 0
-    }
+    "cpu_risk": "Minimal (<5ms CPU)"
   },
   {
     "path": "/_next/static/**",
@@ -2223,15 +1725,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Fingerprinted client JavaScript bundles, CSS stylesheets, and precompiled media.",
-    "cpu_risk": "Zero worker execution (Direct Cloudflare edge asset serve)",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Zero worker execution (Direct Cloudflare edge asset serve)"
   },
   {
     "path": "/icon.svg, /favicon.svg, /apple-icon.svg",
@@ -2246,15 +1740,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Platform favicon and touch icons. Excluded from CSP middleware.",
-    "cpu_risk": "Zero worker execution",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Zero worker execution"
   },
   {
     "path": "/llms.txt",
@@ -2269,22 +1755,14 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Machine-readable platform guide formatted for LLM agent discovery.",
-    "cpu_risk": "Zero worker execution",
-    "telemetry": {
-      "count": 0,
-      "avg_cpu": 0,
-      "avg_wall": 0,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "Zero worker execution"
   },
   {
     "path": "/robots.txt",
-    "file": "src/lib/seo.ts & public",
+    "file": "public/robots.txt",
     "type": "Static Asset",
     "category": "Static Infrastructure",
-    "render": "Static / Dynamic Generator",
+    "render": "Static",
     "cache": "Public",
     "auth": "Public",
     "auth_desc": "Search engine crawler instructions.",
@@ -2292,15 +1770,7 @@ const ROUTES = [
       "ASSETS"
     ],
     "description": "Controls search engine crawler indexing rules and sitemap pointers.",
-    "cpu_risk": "Low (170ms in tail logs due to initial generation)",
-    "telemetry": {
-      "count": 463,
-      "avg_cpu": 142.8,
-      "avg_wall": 173.2,
-      "cpu_exceeded": 0,
-      "c4xx": 0,
-      "c5xx": 0
-    }
+    "cpu_risk": "None (served by ASSETS without invoking the Worker)"
   }
 ];
 
@@ -2349,8 +1819,6 @@ function applyFilters() {
   const bindingVal = document.getElementById('bindingFilter').value;
 
   filteredRoutes = ROUTES.filter(r => {
-    if (activeChip === 'hotspot' && r.telemetry.cpu_exceeded === 0) return false;
-
     if (typeVal && r.type !== typeVal) return false;
     if (authVal && !r.auth.toLowerCase().includes(authVal.toLowerCase())) return false;
     if (renderVal && !r.render.toLowerCase().includes(renderVal.toLowerCase()) && !r.cache.toLowerCase().includes(renderVal.toLowerCase())) return false;
@@ -2410,8 +1878,6 @@ function sortRoutes() {
     else if (sortKey === 'render') { valA = a.render; valB = b.render; }
     else if (sortKey === 'cache') { valA = a.cache; valB = b.cache; }
     else if (sortKey === 'auth') { valA = a.auth; valB = b.auth; }
-    else if (sortKey === 'traffic') { valA = a.telemetry.count; valB = b.telemetry.count; }
-    else if (sortKey === 'cpu') { valA = a.telemetry.avg_cpu; valB = b.telemetry.avg_cpu; }
 
     if (typeof valA === 'string') {
       return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
@@ -2421,7 +1887,7 @@ function sortRoutes() {
 }
 
 function updateSortHeaders() {
-  const keys = ['path', 'type', 'render', 'cache', 'auth', 'traffic', 'cpu'];
+  const keys = ['path', 'type', 'render', 'cache', 'auth'];
   for (const k of keys) {
     const el = document.getElementById('sort_' + k);
     if (!el) continue;
@@ -2441,7 +1907,7 @@ function renderTable() {
 
   const tbody = document.getElementById('routesTableBody');
   if (filteredRoutes.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--text-muted);">No matching routes found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--text-muted);">No matching routes found</td></tr>`;
     return;
   }
 
@@ -2460,15 +1926,12 @@ function renderTable() {
     // Bindings badges
     const bindingBadges = r.bindings.map(b => `<span class="badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 10px;">${escapeHtml(b)}</span>`).join(' ');
 
-    const hasKills = r.telemetry.cpu_exceeded > 0;
-
     return `
       <tr onclick="openDrawer('${escapeHtml(r.path)}')">
         <td>
           <div style="display: flex; flex-direction: column; gap: 2px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="mono" style="font-weight: 700; color: #fff;">${escapeHtml(r.path)}</span>
-              ${hasKills ? `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; font-size: 10px;">🔥 ${r.telemetry.cpu_exceeded} Kills</span>` : ''}
             </div>
             <span style="font-size: 11px; color: var(--text-dim);">${escapeHtml(r.category)}</span>
           </div>
@@ -2483,12 +1946,6 @@ function renderTable() {
         <td><span class="badge ${authClass}">${r.auth}</span></td>
         <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
           ${bindingBadges}
-        </td>
-        <td class="mono">
-          ${r.telemetry.count > 0 ? `<span style="color: #93c5fd;">${r.telemetry.count.toLocaleString()}</span>` : '<span style="color: var(--text-dim);">–</span>'}
-        </td>
-        <td class="mono">
-          ${r.telemetry.avg_cpu > 0 ? `<span style="color: ${r.telemetry.avg_cpu > 100 ? '#f87171' : r.telemetry.avg_cpu > 50 ? '#fbbf24' : '#cbd5e1'};">${r.telemetry.avg_cpu}ms</span>` : '<span style="color: var(--text-dim);">–</span>'}
         </td>
       </tr>
     `;
@@ -2558,16 +2015,6 @@ function openDrawer(routePath) {
     </div>
 
     <div class="detail-item">
-      <div class="detail-label">Production Telemetry (D1 pylabs-logs)</div>
-      <div class="detail-box mono" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div>Total Invocations: <strong>${r.telemetry.count.toLocaleString()}</strong></div>
-        <div>Average CPU: <strong>${r.telemetry.avg_cpu} ms</strong></div>
-        <div>Average Wall: <strong>${r.telemetry.avg_wall} ms</strong></div>
-        <div>CPU Exceeded Kills: <strong style="color: ${r.telemetry.cpu_exceeded > 0 ? '#f87171' : '#34d399'};">${r.telemetry.cpu_exceeded}</strong></div>
-      </div>
-    </div>
-
-    <div class="detail-item">
       <div class="detail-label">Performance & CPU Risk Profile</div>
       <div class="detail-box" style="color: #cbd5e1;">
         ${escapeHtml(r.cpu_risk)}
@@ -2590,10 +2037,10 @@ document.addEventListener('keydown', (e) => {
 
 function exportData(format) {
   if (format === 'csv') {
-    let csv = 'Path,Type,Category,Render,Cache,Auth,Bindings,Invocations,AvgCPU_ms,CPU_Kills,File\n';
+    let csv = 'Path,Type,Category,Render,Cache,Auth,Bindings,File\n';
     for (const r of filteredRoutes) {
       const b = r.bindings.join('; ');
-      csv += `"${r.path}","${r.type}","${r.category}","${r.render}","${r.cache}","${r.auth}","${b}",${r.telemetry.count},${r.telemetry.avg_cpu},${r.telemetry.cpu_exceeded},"${r.file}"\n`;
+      csv += `"${r.path}","${r.type}","${r.category}","${r.render}","${r.cache}","${r.auth}","${b}","${r.file}"\n`;
     }
     downloadFile(csv, 'pylabs_routes_manifest.csv', 'text/csv');
     showToast(`Exported ${filteredRoutes.length} routes to CSV`);

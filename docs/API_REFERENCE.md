@@ -14,7 +14,7 @@ Wrapped nonpublic API responses carry a server-generated `X-Request-ID`; a succe
 
 | Method and path | Authentication | Request / success | Failure or cache behavior |
 |---|---|---|---|
-| `GET /api/auth/google` | Public sign-in; `mode=link` needs current session and recent authentication | `next?` safe internal path, `mode?=signin|link`; 307 redirect and short-lived state/PKCE cookie | 429 with `Retry-After:900`; configuration/auth failures redirect to a local page. |
+| `POST /api/auth/google` (form from the Google button; `GET` only redirects to `/signin` or `/account` with no D1) | Public sign-in; `mode=link` needs current session and recent authentication | form fields `next?` safe internal path, `mode?=signin|link`; 303 redirect and short-lived state/PKCE cookie | 429 with `Retry-After:900`; configuration/auth failures redirect to a local page. |
 | `GET /api/auth/google/callback` | Pending OAuth browser state | `code`, `state`, optional provider `error`; verifies claims and provider subject, then 307 local redirect | Provider/code/state/link failures become bounded local error redirects. OAuth budget returns 429. |
 | `GET /api/certificate/verify/{id}` | Public | 200 `{valid,courseName,recipientName,issuedAt,revoked}`; timestamp is Unix milliseconds | 404 `{valid:false}` for unknown/deleted/inconsistent issuance;503 generic error. Always no-store. |
 | `POST /api/files/upload` | Cookie and exact application `Origin` | Raw bytes, explicit `Content-Length`, URL-encoded `X-File-Name`;201 `{ok:true,message}` | 400/401/403/409/411/413/415 with `{ok:false,message}`. Reserve before body consumption;1byte..10MiB. Private/no-store. |
@@ -23,7 +23,7 @@ Wrapped nonpublic API responses carry a server-generated `X-Request-ID`; a succe
 | `GET /api/curriculum/{version}` | Public | `{schemaVersion:1,modules:[{id,title,blurb,lessons:[{id,title,summary,minutes}]}]}`; quoted version ETag | Only current `sha256-`+64 lowercase hexadecimal characters version; 400 malformed/query, 404 stale, 503 unavailable. Exact matching ETag returns 304. Success public one year/immutable/SWR86400; errors private/no-store. No assessment keys or user data. |
 | `GET /api/health` | Public | 200 `{status:"ok"}` liveness only; no D1 or object probe | No-store. Use protected readiness for dependencies. |
 | `GET /api/health?ready=1` | Independent `HEALTH_CHECK_TOKEN` bearer | 200 `{status:"ok",ready:true,checks,metrics,storage,cleanup,seasons}` | 401 `{status:"error"}` unauthorized;503 degraded/error. R2 check establishes binding presence only. All no-store. |
-| `POST /api/internal/maintenance` | Independent `CRON_SECRET` bearer | No body. Default hourly jobs; `x-maintenance-schedule:daily` computes yesterday UTC | 401 unauthorized;503 partial-step failure.200 can include failed object deletions; inspect individual jobs. No-store. |
+| `POST /api/internal/maintenance` | Independent `CRON_SECRET` bearer | No body. Hourly jobs; the first run after midnight UTC finalizes yesterday through catch-up | 401 unauthorized;503 partial-step failure.200 can include failed object deletions; inspect individual jobs. No-store. |
 | `POST /api/telemetry` | Exact app Origin, anonymous budgets | JSON `{event,release,digest?}` at most1KiB;204 accepted | 400/403/408/413/415/429, empty body. No raw error/stack/code/input/URL/account fields. No-store. |
 
 Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. The independent runner Worker has its own static asset and postMessage protocol, documented in [IMPLEMENTATION_RUNNER.md](IMPLEMENTATION_RUNNER.md); it is not part of the authenticated app API.
@@ -120,9 +120,9 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
-| `touchLesson` | `(lessonId, completed?)` |
+| `touchLesson` | `(lessonId, completed?)`: returns `xpAwarded` and the lesson states of the lesson's module |
 | `viewLesson` | `(lessonId)` |
-| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed` and, for a Lab task the server did not pass, a `verdict` |
+| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
 | `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |

@@ -1,7 +1,7 @@
+import { StaleSession } from "@/components/stale-session";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
-import { BookOpen } from "lucide-react";
 import { LessonLab } from "@/components/lab/lesson-lab";
 import { LessonSwitch } from "@/components/lesson-switch";
 import { ButtonLink, Progress } from "@/components/ui";
@@ -83,13 +83,8 @@ export default async function LessonLabPage({ params }: { params: Params }) {
             ]}
           />
         }
-        title={`${lesson.title} Lab`}
+        title={`Lab: ${lesson.title}`}
         lede={`${tasks.length} tasks, easy to hard. Hints come one at a time and you can see each answer.`}
-        actions={
-          <ButtonLink href={pages.read} variant="outline" size="sm">
-            <BookOpen aria-hidden="true" /> Open the lesson
-          </ButtonLink>
-        }
         panel={
           user ? (
             <div className="space-y-2" data-testid="lesson-lab-progress">
@@ -106,6 +101,7 @@ export default async function LessonLabPage({ params }: { params: Params }) {
       <LessonSwitch pages={pages} current="lab" title={lesson.title} />
       {user ? null : (
         <div className="stack-near field flex flex-wrap items-center justify-between gap-x-column gap-y-3 rounded-lg px-panel py-3" data-testid="lab-signin">
+          <StaleSession />
           <p className="text-base font-semibold">
             Sign in to use this Lab.{" "}
             <span className="font-normal">You can read every task below; running, checking and saving them needs a free ID.</span>
@@ -138,8 +134,8 @@ export default async function LessonLabPage({ params }: { params: Params }) {
         }}
         next={{
           href: next ? pathForLessonLab(next.id) : moduleLabHref(course.id, courseModule.id),
-          kicker: next ? "Next Lab" : "Module drills",
-          title: next ? `${next.title} Lab` : `${courseModule.title} capstone`,
+          kicker: next ? "Next Lab" : "Module Labs",
+          title: next ? `${next.title} Lab` : `${courseModule.title} Module Labs`,
         }}
       />
     </div>

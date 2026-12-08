@@ -13,7 +13,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
       id="lesson-title"
       className="head-foot"
       ledeSize="lede"
-      title={lesson.title}
+      title={`Lesson: ${lesson.title}`}
       lede={lesson.summary}
       facts={
         <ul className="flex flex-wrap gap-x-block gap-y-1" aria-label="About this lesson">

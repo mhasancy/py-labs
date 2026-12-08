@@ -11,8 +11,7 @@ import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
-import type { ClientExercise, ClientLab } from "@/lib/exercise-projection";
-const practiceLabProgressId = (labId: string) => `practice:${labId}`;
+import type { ClientExercise } from "@/lib/exercise-projection";
 
 export type ExerciseCollectionItem = {
   progressId: string;
@@ -180,40 +179,3 @@ export function ExerciseCollection({
   );
 }
 
-export function ModuleLabs({
-  labs,
-  signedIn,
-  signInNext,
-  initialPassed = {},
-}: {
-  labs: ClientLab[];
-  signedIn: boolean;
-  /** Where sign-in returns: the module Lab page these tasks stand on. */
-  signInNext: string;
-  initialPassed?: Record<string, boolean>;
-}) {
-  const items = labs.map((lab, index) => ({
-    progressId: practiceLabProgressId(lab.id),
-    title: `Lab ${index + 1}: ${lab.title}`,
-    exercise: lab,
-  }));
-  const saved = Object.fromEntries(
-    labs.map((lab) => [
-      practiceLabProgressId(lab.id),
-      Boolean(initialPassed[lab.id]),
-    ]),
-  );
-
-  return (
-    <ExerciseCollection
-      signInNext={signInNext}
-      title="Lab: write it yourself"
-      description="Real Python, real checks: write your answer, press Run checks, and keep going until it passes."
-      items={items}
-      signedIn={signedIn}
-      initialPassed={saved}
-      sectionId="coding-practice"
-      icon="lab"
-    />
-  );
-}
