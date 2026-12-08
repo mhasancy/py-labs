@@ -54,9 +54,8 @@ test("a lesson page carries the whole lesson without an account", async ({
   await expect(page.getByTestId("button-prev-lesson")).toBeVisible();
   await expect(page.getByTestId("button-next-lesson")).toBeVisible();
 
-  // Notes need an account, and the page says so rather than showing a control
-  // that would fail.
-  await expect(page.getByText(/Sign in to keep private notes/i)).toBeVisible();
+  // Notes need an account: a guest gets no Notes button rather than one that would fail.
+  await expect(page.getByTestId("button-notes")).toHaveCount(0);
 });
 
 test("a lesson points to its quiz and its Lab instead of hosting them", async ({
