@@ -14,6 +14,8 @@ import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
 import { XpToastContainer } from "@/components/xp-toast";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
+import { MessageLoader } from "@/components/message-loader";
+import { currentUser } from "@/lib/session";
 import { FontSizeProvider } from "@/components/font-size-provider";
 import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
@@ -138,10 +140,12 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [theme, initialScale, accountPreferences] = await Promise.all([
+  // currentUser() is cached per request; the header and font preferences read the same row.
+  const [theme, initialScale, accountPreferences, user] = await Promise.all([
     getTheme(),
     getServerFontScale(),
     getAccountFontPreferences(),
+    currentUser(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   // "Pause motion" (footer) rides in a cookie so the first byte already rests.
@@ -227,6 +231,8 @@ export default async function RootLayout({
           </div>
           <XpToastContainer />
           <ForcePasswordChangeModal />
+          {/* One-time messages: the session row says whether any wait, so no extra query (0037). */}
+          <MessageLoader pending={Boolean(user?.pendingMessages)} />
         </FontSizeProvider>
         {analyticsToken ? (
           <Script

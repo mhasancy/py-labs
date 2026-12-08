@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { feedbackRoute, feedbackTelemetry, normalizeFeedbackMessage, sanitizeFeedbackScreenshot } from "../../src/lib/feedback-validation";
-import { remainingUnread, safeNotificationLink } from "../../src/lib/notification-validation";
+import { MESSAGE_MAX_LENGTH, parseMessageBody, parseRecordId } from "../../src/lib/message-validation";
 vi.mock("server-only", () => ({}));
 
 function jpeg(metadata = "GPS secret"): string {
@@ -37,16 +37,16 @@ describe("feedback privacy boundary", () => {
   });
 });
 
-describe("notification boundary", () => {
-  it("rejects executable and credential-bearing links", () => {
-    for (const link of ["javascript:alert(1)", "//evil.example", "/\\evil.example", "https://user:password@evil.example", "data:text/html,hi", "https://example.test/\nsecret"]) expect(() => safeNotificationLink(link)).toThrow();
-    expect(safeNotificationLink("/dashboard?tab=course")).toBe("/dashboard?tab=course");
-    expect(safeNotificationLink("https://docs.example.test/learn")).toBe("https://docs.example.test/learn");
+describe("one-time message boundary", () => {
+  it("accepts trimmed plain text of 1 to 2000 characters and nothing else", () => {
+    expect(parseMessageBody("  Fixed, thanks.\r\nTry again.  ")).toBe("Fixed, thanks.\nTry again.");
+    expect(parseMessageBody("x".repeat(MESSAGE_MAX_LENGTH))).toHaveLength(MESSAGE_MAX_LENGTH);
+    for (const body of ["", "   ", "x".repeat(MESSAGE_MAX_LENGTH + 1), "bell\u0007", "nul\u0000", 42, null, undefined]) expect(parseMessageBody(body)).toBeNull();
   });
-  it("keeps older unread notices counted and deducts each acknowledged item once", () => {
-    const items = [{ id: 1, isRead: false }, { id: 2, isRead: true }];
-    expect(remainingUnread(101, items, [], [], false, false)).toBe(101);
-    expect(remainingUnread(101, items, [1], [1, 2], false, false)).toBe(100);
-    expect(remainingUnread(101, items, [], [], true, false)).toBe(0);
+  it("reads only positive safe integer ids", () => {
+    expect(parseRecordId("12")).toBe(12);
+    expect(parseRecordId(7)).toBe(7);
+    for (const id of ["0", "-1", "1.5", "1e3", "abc", "9".repeat(16), 0, null]) expect(parseRecordId(id)).toBeNull();
   });
 });
+

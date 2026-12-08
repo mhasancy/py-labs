@@ -876,7 +876,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         icon: MessageSquare,
         badge: "Support",
         description:
-          "Send feedback with a screenshot and get replies from the administrator in your notifications.",
+          "Send feedback with a screenshot; the administrator's reply appears once, in a message on your next page.",
         content: (
           <div className="space-y-block text-base text-muted-foreground">
             <p>
@@ -912,7 +912,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
             <div className="space-y-1 rounded-md border border-primary-border bg-primary-subtle px-4 py-3">
               <strong className="font-semibold text-foreground">Admin solutions:</strong>
               <p className="text-muted-foreground">
-                When you send feedback while signed in, the administrator can reply with a fix or an explanation, and the reply arrives in your notifications.
+                When you send feedback while signed in, the administrator can reply with a fix or an explanation. The reply appears once, in a message when you next open a page, and closes after ten seconds or when you close it.
               </p>
             </div>
           </div>

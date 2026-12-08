@@ -33,7 +33,6 @@ export const NOINDEX_PATH_PREFIXES = [
   "/dashboard",
   "/account",
   "/files",
-  "/notifications",
   "/notes",
   "/search",
   "/certificate",

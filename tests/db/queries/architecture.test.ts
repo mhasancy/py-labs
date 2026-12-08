@@ -44,7 +44,7 @@ describe("query domain architecture", () => {
     }
   });
   it("keeps all authority domains on primary helpers", () => {
-    for (const domain of ["auth", "sessions", "user-record", "users", "files", "certificates", "notifications"]) {
+    for (const domain of ["auth", "sessions", "user-record", "users", "files", "certificates", "messages"]) {
       expect(readFileSync(resolve(`src/db/queries/${domain}.ts`), "utf8")).not.toMatch(/\b(?:getReadDb|rawReadAll|rawReadGet)\b/);
     }
   });
