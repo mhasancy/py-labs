@@ -129,7 +129,7 @@ function AchievementCard({
           </div>
         ) : null}
         {achievement.code === "final-exam" && earned ? (
-          <ButtonLink href="/certificate" size="sm" variant="outline" className="mt-3 w-fit" data-testid="link-badge-certificate">
+          <ButtonLink href="/certificates" size="sm" variant="outline" className="mt-3 w-fit" data-testid="link-badge-certificate">
             <Award aria-hidden="true" /> View certificate
           </ButtonLink>
         ) : null}
@@ -182,7 +182,7 @@ export default async function AchievementsPage() {
               <ButtonLink href="/signin?next=/achievements">
                 <Pointer /> Sign in to track progress
               </ButtonLink>
-              <ButtonLink href="/certificate" variant="outline">
+              <ButtonLink href="/certificates" variant="outline">
                 <Award aria-hidden="true" /> Certificate
               </ButtonLink>
             </>
@@ -250,7 +250,7 @@ export default async function AchievementsPage() {
         title="Achievements"
         lede={`Each badge marks a piece of the learning you have done. ${NO_XP_NOTE}`}
         actions={
-          <ButtonLink href="/certificate" variant="outline" size="sm">
+          <ButtonLink href="/certificates" variant="outline" size="sm">
             <Award aria-hidden="true" /> Course certificate
           </ButtonLink>
         }

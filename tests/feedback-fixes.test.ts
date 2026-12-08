@@ -103,7 +103,7 @@ describe("feedback fixes regression test suite", () => {
 
   it("verifies nav icons are distinct and courses have an icon (#34)", async () => {
     const items = await import("../src/components/shell/nav-items");
-    const all = [...items.PRIMARY_NAV, ...items.MORE_NAV, ...items.PROFILE_NAV, ...items.PROFILE_EXTRA_NAV, items.ADMIN_NAV, items.DOCS_NAV];
+    const all = [...items.PRIMARY_NAV, ...items.MORE_NAV, ...items.PROFILE_NAV, ...items.PROFILE_EXTRA_NAV, items.ADMIN_NAV, items.GUIDE_NAV];
     expect(new Set(all.map((item) => item.icon)).size).toBe(all.length);
     expect(items.PRIMARY_NAV[0]).toMatchObject({ href: "/courses", label: "Courses", icon: "courses" });
     const icons = fs.readFileSync(path.resolve(__dirname, "../src/components/shell/nav-icon.tsx"), "utf-8");

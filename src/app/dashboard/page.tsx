@@ -3,7 +3,7 @@ import { ActivityHeatmap } from "@/components/dashboard/activity-heatmap";
 import { RecentQuizAttempts } from "@/components/dashboard/recent-quiz-attempts";
 import { DashboardSectionSkeleton } from "@/components/dashboard/section-skeleton";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
-import { lessonHref } from "@/lib/lesson-url";
+import { pathForLesson, pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Award, NotebookPen, Trophy } from "lucide-react";
@@ -13,7 +13,7 @@ import { Minimap, Pointer, StatStrip } from "@/components/run-it";
 import { COURSES, STATS, courseModules, getLesson, getModule } from "@/content";
 import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
-import { certificateHref, finalExamHref } from "@/lib/course-url";
+import { CERTIFICATES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import {
   dailyGoalProgress,
@@ -121,7 +121,7 @@ export default async function DashboardPage() {
               <ButtonLink href="/notes" variant="ghost" size="sm" data-testid="link-header-notes">
                 <NotebookPen aria-hidden="true" /> Your notes
               </ButtonLink>
-              <ButtonLink href="/certificate" variant="ghost" size="sm" data-testid="link-header-certificate">
+              <ButtonLink href={CERTIFICATES_PATH} variant="ghost" size="sm" data-testid="link-header-certificate">
                 <Award aria-hidden="true" /> {certificateReady ? "View certificate" : "Certificate"}
               </ButtonLink>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm" data-testid="link-header-leaderboard">
@@ -158,7 +158,7 @@ export default async function DashboardPage() {
                 </p>
                 <h2 className="mt-1 text-page">{nextLesson.title}</h2>
                 <p className="mt-2 max-w-2xl text-base lg:line-clamp-2">{nextLesson.summary}</p>
-                <ButtonLink href={lessonHref(nextLesson.id)} variant="inverse" className="mt-block">
+                <ButtonLink href={pathForLesson(nextLesson.id)} variant="inverse" className="mt-block">
                   <Pointer /> {isNew ? "Start your first lesson" : "Continue lesson"}
                 </ButtonLink>
               </>
@@ -257,9 +257,9 @@ export default async function DashboardPage() {
               {weakAreas.map((area) => {
                 const href =
                   area.scope === "lesson"
-                    ? `/quiz/${area.targetId}`
+                    ? pathForLessonQuiz(area.targetId)
                     : area.scope === "module"
-                      ? `/exam/module/${area.targetId}`
+                      ? pathForModuleExam(area.targetId)
                       : finalAttemptHref(area.targetId);
                 return (
                   <li key={area.key} className="flex items-center gap-3 py-1">
@@ -300,7 +300,7 @@ export default async function DashboardPage() {
                   return (
                     <li key={courseModule.id} className="border-t border-border-subtle">
                       <Link
-                        href={`/module/${courseModule.id}`}
+                        href={moduleHref(item.id, courseModule.id)}
                         className="row-link grid min-h-13 grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 py-2 hover:bg-muted"
                       >
                         <Minimap

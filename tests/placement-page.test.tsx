@@ -1,5 +1,5 @@
 /**
- * Placement exam page (/exam/placement/[courseId]), an optional skill check, and
+ * Placement exam page (/quizzes/[course]/placement-exam), an optional skill check, and
  * the "builds on" card on /course/[courseId], with Foundations and Practical
  * Python marked released through a content mock. Every course is open: there is
  * no unlock decision. Session and progress queries are stubbed; this file only
@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
   redirect: (path: string) => {
+    throw new Error(`REDIRECT:${path}`);
+  },
+  permanentRedirect: (path: string) => {
     throw new Error(`REDIRECT:${path}`);
   },
 }));
@@ -71,8 +74,9 @@ function inspect(node: unknown): Tree {
 }
 
 async function placement(courseId: string) {
-  const { default: PlacementExamPage } = await import("@/app/exam/placement/[courseId]/page");
-  return inspect(await PlacementExamPage({ params: Promise.resolve({ courseId }) }));
+  const { default: PlacementExamPage } = await import("@/app/quizzes/[course]/placement-exam/page");
+  const { courseSlug } = await import("@/lib/course-url");
+  return inspect(await PlacementExamPage({ params: Promise.resolve({ course: courseSlug(courseId) }) }));
 }
 
 const runnerOf = (tree: Tree) => tree.elements.find((props) => props.scope === "final" && "targetId" in props)!;
@@ -95,7 +99,7 @@ describe("placement exam page", () => {
     const runner = runnerOf(tree);
     expect(runner.targetId).toBe("python-foundations-v1:placement");
     expect(runner.signedIn).toBe(false);
-    expect(runner.signInHref).toBe(`/signin?next=${encodeURIComponent("/exam/placement/python-foundations-v1")}`);
+    expect(runner.signInHref).toBe(`/signin?next=${encodeURIComponent("/quizzes/python-foundations/placement-exam")}`);
     expect(tree.text).toContain("Practical Python");
     expect(tree.text).toContain("no XP and no certificate");
   });
@@ -120,14 +124,15 @@ describe("placement exam page", () => {
     state.user = { id: 1 };
     const tree = await placement("python-foundations-v1");
     expect(tree.elements.some((props) => props["data-testid"] === "placement-next-course")).toBe(true);
-    expect(tree.elements.some((props) => props.href === "/course/practical-python-v1")).toBe(true);
+    expect(tree.elements.some((props) => props.href === "/courses/practical-python")).toBe(true);
   });
 });
 
 describe("builds-on course card", () => {
   async function coursePage(courseId: string) {
-    const { default: CoursePage } = await import("@/app/course/[courseId]/page");
-    return inspect(await CoursePage({ params: Promise.resolve({ courseId }) }));
+    const { default: CoursePage } = await import("@/app/courses/[course]/page");
+    const { courseSlug } = await import("@/lib/course-url");
+    return inspect(await CoursePage({ params: Promise.resolve({ course: courseSlug(courseId) }) }));
   }
   const buildsOnCard = (tree: Tree) => tree.elements.some((props) => props["data-testid"] === "course-builds-on");
   const lockedCard = (tree: Tree) => tree.elements.some((props) => props["data-testid"] === "course-locked");
@@ -136,7 +141,7 @@ describe("builds-on course card", () => {
     const tree = await coursePage("practical-python-v1");
     expect(buildsOnCard(tree)).toBe(true);
     expect(lockedCard(tree)).toBe(false);
-    expect(tree.elements.some((props) => props.href === "/exam/placement/python-foundations-v1")).toBe(true);
+    expect(tree.elements.some((props) => props.href === "/quizzes/python-foundations/placement-exam")).toBe(true);
   });
 
   it("never shows it on a course without a prerequisite", async () => {

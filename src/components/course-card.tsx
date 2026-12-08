@@ -3,6 +3,7 @@ import Link from "@/components/link";
 import { Minimap, Pointer } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
 import { formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
+import { moduleHref } from "@/lib/course-url";
 import type { ProgressSnapshot } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +78,7 @@ export function CourseCard({
           {modules.map((unit) => (
             <li key={unit.id} className="sheet-line">
               <Link
-                href={`/module/${unit.id}`}
+                href={moduleHref(course.id, unit.id)}
                 className="sheet-row"
               >
                 <span className="sheet-row-title">

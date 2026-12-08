@@ -59,15 +59,17 @@ describe("answer-key boundary for guest pages", { timeout: 30_000 }, () => {
   it(
     "renders lesson what-is-python for a guest without answer keys or exercise solutions",
     async () => {
-      const { default: LessonPage } = await import("@/app/lesson/[id]/page");
-      const page = (await LessonPage({ params: Promise.resolve({ id: "what-is-python" }) })) as ReactElement;
+      const { default: LessonPage } = await import("@/app/courses/[course]/[module]/[lesson]/page");
+      const [course, module, lesson] = (await import("@/lib/routes")).pathForLesson("what-is-python").split("/").slice(2);
+      const page = (await LessonPage({ params: Promise.resolve({ course, module, lesson }) })) as ReactElement;
       expect(leaksIn(page)).toEqual([]);
     },
   );
 
   it("renders the for-loop quiz, which has every question kind, without keys or authored line order", async () => {
-    const { default: QuizPage } = await import("@/app/quiz/[lessonId]/page");
-    const page = (await QuizPage({ params: Promise.resolve({ lessonId: "for-loop" }) })) as ReactElement;
+    const { default: QuizPage } = await import("@/app/quizzes/[course]/[module]/[lesson]/page");
+    const [course, module, lesson] = (await import("@/lib/routes")).pathForLessonQuiz("for-loop").split("/").slice(2);
+    const page = (await QuizPage({ params: Promise.resolve({ course, module, lesson }) })) as ReactElement;
     expect(leaksIn(page)).toEqual([]);
   });
 

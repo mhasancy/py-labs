@@ -128,7 +128,7 @@ test.describe("embedding", () => {
       `<!doctype html><html><body style="margin:0">
          <iframe
            id="frame"
-           src="${new URL("/course/python-foundations-v1", baseURL).toString()}"
+           src="${new URL("/courses/python-foundations", baseURL).toString()}"
            sandbox="allow-scripts allow-forms allow-popups"
            style="width:100%;height:100vh;border:0"></iframe>
        </body></html>`,

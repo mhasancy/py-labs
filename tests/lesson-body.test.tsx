@@ -180,11 +180,11 @@ describe("lesson activities", () => {
     const outro = (cheatRows: { code: string; note: string }[], hasCheatSheet: boolean) =>
       renderToStaticMarkup(
         <LessonOutro
-          lessonId="what-is-python"
-          moduleId="basics"
+          quizHref="/quizzes/python-foundations/basics/introduction-to-python"
+          labHref="/labs/python-foundations/basics/introduction-to-python"
+          cheatSheetHref={hasCheatSheet ? "/cheatsheets/python-foundations/basics" : undefined}
           quizCount={12}
           labTasks={7}
-          hasCheatSheet={hasCheatSheet}
           cheatRows={cheatRows}
           extras={{ docs: [{ label: "print()", url: "https://docs.python.org/3/library/functions.html#print" }, { label: "The Python Tutorial", url: "https://docs.python.org/3/tutorial/" }] }}
           references={[{ label: "print()", url: "/reference/builtins/builtin-print" }]}
@@ -198,7 +198,7 @@ describe("lesson activities", () => {
     expect(withRows.indexOf("Spaced review")).toBeLessThan(withRows.indexOf("This lesson at a glance"));
     expect(withRows.match(/>print\(\)</g)).toHaveLength(1);
     expect(withRows).toContain("The Python Tutorial");
-    expect(outro([], true)).toContain('href="/cheatsheet/basics"');
+    expect(outro([], true)).toContain('href="/cheatsheets/python-foundations/basics"');
     const none = outro([], false);
     expect(none).toContain("lg:grid-cols-3");
     expect(none).not.toContain("Cheat sheet");

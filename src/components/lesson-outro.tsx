@@ -12,8 +12,6 @@ import { CircleCheck, ExternalLink, FlaskConical, Layers, ListChecks, ScrollText
 import type { LessonExtras, LessonReference } from "@/content";
 import { Pointer } from "@/components/run-it/section-head";
 import { ButtonLink } from "@/components/ui";
-import { labModuleHref } from "@/lib/course-url";
-import { labLessonHref } from "@/lib/lab-tasks";
 import type { CheatRow } from "@/lib/lesson-cheat-sheet";
 import { LessonCheatSheet } from "@/components/lesson/cheat-sheet-button";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
@@ -24,7 +22,7 @@ import { XP_RULES } from "@/lib/xp/rules";
  * (QUIZ_COMPLETED_LESSONS): passing its quiz completes it, so the panel
  * points there instead of offering a complete button. Static, no learner data.
  */
-function QuizCompletesLesson({ lessonId }: { lessonId: string }) {
+function QuizCompletesLesson({ quizHref }: { quizHref: string }) {
   return (
     <div className="rounded-lg border border-border p-panel" data-testid="lesson-quiz-completion-panel">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -34,7 +32,7 @@ function QuizCompletesLesson({ lessonId }: { lessonId: string }) {
             {`Score ${Math.round(FINAL_PASS_RATIO * 100)}% or more on the lesson quiz to mark it complete (+${XP_RULES.lessonComplete} XP).`}
           </p>
         </div>
-        <ButtonLink href={`/quiz/${lessonId}`}>
+        <ButtonLink href={quizHref}>
           <CircleCheck size={16} aria-hidden="true" />
           Complete with the quiz
         </ButtonLink>
@@ -47,25 +45,28 @@ const h2 = "text-title text-foreground";
 const lead = "measure mt-1.5 text-base text-muted-foreground";
 
 export function LessonOutro({
-  lessonId,
-  moduleId,
+  quizHref,
+  labHref,
+  cheatSheetHref,
   quizCount,
   quizBest,
   labTasks,
-  hasCheatSheet,
   cheatRows = [],
   completion,
   extras,
   references,
 }: {
-  lessonId: string;
-  moduleId: string;
+  /** This lesson's quiz page. */
+  quizHref: string;
+  /** This lesson's Lab page, or the module Lab when the lesson has no tasks of its own. */
+  labHref: string;
+  /** The module cheat sheet page, when the module has one. */
+  cheatSheetHref?: string;
   quizCount: number;
   /** The learner's best lesson-quiz score, when signed in and attempted. */
   quizBest?: { best: number; total: number } | null;
   /** Lab tasks written for this lesson; 0 sends the learner to the module Lab. */
   labTasks: number;
-  hasCheatSheet: boolean;
   /** This lesson's own cheat sheet (from its Syntax block); opens in a modal when present. */
   cheatRows?: CheatRow[];
   /** The client "mark lesson complete" panel, when the lesson tracks completion. */
@@ -77,7 +78,7 @@ export function LessonOutro({
   // An official doc with the same label as a reference entry (print() and print()) would show twice.
   const referenceLabels = new Set(references.map((reference) => reference.label));
   const docs = (extras?.docs ?? []).filter((doc) => !referenceLabels.has(doc.label));
-  const cheatCard = cheatRows.length > 0 || hasCheatSheet;
+  const cheatCard = cheatRows.length > 0 || Boolean(cheatSheetHref);
 
   return (
     <div className="mt-section space-y-section">
@@ -88,7 +89,7 @@ export function LessonOutro({
           </h2>
           <p className={lead}>The quiz and the Lab live on their own pages, so this lesson stays about learning.</p>
         </div>
-        {completion ?? <QuizCompletesLesson lessonId={lessonId} />}
+        {completion ?? <QuizCompletesLesson quizHref={quizHref} />}
         <div className="grid grid-cols-1 gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3">
           <NextStep
             primary
@@ -100,7 +101,7 @@ export function LessonOutro({
                 ? `Your best is ${quizBest.best} of ${quizBest.total}. Retake the ${quizCount}-question quiz any time; only an improvement adds XP.`
                 : `${quizCount} questions, with an explanation after every answer. A finished attempt is marked on the server and earns XP.`
             }
-            href={`/quiz/${lessonId}`}
+            href={quizHref}
             cta={quizBest ? "Retake the quiz" : "Take the lesson quiz"}
           />
           <NextStep
@@ -112,7 +113,7 @@ export function LessonOutro({
                 ? `${labTasks} ${labTasks === 1 ? "task" : "tasks"} on this lesson, from writing code to tracing it by hand. Practice only, no XP.`
                 : "Write and run code for this module. Practice only, no XP."
             }
-            href={labTasks > 0 ? labLessonHref(lessonId) : labModuleHref(moduleId)}
+            href={labHref}
             cta="Open the Lab"
           />
           <NextStep
@@ -136,9 +137,9 @@ export function LessonOutro({
               </p>
             </div>
             {cheatRows.length > 0 ? (
-              <LessonCheatSheet rows={cheatRows} moduleHref={hasCheatSheet ? `/cheatsheet/${moduleId}` : undefined} label="Open the cheat sheet" className="shrink-0" />
+              <LessonCheatSheet rows={cheatRows} moduleHref={cheatSheetHref} label="Open the cheat sheet" className="shrink-0" />
             ) : (
-              <ButtonLink href={`/cheatsheet/${moduleId}`} variant="outline" className="shrink-0">
+              <ButtonLink href={cheatSheetHref ?? "/cheatsheets"} variant="outline" className="shrink-0">
                 <ScrollText aria-hidden="true" /> Open the cheat sheet
               </ButtonLink>
             )}

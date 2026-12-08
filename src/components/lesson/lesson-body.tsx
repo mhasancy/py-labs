@@ -85,10 +85,13 @@ export function LessonBody({
   lesson,
   enriched,
   signedIn = false,
+  quizHref = "/quizzes",
 }: {
   lesson: LessonSummary;
   enriched: EnrichedContent;
   signedIn?: boolean;
+  /** This lesson's quiz page, for the link under the takeaways. */
+  quizHref?: string;
 }) {
   const sections = lessonSections(enriched);
   const shown = new Set(sections.map((section) => section.id));
@@ -116,7 +119,7 @@ export function LessonBody({
       {shown.has("quiz-booster") ? (
         <SelfCheckSection lessonId={lesson.id} signedIn={signedIn} questions={enriched.additional_quiz_questions!} />
       ) : null}
-      {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} /> : null}
+      {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} quizHref={quizHref} /> : null}
       {shown.has("faq") ? <FaqSection items={enriched.faq} /> : null}
       {shown.has("deep-dive") ? <DeepDiveSection parts={deepDiveParts(enriched)} /> : null}
       </div>

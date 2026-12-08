@@ -42,9 +42,6 @@ export function parseLabTaskId(id: string): { lessonId: string; taskId: string }
   return { lessonId, taskId };
 }
 
-/** The Lab page of one lesson. */
-export const labLessonHref = (lessonId: string) => `/lab/${lessonId}`;
-
 /* ----------------------------------------------------------------- output */
 
 /** Line endings, trailing spaces and a trailing newline are not a difference. Matches the browser checks. */

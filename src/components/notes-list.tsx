@@ -7,6 +7,7 @@ import { ButtonLink, EmptyState, Input } from "@/components/ui";
 type NoteListItem = {
   id: number;
   lessonId: string;
+  href: string;
   title: string;
   body: string;
   updatedAt: number;
@@ -17,7 +18,6 @@ type NotesListProps = {
 };
 
 import { formatDateTime } from "@/lib/date";
-import { lessonHref } from "@/lib/lesson-url";
 
 const formatDate = (stamp: number) => formatDateTime(stamp);
 
@@ -58,7 +58,7 @@ export function NotesList({ notes }: NotesListProps) {
           {filteredNotes.map((note) => (
             <li key={note.id} className="border-t border-border-subtle first:border-t-0">
               <Link
-                href={lessonHref(note.lessonId)}
+                href={note.href}
                 className="row-link block py-3 hover:bg-muted"
                 data-testid={`link-note-${note.id}`}
               >

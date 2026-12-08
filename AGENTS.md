@@ -129,6 +129,13 @@ The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deplo
 - Read the scroll with `useScrollFrame` (read, then return the writes), set a scroll-driven custom property on the element that uses it, and never make `body` or `html` the subject of `:has()`. A page at rest asks for no animation frames.
 - A UI change is finished when it meets docs/DESIGN_SYSTEM.md ("Definition of done"): the rule tests, `pnpm audit:ui` on the changed pages with no new FAIL, both themes at 1366x610 and 390x844, and, for a browse page, the taste gate. Findings listed there as deliberate are not work to do.
 
+## URLs
+
+- Every page address starts with its section and names the course without a version (2026-12-07): `/courses/{course}/{module}/{lesson}`, `/labs/...`, `/quizzes/...` (lesson quiz, `{module}/exam`, `final-exam`, `placement-exam`), `/cheatsheets/{course}/{module}`, `/certificates/{course}`, `/guide`. Build them only with `src/lib/course-url.ts` (pure, safe in client components) or `src/lib/routes.ts` (server only, looks up the course of a lesson or module). Client components never import `routes.ts` or the curriculum: the server page passes hrefs as props, or the component reads `usePathname()`.
+- Stored ids never change: course ids keep their `-v1`, and quiz targets, XP keys and certificate rows keep their ids. `/certificate/verify/{id}` is printed on certificates and never moves.
+- Pre-2026-12-07 singular addresses answer only from a small `route.ts` 308 handler in their old folder (`src/lib/legacy-routes.ts`), never from a growing `next.config.ts` list. `tests/legacy-paths.test.ts` fails on a new link to an old path; `exam`, `final-exam` and `placement-exam` stay reserved segments.
+- Labs appear only in the Lab section. A module page links to its module Lab and quizzes and hosts no Lab; every lesson has Read, Lab and Quiz pages joined by `LessonSwitch`.
+
 ## Icons and punctuation (notice for all AI agents)
 
 - Never use the lucide `Sparkles` icon (the AI-sparkle glyph), or any similar sparkle/stars/magic-wand SVG, anywhere in the UI, content or docs. It reads as generic AI decoration. Pick the icon that names the thing: `Rocket` for new features, `Zap` for XP, `Target` for challenges, `Layers` for tiers or flashcards, `GraduationCap` for beginner level, `Search` for lookups, and so on.

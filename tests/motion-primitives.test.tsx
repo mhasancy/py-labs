@@ -74,7 +74,7 @@ describe("server HTML holds the final state", () => {
         <Counter value={1875} />
         <CheckDraw checked />
         <Magnetic>
-          <a href="/lesson/what-is-python">Start lesson one</a>
+          <a href="/courses/python-foundations/basics/introduction-to-python">Start lesson one</a>
         </Magnetic>
       </>,
     );
@@ -85,7 +85,7 @@ describe("server HTML holds the final state", () => {
     expect(html).toContain('data-checked="true"');
     // Pointer effects are off until the client knows it has a fine pointer.
     expect(html).toContain('data-magnetic="off"');
-    expect(html).toContain('href="/lesson/what-is-python"');
+    expect(html).toContain('href="/courses/python-foundations/basics/introduction-to-python"');
   });
 });
 

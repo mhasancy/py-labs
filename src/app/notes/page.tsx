@@ -4,6 +4,7 @@ import { PageHero } from "@/components/run-it";
 import { NotesList } from "@/components/notes-list";
 import { getLesson } from "@/content";
 import { listNotes } from "@/db/queries/learning";
+import { pathForLesson } from "@/lib/routes";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function NotesPage() {
   const notes = (await listNotes(user.id)).map((note) => ({
     id: note.id,
     lessonId: note.lessonId,
+    href: pathForLesson(note.lessonId),
     title: getLesson(note.lessonId)?.title ?? note.lessonId,
     body: note.body,
     updatedAt: note.updatedAt,
