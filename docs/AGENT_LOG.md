@@ -37,6 +37,7 @@ Template:
 - **Risks:** The dock row, the dialog and the Notes page have not been looked at in a browser. The updated e2e notes test has not run. Reverting past this change leaves `module:`, `course:` and `general` rows that the old Notes page would show under their raw keys.
 - **Rollback:** `git revert` the Phase 7 commit; stored notes are untouched.
 - **CI fix:** `tests/skeletons.test.ts` still looked for `docs/loading.tsx` after the Phase 1d rename; it now checks `guide`. Evidence: the `verify` check on PR 77.
+- **CI fix 2:** new high advisory GHSA-w3gc-668g-rf8f; the `cross-spawn` override moves from 7.1.0 to 7.1.1 (dev tooling only; `pnpm-workspace.yaml`, lockfile). Rollback: revert that commit. Evidence: the `verify` check on PR 77.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-08 Phase 7](TESTING_EVIDENCE.md).
 
 ## 2026-12-08: Phase 6, one-time messages replace notifications
