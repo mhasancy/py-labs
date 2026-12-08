@@ -37,7 +37,8 @@ overrides:
   # Audit 2026-12-02 (critical/high, build and test tooling only): cross-spawn
   # GHSA command injection on Windows (via @opennextjs/aws), ws pong DoS
   # GHSA-37g9-w4hg-h9qr (via wrangler/miniflare and vitest browser).
-  cross-spawn@>=7.0.0 <7.1.0: "7.1.0"
+  # GHSA-w3gc-668g-rf8f (2026-12-08): 7.1.0 is vulnerable too; 7.1.1 is the first fix.
+  cross-spawn@>=7.0.0 <7.1.1: "7.1.1"
   ws@>=8.0.0 <8.23.0: "8.23.0"
   # Audit 2026-12-02 (moderate/low, SBOM tooling only): fast-uri host, scheme and
   # path confusion GHSA-hrr3-gc8f-f4qj, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr,
