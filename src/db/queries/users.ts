@@ -24,6 +24,7 @@ export function toAuthUser(user: User): AuthUser {
     school: user.school ?? null,
     dailyGoal: user.dailyGoal ?? 2,
     createdAt: user.createdAt,
+    pendingMessages: user.pendingMessages ?? 0,
   };
 }
 

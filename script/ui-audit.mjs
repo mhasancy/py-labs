@@ -34,9 +34,9 @@ const PUBLIC = ["/", "/courses", "/courses/python-foundations", "/courses/python
   "/playground", "/labs", "/labs/python-foundations/flow/for-loop", "/labs/python-foundations/basics", "/cheatsheets", "/cheatsheets/python-foundations/basics", "/reference", "/reference/builtin",
   "/reference/builtin/builtin-abs", "/guide", "/quizzes", "/quizzes/python-foundations/final-exam", "/quizzes/python-foundations/basics/exam", "/leaderboard", "/search?q=list",
   "/signin", "/signup", "/forgot", "/privacy", "/terms", "/certificate/verify", "/no-such-page"];
-const SIGNED_IN = ["/", "/dashboard", "/account", "/achievements", "/xp", "/certificates", "/notes", "/files", "/review", "/flashcards", "/notifications",
+const SIGNED_IN = ["/", "/dashboard", "/account", "/achievements", "/xp", "/certificates", "/notes", "/files", "/review", "/flashcards",
   "/courses/python-foundations/basics/first-program", "/labs/python-foundations/flow/for-loop", "/quizzes/python-foundations/basics/first-program", "/playground"];
-const ADMIN = ["/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications", "/admin/recovery", "/admin/reports", "/admin/activity"];
+const ADMIN = ["/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/recovery", "/admin/reports", "/admin/activity"];
 
 function serve() {
   const data = mkdtempSync(join(tmpdir(), "pylabs-ui-audit-"));

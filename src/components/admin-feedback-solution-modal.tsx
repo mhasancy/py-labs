@@ -12,9 +12,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui";
-import { adminSendFeedbackSolutionAction } from "@/app/actions/notifications";
+import { adminReplyToFeedback } from "@/app/actions/admin";
+import { MESSAGE_MAX_LENGTH } from "@/lib/message-validation";
 
 type AdminFeedbackSolutionModalProps = {
+  feedbackId: number;
   userId: number;
   userName: string | null;
   userUsername: string | null;
@@ -22,6 +24,7 @@ type AdminFeedbackSolutionModalProps = {
 };
 
 export function AdminFeedbackSolutionModal({
+  feedbackId,
   userId,
   userName,
   userUsername,
@@ -38,13 +41,12 @@ export function AdminFeedbackSolutionModal({
     setSuccess(false);
 
     const formData = new FormData(e.currentTarget);
-    formData.set("userId", String(userId));
-    formData.set("feedbackMessage", feedbackMessage);
+    formData.set("feedbackId", String(feedbackId));
 
     startTransition(async () => {
-      const res = await adminSendFeedbackSolutionAction(formData);
+      const res = await adminReplyToFeedback(formData);
       if (!res.ok) {
-        setError(res.error ?? "Failed to send solution");
+        setError(res.message ?? "The reply could not be sent.");
       } else {
         setSuccess(true);
         setTimeout(() => {
@@ -58,7 +60,7 @@ export function AdminFeedbackSolutionModal({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" title="Reply to this learner" data-testid={`btn-reply-feedback-${userId}`}>
+        <Button type="button" variant="outline" size="sm" title="Reply to this learner" data-testid={`btn-reply-feedback-${feedbackId}`}>
           <Send aria-hidden="true" />
           <span>Reply</span>
         </Button>
@@ -67,7 +69,7 @@ export function AdminFeedbackSolutionModal({
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Reply to {userName ?? "this learner"}</DialogTitle>
-          <DialogDescription>They receive it as a notification inside PyLabs.</DialogDescription>
+          <DialogDescription>They see it once, in a message on their next page in PyLabs. Plain text only.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-1 rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">
@@ -82,9 +84,10 @@ export function AdminFeedbackSolutionModal({
             </label>
             <textarea
               id="admin-feedback-reply"
-              name="solutionMessage"
+              name="body"
               rows={6}
               required
+              maxLength={MESSAGE_MAX_LENGTH}
               placeholder="Explain the fix, resolution, or instructions for this learner..."
               defaultValue={`Hi ${userName?.split(" ")[0] ?? "there"},\n\nWe have resolved the issue you reported. Please try again, and feel free to let us know if you need any more help!`}
               className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"

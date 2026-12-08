@@ -25,9 +25,6 @@ const TABLE_ORDER = [
   "security_questions",
   "feedback",
   "leaderboard_overrides",
-  "notifications",
-  "notification_reads",
-  "notification_dismissals",
 ] as const;
 
 const { values, positionals } = parseArgs({
@@ -121,10 +118,6 @@ try {
   const targetTables = tableNames(target);
   if (sourceTables.has("storage_usage_ledger") || sourceTables.has("issued_assessment_attempts")) {
     throw new Error("This converter accepts pre-hardening databases only. Preserve a complete hardened database with script/backup-sqlite.ts or native `wrangler d1 export`; do not omit its issuance and storage ledgers.");
-  }
-  if (sourceTables.has("notifications")) {
-    source.exec(`UPDATE notifications SET version=NULL WHERE version IS NOT NULL
-      AND id NOT IN (SELECT MIN(id) FROM notifications WHERE version IS NOT NULL GROUP BY version)`);
   }
 
   const lines = [

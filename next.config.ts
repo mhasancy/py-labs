@@ -85,6 +85,12 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        // Notifications were replaced by one-time messages (2026-12-07); there is no inbox page.
+        source: "/notifications",
+        destination: "/dashboard",
+        permanent: false,
+      },
+      {
         source: "/saved",
         destination: "/dashboard",
         permanent: false,

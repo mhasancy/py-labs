@@ -2,7 +2,7 @@
 import "server-only";
 import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
 import { quizAttempts, lessonProgress, files, users, fileShares, exerciseAttempts, activity, sessions, feedback } from "@/db/schema";
-import { eq, desc, and, count } from "drizzle-orm";
+import { eq, desc, and, count, sql } from "drizzle-orm";
 import { invalidateLeaderboardCache, xpForUser, streakForUser, progressSnapshot, dailyGoalProgress, activityHeatmap } from "./analytics";
 import { now, DAY } from "./shared";
 import { getUserById, toAuthUser } from "./users";
@@ -403,6 +403,9 @@ export type AdminFeedbackItem = {
   userUsername: string | null;
   message: string;
   createdAt: number;
+  /** The latest one-time message replying to it (migration 0037), and when the learner saw it. */
+  replySentAt: number | null;
+  replySeenAt: number | null;
 };
 
 export async function adminFeedbackList(limit = 100): Promise<AdminFeedbackItem[]> {
@@ -414,6 +417,8 @@ export async function adminFeedbackList(limit = 100): Promise<AdminFeedbackItem[
       userUsername: users.username,
       message: feedback.message,
       createdAt: feedback.createdAt,
+      replySentAt: sql<number | null>`(SELECT MAX(created_at) FROM user_messages WHERE feedback_id = ${feedback.id})`,
+      replySeenAt: sql<number | null>`(SELECT shown_at FROM user_messages WHERE feedback_id = ${feedback.id} ORDER BY id DESC LIMIT 1)`,
     })
     .from(feedback)
     .leftJoin(users, eq(feedback.userId, users.id))

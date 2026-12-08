@@ -17,15 +17,3 @@ test("feedback is keyboard reachable, labelled and returns focus on Escape", asy
   await expect(message).toHaveValue("A draft should survive closing the panel.");
 });
 
-test("notification filters expose their selected state to keyboard users", async ({ page }) => {
-  await page.goto("/notifications");
-  const unread = page.getByTestId("tab-filter-unread");
-  await unread.focus();
-  await page.keyboard.press("Enter");
-  await expect(unread).toHaveAttribute("aria-pressed", "true");
-  const all = page.getByTestId("tab-filter-all");
-  await all.focus();
-  await page.keyboard.press("Enter");
-  await expect(all).toHaveAttribute("aria-pressed", "true");
-  await expect(unread).toHaveAttribute("aria-pressed", "false");
-});

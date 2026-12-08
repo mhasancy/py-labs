@@ -959,14 +959,12 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     const opsPages: Record<string, () => Promise<{ default: () => Promise<unknown> }>> = {
       feedback: () => import("@/app/admin/feedback/page"),
       files: () => import("@/app/admin/files/page"),
-      notifications: () => import("@/app/admin/notifications/page"),
       recovery: () => import("@/app/admin/recovery/page"),
       reports: () => import("@/app/admin/reports/page"),
     };
     it.each([
       ["feedback", "admin-feedback-title"],
       ["files", "admin-files-title"],
-      ["notifications", "admin-notifications-title"],
       ["recovery", "admin-recovery-title"],
       ["reports", "admin-reports-title"],
     ])("opens /admin/%s with the one page head for the administrator", async (route, heroId) => {

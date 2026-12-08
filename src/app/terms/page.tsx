@@ -168,7 +168,7 @@ export default function TermsPage() {
 
       <LegalSection {...section(7)} lede="How updates to our terms are communicated:">
         <p className="max-w-3xl text-base text-muted-foreground">
-          We may revise these Terms periodically. When meaningful updates occur, we will notify learners through our in-app notification center and update the &quot;Last updated&quot; timestamp at the top of this document. Continued use of PyLabs following published changes constitutes agreement to the modified terms.
+          We may revise these Terms periodically. When meaningful updates occur, we will tell signed-in learners in a one-time message in PyLabs and update the &quot;Last updated&quot; timestamp at the top of this document. Continued use of PyLabs following published changes constitutes agreement to the modified terms.
         </p>
       </LegalSection>
 

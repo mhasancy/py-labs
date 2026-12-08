@@ -12,7 +12,7 @@ for(const name of readdirSync("migrations").filter(name=>/^000[1-6]_.*\.sql$/.te
 afterAll(()=>rmSync(directory,{recursive:true,force:true}));
 
 describe("WAL-safe validated database migration and full backup",()=>{
- it("exports committed WAL rows and preserves later notifications and leaderboard overrides",()=>{
+ it("exports committed WAL rows, preserves leaderboard overrides and leaves notifications behind",()=>{
   const sourcePath=join(directory,"legacy.db"),outputPath=join(directory,"import.sql");
   const source=new Database(sourcePath);source.pragma("journal_mode=WAL");source.pragma("wal_autocheckpoint=0");applyLocalMigrations(source,legacyMigrations);source.pragma("wal_checkpoint(TRUNCATE)");
   try {
@@ -21,9 +21,7 @@ describe("WAL-safe validated database migration and full backup",()=>{
     INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(1,'what-is-python','basics',1,0,0);
     INSERT INTO exercise_attempts(user_id,lesson_id,passed,hints_used,code,created_at) VALUES(1,'what-is-python',1,0,'print(1)',0);
     INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at) VALUES(1,'final','all',9999,1,0,'[]',0);
-    INSERT INTO notifications(id,user_id,title,message,type,version,created_at) VALUES(1,NULL,'First','Message','update','duplicate-version',0),(2,NULL,'Second','Message','update','duplicate-version',1);
-    INSERT INTO notification_reads(notification_id,user_id,read_at) VALUES(2,1,1);
-    INSERT INTO notification_dismissals(notification_id,user_id,dismissed_at) VALUES(1,1,1);
+    INSERT INTO notifications(id,user_id,title,message,type,version,created_at) VALUES(1,NULL,'First','Message','update','duplicate-version',0);
     INSERT INTO leaderboard_overrides(user_id,included,updated_at) VALUES(1,0,1);
     INSERT INTO files(user_id,name,mime_type,size,storage_key,kind,created_at) VALUES(1,'notes.py','text/x-python',3,'legacy-key','code',0);`);
    execFileSync(process.execPath,["--import","tsx",resolve("script/import-sqlite.ts"),sourcePath,"--output",outputPath],{stdio:"pipe"});
@@ -34,10 +32,9 @@ describe("WAL-safe validated database migration and full backup",()=>{
    try {
     target.exec(generated);
     expect(target.prepare("SELECT name,email FROM users").all()).toEqual([{name:"WAL Learner",email:"unlinked-1@accounts.invalid"}]);
-    expect(target.prepare("SELECT COUNT(*) n FROM notifications").get()).toEqual({n:2});
-    expect(target.prepare("SELECT COUNT(*) n FROM notifications WHERE version IS NOT NULL").get()).toEqual({n:1});
-    expect(target.prepare("SELECT COUNT(*) n FROM notification_reads").get()).toEqual({n:1});
-    expect(target.prepare("SELECT COUNT(*) n FROM notification_dismissals").get()).toEqual({n:1});
+    // 0037 dropped notifications: an old database's notices are not carried over.
+    expect(generated).not.toMatch(/\bnotification/i);
+    expect(target.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'notification%'").get()).toEqual({n:0});
     expect(target.prepare("SELECT included FROM leaderboard_overrides").get()).toEqual({included:0});
     expect(target.prepare("SELECT passed,practice_completed FROM exercise_attempts").get()).toEqual({passed:0,practice_completed:1});
     // Since 0031 only the ledger writer pays XP; imported progress rows pay nothing.
@@ -47,7 +44,7 @@ describe("WAL-safe validated database migration and full backup",()=>{
     expect(target.pragma("foreign_key_check")).toEqual([]);
    } finally {target.close();}
    expect(source.prepare("SELECT email FROM users").get()).toEqual({email:"waluser@mahadi.net"});
-   expect(source.prepare("SELECT COUNT(*) n FROM notifications WHERE version IS NOT NULL").get()).toEqual({n:2});
+   expect(source.prepare("SELECT COUNT(*) n FROM notifications").get()).toEqual({n:1});
   } finally {source.close();}
  });
  it("keeps every hardened table in a complete local backup",()=>{

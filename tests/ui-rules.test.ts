@@ -37,7 +37,7 @@ describe("what a page downloads", () => {
 
   it("keeps server-sized modules out of client components, however deep the import", () => {
     const byName = new Map(code.map(file => [file.name, file]));
-    const heavy = new Set(["zod", "content/index.ts", "lib/version.ts", "lib/assessment-contract.ts", "lib/notification-validation.ts"]);
+    const heavy = new Set(["zod", "content/index.ts", "lib/version.ts", "lib/assessment-contract.ts"]);
     const resolve = (from: string, target: string) => {
       const base = target.startsWith("@/") ? target.slice(2) : target.startsWith(".") ? join(dirname(from), target).split(sep).join("/") : null;
       if (base === null) return target;
@@ -69,7 +69,7 @@ describe("what a page downloads", () => {
   });
 
   it("loads menus, popovers and dialogs of the shell on demand", () => {
-    const shell = ["app/layout.tsx", "components/shell/site-header.tsx", "components/shell/menus.tsx", "components/notification-bell.tsx",
+    const shell = ["app/layout.tsx", "components/shell/site-header.tsx", "components/shell/menus.tsx",
       "components/feedback-button.tsx", "components/font-size-control.tsx", "components/nav-tooltip.tsx", "components/ui.tsx"];
     const files = code.filter(file => shell.includes(file.name));
     expect(files.map(file => file.name).sort()).toEqual([...shell].sort());
@@ -102,7 +102,7 @@ describe("what a page does while it scrolls and rests", () => {
 
 describe("type and space", () => {
   // Home, the shell around it and the parts it shares stand as the owner approved them; the scale is taken from them.
-  const home = /^(?:app\/page|components\/(?:shell|home|flow)\/.*|components\/(?:home-logo-link|nav-xp-badge|nav-tooltip|ui\/dropdown-menu|search-typewriter|notification-bell-trigger|menu-triggers|dock-triggers|signup-benefits|python-code)|components\/run-it\/(?:section-head|code-window|minimap)|components\/ui\/button)\.tsx$/;
+  const home = /^(?:app\/page|components\/(?:shell|home|flow)\/.*|components\/(?:home-logo-link|nav-xp-badge|nav-tooltip|ui\/dropdown-menu|search-typewriter|menu-triggers|dock-triggers|signup-benefits|python-code)|components\/run-it\/(?:section-head|code-window|minimap)|components\/ui\/button)\.tsx$/;
   const pages = code.filter(file => !home.test(file.name)).filter(file => /^(?:app|components)\//.test(file.name) && file.name.endsWith(".tsx"));
   /** Every class written in a string of a component, with its variants cut off. */
   const classes = (file: { text: string }) => [...file.text.matchAll(/["`]([^"`\n]*)["`]/g)]
@@ -223,7 +223,7 @@ describe("hierarchy", () => {
     expect(find(code, /text-display/, ["app/page.tsx", "lib/utils.ts"])).toEqual([]);
   });
   it("stacks every page with one space between its sections", () => {
-    const own = /page-stack|page-full|page-gate|page-center|bench-wide|bench-fit|frame-xl|LegalPage|GuideClient|LabHub|QuizHub|NotificationsPageClient|LessonView|LessonPage|<article/;
+    const own = /page-stack|page-full|page-gate|page-center|bench-wide|bench-fit|frame-xl|LegalPage|GuideClient|LabHub|QuizHub|LessonView|LessonPage|<article/;
     expect(code.filter(file => /^app\/(?:.*\/)?page\.tsx$/.test(file.name) && !own.test(file.text)).map(file => file.name)).toEqual([]);
   });
 });

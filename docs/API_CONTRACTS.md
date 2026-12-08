@@ -4,7 +4,7 @@ The complete endpoint/export catalog and OpenAPI usage are in [API_REFERENCE.md]
 
 Server Actions use Next.js transport and are not stable, manually constructed REST URLs. Deploy their callers and server implementation together; learners with an old browser tab should refresh after this release. Identity comes from the HttpOnly session. A submitted user or resource ID is a lookup target, never proof of authorization. Each mutation also validates its domain inputs and permissions.
 
-Action results differ by module: learning actions generally return `{ ok, data?, message? }`, notifications return `{ ok, error? }`, and feedback returns `{ ok: true }` or `{ ok: false, error }`. Callers must inspect the result before displaying success. Redirects and unexpected failures retain Next.js framework behavior. If a request fails after a mutation may have committed, inspect the latest state before retrying unless the operation below explicitly supports a safe retry.
+Action results differ by module: learning actions generally return `{ ok, data?, message? }`, one-time messages return the claimed list, and feedback returns `{ ok: true }` or `{ ok: false, error }`. Callers must inspect the result before displaying success. Redirects and unexpected failures retain Next.js framework behavior. If a request fails after a mutation may have committed, inspect the latest state before retrying unless the operation below explicitly supports a safe retry.
 
 ## Authentication and recovery actions
 
@@ -73,16 +73,13 @@ Playground save/autosave returns committed file identity/version for the editor 
 
 The editor serializes saves with one coalesced successor, reads current draft/version at dispatch, and invalidates old document responses after a switch. This does not cancel a storage write already committed. A successful save marks same-tab Drive data dirty; any needed router refresh occurs only while `/files` is active, including cached back/forward restoration. The Playground is not refreshed, and cross-tab invalidation is not promised.
 
-## Feedback and notifications
+## Feedback and one-time messages
 
 | Action | Authorization and input | Contract |
 | --- | --- | --- |
 | `submitFeedback(message, screenshot?, clientMeta?)` | Optional current user; distributed IP/account limits and a durable global daily budget. | Message is 1–2,000 characters. An optional JPEG data URL is capped at 384 KiB decoded and 1,600 × 1,600 pixels; server processing strips metadata. Only redacted route and basic device/browser details are stored. Returns `{ ok: true }` or `{ ok: false, error }`. The caller preserves its draft on failure. |
-| `removeFeedback`, feedback reply actions | Administrator authorization; valid IDs and bounded reply fields. | Feedback removal is explicit. Replies are targeted notifications and do not expose the original diagnostic payload. Feedback is scheduled for deletion after 30 days; deleting an account erases its linked feedback. |
-| `markNotificationReadAction`, `clearNotificationAction` | Current user and a visible positive notification ID. | Database predicates enforce visibility; repeated acknowledgements are idempotent. The client commits its display state only after `{ ok: true }` and announces failures. |
-| `markAllNotificationsReadAction`, `clearAllNotificationsAction` | Current user. | Applies to that user's visible notifications. Total unread count is independent of the returned feed page. |
-| Administrator notification actions | Fresh administrator authorization; bounded title/message/recipient/type/link. | Links must be safe internal paths or HTTPS URLs without embedded credentials. Returns `{ ok, error? }`. |
-| `getLatestNotificationsAction()` | Current user, or an empty feed for a signed-out visitor. | Returns `{ notifications, unreadCount }`. A database refresh failure throws a generic error; clients retain the previous feed rather than displaying a false empty result. |
+| `removeFeedback`, `adminReplyToFeedback` | Fresh administrator authorization; valid feedback ID with a linked learner; body 1 to 2,000 plain-text characters. | Feedback removal is explicit. A reply is a one-time message to the feedback's author and marks the feedback resolved; the admin feedback list shows when it was seen. |
+| `claimMyMessages()` | Current user with waiting messages; `messages` budget. | Claims at most 5 messages, marking them shown in the same statement, and returns them. A signed-out visitor or a spent budget gets `[]`. Never polled. |
 
 ## Operational endpoints
 
