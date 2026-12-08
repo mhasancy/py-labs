@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
           </LegalBox>
           <LegalBox title="Security, telemetry and feedback">
             <LegalList>
-              <li>Hashed security question answers and optional SMS phone number for account recovery.</li>
+              <li>Hashed security question answers for account recovery. SMS phone recovery is paused: no new numbers are collected, and numbers saved earlier are kept until you delete your account.</li>
               <li>User-submitted feedback: message text, optional screenshot image, and device telemetry (OS, browser, screen resolution, viewport, IP, and page URL) retained for 30 days solely for debugging.</li>
               <li>Display &amp; accessibility preferences: text zoom level (global and per-page) stored in local browser storage and synced to your profile.</li>
               <li>Anonymous 7-day aggregate runtime crash counters (excludes learner code and stacks).</li>
@@ -216,7 +216,7 @@ export default function PrivacyPolicyPage() {
             <LegalList>
               <li><strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, static assets, and optional cookieless Web Analytics (performance beacon only, no advertising identifiers).</li>
               <li><strong>Google OAuth (Optional):</strong> Only when you choose to connect Google sign-in.</li>
-              <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs.</li>
+              <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs. Phone recovery is paused, so no numbers are sent to it now.</li>
               <li><strong>WhatsApp support:</strong> Directly handles learner inquiries when initiated.</li>
             </LegalList>
           </LegalBox>
