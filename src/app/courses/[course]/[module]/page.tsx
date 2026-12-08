@@ -31,6 +31,8 @@ import {
 } from "@/lib/course-url";
 import { moduleParams, requireModule } from "@/lib/routes";
 import { passesAt80 } from "@/lib/xp/rules";
+import { NoteScope } from "@/components/note-scope";
+import { moduleNoteKey } from "@/lib/note-context";
 
 export function generateStaticParams() {
   return moduleParams();
@@ -102,6 +104,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
 
   return (
     <div className="page-stack" data-course-tone={toneIndex}>
+      <NoteScope noteKey={moduleNoteKey(courseModule.id)} label={courseModule.title} />
       <PageHero
         id="module-title"
         ledeSize="lede"

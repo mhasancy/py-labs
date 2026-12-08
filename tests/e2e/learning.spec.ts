@@ -323,11 +323,9 @@ test("a note is saved against the lesson and found again in the notebook", async
   await signUp(page, uniqueUsername("notes"), GOOD_PASSWORD);
   await page.goto(LESSON);
 
-  const note = page.getByTestId("input-note");
-  await note.fill("sep changes what goes between printed values");
-  // The editor debounces, and blur forces the write, so this does not depend on
-  // the debounce delay.
-  await note.blur();
+  await page.getByTestId("button-notes").click();
+  await page.getByTestId("input-note").fill("sep changes what goes between printed values");
+  await page.getByTestId("button-save-note").click();
   await expect(page.getByTestId("text-note-status")).toHaveText("Saved");
 
   await page.goto("/notes");
@@ -340,6 +338,7 @@ test("a note is saved against the lesson and found again in the notebook", async
 
   // Reopening the lesson has to bring the note back with it.
   await page.goto(LESSON);
+  await page.getByTestId("button-notes").click();
   await expect(page.getByTestId("input-note")).toHaveValue(
     "sep changes what goes between printed values",
   );

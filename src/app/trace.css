@@ -858,11 +858,12 @@ input[type="range"] {
 }
 
 /* ---- Tool dock ------------------------------------------------------------
-   Text size, feedback and back to top. At the end of the page on small
+   Text size, notes, feedback and back to top. At the end of the page on small
    screens, so nothing floats over what a learner is reading or typing; in the
    right margin from desktop width. */
 .tool-dock {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -875,6 +876,7 @@ input[type="range"] {
     inset-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
     z-index: 40;
     flex-direction: column-reverse;
+    flex-wrap: nowrap;
     gap: 0.25rem;
     padding: 0;
   }

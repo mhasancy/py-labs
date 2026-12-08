@@ -501,7 +501,7 @@ Rollback for Phase 8: revert each part's PR. Migration 0038 only dropped an unus
 - [x] Phase 4 leaderboard every 4 hours
 - [x] Phase 5 up to 10 files, 25 MB in total per batch
 - [x] Phase 6 notifications and pre-ledger XP tables removed, one-time messages added
-- [ ] Phase 7 notes dock and modal
+- [x] Phase 7 notes dock and modal
 - [ ] Phase 8a server-call cuts S7, S8, S10, S11, S12
 - [ ] Phase 8b server-call cuts S3, S4, S5, S6, S9, S13
 - [ ] Phase 9 docs pass and review

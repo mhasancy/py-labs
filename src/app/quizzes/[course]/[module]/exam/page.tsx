@@ -10,6 +10,8 @@ import { finalExamHref, moduleExamHref, moduleHref, quizzesHref, QUIZZES_PATH } 
 import { moduleParams, requireModule } from "@/lib/routes";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
+import { NoteScope } from "@/components/note-scope";
+import { moduleNoteKey } from "@/lib/note-context";
 
 export function generateStaticParams() {
   return moduleParams();
@@ -62,6 +64,7 @@ export default async function ModuleExamPage({ params }: { params: Params }) {
 
   return (
     <div className="quiz-page page-stack">
+      <NoteScope noteKey={moduleNoteKey(courseModule.id)} label={courseModule.title} />
       <ExamBrief
         crumbs={
           <Crumbs

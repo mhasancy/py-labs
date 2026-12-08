@@ -15,6 +15,8 @@ import { releasedCourse } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
 import { certificateHref, courseHref, finalExamHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
 import { courseFromSlug } from "@/lib/routes";
+import { NoteScope } from "@/components/note-scope";
+import { courseNoteKey } from "@/lib/note-context";
 
 type Params = { params: Promise<{ course: string }> };
 
@@ -57,6 +59,7 @@ export default async function FinalExamPage({ params }: Params) {
 
   return (
     <div className="quiz-page page-stack">
+      <NoteScope noteKey={courseNoteKey(course.id)} label={course.name} />
       <ExamBrief
         crumbs={
           <Crumbs

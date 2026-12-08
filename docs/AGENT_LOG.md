@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-08: Phase 7, notes dock and modal, on the merged Phase 1 to 6 branch
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/nav-cleanup-merged`.
+- **Goal:** Merge the Phase 1 to 6 branches into one branch, then do plan Phase 7 on it (docs/NAVIGATION_AND_CLEANUP_PLAN.md).
+- **Task list:**
+  - [x] Merge the six phase branches; resolve conflicts (docs, README, ARCHITECTURE, ui-audit, ui-rules, verification routes) by keeping both changes.
+  - [x] Check the merged tree.
+  - [x] Note keys, `<NoteScope>` on learning pages, dock Notes button and dialog, `getMyNote`, Notes page editing.
+  - [x] Tests, docs, typecheck and lint.
+- **Files changed:** `src/lib/note-context.ts`, `src/components/` (note-scope, notes-button, notes-panel, notes-list, dock-triggers; note-editor deleted), `src/app/` (layout, notes, privacy, trace.css, actions/learn, course, module, lesson, Lab, quiz and exam pages), `src/db/queries/learning.ts` (comment), tests, `openapi.yaml`, AGENTS.md, API docs, DESIGN_SYSTEM.
+- **Rationale:** `notes.lesson_id` holds the new keys, so no migration. Pages declare their context instead of the dock parsing URLs. Drafts live in memory keyed by learner and note, so another account in the same tab never sees them. The module quizzes page also declares the module key. The dock now wraps on narrow screens because it holds four buttons.
+- **Risks:** The dock row, the dialog and the Notes page have not been looked at in a browser. The updated e2e notes test has not run. Reverting past this change leaves `module:`, `course:` and `general` rows that the old Notes page would show under their raw keys.
+- **Rollback:** `git revert` the Phase 7 commit; stored notes are untouched.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-08 Phase 7](TESTING_EVIDENCE.md).
+
 ## 2026-12-08: Phase 6, one-time messages replace notifications
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/one-time-messages`.
