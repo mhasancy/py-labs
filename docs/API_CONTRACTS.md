@@ -78,6 +78,7 @@ The editor serializes saves with one coalesced successor, reads current draft/ve
 | Action | Authorization and input | Contract |
 | --- | --- | --- |
 | `submitFeedback(message, screenshot?, clientMeta?)` | Optional current user; distributed IP/account limits and a durable global daily budget. | Message is 1–2,000 characters. An optional JPEG data URL is capped at 384 KiB decoded and 1,600 × 1,600 pixels; server processing strips metadata. Only redacted route and basic device/browser details are stored. Returns `{ ok: true }` or `{ ok: false, error }`. The caller preserves its draft on failure. |
+| `adminSendMessage` | Fresh administrator authorization and the admin rate budget; body 1 to 2,000 plain-text characters; `audience=one` needs an existing active learner's username. | Writes one `user_messages` row per recipient (all active learners, or the one learner) and logs the admin activity with the recipient id or count. Each recipient sees it once, on their next page. |
 | `removeFeedback`, `adminReplyToFeedback` | Fresh administrator authorization; valid feedback ID with a linked learner; body 1 to 2,000 plain-text characters. | Feedback removal is explicit. A reply is a one-time message to the feedback's author and marks the feedback resolved; the admin feedback list shows when it was seen. |
 | `claimMyMessages()` | Current user with waiting messages; `messages` budget. | Claims at most 5 messages, marking them shown in the same statement, and returns them. A signed-out visitor or a spent budget gets `[]`. Never polled. |
 

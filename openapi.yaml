@@ -1471,6 +1471,11 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/admin.ts
+  name: adminSendMessage
+  arguments: '(FormData: audience,username,body)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
   name: updateRole
   arguments: (userId,role)
   transport: Next.js Server Action; no stable REST URL

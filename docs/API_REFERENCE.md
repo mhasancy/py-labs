@@ -45,6 +45,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | Action | Arguments |
 |---|---|
 | `adminReplyToFeedback` | `(FormData: feedbackId,body)`: sends the feedback's author a one-time message and marks the feedback resolved |
+| `adminSendMessage` | `(FormData: audience,username,body)`: sends a one-time message to every active learner (`audience=all`) or to one learner by username (`audience=one`) |
 | `updateRole` | `(userId,role)` |
 | `updateActive` | `(userId,active)` |
 | `removeUser` | `(userId)` |
