@@ -143,10 +143,10 @@ describe("native D1 integration",()=>{
   const jobs=await import("@/jobs/update-summaries");
   await runWithDatabaseBinding(applicationBinding(),async()=>{
    expect(await jobs.computeDailyStats("2026-09-07")).toEqual({status:"complete",rows:1});
-   expect(await jobs.rebuildLeaderboardCache()).toEqual({status:"complete",rows:1});
   });
   expect(await query("SELECT active_users,exercises FROM daily_activity_stats WHERE date='2026-09-07'")).toEqual([{active_users:1,exercises:2}]);
-  expect(await query("SELECT rank,user_id,total_xp FROM leaderboard_cache")).toEqual([{rank:1,user_id:1,total_xp:5}]);
+  // 0038 dropped the unused leaderboard copy; exclusion must still work without it.
+  expect(await query("SELECT name FROM sqlite_master WHERE name IN ('leaderboard_cache','summary_leaderboard_visibility')")).toEqual([]);
  });
 
  it("records the actual application's per-attempt awards atomically on native D1",async()=>{

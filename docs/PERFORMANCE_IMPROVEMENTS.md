@@ -1,5 +1,9 @@
 # Performance changes and measurement history, v1.9.0
 
+## Phase 8 server-call cuts (2026-12-08, local workerd D1)
+
+S5 (page-sized progress), S7 (leaderboard copy dropped), S12 (badge checks scoped to the moved stats) and S13 (rank cached per 4-hour window, keyed on a board generation). A signed-in lesson page's progress reads fall from 146 to 14 rows; a badge check from 181 rows to between 11 and 84; a repeat rank visit on three boards from 44,939 rows to 8 at 10,000 learners; the daily 3,003-row cache rewrite is gone. Figures and limits: [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), Phase 8 cuts. Local synthetic data, not hosted billing.
+
 ## v1.9.0 Server Performance, D1 Read Optimization & Device Accessibility
 
 Measured on 2026-09-14 with Node 24, pnpm 12.4, Next 16.3.4, and Wrangler-pinned Miniflare/workerd native D1 runtime.

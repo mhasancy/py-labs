@@ -171,7 +171,6 @@ Drizzle schema is the single source; mirrored by SQL migrations. All user-owned 
 | `user_practice_totals` | per user: completed_exercises count |
 | `user_daily_activity` | per user+UTC day: lesson_views, lessons, exercises, practice_completions, quizzes, xp, files, new_users |
 | `daily_activity_stats` | per date: active_users, new_users, completions, total_xp, files, lessons, quizzes, exercises |
-| `leaderboard_cache` | rank (1–1000), userId, total_xp, updated_at; daily snapshot, optional reporting only |
 | `learning_target_analytics` | per kind/scope/target_id: attempts, completions, percentage_sum |
 | `summary_job_leases` | name, holder, expires_at, completed_at — bounded job leases |
 
@@ -383,10 +382,9 @@ Two Cron triggers on the app Worker (`wrangler.jsonc`):
 | Job | Schedule | Purpose |
 |---|---|---|
 | Hourly maintenance | Hourly UTC | `computeDailyStats` today, `catchUpDailyStats()` (up to 2 missing/stale days from preceding 31) |
-| Midnight | Midnight UTC | `computeDailyStats('yesterday')` finalizes yesterday, then `rebuildLeaderboardCache()` (top 1,000) |
+| Midnight | Midnight UTC | `computeDailyStats('yesterday')` finalizes yesterday |
 
 ### Leaderboard cache
-- `leaderboard_cache` table: rank (1–1000), userId, total_xp, updated_at.
 - One publisher via conditional lease; DELETE+INSERT+publication metadata in one atomic batch; any failure rolls back.
 - Ordinary leaderboard/rank remain live indexed P1 reads; snapshot is optional reporting, never auth or certificate authority.
 

@@ -61,31 +61,6 @@ export async function computeDailyStats(day = new Date(Date.now() - 86_400_000).
   }
 }
 
-/** Indexed top 1,000 copy and publication are a single native D1/SQLite batch. */
-export async function rebuildLeaderboardCache(): Promise<JobResult> {
-  const now = Date.now();
-  const name = "leaderboard";
-  const holder = crypto.randomUUID();
-  if (!await claimLease(name, holder, now)) return { status: "busy", rows: 0 };
-  try {
-    const results = await rawBatch([
-      { sql: "DELETE FROM leaderboard_cache WHERE EXISTS(SELECT 1 FROM summary_job_leases WHERE name=? AND holder=? AND expires_at>?)", params: [name, holder, now] },
-      { sql: `INSERT INTO leaderboard_cache(rank,user_id,total_xp,updated_at)
-        SELECT ROW_NUMBER() OVER(ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id),user_id,xp,?
-        FROM (SELECT user_id,name,xp,lessons_completed FROM user_learning_stats
-          WHERE eligible=1 AND xp>0 ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id LIMIT 1000)
-        WHERE EXISTS(SELECT 1 FROM summary_job_leases WHERE name=? AND holder=? AND expires_at>?)`, params: [now, name, holder, now] },
-      { sql: "UPDATE summary_job_leases SET completed_at=? WHERE name=? AND holder=?", params: [now, name, holder] },
-    ]);
-    return { status: "complete", rows: results[1].changes };
-  } catch (error) {
-    logEvent("summary.leaderboard_failed", { component: "summary", code: "QUERY_FAILED" }, "error");
-    throw error;
-  } finally {
-    await releaseLease(name, holder);
-  }
-}
-
 export type DailyCatchUpResult = {
   days: Array<{ day: string } & JobResult>;
   /** Remaining missing/stale dates among the last 31 closed UTC days. */

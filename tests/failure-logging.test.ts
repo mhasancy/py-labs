@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const jobs = vi.hoisted(() => ({
-  leaderboard: vi.fn(async () => ({ status: "complete", rows: 0 })),
+  daily: vi.fn(async () => ({ status: "complete", rows: 0 })),
   seasons: vi.fn(async () => ({ seasons: [] as unknown[], remaining: 0, attention: false })),
 }));
 vi.mock("server-only", () => ({}));
@@ -13,8 +13,7 @@ vi.mock("@/lib/rate-limit", () => ({ pruneRateLimits: vi.fn(async () => 0) }));
 vi.mock("@/lib/operational-metrics", () => ({ pruneOperationalMetrics: vi.fn(async () => 0) }));
 vi.mock("@/db/client", () => ({ rawRun: vi.fn(async () => 0) }));
 vi.mock("@/jobs/update-summaries", () => ({
-  rebuildLeaderboardCache: jobs.leaderboard,
-  computeDailyStats: vi.fn(async () => ({ status: "complete", rows: 0 })),
+  computeDailyStats: jobs.daily,
   catchUpDailyStats: vi.fn(async () => ({ days: [], remaining: 0, overLimit: false })),
   pruneSummaryJobLeases: vi.fn(async () => 0),
 }));
@@ -44,18 +43,17 @@ describe("errorCode", () => {
 describe("maintenance failure", () => {
   it("names the failed step and error class, not the error text", async () => {
     vi.stubEnv("CRON_SECRET", SECRET);
-    jobs.leaderboard.mockRejectedValueOnce(new Error("D1_ERROR: no such table: leaderboard_cache (user maria@example.com)"));
+    jobs.daily.mockRejectedValueOnce(new Error("D1_ERROR: no such table: daily_activity_stats (user maria@example.com)"));
     const logged: string[] = [];
     vi.spyOn(console, "error").mockImplementation((line: string) => { logged.push(line); });
     const { POST } = await import("@/app/api/internal/maintenance/route");
-    // The leaderboard cache is rebuilt by the daily run only.
     const response = await (POST as (request: Request) => Promise<Response>)(
       new Request("http://localhost/api/internal/maintenance", { method: "POST", headers: { authorization: `Bearer ${SECRET}`, "x-maintenance-schedule": "daily" } }),
     );
     expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ error: "Maintenance failed; retry is safe", step: "leaderboard_rebuild" });
+    expect(await response.json()).toEqual({ error: "Maintenance failed; retry is safe", step: "daily_stats" });
     const failure = logged.map((line) => JSON.parse(line)).find((entry) => entry.event === "maintenance.failed");
-    expect(failure).toMatchObject({ component: "leaderboard_rebuild", code: "database" });
+    expect(failure).toMatchObject({ component: "daily_stats", code: "database" });
     expect(logged.join("\n")).not.toMatch(/maria|no such table/);
   });
 

@@ -78,4 +78,59 @@ describe("analytics domain summary contracts", () => {
     await learning.logActivity(1, "playground");
     expect(await analytics.playgroundRunsCount(1)).toBe(1);
   });
+  it("reads one page's progress exactly as the full snapshot shows it, aliases included (Phase 8, S5)", async () => {
+    const { MODULES, LESSON_ALIASES } = await import("@/content");
+    const [merged, survivor] = Object.entries(LESSON_ALIASES)[0];
+    const courseModule = MODULES.find((item) => item.lessons.some((lesson) => lesson.id === survivor))!;
+    const lessonIds = courseModule.lessons.map((lesson) => lesson.id);
+    const done = lessonIds.find((id) => id !== survivor)!;
+    const stamp = Date.now();
+    const progress = fixture.sqlite.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(5,?,?,?,?,?)");
+    // A completion stored under a merged-away lesson counts for its survivor.
+    progress.run(merged, courseModule.id, 1, stamp, stamp);
+    progress.run(done, courseModule.id, 1, stamp, stamp);
+    fixture.sqlite.prepare("INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(5,?,0,1,?)").run(`${done}-task`, stamp);
+    fixture.sqlite.prepare("INSERT INTO exercise_attempts(user_id,lesson_id,passed,practice_completed,created_at) VALUES(5,'elsewhere-task',0,1,?)").run(stamp);
+    const quizKeys = [`lesson:${done}`, `module:${courseModule.id}`];
+    const page = await analytics.progressFor(5, { lessonIds, quizKeys, exerciseIds: [`${done}-task`, "never-tried"] });
+    const full = await analytics.progressSnapshot(5);
+    expect(page.lessons[survivor]?.completed).toBe(true);
+    for (const id of lessonIds) expect(page.lessons[id]).toEqual(full.lessons[id]);
+    for (const key of quizKeys) expect(page.quizzes[key]).toEqual(full.quizzes[key]);
+    expect(page.exercises[`${done}-task`]).toEqual(full.exercises[`${done}-task`]);
+    // Nothing outside the page is read.
+    expect(page.exercises["elsewhere-task"]).toBeUndefined();
+    expect(Object.keys(page.lessons).every((id) => lessonIds.includes(id))).toBe(true);
+    // Lists longer than D1's parameter budget are split, not refused.
+    const many = Array.from({ length: 250 }, (_, index) => `bulk-${index}`);
+    expect((await analytics.progressFor(5, { lessonIds: many, exerciseIds: many })).lessons).toEqual({});
+  });
+  it("keeps a viewer's rank for the board window but re-reads eligibility on every visit (Phase 8, S13)", async () => {
+    const client = await import("@/db/client");
+    const { currentSeason } = await import("@/lib/xp/seasons");
+    await learning.markLessonViewed(4, "what-is-python", true);
+    payLessonXp(fixture.sqlite, 4, "what-is-python");
+    const window = Date.UTC(2026, 11, 8, 1);
+    const board = { seasonId: currentSeason().id, courseId: null };
+    const first = await analytics.rankForUser(4, window);
+    const season = await analytics.seasonRankForUser(4, board, window);
+    expect(first).not.toBeNull();
+    expect(season).not.toBeNull();
+    const get = vi.spyOn(client, "rawGet");
+    try {
+      // A repeat visit in the same window: one eligibility read per board, no count.
+      expect(await analytics.rankForUser(4, window + 60_000)).toBe(first);
+      expect(await analytics.seasonRankForUser(4, board, window + 60_000)).toBe(season);
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(get.mock.calls.every(([sql]) => !String(sql).includes("COUNT("))).toBe(true);
+    } finally {
+      get.mockRestore();
+    }
+    // Deactivation hides the rank at once and drops the cached number.
+    fixture.sqlite.prepare("UPDATE users SET active=0 WHERE id=4").run();
+    expect(await analytics.rankForUser(4, window + 120_000)).toBeNull();
+    expect(await analytics.seasonRankForUser(4, board, window + 120_000)).toBeNull();
+    fixture.sqlite.prepare("UPDATE users SET active=1 WHERE id=4").run();
+    expect(await analytics.rankForUser(4, window + 180_000)).toBe(first);
+  });
 });

@@ -2,15 +2,15 @@
 import "server-only";
 import { getDb, rawGet, rawRun, rawAll, rawBatch } from "@/db/client";
 import { notes, achievements } from "@/db/schema";
-import type { QuizAttempt } from "@/lib/scoring";
+import type { ProgressSnapshot, QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
 import { assessmentReviewStats } from "@/lib/assessment";
-import { ACHIEVEMENTS, bestFinalRatio } from "@/lib/achievements";
+import { ACHIEVEMENTS, ACHIEVEMENT_STATS, badgeReads, bestFinalRatio } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
 import { MODULES } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { now } from "./shared";
-import { progressSnapshot } from "./analytics";
+import { exerciseProgress, lessonStates, quizBests, streakForUser, xpForUser } from "./analytics";
 import { getPlaygroundRunCount } from "@/db/summary-queries";
 
 /** lessonId → moduleId, built once from the content bundle. */
@@ -175,58 +175,87 @@ export async function listAchievements(userId: number) {
     .all();
 }
 
+type StatKey = keyof AchievementStats;
+const NO_LESSONS: ProgressSnapshot["lessons"] = {};
+const NO_EXERCISES: ProgressSnapshot["exercises"] = {};
+const NO_QUIZZES: ProgressSnapshot["quizzes"] = {};
+
 /**
- * The counters every badge predicate reads. The snapshot and the three extra
- * reads are independent, so they run together.
+ * The counters badge predicates read. `needed` names the stats to load; the
+ * others stay zero and must not be evaluated. The parts are independent and
+ * cached per request, so they run together and a page that also shows
+ * progress reads each part once.
  */
-export async function achievementStats(userId: number): Promise<AchievementStats> {
-  const [snapshot, reviews, playgroundRuns, notesWritten] = await Promise.all([
-    progressSnapshot(userId),
-    reviewStats(userId),
-    getPlaygroundRunCount(userId),
-    countNotes(userId),
+export async function achievementStats(userId: number, needed: ReadonlySet<StatKey> = new Set(ACHIEVEMENT_STATS)): Promise<AchievementStats> {
+  const want = (...keys: StatKey[]) => keys.some((key) => needed.has(key));
+  const [lessons, exercises, quizBestRows, xp, streak, reviews, playgroundRuns, notesWritten] = await Promise.all([
+    want("lessonsCompleted", "modulesCompleted") ? lessonStates(userId) : NO_LESSONS,
+    want("exercisesPassed") ? exerciseProgress(userId) : NO_EXERCISES,
+    want("quizzesTaken", "perfectQuizzes", "finalExamPassed") ? quizBests(userId) : NO_QUIZZES,
+    want("xp") ? xpForUser(userId) : 0,
+    want("streak") ? streakForUser(userId) : 0,
+    want("reviewsCleared") ? reviewStats(userId) : { reviewsCleared: 0 },
+    want("playgroundRuns") ? getPlaygroundRunCount(userId) : 0,
+    want("notesWritten") ? countNotes(userId) : 0,
   ]);
-  const quizzes = Object.values(snapshot.quizzes);
-  const finalRatio = bestFinalRatio(snapshot.quizzes);
+  const quizzes = Object.values(quizBestRows);
+  const finalRatio = bestFinalRatio(quizBestRows);
   return {
-    lessonsCompleted: Object.values(snapshot.lessons).filter((l) => l.completed).length,
+    lessonsCompleted: Object.values(lessons).filter((l) => l.completed).length,
     // These badges are explicitly labelled practice; they award no mastery XP.
-    exercisesPassed: Object.values(snapshot.exercises).filter((exercise) => exercise.passed).length,
+    exercisesPassed: Object.values(exercises).filter((exercise) => exercise.passed).length,
     quizzesTaken: quizzes.length,
     perfectQuizzes: quizzes.filter((q) => q.best > 0 && q.best === q.total).length,
     modulesCompleted: MODULES.filter((courseModule) =>
-      courseModule.lessons.every((lesson) => snapshot.lessons[lesson.id]?.completed),
+      courseModule.lessons.every((lesson) => lessons[lesson.id]?.completed),
     ).length,
     finalExamPassed: finalRatio >= FINAL_PASS_RATIO,
     finalExamScore: Math.round(finalRatio * 100),
-    streak: snapshot.streak,
-    xp: snapshot.xp,
+    streak,
+    xp,
     reviewsCleared: reviews.reviewsCleared,
     notesWritten,
     playgroundRuns,
   };
 }
 
-/**
- * Re-evaluates every badge and inserts the newly earned ones.
- *
- * Called after any progress write. Because each predicate reads a snapshot
- * rather than an event, running it twice is harmless and a badge can be added to
- * the list later and still be awarded retroactively. A caller that already
- * holds fresh stats passes them in to skip the reads.
- */
-export async function syncAchievements(userId: number, known?: AchievementStats): Promise<string[]> {
-  const stats = known ?? await achievementStats(userId);
-
-  const eligible = ACHIEVEMENTS.filter((achievement) => achievement.earned(stats)).map((achievement) => achievement.code);
-  if (eligible.length === 0) return [];
+async function insertEarned(userId: number, codes: string[]): Promise<string[]> {
+  if (codes.length === 0) return [];
   const fresh = await rawAll<{ code: string }>(
     `INSERT INTO achievements(user_id,code,earned_at)
      SELECT ?,value,? FROM json_each(?) WHERE 1
      ON CONFLICT(user_id,code) DO NOTHING RETURNING code`,
-    userId, now(), JSON.stringify(eligible),
+    userId, now(), JSON.stringify(codes),
   );
   return fresh.map((achievement) => achievement.code);
+}
+
+/**
+ * Re-evaluates every badge and inserts the newly earned ones. The achievements
+ * page uses this, with the stats it already read, so a badge added to the list
+ * later is still awarded retroactively. Running it twice is harmless.
+ */
+export async function syncAchievements(userId: number, known?: AchievementStats): Promise<string[]> {
+  const stats = known ?? await achievementStats(userId);
+  return insertEarned(userId, ACHIEVEMENTS.filter((achievement) => achievement.earned(stats)).map((achievement) => achievement.code));
+}
+
+/**
+ * The badge check after a learning write (Phase 8, S12). `moved` names the
+ * stats that write can change. It reads the learner's earned codes first (one
+ * indexed query), keeps only the unearned badges that read a moved stat, and
+ * loads just the stats those badges need, so a learner who already holds every
+ * reachable badge pays one small read and nothing else. The predicates are the
+ * same as the full sync, so a badge is never awarded early or skipped; a badge
+ * missed by a failed check is still awarded by the next write that moves its
+ * stat, or by the achievements page.
+ */
+export async function syncAchievementsFor(userId: number, moved: readonly StatKey[]): Promise<string[]> {
+  const earned = new Set((await rawAll<{ code: string }>("SELECT code FROM achievements WHERE user_id=?", userId)).map((row) => row.code));
+  const open = ACHIEVEMENTS.filter((achievement) => !earned.has(achievement.code) && badgeReads(achievement).some((key) => moved.includes(key)));
+  if (open.length === 0) return [];
+  const stats = await achievementStats(userId, new Set(open.flatMap(badgeReads)));
+  return insertEarned(userId, open.filter((achievement) => achievement.earned(stats)).map((achievement) => achievement.code));
 }
 
 export async function achievementStatsFor(userId: number) {

@@ -69,30 +69,15 @@ describe("P2 transactional learning summaries", () => {
     sqlite.prepare("UPDATE summary_job_leases SET holder='other',expires_at=? WHERE name=?").run(Date.now() + 120_000, `daily:${day}`);
     expect(await jobs.computeDailyStats(day)).toEqual({ status: "busy", rows: 0 });
   });
-  it("protects publication with a lease and atomically suppresses hidden cached learners", async () => {
-    expect((await jobs.rebuildLeaderboardCache()).status).toBe("complete");
-    expect((await queries.getLeaderboardSnapshot(Number.NaN))[0]).toMatchObject({ userId: 1, username: "Summary", totalXp: LESSON_XP });
-    sqlite.prepare("UPDATE users SET name='Renamed' WHERE id=1").run();
-    expect((await queries.getLeaderboardSnapshot())[0].username).toBe("Renamed");
-    sqlite.prepare("UPDATE summary_job_leases SET holder='other',expires_at=? WHERE name='leaderboard'").run(Date.now() + 120_000);
-    expect(await jobs.rebuildLeaderboardCache()).toEqual({ status: "busy", rows: 0 });
-    sqlite.prepare("UPDATE users SET active=0 WHERE id=1").run();
-    expect(await queries.getLeaderboardSnapshot()).toEqual([]);
-    expect(sqlite.prepare("SELECT COUNT(*) n FROM leaderboard_cache").get()).toEqual({ n: 0 });
-    sqlite.prepare("UPDATE users SET active=1 WHERE id=1").run();
-  });
   it("allows one publisher across simultaneous hourly jobs and releases a failed lease", async () => {
     sqlite.prepare("UPDATE summary_job_leases SET expires_at=0").run();
-    const race = await Promise.all(Array.from({ length: 12 }, () => jobs.rebuildLeaderboardCache()));
+    const race = await Promise.all(Array.from({ length: 12 }, () => jobs.computeDailyStats("2026-09-05")));
     expect(race.filter(result => result.status === "complete")).toHaveLength(1);
     expect(race.filter(result => result.status === "busy")).toHaveLength(11);
     const failing = vi.spyOn(client, "rawBatch").mockRejectedValueOnce(new Error("synthetic storage failure"));
     await expect(jobs.computeDailyStats("2026-09-06")).rejects.toThrow("synthetic storage failure");
     expect(sqlite.prepare("SELECT expires_at FROM summary_job_leases WHERE name='daily:2026-09-06'").get()).toEqual({ expires_at: 0 });
-    failing.mockRejectedValueOnce(new Error("synthetic snapshot failure"));
-    await expect(jobs.rebuildLeaderboardCache()).rejects.toThrow("synthetic snapshot failure");
     failing.mockRestore();
-    expect(await queries.getLeaderboardSnapshot(0)).toHaveLength(1);
   });
   it("rejects an oversized day atomically without replacing the last good aggregate", async () => {
     const seed = sqlite.prepare("INSERT INTO users(id,email,name,password_hash,created_at) VALUES(?,?,'Capacity fixture','',?)");
@@ -143,14 +128,16 @@ describe("P2 transactional learning summaries", () => {
   });
   it("erases account-owned summaries and preserves only anonymous daily aggregates", async () => {
     sqlite.prepare("DELETE FROM users WHERE id=1").run();
-    for (const table of ["user_daily_activity", "user_practice_totals", "learning_exercise_summary", "leaderboard_cache"]) {
+    for (const table of ["user_daily_activity", "user_practice_totals", "learning_exercise_summary"]) {
       expect(sqlite.prepare(`SELECT COUNT(*) n FROM ${table}`).get()).toEqual({ n: 0 });
     }
     expect((await queries.getDailyStats())[0].activeUsers).toBe(1);
     expect(sqlite.prepare("SELECT SUM(attempts) attempts FROM learning_target_analytics").get()).toEqual({ attempts: 0 });
     sqlite.prepare("INSERT INTO summary_job_leases VALUES('daily:2000-01-01','old',0,NULL)").run();
+    sqlite.prepare("INSERT INTO summary_job_leases VALUES('season-close:2000-S1','old',0,NULL)").run();
     expect(await jobs.pruneSummaryJobLeases()).toBeGreaterThanOrEqual(1);
     expect(sqlite.prepare("SELECT name FROM summary_job_leases WHERE name='daily:2000-01-01'").get()).toBeUndefined();
-    expect(sqlite.prepare("SELECT name FROM summary_job_leases WHERE name='leaderboard'").get()).toEqual({ name: "leaderboard" });
+    // Only expired daily leases are pruned; other jobs keep theirs.
+    expect(sqlite.prepare("SELECT name FROM summary_job_leases WHERE name='season-close:2000-S1'").get()).toEqual({ name: "season-close:2000-S1" });
   });
 });

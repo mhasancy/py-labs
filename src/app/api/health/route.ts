@@ -39,7 +39,6 @@ const handleGET = async function GET(request: Request): Promise<Response> {
     await rawGet("SELECT 1 FROM season_course_archive LIMIT 1");
     await rawGet("SELECT 1 FROM user_learning_totals LIMIT 1");
     await rawGet("SELECT 1 FROM daily_activity_stats LIMIT 1");
-    await rawGet("SELECT 1 FROM leaderboard_cache LIMIT 1");
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_STORAGE !== "true" && !await resolveR2()) throw new Error("Missing R2");
     const [metrics, storage, cleanup, overdueSeasons] = await Promise.all([
       getOperationalMetrics(),

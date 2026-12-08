@@ -6,7 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { pathForLesson, pathForModule } from "@/lib/routes";
-import { markLessonViewed, logActivity, syncAchievements } from "@/db/queries/learning";
+import { markLessonViewed, logActivity, syncAchievementsFor } from "@/db/queries/learning";
 import { awardXp, xpKeys } from "@/lib/xp/ledger";
 import { XP_RULES } from "@/lib/xp/rules";
 import { getModule } from "@/content";
@@ -48,7 +48,7 @@ export async function recordLessonProgress(userId: number, lessonId: string, mod
   const xpAwarded = completed === true ? await awardLessonCompletion(userId, lessonId, moduleId) : 0;
   if (becameCompleted) {
     await logActivity(userId, "lesson-complete", lessonId);
-    await syncAchievements(userId);
+    await syncAchievementsFor(userId, ["lessonsCompleted", "modulesCompleted", "xp", "streak"]);
   }
   if (completed) {
     // Refresh every surface that displays lesson progress. The literal lesson

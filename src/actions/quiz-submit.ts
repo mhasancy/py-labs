@@ -6,7 +6,7 @@ import type { AssessmentScope, AssessmentResult, IssuedAssessment } from "@/lib/
 import type { ActionResult } from "@/lib/scoring";
 import { revalidatePath } from "next/cache";
 import { invalidateLeaderboardCache } from "@/db/queries/analytics";
-import { syncAchievements } from "@/db/queries/learning";
+import { syncAchievementsFor } from "@/db/queries/learning";
 import { getModule, moduleForLesson } from "@/content";
 import { resolveFinalTarget } from "@/lib/courses";
 import { QUIZ_COMPLETED_LESSONS, passesLessonQuiz, recordLessonProgress } from "@/lib/lesson-completion";
@@ -32,7 +32,7 @@ export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentR
     if(courseModule&&passesLessonQuiz(result.score,result.total)) { try { await recordLessonProgress(user.id,result.targetId!,courseModule.id,true); } catch { console.error("assessment.lesson-complete.failed"); } }
     invalidateLeaderboardCache();
     // Achievement failure cannot roll back an already committed assessment.
-    try { await syncAchievements(user.id); } catch { console.error("assessment.achievements.failed"); }
+    try { await syncAchievementsFor(user.id, ["quizzesTaken", "perfectQuizzes", "finalExamPassed", "xp", "streak"]); } catch { console.error("assessment.achievements.failed"); }
     for(const path of ["/dashboard","/leaderboard","/review","/achievements","/certificates","/courses","/quizzes"]) revalidatePath(path);
     revalidatePath("/courses/[course]","page");
     return {ok:true,data:result};

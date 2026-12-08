@@ -388,13 +388,15 @@ Shared rules for both parts:
 
 Already covered elsewhere: S1 (header notification feed) is removed by Phase 6; S2 (lesson note read) by Phase 7.
 
+Status 2026-12-08, branch `feat/server-call-cuts`: S5, S7, S12 and S13 done (owner's pick), measured in TESTING_EVIDENCE.md (Phase 8 cuts). S13 also needed migration 0040 (`board_generation`) so a cached rank never outlives another learner's exclusion, rename or erasure. S3, S4, S6, S8, S9, S10 and S11 are not started.
+
 ### Phase 8a: jobs and client batching (Sonnet 5.5, high; can run any time)
 
-**S7, drop the unused leaderboard cache.** `leaderboard_cache` is rebuilt every hour (`rebuildLeaderboardCache` in `src/jobs/update-summaries.ts:72-73`, step `leaderboard_rebuild` in `src/app/api/internal/maintenance/route.ts:28`) and read only by the health check (`src/app/api/health/route.ts`) and `getLeaderboardSnapshot` in `src/db/summary-queries.ts:17`, which has no caller.
+**S7, drop the unused leaderboard cache.** `leaderboard_cache` is rebuilt once a day by the daily maintenance run (`rebuildLeaderboardCache` in `src/jobs/update-summaries.ts:72-73`, step `leaderboard_rebuild` in `src/app/api/internal/maintenance/route.ts:28`) and read only by the health check (`src/app/api/health/route.ts`) and `getLeaderboardSnapshot` in `src/db/summary-queries.ts:17`, which has no caller.
 1. Delete the rebuild function, the maintenance step, `getLeaderboardSnapshot` and the health-check line.
 2. Migration `migrations/0038_drop_leaderboard_cache.sql`: `DROP TABLE IF EXISTS leaderboard_cache;` (first re-check that no trigger, view or other migration-defined object references it), rollback note, `docs/DATABASE_AND_MIGRATIONS.md`.
 3. Remove it from `script/` backup, import and readiness lists and from tests.
-Saves: 24 rebuilds a day (a delete plus an insert of the top rows each time).
+Saves: one rebuild a day, measured at 8,007 rows read and 3,003 written with 1,000 or more learners (TESTING_EVIDENCE.md, Phase 8 baseline).
 
 **S8, daily statistics once a day.** The hourly run recomputes today's `daily_activity_stats` row and runs the catch-up (`maintenance/route.ts:39-40`).
 1. Run `computeDailyStats` for the day that just closed and `catchUpDailyStats` only in the daily run (`0 0 * * *` in `wrangler.jsonc`). The hourly run keeps only the cleanup steps (storage sweep, retention, rate-limit and metric pruning, assessment and session expiry, season close).
@@ -425,7 +427,7 @@ Saves: several reads on almost every learning write.
 **S3, XP in the session lookup.** The header reads XP with a separate query (`xpForUser` in `src/components/shell/site-header.tsx:52`).
 1. `getSessionUser` (`src/db/queries/sessions.ts:61`) adds `LEFT JOIN user_learning_stats` and selects `xp`; `toAuthUser` and `AuthUser` carry it. The header uses `user.xp`; `xpForUser` stays for other callers.
 2. Test: the header's XP equals the ledger total and costs no extra query.
-Saves: one read on every signed-in page.
+Saves: one read on every signed-in page that does not load the progress snapshot (React `cache` already shares the XP read with the snapshot on the others); measured 2 queries and 4 rows down to 1 query and 3 rows.
 
 **S4, lesson views sent once a day (D16).** `src/components/lesson-client.tsx:66-69` calls `viewLesson` on every lesson open; `viewLesson` (`src/app/actions/learn.ts:72-80`) runs an exact D1 rate-limit count and a progress write.
 1. The lesson page passes `viewedToday` (the lesson's `viewedAt` falls on today's UTC date) and `LessonClient` skips the call when it is true.

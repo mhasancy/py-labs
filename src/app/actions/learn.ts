@@ -19,7 +19,7 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { logActivity, syncAchievements, getNote, saveNote } from "@/db/queries/learning";
+import { logActivity, syncAchievementsFor, getNote, saveNote } from "@/db/queries/learning";
 import { isNoteKey } from "@/lib/note-context";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
@@ -121,7 +121,7 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
 
     // A first solve is the only practice write that can move a practice badge.
     if (practice.status === "solved" && !practice.alreadySolved) {
-      try { await syncAchievements(me.id); } catch { console.error("practice.achievements.failed"); }
+      try { await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
     }
     const snapshot = await progressSnapshot(me.id);
     return {
@@ -213,7 +213,7 @@ export async function checkLabTrace(input: unknown): Promise<ActionResult<{ pass
     passed: wrong.length === 0,
   });
   if (practice.status === "solved" && !practice.alreadySolved) {
-    try { await syncAchievements(me.id); } catch { console.error("practice.achievements.failed"); }
+    try { await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
   }
   return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status } };
 }
@@ -252,7 +252,7 @@ export async function submitReview(input: unknown): Promise<ActionResult<ReviewR
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   try {
     const result = await finalizeReview(me.id, input);
-    try { await syncAchievements(me.id); } catch { console.error("review.achievements.failed"); }
+    try { await syncAchievementsFor(me.id, ["reviewsCleared", "streak"]); } catch { console.error("review.achievements.failed"); }
     revalidatePath("/review");
     revalidatePath("/dashboard");
     return { ok: true, data: result };
@@ -283,7 +283,7 @@ export async function updateNote(
   if (typeof key !== "string" || key.length > 200 || (body.trim() && !isNoteKey(key))) return { ok: false, message: "Unknown note." };
 
   // Only a new note can move the notes badge.
-  if (await saveNote(me.id, key, body) === "created") await syncAchievements(me.id);
+  if (await saveNote(me.id, key, body) === "created") await syncAchievementsFor(me.id, ["notesWritten"]);
   revalidatePath("/notes");
   return { ok: true };
 }
@@ -311,6 +311,6 @@ export async function logPlaygroundRun(): Promise<void> {
     await logActivity(me.id, "playground");
     // A Run moves only the Playground counter, so the full badge sync (about
     // ten queries) runs only when the new count reaches a badge target.
-    if (PLAYGROUND_TARGETS.includes(await getPlaygroundRunCount(me.id))) await syncAchievements(me.id);
+    if (PLAYGROUND_TARGETS.includes(await getPlaygroundRunCount(me.id))) await syncAchievementsFor(me.id, ["playgroundRuns"]);
   } catch { console.error("playground.activity.failed"); }
 }
