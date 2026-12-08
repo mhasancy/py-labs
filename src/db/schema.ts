@@ -43,6 +43,8 @@ export const users = sqliteTable(
     dailyGoal: integer("daily_goal").notNull().default(2),
     createdAt: integer("created_at").notNull(),
     lastSeenAt: integer("last_seen_at"),
+    /** One-time messages not yet shown (migration 0037), kept by src/db/queries/messages.ts. */
+    pendingMessages: integer("pending_messages").notNull().default(0),
   },
   (table) => [uniqueIndex("users_email_unique").on(table.email)],
 );
@@ -443,73 +445,6 @@ export const feedback = sqliteTable(
   },
   (table) => [index("feedback_created_idx").on(table.createdAt)],
 );
-
-/** Platform-wide and targeted user notifications. */
-export const notifications = sqliteTable(
-  "notifications",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    userId: integer("user_id").references(() => users.id, {
-      onDelete: "cascade",
-    }),
-    title: text("title").notNull(),
-    message: text("message").notNull(),
-    link: text("link"),
-    type: text("type").notNull().default("info"),
-    version: text("version"),
-    createdAt: integer("created_at").notNull(),
-  },
-  (table) => [
-    index("notifications_user_created_idx").on(table.userId, table.createdAt),
-    index("notifications_created_idx").on(table.createdAt),
-    uniqueIndex("notifications_version_unique").on(table.version),
-  ],
-);
-
-/** Read status of notifications per user. */
-export const notificationReads = sqliteTable(
-  "notification_reads",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    notificationId: integer("notification_id")
-      .notNull()
-      .references(() => notifications.id, { onDelete: "cascade" }),
-    userId: integer("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    readAt: integer("read_at").notNull(),
-  },
-  (table) => [
-    uniqueIndex("notification_reads_unique").on(
-      table.notificationId,
-      table.userId,
-    ),
-    index("notification_reads_user_idx").on(table.userId),
-  ],
-);
-
-export const notificationDismissals = sqliteTable(
-  "notification_dismissals",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    notificationId: integer("notification_id")
-      .notNull()
-      .references(() => notifications.id, { onDelete: "cascade" }),
-    userId: integer("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    dismissedAt: integer("dismissed_at").notNull(),
-  },
-  (table) => [
-    uniqueIndex("notification_dismissals_unique").on(
-      table.notificationId,
-      table.userId,
-    ),
-    index("notification_dismissals_user_idx").on(table.userId),
-  ],
-);
-
-
 
 /** Server-issued immutable assessment snapshots. Answer keys never belong in client props. */
 export const issuedAssessmentAttempts = sqliteTable("issued_assessment_attempts", {

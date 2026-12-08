@@ -18,7 +18,7 @@ for (const file of [
 
 const queryDirectory = "src/db/queries";
 const queryFiles = readdirSync(queryDirectory).filter((file) => file.endsWith(".ts"));
-for (const domain of ["users", "auth", "learning", "files", "notifications", "certificates", "analytics", "admin"]) {
+for (const domain of ["users", "auth", "learning", "files", "messages", "certificates", "analytics", "admin"]) {
   requireFile(`${queryDirectory}/${domain}.ts`);
 }
 const querySource = queryFiles.map((file) => readFileSync(`${queryDirectory}/${file}`, "utf8")).join("\n");

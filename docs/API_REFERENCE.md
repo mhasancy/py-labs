@@ -44,6 +44,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
+| `adminReplyToFeedback` | `(FormData: feedbackId,body)`: sends the feedback's author a one-time message and marks the feedback resolved |
 | `updateRole` | `(userId,role)` |
 | `updateActive` | `(userId,active)` |
 | `removeUser` | `(userId)` |
@@ -138,18 +139,11 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 |---|---|
 | `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, expected-output or booster-quiz values from the server-only `lesson-secrets.json`, which holds only paths the lesson renderer references (never a scored lesson-quiz key), `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
 
-### src/app/actions/notifications.ts
+### src/app/actions/messages.ts
 
 | Action | Arguments |
 |---|---|
-| `markNotificationReadAction` | `(notificationId)` |
-| `markAllNotificationsReadAction` | `()` |
-| `clearNotificationAction` | `(notificationId)` |
-| `clearAllNotificationsAction` | `()` |
-| `adminSendNotificationAction` | `(FormData: title,message,type?,targetType?,targetUsername?,targetUserId?,link?)` |
-| `adminSendFeedbackSolutionAction` | `(FormData: userId,solutionMessage,feedbackMessage?,link?)` |
-| `adminDeleteNotificationAction` | `(id)` |
-| `getLatestNotificationsAction` | `()` |
+| `claimMyMessages` | `()`: signed in with `pendingMessages` on the session row; `messages` rate budget; claims at most 5 waiting one-time messages (marked shown in the same statement) and returns `{id,body,createdAt}[]`; returns `[]` when nothing waits, the budget is spent or the claim fails |
 
 ### src/app/actions/playground.ts
 
@@ -180,7 +174,7 @@ Authentication creates learners only. Usernames are normalized lowercase, 4–15
 
 The raw upload route accepts up to 10 MiB. The legacy `uploadFile` Server Action and Playground save share the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
 
-Notification actions return `{ok,error?,count?}`. Validate the acknowledgement before changing UI state. IDs must be positive safe integers and each individual mutation requires current visibility. Mark/read/dismiss retries are idempotent. Unread totals are independent of the 20-item feed. `getLatestNotificationsAction` returns an empty feed for signed-out visitors but throws a generic refresh error for database failure. Administrative notice titles <=120 characters, messages <=4,000; feedback replies <=3,000 and quoted feedback <=2,000. Links are safe internal paths or HTTPS without embedded credentials. Only the current exact administrator identity with fresh authentication can invoke admin actions; user role changes cannot create an arbitrary second administrator.
+One-time messages replaced notifications (migration 0037). `adminReplyToFeedback(FormData: feedbackId,body)` in `src/app/actions/admin.ts` requires the current exact administrator with fresh authentication and the admin rate budget; the feedback must exist and still belong to a learner, and the body is 1 to 2,000 plain-text characters. It sends the message and marks the feedback resolved, returning `{ok,error?}`. A message is shown once: `claimMyMessages` marks it shown as it returns it, so a retry after a lost response does not show it again. Only the current exact administrator identity with fresh authentication can invoke admin actions; user role changes cannot create an arbitrary second administrator.
 
 Feedback returns `{ok:true}` or `{ok:false,error}`. Message 1–2,000 characters; optional JPEG <=384 KiB decoded and <=1,600×1,600 pixels, with server-stripped image metadata. The 30-day policy is not anonymization. Anonymous and signed-in feedback share a durable 500-submission/32 MiB daily budget, independently of distributed request limits.
 

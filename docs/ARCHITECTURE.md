@@ -42,12 +42,12 @@ Each page decides access itself with `currentUser`, `requireUser` or `requireAdm
 | Course | `/`, `/courses`, `/course/[courseId]`, `/module/[id]`, `/lesson/[id]`, `/quiz/[lessonId]`, `/quizzes` | Public. Progress and verified attempts only for a signed-in learner. Only released course ids have a course page (`dynamicParams = false`); `/course` is a temporary redirect to the live course in `next.config.ts`. |
 | Lab and exams | `/lab`, `/lab/module/[moduleId]`, `/exam/module/[id]`, `/exam/final/[courseId]`, `/exam/placement/[courseId]` | Pages are public and nothing is gated by progress; guests see a plain sign-in prompt in place of Lab editors and exams. The placement page is a 404 until the tested course is released and another course requires it. `/practice` and `/practice/[moduleId]` are permanent redirects to the Lab. |
 | Tools and reference | `/playground`, `/flashcards`, `/cheatsheets`, `/cheatsheet/[id]`, `/reference`, `/reference/[category]`, `/reference/[category]/[id]`, `/docs`, `/search` | Public. |
-| Progress displays | `/leaderboard`, `/achievements`, `/xp`, `/notifications` | Public pages; the learner's own data only when signed in. |
+| Progress displays | `/leaderboard`, `/achievements`, `/xp` | Public pages; the learner's own data only when signed in. |
 | Certificate lookup | `/certificate/verify`, `/certificate/verify/[id]` | Public. |
 | Account entry | `/signin`, `/signup`, `/forgot` | Public; a signed-in visitor is redirected away. |
 | Legal | `/privacy`, `/terms` | Public. |
 | Learner | `/dashboard`, `/account`, `/files`, `/notes`, `/review`, `/certificate`, `/certificate/[courseId]` | Signed in; guests are redirected to `/signin?next=<path>`. `/bookmarks` and `/saved` (bookmarks were removed 2026-11-27) redirect to `/dashboard`; `/exam/final` redirects to `/quizzes`, which lists the course finals. |
-| Administration | `/admin`, `/admin/activity`, `/admin/feedback`, `/admin/files`, `/admin/learners`, `/admin/notifications`, `/admin/recovery`, `/admin/reports`, `/admin/users/[id]` | Every page calls `requireAdmin`: guests go to sign-in and other learners get a refusal card. `admin/layout.tsx` renders the sidebar only for the administrator. |
+| Administration | `/admin`, `/admin/activity`, `/admin/feedback`, `/admin/files`, `/admin/learners`, `/admin/recovery`, `/admin/reports`, `/admin/users/[id]` | Every page calls `requireAdmin`: guests go to sign-in and other learners get a refusal card. `admin/layout.tsx` renders the sidebar only for the administrator. |
 
 The ten route handlers under `src/app/api` match the paths in `openapi.yaml`; contracts are in the [API reference](API_REFERENCE.md).
 
@@ -60,7 +60,7 @@ The ten route handlers under `src/app/api` match the paths in `openapi.yaml`; co
 | Operations | `GET /api/health`, `POST /api/internal/maintenance` | Liveness is public; readiness (`?ready=1`) needs `HEALTH_CHECK_TOKEN` and maintenance needs `CRON_SECRET` as a bearer. |
 | Telemetry | `POST /api/telemetry` | Same-origin, rate-limited client error counts. |
 
-Server Actions live in `src/app/actions/` (`admin`, `auth`, `feedback`, `files`, `font-size`, `learn`, `notifications`, `playground`, `theme`) and `src/actions/quiz-submit.ts`. Middleware does not protect them; session checks and rate budgets are enforced inside the actions. The preference modules are lighter: `theme` only sets a cookie, and `font-size` sets a cookie and saves the scale for a signed-in learner without a rate budget. `openapi.yaml` lists them under `x-next-server-actions`, not as REST paths.
+Server Actions live in `src/app/actions/` (`admin`, `auth`, `feedback`, `files`, `font-size`, `learn`, `messages`, `playground`, `theme`) and `src/actions/quiz-submit.ts`. Middleware does not protect them; session checks and rate budgets are enforced inside the actions. The preference modules are lighter: `theme` only sets a cookie, and `font-size` sets a cookie and saves the scale for a signed-in learner without a rate budget. `openapi.yaml` lists them under `x-next-server-actions`, not as REST paths.
 
 ## Server data domains
 
@@ -74,7 +74,7 @@ Application pages, actions and routes import the smallest relevant module. The c
 | `learning.ts` | Lesson transitions, activity, notes, bookmarks, review compatibility and achievements | Primary. Browser exercise results remain practice; retired client score APIs reject calls. |
 | `analytics.ts` | Progress DTO, canonical XP, streak, daily goal, heatmap, rank, season leaderboards (per course and overall) and season rank, a learner's season XP, closed-season final standings, season badges (read from the archives, migration 0034 indexes), recent quiz display | Achievement inputs and leaderboard names/eligibility/rank stay primary. Owner-scoped display histories may use the request's D1 session; no cached result authorizes an award. |
 | `files.ts` | Metadata, explicit share grants, read authorization, quota displays | Primary. Reservation accounting and durable object operations remain in the storage subsystem. |
-| `notifications.ts` | Public/targeted feed, receipts, total unread, publication and administrator listing | Primary for recipient visibility and receipt mutation. Feeds order by timestamp and ID to resolve ties. |
+| `messages.ts` | One-time learner messages: send (insert plus `pending_messages` increment in one batch) and claim (at most 5, marked shown by RETURNING, counter recomputed) | Primary only. Rows cascade with the learner. |
 | `certificates.ts` | Immutable issuance, prerequisite recheck, public verification | Primary. SQL rechecks eligibility when inserting; random IDs and hashes are unchanged. |
 | `admin.ts` | Paginated users, summary overview, visibility override, shared-file views, feedback | Primary. Routes/actions enforce administrator and recent-authentication requirements before calling these functions. |
 | `user-record.ts` | Minimal identity lookup shared by users and sessions | Primary-only leaf prevents the users/session import cycle. |
@@ -103,9 +103,9 @@ Some server-only subsystems own their tables and SQL instead of calling a query 
 | `src/lib/xp/levels.ts` | Levels from lifetime XP (`25 * n * (n + 1)` per level), progress to the next level and level-up detection. Client-safe; a level is never stored. |
 | `src/lib/xp/badges.ts` | Season badge tiers (top 3, top 10, top 10%) from a final rank and board size. Client-safe; badges are read from the archives, never stored. |
 | `src/lib/leaderboard-view.ts` | Which `/leaderboard` board a query string asks for (live season, closed season's final standings or all time; all courses or one released course), the season picker entries and board links. Pure. |
-| `src/lib/xp/service.ts` | Practice records (exercise attempts, hint and solution reveals; practice earns no XP) and XP history reads from `xp_ledger`. One-time, notification, name and worked-example XP were removed in X2; their old tables keep history only. |
+| `src/lib/xp/service.ts` | Practice records (exercise attempts, hint and solution reveals; practice earns no XP) and XP history reads from `xp_ledger`. One-time, notification, name and worked-example XP were removed in X2; migration 0037 dropped their old tables. |
 | `src/lib/assessment.ts` | Issued assessments and question snapshots, one-time finalization into `quiz_attempts`, practice `exercise_attempts` and the `review_items` schedule. Shared contract types are in `src/lib/assessment-contract.ts`. |
-| `src/lib/rate-limit.ts` | `rate_limit_buckets`: per-IP and per-account budgets keyed by an HMAC with `RATE_LIMIT_SECRET`, one conditional UPSERT per check, and `pruneRateLimits`. Frequent learner budgets (IP: learning, Playground, notifications, preferences; account: the last three) go to the `LEARNER_IP_LIMITER` (120 a minute) and `LEARNER_ACCOUNT_LIMITER` (10 a minute) Workers rate-limit bindings when present, with the same HMAC keys. |
+| `src/lib/rate-limit.ts` | `rate_limit_buckets`: per-IP and per-account budgets keyed by an HMAC with `RATE_LIMIT_SECRET`, one conditional UPSERT per check, and `pruneRateLimits`. Frequent learner budgets (IP: learning, Playground, messages, preferences; account: the last three) go to the `LEARNER_IP_LIMITER` (120 a minute) and `LEARNER_ACCOUNT_LIMITER` (10 a minute) Workers rate-limit bindings when present, with the same HMAC keys. |
 | `src/lib/storage-accounting.ts` | Upload reservation and completion, deletion with reconciliation and monthly operation counters (`storage_reservations`, `storage_objects`, `storage_months`, `orphan_cleanup_queue`). No transaction spans R2. |
 | `src/lib/auth-security.ts` | Conditional credential writes: password change, resets by OTP, administrator grant or security questions, phone verification and SMS proof invalidation. |
 | `src/lib/account-erasure.ts` | Self-service erasure, rechecking the current bearer in the same statement. |

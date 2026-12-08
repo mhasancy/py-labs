@@ -22,7 +22,7 @@ export function feedbackRoute(value: unknown): string | undefined {
     if (!/^https?:$/.test(url.protocol)) return undefined;
     const safeSegments = new Set([
       "learn", "lesson", "quiz", "practice", "review", "playground", "files",
-      "dashboard", "account", "settings", "notifications", "certificate", "privacy",
+      "dashboard", "account", "settings", "certificate", "privacy",
       "signin", "signup", "recover", "admin", "users", "feedback", "logs",
       "reference", "cheatsheets", "exam", "course", "profile", "help", "terms"
     ]);

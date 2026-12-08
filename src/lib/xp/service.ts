@@ -7,7 +7,7 @@ import type { ExerciseSubmissionResult } from "./contracts";
  *
  * XP itself is written only by the ledger writer (src/lib/xp/ledger.ts) from
  * the award paths in XP_SEASONS_PLAN.md section 3: lesson completion, lesson
- * quizzes, module exams and course finals. Practice, notifications, names,
+ * quizzes, module exams and course finals. Practice, messages, names,
  * account actions and one-time visits earn no XP, so this module records
  * practice state only and reads XP history from `xp_ledger`.
  */

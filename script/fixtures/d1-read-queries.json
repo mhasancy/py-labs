@@ -103,49 +103,11 @@
     ]
   },
   {
-    "name": "notificationFeed",
-    "group": "v1.7-before-followup",
-    "source": "src/db/queries/notifications.ts getUserNotificationsCached",
-    "sql": "SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at\n       FROM notifications n\n       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?\n       WHERE (n.user_id IS NULL OR n.user_id = ?)\n         AND NOT EXISTS (\n           SELECT 1 FROM notification_dismissals nd\n           WHERE nd.notification_id = n.id AND nd.user_id = ?\n         )\n       ORDER BY n.created_at DESC, n.id DESC\n       LIMIT ?",
-    "params": [
-      8,
-      8,
-      8,
-      20
-    ]
-  },
-  {
-    "name": "notificationUnread",
-    "group": "v1.7",
-    "source": "src/db/queries/notifications.ts getUnreadNotificationCount",
-    "sql": "SELECT COUNT(*) AS count\n     FROM notifications n\n     WHERE (n.user_id IS NULL OR n.user_id = ?)\n       AND NOT EXISTS (\n         SELECT 1 FROM notification_dismissals nd\n         WHERE nd.notification_id = n.id AND nd.user_id = ?\n       )\n       AND NOT EXISTS (\n         SELECT 1 FROM notification_reads nr\n         WHERE nr.notification_id = n.id AND nr.user_id = ?\n       )",
-    "params": [
-      8,
-      8,
-      8
-    ]
-  },
-  {
     "name": "playgroundCount",
     "group": "v1.7.1",
     "source": "src/db/queries/analytics.ts playgroundRunsCount; migration0016",
     "sql": "SELECT playground_runs AS n FROM user_learning_stats WHERE user_id=?",
     "params": [
-      8
-    ]
-  },
-  {
-    "name": "notificationFeed",
-    "group": "v1.7.1",
-    "source": "src/db/queries/notifications.ts getUserNotificationsCached",
-    "sql": "WITH candidates AS (\n         SELECT * FROM (\n           SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at\n           FROM notifications n WHERE n.user_id IS NULL\n             AND NOT EXISTS (SELECT 1 FROM notification_dismissals nd\n               WHERE nd.notification_id=n.id AND nd.user_id=?)\n           ORDER BY n.created_at DESC,n.id DESC LIMIT ?\n         )\n         UNION ALL\n         SELECT * FROM (\n           SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at\n           FROM notifications n WHERE n.user_id=?\n             AND NOT EXISTS (SELECT 1 FROM notification_dismissals nd\n               WHERE nd.notification_id=n.id AND nd.user_id=?)\n           ORDER BY n.created_at DESC,n.id DESC LIMIT ?\n         )\n       ), visible AS (\n         SELECT * FROM candidates ORDER BY created_at DESC,id DESC LIMIT ?\n       )\n       SELECT n.id, n.user_id, n.title, n.message, n.link, n.type, n.version, n.created_at, nr.read_at\n       FROM visible n\n       LEFT JOIN notification_reads nr ON nr.notification_id = n.id AND nr.user_id = ?\n       ORDER BY n.created_at DESC, n.id DESC",
-    "params": [
-      8,
-      20,
-      8,
-      8,
-      20,
-      20,
       8
     ]
   }

@@ -169,6 +169,8 @@ export type AuthUser = {
   school: string | null;
   dailyGoal: number;
   createdAt: number;
+  /** One-time messages waiting to be shown (migration 0037); read with the session, no extra query. */
+  pendingMessages?: number;
 };
 
 export type ProgressSnapshot = {
