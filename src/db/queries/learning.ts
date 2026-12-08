@@ -81,6 +81,8 @@ export async function recordQuiz(_input: unknown): Promise<QuizAttempt> {
 }
 
 /* --------------------------------------------------------- notes & saves */
+// `notes.lesson_id` holds a note key (src/lib/note-context.ts): a lesson id,
+// `module:<id>`, `course:<id>` or `general`. The column name predates the dock.
 
 export async function getNote(userId: number, lessonId: string): Promise<string> {
   const row = await (await getDb()).select()

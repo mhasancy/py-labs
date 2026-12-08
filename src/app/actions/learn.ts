@@ -19,7 +19,8 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
-import { logActivity, syncAchievements, saveNote } from "@/db/queries/learning";
+import { logActivity, syncAchievements, getNote, saveNote } from "@/db/queries/learning";
+import { isNoteKey } from "@/lib/note-context";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import { currentUser } from "@/lib/session";
@@ -261,18 +262,28 @@ export async function submitReview(input: unknown): Promise<ActionResult<ReviewR
   }
 }
 
+/** The one note the dock dialog is about to show, read from primary when it opens. */
+export async function getMyNote(key: string): Promise<ActionResult<string>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!isNoteKey(key)) return { ok: false, message: "Unknown note." };
+  return { ok: true, data: await getNote(me.id, key) };
+}
+
 export async function updateNote(
-  lessonId: string,
+  key: string,
   body: string,
 ): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
-  if (typeof lessonId !== "string" || !getLesson(lessonId) || typeof body !== "string" || body.length > 8000)
+  if (typeof body !== "string" || body.length > 8000)
     return { ok: false, message: "Notes are capped at 8,000 characters." };
+  // An empty body deletes the learner's own row, so a note whose page is gone can still be deleted.
+  if (typeof key !== "string" || key.length > 200 || (body.trim() && !isNoteKey(key))) return { ok: false, message: "Unknown note." };
 
-  // Autosave runs while typing; only a new note can move the notes badge.
-  if (await saveNote(me.id, lessonId, body) === "created") await syncAchievements(me.id);
+  // Only a new note can move the notes badge.
+  if (await saveNote(me.id, key, body) === "created") await syncAchievements(me.id);
   revalidatePath("/notes");
   return { ok: true };
 }

@@ -228,6 +228,17 @@ describe("complete critical application paths", () => {
     expect((await queries.listAchievements(user.id)).length).toBeGreaterThan(0);
     expect((await learn.updateNote(lesson.id, "  ")).ok).toBe(true);
     expect(await queries.getNote(user.id, lesson.id)).toBe("");
+    for (const key of ["general", "course:python-foundations-v1", "module:basics"]) {
+      expect((await learn.updateNote(key, "kept")).ok).toBe(true);
+      expect(await learn.getMyNote(key)).toEqual({ ok: true, data: "kept" });
+    }
+    expect((await learn.updateNote("module:invented", "forged")).ok).toBe(false);
+    expect((await learn.getMyNote("invented")).ok).toBe(false);
+    // A note whose page is gone takes no new text but can still be deleted.
+    await queries.saveNote(user.id, "removed-lesson", "old");
+    expect((await learn.updateNote("removed-lesson", "new")).ok).toBe(false);
+    expect((await learn.updateNote("removed-lesson", "")).ok).toBe(true);
+    expect(await queries.getNote(user.id, "removed-lesson")).toBe("");
   });
 
   it("verifies a phone before offering it for recovery and atomically spends a recovery code", async () => {

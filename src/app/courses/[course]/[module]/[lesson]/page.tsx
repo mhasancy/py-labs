@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
-import { NoteEditor } from "@/components/note-editor";
+import { NoteScope } from "@/components/note-scope";
 import { LessonSwitch } from "@/components/lesson-switch";
 import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
@@ -12,7 +12,6 @@ import { Pointer } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
 import { MODULES, getLesson, loadLesson, nextLesson, previousLesson, getCheatSheet } from "@/content";
 import { currentUser } from "@/lib/session";
-import { getNote } from "@/db/queries/learning";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { cheatSheetHref, courseHref, finalExamHref, lessonHref, lessonPages, moduleHref } from "@/lib/course-url";
@@ -52,9 +51,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   // Content-only lessons read no learner data: the quiz and the lab are separate pages.
   const contentOnly = QUIZ_COMPLETED_LESSONS.has(lesson.id);
   const user = contentOnly ? null : await currentUser();
-  const [progress, initialNote] = user
-    ? await Promise.all([progressSnapshot(user.id), getNote(user.id, lesson.id)])
-    : [EMPTY_PROGRESS, ""];
+  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
   const lessonState = progress.lessons[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
 
@@ -96,6 +93,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   if (lesson.enriched) {
     return (
       <article>
+        <NoteScope noteKey={lesson.id} label={lesson.title} />
         <Crumbs
           items={[
             { label: course.name, href: courseHref(course.id) },
@@ -108,8 +106,6 @@ export default async function LessonPage({ params }: { params: Params }) {
         <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} quizHref={pages.quiz} />
 
         <div className="lesson-after">
-          {contentOnly ? null : <NoteEditor lessonId={lesson.id} initialNote={initialNote} signedIn={Boolean(user)} />}
-
           {outro}
 
           <nav className="mt-section grid border-y border-border sm:grid-cols-2" aria-label="Lesson navigation">

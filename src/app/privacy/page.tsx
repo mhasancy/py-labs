@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
           <LegalBox title="Saved files and notes">
             <LegalList>
               <li>Python scripts saved from the Playground into PyLabs Cloud Drive.</li>
-              <li>Personal markdown notes written alongside curriculum lessons.</li>
+              <li>Personal notes you write, kept with the lesson, module or course they are about, or as a general note.</li>
               <li>Explicitly uploaded project datasets and reference files within your 100 MiB allowance.</li>
             </LegalList>
           </LegalBox>

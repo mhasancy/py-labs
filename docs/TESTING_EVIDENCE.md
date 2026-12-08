@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 Phase 7: notes dock, and the merge of Phases 1 to 6 (feat/nav-cleanup-merged)
+
+Local branch, not pushed or deployed.
+
+| Step | Observed outcome |
+| --- | --- |
+| Merged tree before Phase 7 | `pnpm typecheck` no errors after removing stale generated `.next` route types; `pnpm lint --max-warnings=0` passed; the 45 Vitest files changed by Phases 1 to 6, 697 tests passed. |
+| After Phase 7: typecheck, lint | No errors; passed. |
+| Targeted Vitest | The phase test files plus API catalog and notes: 705 tests passed. Notes, critical paths, page smoke, UI rules, theme tokens, shell, database queries, privacy, API and legacy paths: 19 files, 233 tests passed. |
+| `pnpm docs:validate` | `openapi.yaml` valid. |
+| Not run | Full `pnpm test`, security and integration lists, coverage gate, Playwright (including the updated notes e2e test), a11y, `pnpm audit:ui`, worker build and bundle checks. No migration was applied to staging or production D1. |
+
 ## 2026-12-08 Phase 6: one-time messages, notifications and pre-ledger XP tables dropped (feat/one-time-messages)
 
 Local working tree on `feat/one-time-messages`, not deployed.

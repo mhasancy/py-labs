@@ -12,6 +12,7 @@ import { currentUser } from "@/lib/session";
 import { lessonPages, lessonQuizHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
 import { canonicalLessonId, lessonParams, pathForLesson, pathForLessonQuiz, requireLesson } from "@/lib/routes";
 import { quizBestFor } from "@/db/queries/analytics";
+import { NoteScope } from "@/components/note-scope";
 
 export function generateStaticParams() {
   return lessonParams();
@@ -47,6 +48,7 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
 
   return (
     <div className="quiz-page page-stack">
+      <NoteScope noteKey={lesson.id} label={lesson.title} />
       <PageHero
         id="quiz-title"
         className="quiz-head"

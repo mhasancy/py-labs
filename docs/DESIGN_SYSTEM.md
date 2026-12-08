@@ -253,7 +253,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `slide-up`, `pop-in` | A panel or a verdict arriving: a short rise, no bounce |
 | `progress-shimmer`, `row-sweep`, `heatmap-pop` | Data displays |
 | `nav-scroll-hide`, `shell-link`, `shell-container` | Header and footer (see Shell) |
-| `tool-dock`, `dock-button`, `dock-label` | Text size, feedback and back to top: a quiet column at the edge on wide screens, a row at the end of the page on narrow ones |
+| `tool-dock`, `dock-button`, `dock-label` | Text size, notes (signed in only), feedback and back to top: a quiet column at the edge on wide screens, a row at the end of the page on narrow ones |
 | `flashcard-perspective`, `flashcard-face-in` | Flashcard flip |
 | `code-window` (+ `code-line`, `data-mark="bug"\|"focus"\|"now"`) | Code window: numbered, highlighted lines (`src/components/run-it`) |
 | `trace-value` | What a line did, beside it, in the code window and the Home trace |

@@ -4,6 +4,8 @@ import { QuizHub } from "@/components/quizzes/quiz-hub";
 import { getModule } from "@/content";
 import { quizzesHref } from "@/lib/course-url";
 import { moduleParams, requireModule } from "@/lib/routes";
+import { NoteScope } from "@/components/note-scope";
+import { moduleNoteKey } from "@/lib/note-context";
 
 export function generateStaticParams() {
   return moduleParams((_module, course) => course.released);
@@ -28,5 +30,10 @@ export default async function ModuleQuizzesPage({
   const [segments, { kind }] = await Promise.all([params, searchParams]);
   const { course, courseModule } = requireModule(segments.course, segments.module, quizzesHref);
   if (!course.released) notFound();
-  return <QuizHub kindParam={kind} only={course} onlyModule={courseModule} />;
+  return (
+    <>
+      <NoteScope noteKey={moduleNoteKey(courseModule.id)} label={courseModule.title} />
+      <QuizHub kindParam={kind} only={course} onlyModule={courseModule} />
+    </>
+  );
 }

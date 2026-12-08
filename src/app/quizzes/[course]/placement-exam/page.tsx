@@ -13,6 +13,8 @@ import { COURSES_PATH, courseHref, placementHref, quizzesHref, QUIZZES_PATH } fr
 import { courseFromSlug } from "@/lib/routes";
 import { currentUser } from "@/lib/session";
 import { quizBestFor } from "@/db/queries/analytics";
+import { NoteScope } from "@/components/note-scope";
+import { courseNoteKey } from "@/lib/note-context";
 
 /**
  * Placement exam for `courseId`: an optional skill check on the course that
@@ -57,6 +59,7 @@ export default async function PlacementExamPage({ params }: Params) {
 
   return (
     <div className="quiz-page page-stack">
+      <NoteScope noteKey={courseNoteKey(course.id)} label={course.name} />
       <ExamBrief
         crumbs={
           <Crumbs

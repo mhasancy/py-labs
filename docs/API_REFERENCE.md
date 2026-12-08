@@ -129,7 +129,8 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
 | `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
 | `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question}`, the graded answer and the keyed question with its explanation |
-| `updateNote` | `(lessonId,body)` |
+| `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
+| `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone |
 | `updateDailyGoal` | `(goal:integer1..10)` |
 | `logPlaygroundRun` | `()` |
 

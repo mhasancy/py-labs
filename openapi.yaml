@@ -1709,8 +1709,13 @@ x-next-server-actions:
   inputSchema:
     $ref: '#/components/schemas/ReviewSubmission'
 - module: src/app/actions/learn.ts
+  name: getMyNote
+  arguments: (key)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
   name: updateNote
-  arguments: (lessonId,body)
+  arguments: (key,body)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts

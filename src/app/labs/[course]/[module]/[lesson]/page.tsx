@@ -14,6 +14,7 @@ import { clientLabTask } from "@/lib/exercise-projection";
 import { canonicalLessonId, lessonParams, pathForLessonLab, requireLesson } from "@/lib/routes";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { currentUser } from "@/lib/session";
+import { NoteScope } from "@/components/note-scope";
 
 /** A lesson Lab page exists only for a lesson with Lab tasks in a released course. */
 function labLesson(lessonId: string): { lesson: LessonMeta; courseModule: NonNullable<ReturnType<typeof moduleForLesson>> } | undefined {
@@ -68,6 +69,7 @@ export default async function LessonLabPage({ params }: { params: Params }) {
 
   return (
     <div className="page-stack">
+      <NoteScope noteKey={lesson.id} label={lesson.title} />
       <PageHero
         className="head-low"
         id="lesson-lab-title"

@@ -12,6 +12,7 @@ import { CanonicalUrl } from "@/components/canonical-url";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
+import { NotesButton } from "@/components/notes-button";
 import { XpToastContainer } from "@/components/xp-toast";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
 import { MessageLoader } from "@/components/message-loader";
@@ -226,6 +227,7 @@ export default async function RootLayout({
           {/* In the footer's flow on small screens, in the right margin from desktop width. */}
           <div className="tool-dock">
             <FontSizeControl variant="floating" />
+            {user ? <NotesButton owner={user.id} /> : null}
             <FeedbackButton />
             <BackToTop />
           </div>

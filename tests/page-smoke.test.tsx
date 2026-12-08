@@ -116,7 +116,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain(getLesson("variables-constants")!.title);
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: false });
-      expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: false });
+      expect(find(tree, "noteKey", "label")).toMatchObject({ noteKey: "variables-constants" });
     });
 
     it("renders the lesson for a signed-in learner with signed-in editors and no save button", async () => {
@@ -124,14 +124,13 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render();
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
-      expect(find(tree, "lessonId", "initialNote")).toMatchObject({ signedIn: true });
+      expect(find(tree, "noteKey", "label")).toMatchObject({ noteKey: "variables-constants" });
     });
 
     it("keeps the quiz-completed lesson content-only", async () => {
       await asUser(1);
       const tree = await render("first-program");
       expect(find(tree, "lessonId", "moduleLessonIds")).toBeUndefined();
-      expect(find(tree, "lessonId", "initialNote")).toBeUndefined();
     });
 
     it("gives the introductory lesson the same completion controls as every other lesson", async () => {

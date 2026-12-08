@@ -15,6 +15,8 @@ import { exerciseProgress } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise, clientLab } from "@/lib/exercise-projection";
 import { SignInPrompt } from "@/components/sign-in-prompt";
+import { NoteScope } from "@/components/note-scope";
+import { moduleNoteKey } from "@/lib/note-context";
 
 export function generateStaticParams() {
   return moduleParams();
@@ -83,6 +85,7 @@ export default async function ModuleLabPage({ params }: { params: Params }) {
 
   return (
     <div className="page-stack">
+      <NoteScope noteKey={moduleNoteKey(courseModule.id)} label={courseModule.title} />
       <PageHero
         id="module-lab-title"
         className="head-low"

@@ -28,6 +28,8 @@ import { currentUser } from "@/lib/session";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { certificateForUser } from "@/db/queries/certificates";
+import { NoteScope } from "@/components/note-scope";
+import { courseNoteKey } from "@/lib/note-context";
 
 /** Only released courses have a page; any other id is a 404 at routing. */
 export const dynamicParams = false;
@@ -90,6 +92,7 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
 
   return (
     <div className="page-full flush-top" data-top-field={toneIndex}>
+      <NoteScope noteKey={courseNoteKey(course.id)} label={course.name} />
       <section aria-labelledby="course-title" className="bleed field" data-course-tone={toneIndex}>
         <div className="frame gap-y-group pt-(--page-y) pb-section lg:items-end">
           <div className="lg:col-span-8">
