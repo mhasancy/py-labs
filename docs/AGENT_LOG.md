@@ -23,6 +23,85 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-08: Phase 6, one-time messages replace notifications
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/one-time-messages`.
+- **Goal:** Plan Phase 6 (docs/NAVIGATION_AND_CLEANUP_PLAN.md): remove notifications and the pre-ledger XP tables, and let the operator send a learner a one-time message, mainly as a feedback reply.
+- **Task list:**
+  - [x] Migration 0037 and its rollback note (re-checked: no trigger, view or foreign key outside the dropped tables refers to them).
+  - [x] `src/db/queries/messages.ts`, `src/lib/message-validation.ts`, `claimMyMessages`, `adminReplyToFeedback`, `MessageLoader` and `LearnerMessageModal`; `users.pending_messages` on the session row.
+  - [x] Delete notification pages, components, actions, queries, validation and tests; drop the header bell and feed read; `/notifications` redirects to `/dashboard`.
+  - [x] Rename the `notifications` rate budget to `messages` (same edge bindings); update scripts, fixtures and tests.
+  - [x] AGENTS.md, CLAUDE.md, ARCHITECTURE, API reference and contracts, DATABASE_AND_MIGRATIONS, XP_SEASONS_PLAN, DESIGN_SYSTEM and `openapi.yaml`.
+  - [x] Typecheck, lint, targeted tests, docs validation.
+- **Files changed:** `migrations/0037_learner_messages.sql`, `migrations/rollback/0037_learner_messages.sql`, `src/db/` (schema, learning schema, queries), `src/app/actions/` (admin, messages; notifications deleted), `src/app/layout.tsx`, `src/app/flow.css`, `src/components/` (message loader and modal, feedback reply modal, site header, admin sidebar; notification components deleted), `src/lib/` (rate limit, message validation, seo, feedback validation, xp comments), `next.config.ts`, `script/` readiness, import, benchmark and audit scripts, tests, docs above, this log.
+- **Rationale:** Notifications cost a feed read on every signed-in page and produced the "notification could not be updated" reply error. A message is claimed and marked shown in one statement, and a counter on the users row tells the page there is something to show without an extra query. The pre-ledger XP tables had no reader since 0031 and the owner confirmed the drop.
+- **Risks:** The 0037 drops are permanent; a Worker older than this change reads the dropped notification tables, so the migration and the Worker deploy go together. Migration numbers 0036 (Phase 2) and 0039 (Phase 5) live on other branches; merge order must keep them unique.
+- **Rollback:** Revert the PR. Dropped rows come back only through a D1 Time Travel restore into new resources from the bookmark recorded before the deploy (`migrations/rollback/0037_learner_messages.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-08 Phase 6](TESTING_EVIDENCE.md).
+
+## 2026-12-07: Phase 5, up to 10 files and 25 MB per upload
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/drive-multi-upload`.
+- **Goal:** Phase 5 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: multi-file upload, 25 MiB per batch and per file.
+- **Task list:**
+  - [x] Raise the per-file limit and add the batch limits.
+  - [x] Multi-file uploader with a one-at-a-time queue.
+  - [x] Migration 0039 for the database trigger; upload route outside middleware.
+  - [x] Copy, docs and tests; typecheck, lint, related tests.
+- **Files changed:** `src/lib/upload-limits.ts`, `src/lib/upload-queue.ts` (new), uploader, Drive page, `storage.ts`, `storage-accounting.ts`, upload route, `playground.ts`, `middleware.ts`, `migrations/0039_*` and its rollback, copy, docs, tests.
+- **Rationale:** Not in the plan: the 0010 trigger refused anything over 10 MiB, so a migration was needed (0039, because 0036 to 0038 are reserved). Next buffers bodies that pass through middleware and cuts them at 10 MB; excluding the one route keeps streaming, where raising `proxyClientMaxBodySize` would buffer 25 MiB on every matched route. The reservation lifetime went from 5 to 15 minutes. The route adds `stop: true` so a batch stops on storage refusals but not on one bad file.
+- **Risks:** No hosted or browser run with a file over 10 MiB. The upload response no longer carries the middleware headers (CSP, middleware request id). Cloudflare documents a 100 MB request body limit on Free and Pro zones (Workers platform limits page, checked 2026-12-07).
+- **Rollback:** Revert the commit; if 0039 was applied, then run `migrations/rollback/0039_upload_file_limit_25mib.sql`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-07: Phase 5 multi-file upload".
+
+## 2026-12-07: Phase 4, leaderboard every 4 hours
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/leaderboard-4h`.
+- **Goal:** Phase 4 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: freeze the top 20 for 4 hours instead of 2.
+- **Task list:**
+  - [x] Change the constant and build the page text from it.
+  - [x] Update comments, test names and docs.
+  - [x] Typecheck, lint, related tests.
+- **Files changed:** `src/db/queries/analytics.ts`, `src/app/leaderboard/page.tsx`, two test files, docs.
+- **Rationale:** One constant drives the windows and the page text.
+- **Risks:** XP earned now can take up to 4 hours to change the top 20.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-07: Phase 4 leaderboard".
+
+## 2026-12-07: Phase 3, phone recovery paused
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `feat/phone-recovery-pause`.
+- **Goal:** Phase 3 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: pause SMS recovery without losing stored numbers.
+- **Task list:**
+  - [x] Add `PHONE_RECOVERY_ENABLED = false` and refuse the phone actions.
+  - [x] Hide the phone card and phone copy (account, dashboard, FAQ, terms, privacy).
+  - [x] Add the paused test; keep the phone-flow test with the flag on.
+  - [x] Typecheck, lint, related tests.
+- **Files changed:** `src/lib/recovery-channels.ts` (new), `src/app/actions/auth.ts`, account, dashboard, privacy and terms pages, `src/components/auth-aside.tsx`, `src/components/docs-client.tsx`, `src/lib/faq.ts`, `tests/critical-paths.test.ts`.
+- **Rationale:** One code constant, so restoring is a one-line change. The recovery aside and the Guide text also advertised SMS, so they follow the flag too (not listed in the plan).
+- **Risks:** A learner whose only recovery method was a phone now needs admin help, and the dashboard and account page tell them to set up another. The hidden card also hides "remove number"; the number goes only with account deletion until the flag is back. FAQ, terms and privacy text do not follow the flag and need editing when it is restored.
+- **Rollback:** Set `PHONE_RECOVERY_ENABLED` to `true` and restore the copy, or revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "2026-12-07: Phase 3 phone recovery pause".
+
+## 2026-12-07: 30-day sliding sessions (plan phase 2)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/session-30-day` (from the plan commit, separate from phase 1).
+- **Goal:** Owner asked that the sign-in cookie last 30 days instead of 10 years and renew itself, so an active learner never signs in again.
+- **Task list:**
+  - [x] `src/lib/session-cookie.ts` (no imports): cookie names, `SESSION_DAYS = 30`, and the renewal rule.
+  - [x] `startSession` issues 30-day sessions; sign-out and erasure also clear the renewal marker.
+  - [x] `getSessionUser` slides a learner's `expires_at` 30 days ahead on its existing throttled write; operator sessions do not slide. Idle limit 90 to 30 days.
+  - [x] Middleware renews the cookie at most daily on page GETs outside `/api/`, no database access.
+  - [x] Migration 0036 and its rollback note: expiries cut to 30 days from deploy, sessions idle 30 to 90 days kept alive, nobody signed out.
+  - [x] Privacy copy, AGENTS.md, IMPLEMENTATION_AUTH, CREDENTIAL_ROTATION, DATABASE_AND_MIGRATIONS.
+  - [x] Targeted tests; plan checklist ticked.
+- **Files changed:** `src/lib/{session-cookie,session}.ts`, `src/db/queries/sessions.ts`, `src/middleware.ts`, `src/app/actions/auth.ts`, `src/app/privacy/page.tsx`, `migrations/0036_session_thirty_days.sql`, `migrations/rollback/0036_session_thirty_days.sql`, `tests/session-renewal.test.ts` (new), `tests/db/queries/users.test.ts`, `tests/user-session-and-progress-reset.test.ts`, the docs above.
+- **Rationale:** The database row stays the authority: its expiry slides on the activity write that already runs every five minutes, so no new D1 write. The cookie is renewed in middleware from the request alone, at most once a day, and only on page GETs, so a sign-in, sign-out or OAuth response never carries the old token beside a new one. The active-sessions card was left showing what it shows today.
+- **Risks:** A learner away for more than 30 days signs in once (D6). If a browser drops the renewed cookie, the session still ends 30 days after the last renewal it kept. Migration 0036 is untested on D1.
+- **Rollback:** Revert the branch. Migration 0036 needs no reversal: older code accepts its rows.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-07 30-day sliding sessions](TESTING_EVIDENCE.md#2026-12-07-30-day-sliding-sessions-phase-2-local-checks-only).
+
 ## 2026-12-07: Section-first URLs, Labs only in the Lab section, Docs becomes Guide (plan phases 0 and 1)
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/section-urls`.
