@@ -1,7 +1,7 @@
 /**
  * The Lab hub body, shared by `/labs` (every course) and `/labs/{course}` (one
  * course): lesson Labs grouped by course and module, each module with its
- * drills and capstone. Optional filter by task kind.
+ * Module Labs. Optional filter by task kind.
  */
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
@@ -61,13 +61,13 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
             </>
           )
         }
-        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in drills and a capstone. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP."
+        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in Module Labs that bring its lessons together. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP."
         panel={
           <FactList
             label="Lab statistics"
             facts={[
               { label: "Lesson Lab tasks", value: lessonTaskTotal },
-              { label: "Drills and capstone tasks", value: capstoneIds.length },
+              { label: "Module Lab tasks", value: capstoneIds.length },
               { label: user ? "You have done" : "All tasks", value: user ? `${donePasses}/${total}` : total },
             ]}
           />
@@ -150,7 +150,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
                           <p className="text-base leading-relaxed text-muted-foreground">{courseModule.blurb}</p>
                           <p className="text-sm tabular-nums text-muted-foreground">
                             {user ? `${moduleDone}/${moduleTotal} passed` : `${moduleTotal} ${moduleTotal === 1 ? "task" : "tasks"}`},{" "}
-                            {user ? `capstone ${capstonePassed}/${capstone.length}` : `capstone of ${capstone.length} tasks`}
+                            {user ? `${capstonePassed}/${capstone.length} Module Lab tasks` : `${capstone.length} Module Lab tasks`}
                           </p>
                           <ButtonLink
                             href={moduleLabHref(course.id, courseModule.id)}
@@ -158,7 +158,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
                             size="sm"
                             data-testid={`button-lab-${courseModule.id}`}
                           >
-                            Drills and capstone<span className="sr-only">: {courseModule.title}</span>
+                            Module Labs<span className="sr-only">: {courseModule.title}</span>
                           </ButtonLink>
                         </header>
                         {lessons.length ? (

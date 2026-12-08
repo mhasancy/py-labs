@@ -367,10 +367,17 @@ describe("complete critical application paths", () => {
     const callback = await import("@/app/api/auth/google/callback/route");
     const origin = "https://app.example.test";
     const request = (suffix: string) => new NextRequest(origin + suffix, { headers: boundary.headers });
+    // The Google button is a form: the start is a POST, and a GET link starts nothing.
+    const startForm = (fields: Record<string, string>) => new NextRequest(origin + "/api/auth/google", {
+      method: "POST", headers: boundary.headers, body: new URLSearchParams(fields),
+    });
     vi.stubEnv("GOOGLE_CLIENT_ID", ""); vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
     expect(google.googleEnabled()).toBe(false);
     expect(() => google.createAuthRequest(origin, "/dashboard")).toThrow("not configured");
-    expect((await start.GET(request("/api/auth/google"))).headers.get("location")).toContain("google-unconfigured");
+    expect((await start.POST(startForm({}))).headers.get("location")).toContain("google-unconfigured");
+    const oldLink = await start.GET(request("/api/auth/google?next=/courses"));
+    expect(oldLink.status).toBe(303);
+    expect(oldLink.headers.get("location")).toBe(origin + "/signin?next=%2Fcourses");
     vi.stubEnv("GOOGLE_CLIENT_ID", "synthetic-google-client");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "synthetic-google-secret");
     expect(google.googleEnabled()).toBe(true);
@@ -398,11 +405,12 @@ describe("complete critical application paths", () => {
     await expect(google.exchangeCode(exchange)).rejects.toThrow("email address");
     token = await sign({ nonce: "test-nonce", email: "OAuth@Example.invalid", name: "  Google Learner  ", email_verified: true, picture: "https://example.invalid/picture" });
     expect(await google.exchangeCode(exchange)).toMatchObject({ email: "oauth@example.invalid", name: "Google Learner", emailVerified: true });
-    const response = await start.GET(request("/api/auth/google?next=https://attacker.example"));
+    const response = await start.POST(startForm({ next: "https://attacker.example" }));
+    expect(response.status).toBe(303);
     expect(response.headers.get("location")).toContain("code_challenge_method=S256");
     // Linking while signed out redirects to sign-in instead of throwing a 500.
-    const signedOutLink = await start.GET(request("/api/auth/google?mode=link"));
-    expect(signedOutLink.status).toBe(307);
+    const signedOutLink = await start.POST(startForm({ mode: "link" }));
+    expect(signedOutLink.status).toBe(303);
     expect(signedOutLink.headers.get("location")).toContain("/signin?next=%2Faccount");
     const pending = JSON.parse(boundary.values.get(google.GOOGLE_STATE_COOKIE)!) as { state: string; nonce: string; next: string };
     expect(pending.next).toBe("/dashboard");
@@ -413,7 +421,7 @@ describe("complete critical application paths", () => {
     expect(boundary.values.has(google.GOOGLE_STATE_COOKIE)).toBe(false);
     expect((await callback.GET(request("/api/auth/google/callback?code=synthetic&state=old"))).headers.get("location")).toContain("google-expired");
     const owner = await signup("googlelink");
-    await start.GET(request("/api/auth/google?mode=link"));
+    await start.POST(startForm({ mode: "link" }));
     const linking = JSON.parse(boundary.values.get(google.GOOGLE_STATE_COOKIE)!) as { state: string; nonce: string };
     token = await new SignJWT({ nonce: linking.nonce, email: "linked@example.invalid", email_verified: true })
       .setProtectedHeader({ alg: "RS256", kid: "test-key" }).setIssuer("https://accounts.google.com")
@@ -424,7 +432,7 @@ describe("complete critical application paths", () => {
 
     // A state cookie naming the right user but not minted by this session is refused (F011).
     const target = await signup("googlelink2");
-    await start.GET(request("/api/auth/google?mode=link"));
+    await start.POST(startForm({ mode: "link" }));
     const planted = JSON.parse(boundary.values.get(google.GOOGLE_STATE_COOKIE)!) as { state: string; nonce: string; linkBinding: string };
     expect(planted.linkBinding).toMatch(/^[0-9a-f]{64}$/);
     boundary.values.set(google.GOOGLE_STATE_COOKIE, JSON.stringify({ ...planted, linkBinding: "0".repeat(64) }));

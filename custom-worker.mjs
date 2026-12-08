@@ -61,10 +61,7 @@ const worker = {
     // Direct handler call, no public network request; OpenNext establishes binding context.
     const response = await worker.fetch(new Request(new URL("/api/internal/maintenance", env.NEXT_PUBLIC_APP_URL), {
       method: "POST",
-      headers: {
-        authorization: `Bearer ${env.CRON_SECRET}`,
-        "x-maintenance-schedule": controller.cron === "0 0 * * *" ? "daily" : "hourly",
-      },
+      headers: { authorization: `Bearer ${env.CRON_SECRET}` },
     }), env, ctx);
     if (!response.ok) throw new Error(`Maintenance failed (${response.status})`);
     console.info(JSON.stringify({ event: "maintenance.completed", scheduledTime: controller.scheduledTime, status: response.status }));

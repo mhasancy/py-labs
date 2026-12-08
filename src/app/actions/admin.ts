@@ -14,7 +14,7 @@ import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
-import { feedbackAuthor, sendMessage } from "@/db/queries/messages";
+import { feedbackAuthor, sendMessage, sendMessageToAll } from "@/db/queries/messages";
 import { parseMessageBody, parseRecordId } from "@/lib/message-validation";
 import { normalizeDisplayName } from "@/lib/names";
 import {
@@ -516,4 +516,30 @@ export async function adminReplyToFeedback(formData: FormData): Promise<ActionRe
   await logActivity(me.id, "admin-feedback-reply", String(feedbackId));
   revalidatePath("/admin/feedback");
   return { ok: true, message: "Reply sent. The learner sees it once, on their next page." };
+}
+
+/**
+ * Sends a one-time message (migration 0037) to every active learner or to one
+ * learner by username, the same message a feedback reply sends: shown once, in
+ * a dialog on the learner's next page load. No bell, inbox or page.
+ */
+export async function adminSendMessage(formData: FormData): Promise<ActionResult> {
+  const me = await requireAdmin();
+  await requireRecentAuthentication("/admin/notifications");
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
+  if (!(formData instanceof FormData)) return { ok: false, message: "The message could not be read. Please try again." };
+  const body = parseMessageBody(formData.get("body"));
+  if (!body) return { ok: false, message: "Write a message of 1 to 2,000 characters, as plain text." };
+  if (formData.get("audience") === "one") {
+    const username = formData.get("username");
+    const target = typeof username === "string" && username.trim() ? await getUserByUsername(username.trim().replace(/^@/, "")) : undefined;
+    if (!target) return { ok: false, message: "No learner has that username." };
+    if (!await sendMessage({ userId: target.id, body })) return { ok: false, message: "That learner's account is not active." };
+    await logActivity(me.id, "admin-message-one", String(target.id));
+    return { ok: true, message: `Sent to @${target.username}. They see it once, on their next page.` };
+  }
+  const count = await sendMessageToAll(body);
+  await logActivity(me.id, "admin-message-all", String(count));
+  return { ok: true, message: `Sent to ${count} ${count === 1 ? "learner" : "learners"}. Each sees it once, on their next page.` };
 }

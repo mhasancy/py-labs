@@ -21,12 +21,8 @@ export const POST = withApiContext("/api/internal/maintenance", async function P
   let step = "start";
   const run = async <T>(name: string, work: () => Promise<T>): Promise<T> => { step = name; return await work(); };
   try {
-    if (request.headers.get("x-maintenance-schedule") === "daily") {
-      const daily = await run("daily_stats", () => computeDailyStats());
-      if (daily.status === "over-limit") { step = "daily_stats_over_limit"; throw new Error("Daily aggregation requires operator attention"); }
-      logEvent("maintenance.daily_completed", { durationMs: Date.now() - started, count: daily.rows });
-      return Response.json({ daily }, { headers });
-    }
+    // One hourly schedule. catchUpDailyStats finalizes the previous UTC day at
+    // the first run after midnight, so there is no separate daily run.
     const storage = await run("storage_sweep", () => cleanupOrphanedObjects());
     const feedback = await run("feedback_retention", () => purgeExpiredFeedback());
     const rateLimits = await run("rate_limit_prune", () => pruneRateLimits());

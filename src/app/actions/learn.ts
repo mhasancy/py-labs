@@ -4,7 +4,7 @@
  * Learning-progress actions: lesson completion, graded exercises, quiz marks.
  *
  * Explicit progress controls can refresh their rendered views. Coding practice
- * returns its snapshot directly: revalidating from that background save would
+ * returns its saved record directly: revalidating from that background save would
  * refresh an active editor in the installed Next Server Action implementation.
  */
 import { revalidatePath } from "next/cache";
@@ -18,10 +18,10 @@ import { answerText } from "@/lib/quiz-kinds";
 import {
   progressSchema,
 } from "@/lib/scoring";
-import type { ActionResult, ProgressSnapshot } from "@/lib/scoring";
+import type { ActionResult } from "@/lib/scoring";
 import { logActivity, syncAchievementsFor, getNote, saveNote } from "@/db/queries/learning";
 import { isNoteKey } from "@/lib/note-context";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { progressFor, type PageProgress } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import { currentUser } from "@/lib/session";
 import {
@@ -48,13 +48,15 @@ function lessonTarget(lessonId: unknown, completed?: boolean) {
   if (!parsed.success) return undefined;
   const lesson = getLesson(parsed.data.lessonId);
   const courseModule = lesson ? moduleForLesson(lesson.id) : undefined;
-  return lesson && courseModule ? { lessonId: lesson.id, moduleId: courseModule.id, completed: parsed.data.completed } : undefined;
+  return lesson && courseModule
+    ? { lessonId: lesson.id, moduleId: courseModule.id, moduleLessonIds: courseModule.lessons.map((item) => item.id), completed: parsed.data.completed }
+    : undefined;
 }
 
 export async function touchLesson(
   lessonId: string,
   completed?: boolean,
-): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number }>> {
+): Promise<ActionResult<PageProgress & { xpAwarded: number }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -62,8 +64,10 @@ export async function touchLesson(
   if (!target) return { ok: false, message: "Unknown lesson." };
 
   const xpAwarded = await recordLessonProgress(me.id, target.lessonId, target.moduleId, target.completed);
-  const snapshot = await progressSnapshot(me.id);
-  return { ok: true, data: { ...snapshot, xpAwarded } };
+  // The lesson page shows its module's lesson states; the revalidated render
+  // refreshes everything else, so the full snapshot is not read here.
+  const progress = await progressFor(me.id, { lessonIds: target.moduleLessonIds });
+  return { ok: true, data: { ...progress, xpAwarded } };
 }
 
 /**
@@ -86,7 +90,7 @@ export async function viewLesson(lessonId: string): Promise<ActionResult> {
  * the server's own check of a Lab task (prediction or refactor rule) decides
  * differently from what the browser could see, so the card can show it.
  */
-export async function submitExercise(input: unknown): Promise<ActionResult<ProgressSnapshot & { xpAwarded: number; status?: string; passed?: boolean; verdict?: { ok: boolean; message: string } }>> {
+export async function submitExercise(input: unknown): Promise<ActionResult<PageProgress & { xpAwarded: number; status?: string; passed?: boolean; verdict?: { ok: boolean; message: string } }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -123,10 +127,11 @@ export async function submitExercise(input: unknown): Promise<ActionResult<Progr
     if (practice.status === "solved" && !practice.alreadySolved) {
       try { await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
     }
-    const snapshot = await progressSnapshot(me.id);
+    // A Lab card reads only its own exercise record from the result.
+    const progress = await progressFor(me.id, { exerciseIds: [raw.lessonId] });
     return {
       ok: true,
-      data: { ...snapshot, xpAwarded: 0, status: practice.status, passed, ...(verdict ? { verdict } : {}) },
+      data: { ...progress, xpAwarded: 0, status: practice.status, passed, ...(verdict ? { verdict } : {}) },
       message: practice.status === "solved" && !practice.alreadySolved
         ? "Practice complete."
         : practice.alreadySolved
@@ -301,8 +306,9 @@ export async function updateDailyGoal(goal: number): Promise<ActionResult> {
 }
 
 /**
- * Playground runs are logged for the streak and the tinkerer badge. Fire and
- * forget: a failed log must never block the program the learner just ran.
+ * Signed-in Playground runs are logged for the Tinkerer badge and the admin
+ * activity feed (the streak does not count them). The client skips the call
+ * for guests. Fire and forget: a failed log must never block the program.
  */
 export async function logPlaygroundRun(): Promise<void> {
   const me = await currentUser();

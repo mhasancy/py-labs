@@ -35,6 +35,24 @@ export async function sendMessage(input: { userId: number; body: string; feedbac
 }
 
 /**
+ * Queues the same message for every active learner (operators excluded) and
+ * counts it as pending, in one atomic batch: the two statements see the same
+ * set of users. Writes one row per learner. Returns how many were queued.
+ */
+export async function sendMessageToAll(body: string): Promise<number> {
+  const stamp = now();
+  const [inserted] = await rawBatch([
+    {
+      sql: `INSERT INTO user_messages (user_id, body, feedback_id, created_at)
+        SELECT id, ?, NULL, ? FROM users WHERE active = 1 AND role <> 'admin'`,
+      params: [body, stamp],
+    },
+    { sql: "UPDATE users SET pending_messages = pending_messages + 1 WHERE active = 1 AND role <> 'admin'", params: [] },
+  ]);
+  return inserted.changes;
+}
+
+/**
  * Marks up to MESSAGE_CLAIM_LIMIT unshown messages as shown and returns them,
  * oldest first. The claimed rows come from RETURNING, never from change
  * counts, so two tabs claiming at once never show the same message twice. The

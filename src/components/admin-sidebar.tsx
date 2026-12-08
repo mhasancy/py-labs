@@ -10,6 +10,7 @@ import {
   HardDrive,
   KeyRound,
   LayoutDashboard,
+  Megaphone,
   Menu,
   MessageSquare,
   PanelLeftClose,
@@ -161,6 +162,12 @@ export function AdminSidebar({
       icon: MessageSquare,
       badge: feedbackCount > 0 ? feedbackCount : undefined,
       badgeTone: "bad",
+      section: "Moderation",
+    },
+    {
+      href: "/admin/notifications",
+      label: "Notifications",
+      icon: Megaphone,
       section: "Moderation",
     },
     {

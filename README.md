@@ -24,7 +24,7 @@ The badge states the configured thresholds. Actual measured results are in [test
 ## Stack
 
 - Next.js App Router with React Compiler, React and TypeScript; Tailwind CSS with Radix-based shadcn primitives; Zod validation. Drizzle and raw SQL both go through the single driver boundary `src/db/client.ts`.
-- `@opennextjs/cloudflare` builds one Worker with native `DB` (D1), `BUCKET` (R2) and `ASSETS` bindings and two Cron triggers, hourly and midnight UTC (`wrangler.jsonc`).
+- `@opennextjs/cloudflare` builds one Worker with native `DB` (D1), `BUCKET` (R2) and `ASSETS` bindings and one hourly Cron trigger (`wrangler.jsonc`).
 - The app serves a pinned CodeMirror editor. The runner in `runner/` is a separate Worker that serves pinned, hash-verified Pyodide assets and has no app bindings or credentials.
 - Vitest with V8 coverage, Playwright with axe, and a native workerd smoke test.
 
@@ -95,7 +95,7 @@ Local values go in `.env.local` (from `.env.example`). On Workers, non-secret va
 - Request-scoped D1 Sessions permit eligible display reads on native replicas. Authentication, revocation, file grants, quotas and finalization remain primary. Bookmarks and primary barriers establish consistency; a five-second timer cannot prove a replica caught up.
 - React Compiler is enabled using the installed framework's supported configuration. Dashboard server sections stream independently. The bundle report measures actual Wrangler upload output separately from assets and all emitted browser chunks.
 - Public curriculum metadata uses content-addressed URLs and ETags. Personalized HTML, assessments, private files and errors remain private/no-store. The public metadata endpoint contains no answer keys.
-- Hourly jobs clean storage/retention, refresh the leaderboard and aggregate today. Bounded catch-up repairs at most two missing or stale closed UTC dates from the previous 31 days. A midnight job aggregates yesterday; over-limit jobs fail without accepting truncated totals.
+- Hourly jobs clean storage/retention, refresh the leaderboard and aggregate today. Bounded catch-up repairs at most two missing or stale closed UTC dates from the previous 31 days. The first run after midnight UTC finalizes yesterday through that catch-up; over-limit jobs fail without accepting truncated totals.
 - API request correlation, alert configuration, dependency/history secret scans, production/build SBOMs, OpenAPI validation, coverage gates and axe/keyboard tests are part of the maintained workflow.
 - Learners can erase their own account after a fresh login and explicit confirmation. Sessions, linked feedback, shares, progress, certificates and per-account summaries are removed; durable cleanup tracks physical R2 deletion. Operator-account transfer and provider/backup retention are separate responsibilities.
 

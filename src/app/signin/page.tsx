@@ -1,3 +1,4 @@
+import { StaleSession } from "@/components/stale-session";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
@@ -23,13 +24,15 @@ export default async function SignInPage({
   const { next, error, reset, reason } = await searchParams;
   // Honour `next` here too: a successful sign-in action re-renders this page
   // with the new session, and this redirect must not override the destination.
-  if (await currentUser() && reason !== "reauthenticate") {
+  const user = await currentUser();
+  if (user && reason !== "reauthenticate") {
     redirect(safeInternalDestination(next, "/dashboard"));
   }
 
   return (
     <div className="page-gate">
       <div className="gate-form gap-4">
+        {user ? null : <StaleSession />}
         {reason === "reauthenticate" ? (
           <p role="status" className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-base">
             Confirm your sign-in again to continue with this security-sensitive action.

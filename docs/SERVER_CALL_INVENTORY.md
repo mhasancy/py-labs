@@ -1,488 +1,283 @@
 # Server and storage call inventory
 
-## Audit tasks
+What each page, action and job asks of the server, for a guest and for a signed-in learner, with D1 rows read and written. It follows the working tree of `feat/server-call-cuts` on 2026-12-08, uncommitted changes included. Production still ran the older `main` when the Cloudflare figures were taken, so a row says when a measured figure comes from code this branch changes. The previous version of this file (an audit at 8fa75d6 with pre-2026-12-07 URLs and the dropped notification tables) is in git history.
 
-- [x] Check unused server exports against runtime, operator and test consumers.
-- [x] Verify unnecessary live calls against their SQL, memoization and returned fields.
+## Task list
 
-- [x] Trace page renders, shared layouts and conditional reads.
-- [x] Trace handlers, Server Actions and browser requests.
-- [x] Trace storage, provider and scheduled work.
-- [x] Cross-check the inventory against route and implementation files.
+- [x] Read the previous inventory and route list; note what is stale.
+- [x] Trace the shared layout, session, header and rate limits.
+- [x] Trace every page, Server Action, API route and the hourly job.
+- [x] Pull 7 days of Cloudflare data: per-query D1 rows (production and staging), D1 per day, Workers, R2, edge requests per path.
+- [x] Measure the review-stats join on production D1 (rows per card).
+- [x] Write this inventory and the evidence entry.
+- [x] Measure CPU per route and action against the 10 ms Workers Free limit (production request log).
+- [x] Check every costly row against the code and write ranked suggestions; correct the admin layout storage figure.
+- [x] Make suggestions 3, 4, 5, 6 and 8 (owner, 2026-12-08; 7 skipped, 1 waits for production approval) and update the affected rows.
 
-Verification pass against commit 8fa75d6 (Claude Code):
+## How to read the numbers
 
-- [x] Re-check the driver boundary, session lookup and shared layout reads.
-- [x] Re-check each unused and avoidable finding against current source.
-- [x] Search for render-time, action and job calls the first pass missed.
-- [x] Record new findings and suggestions in this file.
-
-## Implementation tasks (suggestions 1 to 8)
-
-- [x] 1. Lesson view action returns no snapshot (`viewLesson`; `touchLesson` keeps completion).
-- [x] 2. Learner notification mutations drop the layout-wide revalidation; the notifications page tells the header bell over BroadcastChannel.
-- [x] 3. Achievement sync gated (Playground run-count targets, new notes only, first practice solve), notes counted in SQL, achievements page computes stats once.
-- [x] 4. Drive page reads a one-query admission state; `globalStorageStatus` skips the files scan and is request-cached.
-- [x] 5. Leaderboard cache rebuild moves from hourly to the daily run.
-- [x] 6. Session lookup is one JOIN with one batched throttle write; font preferences read skipped when the scale cookie exists.
-- [x] 7. Unread count and learning totals request-cached; account, lesson quiz, placement and lab pages use narrow reads.
-- [x] 8. Frequent learner rate limits use the Workers rate-limit bindings (D1 fallback); read replicas not adopted (replication is not enabled, page renders carry no bookmark, and replica reads bill the same).
-
-Estimated effect, counted from source, not measured:
-
-| Path | Before | After |
-| --- | --- | --- |
-| Signed-in lesson view action | session 2 + rate limit 2 writes + upsert + snapshot 6 | session 1 + rate limit 1 write + upsert |
-| Every signed-in render, shared part | 6 reads in 2 sequential steps, up to 2 separate writes | 4 or 5 reads (font read only without the cookie), session in 1 step, up to 1 batched write |
-| Notification click | action + full re-render of the current page (about 19 reads on the dashboard) | action only; the bell refetches its feed (about 3 reads) |
-| Playground Run | about 16 queries, 2 rate-limit writes | 3 queries (activity insert, run count, session), 0 rate-limit writes; full sync at run 10 only |
-| Note autosave of an existing note | about 15 queries | about 5 |
-| `/files` storage state | 6 queries incl. a full `files` aggregate | 1 indexed query |
-| `leaderboard_cache` rebuild | up to about 48,000 written rows a day | up to about 2,000 |
-| `/account`, `/quiz/[lessonId]`, `/exam/placement/[courseId]`, lab pages | 6-query snapshot | 1 to 2 reads |
-
-## Verification pass at 8fa75d6
-
-Source review only; no tests or queries were run. Every row in [Unused and avoidable calls](#unused-and-avoidable-calls) and every export in the unused table below still holds at 8fa75d6. The rows here are additions.
-
-### What one signed-in page costs before its own work
-
-Every signed-in full render waits on this chain: session row, then user row (two sequential primary reads, [sessions.ts:52](../src/db/queries/sessions.ts#L52)), then in parallel font preferences ([font-size.ts:68](../src/app/actions/font-size.ts#L68)), the header's 20-item feed, its unread count and lifetime XP ([site-header.tsx:52](../src/components/shell/site-header.tsx#L52)). That is 6 reads, plus up to 2 separate throttled writes (`sessions.last_seen_at` in [sessions.ts:62](../src/db/queries/sessions.ts#L62) and `users.last_seen_at` in [session.ts:63](../src/lib/session.ts#L63)). Every Server Action pays the session part again, plus 2 rate-limit UPSERTs (IP and account, [rate-limit.ts:62](../src/lib/rate-limit.ts#L62)).
-
-### New avoidable calls
-
-| Live path | Work that can be avoided | Boundary to preserve |
-| --- | --- | --- |
-| Lesson view | `touchLesson(lessonId)` runs after every signed-in lesson mount ([lesson-client.tsx:69](../src/components/lesson-client.tsx#L69)). It ends with a full `progressSnapshot` (6 queries, [learn.ts:56](../src/app/actions/learn.ts#L56)) that the view call discards (`void touchLesson(...)`). The page render already loaded the same snapshot. | Keep the view upsert and the completion path's returned snapshot. Return no snapshot when `completed` is undefined. |
-| Notification read, dismiss, read-all, clear-all | Each calls `revalidatePath("/", "layout")` ([notifications.ts:25](../src/app/actions/notifications.ts#L25)). The installed Next docs say a Server Function revalidation re-renders the viewed path in the action response, so one bell click re-runs the whole current page (about 19 reads on the dashboard). The panel already updates its own state and syncs other tabs by BroadcastChannel. | Keep the write and the cross-tab sync. Admin send/delete actions can keep their revalidation. |
-| Playground Run | `logPlaygroundRun` calls `syncAchievements` on every Run ([learn.ts:272](../src/app/actions/learn.ts#L272)): progress snapshot (6), review stats, Playground count, all note bodies, then an INSERT. About 16 queries per Run, up to 120 Runs an hour per learner. | Keep the activity row. Sync only when the new run count reaches a badge threshold. |
-| Note autosave | The editor saves 1.5 s after typing stops ([note-editor.tsx:54](../src/components/note-editor.tsx#L54)) and each save runs `syncAchievements` ([learn.ts:246](../src/app/actions/learn.ts#L246)). Editing an existing note can never earn a notes badge. | Sync only when the save created a note. Count notes in SQL instead of loading bodies ([learning.ts:193](../src/db/queries/learning.ts#L193)). |
-| Learner Drive page | `/files` uses only `isExceeded` and `resetDateFormatted` ([files/page.tsx:111](../src/app/files/page.tsx#L111)) but runs all 6 storage queries in `globalStorageStatus`, including `COUNT(*), SUM(size) FROM files` over every learner's files ([files.ts:284](../src/db/queries/files.ts#L284)), whose bytes are then replaced by the inventory row ([files.ts:503](../src/db/queries/files.ts#L503)). | A narrow admission-state read (global retained bytes, baseline flag, Class A count). Keep the full status for admin pages. |
-| Hourly leaderboard cache | `rebuildLeaderboardCache` deletes and re-inserts up to 1,000 rows every hour ([update-summaries.ts:65](../src/jobs/update-summaries.ts#L65)), up to about 48,000 written rows a day plus index writes. No page reads `leaderboard_cache`; only the readiness probe's `SELECT 1` ([health/route.ts:42](../src/app/api/health/route.ts#L42)) and the unused `getLeaderboardSnapshot`. | Check deployment acceptance and the monitor first. Then retire the step and the probe target, or run it daily. |
-| Session lookup | Session row and user row are two sequential round trips on the critical path of every signed-in request; the two `last_seen_at` writes are separate statements. | One JOIN read; one `rawBatch` for both throttled writes. Keep idle, admin-lifetime and `active` checks on primary. |
-| Font preferences | One read of `user_font_preferences` on every signed-in render ([layout.tsx:146](../src/app/layout.tsx#L146)), although the scale cookie already gives the first paint its size. | Read only when the cookie is missing, or fold it into the session JOIN. |
-| Unread count | `getUnreadNotificationCount` is not request-memoized ([notifications.ts:149](../src/db/queries/notifications.ts#L149)) and counts every broadcast ever sent with two `NOT EXISTS` probes per row, so its cost grows with notification history. | Wrap in `cache()`. Longer term, a per-user read watermark. |
-| Account page | Loads the 6-query `progressSnapshot` only to count completed lessons ([account/page.tsx:49](../src/app/account/page.tsx#L49)). `user_learning_totals.completedLessons` is the row the header already reads for XP. | Cache `getUserLearningTotals` per request and read both fields from it. |
-| Lab pages | `/lab`, `/lab/[lessonId]` and `/lab/module/[moduleId]` read only `progress.exercises`: 2 of the 6 snapshot branches. | A practice-only helper, or a `parts` option on the snapshot. |
-| Admin learner profile | About 13 independent reads after the first `Promise.all` run one after another ([admin.ts:347](../src/db/queries/admin.ts#L347) to [admin.ts:397](../src/db/queries/admin.ts#L397)); `select()` on `exercise_attempts` also returns each attempt's code. | Run them in parallel; select only displayed columns. |
-| Admin overview | Six independent reads awaited in sequence ([admin.ts:49](../src/db/queries/admin.ts#L49)); the 30-day and 14-day `daily_activity_stats` reads overlap. | `Promise.all`, and one 30-day read sliced in code. |
-| Clear all notifications | Two `rawRun` calls in `Promise.all` ([notifications.ts:192](../src/db/queries/notifications.ts#L192)): two round trips, not atomic. | One `rawBatch`, as the single dismiss already does. |
-
-Render-time writes on GET: `/achievements` runs `syncAchievements` (an INSERT) during render ([achievements/page.tsx:243](../src/app/achievements/page.tsx#L243)) and `/certificate/[courseId]` can issue a certificate during render ([certificate/[courseId]/page.tsx:55](<../src/app/certificate/[courseId]/page.tsx#L55>)). Both are idempotent, and links prefetch only on intent, but a prefetch or crawler of a signed-in session can trigger them.
-
-### Suggestions, in order of value for effort
-
-1. Stop the discarded snapshot in `touchLesson`'s view path.
-2. Drop `revalidatePath("/", "layout")` from the four learner notification mutations.
-3. Gate `syncAchievements`: Playground only at run-count thresholds, notes only on a new note, and count notes in SQL. On `/achievements`, compute the stats once and pass them to the sync.
-4. Give `/files` a narrow admission-state query, and stop `globalStorageStatus` aggregating the `files` table when the inventory row exists.
-5. Retire or reduce `rebuildLeaderboardCache` after confirming no operator or monitor depends on the table.
-6. Make session lookup one JOIN plus one batched throttle write; skip or fold the font-preference read.
-7. Memoize the unread count, and request-cache `getUserLearningTotals` so the header, account and XP surfaces share one read.
-8. Narrow snapshot consumers (account, lesson quiz, placement, lab pages) and pass the known daily goal into `dailyGoalProgress`.
-9. Parallelize `adminLearnerProfile` and `adminOverview`; use the archive row's XP on closed-season boards; drop the duplicate retry on `/notifications`.
-10. Owner decisions, not code tidying: whether display-only snapshot reads on pages may use `rawReadAll` (certificate issuance must stay on primary), and whether high-frequency, non-security budgets (lesson views, preferences, Playground) may move from D1 UPSERTs to the Workers rate-limit binding, which is approximate per location.
-11. Delete the unused exports listed below once tests that import them are updated; it saves no queries, only surface area.
-
-## Unused and avoidable calls
-
-Source review of the local redesign-claude working tree, based on commit 600b9d2 with uncommitted changes. An unused export incurs no per-request savings when removed. The following live paths do incur work.
-
-| Live path | Work that can be avoided | Boundary to preserve |
-| --- | --- | --- |
-| Drive and admin storage | globalStorageStatus calls adminStorageTotals, which counts admin shares even though status discards that value. It aggregates all files for bytes even when the global inventory row supplies retained bytes. It also queries monthly upload bytes solely for fields unused by current pages. On full admin overview/files renders, the layout and page each call globalStorageStatus and the page separately calls adminStorageTotals: three executions of the two-query totals helper. | Share the display data within a render. Keep the missing-inventory fallback, baseline check, retained bytes and atomic upload admission. [Storage queries](../src/db/queries/files.ts#L494) · [Admin layout](../src/app/admin/layout.tsx#L28) |
-| Achievements | syncAchievements and achievementProgressStats both read review statistics, Playground run count and all note rows. Both use only the length of the notes array. These three reads lack request memoization. | Compute the inputs once and count notes in SQL. Keep the earned-badge write and its post-write result. The shared progress snapshot already has request caching. [Badge sync](../src/db/queries/learning.ts#L167) · [Page](../src/app/achievements/page.tsx#L77) |
-| Admin learner profile | adminLearnerProfile queries a trailing 119-day heatmap. The page ignores that field and queries a separate 120-day heatmap with an explicit start date. The profile also reads full note bodies merely to display their count. | Keep the page's anchored window. [Profile](../src/db/queries/admin.ts#L393) · [Rendered heatmap](<../src/app/admin/users/[id]/page.tsx#L91>) |
-| Admin learner deletion | removeUser pages through all file records, accumulates object keys and uses only the array length in an activity message. Cleanup comes from the database deletion path. | Replace enumeration with a count if the audit message needs it. Preserve the deletion queue and its trigger. [Deletion action](../src/app/actions/admin.ts#L104) |
-| Notifications | A full signed-in render counts unread notifications in both the header and page. The item-list limits differ (20 and 100), but the unread count is identical. On failure the page invokes the same feed again, including another uncached count. | Share the exact count within the render. Treat the immediate retry as a separate resilience decision. [Page](../src/app/notifications/page.tsx#L27) · [Unread SQL](../src/db/queries/notifications.ts#L149) |
-| Lesson quiz and placement exam | Each signed-in page requests the full progress snapshot solely for one best quiz result. Lesson progress, exercise history and streak are unnecessary for that result. | Query the current user's quiz best by scope and target. The module and final exams also display broader progress checks. [Lesson quiz](<../src/app/quiz/[lessonId]/page.tsx>) · [Placement](<../src/app/exam/placement/[courseId]/page.tsx>) |
-| Dashboard and admin learner profile | dailyGoalProgress reads the user again for the daily goal. Both callers already hold that user's goal. | Pass the known goal and retain the query for today's activity. [Goal helper](../src/db/queries/analytics.ts#L459) |
-| Account | hasPassword loads a whole user row again after session resolution already loaded it. The account page only needs a boolean. | Derive a server-side boolean during the first lookup or use a narrower projection. Keep credential material out of client props. [Password presence](../src/db/queries/auth.ts#L569) · [Session resolution](../src/db/queries/sessions.ts#L52) |
-| Closed-season leaderboard | When the learner appears in the returned archive rows, the page uses that row's rank but separately queries season XP. Closed-season archive XP is immutable and equals the summary. | Use the returned XP on that branch and retain the fallback for learners outside the displayed rows. A live board can have an older snapshot. [Archive branch](../src/app/leaderboard/page.tsx#L97) |
-| Hourly maintenance | rebuildLeaderboardCache claims a lease, deletes the cache and repopulates up to 1,000 rows. The live leaderboard reads other sources. The readiness probe checks the table; the snapshot reader has test consumers. | Candidate for retiring an operational contract. Verify external readers, deployment acceptance and smoke tests before changing the job. [Rebuild](../src/jobs/update-summaries.ts#L65) · [Snapshot reader](../src/db/summary-queries.ts#L76) |
-
-Two live calls to invalidateLeaderboardCache execute an empty function. They occur after quiz submission and when changing leaderboard visibility. Removing these calls would save zero D1 queries. [Implementation](../src/db/queries/analytics.ts#L182)
-
-### Server exports with no current application caller found
-
-| Area | Exports |
+| Unit | Meaning |
 | --- | --- |
-| Server Actions | updateRole, uploadFile (FormData action), toggleTheme, auth.ts signOut wrapper, learn.ts submitQuiz wrapper. The UI uses the upload HTTP handler, explicit theme setter, lean sign-out module and issued-quiz module. Some older actions still have tests. |
-| Analytics, admin and summaries | adminUserDetail, latestLessonCompletionAt, getUserTotalXP, getUserCompletedLessons, getDailyStats, getLeaderboardSnapshot, incrementUserTotals. |
-| Accounts and recovery | burnRecoveryCode, consumeAdminRecoveryGrant, pruneExpiredSessions, setUserPassword, setUserVerifiedPhone, countUsers. Maintenance has its own bounded session expiry SQL. |
-| Files and R2 | insertFile, updateFileContent, recentUserUploadsCount, putObject, objectExists. The last helper implements R2 HEAD. Production uploads use reservations and putObjectAtKey. |
-| XP and notifications | awardXpImprovement, xpPaidForKeys, ensureVersionNotification. The release-notification helper has tests but no application caller to create a notification through it. |
-| Retired assessment interfaces | recordExercise, recordQuiz, queueMissedQuestions, dueReviews, gradeReview. These compatibility functions reject calls before touching D1. |
-| Driver lifecycle and test support | runWithDatabaseBinding, isD1Active, closeLocalDb have no identified live site caller. |
+| Request | One HTTP request to the `pylabs` Worker: a page GET, a Server Action POST, an API call. |
+| Query | One D1 statement. A `rawBatch` is several queries in one round trip. |
+| R / W | D1 rows read / rows written, the billed units. Writes include index entries and every row a trigger writes. |
+| P | Average per run on production D1, `wrangler d1 insights mahadi-labs --time-period 7d` (2026-12-01 to 2026-12-08). |
+| S | Average per run on staging D1, which runs this branch, same command with `--env staging`. |
+| X | Measured once by hand on production D1 (`wrangler d1 execute --remote`, `meta.rows_read`). |
+| E | Estimated from the SQL and its index; not measured. |
 
-The public curriculum and certificate verification APIs can have external consumers. The cache purge has an operator script, and readiness has a scheduled monitor. A source search cannot establish zero external traffic. No duplicate R2 GET, PUT or DELETE was identified on the successful storage paths reviewed.
+Per-learner figures grow with that learner's own rows (lessons, practice records, review cards, files). The averages are for today's learners.
 
-## Reading a page request
+## Cloudflare account, 7 days to 2026-12-08
 
-This inventory follows the working tree on 2026-12-02. A page row describes the extra work its body or streamed sections request. Add the shared layout work below when Next renders that layout. A client navigation can reuse a mounted layout, prefetch a server payload, or refresh a page. A URL visit, a React render, a query helper and a billed D1 row read are different units.
+### Workers
 
-- **Every full HTML page render** reads cookies and headers for session, theme, font scale, motion and CSP. Without a session cookie, `currentUser()` returns before touching D1. With a cookie, it looks up the session and user on primary. A valid session can also correct a stale role or update last activity after five minutes. React caches the user within the render. [Root layout](../src/app/layout.tsx) · [Session](../src/lib/session.ts)
-- **Every signed-in full page render** can also read stored font preferences, the header's 20-item notification feed, its independent unread count, and lifetime XP. A content-only page body still inherits this work. [Header](../src/components/shell/site-header.tsx) · [Font preferences](../src/app/actions/font-size.ts) · [Feed queries](../src/db/queries/notifications.ts)
-- **Every admin layout render for an admin** also requests pending recovery, feedback and open file-report counts plus global storage status. That last helper requests monthly upload bytes, Class A operations, storage totals, retained bytes and baseline state, and resolves the storage binding to name the backend. The overview and files pages also request global storage status themselves. [Admin layout](../src/app/admin/layout.tsx) · [File queries](../src/db/queries/files.ts)
-- **Progress snapshot** below means six parallel branches for one user: lesson progress, practice progress, exercise records, quiz bests, lifetime XP and streak. The snapshot is request-memoized. Some branches have their own helpers. A page that makes one snapshot call can read many rows. [Snapshot implementation](../src/db/queries/analytics.ts)
-- **Database routing.** The Worker establishes request-local D1 context. Primary handles authoritative operations. Display helpers using `rawReadGet` or `rawReadAll` can use the request's D1 session. A write resets the display cursor. D1 session setup itself does not execute SQL. Standalone local runs can use SQLite. [Worker](../custom-worker.mjs) · [Driver](../src/db/client.ts) · [Session routing](../src/db/database-session.ts)
-
-## Page renders
-
-| Page source | Additional work at render time |
-| --- | --- |
-| [`/`](<../src/app/page.tsx>) | Signed in: progress snapshot for the next lesson and course map. |
-| [`/account`](<../src/app/account/page.tsx>) | Requires sign-in. Password presence, linked providers, security questions, active sessions, progress snapshot and file storage summary. |
-| [`/achievements`](<../src/app/achievements/page.tsx>) | Signed in: syncAchievements reads progress, review, Playground and notes and can persist earned achievements. Then combines the bundled catalog with earned state and progress statistics for display. |
-| [`/admin`](<../src/app/admin/page.tsx>) | Admin overview, storage totals and global storage status. |
-| [`/admin/activity`](<../src/app/admin/activity/page.tsx>) | Latest 100 admin activity entries. |
-| [`/admin/feedback`](<../src/app/admin/feedback/page.tsx>) | Feedback list. |
-| [`/admin/files`](<../src/app/admin/files/page.tsx>) | Admin file list (up to 200), storage totals and global storage status. File bytes stay in R2. |
-| [`/admin/learners`](<../src/app/admin/learners/page.tsx>) | Filtered, sorted and paginated adminUsers lookup. |
-| [`/admin/notifications`](<../src/app/admin/notifications/page.tsx>) | Latest 100 admin notification entries. |
-| [`/admin/recovery`](<../src/app/admin/recovery/page.tsx>) | Admin recovery request list. |
-| [`/admin/reports`](<../src/app/admin/reports/page.tsx>) | Recent file reports, report overview and quarantined files. |
-| [`/admin/users/[id]`](<../src/app/admin/users/[id]/page.tsx>) | Existing learner: profile reads progress, storage, recent quiz/exercise attempts, activity, sessions, board override, achievements, review, files, notes, providers, daily goal and a 119-day heatmap. The page also calls activityHeatmap separately. |
-| [`/certificate`](<../src/app/certificate/page.tsx>) | Signed in: progress snapshot and one certificateForUser lookup per released course. |
-| [`/certificate/[courseId]`](<../src/app/certificate/[courseId]/page.tsx>) | Signed in: progress snapshot. When completion and verified final qualify, issueCertificate reads or creates the issuance during render. |
-| [`/certificate/verify`](<../src/app/certificate/verify/page.tsx>) | Reads query input and can redirect to the identifier route. No additional D1. |
-| [`/certificate/verify/[id]`](<../src/app/certificate/verify/[id]/page.tsx>) | Public verifyCertificate lookup for a valid-format ID, including for guests. Malformed IDs skip SQL. |
-| [`/cheatsheet/[id]`](<../src/app/cheatsheet/[id]/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/cheatsheets`](<../src/app/cheatsheets/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/course/[courseId]`](<../src/app/course/[courseId]/page.tsx>) | Signed in: progress snapshot and certificateForUser. |
-| [`/courses`](<../src/app/courses/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/dashboard`](<../src/app/dashboard/page.tsx>) | Signed in: progress snapshot, season rank, daily goal, review statistics, linked providers and security questions. Two streamed server components additionally query activityHeatmap and recentQuizAttempts (10). |
-| [`/docs`](<../src/app/docs/page.tsx>) | Reads CSP nonce from headers. No additional D1. |
-| [`/exam/final/[courseId]`](<../src/app/exam/final/[courseId]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/exam/module/[id]`](<../src/app/exam/module/[id]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/exam/placement/[courseId]`](<../src/app/exam/placement/[courseId]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/files`](<../src/app/files/page.tsx>) | Signed in: outgoing shares, owned files, files shared with the user, storage used and global storage status. Resolves backend binding. No bucket listing or object GET. |
-| [`/flashcards`](<../src/app/flashcards/page.tsx>) | Session state plus bundled module question decks. Revealing an answer is a later action. |
-| [`/forgot`](<../src/app/forgot/page.tsx>) | Session check for redirect. |
-| [`/lab`](<../src/app/lab/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/lab/[lessonId]`](<../src/app/lab/[lessonId]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/lab/module/[moduleId]`](<../src/app/lab/module/[moduleId]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/leaderboard`](<../src/app/leaderboard/page.tsx>) | Even for guests: closedSeasons(12), then exactly one board branch (all-time snapshot, live season snapshot, or archived season standings). Signed-in personal rank/XP lookups depend on branch and whether the learner is already in the displayed rows. Board and eligibility reads use primary. |
-| [`/lesson/[id]`](<../src/app/lesson/[id]/page.tsx>) | Bundled lesson. Signed in: progress snapshot and lesson note, except content-only lessons in QUIZ_COMPLETED_LESSONS. Ordinary view recording is a separate post-mount action. |
-| [`/module/[id]`](<../src/app/module/[id]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/notes`](<../src/app/notes/page.tsx>) | Signed in: listNotes. |
-| [`/notifications`](<../src/app/notifications/page.tsx>) | Guest: public notifications (50). Signed in: feed (100) and independent unread count, with another attempt on failure. Header independently requests its smaller feed. |
-| [`/playground`](<../src/app/playground/page.tsx>) | Blank editor: session only. Signed in with a valid fileId: loadPlaygroundFile checks rate budget, file metadata, quarantine and access in D1, accounts the read, then GETs Python bytes from R2 before returning HTML. |
-| [`/privacy`](<../src/app/privacy/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/quiz/[lessonId]`](<../src/app/quiz/[lessonId]/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/quizzes`](<../src/app/quizzes/page.tsx>) | Signed in: progress snapshot. Curriculum, exercises and question material used by this view come from bundled content. |
-| [`/reference`](<../src/app/reference/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/reference/[category]`](<../src/app/reference/[category]/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/reference/[category]/[id]`](<../src/app/reference/[category]/[id]/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/review`](<../src/app/review/page.tsx>) | Signed in: review statistics and up to 20 due review items matched to current bundled question revisions. |
-| [`/search`](<../src/app/search/page.tsx>) | searchContent on submitted query against bundled content. |
-| [`/signin`](<../src/app/signin/page.tsx>) | Session check, local provider configuration and form setup. Submission is a separate action. |
-| [`/signup`](<../src/app/signup/page.tsx>) | Session check, local provider configuration and form setup. Submission is a separate action. |
-| [`/terms`](<../src/app/terms/page.tsx>) | Content or presentation only. No additional page-specific D1 or R2 call. |
-| [`/xp`](<../src/app/xp/page.tsx>) | Signed in: lifetime XP, streak and rank, season XP and rank, archived course badges, XP history and source breakdown. |
-
-## HTTP routes
-
-| Method and route | Trigger and downstream calls |
-| --- | --- |
-| GET [/api/auth/google](../src/app/api/auth/google/route.ts) | OAuth start. D1 rate limit. Link mode additionally checks the current session and recent authentication. Sets flow cookies and redirects the browser to Google. |
-| GET [/api/auth/google/callback](../src/app/api/auth/google/callback/route.ts) | D1 rate limit, flow-cookie validation, Google token exchange and signing-key lookup. Link mode binds the provider to the current account and logs activity. Sign-in resolves/creates the user, creates a session and logs activity. |
-| GET [/api/certificate/verify/[id]](<../src/app/api/certificate/verify/[id]/route.ts>) | Valid-format ID reads certificate_issuance on primary. Malformed ID returns before SQL. Same helper as public verification HTML, without HTML layout costs. |
-| GET [/api/curriculum/latest](../src/app/api/curriculum/latest/route.ts) | Public manifest built from bundled curriculum. Returns a version and URL. No D1 or R2. |
-| GET [/api/curriculum/[version]](<../src/app/api/curriculum/[version]/route.ts>) | Public versioned curriculum projection. No D1 or R2. |
-| POST [/api/files/upload](../src/app/api/files/upload/route.ts) | Drive uploader sends the body. Auth and rate limit in D1, policy and reservation before streaming, R2 PUT, then D1 finalization or cleanup. |
-| GET [/api/files/[id]](<../src/app/api/files/[id]/route.ts>) | Auth, rate limit, file and access checks precede ETag/range handling. A 304 or rejected range skips R2. An admitted full or partial download increments the D1 read budget and issues one full or ranged R2 GET. |
-| GET [/api/health](../src/app/api/health/route.ts) | Public liveness does no dependency I/O. Authorized `?ready=1` checks configuration, probes 13 schema targets, reads operational metrics, global retained bytes, cleanup backlog and overdue season closes, and resolves the bucket binding. No R2 object operation. |
-| POST [/api/telemetry](../src/app/api/telemetry/route.ts) | Browser error reporter. Applies D1 rate budget and records an accepted allowlisted event in operational metrics. |
-| POST [/api/internal/maintenance](../src/app/api/internal/maintenance/route.ts) | Bearer-authenticated maintenance. Daily and hourly branches below. |
-
-The API wrapper can establish a request-scoped D1 session and attach a bookmark. Public curriculum and liveness bypass that setup. Middleware handles canonical redirects and response/security headers. Worker scanner-path, auth alias and favicon fast paths can return before Next. Robots uses the edge Cache API (match, then render and put on a miss). Sitemap is generated from bundled curriculum. [API wrapper](../src/lib/api-context.ts) · [Middleware](../src/middleware.ts) · [Worker entry](../custom-worker.mjs) · [Sitemap](../src/app/sitemap.ts)
-
-## R2 object operations
-
-| Operation | Production call path and timing |
-| --- | --- |
-| PUT | Streaming upload route and uploadFile action via admitAndSaveFile, or Playground manual save/autosave/overwrite via savePlaygroundFile. writeFileWithReservation adds a D1 reservation, puts an immutable key, conditionally finalizes and reads back file identity/version. On failure it marks the reservation for cleanup. Old overwrite bytes can persist pending reconciliation. |
-| GET | The download handler and loadPlaygroundFile are the two application object readers. The latter runs on saved-file page render and from the editor's Open flow. The Drive listing and Open dialog's list query only fetch metadata. |
-| DELETE | removeFile and adminDeleteFileCompletely call deleteFileWithReconciliation. The sweeper also calls deleteObject after claiming a queued key. The separate adminDeleteFile action deletes a D1 file row and leaves object removal to reconciliation. Account erasure queues objects for cleanup. |
-| LIST | Hourly cleanupOrphanedObjects admits a Class A operation in D1, reads the cursor and lists up to 100 objects. It checks candidate keys against D1 inventory/files, queues untracked objects and advances the cursor. A separate bounded queue pass claims keys and deletes them. |
-| HEAD | objectExists implements HEAD. No production page, action, route or job caller was found. putObject is likewise a tooling helper. |
-| Binding lookup | globalStorageStatus can resolve the backend label; readiness checks binding presence. Neither operation reads a bucket object. |
-
-[Native object calls and standalone filesystem fallback](../src/lib/storage.ts) · [Admission, accounting and reconciliation](../src/lib/storage-accounting.ts) · [File actions](../src/app/actions/files.ts) · [Playground actions](../src/app/actions/playground.ts) · [Cleanup](../src/jobs/orphan-cleanup.ts)
-
-## Browser requests outside the initial render
-
-- A link reached by pointer or keyboard can prefetch a Next server payload. Navigation, router refresh and action-triggered revalidation can render affected routes again. Dirty learning views and Drive have navigation-aware refresh paths. Editor autosave returns its new file version directly. [Link](../src/components/link.tsx) · [Learning refresh](../src/components/learning-refresh.tsx) · [Drive refresh](../src/lib/drive-refresh.ts)
-- A mounted signed-in lesson can send touchLesson for the view. Completion sends a separate mutation. Starting an assessment issues a D1-backed attempt; submitting finalizes it, records verified results and eligible ledger awards, and can update reviews, achievements or lesson completion. Practice saves, hint/solution reveals, flashcard answers, notes and reviews each have their own actions. [Lesson client](../src/components/lesson-client.tsx) · [Quiz runner](../src/components/quiz-runner.tsx) · [Assessment](../src/lib/assessment.ts)
-- The notification panel can refetch its feed on stale state or a cross-tab sync message. Reading, dismissing and clearing notifications are separate writes. Error reporting posts to telemetry. [Notification panel](../src/components/notification-panel.tsx) · [Error reporter](../src/lib/client-error.ts)
-- Runnable editors load same-origin CodeMirror scripts/styles and warm a separate runner iframe. Its Worker loads pinned JS, WASM and stdlib through the runner ASSETS binding. Run/input/stop messages pass between browser contexts. A signed-in Playground Run can separately record activity in D1. [Editor loader](../src/lib/editor.ts) · [Runner bridge](../src/lib/python-worker-bridge.ts) · [Runner asset handler](../runner/src/worker.ts) · [Runtime](../runner/public/runtime.mjs)
-- Configured auth forms load Cloudflare Turnstile in the browser and verification calls Siteverify server-side. Google OAuth uses browser navigation, server token exchange and remote JWKS with library caching. Phone verification/recovery can POST to the configured SMS provider. The optional Web Analytics beacon and Next static assets are separate browser traffic. The cache purge helper calls Cloudflare's API on operator invocation. [Auth form](../src/components/auth-form.tsx) · [Turnstile](../src/lib/turnstile.ts) · [Google](../src/lib/google.ts) · [SMS](../src/lib/sms.ts) · [Layout](../src/app/layout.tsx) · [Cache purge](../src/lib/cache-invalidation.ts)
-
-## Scheduled and out-of-band calls
-
-- The main Worker's configured hourly cron directly invokes the maintenance handler. It reconciles storage, prunes expired feedback, rate limits and telemetry, removes abandoned assessments and expired sessions, rebuilds leaderboard data, updates daily statistics, catches up closed days, prunes leases and closes eligible seasons. Summary and archive jobs claim D1 leases. The midnight daily branch runs daily aggregation separately. Schedules depend on the Wrangler environment. [Schedules](../wrangler.jsonc) · [Maintenance dispatcher](../src/app/api/internal/maintenance/route.ts) · [Summary jobs](../src/jobs/update-summaries.ts) · [Season close](../src/jobs/season-close.ts)
-- The configured tail consumer batches one req_log insert per delivered invocation into a **separate LOGDB D1 database**. An hourly cron at minute 15 deletes up to 800 rows older than three days. Even requests with zero application D1 queries can therefore cause a later logging write. [Tail worker](../tail-logger/src/index.js) · [Tail schedule](../tail-logger/wrangler.jsonc)
-- The GitHub monitor schedules an authenticated readiness probe at minute 41 every two hours if configured. Each successful authenticated probe runs the readiness query path above. [Monitor workflow](../.github/workflows/monitor.yml) · [Probe](../script/monitor.mjs)
-
-## Server Action index
-
-Each row links to an exported action or server helper and names its calls into application services, request state or invalidation. Conditional, fallback and failure branches are included. Rate-limit checks use D1 conditional writes and can read a blocked bucket. Revalidation can cause additional render work. [Rate-limit implementation](../src/lib/rate-limit.ts)
-
-
-
-### src/actions/quiz-submit.ts
-
-| Server export | Application and request helpers used on its branches | Direct source importers |
+| Worker | Requests | Notes |
 | --- | --- | --- |
-| [beginQuiz](<../src/actions/quiz-submit.ts#L14>) | `currentUser`, `enforceRateLimit`, `resolveFinalTarget`, `createQuizAttempt` | [quiz-runner.tsx](<../src/components/quiz-runner.tsx>) |
-| [submitQuiz](<../src/actions/quiz-submit.ts#L24>) | `currentUser`, `enforceRateLimit`, `finalizeQuizAttempt`, `passesLessonQuiz`, `recordLessonProgress`, `invalidateLeaderboardCache`, `syncAchievements`, `revalidatePath` | [quiz-runner.tsx](<../src/components/quiz-runner.tsx>), [learn.ts](<../src/app/actions/learn.ts>) |
+| `pylabs` (production app) | 25,438 | 953 ended `exceededResources` (3.7%), stopped at about 10 ms CPU. Successful requests: CPU p50 36 to 44 ms, p99 760 to 826 ms (2026-12-07 and 08). |
+| `pylabs-tail-logger` | 25,693 | One invocation per `pylabs` request. This branch removes it; the deployed Worker still runs until it is deleted. |
+| `pylabs-python-runner` | 1,895 | Serves the Pyodide runtime and assets. No D1, no R2, no app credentials. |
+| `pylabs-staging`, `pylabs-python-runner-staging` | 808, 116 | Staging. |
 
-### src/app/actions/admin.ts
+### D1, rows per day
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+| Database | Rows read, 8 days | Rows written, 8 days | Peak day |
+| --- | --- | --- | --- |
+| `mahadi-labs` (production app) | 360,016 | 27,492 | 2026-12-01: 145,200 read, 8,760 written |
+| `pylabs-logs` (tail logger) | 312,665 | 167,104 | 2026-12-01: 56,924 written |
+| `mahadi-labs-staging` | 76,065 | 8,802 | 2026-12-01: 25,917 read, 5,296 written |
+
+The D1 free allowance is per account (5,000,000 rows read and 100,000 rows written a day). On 2026-12-01 the account wrote 71,689 rows, 72% of the daily write allowance; the log database wrote 79% of them. Production app reads peaked at 3% of the read allowance.
+
+### R2
+
+| Bucket | Operations, 7 days | Stored |
 | --- | --- | --- |
-| [updateRole](<../src/app/actions/admin.ts#L45>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `setUserRole`, `logActivity`, `revalidatePath` | No named source import found |
-| [updateActive](<../src/app/actions/admin.ts#L64>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `setUserActive`, `deleteSessionsForUser`, `logActivity`, `revalidatePath` | [admin-user-actions.tsx](<../src/components/admin-user-actions.tsx>) |
-| [removeUser](<../src/app/actions/admin.ts#L89>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `listFiles`, `deleteUser`, `logActivity`, `revalidatePath` | [admin-user-actions.tsx](<../src/components/admin-user-actions.tsx>) |
-| [adminDeleteFile](<../src/app/actions/admin.ts#L127>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getFile`, `fileIsSharedWithAdmin`, `deleteFileRow`, `logActivity`, `revalidatePath` | [admin-file-actions.tsx](<../src/components/admin-file-actions.tsx>) |
-| [adminDeleteFileCompletely](<../src/app/actions/admin.ts#L148>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getFile`, `deleteFileWithReconciliation`, `logActivity`, `revalidatePath` | [admin-quarantined-files.tsx](<../src/components/admin-quarantined-files.tsx>) |
-| [adminLiftQuarantine](<../src/app/actions/admin.ts#L173>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getFile`, `liftFileQuarantine`, `logActivity`, `revalidatePath` | [admin-quarantined-files.tsx](<../src/components/admin-quarantined-files.tsx>) |
-| [revokeSessions](<../src/app/actions/admin.ts#L196>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `deleteSessionsForUser`, `logActivity`, `revalidatePath` | [admin-user-actions.tsx](<../src/components/admin-user-actions.tsx>) |
-| [approveRecovery](<../src/app/actions/admin.ts#L223>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `normalizeAdminRecoveryReference`, `approveAdminRecoveryRequest`, `logActivity`, `revalidatePath` | [admin-recovery-actions.tsx](<../src/components/admin-recovery-actions.tsx>) |
-| [rejectRecovery](<../src/app/actions/admin.ts#L260>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `rejectAdminRecoveryRequest`, `logActivity`, `revalidatePath` | [admin-recovery-actions.tsx](<../src/components/admin-recovery-actions.tsx>) |
-| [checkUsernameAvailability](<../src/app/actions/admin.ts#L290>) | `requireAdmin`, `normalizeUsername`, `getUserById`, `getUserByUsername`, `getUserByIdentity`, `placeholderEmail` | [admin-edit-username-modal.tsx](<../src/components/admin-edit-username-modal.tsx>) |
-| [updateUserUsername](<../src/app/actions/admin.ts#L354>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `normalizeUsername`, `getUserByUsername`, `getUserByIdentity`, `placeholderEmail`, `setUserUsername`, `logActivity`, `revalidatePath` | [admin-edit-username-modal.tsx](<../src/components/admin-edit-username-modal.tsx>) |
-| [toggleLeaderboardVisibility](<../src/app/actions/admin.ts#L415>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `setLeaderboardOverride`, `logActivity`, `revalidatePath` | [admin-leaderboard-toggle.tsx](<../src/components/admin-leaderboard-toggle.tsx>) |
-| [adminUpdateUserName](<../src/app/actions/admin.ts#L452>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `normalizeDisplayName`, `setUserName`, `logActivity`, `revalidatePath` | [admin-edit-name-modal.tsx](<../src/components/admin-edit-name-modal.tsx>) |
+| `mahadi-labs` | ListObjects 169 (hourly sweep), PutObject 18, DeleteObject 12, GetObject 10, HeadBucket 11, others under 3 | 292 objects, 60.9 MB |
+| `mahadi-labs-staging` | ListObjects 167 (hourly sweep), HeadBucket 6 | empty |
 
-### src/app/actions/auth.ts
+### Edge requests by path (zone `mahadi.net`, host `pylabs.mahadi.net`)
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+36,414 requests in 7 days (adaptive sampled counts). Production served the old URLs, so `/lesson/*`, `/lab/*` and similar answered 200 there; on this branch they are 308 redirects.
+
+| Group | Requests | What it is |
 | --- | --- | --- |
-| [deleteAccount](<../src/app/actions/auth.ts#L111>) | `requireUser`, `requireRecentAuthentication`, `enforceRateLimit`, `cookies`, `eraseOwnAccount`, `logEvent`, `revalidatePath`, `redirect` | [delete-account-form.tsx](<../src/components/delete-account-form.tsx>) |
-| [signUp](<../src/app/actions/auth.ts#L145>) | `enforceRateLimit`, `headers`, `verifyTurnstile`, `getUserByUsername`, `createUser`, `hashPassword`, `logActivity`, `startSession`, `safeInternalDestination`, `logEvent`, `errorCode` | [page.tsx](<../src/app/signup/page.tsx>) |
-| [signIn](<../src/app/actions/auth.ts#L200>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `headers`, `verifyTurnstile`, `verifyPassword`, `passwordHashNeedsUpgrade`, `hashPassword`, `changePasswordConditionally`, `logActivity`, `startSession`, `cookies`, `safeInternalDestination` | [page.tsx](<../src/app/signin/page.tsx>) |
-| [signOut](<../src/app/actions/auth.ts#L275>) | Delegates to signOut in sign-out.ts (session deletion and cookie clearing). | No named source import found |
-| [changePassword](<../src/app/actions/auth.ts#L279>) | `requireUser`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `verifyPassword`, `changePasswordConditionally`, `hashPassword`, `deleteSessionsForUser`, `startSession`, `cookies`, `logActivity` | [change-password-form.tsx](<../src/components/change-password-form.tsx>), [force-password-change-form.tsx](<../src/components/force-password-change-form.tsx>) |
-| [startPhoneVerification](<../src/app/actions/auth.ts#L318>) | `requireUser`, `requireRecentAuthentication`, `enforceRateLimit`, `normalizePhone`, `enforceAccountRateLimit`, `verifiedPhoneBelongsToAnother`, `generateOtp`, `createPhoneVerificationCode`, `hashCode`, `sendSms`, `invalidateSmsProof`, `maskPhone` | [phone-form.tsx](<../src/components/phone-form.tsx>) |
-| [confirmPhoneVerification](<../src/app/actions/auth.ts#L368>) | `requireUser`, `enforceRateLimit`, `findPhoneVerificationCode`, `hashCode`, `countPhoneVerificationAttempt`, `verifiedPhoneBelongsToAnother`, `burnPhoneVerificationCode`, `verifyPhoneWithOtp`, `logActivity`, `revalidatePath`, `maskPhone` | [phone-form.tsx](<../src/components/phone-form.tsx>) |
-| [removeMyPhone](<../src/app/actions/auth.ts#L423>) | `requireUser`, `requireRecentAuthentication`, `setUserPhone`, `deletePhoneVerificationCodes`, `logActivity`, `revalidatePath` | [phone-form.tsx](<../src/components/phone-form.tsx>) |
-| [updateMyProfile](<../src/app/actions/auth.ts#L440>) | `requireUser`, `enforceRateLimit`, `normalizeDisplayName`, `setUserProfile`, `logActivity`, `revalidatePath` | [profile-form.tsx](<../src/components/profile-form.tsx>) |
-| [updateMySecurityQuestions](<../src/app/actions/auth.ts#L470>) | `requireUser`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `isAdminEmail`, `verifyPassword`, `replaceSecurityQuestions`, `logActivity`, `revalidatePath`, `isSecurityQuestionKey`, `validSecurityAnswer`, `hashPassword`, `normalizeSecurityAnswer`, `clearSecurityRecoveryFailures` | [security-questions-form.tsx](<../src/components/security-questions-form.tsx>) |
-| [startRecovery](<../src/app/actions/auth.ts#L560>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `listSecurityQuestions`, `securityQuestionPrompt`, `activeAdminRecoveryState`, `currentAdminRecoveryGrant`, `adminRecoveryPendingGrantMatches`, `adminRecoveryReference`, `adminRecoveryGrantMatches`, `linkedProviders`, `maskPhone`, `isAdminEmail` | [forgot-form.tsx](<../src/components/forgot-form.tsx>) |
-| [sendRecoveryPhoneCode](<../src/app/actions/auth.ts#L633>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `enforceAccountRateLimit`, `generateOtp`, `createRecoveryCode`, `hashCode`, `sendSms`, `invalidateSmsProof`, `maskPhone` | [forgot-form.tsx](<../src/components/forgot-form.tsx>) |
-| [requestAdminRecoveryHelp](<../src/app/actions/auth.ts#L665>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `newAdminRecoveryGrant`, `createAdminRecoveryRequest`, `currentAdminRecoveryGrant`, `adminRecoveryGrantMatches`, `rememberAdminRecoveryGrant`, `logActivity`, `revalidatePath`, `adminRecoveryReference` | [forgot-form.tsx](<../src/components/forgot-form.tsx>) |
-| [confirmRecovery](<../src/app/actions/auth.ts#L723>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `findRecoveryCode`, `hashCode`, `countRecoveryAttempt`, `resetPasswordWithOtp`, `hashPassword`, `logActivity`, `redirect` | [forgot-form.tsx](<../src/components/forgot-form.tsx>) |
-| [confirmSecurityRecovery](<../src/app/actions/auth.ts#L778>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `isAdminEmail`, `securityRecoveryLockedUntil`, `listSecurityQuestions`, `verifyPassword`, `normalizeSecurityAnswer`, `countSecurityRecoveryFailure`, `resetPasswordWithQuestions`, `hashPassword`, `clearSecurityRecoveryFailures`, `logActivity`, `redirect` | [forgot-form.tsx](<../src/components/forgot-form.tsx>) |
-| [confirmAdminRecovery](<../src/app/actions/auth.ts#L850>) | `getUserByIdentity`, `enforceRateLimit`, `accountRateKey`, `currentAdminRecoveryGrant`, `resetPasswordWithAdminGrant`, `hashPassword`, `logActivity`, `clearAdminRecoveryGrant`, `revalidatePath`, `redirect` | [forgot-form.tsx](<../src/components/forgot-form.tsx>) |
-| [signOutAllDevices](<../src/app/actions/auth.ts#L885>) | `requireUser`, `requireRecentAuthentication`, `deleteSessionsForUser`, `endSession`, `revalidatePath`, `redirect` | [active-sessions-card.tsx](<../src/components/active-sessions-card.tsx>) |
-| [signOutOtherDevices](<../src/app/actions/auth.ts#L898>) | `requireUser`, `currentSessionToken`, `deleteOtherSessionsForUser`, `logActivity`, `revalidatePath` | [active-sessions-card.tsx](<../src/components/active-sessions-card.tsx>) |
+| Scanners and probes (`/.env`, `/wp-*`, `/.git*`, `/backup`) | about 2,900 | 403 from edge rules or 404. No D1 (guest, no cookie). |
+| `/cdn-cgi/rum`, `/cdn-cgi/challenge-platform` | 826, 356 | Web Analytics beacon and Turnstile. Never reach the Worker. |
+| Static assets (`/_next/static`, fonts, vendor, images) | about 7,700 | Mostly edge cache hits. No D1. |
+| `/lab/*`, `/lesson/*`, `/module/*`, `/quiz/*`, `/exam/*`, `/course/*`, `/cheatsheet/*`, `/certificate/*`, `/practice/*` | 6,266 | Old URLs, mostly crawlers. 308 handlers on this branch, no D1. |
+| `/reference/*` | 2,613 | Content pages, no page D1. |
+| `/signin`, `/signup` | 1,836, 1,799 | Almost all guest GETs (crawlers). No D1 without a cookie. |
+| `/api/auth/google` | 1,428 | GETs, mostly crawlers. Each cost one D1 rate-limit UPSERT on production; on this branch a GET only redirects to `/signin` (no D1) and the button posts. |
+| `/` | 1,334 | Home. |
+| `/leaderboard` | 892 | Guest-readable, D1 on every visit. |
+| `/playground` | 800 (52 POST) | POSTs are Run logs and saves. |
+| `/courses`, `/quizzes` | 739, 645 | Hubs. |
+| `/robots.txt` | 847 | 245 ended 504 on production (Worker Cache API path). Static file on this branch. |
+| `/docs`, `/privacy`, `/terms`, `/certificate/verify` | 412, 392, 379, 386 | Content, no page D1. |
+| `/api/telemetry` | 215 POST | 116 refused with 403. |
+| `/xp`, `/files`, `/dashboard`, `/account`, `/review`, `/achievements`, `/search`, `/notes`, `/flashcards` | 207, 122, 102, 86, 71, 64, 63, 51, 51 | Signed-in pages (guests see a sign-in prompt or redirect). |
+| `/admin*` | about 230 | Operator. |
 
-### src/app/actions/feedback.ts
+## The cost every page shares
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+| Part | Guest (no session cookie) | Signed-in learner |
 | --- | --- | --- |
-| [submitFeedback](<../src/app/actions/feedback.ts#L15>) | `currentUser`, `enforceRateLimit`, `normalizeFeedbackMessage`, `sanitizeFeedbackScreenshot`, `headers`, `feedbackTelemetry`, `getDb` | [feedback-panel.tsx](<../src/components/feedback-panel.tsx>) |
-| [removeFeedback](<../src/app/actions/feedback.ts#L38>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `deleteFeedbackItem`, `revalidatePath` | [admin-feedback-delete.tsx](<../src/components/admin-feedback-delete.tsx>) |
+| Middleware, CSP nonce, theme, font scale and motion cookies | No D1 | No D1 |
+| Session lookup (`currentUser`, React-cached per render) | None. A stale or invalid cookie costs one query that finds nothing. | 1 query, sessions JOIN users, about 1 R (P) |
+| Activity stamps (at most once per 5 minutes) | - | 1 batch of up to 2 UPDATEs: session row about 2 W, users row about 3 W (P). The session UPDATE also slides a learner's expiry. |
+| Header XP badge (`learningTotalsFor`, cached per request) | - | 1 query, about 2 R (P) |
+| Font preferences | - | 1 query, 1 R (P), only when the font-scale cookie is missing |
+| One-time messages | - | Nothing unless `users.pending_messages > 0`; then the browser posts `claimMyMessages` once (see Actions) |
+| Admin layout | - | Admins only: pending recovery 1 R, feedback count 1 R, open reports 1 R, `globalStorageStatus` (4 one-row queries, about 4 R, P) |
 
-### src/app/actions/files.ts
+So a guest page render costs 0 D1 queries unless the page itself reads, and a signed-in render starts at 2 queries and about 3 R, plus up to 5 W once every five minutes.
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+## Shared helpers, per call
+
+| Helper | Queries | Rows |
 | --- | --- | --- |
-| [uploadFile](<../src/app/actions/files.ts#L29>) | `requireUser`, `enforceRateLimit`, `admitAndSaveFile`, `revalidatePath` | No named source import found |
-| [removeFile](<../src/app/actions/files.ts#L59>) | `requireUser`, `enforceRateLimit`, `getFile`, `deleteFileWithReconciliation`, `storageErrorMessage`, `revalidatePath` | [file-list.tsx](<../src/components/file-list.tsx>) |
-| [renameOwnFile](<../src/app/actions/files.ts#L76>) | `requireUser`, `enforceRateLimit`, `getFile`, `sanitizeName`, `describeExtension`, `renameFile`, `revalidatePath` | [file-list.tsx](<../src/components/file-list.tsx>) |
-| [shareOwnFileWithAdmin](<../src/app/actions/files.ts#L102>) | `requireUser`, `enforceRateLimit`, `getFile`, `shareFileWithAdmin`, `revalidatePath` | [file-list.tsx](<../src/components/file-list.tsx>) |
-| [shareOwnFileWithUser](<../src/app/actions/files.ts#L121>) | `requireUser`, `enforceRateLimit`, `getFile`, `normalizeUsername`, `getUserByUsername`, `shareFileWithUser`, `revalidatePath` | [file-list.tsx](<../src/components/file-list.tsx>) |
-| [revokeOwnFileShare](<../src/app/actions/files.ts#L161>) | `requireUser`, `enforceRateLimit`, `getFile`, `revokeFileShare`, `revalidatePath` | [file-list.tsx](<../src/components/file-list.tsx>) |
-| [reportFile](<../src/app/actions/files.ts#L186>) | `requireUser`, `enforceRateLimit`, `getFile`, `revalidatePath` | [file-report-control.tsx](<../src/components/file-report-control.tsx>) |
-| [setFileQuarantine](<../src/app/actions/files.ts#L202>) | `enforceRateLimit`, `revalidatePath` | [file-report-control.tsx](<../src/components/file-report-control.tsx>) |
+| `progressSnapshot` (all of a learner's progress) | 5 in parallel: lesson states, practice summary, exercise records, quiz bests, streak (XP comes from the header's cached totals) | about 35 R (P: 12 + 6 + 7 + 6 + 3) |
+| `progressFor` (one page's lessons, quizzes, exercises) | 1 to 4 IN-list queries | rows matched only, about 5 to 30 R (S) |
+| `exerciseProgress` (Lab pages) | 2 | about 13 R (P) |
+| `quizBestFor` | 1, primary key | at most 1 R (P) |
+| `boardStanding` (viewer on a board) | viewer row 1 query plus the board's stored snapshot 1 query (cached per request per board) | about 3 R (S) |
+| Stored board rebuild, first visit of each UTC hour, per board | conditional UPDATE with the rank query, then 2 small writes and a prune | all-time about 59 R on staging (grows with eligible learners), season boards 3 to 4 R, 2 W (S) |
+| `reviewStats` / `assessmentReviewStats` | 1 | about 1 R per review card the learner holds (E). Production, with the old `json_each` join: about 61 R a card (X: 104 cards 6,345 R; P average 298). |
+| `dueAssessmentReviews` | 1, LIMIT 20 | about 1 R per due card read, in due order from `review_due_idx` (E) |
+| D1 rate-limit check (`checkRateLimit`) | 1 UPSERT, a second read only when blocked | about 1 R, 3 W (P: 1,960 runs, 2,509 R, 5,331 W) |
+| Edge rate-limit check (`LEARNER_IP_LIMITER`, `LEARNER_ACCOUNT_LIMITER`) | Workers binding, no D1 | 0 |
 
-### src/app/actions/font-size.ts
+Rate limits by action: the per-IP budget of `learning`, `playground`, `messages` and `preferences`, and the per-account budget of `playground`, `messages` and `preferences`, use the edge bindings. Every other budget is a D1 UPSERT: the `learning` account budget, and both budgets of sign-in, sign-up, recovery, SMS, OAuth, feedback, telemetry, files, admin, profile and flashcards ([rate-limit.ts](../src/lib/rate-limit.ts)).
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+## Page renders (GET)
+
+Add the shared cost above. "Guest" assumes no session cookie.
+
+| Page | Guest | Signed-in, extra beyond the shared cost |
 | --- | --- | --- |
-| [saveFontPreferencesAction](<../src/app/actions/font-size.ts#L12>) | `cookies`, `clampFontScale`, `currentUser`, `enforceRateLimit`, `setUserFontPreferences`, `sanitizeLocalScales` | [font-size-provider.tsx](<../src/components/font-size-provider.tsx>) |
-| [getServerFontScale](<../src/app/actions/font-size.ts#L43>) | `cookies`, `clampFontScale` | [layout.tsx](<../src/app/layout.tsx>) |
-| [getAccountFontPreferences](<../src/app/actions/font-size.ts#L68>) | `currentUser`, `getUserFontPreferences` | [layout.tsx](<../src/app/layout.tsx>) |
+| `/` | 0 | `progressSnapshot`: 5 q, about 35 R |
+| `/courses` | 0 | `progressSnapshot`: 5 q, about 35 R |
+| `/courses/[course]` | 0 | `progressSnapshot` + certificate lookup: 6 q, about 36 R |
+| `/courses/[course]/[module]` | 0 | `progressFor` (module lessons, quizzes, exam, exercises): up to 4 q, about 10 to 30 R |
+| `/courses/[course]/[module]/[lesson]` | 0 | `progressFor` (module lessons, this lesson's quiz): 2 q, about 5 R. Then the browser posts `viewLesson` (see Actions: about 3 R, 6 W). Content-only lessons skip both. |
+| `/labs`, `/labs/[course]` | 0 | `progressSnapshot`: 5 q, about 35 R |
+| `/labs/[course]/[module]`, `/labs/[course]/[module]/[lesson]` | 0 | `exerciseProgress`: 2 q, about 13 R |
+| `/quizzes`, `/quizzes/[course]`, `/quizzes/[course]/[module]` | 0 | `progressSnapshot`: 5 q, about 35 R |
+| `/quizzes/[course]/[module]/[lesson]` | 0 | `quizBestFor`: 1 q, at most 1 R |
+| `/quizzes/[course]/[module]/exam` | 0 | `progressFor`: 2 q, about 5 to 15 R |
+| `/quizzes/[course]/final-exam` | 0 | `progressSnapshot`: 5 q, about 35 R |
+| `/quizzes/[course]/placement-exam` | 0 | `quizBestFor`: 1 q, at most 1 R |
+| `/leaderboard` (default: this season, all courses) | `closedSeasons` 1 R + 4 stored boards (season overall + 3 courses) 4 R: 5 q, 5 R. The first visitor of each hour also rebuilds each stale board (4 conditional UPDATEs plus 4 small writes, about 20 R, 8 W on staging). | + viewer row on the season board: 1 q, about 2 R |
+| `/leaderboard?season=all-time` | 1 board + `closedSeasons`: 2 q, 2 R; hourly rebuild about 59 R (S) | + viewer row 1 q (XP from the header cache) |
+| `/leaderboard?season=<closed>` | archive board 1 q (about 20 R) + `closedSeasons` | + archive rank 1 q + season XP 1 q, about 2 R |
+| `/dashboard` | redirect to sign-in, 0 | `progressSnapshot` 5 q (35 R), season standing 2 q (3 R), daily goal 1 q (1 R; the goal comes from the session's users row), `reviewStats` 1 q (1 R per card), providers 1 q, security questions 1 q, then streamed heatmap 1 q (6 R, P) and recent quizzes 1 q (4 R, P): about 13 q, 50 R + 1 R per review card |
+| `/xp` | sign-in prompt, 0 | streak 1 q (3 R), all-time standing 2 q, season standing 2 q, season badges 1 q (2 R), XP history 1 q (9 R), XP by source 1 q (2 R): 8 q, about 25 R |
+| `/achievements` | sign-in prompt, 0 | all badge stats: 4 snapshot parts (34 R) + `reviewStats` (1 R per card) + Playground count 1 R + note count 1 R, then the badge INSERT (18 R, 1 W per new badge, P) and the earned list 1 q: about 10 q, 55 R + 1 R per card |
+| `/review` | redirect to sign-in, 0 | `reviewStats` + `dueAssessmentReviews`: 2 q, about 1 R per card plus 1 R per due card read (E) |
+| `/notes` | redirect, 0 | note list: 1 q, 1 R per note |
+| `/files` | redirect, 0 | outgoing shares (34 R, P), own files (13 R, P), files shared with me (1 R, P), bytes used (1 R), upload admission (3 R): 5 q, about 50 R. For the admin, files shared with me reads 693 R (P). |
+| `/account` | redirect, 0 | password presence, providers, security questions, active sessions (4 R, P), streak (3 R), storage summary: 6 q, about 12 R (totals from the header cache) |
+| `/playground` | 0 | Blank editor: 0. With `?file=<id>`: file row 1 q, access check (0 for the owner), Class B read counter 1 q (4 R, 1 W, P), then one R2 GET. Rate limits on the edge. |
+| `/certificates` | redirect, 0 | `progressSnapshot` + 3 certificate lookups: 8 q, about 38 R |
+| `/certificates/[course]` | redirect, 0 | `progressSnapshot`; when the course and final are complete, `issueCertificate` (read, then INSERT the first time, E: about 3 q, 20 R, 3 W) |
+| `/certificate/verify/[id]` | 1 q, at most 1 R (malformed id: 0) | same |
+| `/cheatsheets`, `/cheatsheets/[course]/[module]`, `/reference`, `/reference/[category]`, `/reference/[category]/[id]`, `/guide`, `/privacy`, `/terms`, `/search`, `/flashcards`, `/certificate/verify`, `/signin`, `/signup`, `/forgot` | 0 | 0 (sign-in pages redirect a signed-in learner) |
+| Old URLs (`/lesson/*`, `/lab/*`, `/quiz/*`, `/exam/*`, `/module/*`, `/course/*`, `/cheatsheet/*`, `/certificate`, `/certificate/[courseId]`, `/practice/*`) | 308, no layout, 0 | 0 |
+| `/admin` | refusal card, 0 | admin layout + overview (P about 448 R) + `adminStorageTotals` (files total, and the admin-share count at 1 R per share: P 172 R) |
+| `/admin/learners` | 0 | list (P about 348 R) + count (P about 115 R) |
+| `/admin/users/[id]` | 0 | about 13 profile reads + heatmap |
+| `/admin/activity`, `/admin/feedback`, `/admin/files`, `/admin/reports`, `/admin/recovery`, `/admin/notifications` | 0 | P: activity 200 R, files list plus shared list 693 R, recovery 87 R, others under 20 R |
 
-### src/app/actions/learn.ts
+## Server Actions (POST)
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+Every action request pays the session lookup again (1 q, about 1 R, possibly the 5-minute stamp batch). An action that calls `revalidatePath` on the page the learner is viewing also re-renders that page in the same response, so its page row above is paid again.
+
+| Action | Who and when | D1 beyond the session | Other calls |
+| --- | --- | --- | --- |
+| `viewLesson` | Signed in, once per lesson page load | learning account limit (D1, 1 R, 3 W) + lesson view upsert that sets only `viewed_at` (E about 2 R, 3 W; P 12 R, 12 W with the old upsert): 2 q, about 3 R, 6 W | - |
+| `touchLesson(id, true)` (Mark complete) | Signed in, click | account limit + completion upsert + XP ledger insert (P 56 R, 14 W) + activity row (P 6 R, 5 W) + badge check (1 q, more only for open badges) + the module's lesson states (`progressFor`, 1 q, about 5 R): about 8 q, 100 R, 35 W | Revalidates the lesson page: its render runs again |
+| `beginQuiz` | Signed in, Start | account limit + question snapshot write once per curriculum revision per isolate (P 98 R, 2 W) + issued attempt insert (P 8 R, 5 W): 2 to 3 q, about 10 to 110 R, 8 W | - |
+| `submitQuiz` | Signed in, Submit | account limit, issued attempt 1 R, question snapshot read (one seek per question on this branch, E about 10 to 30 R; P 784 R with the old JOIN), one batch: quiz attempt (P 50 R, 17 W), ledger awards (P 66 R, 14 W each), finalize, missed questions into review; stored result 2 R; lesson completion when a lesson quiz passes; badge check: about 12 to 18 q, 200 to 300 R, 40 to 60 W | Revalidates 8 paths; the current quiz page re-renders |
+| `submitExercise` | Signed in, Lab submit | account limit + practice attempt (P 30 R, 8 W) + exercise record (P 27 R, 4 W) + badge check on first solve + this exercise's record (`progressFor`, 2 q, about 2 R): about 6 q, 65 R, 15 W | - |
+| `checkLabTrace` | Signed in | account limit + exercise record + badge check on first solve: about 4 q, 30 R, 7 W | - |
+| `revealExerciseHint`, `revealExerciseSolution` | Signed in, click | account limit + record upsert (P 27 R, 2 to 3 W): 2 q, about 28 R, 6 W | - |
+| `revealLessonSecret` | Signed in, click (guests get a message, no request) | account limit: 1 q, 1 R, 3 W | - |
+| `revealFlashcardAnswer` | Guest or signed in, each card flip | Guest: IP limit 1 q (1 R, 3 W). Signed in: IP + account limits, 2 q (2 R, 6 W). | - |
+| `submitReview` | Signed in, each review answer | account limit + card read 1 R + card update (E 1 R, 3 W) + badge check (adds `reviewStats`, 1 R per card, while a review badge is open) | Revalidates `/review` and `/dashboard`: the `/review` render runs `reviewStats` and the due list again |
+| `getMyNote` | Signed in, opening the notes dock | 1 q, at most 1 R (P). No rate limit. | - |
+| `updateNote` | Signed in, Save in the dock | account limit + insert (S 8 R, 3 W) or update (E 1 R, 2 W); a new note adds the note-badge check (2 q) | Revalidates `/notes` |
+| `updateDailyGoal` | Signed in | account limit + users UPDATE (E 1 R, 3 W) | Revalidates `/dashboard`, `/account` |
+| `logPlaygroundRun` | Signed in only, each Run (guests send nothing) | activity insert (P 6 R, 5 W) + run count 1 R; badge check at run-count targets only. Limits on the edge. | - |
+| `savePlaygroundFile` | Signed in, Save or Ctrl+S (no autosave) | name lookup or file row, reservation (P 38 R, 18 W), finalize (P 19 R, 11 W) and ledger rows: about 6 to 8 q, 70 R, 35 W | 1 R2 PUT (Class A); old version queued for cleanup |
+| `loadPlaygroundFile` | Signed in, Open a file | as `/playground?file=` above | 1 R2 GET (Class B) |
+| `listPlaygroundFiles` | Signed in, Open dialog | 1 q, 1 R per own file | - |
+| `claimMyMessages` | Signed in, only when a message waits | claim UPDATE with RETURNING + pending count UPDATE (E about 4 R, 4 W per message). Limits on the edge. | - |
+| `saveFontPreferencesAction` | Anyone, font-size click | Guest: cookie only. Signed in: upsert (P 1 R, 1 W); limits on the edge. | - |
+| `setThemeCookieAction` | Anyone | cookie only, 0 | - |
+| `signOut` | Signed in | session delete (P 1 R, 1 W) | Revalidates the whole layout |
+| `submitFeedback` | Guest or signed in | feedback limits (D1, 1 or 2 UPSERTs) + daily budget + insert (E about 4 q, 5 R, 10 W) | - |
+| `signIn` | Guest | login IP + account limits (2 q, 2 R, 6 W), identity lookup 1 to 2 q, password check (PBKDF2, CPU heavy), session insert (P 2 R, 5 W) + user read, activity row (6 R, 5 W): about 7 q, 12 R, 16 W | Turnstile Siteverify (outbound) |
+| `signUp` | Guest | signup limits, username lookup, user insert (S 8 R, 16 W), password hash, activity, session: about 7 q, 20 R, 30 W | Turnstile Siteverify |
+| Recovery, phone, profile, security questions, password change | Guest or signed in | each pays its D1 limits (1 R, 3 W each) plus 2 to 6 small queries | SMS provider when phone recovery is enabled |
+| Admin actions | Admin | admin limit (D1) + recent-auth check + the change + activity row | Revalidate admin paths |
+
+## API routes and the Worker entry
+
+| Route | Guest | Signed in | Notes |
+| --- | --- | --- | --- |
+| `POST /api/auth/google` (the Google button form) | OAuth IP limit: 1 q, 1 R, 3 W; sets flow cookies; 303 | Link mode adds the session and recent-auth checks | Crawlers do not submit forms. A `GET` (old link, crawler) only answers 303 to `/signin` or `/account`: 0 D1. Production drew 1,428 crawler GETs in 7 days on the old link. |
+| `GET /api/auth/google/callback` | limit, token exchange and JWKS (outbound), user upsert (P 3 R, 7 W), session insert, activity row | same, or account link | - |
+| `GET /api/files/[id]` | 401 | files limits (2 D1 UPSERTs), file row, access check, read counter (P 4 R, 1 W), then 1 R2 GET (none on 304 or a refused range) | - |
+| `POST /api/files/upload` | 401 | files limits, reservation, R2 PUT, finalize: like `savePlaygroundFile` per file | - |
+| `POST /api/telemetry` | telemetry IP limit + global limit (2 UPSERTs) + metrics upsert (P 1 R, 1 W): 3 q, 3 R, 7 W | + account limit | 215 in 7 days |
+| `GET /api/health` | liveness: 0 | - | `?ready=1` (operator bearer): 14 one-row probes plus metrics and storage reads |
+| `GET /api/certificate/verify/[id]` | 1 q, at most 1 R | same | - |
+| `GET /api/curriculum/latest`, `/api/curriculum/[version]` | 0 (bundled, publicly cached) | 0 | - |
+| `/robots.txt` | static asset on this branch, no Worker | - | was a Worker route with the Cache API on production |
+| `/sitemap.xml` | Worker, bundled curriculum, 0 D1 | - | 80 in 7 days |
+| Scanner paths, auth aliases, favicon | Worker fast paths before Next, 0 D1 | - | - |
+
+## Hourly maintenance (cron, `POST /api/internal/maintenance`)
+
+One run an hour (24 a day). The midnight UTC run is gone; the first run after midnight finalizes the previous day through catch-up.
+
+| Step | Queries | Rows, per run |
 | --- | --- | --- |
-| [touchLesson](<../src/app/actions/learn.ts#L41>) | `currentUser`, `enforceRateLimit`, `recordLessonProgress`, `progressSnapshot` | [lesson-client.tsx](<../src/components/lesson-client.tsx>) |
-| [submitExercise](<../src/app/actions/learn.ts#L66>) | `currentUser`, `enforceRateLimit`, `recordPractice`, `findExercise`, `practicePassed`, `isLabTask`, `recordExerciseAttempt`, `progressSnapshot` | [module-labs.tsx](<../src/components/module-labs.tsx>), [lesson-lab.tsx](<../src/components/lab/lesson-lab.tsx>) |
-| [revealExerciseHint](<../src/app/actions/learn.ts#L129>) | `currentUser`, `enforceRateLimit`, `findExercise`, `recordExerciseHintReveal` | [code.tsx](<../src/components/code.tsx>), [trace-task.tsx](<../src/components/lab/trace-task.tsx>) |
-| [revealExerciseSolution](<../src/app/actions/learn.ts#L147>) | `currentUser`, `enforceRateLimit`, `findExercise`, `recordExerciseSolutionReveal`, `revealedAnswer` | [code.tsx](<../src/components/code.tsx>), [trace-task.tsx](<../src/components/lab/trace-task.tsx>) |
-| [checkLabTrace](<../src/app/actions/learn.ts#L171>) | `currentUser`, `enforceRateLimit`, `parseLabTaskId`, `findExercise`, `isLabTask`, `traceMistakes`, `recordExerciseAttempt` | [trace-task.tsx](<../src/components/lab/trace-task.tsx>) |
-| [revealFlashcardAnswer](<../src/app/actions/learn.ts#L197>) | `currentUser`, `enforceRateLimit`, `answerText` | [flashcard-deck.tsx](<../src/components/flashcard-deck.tsx>) |
-| [submitQuiz](<../src/app/actions/learn.ts#L212>) | `submitIssuedQuiz` | No named source import found |
-| [submitReview](<../src/app/actions/learn.ts#L219>) | `currentUser`, `enforceRateLimit`, `finalizeReview`, `syncAchievements`, `revalidatePath` | [review-session.tsx](<../src/components/review-session.tsx>) |
-| [updateNote](<../src/app/actions/learn.ts#L235>) | `currentUser`, `enforceRateLimit`, `saveNote`, `syncAchievements`, `revalidatePath` | [note-editor.tsx](<../src/components/note-editor.tsx>) |
-| [updateDailyGoal](<../src/app/actions/learn.ts#L251>) | `currentUser`, `enforceRateLimit`, `setDailyGoal`, `revalidatePath` | [daily-goal-form.tsx](<../src/components/daily-goal-form.tsx>) |
-| [logPlaygroundRun](<../src/app/actions/learn.ts#L267>) | `currentUser`, `enforceRateLimit`, `logActivity`, `syncAchievements` | [playground-client.tsx](<../src/components/playground-client.tsx>) |
+| Storage sweep: Class A admission, cursor, one R2 LIST of 100 objects, one `json_each` existence check for the whole page, queue and delete work | about 8 | admission 23 R, 6 W (S); existence check about 1 R per listed object (E, was 95 one-row queries a run on production); reservation cleanup 12 R (S); cursor 1 R, 1 W |
+| Feedback, rate-limit, metrics, feedback-budget, abandoned assessment and expired session prunes | 6 | about 2 R each, writes only for rows removed |
+| Daily stats for today, then catch-up | 3 to 4 | 2 R, 1 W, then the pending-days read 31 R (P and S) |
+| Lease claims, releases and prune | 4 to 6 | 1 R, 1 W each |
+| Season close check | 1 | about 1 R; the close itself runs once a season |
+| Total | about 25 q | about 100 to 200 R, 10 to 15 W, 1 R2 LIST (Class A) |
 
-### src/app/actions/lesson-reveal.ts
+That is about 2,400 to 4,800 R and 240 to 360 W a day, under 0.1% of the read allowance.
 
-| Server export | Application and request helpers used on its branches | Direct source importers |
+The GitHub monitor can also call `GET /api/health?ready=1` every two hours when it is configured.
+
+## Calls outside the app Worker
+
+| Call | When | Cost to this account |
 | --- | --- | --- |
-| [revealLessonSecret](<../src/app/actions/lesson-reveal.ts#L28>) | `currentUser`, `enforceRateLimit` | [use-lesson-secrets.ts](<../src/components/lesson/use-lesson-secrets.ts>) |
-
-### src/app/actions/notifications.ts
-
-| Server export | Application and request helpers used on its branches | Direct source importers |
-| --- | --- | --- |
-| [markNotificationReadAction](<../src/app/actions/notifications.ts#L33>) | `currentUser`, `enforceRateLimit`, `markNotificationAsRead`, `dismissNotification`, `markAllNotificationsAsRead`, `dismissAllNotifications`, `revalidatePath` | [notification-panel.tsx](<../src/components/notification-panel.tsx>), [notifications-page-client.tsx](<../src/components/notifications-page-client.tsx>) |
-| [markAllNotificationsReadAction](<../src/app/actions/notifications.ts#L34>) | `currentUser`, `enforceRateLimit`, `markNotificationAsRead`, `dismissNotification`, `markAllNotificationsAsRead`, `dismissAllNotifications`, `revalidatePath` | [notification-panel.tsx](<../src/components/notification-panel.tsx>), [notifications-page-client.tsx](<../src/components/notifications-page-client.tsx>) |
-| [clearNotificationAction](<../src/app/actions/notifications.ts#L35>) | `currentUser`, `enforceRateLimit`, `markNotificationAsRead`, `dismissNotification`, `markAllNotificationsAsRead`, `dismissAllNotifications`, `revalidatePath` | [notification-panel.tsx](<../src/components/notification-panel.tsx>), [notifications-page-client.tsx](<../src/components/notifications-page-client.tsx>) |
-| [clearAllNotificationsAction](<../src/app/actions/notifications.ts#L36>) | `currentUser`, `enforceRateLimit`, `markNotificationAsRead`, `dismissNotification`, `markAllNotificationsAsRead`, `dismissAllNotifications`, `revalidatePath` | [notification-panel.tsx](<../src/components/notification-panel.tsx>), [notifications-page-client.tsx](<../src/components/notifications-page-client.tsx>) |
-| [adminSendNotificationAction](<../src/app/actions/notifications.ts#L38>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `safeNotificationLink`, `getUserByUsername`, `getUserById`, `createNotification`, `revalidatePath` | [admin-notification-form.tsx](<../src/components/admin-notification-form.tsx>) |
-| [adminSendFeedbackSolutionAction](<../src/app/actions/notifications.ts#L66>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `getUserById`, `safeNotificationLink`, `createNotification`, `revalidatePath` | [admin-feedback-solution-modal.tsx](<../src/components/admin-feedback-solution-modal.tsx>) |
-| [adminDeleteNotificationAction](<../src/app/actions/notifications.ts#L91>) | `requireAdmin`, `requireRecentAuthentication`, `enforceRateLimit`, `adminDeleteNotification`, `revalidatePath` | [admin-notification-delete.tsx](<../src/components/admin-notification-delete.tsx>) |
-| [getLatestNotificationsAction](<../src/app/actions/notifications.ts#L108>) | `currentUser`, `getUserNotificationFeed` | [notification-panel.tsx](<../src/components/notification-panel.tsx>) |
-
-### src/app/actions/playground.ts
-
-| Server export | Application and request helpers used on its branches | Direct source importers |
-| --- | --- | --- |
-| [savePlaygroundFile](<../src/app/actions/playground.ts#L16>) | `currentUser`, `enforceRateLimit`, `sanitizeName`, `findUserFileByName`, `getFile`, `writeFileWithReservation`, `storageErrorMessage` | [playground-client.tsx](<../src/components/playground-client.tsx>) |
-| [loadPlaygroundFile](<../src/app/actions/playground.ts#L51>) | `currentUser`, `enforceRateLimit`, `getFile`, `canDownloadFile`, `recordStorageRead`, `readObject`, `readTextBounded` | [playground-client.tsx](<../src/components/playground-client.tsx>), [page.tsx](<../src/app/playground/page.tsx>) |
-| [listPlaygroundFiles](<../src/app/actions/playground.ts#L71>) | `currentUser`, `enforceRateLimit`, `listUserCodeFiles` | [playground-client.tsx](<../src/components/playground-client.tsx>) |
-
-### src/app/actions/sign-out.ts
-
-| Server export | Application and request helpers used on its branches | Direct source importers |
-| --- | --- | --- |
-| [signOut](<../src/app/actions/sign-out.ts#L13>) | `cookies`, `endSession`, `revalidatePath`, `redirect` | [menu-panels.tsx](<../src/components/shell/menu-panels.tsx>), [site-header.tsx](<../src/components/shell/site-header.tsx>), [page.tsx](<../src/app/account/page.tsx>), [auth.ts](<../src/app/actions/auth.ts>) |
-
-### src/app/actions/theme.ts
-
-| Server export | Application and request helpers used on its branches | Direct source importers |
-| --- | --- | --- |
-| [toggleTheme](<../src/app/actions/theme.ts#L7>) | `cookies` | No named source import found |
-| [setThemeCookieAction](<../src/app/actions/theme.ts#L19>) | `cookies` | [theme-toggle.tsx](<../src/components/theme-toggle.tsx>) |
-
-## Writes performed inside D1
-
-SQL triggers can multiply the work behind a single application statement. Storage reservation and deletion triggers maintain capacity, inventory, operation counters and cleanup records. Assessment finalization and practice writes update learning summaries. Award paths insert idempotently into xp_ledger, whose triggers maintain lifetime and seasonal totals. Erasure can cascade into many user-owned tables. These effects count when estimating database cost even though they have no second HTTP call. [Storage migration](../migrations/0010_storage_accounting.sql) · [Read-budget migration](../migrations/0016_read_budget.sql) · [Ledger](../migrations/0030_xp_ledger.sql) · [Award paths](../migrations/0031_xp_award_paths.sql) · [Season summaries](../migrations/0032_season_summaries.sql)
-
-## Source index of database calls
-
-Each group links to the first listed call. The numbers are source lines containing direct database helper calls, grouped by the preceding top-level function or constant. Use the implementation to distinguish reads, writes, conditional queries and batches. SQL triggers can touch additional tables. Presence here alone does not establish a live caller.
-
-**src/app/actions/feedback.ts**
-
-[submitFeedback](<../src/app/actions/feedback.ts#L30>) (30)
-
-**src/app/api/health/route.ts**
-
-[handleGET](<../src/app/api/health/route.ts#L28>) (28, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 46, 47)
-
-**src/app/api/internal/maintenance/route.ts**
-
-[POST](<../src/app/api/internal/maintenance/route.ts#L34>) (34, 35)
-
-**src/db/database-session.ts**
-
-[validBookmark](<../src/db/database-session.ts#L79>) (79)
-
-**src/db/queries/activity.ts**
-
-[logActivity](<../src/db/queries/activity.ts#L12>) (12)
-
-**src/db/queries/admin.ts**
-
-[setLeaderboardOverride](<../src/db/queries/admin.ts#L22>) (22) · [getLeaderboardOverride](<../src/db/queries/admin.ts#L38>) (38) · [adminOverview](<../src/db/queries/admin.ts#L49>) (49, 60, 62, 65, 68, 71) · [adminUsers](<../src/db/queries/admin.ts#L125>) (125, 157) · [adminUserDetail](<../src/db/queries/admin.ts#L224>) (224, 230, 237) · [adminActivity](<../src/db/queries/admin.ts#L256>) (256) · [adminFiles](<../src/db/queries/admin.ts#L276>) (276) · [adminFilesForOwner](<../src/db/queries/admin.ts#L298>) (298) · [adminLearnerProfile](<../src/db/queries/admin.ts#L347>) (347, 354, 361, 368) · [adminFeedbackList](<../src/db/queries/admin.ts#L413>) (413) · [adminFeedbackCount](<../src/db/queries/admin.ts#L430>) (430) · [deleteFeedbackItem](<../src/db/queries/admin.ts#L435>) (435)
-
-**src/db/queries/analytics.ts**
-
-[progressSnapshotCached](<../src/db/queries/analytics.ts#L30>) (30, 36, 48) · [recentQuizAttempts](<../src/db/queries/analytics.ts#L141>) (141) · [latestLessonCompletionAt](<../src/db/queries/analytics.ts#L154>) (154) · [leaderboard](<../src/db/queries/analytics.ts#L186>) (186) · [leaderboardSnapshot](<../src/db/queries/analytics.ts#L211>) (211) · [rankForUser](<../src/db/queries/analytics.ts#L227>) (227) · [seasonLeaderboard](<../src/db/queries/analytics.ts#L298>) (298, 299) · [seasonRankForUser](<../src/db/queries/analytics.ts#L308>) (308, 309) · [seasonLeaderboardSnapshot](<../src/db/queries/analytics.ts#L343>) (343) · [closedSeasons](<../src/db/queries/analytics.ts#L367>) (367) · [seasonArchiveBoard](<../src/db/queries/analytics.ts#L395>) (395, 396) · [seasonArchiveRankForUser](<../src/db/queries/analytics.ts#L404>) (404, 405) · [seasonXpForUser](<../src/db/queries/analytics.ts#L419>) (419, 420) · [seasonBadgesForUser](<../src/db/queries/analytics.ts#L448>) (448)
-
-**src/db/queries/auth.ts**
-
-[createRecoveryCode](<../src/db/queries/auth.ts#L21>) (21) · [findRecoveryCode](<../src/db/queries/auth.ts#L29>) (29) · [burnRecoveryCode](<../src/db/queries/auth.ts#L42>) (42) · [countRecoveryAttempt](<../src/db/queries/auth.ts#L50>) (50) · [createPhoneVerificationCode](<../src/db/queries/auth.ts#L62>) (62) · [findPhoneVerificationCode](<../src/db/queries/auth.ts#L68>) (68) · [countPhoneVerificationAttempt](<../src/db/queries/auth.ts#L77>) (77) · [burnPhoneVerificationCode](<../src/db/queries/auth.ts#L81>) (81) · [deletePhoneVerificationCodes](<../src/db/queries/auth.ts#L88>) (88) · [verifiedPhoneBelongsToAnother](<../src/db/queries/auth.ts#L97>) (97) · [listSecurityQuestions](<../src/db/queries/auth.ts#L112>) (112) · [replaceSecurityQuestions](<../src/db/queries/auth.ts#L132>) (132) · [securityRecoveryLockedUntil](<../src/db/queries/auth.ts#L154>) (154) · [countSecurityRecoveryFailure](<../src/db/queries/auth.ts#L171>) (171) · [clearSecurityRecoveryFailures](<../src/db/queries/auth.ts#L182>) (182) · [latestAdminRecoveryRequest](<../src/db/queries/auth.ts#L199>) (199) · [activeAdminRecoveryState](<../src/db/queries/auth.ts#L220>) (220, 236) · [createAdminRecoveryRequest](<../src/db/queries/auth.ts#L273>) (273, 296) · [listAdminRecoveryRequests](<../src/db/queries/auth.ts#L305>) (305) · [pendingAdminRecoveryCount](<../src/db/queries/auth.ts#L330>) (330) · [approveAdminRecoveryRequest](<../src/db/queries/auth.ts#L346>) (346) · [rejectAdminRecoveryRequest](<../src/db/queries/auth.ts#L364>) (364) · [adminRecoveryGrantMatches](<../src/db/queries/auth.ts#L387>) (387) · [adminRecoveryPendingGrantMatches](<../src/db/queries/auth.ts#L401>) (401) · [consumeAdminRecoveryGrant](<../src/db/queries/auth.ts#L417>) (417) · [upsertOauthUser](<../src/db/queries/auth.ts#L448>) (448, 463, 490, 501) · [linkOauthToUser](<../src/db/queries/auth.ts#L528>) (528, 545, 557) · [linkedProviders](<../src/db/queries/auth.ts#L575>) (575)
-
-**src/db/queries/certificates.ts**
-
-[certificateForUser](<../src/db/queries/certificates.ts#L12>) (12) · [issueCertificate](<../src/db/queries/certificates.ts#L25>) (25, 31) · [verifyCertificate](<../src/db/queries/certificates.ts#L44>) (44)
-
-**src/db/queries/files.ts**
-
-[listFiles](<../src/db/queries/files.ts#L23>) (23) · [getFile](<../src/db/queries/files.ts#L33>) (33) · [storageUsed](<../src/db/queries/files.ts#L39>) (39) · [insertFile](<../src/db/queries/files.ts#L51>) (51) · [deleteFileRow](<../src/db/queries/files.ts#L58>) (58) · [renameFile](<../src/db/queries/files.ts#L63>) (63) · [findUserFileByName](<../src/db/queries/files.ts#L68>) (68) · [updateFileContent](<../src/db/queries/files.ts#L83>) (83) · [listUserCodeFiles](<../src/db/queries/files.ts#L92>) (92) · [listFileSharesForOwner](<../src/db/queries/files.ts#L118>) (118) · [shareFileWithAdmin](<../src/db/queries/files.ts#L132>) (132) · [shareFileWithUser](<../src/db/queries/files.ts#L147>) (147) · [revokeFileShare](<../src/db/queries/files.ts#L160>) (160) · [fileIsSharedWithAdmin](<../src/db/queries/files.ts#L169>) (169) · [fileIsSharedWithUser](<../src/db/queries/files.ts#L186>) (186) · [listFilesSharedWithUser](<../src/db/queries/files.ts#L219>) (219, 248) · [fileStorageSummary](<../src/db/queries/files.ts#L277>) (277) · [adminStorageTotals](<../src/db/queries/files.ts#L284>) (284, 285) · [insertFileReport](<../src/db/queries/files.ts#L298>) (298) · [moderateReportedFile](<../src/db/queries/files.ts#L310>) (310, 314) · [liftFileQuarantine](<../src/db/queries/files.ts#L319>) (319) · [recentFileReports](<../src/db/queries/files.ts#L341>) (341) · [fileReportOverview](<../src/db/queries/files.ts#L359>) (359) · [listQuarantinedFiles](<../src/db/queries/files.ts#L395>) (395) · [openFileReportsCount](<../src/db/queries/files.ts#L419>) (419) · [monthlyUploadBytes](<../src/db/queries/files.ts#L431>) (431) · [monthlyClassAOperationsCount](<../src/db/queries/files.ts#L441>) (441) · [recentUserUploadsCount](<../src/db/queries/files.ts#L453>) (453) · [globalStorageStatus](<../src/db/queries/files.ts#L500>) (500, 501)
-
-**src/db/queries/learning.ts**
-
-[markLessonViewed](<../src/db/queries/learning.ts#L43>) (43, 54) · [getNote](<../src/db/queries/learning.ts#L86>) (86) · [saveNote](<../src/db/queries/learning.ts#L97>) (97, 102) · [listNotes](<../src/db/queries/learning.ts#L112>) (112) · [listAchievements](<../src/db/queries/learning.ts#L154>) (154) · [syncAchievements](<../src/db/queries/learning.ts#L199>) (199)
-
-**src/db/queries/notifications.ts**
-
-[getUserNotificationsCached](<../src/db/queries/notifications.ts#L23>) (23) · [getPublicNotifications](<../src/db/queries/notifications.ts#L115>) (115) · [getUnreadNotificationCount](<../src/db/queries/notifications.ts#L150>) (150) · [dismissNotification](<../src/db/queries/notifications.ts#L177>) (177) · [dismissAllNotifications](<../src/db/queries/notifications.ts#L193>) (193, 203) · [markNotificationAsRead](<../src/db/queries/notifications.ts#L224>) (224) · [markAllNotificationsAsRead](<../src/db/queries/notifications.ts#L240>) (240) · [createNotification](<../src/db/queries/notifications.ts#L268>) (268) · [adminListNotifications](<../src/db/queries/notifications.ts#L299>) (299) · [adminDeleteNotification](<../src/db/queries/notifications.ts#L341>) (341) · [ensureVersionNotification](<../src/db/queries/notifications.ts#L360>) (360)
-
-**src/db/queries/sessions.ts**
-
-[createSession](<../src/db/queries/sessions.ts#L44>) (44) · [getSessionUser](<../src/db/queries/sessions.ts#L55>) (55, 62) · [deleteSession](<../src/db/queries/sessions.ts#L67>) (67) · [deleteSessionsForUser](<../src/db/queries/sessions.ts#L71>) (71) · [getActiveSessionsForUser](<../src/db/queries/sessions.ts#L96>) (96) · [deleteOtherSessionsForUser](<../src/db/queries/sessions.ts#L130>) (130) · [pruneExpiredSessions](<../src/db/queries/sessions.ts#L138>) (138)
-
-**src/db/queries/user-record.ts**
-
-[getUserById](<../src/db/queries/user-record.ts#L9>) (9)
-
-**src/db/queries/users.ts**
-
-[getUserByEmail](<../src/db/queries/users.ts#L36>) (36) · [getUserByUsername](<../src/db/queries/users.ts#L40>) (40) · [createUser](<../src/db/queries/users.ts#L99>) (99) · [touchUser](<../src/db/queries/users.ts#L116>) (116) · [setUserRole](<../src/db/queries/users.ts#L122>) (122) · [setUserActive](<../src/db/queries/users.ts#L126>) (126) · [setUserPassword](<../src/db/queries/users.ts#L134>) (134) · [setUserPhone](<../src/db/queries/users.ts#L138>) (138) · [setUserVerifiedPhone](<../src/db/queries/users.ts#L147>) (147) · [setUserName](<../src/db/queries/users.ts#L160>) (160) · [setUserProfile](<../src/db/queries/users.ts#L167>) (167) · [setUserUsername](<../src/db/queries/users.ts#L187>) (187) · [promotePlaceholderEmail](<../src/db/queries/users.ts#L198>) (198) · [deleteUser](<../src/db/queries/users.ts#L207>) (207) · [countUsers](<../src/db/queries/users.ts#L211>) (211) · [setDailyGoal](<../src/db/queries/users.ts#L221>) (221) · [getUserFontPreferences](<../src/db/queries/users.ts#L238>) (238) · [setUserFontPreferences](<../src/db/queries/users.ts#L269>) (269)
-
-**src/db/summary-queries.ts**
-
-[getUserLearningTotals](<../src/db/summary-queries.ts#L17>) (17) · [getPlaygroundRunCount](<../src/db/summary-queries.ts#L26>) (26) · [getPracticeProgress](<../src/db/summary-queries.ts#L32>) (32) · [getActivityDayCounts](<../src/db/summary-queries.ts#L39>) (39) · [getDailyGoalCount](<../src/db/summary-queries.ts#L44>) (44) · [getCurrentStreak](<../src/db/summary-queries.ts#L50>) (50) · [getDailyStats](<../src/db/summary-queries.ts#L70>) (70) · [getLeaderboardSnapshot](<../src/db/summary-queries.ts#L77>) (77)
-
-**src/jobs/orphan-cleanup.ts**
-
-[cleanupOrphanedObjects](<../src/jobs/orphan-cleanup.ts#L10>) (10, 14, 18, 23, 24, 29, 33, 37, 42, 52, 57)
-
-**src/jobs/privacy-retention.ts**
-
-[purgeExpiredFeedback](<../src/jobs/privacy-retention.ts#L20>) (20, 21)
-
-**src/jobs/season-close.ts**
-
-[closeSeason](<../src/jobs/season-close.ts#L80>) (80, 82, 86, 102, 122) · [pendingSeasonCloses](<../src/jobs/season-close.ts#L146>) (146)
-
-**src/jobs/update-summaries.ts**
-
-[claimLease](<../src/jobs/update-summaries.ts#L17>) (17) · [releaseLease](<../src/jobs/update-summaries.ts#L23>) (23) · [computeDailyStats](<../src/jobs/update-summaries.ts#L38>) (38) · [rebuildLeaderboardCache](<../src/jobs/update-summaries.ts#L71>) (71) · [catchUpDailyStats](<../src/jobs/update-summaries.ts#L103>) (103) · [pruneSummaryJobLeases](<../src/jobs/update-summaries.ts#L119>) (119)
-
-**src/lib/account-erasure.ts**
-
-[eraseOwnAccount](<../src/lib/account-erasure.ts#L12>) (12)
-
-**src/lib/assessment.ts**
-
-[createQuizAttempt](<../src/lib/assessment.ts#L49>) (49, 59) · [finalizeQuizAttempt](<../src/lib/assessment.ts#L87>) (87, 89, 120) · [storedResult](<../src/lib/assessment.ts#L144>) (144) · [recordPractice](<../src/lib/assessment.ts#L171>) (171) · [assessmentReviewStats](<../src/lib/assessment.ts#L188>) (188) · [dueAssessmentReviews](<../src/lib/assessment.ts#L197>) (197) · [queueExamReviewCards](<../src/lib/assessment.ts#L236>) (236) · [finalizeReview](<../src/lib/assessment.ts#L252>) (252, 258)
-
-**src/lib/auth-security.ts**
-
-[changePasswordConditionally](<../src/lib/auth-security.ts#L11>) (11) · [resetPasswordWithOtp](<../src/lib/auth-security.ts#L15>) (15) · [resetPasswordWithAdminGrant](<../src/lib/auth-security.ts#L25>) (25, 33) · [verifyPhoneWithOtp](<../src/lib/auth-security.ts#L37>) (37) · [resetPasswordWithQuestions](<../src/lib/auth-security.ts#L49>) (49) · [invalidateSmsProof](<../src/lib/auth-security.ts#L57>) (57, 58)
-
-**src/lib/operational-metrics.ts**
-
-[recordOperationalEvent](<../src/lib/operational-metrics.ts#L7>) (7) · [getOperationalMetrics](<../src/lib/operational-metrics.ts#L14>) (14, 17) · [pruneOperationalMetrics](<../src/lib/operational-metrics.ts#L21>) (21)
-
-**src/lib/rate-limit.ts**
-
-[checkRateLimit](<../src/lib/rate-limit.ts#L43>) (43, 52) · [pruneRateLimits](<../src/lib/rate-limit.ts#L96>) (96)
-
-**src/lib/session.ts**
-
-[requireRecentAuthentication](<../src/lib/session.ts#L126>) (126)
-
-**src/lib/storage-accounting.ts**
-
-[writeFileWithReservation](<../src/lib/storage-accounting.ts#L49>) (49, 54, 56, 61) · [deleteFileWithReconciliation](<../src/lib/storage-accounting.ts#L154>) (154, 163) · [recordStorageRead](<../src/lib/storage-accounting.ts#L175>) (175)
-
-**src/lib/xp/ledger.ts**
-
-[insertReturning](<../src/lib/xp/ledger.ts#L142>) (142) · [xpPaidForKeys](<../src/lib/xp/ledger.ts#L160>) (160)
-
-**src/lib/xp/service.ts**
-
-[getExerciseRecord](<../src/lib/xp/service.ts#L26>) (26) · [recordExerciseHintReveal](<../src/lib/xp/service.ts#L55>) (55) · [recordExerciseSolutionReveal](<../src/lib/xp/service.ts#L70>) (70) · [recordExerciseAttempt](<../src/lib/xp/service.ts#L107>) (107, 127) · [getUserXpEvents](<../src/lib/xp/service.ts#L162>) (162) · [getUserXpBreakdown](<../src/lib/xp/service.ts#L176>) (176)
+| Python runner Worker and its ASSETS | A runnable editor mounts (prewarm) and each Run | Worker requests (1,895 in 7 days), no D1 or R2 |
+| Turnstile Siteverify | Sign-in, sign-up and recovery submissions | Outbound subrequest |
+| Google OAuth token exchange and JWKS | Google sign-in or link | Outbound subrequests |
+| SMS provider | Phone verification or recovery, when enabled | Outbound subrequest, paid per message |
+| Cloudflare Web Analytics beacon | Every page view, when the token is set | `/cdn-cgi/rum`, never reaches the Worker |
+| Cache purge (operator script) | Manual | Cloudflare API |
+
+## CPU time against the Workers Free 10 ms limit
+
+Workers Free allows 10 ms of CPU per HTTP request and per Cron Trigger. Waiting on D1, R2 or `fetch` does not count. Each isolate tolerates occasional overruns; when an isolate runs over consistently, Cloudflare terminates its requests at the limit (`exceededCpu`, HTTP 503). Source: the production request log (`pylabs-logs.req_log`, written by the tail logger), 5,839 requests from 2026-12-05 16:15 to 2026-12-08 16:42 UTC. Production ran `main`.
+
+- 4,622 of 5,839 requests (79%) used more than 10 ms. CPU p50 69 ms, p90 470 ms, p99 801 ms, max 1,435 ms.
+- 32 (0.5%) were terminated, every one at 10 to 34 ms: `POST /playground` 22 of 48, `GET /` 6, `GET /courses` 2, `GET /lab` 1, `GET /playground` 1. 12 more were cancelled by the client.
+
+| Kind of request | Routes and CPU p50 (p90), ms | Over 10 ms | Terminated |
+| --- | --- | --- | --- |
+| Cold isolate, or the first hit of a route in an isolate (loads the 13.8 MB server bundle or that route's code) | crawler hits on lessons, reference, old URLs, sign-up: 250 to 400 | almost all | none |
+| Signed-in page renders on a running isolate | `/dashboard` 24 (86), `/leaderboard` 17, `/xp` 16, `/files` 16, `/account` 14, `/courses` 13, `/playground` 13, `/review` 12, `/notes` 10, `/achievements` 10, admin pages 9 to 21 | about half to three quarters | 4 (`/`, `/courses`, `/lab`, `/playground`) |
+| Server Actions | Playground Run log and save `POST /playground` 10 (24); lesson view and completion `POST /lesson/*` 21 (38); Lab `POST /lab/*` 16 (19); quiz start and submit `POST /quiz/*` 35 (39), `POST /exam/*` 42 (144); flashcard flip 20 (26); `POST /` 21; Drive `POST /files` 51 (62); account 32 | nearly all | 22, all `POST /playground` |
+| Password hashing (PBKDF2, 600,000 rounds) | `POST /signin` 369 (415), `POST /signup` 82 to 116 | all | none (low volume) |
+| First use of a content index in an isolate | `/search` about 300 (builds the search index from every lesson), `/sitemap.xml` 121 to 141, `/reference/[category]` 300 to 500 | all | none |
+| API routes | `GET /api/auth/google` 160 (283), `POST /api/telemetry` 43 (222), `GET /api/files/[id]` 37 (72), `POST /api/files/upload` 20 to 38 | all | none |
+| Hourly cron (maintenance) | 241 to 252 p50, max 427, 75 runs | all 75 | none |
+| Under 10 ms | favicon and scanner fast paths 0 to 1, warm old-URL 308 handlers (`/practice/*`) 3 to 6 | - | - |
+
+Why Playground is the one that fails: every Run posts a Server Action costing 10 to 24 ms, and a learner running code again and again keeps one isolate over the limit, so its requests are cut at exactly 10 ms (all 22 at 10 to 12 ms CPU, 11 to 18 ms wall). This branch stops guest Run posts; signed-in Runs still post. A Next page render or Server Action rarely fits in 10 ms; only plain route handlers that render nothing (the 308 redirects) do. Workers Paid sets the limit to 30 s of CPU by default.
+
+## Findings, largest first
+
+1. **Tail logger.** `pylabs-tail-logger` and its `pylabs-logs` D1 wrote 167,104 rows in 8 days, six times the app database, and 79% of the account's peak-day writes. This branch stops using it; the deployed Worker and database still run until an operator deletes them.
+2. **Review statistics scale with cards times lessons.** `reviewStats` joins the learner's review cards with a `json_each` of all 60 lessons, so it reads about 61 rows per card (X: 6,345 R for the learner with 104 cards). It runs on `/dashboard`, `/review`, `/achievements`, in badge checks after a review answer, and again when `submitReview` re-renders `/review`. `dueAssessmentReviews` uses the same join. Reading the learner's cards by index and checking the revision in code would read one row per card. The earlier note "reads only the learner's rows, left as is" was wrong. Fixed on this branch (suggestion 4).
+3. **A lesson view writes about 12 rows.** The view upsert lists `completed` and `completed_at` in its SET clause (to reset a completion when asked), so SQLite fires every `AFTER UPDATE OF completed` trigger on each view even when nothing changes (P: 12 R, 12 W per view). A view-only UPDATE of `viewed_at` fires only the daily-activity trigger. Fixed on this branch (suggestion 5).
+4. **Crawlers on the Google sign-in link.** `/api/auth/google` drew 1,428 requests in 7 days, each a D1 rate-limit UPSERT (about 3 W, so about 600 W a day). `robots.txt` already disallows `/api/`; these clients ignore it. An edge rule or a POST button would stop the D1 write. Fixed on this branch with a POST form (suggestion 3).
+5. **CPU.** 79% of production requests exceed the 10 ms Free limit and 0.5% are terminated, mostly Playground Runs; see [CPU time](#cpu-time-against-the-workers-free-10-ms-limit). Over 7 days Cloudflare counted 953 `exceededResources` (3.7%), 899 of them on 2026-12-01.
+6. **Guest flashcard flips write D1.** Each flip pays a D1 IP UPSERT (about 3 W). AGENTS.md keeps the flashcard budgets on D1 on purpose (exam answer collection), so this stays unless the owner decides otherwise.
+7. **Small leftovers.** `dailyGoalProgress` re-read the users row the session already loaded (1 R per dashboard view; fixed on this branch, suggestion 8). `SELECT 1 AS consistency_barrier` ran 1,755 times in 7 days on production: 0 rows, but one round trip after each write that is followed by a display read.
+
+Removed by this branch compared with production (production figures, 7 days): the leaderboard name lookups by `user_id IN (...)` (about 32,000 R), the hourly `leaderboard_cache` rebuild (about 11,400 R, 4,600 W), the per-object orphan check (15,935 queries), the notification feed and unread count on every signed-in page, and the quiz-submit snapshot scan (13,328 R).
+
+## Suggestions, largest saving first
+
+Weekly figures are production (P, 7 days), against the app database's 196,243 R and 15,990 W that week. Checked against the code on this branch on 2026-12-08; nothing below is changed yet.
+
+| # | Change | Saves | Effort, and who decides |
+| --- | --- | --- | --- |
+| 1 | Deploy this branch to production, then delete the `pylabs-tail-logger` Worker and the `pylabs-logs` D1 (export `req_log` first if the CPU evidence should be kept). | About 146,000 W and 25,700 Worker requests a week (167,104 W in 8 days), plus this branch's removals above (about 57,000 R and 4,600 W a week). | Operator. Deleting the database cannot be undone. |
+| 2 | Move the account to Workers Paid. | Ends the `exceededCpu` terminations on every route at once (32 in 3 days of the request log, 953 `exceededResources` in 7 days). No Next page render or Server Action reliably fits 10 ms, so no code change gets the site under the Free limit. | Owner, no code. The only code option for Playground alone is posting Run logs in batches, which changes the AGENTS.md rule that accounting fires once per started logical Run. |
+| 3 | Done on this branch (POST form). Stop crawlers on `GET /api/auth/google`. A WAF custom rule that blocks `cf.client.bot` on that path stops verified crawlers; making the Google button a POST form stops every crawler. | 1,428 of the week's 1,960 rate-limit UPSERTs (P 2 W each): about 2,900 W a week, 18% of app writes. | Small. The WAF rule is dashboard only; the POST form changes the start route and the button. |
+| 4 | Done on this branch, with a per-card `json_extract(?, '$."<lesson id>"')` revision check instead of a join (1 R per card, and the due list keeps its `(user_id, due_at)` index). First idea: put `json_each` outside in `assessmentReviewStats` and `dueAssessmentReviews` (`FROM json_each(?) c CROSS JOIN review_items r ON r.user_id=? AND r.lesson_id=c.key AND r.curriculum_revision=c.value`), the pattern quiz submit already uses on this branch. Each lesson becomes one seek on `review_stable_question (user_id, lesson_id, question_id)`. | 43 runs a week at 298 R (12,814 R, 6.5% of app reads) drop to about 60 R plus one per card (E): about 11,000 R a week. The 104-card learner goes from 6,345 R to about 165 R (E). | Small, `src/lib/assessment.ts` only. Check the plan on D1 before merging. |
+| 5 | Done on this branch. Give a plain lesson view its own upsert that sets only `viewed_at`, and keep the `CASE` form for `completed === false`. Then the 0031 `learning_lesson_update` and 0015 `summary_target_lesson_update` triggers stop firing on views; `summary_day_lesson_view` still feeds the streak. | 12 W to about 3 W per view (E): about 540 W a week at 60 views, growing with learners. | Small, `markLessonViewed` in `src/db/queries/learning.ts`, no migration. |
+| 6 | Done on this branch. After Mark complete and a Lab submit, return the module's slice (`progressFor`) instead of the full `progressSnapshot`. | About 30 R per completion and per Lab submit (E). | Small. Check what each client reads from the result first: the lesson client reads only the module's lessons. |
+| 7 | Skipped by the owner (2026-12-08). Generate `sitemap.xml` at build as a static file, as this branch did for `robots.txt`. | 121 to 141 ms CPU each time an isolate serves it (80 requests a week), and one Worker request each. | Small. |
+| 8 | Done on this branch. Pass the session's users row to `dailyGoalProgress`. | 1 R per dashboard view. | Trivial. |
+
+Left as they are, on purpose:
+
+- Guest flashcard flips keep their D1 IP budget: AGENTS.md keeps the flashcard budgets exact.
+- Guest leaderboard reads (5 R a visit) and the hourly board rebuild (about 20 R) are already small.
+- The hourly cron (about 150 R and 12 W a run) finished all 75 logged runs.
+- Old-URL 308 handlers stay in `route.ts` by AGENTS.md rule; crawlers drop the old URLs as they re-index.
+- `SELECT 1 AS consistency_barrier` reads 0 rows and is what lets a display read after a write see that write.
+- The 172 R admin-share count on `/admin` and `/admin/files` grows with admin shares only, and admins visit rarely.

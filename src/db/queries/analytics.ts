@@ -624,10 +624,11 @@ export async function seasonBadgesForUser(userId: number, limit = 24): Promise<S
 /**
  * Today's completed lessons, self-reported practice and verified quiz attempts.
  * Practice advances a personal habit goal and never grants mastery XP.
+ * A caller that already holds the learner's users row (the session) passes
+ * its goal, which saves re-reading that row.
  */
-export async function dailyGoalProgress(userId: number) {
-  const user = await getUserById(userId);
-  const goal = user?.dailyGoal ?? 2;
+export async function dailyGoalProgress(userId: number, knownGoal?: number) {
+  const goal = knownGoal ?? (await getUserById(userId))?.dailyGoal ?? 2;
   const done = await getDailyGoalCount(userId);
   return { goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
 }

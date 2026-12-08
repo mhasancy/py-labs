@@ -41,7 +41,7 @@ export async function savePlaygroundFile(input: {
   const saved = await writeFileWithReservation({ userId:user.id,name,mimeType:"text/x-python",kind:"code",size:bytes.byteLength,body:bytes,fileId:targetId ?? undefined,expectedVersion:input.expectedVersion });
   // This editor owns its saved file/version state. Any revalidatePath from a
   // Server Action makes this Next version render the active page again, even
-  // when the requested path is /files. Avoid an autosave-triggered page refresh
+  // when the requested path is /files. Avoid a save-triggered page refresh
   // while Python is running. Drive reads uncached owner data on navigation,
   // and the editor's Open from Drive action fetches its list on every opening.
   return { ok:true,fileId:saved.id,version:saved.version,filename:name,message:`Saved ${name} to Drive.` };

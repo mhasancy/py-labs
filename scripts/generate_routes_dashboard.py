@@ -20,7 +20,6 @@ def generate_html():
     token_count = sum(1 for r in routes if "Token" in r["auth"])
     d1_count = sum(1 for r in routes if any("DB" in b for b in r["bindings"]))
     r2_count = sum(1 for r in routes if any("R2" in b for b in r["bindings"]))
-    cpu_hotspots = [r for r in routes if r["telemetry"]["cpu_exceeded"] > 0]
 
     html_content = f"""<!DOCTYPE html>
 <html lang="en">
@@ -645,7 +644,6 @@ tbody tr:hover {{
         <p>
           <span>Cloudflare Workers (OpenNext v1.9)</span>
           <span class="tag-badge mono">{total_routes} Discovered Routes</span>
-          <span class="tag-badge">Cross-Referenced with D1 Tail Telemetry</span>
         </p>
       </div>
     </div>
@@ -695,11 +693,6 @@ tbody tr:hover {{
     <div class="stat-value mono" style="color: #34d399;">{public_count}</div>
     <div class="stat-sub">Open access with optional progress</div>
   </div>
-  <div class="stat-card" style="--card-color: #ec4899;">
-    <div class="stat-label">CPU Limit Hotspots</div>
-    <div class="stat-value mono" style="color: #f472b6;">{len(cpu_hotspots)}</div>
-    <div class="stat-sub">Observed CPU kills in tail logs</div>
-  </div>
 </div>
 
 <!-- Architectural Guide Cards -->
@@ -731,16 +724,6 @@ tbody tr:hover {{
     </div>
     <div class="guide-body">
       Identity comes from the HttpOnly <code>__Host-MahadiLabs_session</code> cookie verified on the <strong>primary D1 database</strong> (never read replicas). Administration requires exact match with <code>ADMIN_EMAIL</code>. Guests can view lessons and run code, but XP and persistent practice saves require sign-in.
-    </div>
-  </div>
-
-  <div class="guide-card">
-    <div class="guide-card-header">
-      <div class="guide-icon" style="color: #ec4899;">🔥</div>
-      <div class="guide-title">4. Free-Plan CPU Hotspots (perf/free-plan-cpu)</div>
-    </div>
-    <div class="guide-body">
-      On Cloudflare Free Plan (10ms CPU limit), the D1 tail logs identify <code>/signup</code> (39 kills, 203ms avg), <code>/signin</code> (31 kills, 161ms avg), and <code>/dashboard</code> (22 kills) as primary CPU exhaustion points due to PBKDF2 hashing (600,000 rounds) and complex aggregate queries.
     </div>
   </div>
 </div>
@@ -788,7 +771,6 @@ tbody tr:hover {{
     <div class="chip" onclick="setQuickChip('guest', this)">Guest Auth Flow ({guest_count})</div>
     <div class="chip" onclick="setQuickChip('public', this)">Public Open ({public_count})</div>
     <div class="chip" onclick="setQuickChip('cached', this)">Public Edge Cached ({cached_count})</div>
-    <div class="chip" onclick="setQuickChip('hotspot', this)">CPU Hotspots ({len(cpu_hotspots)})</div>
     <div class="chip" onclick="setQuickChip('d1', this)">D1 Database ({d1_count})</div>
     <div class="chip" onclick="setQuickChip('r2', this)">R2 Storage ({r2_count})</div>
   </div>
@@ -815,8 +797,6 @@ tbody tr:hover {{
           <th onclick="sortTable('cache')">Cache Policy <span id="sort_cache"></span></th>
           <th onclick="sortTable('auth')">Auth Requirement <span id="sort_auth"></span></th>
           <th>Bindings & Services</th>
-          <th onclick="sortTable('traffic')">Production Logs <span id="sort_traffic"></span></th>
-          <th onclick="sortTable('cpu')">Avg CPU <span id="sort_cpu"></span></th>
         </tr>
       </thead>
       <tbody id="routesTableBody">
@@ -888,8 +868,6 @@ function applyFilters() {{
   const bindingVal = document.getElementById('bindingFilter').value;
 
   filteredRoutes = ROUTES.filter(r => {{
-    if (activeChip === 'hotspot' && r.telemetry.cpu_exceeded === 0) return false;
-
     if (typeVal && r.type !== typeVal) return false;
     if (authVal && !r.auth.toLowerCase().includes(authVal.toLowerCase())) return false;
     if (renderVal && !r.render.toLowerCase().includes(renderVal.toLowerCase()) && !r.cache.toLowerCase().includes(renderVal.toLowerCase())) return false;
@@ -949,8 +927,6 @@ function sortRoutes() {{
     else if (sortKey === 'render') {{ valA = a.render; valB = b.render; }}
     else if (sortKey === 'cache') {{ valA = a.cache; valB = b.cache; }}
     else if (sortKey === 'auth') {{ valA = a.auth; valB = b.auth; }}
-    else if (sortKey === 'traffic') {{ valA = a.telemetry.count; valB = b.telemetry.count; }}
-    else if (sortKey === 'cpu') {{ valA = a.telemetry.avg_cpu; valB = b.telemetry.avg_cpu; }}
 
     if (typeof valA === 'string') {{
       return sortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
@@ -960,7 +936,7 @@ function sortRoutes() {{
 }}
 
 function updateSortHeaders() {{
-  const keys = ['path', 'type', 'render', 'cache', 'auth', 'traffic', 'cpu'];
+  const keys = ['path', 'type', 'render', 'cache', 'auth'];
   for (const k of keys) {{
     const el = document.getElementById('sort_' + k);
     if (!el) continue;
@@ -980,7 +956,7 @@ function renderTable() {{
 
   const tbody = document.getElementById('routesTableBody');
   if (filteredRoutes.length === 0) {{
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 40px; color: var(--text-muted);">No matching routes found</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 40px; color: var(--text-muted);">No matching routes found</td></tr>`;
     return;
   }}
 
@@ -999,15 +975,12 @@ function renderTable() {{
     // Bindings badges
     const bindingBadges = r.bindings.map(b => `<span class="badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 10px;">${{escapeHtml(b)}}</span>`).join(' ');
 
-    const hasKills = r.telemetry.cpu_exceeded > 0;
-
     return `
       <tr onclick="openDrawer('${{escapeHtml(r.path)}}')">
         <td>
           <div style="display: flex; flex-direction: column; gap: 2px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span class="mono" style="font-weight: 700; color: #fff;">${{escapeHtml(r.path)}}</span>
-              ${{hasKills ? `<span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; font-size: 10px;">🔥 ${{r.telemetry.cpu_exceeded}} Kills</span>` : ''}}
             </div>
             <span style="font-size: 11px; color: var(--text-dim);">${{escapeHtml(r.category)}}</span>
           </div>
@@ -1022,12 +995,6 @@ function renderTable() {{
         <td><span class="badge ${{authClass}}">${{r.auth}}</span></td>
         <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
           ${{bindingBadges}}
-        </td>
-        <td class="mono">
-          ${{r.telemetry.count > 0 ? `<span style="color: #93c5fd;">${{r.telemetry.count.toLocaleString()}}</span>` : '<span style="color: var(--text-dim);">–</span>'}}
-        </td>
-        <td class="mono">
-          ${{r.telemetry.avg_cpu > 0 ? `<span style="color: ${{r.telemetry.avg_cpu > 100 ? '#f87171' : r.telemetry.avg_cpu > 50 ? '#fbbf24' : '#cbd5e1'}};">${{r.telemetry.avg_cpu}}ms</span>` : '<span style="color: var(--text-dim);">–</span>'}}
         </td>
       </tr>
     `;
@@ -1097,16 +1064,6 @@ function openDrawer(routePath) {{
     </div>
 
     <div class="detail-item">
-      <div class="detail-label">Production Telemetry (D1 pylabs-logs)</div>
-      <div class="detail-box mono" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-        <div>Total Invocations: <strong>${{r.telemetry.count.toLocaleString()}}</strong></div>
-        <div>Average CPU: <strong>${{r.telemetry.avg_cpu}} ms</strong></div>
-        <div>Average Wall: <strong>${{r.telemetry.avg_wall}} ms</strong></div>
-        <div>CPU Exceeded Kills: <strong style="color: ${{r.telemetry.cpu_exceeded > 0 ? '#f87171' : '#34d399'}};">${{r.telemetry.cpu_exceeded}}</strong></div>
-      </div>
-    </div>
-
-    <div class="detail-item">
       <div class="detail-label">Performance & CPU Risk Profile</div>
       <div class="detail-box" style="color: #cbd5e1;">
         ${{escapeHtml(r.cpu_risk)}}
@@ -1129,10 +1086,10 @@ document.addEventListener('keydown', (e) => {{
 
 function exportData(format) {{
   if (format === 'csv') {{
-    let csv = 'Path,Type,Category,Render,Cache,Auth,Bindings,Invocations,AvgCPU_ms,CPU_Kills,File\\n';
+    let csv = 'Path,Type,Category,Render,Cache,Auth,Bindings,File\\n';
     for (const r of filteredRoutes) {{
       const b = r.bindings.join('; ');
-      csv += `"${{r.path}}","${{r.type}}","${{r.category}}","${{r.render}}","${{r.cache}}","${{r.auth}}","${{b}}",${{r.telemetry.count}},${{r.telemetry.avg_cpu}},${{r.telemetry.cpu_exceeded}},"${{r.file}}"\\n`;
+      csv += `"${{r.path}}","${{r.type}}","${{r.category}}","${{r.render}}","${{r.cache}}","${{r.auth}}","${{b}}","${{r.file}}"\\n`;
     }}
     downloadFile(csv, 'pylabs_routes_manifest.csv', 'text/csv');
     showToast(`Exported ${{filteredRoutes.length}} routes to CSV`);

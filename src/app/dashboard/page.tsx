@@ -51,7 +51,7 @@ export default async function DashboardPage() {
   const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions] = await Promise.all([
     progressSnapshot(user.id),
     boardStanding(user.id, { seasonId: season.id, courseId: null }),
-    dailyGoalProgress(user.id),
+    dailyGoalProgress(user.id, user.dailyGoal),
     reviewStats(user.id),
     linkedProviders(user.id),
     listSecurityQuestions(user.id),

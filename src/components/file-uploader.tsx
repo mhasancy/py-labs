@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  File as FileIcon,
+  FileArchive,
+  FileCode,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
   Loader2,
+  Plus,
   UploadCloud,
+  X,
+  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useRouter } from "next/navigation";
@@ -25,6 +34,39 @@ const ROW_STATE = {
   refused: { label: "Refused", className: "text-danger-text" },
   unsent: { label: "Not sent", className: "text-muted-foreground" },
 } as const;
+
+const KIND_ICON: [RegExp, LucideIcon][] = [
+  [/^(png|jpe?g|gif|webp|bmp|svg|ico|tiff?|heic)$/, FileImage],
+  [/^(py|ipynb|js|ts|html?|css|json|xml|ya?ml|sql|sh|c|cpp|java|md)$/, FileCode],
+  [/^(csv|xlsx?|xlsm|ods|tsv)$/, FileSpreadsheet],
+  [/^(zip|rar|7z|tar|gz|bz2)$/, FileArchive],
+  [/^(txt|pdf|docx?|docm|odt|rtf|pptx?|pptm)$/, FileText],
+];
+
+/** Extension without the dot, shown in capitals on the tile: "PY", "PDF". */
+const extensionLabel = (name: string) => {
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+};
+
+/**
+ * A file as a thumbnail tile. The picture is an icon for its type, never a
+ * preview of its bytes: uploads are never rendered in the app origin.
+ */
+function FileTile({ name, size, children, action }: { name: string; size: number; children?: React.ReactNode; action?: React.ReactNode }) {
+  const extension = extensionLabel(name);
+  const Icon = KIND_ICON.find(([pattern]) => pattern.test(extension))?.[1] ?? FileIcon;
+  return (
+    <li className="relative flex w-32 flex-col items-center gap-1 rounded-md border border-border-subtle bg-card p-2 pt-3 text-center" title={name}>
+      <Icon size={32} className="text-primary-text" aria-hidden="true" />
+      {extension ? <span className="text-sm font-semibold uppercase text-muted-foreground">{extension}</span> : null}
+      <span className="line-clamp-2 w-full text-sm break-all">{name}</span>
+      <span className="text-sm tabular-nums text-muted-foreground">{formatUploadSize(size)}</span>
+      {children}
+      {action}
+    </li>
+  );
+}
 
 /** One raw-body request per file. */
 async function sendFile(file: File): Promise<UploadOutcome> {
@@ -48,6 +90,7 @@ export function FileUploader({
   const router=useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const [chosen, setChosen] = useState<File[]>([]);
   const [rows, setRows] = useState<QueueItem[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -66,13 +109,29 @@ export function FileUploader({
     return () => window.clearTimeout(timer);
   }, [isPending, localError, state.message]);
 
+  // New picks join the files already chosen (the same file twice counts once),
+  // so a learner can build a batch from several folders and drop any of them.
   const accept = (files: FileList | null) => {
     if (!files?.length) return;
-    const next = Array.from(files);
+    const key = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
+    const have = new Set(chosen.map(key));
+    const joined = [...chosen, ...Array.from(files).filter((file) => !have.has(key(file)))];
+    // The batch holds MAX_FILES_PER_BATCH; extra picks are left out, not refused as a whole.
+    const next = joined.slice(0, MAX_FILES_PER_BATCH);
+    const left = joined.length - next.length;
     setChosen(next);
     setRows([]);
-    setState({ ok: false });
+    setState(left ? { ok: false, message: `Only ${MAX_FILES_PER_BATCH} files fit in one upload: ${left} left out.` } : { ok: false });
     setLocalError(selectionProblem(next, extensions));
+    // Let the picker offer the same file again after it is removed.
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const remove = (index: number) => {
+    const next = chosen.filter((_, at) => at !== index);
+    setChosen(next);
+    setRows([]);
+    setLocalError(next.length ? selectionProblem(next, extensions) : null);
   };
 
   const clear = () => {
@@ -105,6 +164,7 @@ export function FileUploader({
   const showStatus = localError ?? state.message ?? null;
   const failed = Boolean(localError) || (!isPending && state.message ? !state.ok : false);
   const total = chosen.reduce((sum, file) => sum + file.size, 0);
+  const full = chosen.length >= MAX_FILES_PER_BATCH;
 
   // Status is always color-coded: red for a refusal, green for success, amber
   // while a batch is in flight, readable at a glance. A settled message also
@@ -163,11 +223,14 @@ export function FileUploader({
         className="space-y-3"
       >
         <div className="space-y-3">
-          <label
+          {/* One area: empty, it is the picker; with files, it lists them (remove
+              each, add more up to MAX_FILES_PER_BATCH); while sending, their states.
+              Dropping works in every state but a running batch. */}
+          <div
             onDragOver={(event) => {
-              if (locked) return;
+              // Always accept the drag, so a drop is ours and never opens the file.
               event.preventDefault();
-              setDragging(true);
+              if (!locked && !full) setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(event) => {
@@ -178,47 +241,100 @@ export function FileUploader({
             }}
             className={
               isGlobalLimitReached
-                ? "block cursor-not-allowed rounded-lg border-2 border-dashed border-border-subtle px-4 py-group text-center opacity-60"
+                ? "rounded-lg border-2 border-dashed border-border-subtle px-4 py-group text-center opacity-60"
                 : dragging
-                  ? "block cursor-pointer rounded-lg border-2 border-dashed border-primary bg-primary-subtle px-4 py-group text-center transition-colors"
-                  : "block cursor-pointer rounded-lg border-2 border-dashed border-input px-4 py-group text-center transition-colors focus-within:border-primary hover:border-muted-foreground"
+                  ? "rounded-lg border-2 border-dashed border-primary bg-primary-subtle px-4 py-group transition-colors"
+                  : "rounded-lg border-2 border-dashed border-input px-4 py-group transition-colors focus-within:border-primary hover:border-muted-foreground"
             }
             data-testid="dropzone"
           >
-            <UploadCloud size={20} className="mx-auto text-primary-text" />
-            <div
-              className={
-                isGlobalLimitReached
-                  ? "mt-2 block cursor-not-allowed text-base font-medium text-muted-foreground"
-                  : "mt-2 block text-base font-semibold"
-              }
-            >
-              <span className={isGlobalLimitReached ? "" : "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary"}>
-                {isGlobalLimitReached ? "Uploads currently paused" : "Choose files"}
-              </span>
-              {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop them here</span> : null}
-            </div>
-            <p className="mt-1 text-sm break-words text-muted-foreground">
-              {isGlobalLimitReached
-                ? "Storage capacity or operation limit reached. Uploads paused."
-                : chosen.length === 1
-                  ? `${chosen[0].name} (${formatUploadSize(total)})`
-                  : chosen.length
-                    ? `${chosen.length} files (${formatUploadSize(total)})`
+            {rows.length ? (
+              <ul className="flex flex-wrap gap-3" aria-label="Upload progress" data-testid="list-upload-queue">
+                {rows.map((row, index) => (
+                  <FileTile key={`${index}-${row.name}`} name={row.name} size={row.size}>
+                    <span className={`text-sm font-medium ${ROW_STATE[row.state].className}`}>{ROW_STATE[row.state].label}</span>
+                    {row.state === "refused" ? <span className="line-clamp-3 text-sm text-danger-text" title={row.message}>{row.message}</span> : null}
+                  </FileTile>
+                ))}
+              </ul>
+            ) : chosen.length ? (
+              <div className="space-y-3">
+                <ul className="flex flex-wrap gap-3" aria-label="Files to upload" data-testid="list-chosen-files">
+                  {chosen.map((file, index) => (
+                    <FileTile
+                      key={`${index}-${file.name}`}
+                      name={file.name}
+                      size={file.size}
+                      action={
+                        <button
+                          type="button"
+                          onClick={() => remove(index)}
+                          disabled={locked}
+                          aria-label={`Remove ${file.name}`}
+                          title="Remove"
+                          className="tap press absolute top-1 right-1 inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+                          data-testid={`button-remove-file-${index}`}
+                        >
+                          <X size={16} aria-hidden="true" />
+                        </button>
+                      }
+                    />
+                  ))}
+                  {full ? null : (
+                    <li className="w-32">
+                      <button
+                        type="button"
+                        onClick={() => inputRef.current?.click()}
+                        disabled={locked}
+                        className="press flex h-full min-h-32 w-full flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-input p-2 text-sm font-semibold text-primary-text hover:border-primary hover:bg-primary-subtle disabled:opacity-50"
+                        data-testid="button-add-files"
+                      >
+                        <Plus size={24} aria-hidden="true" />
+                        Add more
+                      </button>
+                    </li>
+                  )}
+                </ul>
+                <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
+                  {chosen.length} of {MAX_FILES_PER_BATCH} files, {formatUploadSize(total)} of {BATCH_LIMIT_LABEL}
+                  {full ? ". That is the most for one upload." : null}
+                </p>
+              </div>
+            ) : (
+              <label htmlFor={inputId} className={isGlobalLimitReached ? "block cursor-not-allowed text-center" : "block cursor-pointer text-center"}>
+                <UploadCloud size={20} className="mx-auto text-primary-text" />
+                <span
+                  className={
+                    isGlobalLimitReached
+                      ? "mt-2 block text-base font-medium text-muted-foreground"
+                      : "mt-2 block text-base font-semibold"
+                  }
+                >
+                  <span className={isGlobalLimitReached ? "" : "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary"}>
+                    {isGlobalLimitReached ? "Uploads currently paused" : "Choose files"}
+                  </span>
+                  {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop them here</span> : null}
+                </span>
+                <span className="mt-1 block text-sm break-words text-muted-foreground">
+                  {isGlobalLimitReached
+                    ? "Storage capacity or operation limit reached. Uploads paused."
                     : `Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time`}
-            </p>
+                </span>
+              </label>
+            )}
             <input
               ref={inputRef}
+              id={inputId}
               type="file"
               name="file"
               multiple
-              disabled={locked}
+              disabled={locked || full}
               accept={extensions.join(",")}
               onChange={(event) => accept(event.target.files)}
               className="sr-only"
               data-testid="input-file"
             />
-          </label>
+          </div>
           <div className="flex items-center gap-3 w-full">
             <Button
               type="submit"
@@ -237,19 +353,6 @@ export function FileUploader({
           </div>
         </div>
         {status}
-        {rows.length > 1 ? (
-          <ul className="divide-y divide-border-subtle text-sm" data-testid="list-upload-queue">
-            {rows.map((row, index) => (
-              <li key={`${index}-${row.name}`} className="flex flex-wrap justify-between gap-x-4 py-2">
-                <span className="min-w-0 break-words">
-                  {row.name} <span className="text-muted-foreground">({formatUploadSize(row.size)})</span>
-                </span>
-                <span className={`font-medium ${ROW_STATE[row.state].className}`}>{ROW_STATE[row.state].label}</span>
-                {row.state === "refused" ? <span className="w-full text-danger-text">{row.message}</span> : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </form>
     </div>
   );

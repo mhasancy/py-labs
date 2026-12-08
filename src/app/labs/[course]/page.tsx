@@ -14,7 +14,7 @@ type Params = Promise<{ course: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const course = courseFromSlug((await params).course);
   if (!course?.released) return { title: "Labs not found" };
-  return { title: `${course.name} Labs`, description: `Every lesson Lab, drill and capstone task of ${course.name}.` };
+  return { title: `${course.name} Labs`, description: `Every lesson Lab and Module Lab task of ${course.name}.` };
 }
 
 /** One course's Labs: the hub, limited to that course. */

@@ -82,8 +82,10 @@ export async function catchUpDailyStats(nowMs = Date.now()): Promise<DailyCatchU
   };
   const days: DailyCatchUpResult["days"] = [];
   // Newest first; at most two independently leased, bounded daily aggregations.
-  for (const day of (await pending()).slice(0, 2)) days.push({ day, ...await computeDailyStats(day) });
-  const remaining = (await pending()).length;
+  const due = await pending();
+  for (const day of due.slice(0, 2)) days.push({ day, ...await computeDailyStats(day) });
+  // Nothing rebuilt means nothing changed: reuse the first read instead of a second one.
+  const remaining = days.length ? (await pending()).length : due.length;
   const overLimit = days.some(result => result.status === "over-limit");
   if (overLimit) logEvent("summary.catchup_deferred", { component: "summary", count: remaining, code: "ROW_LIMIT" }, "warn");
   return { days, remaining, overLimit };

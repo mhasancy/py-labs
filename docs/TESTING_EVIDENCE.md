@@ -1,5 +1,68 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 release check of feat/server-call-cuts (local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | First run failed: `require-await` in `src/app/api/auth/google/route.ts:84`; passed after the fix |
+| `pnpm vitest run` on 12 files (critical paths, course unlock, Lab engine, failure logging, free-plan CPU, save queue, Playground save, theme tokens, UI rules, legacy paths, scanner paths, DB failure) | 12 files, 235 tests passed |
+| `pnpm vitest run` on the 26 files importing assessment, messages, learning, analytics, jobs, maintenance, security headers or the save queue | 26 files, 279 tests passed |
+
+Not run here: the full suite, coverage, e2e, a11y and browser passes (CI and the staging deploy gates run them).
+
+## 2026-12-08 server-call inventory measurements (feat/server-call-cuts, local)
+
+Read-only measurements for [SERVER_CALL_INVENTORY.md](SERVER_CALL_INVENTORY.md). Window: 7 days to 2026-12-08 (D1 per day: 2026-12-01 to 2026-12-08). Production ran `main`, not this branch; staging ran this branch.
+
+| Command or source | Result |
+| --- | --- |
+| `wrangler d1 insights mahadi-labs --time-period 7d --sort-by reads --limit 500 --json` | 159 distinct queries, 30,254 runs, 196,243 rows read, 15,990 rows written. Session JOIN 685 runs at 1 R; rate-limit UPSERT 1,960 runs, 2,509 R, 5,331 W; lesson view upsert 60 runs at 12 R, 12 W; review stats 43 runs at 298 R |
+| `wrangler d1 insights mahadi-labs-staging --env staging --time-period 7d --limit 500 --json` | 118 distinct queries; stored board read 18 runs at 1 R; board rebuild all-time 59 R, season boards 3 to 4 R |
+| GraphQL `d1AnalyticsAdaptiveGroups`, 8 days | `mahadi-labs` 360,016 R, 27,492 W; `pylabs-logs` 312,665 R, 167,104 W; `mahadi-labs-staging` 76,065 R, 8,802 W. Peak account day 2026-12-01: 71,689 W |
+| GraphQL `workersInvocationsAdaptive`, 7 days | `pylabs` 25,438 (953 `exceededResources`), `pylabs-tail-logger` 25,693, `pylabs-python-runner` 1,895, `pylabs-staging` 808. `pylabs` CPU p50 36 to 44 ms, p99 760 to 826 ms on 2026-12-07 and 08 |
+| GraphQL `r2OperationsAdaptiveGroups`, `r2StorageAdaptiveGroups` | `mahadi-labs`: ListObjects 169, PutObject 18, DeleteObject 12, GetObject 10; 292 objects, 60.9 MB |
+| GraphQL `httpRequestsAdaptiveGroups`, host `pylabs.mahadi.net`, 7 days | 36,414 requests; `/api/auth/google` 1,428; `/signin` 1,836; `/signup` 1,799; old-URL paths 6,266; `/robots.txt` 847 (245 ended 504) |
+| `wrangler d1 execute mahadi-labs --remote`: review cards per learner | 42 learners hold cards, 915 in all, average 21, largest 104 |
+| Same: review-stats join (`review_items JOIN json_each(<60-key object>)`) for the learner with 104 cards, and for one with 1 card | `rows_read` 6,345 and 62: about 61 rows per card |
+| `wrangler d1 execute pylabs-logs --remote`: every `req_log` row (tail logger, production, 2026-12-05 16:15 to 2026-12-08 16:42 UTC) | 5,839 requests; 4,622 (79%) over 10 ms CPU; p50 69 ms, p90 470, p99 801, max 1,435. Outcomes: ok 5,795, `exceededCpu` 32 (`POST /playground` 22 of 48, `GET /` 6, `GET /courses` 2, `GET /lab` 1, `GET /playground` 1, all cut at 10 to 34 ms), canceled 12. Cron 75 runs, p50 about 250 ms. `POST /signin` p50 369 ms |
+| GraphQL `workersInvocationsAdaptive`, `exceededResources` by day | 2026-12-01 899, 12-02 24, 12-06 4, 12-08 26 |
+| Cloudflare docs, Workers limits | Free: 10 ms CPU per HTTP request and per Cron Trigger; isolates tolerate infrequent overruns and terminate consistent ones; I/O waits do not count |
+
+Not run (owner rule: no test or lint runs): typecheck, lint, Vitest, docs validation, build.
+
+## 2026-12-08 Cloudflare server-call measurement, tail logger removal (feat/server-call-cuts, local)
+
+Production measurements before the change, read from Cloudflare GraphQL Analytics (`d1AnalyticsAdaptiveGroups`, `d1QueriesAdaptiveGroups`, `workersInvocationsAdaptive`, `r2OperationsAdaptiveGroups`) for the 7 days to 2026-12-08, and from the `pylabs-logs` `req_log` table (3 days kept). Production still ran the code before this branch.
+
+| Measurement | Result |
+| --- | --- |
+| App D1 `mahadi-labs`, 7 days | 26,571 read queries, 3,951 write queries, 222,440 rows read, 20,881 rows written |
+| Log D1 `pylabs-logs`, 7 days | 25,712 write queries, 249,964 rows read, 132,881 rows written (inserts 76,605 at 3 rows each; hourly DELETE 54,553 written, 218,336 read) |
+| Worker invocations, 7 days | `pylabs` 26.6k (1,394 `exceededResources`, 1,340 of them on 2026-12-01), `pylabs-tail-logger` 26,865 |
+| `req_log` non-ok outcomes, 3 days | `exceededCpu` POST `/playground` 22 (last 2026-12-08 15:52 UTC), GET `/` 6, GET `/courses` 2 |
+| Hourly cron runs in `req_log`, 3 days | 75 runs, average 263 ms CPU, 21.1 s wall |
+| Orphan sweep existence check | 16,031 queries in 7 days, one per listed R2 object; bucket holds 304 objects, 60.9 MB |
+| Quiz-submit snapshot join | 17 calls, 13,328 rows read (about 780 each) |
+| `EXPLAIN QUERY PLAN` on production D1, quiz-submit join with `JOIN` | `SEARCH s USING INDEX ... (curriculum_revision=?)`, then `SCAN q` |
+| Same with `CROSS JOIN` | `SCAN q`, then `SEARCH s USING INDEX ... (curriculum_revision=? AND question_id=?)` |
+| `EXPLAIN QUERY PLAN`, review-stats join | `SEARCH r USING INDEX review_due_idx (user_id=?)`: reads only the learner's rows, left as is |
+| `python scripts/generate_routes_dashboard.py` | regenerated `pylabs-routes.html` and `routes-manifest.html`; no `pylabs-logs`, `LOGDB` or telemetry references left |
+
+Not run (owner rule: no test or lint runs): typecheck, lint, Vitest, docs validation, build, deploy. After-change numbers need a deploy and the same queries again.
+
+## 2026-12-08 module labs, admin notifications, upload list (feat/server-call-cuts, local)
+
+| Command | Result |
+| --- | --- |
+| Each of the 60 new lab solutions run with `python -I -X utf8` (CPython 3.14.7) | all exit 0; their stdout became `expectedOutput` |
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `vitest run tests/practice-content.test.ts tests/ui-rules.test.ts tests/theme-tokens.test.ts` | all passed |
+
+Not run: browser checks, e2e, the full suite, Pyodide runs of the new labs.
+
 ## 2026-12-08 staging deploy of feat/server-call-cuts
 
 - Migrations 0036 to 0040 applied by hand to staging D1 (`mahadi-labs-staging`); Time Travel bookmark before them: `0000097c-00000000-0000513b-033d6795f91a40c4addcab393f5999b4`. `leaderboard_cache` archived first to `backups/staging-0038-archive-20261208.sql` (gitignored).
