@@ -33,7 +33,7 @@ Migration 0034 adds only the learner-first indexes `season_archive_user` and `se
 
 ### Reads
 
-All XP, season and archive reads that rank learners or show their names run on primary: `leaderboardSnapshot`, `seasonLeaderboard`, `seasonRankForUser`, `seasonLeaderboardSnapshot` (frozen top 20 per 2-hour window, names and eligibility re-read live), `closedSeasons`, `seasonArchiveBoard`, `seasonArchiveRankForUser`, `seasonXpForUser` and `seasonBadgesForUser`, all in `src/db/queries/analytics.ts`. Boards rank by XP, then lessons completed, then earliest to reach that XP, then user id, among eligible learners (`user_learning_stats.eligible`: an active account the operator has not excluded). Levels (`src/lib/xp/levels.ts`) and badge tiers (`src/lib/xp/badges.ts`) are computed at display time and never stored.
+All XP, season and archive reads that rank learners or show their names run on primary: `leaderboardSnapshot`, `seasonLeaderboard`, `seasonRankForUser`, `seasonLeaderboardSnapshot` (frozen top 20 per 4-hour window, names and eligibility re-read live), `closedSeasons`, `seasonArchiveBoard`, `seasonArchiveRankForUser`, `seasonXpForUser` and `seasonBadgesForUser`, all in `src/db/queries/analytics.ts`. Boards rank by XP, then lessons completed, then earliest to reach that XP, then user id, among eligible learners (`user_learning_stats.eligible`: an active account the operator has not excluded). Levels (`src/lib/xp/levels.ts`) and badge tiers (`src/lib/xp/badges.ts`) are computed at display time and never stored.
 
 ### Season close
 
