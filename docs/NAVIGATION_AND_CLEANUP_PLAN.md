@@ -497,7 +497,7 @@ Rollback for Phase 8: revert each part's PR. Migration 0038 only dropped an unus
 - [x] Phase 1c Quizzes section
 - [x] Phase 1d certificates, cheat sheets, Guide (`/docs` to `/guide`), shared lists, guard test, docs
 - [ ] Phase 2 session 30-day sliding cookie
-- [ ] Phase 3 phone recovery paused
+- [x] Phase 3 phone recovery paused
 - [ ] Phase 4 leaderboard every 4 hours
 - [ ] Phase 5 up to 10 files, 25 MB in total per batch
 - [ ] Phase 6 notifications and pre-ledger XP tables removed, one-time messages added

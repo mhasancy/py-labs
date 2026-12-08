@@ -16,8 +16,11 @@ const boundary = vi.hoisted(() => ({
   values: new Map<string, string>(),
   headers: new Headers({ "cf-connecting-ip": "192.0.2.90" }),
   sms: [] as string[],
+  phoneRecovery: true,
 }));
 vi.mock("server-only", () => ({}));
+// The phone flow is paused in production; these tests keep it working for when it returns.
+vi.mock("@/lib/recovery-channels", () => ({ get PHONE_RECOVERY_ENABLED() { return boundary.phoneRecovery; } }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Error(`REDIRECT:${path}`); } }));
 vi.mock("next/headers", () => ({
@@ -328,6 +331,25 @@ describe("complete critical application paths", () => {
     await expect(auth.removeMyPhone()).rejects.toThrow("reauthenticate");
   });
 
+  it("refuses every phone recovery step while paused but keeps the stored number", async () => {
+    const user = await signup("pausedflow");
+    await queries.setUserPhone(user.id, "+12025550191");
+    sqlite.prepare("UPDATE users SET phone_verified_at=? WHERE id=?").run(Date.now(), user.id);
+    boundary.phoneRecovery = false;
+    try {
+      const sent = boundary.sms.length;
+      const paused = { ok: false, message: expect.stringContaining("Phone recovery is paused") };
+      expect(await auth.startPhoneVerification(null, form({ phone: "+12025550192" }))).toMatchObject(paused);
+      expect(await auth.confirmPhoneVerification(null, form({ code: "123456" }))).toMatchObject(paused);
+      expect(await auth.sendRecoveryPhoneCode(null, form({ identity: "pausedflow" }))).toMatchObject(paused);
+      expect(await auth.confirmRecovery(null, form({ identity: "pausedflow", code: "123456" }))).toMatchObject(paused);
+      expect(await auth.startRecovery(null, form({ identity: "pausedflow" }))).toMatchObject({ stage: "methods", phone: null });
+      expect(boundary.sms).toHaveLength(sent);
+      expect((await queries.getUserById(user.id))!.phone).toBe("+12025550191");
+    } finally {
+      boundary.phoneRecovery = true;
+    }
+  });
   it("verifies Google signatures, nonce and state before creating or explicitly linking an account", async () => {
     const google = await import("@/lib/google");
     const start = await import("@/app/api/auth/google/route");
