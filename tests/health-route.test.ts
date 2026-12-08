@@ -30,7 +30,7 @@ describe("health checks", () => {
   it("accepts empty migrated tables and returns bounded metrics privately", async () => {
     const response = await GET(ready());
     expect(response.status).toBe(200); expect(await response.json()).toMatchObject({ status: "ok", ready: true, checks: { d1: "ok", r2: "binding-present", environment: "ok" } });
-    expect(mocks.query).toHaveBeenCalledTimes(15); expect(mocks.r2).toHaveBeenCalledOnce();
+    expect(mocks.query).toHaveBeenCalledTimes(14); expect(mocks.r2).toHaveBeenCalledOnce();
     expect(mocks.query).toHaveBeenCalledWith("SELECT closed_at FROM seasons LIMIT 1");
     expect(mocks.query).toHaveBeenCalledWith("SELECT 1 FROM season_course_archive LIMIT 1");
     expect(mocks.overdue).toHaveBeenCalledOnce();

@@ -4,7 +4,7 @@
  *
  * XP rewards verified learning only: server-graded quizzes and exams, plus
  * lesson completion as a small once-only step. There are no penalties, and
- * practice (Lab tasks, exercises), streaks, achievements, notifications,
+ * practice (Lab tasks, exercises), streaks, achievements, messages,
  * names and account actions earn 0 XP.
  */
 import type { AssessmentScope } from "@/lib/assessment-contract";

@@ -71,10 +71,3 @@ export async function getDailyStats(days = 30): Promise<DailyActivityStats[]> {
     completions,total_xp AS totalXp,files,lessons,quizzes,exercises,updated_at AS updatedAt
     FROM daily_activity_stats ORDER BY date DESC LIMIT ?`, Math.min(366, Math.max(1, Math.trunc(Number.isFinite(days) ? days : 30))));
 }
-
-/** Names and visibility are evaluated live. Cache is not an authorization source. */
-export async function getLeaderboardSnapshot(limit = 50): Promise<Array<{ rank: number; userId: number; username: string; totalXp: number; updatedAt: number }>> {
-  return await rawAll(`SELECT c.rank,c.user_id AS userId,s.name AS username,c.total_xp AS totalXp,c.updated_at AS updatedAt
-    FROM leaderboard_cache c JOIN user_learning_stats s ON s.user_id=c.user_id
-    WHERE s.eligible=1 ORDER BY c.rank LIMIT ?`, Math.min(1000, Math.max(1, Math.trunc(Number.isFinite(limit) ? limit : 50))));
-}

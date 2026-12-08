@@ -1,11 +1,11 @@
 /** Server-only analytics data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { cache } from "react";
-import { getDb, rawAll, rawGet, rawReadAll, rawReadGet } from "@/db/client";
+import { getDb, rawAll, rawGet, rawReadAll, rawReadGet, rawRun } from "@/db/client";
 import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
-import { LESSON_ALIASES, getCourse } from "@/content";
+import { LESSON_ALIASES, aliasesOf, getCourse } from "@/content";
 import { parseSeasonId } from "@/lib/xp/seasons";
 import { seasonBadgeTier, type SeasonBadgeTier } from "@/lib/xp/badges";
 import { eq } from "drizzle-orm";
@@ -23,6 +23,38 @@ export async function xpForUser(userId: number): Promise<number> {
   return (await learningTotalsFor(userId)).totalXp;
 }
 
+type PracticeRow = { lessonId: string; passed: number; attempts: number };
+type ExerciseRecordRow = { exercise_id: string; status: string; xp_awarded: number };
+
+/** Practice summaries merged with exercise records, as every progress view shows them. */
+function mergeExerciseRows(practiceRows: readonly PracticeRow[], exerciseRecords: readonly ExerciseRecordRow[]): ProgressSnapshot["exercises"] {
+  const exercises: ProgressSnapshot["exercises"] = {};
+  for (const row of practiceRows) {
+    exercises[row.lessonId] = {
+      passed: row.passed === 1,
+      attempts: row.attempts,
+    };
+  }
+
+  for (const rec of exerciseRecords) {
+    // A hint reveal alone is not an attempt.
+    if (rec.status === "hinted") continue;
+    if (exercises[rec.exercise_id]) {
+      exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
+      exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
+      exercises[rec.exercise_id].status = rec.status;
+    } else {
+      exercises[rec.exercise_id] = {
+        passed: rec.status === "solved",
+        attempts: 1,
+        xpEarned: rec.xp_awarded,
+        status: rec.status,
+      };
+    }
+  }
+  return exercises;
+}
+
 /**
  * Practice state per exercise id (lesson exercises, Lab tasks and module
  * labs), cached per request. Lab pages need only this part of the snapshot.
@@ -31,45 +63,12 @@ const exerciseProgressCached = cache(
   async (userId: number): Promise<ProgressSnapshot["exercises"]> => {
     const [practiceRows, exerciseRecords] = await Promise.all([
       getPracticeProgress(userId),
-      rawAll<{
-        exercise_id: string;
-        status: string;
-        xp_awarded: number;
-      }>(
+      rawAll<ExerciseRecordRow>(
         `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id = ?`,
         userId,
-      ).catch((): {
-        exercise_id: string;
-        status: string;
-        xp_awarded: number;
-      }[] => []),
+      ).catch((): ExerciseRecordRow[] => []),
     ]);
-
-    const exercises: ProgressSnapshot["exercises"] = {};
-    for (const row of practiceRows) {
-      exercises[row.lessonId] = {
-        passed: row.passed === 1,
-        attempts: row.attempts,
-      };
-    }
-
-    for (const rec of exerciseRecords) {
-      // A hint reveal alone is not an attempt.
-      if (rec.status === "hinted") continue;
-      if (exercises[rec.exercise_id]) {
-        exercises[rec.exercise_id].passed = rec.status === "solved" || exercises[rec.exercise_id].passed;
-        exercises[rec.exercise_id].xpEarned = rec.xp_awarded;
-        exercises[rec.exercise_id].status = rec.status;
-      } else {
-        exercises[rec.exercise_id] = {
-          passed: rec.status === "solved",
-          attempts: 1,
-          xpEarned: rec.xp_awarded,
-          status: rec.status,
-        };
-      }
-    }
-    return exercises;
+    return mergeExerciseRows(practiceRows, exerciseRecords);
   },
 );
 
@@ -89,71 +88,114 @@ export async function quizBestFor(
   )) ?? null;
 }
 
+/**
+ * Lesson state by lesson id, folding a completion stored under a merged-away
+ * lesson into the lesson that absorbed it (progress only; XP stays with the
+ * ledger). The snapshot and the page-sized readers share this rule.
+ */
+export function foldLessonRows(rows: readonly { lessonId: string; completed: number; viewedAt: number }[]): ProgressSnapshot["lessons"] {
+  const lessons: ProgressSnapshot["lessons"] = {};
+  for (const row of rows) lessons[row.lessonId] = { completed: row.completed === 1, viewedAt: row.viewedAt };
+  for (const [merged, survivor] of Object.entries(LESSON_ALIASES)) {
+    const old = lessons[merged];
+    if (old?.completed && !lessons[survivor]?.completed) lessons[survivor] = { completed: true, viewedAt: lessons[survivor]?.viewedAt ?? old.viewedAt };
+  }
+  return lessons;
+}
+
+/** Every lesson state of one learner (cached per request). */
+const lessonStatesCached = cache(async (userId: number): Promise<ProgressSnapshot["lessons"]> =>
+  foldLessonRows(await (await getDb()).select().from(lessonProgress).where(eq(lessonProgress.userId, userId)).all()),
+);
+export async function lessonStates(userId: number): Promise<ProgressSnapshot["lessons"]> {
+  return lessonStatesCached(userId);
+}
+
+/** Every quiz best of one learner, keyed `scope:targetId` (cached per request). */
+const quizBestsCached = cache(async (userId: number): Promise<ProgressSnapshot["quizzes"]> => {
+  const rows = await rawAll<{ scope: string; targetId: string; best: number; total: number; attempts: number }>(
+    `SELECT scope,target_id AS targetId,best_score AS best,total,attempts
+     FROM learning_quiz_best WHERE user_id=?`,
+    userId,
+  );
+  const quizzes: ProgressSnapshot["quizzes"] = {};
+  for (const row of rows) quizzes[`${row.scope}:${row.targetId}`] = { best: row.best, total: row.total, attempts: row.attempts };
+  return quizzes;
+});
+export async function quizBests(userId: number): Promise<ProgressSnapshot["quizzes"]> {
+  return quizBestsCached(userId);
+}
+
 const progressSnapshotCached = cache(
   async (userId: number): Promise<ProgressSnapshot> => {
-    // Independent per-user reads issued together; merging below is
-    // synchronous and order-preserving, so the snapshot is identical.
-    const [lessonRows, exercises, quizBestRows, xp, streak] =
-      await Promise.all([
-        (await getDb())
-          .select()
-          .from(lessonProgress)
-          .where(eq(lessonProgress.userId, userId))
-          .all(),
-        exerciseProgressCached(userId),
-        rawAll(
-          `SELECT scope,target_id AS targetId,best_score AS best,total,attempts
-           FROM learning_quiz_best WHERE user_id=?`,
-          userId,
-        ) as Promise<
-          {
-            scope: string;
-            targetId: string;
-            best: number;
-            total: number;
-            attempts: number;
-          }[]
-        >,
-        xpForUser(userId),
-        streakForUser(userId),
-      ]);
-
-    const lessons: ProgressSnapshot["lessons"] = {};
-    for (const row of lessonRows) {
-      lessons[row.lessonId] = {
-        completed: row.completed === 1,
-        viewedAt: row.viewedAt,
-      };
-    }
-    // A completion stored under a merged-away lesson counts for the lesson that
-    // absorbed it, for progress and unlocks only (XP stays with the ledger).
-    for (const [merged, survivor] of Object.entries(LESSON_ALIASES)) {
-      const old = lessons[merged];
-      if (old?.completed && !lessons[survivor]?.completed) lessons[survivor] = { completed: true, viewedAt: lessons[survivor]?.viewedAt ?? old.viewedAt };
-    }
-
-    const quizzes: ProgressSnapshot["quizzes"] = {};
-    for (const row of quizBestRows) {
-      quizzes[`${row.scope}:${row.targetId}`] = {
-        best: row.best,
-        total: row.total,
-        attempts: row.attempts,
-      };
-    }
-
-    return {
-      lessons,
-      exercises,
-      quizzes,
-      xp,
-      rank: null,
-      streak,
-    };
+    // Independent per-user reads issued together; each part is cached per
+    // request, so a page that also reads one part alone pays for it once.
+    const [lessons, exercises, quizzes, xp, streak] = await Promise.all([
+      lessonStatesCached(userId),
+      exerciseProgressCached(userId),
+      quizBestsCached(userId),
+      xpForUser(userId),
+      streakForUser(userId),
+    ]);
+    return { lessons, exercises, quizzes, xp, rank: null, streak };
   },
 );
 
 export async function progressSnapshot(userId: number): Promise<ProgressSnapshot> {
   return progressSnapshotCached(userId);
+}
+
+/** D1 allows 100 bound parameters a statement; one more is the user id. */
+const IN_CHUNK = 90;
+async function inChunks<T>(ids: readonly string[], read: (chunk: readonly string[]) => Promise<T[]>): Promise<T[]> {
+  const unique = [...new Set(ids)];
+  const chunks: string[][] = [];
+  for (let start = 0; start < unique.length; start += IN_CHUNK) chunks.push(unique.slice(start, start + IN_CHUNK));
+  return (await Promise.all(chunks.map(read))).flat();
+}
+const marks = (chunk: readonly unknown[]) => chunk.map(() => "?").join(",");
+
+export type PageProgress = Pick<ProgressSnapshot, "lessons" | "quizzes" | "exercises">;
+
+/**
+ * The part of a learner's progress one page shows (Phase 8, S5): the named
+ * lessons, quiz bests (`scope:targetId`) and exercises, read by primary key
+ * prefix and IN lists instead of every row the learner owns. Lesson aliases
+ * fold exactly as in the snapshot, so a page shows the same state either way.
+ * Primary, like the snapshot; display only, never an access or credit decision.
+ */
+export async function progressFor(
+  userId: number,
+  want: { lessonIds?: readonly string[]; quizKeys?: readonly string[]; exerciseIds?: readonly string[] },
+): Promise<PageProgress> {
+  const lessonIds = want.lessonIds ?? [];
+  const withAliases = lessonIds.flatMap((id) => [id, ...aliasesOf(id)]);
+  const byScope = new Map<string, string[]>();
+  for (const key of want.quizKeys ?? []) {
+    const split = key.indexOf(":");
+    if (split > 0) byScope.set(key.slice(0, split), [...(byScope.get(key.slice(0, split)) ?? []), key.slice(split + 1)]);
+  }
+  const exerciseIds = want.exerciseIds ?? [];
+  const [lessonRows, quizRows, practiceRows, recordRows] = await Promise.all([
+    inChunks(withAliases, (chunk) => rawAll<{ lessonId: string; completed: number; viewedAt: number }>(
+      `SELECT lesson_id AS lessonId, completed, viewed_at AS viewedAt FROM lesson_progress WHERE user_id=? AND lesson_id IN (${marks(chunk)})`,
+      userId, ...chunk)),
+    Promise.all([...byScope].map(([scope, targets]) => inChunks(targets, (chunk) => rawAll<{ scope: string; targetId: string; best: number; total: number; attempts: number }>(
+      `SELECT scope, target_id AS targetId, best_score AS best, total, attempts FROM learning_quiz_best WHERE user_id=? AND scope=? AND target_id IN (${marks(chunk)})`,
+      userId, scope, ...chunk)))).then((rows) => rows.flat()),
+    inChunks(exerciseIds, (chunk) => rawAll<PracticeRow>(
+      `SELECT lesson_id AS lessonId, completions>0 AS passed, attempts FROM learning_exercise_summary WHERE user_id=? AND lesson_id IN (${marks(chunk)})`,
+      userId, ...chunk)),
+    inChunks(exerciseIds, (chunk) => rawAll<ExerciseRecordRow>(
+      `SELECT exercise_id, status, xp_awarded FROM user_exercise_records WHERE user_id=? AND exercise_id IN (${marks(chunk)})`,
+      userId, ...chunk)).catch((): ExerciseRecordRow[] => []),
+  ]);
+  const folded = foldLessonRows(lessonRows);
+  const lessons: ProgressSnapshot["lessons"] = {};
+  for (const id of lessonIds) if (folded[id]) lessons[id] = folded[id];
+  const quizzes: ProgressSnapshot["quizzes"] = {};
+  for (const row of quizRows) quizzes[`${row.scope}:${row.targetId}`] = { best: row.best, total: row.total, attempts: row.attempts };
+  return { lessons, quizzes, exercises: mergeExerciseRows(practiceRows, recordRows) };
 }
 
 export type RecentQuizAttempt = {
@@ -224,45 +266,182 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
   }));
 }
 
-export const LEADERBOARD_REFRESH_MS = 2 * 3_600_000;
+/** How often a stored board is rebuilt: the first visit of each UTC hour rebuilds it. */
+export const LEADERBOARD_REFRESH_MS = 3_600_000;
+/** Learners shown by name on a board. */
 export const LEADERBOARD_TOP = 20;
-let boardSnapshot: { bucket: number; rows: LeaderboardRow[] } | null = null;
+/** How deep a stored board goes. A viewer below it is told no rank number. */
+export const BOARD_DEPTH = 100;
+/** Stored boards nobody has opened for this many windows are deleted at the next rebuild. */
+const BOARD_PRUNE_WINDOWS = 24;
 
 /**
- * Top-20 order and XP are frozen per UTC 2-hour window to skip the ranking sort.
- * Eligibility and names are re-read on primary for just those rows, so exclusion
- * and erasure still apply immediately. Snapshot is per isolate; ponytail: windows
- * can differ slightly between isolates, move it to D1/KV if exact sync matters.
+ * Stored leaderboards (migration 0040, Phase 8 S13). Counting the learners
+ * ahead of a viewer reads one row per learner ahead, so a low-ranked viewer on
+ * a large board paid tens of thousands of rows a visit. Instead each board
+ * (all time, a season across every course, a season course) keeps one
+ * `board_snapshot` row: its top BOARD_DEPTH learners as JSON, rebuilt from the
+ * rank index by the first visit of each hour. One conditional UPDATE builds
+ * it, so racing visitors build it once and the losers re-read. Every Worker
+ * reads the same row.
+ *
+ * A visit reads that one row. The board shows the first LEADERBOARD_TOP; the
+ * viewer is placed by their live figures against the other stored learners,
+ * so their own progress shows at once while others' is up to an hour old.
+ * Below BOARD_DEPTH there is no rank number.
+ *
+ * Triggers on user_learning_stats edit every stored board in the same write:
+ * a learner who is hidden, deactivated or erased is removed (learners below
+ * move up at once) and a rename is applied, so no board shows or counts them
+ * afterwards. A learner who comes back appears at the next rebuild.
  */
-export async function leaderboardSnapshot(now = Date.now()) {
-  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
-  if (boardSnapshot?.bucket !== bucket) boardSnapshot = { bucket, rows: await leaderboard(LEADERBOARD_TOP) };
-  const { rows } = boardSnapshot;
-  const live = rows.length
-    ? await rawAll<{ userId: number; name: string }>(
-        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND xp>0 AND user_id IN (${rows.map(() => "?").join(",")})`,
-        ...rows.map((row) => row.userId))
-    : [];
-  const names = new Map(live.map((row) => [row.userId, row.name] as const));
+export type BoardTarget = SeasonBoard | "all-time";
+export type BoardStanding = {
+  /** 1 to BOARD_DEPTH; null when not on the board or below BOARD_DEPTH. */
+  rank: number | null;
+  /** The viewer's own XP on this board, eligible or not. */
+  xp: number;
+  /** XP still needed to pass the last stored place; set only below BOARD_DEPTH. */
+  toTop: number | null;
+};
+
+type AllTimeEntry = Omit<LeaderboardRow, "position">;
+type SeasonEntry = Omit<SeasonBoardRow, "position">;
+type RankKeys = { userId: number; name: string; xp: number; lessonsCompleted: number; reachedAt?: number };
+
+/** SQLite NOCASE folds ASCII letters only. */
+const foldCase = (name: string) => name.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+/** LEADERBOARD_SQL order: XP, lessons, name ignoring ASCII case, id. */
+const allTimeOrder = (a: RankKeys, b: RankKeys) =>
+  b.xp - a.xp || b.lessonsCompleted - a.lessonsCompleted || byText(foldCase(a.name), foldCase(b.name)) || a.userId - b.userId;
+/** SEASON_ORDER: XP, lessons, earliest to reach it, id. */
+const seasonOrder = (a: RankKeys, b: RankKeys) =>
+  b.xp - a.xp || b.lessonsCompleted - a.lessonsCompleted || (a.reachedAt ?? 0) - (b.reachedAt ?? 0) || a.userId - b.userId;
+
+const ENTRY_JSON = {
+  allTime: `json_object('userId', userId, 'name', name, 'lessonsCompleted', lessonsCompleted, 'exercisesPassed', exercisesPassed,
+    'quizPoints', quizPoints, 'quizzesTaken', quizzesTaken, 'accuracy', accuracy, 'xp', xp, 'otherXp', COALESCE(otherXp, 0))`,
+  season: "json_object('userId', userId, 'name', name, 'xp', xp, 'lessonsCompleted', lessonsCompleted, 'reachedAt', reachedAt)",
+};
+
+type BoardRef = { key: string; source: string; params: unknown[]; entry: string; viewer: string; viewerParams: unknown[] };
+
+const VIEWER_SQL = {
+  allTime: "SELECT user_id AS userId, name, xp, lessons_completed AS lessonsCompleted, eligible FROM user_learning_stats WHERE user_id = ?",
+  overall: `SELECT s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt, u.eligible
+    FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id WHERE s.user_id = ? AND s.season_id = ?`,
+  course: `SELECT s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt, u.eligible
+    FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id WHERE s.user_id = ? AND s.season_id = ? AND s.course_id = ?`,
+};
+
+/** Board key, rank-index source and viewer read; null for an unknown season or course. */
+function boardRef(target: BoardTarget, userId = 0): BoardRef | null {
+  if (target === "all-time") {
+    return { key: "all-time", source: LEADERBOARD_SQL, params: [BOARD_DEPTH], entry: ENTRY_JSON.allTime, viewer: VIEWER_SQL.allTime, viewerParams: [userId] };
+  }
+  const checked = checkedBoard(target);
+  if (!checked) return null;
+  return checked.courseId === null
+    ? {
+        key: `season:${checked.seasonId}`, source: SEASON_SQL.overall.board, params: [checked.seasonId, BOARD_DEPTH],
+        entry: ENTRY_JSON.season, viewer: VIEWER_SQL.overall, viewerParams: [userId, checked.seasonId],
+      }
+    : {
+        key: `season:${checked.seasonId}:${checked.courseId}`, source: SEASON_SQL.course.board, params: [checked.seasonId, checked.courseId, BOARD_DEPTH],
+        entry: ENTRY_JSON.season, viewer: VIEWER_SQL.course, viewerParams: [userId, checked.seasonId, checked.courseId],
+      };
+}
+
+const targetKey = (target: BoardTarget) => (target === "all-time" ? "all-time" : `${target.seasonId}|${target.courseId ?? ""}`);
+const targetFromKey = (key: string): BoardTarget => {
+  if (key === "all-time") return key;
+  const [seasonId, courseId] = key.split("|");
+  return { seasonId, courseId: courseId || null };
+};
+
+/** One board's stored entries for an hour window, rebuilt first if older; read once per request. */
+type StoredBoard = { builtAt: number; full: boolean; entries: unknown[] };
+const storedBoard = cache(async (key: string, window: number): Promise<StoredBoard | null> => {
+  const ref = boardRef(targetFromKey(key));
+  if (!ref) return null;
+  const read = () => rawGet<{ builtWindow: number; builtAt: number; full: number; entries: string }>(
+    "SELECT built_window AS builtWindow, built_at AS builtAt, built_full AS full, entries FROM board_snapshot WHERE board = ?", ref.key);
+  let row = await read();
+  if (!row || row.builtWindow < window) {
+    if (!row) await rawRun("INSERT OR IGNORE INTO board_snapshot(board, built_window, built_at, entries) VALUES (?, -1, 0, '[]')", ref.key);
+    const start = window * LEADERBOARD_REFRESH_MS;
+    const builtAt = Math.min(Math.max(Date.now(), start), start + LEADERBOARD_REFRESH_MS - 1);
+    // The WHERE is checked before the SET subquery runs, so a visitor who
+    // lost the race to a newer build reads no rank index at all.
+    const [built] = await rawAll<{ builtAt: number; entries: string }>(
+      `UPDATE board_snapshot SET built_window = ?, built_at = ?, entries = (SELECT json_group_array(${ref.entry}) FROM (${ref.source}))
+        WHERE board = ? AND built_window < ? RETURNING built_at AS builtAt, entries`,
+      window, builtAt, ...ref.params, ref.key, window,
+    );
+    if (built) {
+      const full = (JSON.parse(built.entries) as unknown[]).length >= BOARD_DEPTH ? 1 : 0;
+      row = { builtWindow: window, full, ...built };
+      // Whether learners exist below the stored ones is fixed at build time:
+      // later removals shorten the list but do not empty the board below it.
+      await rawRun("UPDATE board_snapshot SET built_full = ? WHERE board = ? AND built_window = ?", full, ref.key, window);
+      await rawRun("DELETE FROM board_snapshot WHERE built_window < ?", window - BOARD_PRUNE_WINDOWS);
+    } else {
+      row = await read();
+    }
+  }
+  return row ? { builtAt: row.builtAt, full: row.full === 1, entries: JSON.parse(row.entries) as unknown[] } : null;
+});
+
+function boardTiming(builtAt: number | undefined, now: number) {
+  const window = Math.floor(now / LEADERBOARD_REFRESH_MS);
   return {
-    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
-    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
-    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
-    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
+    updatedAt: builtAt ?? window * LEADERBOARD_REFRESH_MS,
+    nextRefreshAt: (window + 1) * LEADERBOARD_REFRESH_MS,
+    msUntilRefresh: (window + 1) * LEADERBOARD_REFRESH_MS - now,
   };
 }
 
-/** Indexed rank over summaries includes learners beyond the first 1,000 rows. */
-export async function rankForUser(userId: number): Promise<number | null> {
-  // Match the primary leaderboard, including immediate exclusion and erasure.
-  const row = await rawGet<{ position: number }>(
-    `SELECT 1+(SELECT COUNT(*) FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>0 AND
-      (s.xp>t.xp OR (s.xp=t.xp AND s.lessons_completed>t.lessons_completed) OR
-       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE<t.name COLLATE NOCASE) OR
-       (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE=t.name COLLATE NOCASE AND s.user_id<t.user_id))) AS position
-     FROM user_learning_stats t WHERE t.user_id=? AND t.eligible=1 AND t.xp>0`, userId,
-  );
-  return row?.position ?? null;
+/** The all-time board's first LEADERBOARD_TOP from its stored snapshot. */
+export async function leaderboardSnapshot(now = Date.now()) {
+  const stored = await storedBoard("all-time", Math.floor(now / LEADERBOARD_REFRESH_MS));
+  const rows: LeaderboardRow[] = [...((stored?.entries ?? []) as AllTimeEntry[])]
+    .sort(allTimeOrder)
+    .slice(0, LEADERBOARD_TOP)
+    .map((row, index) => ({ ...row, position: index + 1 }));
+  return { rows, ...boardTiming(stored?.builtAt, now) };
+}
+
+/**
+ * The viewer's place on a board, from the stored snapshot and their own live
+ * row: one stored row and one viewer row, never a count of other learners.
+ */
+export async function boardStanding(userId: number, target: BoardTarget, now = Date.now()): Promise<BoardStanding> {
+  const none: BoardStanding = { rank: null, xp: 0, toTop: null };
+  if (!Number.isSafeInteger(userId) || userId <= 0) return none;
+  const ref = boardRef(target, userId);
+  if (!ref) return none;
+  const [viewer, stored] = await Promise.all([
+    rawGet<RankKeys & { eligible: number }>(ref.viewer, ...ref.viewerParams),
+    storedBoard(targetKey(target), Math.floor(now / LEADERBOARD_REFRESH_MS)),
+  ]);
+  if (!viewer) return none;
+  if (viewer.eligible !== 1 || viewer.xp <= 0 || !stored) return { ...none, xp: Math.max(0, viewer.xp) };
+  const order = target === "all-time" ? allTimeOrder : seasonOrder;
+  const entries = stored.entries as RankKeys[];
+  const others = entries.filter((entry) => entry.userId !== userId).sort(order);
+  const ahead = others.filter((entry) => order(entry, viewer) < 0).length;
+  // Behind every stored learner of a board that was full when built, the
+  // viewer's place is unknown: unseen learners may sit between them.
+  const known = ahead < others.length || !stored.full || others.length < entries.length;
+  if (known && ahead < BOARD_DEPTH) return { rank: ahead + 1, xp: viewer.xp, toTop: null };
+  const last = others[Math.min(others.length, BOARD_DEPTH) - 1];
+  return { rank: null, xp: viewer.xp, toTop: last ? Math.max(1, last.xp - viewer.xp + 1) : null };
+}
+
+/** All-time rank, 1 to BOARD_DEPTH; null when not on the board or below it. */
+export async function rankForUser(userId: number, now = Date.now()): Promise<number | null> {
+  return (await boardStanding(userId, "all-time", now)).rank;
 }
 
 /**
@@ -298,25 +477,14 @@ function checkedBoard(board: SeasonBoard): SeasonBoard | null {
 // rank indexes from 0032, so the board reads in index order and stops early.
 const SEASON_ROW_COLUMNS = "s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt";
 const SEASON_ORDER = "ORDER BY s.xp DESC, s.lessons_completed DESC, s.reached_at, s.user_id";
-const SEASON_AHEAD = `(s.xp > t.xp OR (s.xp = t.xp AND (s.lessons_completed > t.lessons_completed OR
-  (s.lessons_completed = t.lessons_completed AND (s.reached_at < t.reached_at OR
-  (s.reached_at = t.reached_at AND s.user_id < t.user_id))))))`;
 const SEASON_SQL = {
   course: {
     board: `SELECT ${SEASON_ROW_COLUMNS} FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
       WHERE s.season_id = ? AND s.course_id = ? AND s.xp > 0 AND u.eligible = 1 ${SEASON_ORDER} LIMIT ?`,
-    rank: `SELECT 1 + (SELECT COUNT(*) FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
-        WHERE s.season_id = t.season_id AND s.course_id = t.course_id AND s.xp >= t.xp AND s.xp > 0 AND u.eligible = 1 AND ${SEASON_AHEAD}) AS position
-      FROM user_season_course_xp t JOIN user_learning_stats tu ON tu.user_id = t.user_id
-      WHERE t.user_id = ? AND t.season_id = ? AND t.course_id = ? AND t.xp > 0 AND tu.eligible = 1`,
   },
   overall: {
     board: `SELECT ${SEASON_ROW_COLUMNS} FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
       WHERE s.season_id = ? AND s.xp > 0 AND u.eligible = 1 ${SEASON_ORDER} LIMIT ?`,
-    rank: `SELECT 1 + (SELECT COUNT(*) FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
-        WHERE s.season_id = t.season_id AND s.xp >= t.xp AND s.xp > 0 AND u.eligible = 1 AND ${SEASON_AHEAD}) AS position
-      FROM user_season_xp t JOIN user_learning_stats tu ON tu.user_id = t.user_id
-      WHERE t.user_id = ? AND t.season_id = ? AND t.xp > 0 AND tu.eligible = 1`,
   },
 } as const;
 
@@ -331,55 +499,25 @@ export async function seasonLeaderboard(board: SeasonBoard, limit = 50): Promise
   return rows.map((row, index) => ({ ...row, position: index + 1 }));
 }
 
-/** A learner's position on one season board, counting every eligible learner; null when not on it. */
-export async function seasonRankForUser(userId: number, board: SeasonBoard): Promise<number | null> {
-  const checked = checkedBoard(board);
-  if (!checked || !Number.isSafeInteger(userId) || userId <= 0) return null;
-  const row = checked.courseId === null
-    ? await rawGet<{ position: number }>(SEASON_SQL.overall.rank, userId, checked.seasonId)
-    : await rawGet<{ position: number }>(SEASON_SQL.course.rank, userId, checked.seasonId, checked.courseId);
-  return row?.position ?? null;
+/** A learner's season rank, 1 to BOARD_DEPTH; null when not on the board or below it. */
+export async function seasonRankForUser(userId: number, board: SeasonBoard, now = Date.now()): Promise<number | null> {
+  return (await boardStanding(userId, board, now)).rank;
 }
 
-/** Boards kept frozen per isolate; at most this many, oldest dropped first. */
-const SEASON_SNAPSHOT_BOARDS = 32;
-const seasonSnapshots = new Map<string, { bucket: number; rows: SeasonBoardRow[] }>();
-
 /**
- * The season board's top 20, frozen per UTC 2-hour window like the all-time
- * board (same `LEADERBOARD_REFRESH_MS` buckets), one snapshot per season and
- * course. Order and XP come from the snapshot; names and eligibility are
- * re-read on primary for just those rows, so exclusion and erasure apply
- * immediately. Per isolate, like `leaderboardSnapshot`.
+ * A season board's first LEADERBOARD_TOP from its stored snapshot (rebuilt
+ * hourly, kept clear of hidden, erased and renamed learners by 0040's
+ * triggers); empty for an unknown season or course.
  */
 export async function seasonLeaderboardSnapshot(board: SeasonBoard, now = Date.now()) {
-  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
-  const timing = {
-    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
-    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
-    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
-  };
   const checked = checkedBoard(board);
-  if (!checked) return { rows: [] as SeasonBoardRow[], ...timing };
-  const key = `${checked.seasonId}|${checked.courseId ?? "*"}`;
-  let snapshot = seasonSnapshots.get(key);
-  if (snapshot?.bucket !== bucket) {
-    snapshot = { bucket, rows: await seasonLeaderboard(checked, LEADERBOARD_TOP) };
-    seasonSnapshots.delete(key);
-    seasonSnapshots.set(key, snapshot);
-    while (seasonSnapshots.size > SEASON_SNAPSHOT_BOARDS) seasonSnapshots.delete(seasonSnapshots.keys().next().value!);
-  }
-  const { rows } = snapshot;
-  const live = rows.length
-    ? await rawAll<{ userId: number; name: string }>(
-        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND user_id IN (${rows.map(() => "?").join(",")})`,
-        ...rows.map((row) => row.userId))
-    : [];
-  const names = new Map(live.map((row) => [row.userId, row.name] as const));
-  return {
-    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
-    ...timing,
-  };
+  if (!checked) return { rows: [] as SeasonBoardRow[], ...boardTiming(undefined, now) };
+  const stored = await storedBoard(targetKey(checked), Math.floor(now / LEADERBOARD_REFRESH_MS));
+  const rows: SeasonBoardRow[] = [...((stored?.entries ?? []) as SeasonEntry[])]
+    .sort(seasonOrder)
+    .slice(0, LEADERBOARD_TOP)
+    .map((row, index) => ({ ...row, position: index + 1 }));
+  return { rows, ...boardTiming(stored?.builtAt, now) };
 }
 
 /**
@@ -486,10 +624,11 @@ export async function seasonBadgesForUser(userId: number, limit = 24): Promise<S
 /**
  * Today's completed lessons, self-reported practice and verified quiz attempts.
  * Practice advances a personal habit goal and never grants mastery XP.
+ * A caller that already holds the learner's users row (the session) passes
+ * its goal, which saves re-reading that row.
  */
-export async function dailyGoalProgress(userId: number) {
-  const user = await getUserById(userId);
-  const goal = user?.dailyGoal ?? 2;
+export async function dailyGoalProgress(userId: number, knownGoal?: number) {
+  const goal = knownGoal ?? (await getUserById(userId))?.dailyGoal ?? 2;
   const done = await getDailyGoalCount(userId);
   return { goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
 }

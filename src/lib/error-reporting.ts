@@ -15,8 +15,8 @@ export function routeClass(routePattern: unknown): string {
   if (/^\/(api\/auth|signin|signup|forgot|account)(\/|$)/.test(path)) return "auth";
   if (/^\/admin(\/|$)/.test(path)) return "admin";
   if (/^\/(api\/files|files|playground)(\/|$)/.test(path)) return "storage";
-  if (/^\/(api\/certificate|certificate|exam|quiz)(\/|$)/.test(path)) return "assessment";
-  if (/^\/(learn|course|review|dashboard)(\/|$)/.test(path)) return "learning";
+  if (/^\/(api\/certificate|certificates?)(\/|$)|^\/quizzes\//.test(path)) return "assessment";
+  if (/^\/(learn|courses?|labs|review|dashboard)(\/|$)/.test(path)) return "learning";
   return path.startsWith("/api/") ? "api" : "page";
 }
 export function parseClientErrorReport(input: unknown): ClientErrorReport | null {

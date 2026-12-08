@@ -186,14 +186,15 @@ describe("after 0031: no SQL path pays XP", () => {
     verifiedQuiz(id, `module-${id}`, 24, "module", "basics");
     expect(ledger(id)).toEqual([]);
     expect(xp(id)).toBe(0);
-    expect(db.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ?").get(id)).toEqual({ n: 0 });
   });
 
-  it("user_xp_events rows are history only", () => {
+  it("0037 dropped every pre-ledger XP table and notifications; XP lives in the ledger alone", () => {
+    const dropped = ["user_xp_events", "user_one_time_rewards", "user_worked_example_records", "user_notification_xp", "user_name_penalties", "notifications", "notification_reads", "notification_dismissals"];
+    expect(db.prepare(`SELECT name FROM sqlite_master WHERE name IN (${dropped.map(() => "?").join(",")})`).all(...dropped)).toEqual([]);
     const id = addUser();
-    db.prepare("INSERT INTO user_xp_events (user_id, amount, source, target_id, created_at) VALUES (?, 5, 'one_time', 'first_note', ?)").run(id, NOW);
     expect(xp(id)).toBe(0);
     expect(db.prepare("SELECT other_xp FROM user_learning_stats WHERE user_id = ?").get(id)).toEqual({ other_xp: 0 });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM user_learning_stats s WHERE s.xp <> (SELECT COALESCE(SUM(l.amount), 0) FROM xp_ledger l WHERE l.user_id = s.user_id)").get()).toEqual({ n: 0 });
   });
 
   it("a ledger-backed receipt must not also carry xp_earned", () => {

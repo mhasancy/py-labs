@@ -86,8 +86,10 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
   if (!parsed.success) throw new AssessmentError("Invalid assessment submission.");
   const issued = await rawGet<IssuedRow>("SELECT * FROM issued_assessment_attempts WHERE id=? AND user_id=?",parsed.data.attemptId,userId);
   if (!issued) throw new AssessmentError("Attempt not found.");
+  // CROSS JOIN keeps json_each as the outer loop, so each question is one
+  // primary-key seek. A plain JOIN let D1 read every snapshot of the revision.
   const rows = await rawAll<{question_json:string}>(`SELECT s.question_json FROM json_each(?) q
-    JOIN assessment_question_snapshots s ON s.curriculum_revision=? AND s.question_id=q.value ORDER BY CAST(q.key AS INTEGER)`,issued.questions_json,issued.curriculum_revision);
+    CROSS JOIN assessment_question_snapshots s ON s.curriculum_revision=? AND s.question_id=q.value ORDER BY CAST(q.key AS INTEGER)`,issued.questions_json,issued.curriculum_revision);
   const questions = rows.map(row => JSON.parse(row.question_json) as QuizQuestion);
   if (questions.length !== (JSON.parse(issued.questions_json) as string[]).length || !questions.length) throw new Error("Assessment snapshot incomplete");
   const scored = scoreSelections(questions,parsed.data.selections);
@@ -182,6 +184,12 @@ function currentRevisionMap(): Promise<string> {
   revisionMap ??= Promise.resolve(JSON.stringify(Object.fromEntries(LESSONS.map(lesson => [lesson.id, lesson.quizRevision]))));
   return revisionMap;
 }
+/**
+ * Current-revision test for one card: the card's lesson revision must equal
+ * the curriculum map's entry. A `json_extract` per card reads one row per card;
+ * a join with `json_each` scanned every lesson for each card (P: 61 R a card).
+ */
+const CURRENT_REVISION_SQL = `r.curriculum_revision=json_extract(?,'$."'||r.lesson_id||'"')`;
 /** Retired/positional and changed curriculum rows remain historical, never due. */
 export async function assessmentReviewStats(userId: number): Promise<{total:number;due:number;mastered:number;reviewsCleared:number;nextDueAt:number|null}> {
   const stamp=Date.now();
@@ -189,14 +197,15 @@ export async function assessmentReviewStats(userId: number): Promise<{total:numb
     COALESCE(SUM(CASE WHEN r.due_at<=? THEN 1 ELSE 0 END),0) AS due,
     COALESCE(SUM(CASE WHEN r.box>=? THEN 1 ELSE 0 END),0) AS mastered,
     COALESCE(SUM(r.reviews),0) AS reviewsCleared, MIN(CASE WHEN r.due_at>? THEN r.due_at ELSE NULL END) AS nextDueAt
-    FROM review_items r JOIN json_each(?) curriculum ON curriculum.key=r.lesson_id AND curriculum.value=r.curriculum_revision
-    WHERE r.user_id=? AND r.question_id IS NOT NULL`,stamp,MASTERED_BOX,stamp,await currentRevisionMap(),userId);
+    FROM review_items r
+    WHERE r.user_id=? AND r.question_id IS NOT NULL AND ${CURRENT_REVISION_SQL}`,stamp,MASTERED_BOX,stamp,userId,await currentRevisionMap());
   return row ?? {total:0,due:0,mastered:0,reviewsCleared:0,nextDueAt:null};
 }
 export async function dueAssessmentReviews(userId:number):Promise<DueReviewCard[]> {
+  // review_due_idx (user_id, due_at) gives the order, so only due cards are read.
   const rows=await rawAll<ReviewRow>(`SELECT r.* FROM review_items r
-    JOIN json_each(?) curriculum ON curriculum.key=r.lesson_id AND curriculum.value=r.curriculum_revision
-    WHERE r.user_id=? AND r.due_at<=? AND r.question_id IS NOT NULL ORDER BY r.due_at LIMIT 20`,await currentRevisionMap(),userId,Date.now());
+    WHERE r.user_id=? AND r.due_at<=? AND r.question_id IS NOT NULL AND ${CURRENT_REVISION_SQL}
+    ORDER BY r.due_at LIMIT 20`,userId,Date.now(),await currentRevisionMap());
   const cards=await Promise.all(rows.map(async row=>{
     const question=(await loadLesson(row.lesson_id))?.quiz.find(q=>q.id===row.question_id);
     return question&&row.curriculum_revision ? [{id:row.id,lessonId:row.lesson_id,questionId:question.id,revision:row.revision,curriculumRevision:row.curriculum_revision,question:publicQuestion(question)}] : [];

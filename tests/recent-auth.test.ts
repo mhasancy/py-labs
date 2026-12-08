@@ -3,10 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 const admin = readFileSync(new URL("../src/app/actions/admin.ts", import.meta.url), "utf8");
 const files = readFileSync(new URL("../src/app/actions/files.ts", import.meta.url), "utf8");
-const notifications = readFileSync(
-  new URL("../src/app/actions/notifications.ts", import.meta.url),
-  "utf8",
-);
 const auth = readFileSync(new URL("../src/app/actions/auth.ts", import.meta.url), "utf8");
 const feedback = readFileSync(new URL("../src/app/actions/feedback.ts", import.meta.url), "utf8");
 
@@ -24,7 +20,6 @@ const adminWrites = [
   "updateUserUsername",
   "toggleLeaderboardVisibility",
   "adminUpdateUserName",
-  "adminToggleForceNameChange",
 ];
 
 function bodyOf(source: string, name: string): string {
@@ -40,15 +35,9 @@ describe("recent-authentication gates", () => {
       expect(bodyOf(admin, name)).toContain("await requireRecentAuthentication();");
     }
   });
-  it("gates file quarantine, notification admin writes, feedback deletion and credential changes", () => {
+  it("gates file quarantine, feedback replies, feedback deletion and credential changes", () => {
     expect(files).toContain("await requireRecentAuthentication();");
-    for (const name of [
-      "adminSendNotificationAction",
-      "adminSendFeedbackSolutionAction",
-      "adminDeleteNotificationAction",
-    ]) {
-      expect(bodyOf(notifications, name)).toContain("await requireRecentAuthentication();");
-    }
+    expect(bodyOf(admin, "adminReplyToFeedback")).toContain('await requireRecentAuthentication("/admin/feedback");');
     expect(feedback).toContain("await requireRecentAuthentication();");
     const changePassword = auth.slice(auth.indexOf("export async function changePassword("));
     expect(changePassword.slice(0, 800)).toContain('await requireRecentAuthentication("/account");');
@@ -57,6 +46,5 @@ describe("recent-authentication gates", () => {
   });
   it("leaves read-only lookups ungated", () => {
     expect(bodyOf(admin, "checkUsernameAvailability")).not.toContain("requireRecentAuthentication");
-    expect(notifications).not.toMatch(/getLatestNotificationsAction[\s\S]{0,200}requireRecentAuthentication/);
   });
 });

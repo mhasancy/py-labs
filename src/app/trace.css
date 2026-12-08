@@ -15,13 +15,13 @@
   /* The page edge shared by header, main and footer. */
   --gutter: clamp(1rem, 4vw, 3rem);
   --shell-max: 86rem;
-  --page-y: 1.75rem;
+  --page-y: 1rem;
   /* Width of the indent that holds a heading's content. */
   --scope-w: 1rem;
 }
 @media (width >= 40rem) {
   :root {
-    --page-y: 2.5rem;
+    --page-y: 1.25rem;
     --scope-w: 1.75rem;
   }
 }
@@ -858,11 +858,12 @@ input[type="range"] {
 }
 
 /* ---- Tool dock ------------------------------------------------------------
-   Text size, feedback and back to top. At the end of the page on small
+   Text size, notes, feedback and back to top. At the end of the page on small
    screens, so nothing floats over what a learner is reading or typing; in the
    right margin from desktop width. */
 .tool-dock {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -875,6 +876,7 @@ input[type="range"] {
     inset-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
     z-index: 40;
     flex-direction: column-reverse;
+    flex-wrap: nowrap;
     gap: 0.25rem;
     padding: 0;
   }

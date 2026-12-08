@@ -101,7 +101,7 @@ const evidence = {
     "v1.5 leaderboard measurements represent a cache miss. A warm old isolate cache could avoid that query, but misses were not shared across isolates.",
     "Each scenario has 15 synthetic learners, half exercise and half verified quiz attempts, and a separate playground-activity history equal to half the learning attempts.",
     "All database migrations, fixture inserts, and EXPLAIN calls are excluded from read-query measurements. They have their own costs.",
-    "These are selected SQL calls, not a complete page/request/day workload. Authentication, writes, notification counts, maintenance, triggers and background work still consume database rows.",
+    "These are selected SQL calls, not a complete page/request/day workload. Authentication, writes, maintenance, triggers and background work still consume database rows.",
     "Read replicas distribute reads but do not exempt their scanned rows from D1 usage accounting.",
     "No hosted latency, replica routing, Cloudflare billing reconciliation or concurrent-user capacity is demonstrated.",
   ],
@@ -122,7 +122,6 @@ try {
   }
 
   let previousAttempts = 0;
-  let previousNotifications = 0;
   for (const learningAttempts of scenarios) {
     const each = learningAttempts / 2;
     await insertRange(previousAttempts + 1, each,
@@ -138,27 +137,18 @@ try {
     await insertRange(previousAttempts + 1, each,
       `INSERT INTO activity(user_id,kind,detail,created_at)
        SELECT 1+(n-1)%15,'playground',NULL,? - (((n-1)/15)%30)*86400000 FROM seq`);
-    const notifications = learningAttempts / 10;
-    await insertRange(previousNotifications + 1, notifications,
-      `INSERT INTO notifications(id,user_id,title,message,created_at)
-       SELECT n,CASE WHEN n%3=0 THEN NULL ELSE 1+(n-1)%15 END,'Synthetic notice','Synthetic benchmark only',?+n FROM seq`);
-    await sql(`INSERT OR IGNORE INTO notification_reads(notification_id,user_id,read_at)
-      SELECT id,8,? FROM notifications WHERE (user_id IS NULL OR user_id=8) AND id%2=0`, stamp);
-    await sql(`INSERT OR IGNORE INTO notification_dismissals(notification_id,user_id,dismissed_at)
-      SELECT id,8,? FROM notifications WHERE (user_id IS NULL OR user_id=8) AND id%4=0`, stamp);
     previousAttempts = each;
-    previousNotifications = notifications;
 
     const scenario = { learningAttempts, exerciseAttempts: each, quizAttempts: each,
-      playgroundActivities: each, calendarDaysOfAttemptHistory: 30, notifications, queries: [] };
+      playgroundActivities: each, calendarDaysOfAttemptHistory: 30, queries: [] };
     for (const query of queries) scenario.queries.push(await measure(query));
-    for (const name of ["playgroundCount", "notificationFeed"]) {
+    for (const name of ["playgroundCount"]) {
       const before = scenario.queries.find(query => query.name === name && query.group === "v1.7-before-followup");
       const after = scenario.queries.find(query => query.name === name && query.group === "v1.7.1");
       assert.equal(after?.resultSha256, before?.resultSha256, `Follow-up query changed results: ${name}`);
     }
     evidence.scenarios.push(scenario);
-    console.log(`[D1 row benchmark] Measured ${learningAttempts} learning attempts and ${notifications} notifications.`);
+    console.log(`[D1 row benchmark] Measured ${learningAttempts} learning attempts.`);
   }
 
   // Deliberately newer legacy/unverified history tests the partial verified index.

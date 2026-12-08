@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { LESSONS } from "../../src/content";
-import { lessonHref } from "../../src/lib/lesson-url";
+import { PHONE_RECOVERY_ENABLED } from "../../src/lib/recovery-channels";
 import {
   fillFullName,
   GOOD_PASSWORD,
+  pagesOf,
   requestRecoveryCode,
   savePhone,
   signIn,
@@ -29,6 +30,9 @@ import {
 // A second password that also satisfies the 8–64 character policy with all four
 // character classes, for the "the old one stops working" assertions.
 const NEW_PASSWORD = "Zz9!qwertySecure";
+
+// SMS recovery is paused behind a code flag; these run again when it is switched on.
+const phoneTest = PHONE_RECOVERY_ENABLED ? test : test.skip;
 
 test("a new ID needs only a username, a name and a password", async ({
   page,
@@ -76,7 +80,7 @@ test("a new ID needs only a username, a name and a password", async ({
   } else {
     await page.getByTestId("button-menu").click();
     const menu = page.getByTestId("menu-panel");
-    for (const name of ["Courses", "Lab", "Quiz", "Files"]) {
+    for (const name of ["Courses", "Labs", "Quizzes", "Files"]) {
       await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
     }
   }
@@ -85,7 +89,7 @@ test("a new ID needs only a username, a name and a password", async ({
   const upNext = page.getByTestId("button-up-next");
   // A learner with no progress is pointed at the first lesson of the course.
   await expect(upNext).toContainText(LESSONS[0].title);
-  await expect(upNext).toHaveAttribute("href", lessonHref(LESSONS[0].id));
+  await expect(upNext).toHaveAttribute("href", pagesOf(LESSONS[0].id).read);
 });
 
 test("a username cannot be claimed twice, in any case", async ({ page }) => {
@@ -248,7 +252,7 @@ test("sign-in honours the page it was sent from", async ({ page }) => {
   await expect(page).toHaveURL(/\/notes$/);
 });
 
-test("a recovery number can be saved, masked and removed again", async ({
+phoneTest("a recovery number can be saved, masked and removed again", async ({
   page,
 }) => {
   const username = uniqueUsername("phone");
@@ -270,7 +274,7 @@ test("a recovery number can be saved, masked and removed again", async ({
   await expect(page.getByTestId("text-no-recovery")).toBeVisible();
 });
 
-test("a number that is not a number is refused", async ({ page }) => {
+phoneTest("a number that is not a number is refused", async ({ page }) => {
   await signUp(page, uniqueUsername("badphone"), GOOD_PASSWORD);
   await page.goto("/account");
   await page.getByTestId("input-phone").fill("not a phone at all");
@@ -383,7 +387,7 @@ test("forgot-password refuses an ID that does not exist", async ({ page }) => {
   );
 });
 
-test("a wrong code is refused and counted", async ({ page }) => {
+phoneTest("a wrong code is refused and counted", async ({ page }) => {
   const username = uniqueUsername("badcode");
   const phone = uniquePhone();
   await signUp(page, username, GOOD_PASSWORD);
@@ -430,7 +434,7 @@ test("a wrong code is refused and counted", async ({ page }) => {
   await signIn(page, username, GOOD_PASSWORD);
 });
 
-test("a forgotten password is recovered with a code and the old one stops working", async ({
+phoneTest("a forgotten password is recovered with a code and the old one stops working", async ({
   page,
 }) => {
   const username = uniqueUsername("recover");
@@ -458,7 +462,7 @@ test("a forgotten password is recovered with a code and the old one stops workin
   await signIn(page, username, NEW_PASSWORD);
 });
 
-test("a spent code cannot be used a second time", async ({ page }) => {
+phoneTest("a spent code cannot be used a second time", async ({ page }) => {
   const username = uniqueUsername("oneshot");
   const phone = uniquePhone();
   await signUp(page, username, GOOD_PASSWORD);

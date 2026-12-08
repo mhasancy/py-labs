@@ -16,7 +16,7 @@ function measureMs(fn: () => void | Promise<void>): Promise<number> | number {
 
 describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
   describe("Probe paths from production CPU-exceeded logs", () => {
-    // Top probe paths that exceeded 10ms CPU limit in tail-logger/pylabs-logs-export.sql
+    // Top probe paths that exceeded the 10ms CPU limit in production request logs (October 2026)
     const productionCpuExceededProbes = [
       "/portal",
       "/panel",

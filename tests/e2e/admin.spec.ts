@@ -223,10 +223,14 @@ test("deleting a learner removes the account for good", async ({ page }) => {
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(page.getByTestId(`row-admin-user-${id}`).filter({ visible: true })).toBeVisible();
 
-  // Confirming permanently removes the account.
+  // Confirming permanently removes the account only once the username matches.
   await page.getByTestId(`button-delete-${id}`).filter({ visible: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("dialog").getByRole("button", { name: "Delete Account" }).click();
+  const deleteButton = page.getByRole("dialog").getByRole("button", { name: "Delete Account" });
+  await expect(deleteButton).toBeDisabled();
+  await page.getByTestId(`input-confirm-delete-${id}`).fill(username);
+  await expect(deleteButton).toBeEnabled();
+  await deleteButton.click();
   await expect(page.getByTestId(`row-admin-user-${id}`).filter({ visible: true })).toHaveCount(0);
 
   await signOut(page);
@@ -259,6 +263,7 @@ test("an admin cannot ban, delete or lock out their own account", async ({
   );
 
   await page.getByTestId(`button-delete-${id}`).filter({ visible: true }).click();
+  await page.getByTestId(`input-confirm-delete-${id}`).fill(ADMIN.username);
   await page.getByRole("dialog").getByRole("button", { name: "Delete Account" }).click();
   await expect(row).toContainText(/cannot delete your own account/i);
 

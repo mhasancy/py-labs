@@ -179,24 +179,19 @@ try {
  const maintenance=await runtime.dispatchFetch("https://mahadi.net/api/internal/maintenance",{method:"POST",headers:{authorization:`Bearer ${secret}`}});
  assert.equal(maintenance.status,200,await maintenance.clone().text());const maintenanceBody=await maintenance.json();
  assert.equal(maintenanceBody.leaderboard,undefined);assert.equal(maintenanceBody.daily.status,"complete");
- // The leaderboard_cache copy is rebuilt by the daily run only.
- assert.equal((await fixtureSql("SELECT COUNT(*) AS count FROM leaderboard_cache"))[0].count,0);
  const [currentStats]=await fixtureSql("SELECT active_users,lessons,completions FROM daily_activity_stats WHERE date=?",today);
  assert.deepEqual(currentStats,{active_users:1,lessons:1,completions:1});
- passed("authorized hourly maintenance publishes current-day summaries and leaves the leaderboard copy to the daily run");
- await fixtureSql("DELETE FROM leaderboard_cache");
+ passed("authorized hourly maintenance publishes current-day summaries");
  await fixtureSql("DELETE FROM daily_activity_stats WHERE date=?",today);
  const scheduled=await runtime.dispatchFetch("https://mahadi.net/cdn-cgi/local/scheduled?cron=0%20*%20*%20*%20*");
  assert.equal(scheduled.status,200,(await scheduled.clone().text()).slice(0,300));const scheduledBody=await scheduled.text();
  assert.ok(/ok|success|scheduled/i.test(scheduledBody),"Local scheduler must confirm invocation");
- assert.equal((await fixtureSql("SELECT COUNT(*) AS count FROM leaderboard_cache"))[0].count,0);
  assert.equal((await fixtureSql("SELECT lessons FROM daily_activity_stats WHERE date=?",today))[0].lessons,1);
  passed("custom Worker hourly Cron rebuilds current-day summaries");
  await fixtureSql("DELETE FROM daily_activity_stats WHERE date=?",yesterday);
  const scheduledDaily=await runtime.dispatchFetch("https://mahadi.net/cdn-cgi/local/scheduled?cron=0%200%20*%20*%20*");
  assert.equal(scheduledDaily.status,200,(await scheduledDaily.clone().text()).slice(0,300));await scheduledDaily.text();
  assert.deepEqual((await fixtureSql("SELECT active_users,new_users,lessons,completions FROM daily_activity_stats WHERE date=?",yesterday))[0],{active_users:1,new_users:1,lessons:1,completions:1});
- assert.deepEqual(await fixtureSql("SELECT rank,user_id,total_xp FROM leaderboard_cache ORDER BY rank"),[{rank:1,user_id:101,total_xp:5},{rank:2,user_id:102,total_xp:5}]);
  const [dailyLease]=await fixtureSql("SELECT completed_at,expires_at FROM summary_job_leases WHERE name=?",`daily:${yesterday}`);
  assert.ok(dailyLease.completed_at>0);assert.equal(dailyLease.expires_at,0);
  passed("custom Worker midnight Cron finalizes the previous UTC day's real learning aggregate");

@@ -434,7 +434,7 @@ function writeTicks(lessonId: string, ticks: boolean[]) {
  * this browser and never sent anywhere; once every point is ticked the list
  * points at the lesson quiz.
  */
-export function TakeawayChecklist({ lessonId, points }: { lessonId: string; points: string[] }) {
+export function TakeawayChecklist({ lessonId, points, quizHref }: { lessonId: string; points: string[]; quizHref: string }) {
   const [ticks, setTicks] = useState<boolean[]>(() => points.map(() => false));
   // Read after mount so the server HTML and the first client render agree.
   useEffect(() => {
@@ -488,7 +488,7 @@ export function TakeawayChecklist({ lessonId, points }: { lessonId: string; poin
         {allDone ? (
           <div className="pop-in flex flex-wrap items-center justify-between gap-3 rounded-md border border-success-border bg-success-subtle p-4">
             <p className="text-base font-semibold text-success-text">All ticked. You are ready for the lesson quiz.</p>
-            <a href={`/quiz/${lessonId}`} className={buttonClass({ size: "sm" })}>
+            <a href={quizHref} className={buttonClass({ size: "sm" })}>
               Take the quiz
             </a>
           </div>

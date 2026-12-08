@@ -1,7 +1,7 @@
 /** Tables materialized by migration 0011 & 0018; unified XP and learning state. */
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { users, notifications } from "./schema";
+import { users } from "./schema";
 
 export const userLearningStats = sqliteTable("user_learning_stats", {
   userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
@@ -31,17 +31,6 @@ export const learningQuizBest = sqliteTable("learning_quiz_best", {
   attempts: integer("attempts").notNull(),
 }, (table) => [primaryKey({ columns: [table.userId, table.scope, table.targetId] })]);
 
-export const userOneTimeRewards = sqliteTable("user_one_time_rewards", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  rewardKey: text("reward_key").notNull(),
-  xpAwarded: integer("xp_awarded").notNull().default(0),
-  createdAt: integer("created_at").notNull(),
-}, (table) => [
-  uniqueIndex("one_time_rewards_unique").on(table.userId, table.rewardKey),
-  index("one_time_rewards_user_idx").on(table.userId, table.rewardKey),
-]);
-
 export const userExerciseRecords = sqliteTable("user_exercise_records", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -55,51 +44,6 @@ export const userExerciseRecords = sqliteTable("user_exercise_records", {
 }, (table) => [
   uniqueIndex("exercise_records_unique").on(table.userId, table.exerciseId),
   index("exercise_records_user_idx").on(table.userId, table.exerciseId),
-]);
-
-export const userWorkedExampleRecords = sqliteTable("user_worked_example_records", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  lessonId: text("lesson_id").notNull(),
-  xpAwarded: integer("xp_awarded").notNull().default(2),
-  createdAt: integer("created_at").notNull(),
-}, (table) => [
-  uniqueIndex("worked_example_unique").on(table.userId, table.lessonId),
-  index("worked_example_user_idx").on(table.userId, table.lessonId),
-]);
-
-export const userNotificationXp = sqliteTable("user_notification_xp", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  notificationId: integer("notification_id").notNull().references(() => notifications.id, { onDelete: "cascade" }),
-  xpAwarded: integer("xp_awarded").notNull().default(2),
-  createdAt: integer("created_at").notNull(),
-}, (table) => [
-  uniqueIndex("notification_xp_unique").on(table.userId, table.notificationId),
-  index("notification_xp_user_idx").on(table.userId, table.notificationId),
-]);
-
-export const userNamePenalties = sqliteTable("user_name_penalties", {
-  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
-  isMeaningful: integer("is_meaningful").notNull().default(0),
-  meaningfulRewardGranted: integer("meaningful_reward_granted").notNull().default(0),
-  penaltyApplied: integer("penalty_applied").notNull().default(0),
-  nonMeaningfulSince: integer("non_meaningful_since"),
-  lastPenalizedDay: text("last_penalized_day"),
-  createdAt: integer("created_at").notNull(),
-  updatedAt: integer("updated_at").notNull(),
-});
-
-export const userXpEvents = sqliteTable("user_xp_events", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  amount: integer("amount").notNull(),
-  source: text("source").notNull(),
-  targetId: text("target_id"),
-  detail: text("detail"),
-  createdAt: integer("created_at").notNull(),
-}, (table) => [
-  index("xp_events_user_idx").on(table.userId, sql`${table.createdAt} DESC`),
 ]);
 
 /** Append-only XP ledger (migration 0030); write through src/lib/xp/ledger.ts only. */

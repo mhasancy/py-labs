@@ -63,11 +63,9 @@
       "head_sampling_rate": 0.05
     }
   },
-  "tail_consumers": [{ "service": "pylabs-tail-logger" }],
   "triggers": {
     "crons": [
-      "0 * * * *",
-      "0 0 * * *"
+      "0 * * * *"
     ]
   },
   "env": {
@@ -107,47 +105,8 @@
       ],
       "triggers": {
         "crons": [
-          "0 * * * *",
-          "0 0 * * *"
+          "0 * * * *"
         ]
-      }
-    },
-    "staging-prod": {
-      "name": "pylabs-staging-prod",
-      "workers_dev": true,
-      "routes": [],
-      "vars": {
-        "NEXT_PUBLIC_APP_URL": "https://pylabs-staging-prod.mhasancy.workers.dev",
-        "NEXT_PUBLIC_PYTHON_RUNNER_URL": "https://pylabs-python-runner-staging-prod.mhasancy.workers.dev/python-runner.html",
-        "PBKDF2_ITERATIONS": "100000",
-        "PBKDF2_VALIDATED_ITERATIONS": "100000",
-        "STORAGE_PAUSED": "false",
-        "PUBLIC_EMBED_ORIGINS": "",
-        "PRIVACY_CONTACT_EMAIL": "",
-        "ALIAS_HOSTS": "",
-        "CF_WEB_ANALYTICS_TOKEN": "",
-        "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "mahadi-labs-staging-prod",
-          "database_id": "15e54c90-b5f5-401f-a712-2151a6c28be0",
-          "migrations_dir": "migrations"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "BUCKET",
-          "bucket_name": "mahadi-labs-staging-prod"
-        }
-      ],
-      "ratelimits": [
-        { "name": "LEARNER_IP_LIMITER", "namespace_id": "1201", "simple": { "limit": 120, "period": 60 } },
-        { "name": "LEARNER_ACCOUNT_LIMITER", "namespace_id": "1202", "simple": { "limit": 10, "period": 60 } }
-      ],
-      "triggers": {
-        "crons": []
       }
     }
   }

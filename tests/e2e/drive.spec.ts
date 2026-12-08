@@ -83,8 +83,8 @@ test("an empty drive says so and shows the quota", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "PyLabs Drive", level: 1 })).toBeVisible();
   const meter = page.getByTestId("storage-meter");
   await expect(meter).toContainText("0 B of 100.0 MiB used");
-  // The per-file limit is stated up front, not only after a file is refused.
-  await expect(meter).toContainText("10.0 MiB");
+  // The per-upload limit is stated up front, not only after a file is refused.
+  await expect(meter).toContainText("25 MB");
   await expect(page.getByText(/No files yet/i)).toBeVisible();
   await expect(page.getByTestId("dropzone")).toBeVisible();
 });
@@ -209,7 +209,7 @@ test("a file type that is not on the list is refused before it is sent", async (
   await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(0);
 });
 
-test("a file over the per-file limit is refused with its own size named", async ({
+test("a file over the batch limit is refused with its own size named", async ({
   page,
 }) => {
   await signUp(page, uniqueUsername("toobig"), GOOD_PASSWORD);
@@ -218,11 +218,11 @@ test("a file over the per-file limit is refused with its own size named", async 
   await chooseFile(page, {
     name: "huge.py",
     mimeType: "text/x-python",
-    buffer: payload(11 * 1024 * 1024),
+    buffer: payload(26 * 1024 * 1024),
   });
 
   await expect(page.getByTestId("text-upload-status")).toContainText(
-    "That file is 11.0 MiB. The limit is 10.0 MiB per file.",
+    "That file is 26.0 MB. Upload at most 25 MB at a time.",
   );
   await expect(page.getByTestId("button-upload")).toBeDisabled();
   await expect(page.locator('[data-testid^="file-row-"]')).toHaveCount(0);
@@ -234,7 +234,7 @@ test("a file over one MiB streams through the upload route", async ({
   await signUp(page, uniqueUsername("bigfile"), GOOD_PASSWORD);
   await page.goto("/files");
 
-  // This raw-body route must preserve the 10 MiB promise without buffering a
+  // This raw-body route must preserve the 25 MiB promise without buffering a
   // multipart Server Action. A two MiB text dataset exercises its streaming path.
   await chooseFile(page, {
     name: "dataset.csv",

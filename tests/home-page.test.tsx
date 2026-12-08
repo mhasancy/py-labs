@@ -37,7 +37,7 @@ import { FixItDemo } from "../src/components/home/fix-it-demo";
 import { TraceDemo, traceSteps } from "../src/components/home/trace-demo";
 import { OrderLinesDemo } from "../src/components/home/order-lines-demo";
 import { COURSES, LESSONS, STATS, courseModules } from "../src/content";
-import { lessonHref } from "../src/lib/lesson-url";
+import { pathForLesson } from "../src/lib/routes";
 
 function media(reduce: boolean) {
   window.matchMedia = ((query: string) => ({
@@ -71,7 +71,7 @@ describe("Home page", () => {
     expect(page).toContain('id="why-sign-up"');
     expect(page).toContain("What an ID gets you");
     expect(page).toContain('data-testid="button-signup-benefits"');
-    expect(page).toContain(`href="${lessonHref(LESSONS[0].id)}"`);
+    expect(page).toContain(`href="${pathForLesson(LESSONS[0].id)}"`);
     expect(page).not.toContain('data-testid="button-up-next"');
   });
 

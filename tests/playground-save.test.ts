@@ -57,7 +57,7 @@ beforeAll(async () => {
   playgroundActions = await import("@/app/actions/playground");
 });
 
-describe("Playground File Saving & Autosave", () => {
+describe("Playground File Saving", () => {
   it("refuses save for guest visitors", async () => {
     loggedInUser = null;
     const res = await playgroundActions.savePlaygroundFile({
@@ -136,7 +136,7 @@ describe("Playground File Saving & Autosave", () => {
     }
   });
 
-  it("auto-saves updates when fileId matches", async () => {
+  it("saves updates when fileId matches", async () => {
     vi.mocked(revalidatePath).mockClear();
     const existing = await queries.findUserFileByName(learnerUser.id, "main.py");
     expect(existing).toBeDefined();
@@ -151,7 +151,7 @@ describe("Playground File Saving & Autosave", () => {
 
     expect(res.ok).toBe(true);
     // Any revalidatePath from a Server Action can render the active Next page.
-    // Autosave must return fresh metadata without refreshing a live terminal.
+    // A save must return fresh metadata without refreshing a live terminal.
     expect(revalidatePath).not.toHaveBeenCalled();
     if (res.ok) {
       expect(res.fileId).toBe(existing!.id);

@@ -392,16 +392,20 @@ export function AuthForm({
             <span className="h-px flex-1 bg-border" />
           </div>
 
-          <a
-            href={`/api/auth/google${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className={
-              buttonClass({ variant: "outline", size: "lg" }) + " w-full"
-            }
-            data-testid="button-google"
-          >
-            <GoogleMark />
-            Continue with Google
-          </a>
+          {/* A form, not a link: crawlers follow links, and each start pays a D1 rate-limit write. */}
+          <form method="post" action="/api/auth/google">
+            {next ? <input type="hidden" name="next" value={next} /> : null}
+            <button
+              type="submit"
+              className={
+                buttonClass({ variant: "outline", size: "lg" }) + " w-full"
+              }
+              data-testid="button-google"
+            >
+              <GoogleMark />
+              Continue with Google
+            </button>
+          </form>
         </>
       ) : null}
 

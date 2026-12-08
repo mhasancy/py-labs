@@ -17,8 +17,8 @@ import { TraceDemo } from "@/components/home/trace-demo";
 import { LessonLines } from "@/components/home/lesson-lines";
 import { STATS, LESSONS, type Module } from "@/content";
 import { courseCatalog, formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
-import { COURSES_PATH, LAB_PATH } from "@/lib/course-url";
-import { lessonHref } from "@/lib/lesson-url";
+import { CERTIFICATE_VERIFY_PATH, COURSES_PATH, LABS_PATH, lessonHref, moduleHref, QUIZZES_PATH } from "@/lib/course-url";
+import { pathForLesson } from "@/lib/routes";
 import { LAB_TASK_KINDS } from "@/lib/lab-tasks";
 import { QUIZ_KINDS } from "@/lib/quiz-kinds";
 import { XP_RULES } from "@/lib/xp/rules";
@@ -43,8 +43,8 @@ const mapModules = (modules: readonly Module[], progress: ProgressSnapshot, allD
 const fieldRows = (catalog: readonly CourseSummary[]): FieldRow[] =>
   catalog.flatMap((summary, course) =>
     summary.modules.flatMap((unit) => [
-      { course, head: true, title: unit.title, href: `/module/${unit.id}` },
-      ...unit.lessons.map((lesson) => ({ course, head: false, title: lesson.title, href: lessonHref(lesson.id) })),
+      { course, head: true, title: unit.title, href: moduleHref(summary.course.id, unit.id) },
+      ...unit.lessons.map((lesson) => ({ course, head: false, title: lesson.title, href: lessonHref(summary.course.id, unit.id, lesson.id) })),
     ]),
   );
 
@@ -154,7 +154,7 @@ export default async function HomePage() {
                 {completed === 0 ? "Line 1 is yours to run" : completed === LESSONS.length ? "Every line has run" : "Pick up where you stopped"}
               </h1>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
+                <ButtonLink href={pathForLesson(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
                   <Pointer />
                   {completed > 0 ? "Continue learning" : "Start module 1"}
                 </ButtonLink>
@@ -164,7 +164,7 @@ export default async function HomePage() {
               </div>
               <p className="mt-5 text-base">
                 Up next:{" "}
-                <Link href={lessonHref(nextUp.id)} className="font-bold underline underline-offset-4" data-testid="button-up-next">
+                <Link href={pathForLesson(nextUp.id)} className="font-bold underline underline-offset-4" data-testid="button-up-next">
                   {nextUp.title}
                 </Link>
               </p>
@@ -177,7 +177,7 @@ export default async function HomePage() {
                   id: summary.course.id,
                   modules: mapModules(summary.modules, progress).map((unit) => ({
                     ...unit,
-                    lessons: unit.lessons.map((lesson) => ({ ...lesson, href: lessonHref(lesson.id) })),
+                    lessons: unit.lessons.map((lesson) => ({ ...lesson, href: lessonHref(summary.course.id, unit.id, lesson.id) })),
                   })),
                 }))}
               />
@@ -196,7 +196,7 @@ export default async function HomePage() {
                   generators. You learn by running the code, changing it and fixing what breaks.
                 </p>
                 <div className="hero-actions">
-                  <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
+                  <ButtonLink href={pathForLesson(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
                     <Pointer /> Start module 1
                   </ButtonLink>
                   <ButtonLink href="/playground" size="lg" variant="inverse-outline">
@@ -278,7 +278,7 @@ export default async function HomePage() {
                 <ul className="mm-draw sheet-list" aria-label={`Modules in ${summary.course.name}`}>
                   {summary.modules.map((unit) => (
                     <li key={unit.id}>
-                      <Link href={`/module/${unit.id}`} className="sheet-row">
+                      <Link href={moduleHref(summary.course.id, unit.id)} className="sheet-row">
                         <span className="sheet-row-title">
                           {unit.title}
                         </span>
@@ -306,10 +306,10 @@ export default async function HomePage() {
           ))}
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href={LAB_PATH} variant="outline" size="lg" data-testid="link-home-lab">
+          <ButtonLink href={LABS_PATH} variant="outline" size="lg" data-testid="link-home-lab">
             Open the Lab
           </ButtonLink>
-          <ButtonLink href="/quizzes" variant="outline" size="lg" data-testid="link-home-quizzes">
+          <ButtonLink href={QUIZZES_PATH} variant="outline" size="lg" data-testid="link-home-quizzes">
             Browse quizzes
           </ButtonLink>
         </div>
@@ -369,7 +369,7 @@ export default async function HomePage() {
             <span className="text-muted-foreground">
               Score 80% or more on a course final and the certificate is issued in your name.
             </span>
-            <Link href="/certificate/verify" className="tap inline-flex items-center font-semibold underline underline-offset-4">
+            <Link href={CERTIFICATE_VERIFY_PATH} className="tap inline-flex items-center font-semibold underline underline-offset-4">
               Check a certificate
             </Link>
           </figcaption>
@@ -412,7 +412,7 @@ export default async function HomePage() {
               {closing}
             </h2>
             <div className="flood-actions">
-              <ButtonLink href={lessonHref(nextUp.id)} size="lg" variant="inverse" data-testid="button-close-start">
+              <ButtonLink href={pathForLesson(nextUp.id)} size="lg" variant="inverse" data-testid="button-close-start">
                 <Pointer />
                 {user && completed > 0 ? "Continue" : "Start lesson one"}
               </ButtonLink>

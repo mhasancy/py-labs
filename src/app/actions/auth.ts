@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
 import { signOut as leanSignOut } from "./sign-out";
 import { eraseOwnAccount } from "@/lib/account-erasure";
 import { errorCode, logEvent } from "@/lib/observability";
@@ -40,7 +41,6 @@ import {
   getUserByUsername,
   setUserProfile,
   setUserPhone,
-  setForceNameChange,
 } from "@/db/queries/users";
 import {
   verifiedPhoneBelongsToAnother,
@@ -79,6 +79,7 @@ import {
   SESSION_COOKIE,
   currentSessionToken,
 } from "@/lib/session";
+import { SESSION_RENEWED_COOKIE } from "@/lib/session-cookie";
 import {
   generateOtp,
   hashCode,
@@ -125,6 +126,7 @@ export async function deleteAccount(_previous: unknown, formData: FormData): Pro
   // The successful DELETE already revoked every session in the same transaction.
   // Keep redirects outside the catch: Next uses a redirect exception as control flow.
   store.delete(SESSION_COOKIE);
+  store.delete(SESSION_RENEWED_COOKIE);
   revalidatePath("/", "layout");
   redirect("/signin?reason=account-deleted");
 }
@@ -314,11 +316,14 @@ export type PhoneVerificationStart =
   | { ok: true; stage: "code"; phone: string; maskedPhone: string; message: string }
   | { ok: false; stage: "error"; message: string };
 
+const PHONE_PAUSED = "Phone recovery is paused. Use your security questions or ask for admin help.";
+
 /** Sends an OTP but does not trust or save the number yet. */
 export async function startPhoneVerification(
   _prev: unknown,
   formData: FormData,
 ): Promise<PhoneVerificationStart> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, stage: "error", message: PHONE_PAUSED };
   const me = await requireUser();
   await requireRecentAuthentication();
   if (!await enforceRateLimit("sms", String(me.id))) return { ok: false, stage: "error", message: "Please wait before trying again." };
@@ -369,6 +374,7 @@ export async function confirmPhoneVerification(
   _prev: unknown,
   formData: FormData,
 ): Promise<FormResult> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, message: PHONE_PAUSED };
   const me = await requireUser();
   if (!await enforceRateLimit("reset", String(me.id))) return { ok: false, message: "Please wait before trying again." };
   const code = String(formData.get("code") ?? "").trim();
@@ -452,13 +458,12 @@ export async function updateMyProfile(
     };
   }
   if (school.length > 60) {
-    return { ok: false, message: "School names can be up to 60 characters." };
+    return { ok: false, message: "Institute names can be up to 60 characters." };
   }
 
   // A name change never moves XP (XP_SEASONS_PLAN.md: no penalties).
 
   await setUserProfile(me.id, { name, school: school || null });
-  await setForceNameChange(me.id, false);
   await logActivity(me.id, "profile-change", school ? `${name} · ${school}` : name);
   revalidatePath("/account");
   revalidatePath("/dashboard");
@@ -621,7 +626,7 @@ export async function startRecovery(
     username,
     google: (await linkedProviders(user.id)).includes("google"),
     phone:
-      user.phone && user.phoneVerifiedAt
+      PHONE_RECOVERY_ENABLED && user.phone && user.phoneVerifiedAt
         ? { maskedPhone: maskPhone(user.phone) }
         : null,
     questions: questions.length === 2 && !isAdminEmail(user.email) ? questions : [],
@@ -634,6 +639,7 @@ export async function sendRecoveryPhoneCode(
   _prev: unknown,
   formData: FormData,
 ): Promise<RecoveryCodeStart> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, message: PHONE_PAUSED };
   const identity = String(formData.get("identity") ?? "");
   const user = await getUserByIdentity(identity);
   if (!await enforceRateLimit("sms", accountRateKey(user, identity))) return { ok: false, message: "Please wait before trying again." };
@@ -724,6 +730,7 @@ export async function confirmRecovery(
   _prev: unknown,
   formData: FormData,
 ): Promise<ActionResult> {
+  if (!PHONE_RECOVERY_ENABLED) return { ok: false, message: PHONE_PAUSED };
   const identifier = String(formData.get("identity") ?? "").trim();
   const user = await getUserByIdentity(identifier);
   if (!await enforceRateLimit("reset", accountRateKey(user, identifier))) return { ok: false, message: "Please wait before trying again." };

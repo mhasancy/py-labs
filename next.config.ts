@@ -2,15 +2,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 
-/** Merged-away lesson id to the lesson that absorbed it, from content/course-plan.json. */
-const MERGED_LESSONS: Record<string, string> = Object.fromEntries(
-  Object.values(
-    (JSON.parse(readFileSync(join(process.cwd(), "content", "course-plan.json"), "utf8")) as {
-      courses: Record<string, { merges?: Record<string, string[]> }>;
-    }).courses,
-  ).flatMap((course) => Object.entries(course.merges ?? {}).flatMap(([survivor, merged]) => merged.map((id) => [id, survivor]))),
-);
-
 /** The running release, inlined as a constant: the changelog itself must never reach a client bundle. */
 const APP_RELEASE = (JSON.parse(readFileSync(join(process.cwd(), "src", "content", "changelog.json"), "utf8")) as { version: string }[])[0]?.version ?? "";
 
@@ -81,18 +72,21 @@ const nextConfig: NextConfig = {
     ];
   },
 
-  // Keep old links and bookmarks alive after renames.
+  // Keep old links and bookmarks alive after renames. The pre-2026-12 singular
+  // paths (/lesson, /module, /quiz, /exam, /lab, /course, /cheatsheet, including
+  // merged lessons) answer 308 from small route handlers in their old folders
+  // (src/lib/legacy-routes.ts), not from a list here.
   redirects() {
     return [
       {
-        // The lesson's reader-facing slug changed.
-        source: "/lesson/what-is-python",
-        destination: "/lesson/introduction-to-python",
-        permanent: true,
-      },
-      {
         // Bookmarks were removed (2026-11-27); old links land on the dashboard.
         source: "/bookmarks",
+        destination: "/dashboard",
+        permanent: false,
+      },
+      {
+        // Notifications were replaced by one-time messages (2026-12-07); there is no inbox page.
+        source: "/notifications",
         destination: "/dashboard",
         permanent: false,
       },
@@ -104,12 +98,7 @@ const nextConfig: NextConfig = {
       {
         // Practice became the Lab (P4).
         source: "/practice",
-        destination: "/lab",
-        permanent: true,
-      },
-      {
-        source: "/practice/:moduleId",
-        destination: "/lab/module/:moduleId",
+        destination: "/labs",
         permanent: true,
       },
       {
@@ -117,7 +106,7 @@ const nextConfig: NextConfig = {
         // it lands on the first course (DEFAULT_COURSE_PATH in
         // src/lib/course-catalog.ts) and may follow the learner's course later.
         source: "/course",
-        destination: "/course/python-foundations-v1",
+        destination: "/courses/python-foundations",
         permanent: false,
       },
       {
@@ -126,11 +115,12 @@ const nextConfig: NextConfig = {
         destination: "/quizzes",
         permanent: false,
       },
-      // Lessons merged into another in 2.0 (content/course-plan.json merges).
-      ...Object.entries(MERGED_LESSONS).flatMap(([merged, survivor]) => [
-        { source: `/lesson/${merged}`, destination: `/lesson/${survivor}`, permanent: true },
-        { source: `/quiz/${merged}`, destination: `/quiz/${survivor}`, permanent: true },
-      ]),
+      {
+        // Docs became the Guide (2026-12-07).
+        source: "/docs",
+        destination: "/guide",
+        permanent: true,
+      },
     ];
   },
 };

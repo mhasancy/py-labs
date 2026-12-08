@@ -39,6 +39,11 @@ function write(size=1,extra:Partial<Parameters<typeof store.writeFileWithReserva
 function scalar(sql:string):number {return Object.values(db.prepare(sql).get() as Record<string,number>)[0];}
 
 describe("durable storage security boundary",()=>{
+ it("admits a 25MiB file and refuses one byte more in the database trigger (migration 0039)",async()=>{
+  await write(25*1024*1024);
+  expect(()=>db.prepare("INSERT INTO storage_reservations(reservation_id,user_id,object_key,size_bytes,name,mime_type,kind,created_at,expires_at) VALUES('over',?,'over-key',?,'a.py','text/x-python','code',?,?)")
+   .run(userId,25*1024*1024+1,Date.now(),Date.now()+1000)).toThrow("storage_file_limit");
+ });
  it("admits only one concurrent 6MiB upload against a 94MiB account",async()=>{
   db.prepare("INSERT INTO files(user_id,name,mime_type,size,storage_key,kind,created_at) VALUES(?,'legacy.py','text/x-python',?,'legacy-key','code',?)").run(userId,94*1024*1024,Date.now());
   const results=await Promise.allSettled([write(6*1024*1024),write(6*1024*1024)]);
@@ -213,7 +218,7 @@ describe("durable storage security boundary",()=>{
     const oversized = await store.admitAndSaveFile({
       userId,
       rawName: "huge.csv",
-      size: 11 * 1024 * 1024,
+      size: 25 * 1024 * 1024 + 1,
       body: new Uint8Array(10),
     });
     expect(oversized.ok).toBe(false);

@@ -1,5 +1,191 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 release check of feat/server-call-cuts (local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | First run failed: `require-await` in `src/app/api/auth/google/route.ts:84`; passed after the fix |
+| `pnpm vitest run` on 12 files (critical paths, course unlock, Lab engine, failure logging, free-plan CPU, save queue, Playground save, theme tokens, UI rules, legacy paths, scanner paths, DB failure) | 12 files, 235 tests passed |
+| `pnpm vitest run` on the 26 files importing assessment, messages, learning, analytics, jobs, maintenance, security headers or the save queue | 26 files, 279 tests passed |
+
+Not run here: e2e, a11y and browser passes (CI runs them).
+
+Staging deploy of branch head `5952ae0` (same tree as the merge into `main`, which had no new commits):
+
+- First two `pnpm deploy:cf:staging` runs stopped: `SyntaxError` parsing `wrangler.jsonc` (a `//` comment), then `tests/api-catalog.test.ts` (uncataloged `adminSendMessage`). Both fixed on the branch.
+- Third run passed every gate: types, typecheck, lint, `vp test run --coverage` (145 files, 1,554 tests; statements 83.14%, branches 77.51%, functions 91.03%, lines 86.33%), docs validation, `pnpm audit`, verify, `build:cf`, bundle checks, worker smoke. No pending staging migrations. Deployed `pylabs-staging`, version `c3c947ca-6f20-464d-99e0-9f4b6a5c0e3a`, cron `0 * * * *` only.
+- After deploy, signed out: `/`, `/courses`, `/labs`, `/leaderboard`, `/signin`, `/dashboard`, `/robots.txt`, `/api/health` return 200; `GET /api/auth/google?next=/courses` returns 303 to `/signin?next=%2Fcourses`.
+- Not checked: signed-in journeys, Google sign-in through the POST form, `/admin/notifications`, the Python runner (not redeployed).
+
+## 2026-12-08 server-call inventory measurements (feat/server-call-cuts, local)
+
+Read-only measurements for [SERVER_CALL_INVENTORY.md](SERVER_CALL_INVENTORY.md). Window: 7 days to 2026-12-08 (D1 per day: 2026-12-01 to 2026-12-08). Production ran `main`, not this branch; staging ran this branch.
+
+| Command or source | Result |
+| --- | --- |
+| `wrangler d1 insights mahadi-labs --time-period 7d --sort-by reads --limit 500 --json` | 159 distinct queries, 30,254 runs, 196,243 rows read, 15,990 rows written. Session JOIN 685 runs at 1 R; rate-limit UPSERT 1,960 runs, 2,509 R, 5,331 W; lesson view upsert 60 runs at 12 R, 12 W; review stats 43 runs at 298 R |
+| `wrangler d1 insights mahadi-labs-staging --env staging --time-period 7d --limit 500 --json` | 118 distinct queries; stored board read 18 runs at 1 R; board rebuild all-time 59 R, season boards 3 to 4 R |
+| GraphQL `d1AnalyticsAdaptiveGroups`, 8 days | `mahadi-labs` 360,016 R, 27,492 W; `pylabs-logs` 312,665 R, 167,104 W; `mahadi-labs-staging` 76,065 R, 8,802 W. Peak account day 2026-12-01: 71,689 W |
+| GraphQL `workersInvocationsAdaptive`, 7 days | `pylabs` 25,438 (953 `exceededResources`), `pylabs-tail-logger` 25,693, `pylabs-python-runner` 1,895, `pylabs-staging` 808. `pylabs` CPU p50 36 to 44 ms, p99 760 to 826 ms on 2026-12-07 and 08 |
+| GraphQL `r2OperationsAdaptiveGroups`, `r2StorageAdaptiveGroups` | `mahadi-labs`: ListObjects 169, PutObject 18, DeleteObject 12, GetObject 10; 292 objects, 60.9 MB |
+| GraphQL `httpRequestsAdaptiveGroups`, host `pylabs.mahadi.net`, 7 days | 36,414 requests; `/api/auth/google` 1,428; `/signin` 1,836; `/signup` 1,799; old-URL paths 6,266; `/robots.txt` 847 (245 ended 504) |
+| `wrangler d1 execute mahadi-labs --remote`: review cards per learner | 42 learners hold cards, 915 in all, average 21, largest 104 |
+| Same: review-stats join (`review_items JOIN json_each(<60-key object>)`) for the learner with 104 cards, and for one with 1 card | `rows_read` 6,345 and 62: about 61 rows per card |
+| `wrangler d1 execute pylabs-logs --remote`: every `req_log` row (tail logger, production, 2026-12-05 16:15 to 2026-12-08 16:42 UTC) | 5,839 requests; 4,622 (79%) over 10 ms CPU; p50 69 ms, p90 470, p99 801, max 1,435. Outcomes: ok 5,795, `exceededCpu` 32 (`POST /playground` 22 of 48, `GET /` 6, `GET /courses` 2, `GET /lab` 1, `GET /playground` 1, all cut at 10 to 34 ms), canceled 12. Cron 75 runs, p50 about 250 ms. `POST /signin` p50 369 ms |
+| GraphQL `workersInvocationsAdaptive`, `exceededResources` by day | 2026-12-01 899, 12-02 24, 12-06 4, 12-08 26 |
+| Cloudflare docs, Workers limits | Free: 10 ms CPU per HTTP request and per Cron Trigger; isolates tolerate infrequent overruns and terminate consistent ones; I/O waits do not count |
+
+Not run (owner rule: no test or lint runs): typecheck, lint, Vitest, docs validation, build.
+
+## 2026-12-08 Cloudflare server-call measurement, tail logger removal (feat/server-call-cuts, local)
+
+Production measurements before the change, read from Cloudflare GraphQL Analytics (`d1AnalyticsAdaptiveGroups`, `d1QueriesAdaptiveGroups`, `workersInvocationsAdaptive`, `r2OperationsAdaptiveGroups`) for the 7 days to 2026-12-08, and from the `pylabs-logs` `req_log` table (3 days kept). Production still ran the code before this branch.
+
+| Measurement | Result |
+| --- | --- |
+| App D1 `mahadi-labs`, 7 days | 26,571 read queries, 3,951 write queries, 222,440 rows read, 20,881 rows written |
+| Log D1 `pylabs-logs`, 7 days | 25,712 write queries, 249,964 rows read, 132,881 rows written (inserts 76,605 at 3 rows each; hourly DELETE 54,553 written, 218,336 read) |
+| Worker invocations, 7 days | `pylabs` 26.6k (1,394 `exceededResources`, 1,340 of them on 2026-12-01), `pylabs-tail-logger` 26,865 |
+| `req_log` non-ok outcomes, 3 days | `exceededCpu` POST `/playground` 22 (last 2026-12-08 15:52 UTC), GET `/` 6, GET `/courses` 2 |
+| Hourly cron runs in `req_log`, 3 days | 75 runs, average 263 ms CPU, 21.1 s wall |
+| Orphan sweep existence check | 16,031 queries in 7 days, one per listed R2 object; bucket holds 304 objects, 60.9 MB |
+| Quiz-submit snapshot join | 17 calls, 13,328 rows read (about 780 each) |
+| `EXPLAIN QUERY PLAN` on production D1, quiz-submit join with `JOIN` | `SEARCH s USING INDEX ... (curriculum_revision=?)`, then `SCAN q` |
+| Same with `CROSS JOIN` | `SCAN q`, then `SEARCH s USING INDEX ... (curriculum_revision=? AND question_id=?)` |
+| `EXPLAIN QUERY PLAN`, review-stats join | `SEARCH r USING INDEX review_due_idx (user_id=?)`: reads only the learner's rows, left as is |
+| `python scripts/generate_routes_dashboard.py` | regenerated `pylabs-routes.html` and `routes-manifest.html`; no `pylabs-logs`, `LOGDB` or telemetry references left |
+
+Not run (owner rule: no test or lint runs): typecheck, lint, Vitest, docs validation, build, deploy. After-change numbers need a deploy and the same queries again.
+
+## 2026-12-08 module labs, admin notifications, upload list (feat/server-call-cuts, local)
+
+| Command | Result |
+| --- | --- |
+| Each of the 60 new lab solutions run with `python -I -X utf8` (CPython 3.14.7) | all exit 0; their stdout became `expectedOutput` |
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks |
+| `pnpm typecheck` | no errors |
+| `pnpm lint --max-warnings=0` | exit 0 |
+| `vitest run tests/practice-content.test.ts tests/ui-rules.test.ts tests/theme-tokens.test.ts` | all passed |
+
+Not run: browser checks, e2e, the full suite, Pyodide runs of the new labs.
+
+## 2026-12-08 staging deploy of feat/server-call-cuts
+
+- Migrations 0036 to 0040 applied by hand to staging D1 (`mahadi-labs-staging`); Time Travel bookmark before them: `0000097c-00000000-0000513b-033d6795f91a40c4addcab393f5999b4`. `leaderboard_cache` archived first to `backups/staging-0038-archive-20261208.sql` (gitignored).
+- `pnpm deploy:cf:staging` passed every gate: types, typecheck, lint, `vp test run --coverage` (145 files, 1,556 tests; statements 83.39%, branches 77.82%, functions 91.13%, lines 86.59%), OpenAPI lint, `pnpm audit`, verify, `build:cf`, bundle checks, worker smoke. Deployed `pylabs-staging`, version `2d35d77f-fcaf-49fe-ae91-f16c298cb845`.
+- After deploy: `/`, `/leaderboard`, `/xp`, `/dashboard`, `/api/health` return 200; `board_snapshot` on staging holds `all-time`, `season:2026-S3` and the three course boards.
+- Not checked: signed-in journeys, the Python runner (not redeployed), browser and a11y passes.
+
+## 2026-12-08 Phase 8 S13 rework: stored boards, ranks to #100 (feat/server-call-cuts, local)
+
+Same harness (`tests/phase8-baseline.measure.test.ts`, workerd D1, every migration through 0040), with S13 rebuilt on `board_snapshot`. Before figures are the 2026-12-08 baseline. Identical at 1,000 and 10,000 learners unless shown.
+
+| Item | Before (queries, rows read, rows written) | After |
+| --- | --- | --- |
+| S13 ranks on 3 boards, first visit of the hour (rebuilds all 3) | 3, 44,939, 0 at 10,000 (3, 4,519, 0 at 1,000) | 18, 520, 12 |
+| S13 ranks on 3 boards, later visits in the hour | 3, 44,939, 0 at 10,000 (3, 4,519, 0 at 1,000) | 6, 8, 0 |
+| S13 course board page, later visit (top 20 and your standing) | not measured | 3, 4, 0 |
+| Rename of a learner on every stored board, 1,000 learners | 1, 3, 5 (triggers dropped) | 1, 12, 8 |
+| Same, 10,000 learners | 1, 3, 5 | 1, 26, 8 |
+| Hide of a learner on every stored board, 1,000 learners | 1, 1, 3 (triggers dropped) | 1, 10, 6 |
+| Same, 10,000 learners | 1, 1, 3 | 1, 24, 6 |
+
+The measured learner sits about 700 places below #100; they now get no rank number and the XP gap (703 at 1,000 learners, 778 at 10,000). The first run showed that learner as #100 after a top learner was hidden mid-hour; `built_full` fixed it, and `tests/xp-seasons.test.ts` covers the case. Rebuild cost is per board per hour, shared by every Worker; the course board page reads the stored row twice here because the harness runs outside a React request.
+
+Checks run: `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` passed; targeted Vitest passed: query domains, `xp-seasons`, `database-scaling`, `query-efficiency`, native D1 integration (new 0040 trigger test on workerd), page smoke, leaderboard, API catalog, deploy migration plan, theme tokens, UI rules, account erasure, legacy paths, XP. Not run: full `pnpm test`, coverage gate, browser, a11y, worker build or any hosted check (owner rule: no long suites).
+
+## 2026-12-08 Phase 8 cuts S5, S7, S12, S13 (feat/server-call-cuts, local)
+
+Same harness and data as the baseline below (`tests/phase8-baseline.measure.test.ts`, workerd D1, every migration through 0040), now running the shipped code. Before figures are the baseline run. Identical at 1,000 and 10,000 learners unless shown.
+
+| Item | Before (queries, rows read, rows written) | After |
+| --- | --- | --- |
+| S5 lesson page progress | 6, 142, 0 | 2, 10, 0 |
+| S5 module page progress | 6, 142, 0 | 5, 38, 0 |
+| S7 leaderboard cache rebuild (daily) | 5, 8,007, 3,003 | table and job dropped (0038) |
+| S12 badge check after a lesson completion (nothing new earned) | 10, 181, 1 | 4, 84, 0 |
+| S12 badge check after a note, notes badge held | 10, 181, 1 | 1, 11, 0 |
+| S13 ranks on 3 boards, first visit in a 4-hour window, 1,000 learners | 3, 4,519, 0 | 6, 4,407, 0 |
+| S13 same, repeat visit in the window, 1,000 learners | 3, 4,519, 0 | 3, 8, 0 |
+| S13 ranks on 3 boards, first visit, 10,000 learners | 3, 44,939, 0 | 6, 43,687, 0 |
+| S13 same, repeat visit, 10,000 learners | 3, 44,939, 0 | 3, 8, 0 |
+| Lesson page render (session, header XP, progress) | 8, 146, 0 | 4, 14, 0 |
+
+The S12 lesson figure still reads this learner's 60 lesson rows because unearned lesson and XP badges remain; a learner holding them pays only the earned-code read. S13's first visit in each window still counts every learner ahead (the bounded all-time count saves little); the saving is on repeat visits within the window, and any learner's exclusion, rename or erasure starts a new generation, so the next visit recounts. Per isolate: a request served by a fresh isolate pays the first-visit cost.
+
+Checks run on this branch: `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` passed; 46 targeted Vitest files passed (query domains, native D1 integration, summaries, maintenance failure logging, deploy migration plan, API catalog, seasons and badges, leaderboard admin, account erasure, scaling, import, read budget, page smoke, XP ledger, UI and theme rules, security). Not run: full `pnpm test`, coverage gate, browser, a11y, worker build or any hosted check (owner rule: no long suites).
+
+## 2026-12-08 Phase 8 baseline: D1 rows per planned cut (feat/nav-cleanup-merged, local)
+
+`pnpm test tests/phase8-baseline.measure.test.ts` on Wrangler's locked workerd D1 with every migration applied. It runs the current query functions and the proposed Phase 8 SQL and sums native `rows_read`/`rows_written` per piece of work. Synthetic data: one measured learner (60 completed lessons over 30 consecutive days, 120 practice attempts, 40 verified lesson quizzes, 200 Playground runs, 5 notes) among 1,000 and then 10,000 learners with ledger XP. The measured learner ranks 878 of 1,000 and 8,728 of 10,000 (near the bottom, the costliest rank count). Rows are per event, steady state (cache already filled, closed days already published, badges already earned). Identical at both sizes unless shown.
+
+| Item | Now (queries, rows read, rows written) | Proposed |
+| --- | --- | --- |
+| S3 session lookup plus header XP | 2, 4, 0 | 1 joined lookup: 1, 3, 0 |
+| S4 repeat lesson view (action) | 4, 13, 17 | no request |
+| S5 lesson page progress | 6, 142, 0 (full snapshot) | 4, 14, 0 |
+| S5 module page progress | 6, 142, 0 | 3, 32, 0 |
+| S6 streak inside the snapshot | 1, 48, 0 | not read on learning pages |
+| S7 leaderboard cache rebuild (once a day) | 5, 8,007, 3,003 | dropped |
+| S8 hourly daily-stats work (per run, 1 active learner today) | 6, 67, 6 | live admin query: 1, 1, 0 |
+| S9 one activity touch (session and account stamps) | 1 batch, 1, 3 | same per touch, fewer touches |
+| S10 one text-size save | 1, 2, 1 | one per burst |
+| S11 ten Playground runs | 20, 120, 60 | one batch: 2, 11, 1 |
+| S12 achievement check after a write that earns nothing | 10, 181, 1 | 0, 0, 0 |
+| S13 rank on 3 boards, repeat visit, 1,000 learners | 3, 4,519, 0 | 1, 1, 0 |
+| S13 rank on 3 boards, repeat visit, 10,000 learners | 3, 44,939, 0 | 1, 1, 0 |
+| Lesson page render (session, header XP, snapshot) | 8, 146, 0 | 5, 17, 0 |
+
+Not measured: hosted D1, read replicas, latency, real traffic mix or daily totals. Edge rate limits (learning IP, Playground, preferences) cost no D1 rows and are left out. Under React `cache` a real request shares the header XP read with the snapshot, so S3 saves a query only on pages without the snapshot. S8's per-run cost grows with the number of learners active that day; this fixture has one.
+
+## 2026-12-08 Phase 7: notes dock, and the merge of Phases 1 to 6 (feat/nav-cleanup-merged)
+
+Local branch, not pushed or deployed.
+
+| Step | Observed outcome |
+| --- | --- |
+| Merged tree before Phase 7 | `pnpm typecheck` no errors after removing stale generated `.next` route types; `pnpm lint --max-warnings=0` passed; the 45 Vitest files changed by Phases 1 to 6, 697 tests passed. |
+| After Phase 7: typecheck, lint | No errors; passed. |
+| Targeted Vitest | The phase test files plus API catalog and notes: 705 tests passed. Notes, critical paths, page smoke, UI rules, theme tokens, shell, database queries, privacy, API and legacy paths: 19 files, 233 tests passed. |
+| `pnpm docs:validate` | `openapi.yaml` valid. |
+| Not run | Full `pnpm test`, security and integration lists, coverage gate, Playwright (including the updated notes e2e test), a11y, `pnpm audit:ui`, worker build and bundle checks. No migration was applied to staging or production D1. |
+
+## 2026-12-08 Phase 6: one-time messages, notifications and pre-ledger XP tables dropped (feat/one-time-messages)
+
+Local working tree on `feat/one-time-messages`, not deployed.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Passed. |
+| Targeted Vitest | 18 files, 196 tests passed: messages queries, admin feedback reply, message modal, API catalog, UI rules, theme tokens, XP ledger, lesson XP, name reward, database import, database scaling, account erasure, query architecture, rate budgets, recent auth, privacy, page smoke, study timer removal. |
+| `pnpm docs:validate` | `openapi.yaml` valid. |
+| Not run | Full `pnpm test`, security and integration lists, coverage gate, browser, a11y, worker build and bundle checks (owner rule: no long suites). Migration 0037 has not run against staging or production D1; no Time Travel bookmark recorded yet. |
+
+## 2026-12-07 30-day sliding sessions (Phase 2), local checks only
+
+Branch `feat/session-30-day`, working tree on Windows. Per the owner's standing instruction no browser, e2e, coverage or full-suite run was made.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm typecheck` | Passed with exit 0 after `next typegen` refreshed stale route types. |
+| `pnpm lint --max-warnings=0` | Passed with exit 0. |
+| Targeted Vitest, 12 files | All passed: the new `tests/session-renewal.test.ts` (renewal rules and the middleware's `Set-Cookie` headers), `tests/db/queries/users.test.ts` (30-day idle refusal, learner expiry slides on the throttled touch, operator expiry does not, migration 0036 run against seeded rows), `tests/user-session-and-progress-reset.test.ts` (29 days away kept, 31 refused), `auth-security`, `recent-auth`, `turnstile`, `critical-paths`, `security/account-erasure-action`, `integration/account-erasure`, `free-plan-cpu`, `curriculum-route` and `page-smoke`. |
+| Not run | The full Vitest suite, `pnpm test:security`, `pnpm test:integration`, coverage, `pnpm verify`, `pnpm build:cf`, Worker checks and every Playwright suite. Migration 0036 ran on local SQLite only, not on D1. No browser checked that the renewed cookie is stored. |
+
+## 2026-12-07 section-first URLs (Phase 1), local checks only
+
+Branch `feat/section-urls`, working tree on Windows, Node via pnpm. Per the owner's standing instruction no browser, e2e, visual, accessibility, coverage or full-suite run was made.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm exec next typegen` | Route types regenerated for the moved pages. |
+| `pnpm typecheck` | `tsc --noEmit` and `tsc -p tsconfig.worker.json` passed with exit 0, including the test files. |
+| `pnpm lint --max-warnings=0` | Passed with exit 0 (`vp lint`). |
+| Targeted Vitest, 31 files | 582 tests passed: the new `tests/routes.test.ts` (builders, resolvers, all 18 legacy 308 handlers) and `tests/legacy-paths.test.ts` (no old literal path in `src`), plus page-smoke, shell, seo, sitemap, next-config, link-integrity, ui-rules, guide-page, placement-page, site-pages, structured-data, quiz-economy, home-page, feedback-fixes, answer-key-boundary, scanner-paths, turnstile, motion-primitives, user-session-and-progress-reset, lesson-body, learning-refresh, theme-tokens, quiz-feedback, quiz-question-map, critical-paths, course-unlock, lesson-budget, lab-engine and error-redaction. |
+| Not run | The full Vitest suite, `pnpm test:security`, `pnpm test:integration`, coverage, `pnpm verify`, `pnpm build:cf` and the Worker checks, and every Playwright suite (e2e specs and `tests/verification` were edited for the new paths but not executed). No page was opened in a browser, so the 308 handlers, Labs and Quizzes pages and the lesson switch are unproven in a real Next server. |
+
 ## 2026-12-03 production deploy of main at 4e943f7
 
 Deployed from a detached clean worktree of `main` (PR #74: home word rotator, lesson lines, leaderboard course leaders) with a frozen-lockfile install, Wrangler 4.164.0. `08bc9a2..4e943f7` changes no migrations, `runner/` or `wrangler.jsonc`, so the runner was not redeployed.
@@ -2554,3 +2740,28 @@ hosted checks.
 | `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass (15 checks pass, 0 fail) |
 | `pnpm audit --audit-level=high` | Exit 0; 2 low, 6 moderate |
 | Not run | Playwright suites, hosted staging |
+
+## 2026-12-07: Phase 3 phone recovery pause
+
+Local, branch `feat/phone-recovery-pause`:
+
+- `pnpm typecheck`: passed.
+- `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on 19 files that touch the changed pages and actions, plus `theme-tokens` and `ui-rules`: 19 files, 317 tests passed.
+- Not run: browser, e2e, accessibility, full Vitest, coverage, builds.
+
+## 2026-12-07: Phase 4 leaderboard
+
+Local, branch `feat/leaderboard-4h`:
+
+- `pnpm typecheck` and `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on `analytics`, `xp-seasons`, `page-smoke` and `ui-rules`: 131 tests; one failed on the old window boundary, fixed, and `xp-seasons` (20 tests) passed on rerun.
+- Not run: browser, e2e, accessibility, full Vitest, coverage, builds.
+
+## 2026-12-07: Phase 5 multi-file upload
+
+Local, branch `feat/drive-multi-upload`:
+
+- `pnpm typecheck` and `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on the upload, storage, database, middleware, page and security files: 27 files, 429 tests passed, including a 25 MiB reservation against migrated SQLite.
+- Not run: browser, e2e (`tests/e2e/drive.spec.ts` was updated but not run), accessibility, `pnpm audit:ui`, builds, Worker tests, a hosted upload over 10 MiB, full Vitest, coverage.

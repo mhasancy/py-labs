@@ -13,6 +13,7 @@
 /** Contract migrations and the tables each one drops (archived first). */
 export const CONTRACT_MIGRATIONS = Object.freeze({
   "0029_drop_study_timers.sql": Object.freeze(["user_timer_records", "user_lesson_timer_off"]),
+  "0038_drop_leaderboard_cache.sql": Object.freeze(["leaderboard_cache"]),
 });
 
 const MIGRATION_NAME = /\b\d{4}_[A-Za-z0-9_-]+\.sql\b/g;

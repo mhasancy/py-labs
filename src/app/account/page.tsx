@@ -22,6 +22,7 @@ import { getActiveSessionsForUser } from "@/db/queries/sessions";
 import { currentUser, currentSessionToken, signInPath } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
 import { isPlaceholderEmail, maskPhone } from "@/lib/recovery";
+import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
 
 export const metadata: Metadata = {
   title: "Account and profile",
@@ -54,7 +55,7 @@ export default async function AccountPage({
     searchParams,
   ]);
   const googleLinked = providers.includes("google");
-  const verifiedPhone = user.phoneVerifiedAt ? user.phone : null;
+  const verifiedPhone = PHONE_RECOVERY_ENABLED && user.phoneVerifiedAt ? user.phone : null;
   const noRecoveryYet =
     !googleLinked && !verifiedPhone && securityQuestions.length < 2;
   const displayEmail = isPlaceholderEmail(user.email) ? null : user.email;
@@ -102,7 +103,7 @@ export default async function AccountPage({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <ButtonLink href="/certificate" variant="outline" size="sm" data-testid="link-account-certificate">
+              <ButtonLink href="/certificates" variant="outline" size="sm" data-testid="link-account-certificate">
                 Certificate
               </ButtonLink>
               <form action={signOut}>
@@ -125,8 +126,8 @@ export default async function AccountPage({
           <div>
             <p className="text-base font-semibold text-warning-text">No recovery method configured yet</p>
             <p className="max-w-2xl text-base">
-              If you forget your password, nobody can let you back in without one. Save security questions, link Google, or verify a
-              phone number.
+              If you forget your password, nobody can let you back in without one. Save security questions or link Google
+              {PHONE_RECOVERY_ENABLED ? ", or verify a phone number" : ""}.
             </p>
           </div>
           <a href="#account-recovery" className={cn(buttonClass({ variant: "outline" }), "shrink-0")}>
@@ -171,7 +172,7 @@ export default async function AccountPage({
       ) : null}
 
       <div>
-        <SettingsRow id="account-profile" title="Profile" lede="Your name and school, as other learners see them.">
+        <SettingsRow id="account-profile" title="Profile" lede="Your name and institute, as other learners see them.">
           <ProfileNameForm currentName={user.name} currentSchool={user.school} username={user.username ?? ""} />
         </SettingsRow>
 
@@ -229,7 +230,7 @@ export default async function AccountPage({
               lede={
                 securityQuestions.length >= 2
                   ? "Two private questions are saved. Answer them on the recovery page to reset your password."
-                  : "Save answers to two private questions, and recover without an email or a phone."
+                  : "Save answers to two private questions, and recover without an email."
               }
             >
               <SecurityQuestionsForm
@@ -252,37 +253,43 @@ export default async function AccountPage({
               }
             >
               {googleEnabled() && !googleLinked ? (
-                <a
-                  href="/api/auth/google?mode=link&next=/account"
-                  className={buttonClass({ variant: "outline" })}
-                  data-testid="button-link-google"
-                >
-                  <GoogleMark size={15} />
-                  Link Google account
-                </a>
+                <form method="post" action="/api/auth/google">
+                  <input type="hidden" name="mode" value="link" />
+                  <input type="hidden" name="next" value="/account" />
+                  <button
+                    type="submit"
+                    className={buttonClass({ variant: "outline" })}
+                    data-testid="button-link-google"
+                  >
+                    <GoogleMark size={15} />
+                    Link Google account
+                  </button>
+                </form>
               ) : null}
             </RecoveryMethod>
 
-            <RecoveryMethod
-              title="SMS phone recovery"
-              done={Boolean(verifiedPhone)}
-              doneLabel="Verified"
-              todoLabel="Not added"
-              lede={
-                verifiedPhone ? (
-                  <>
-                    Codes sent to:{" "}
-                    <strong className="font-semibold text-foreground" data-testid="text-phone-masked">
-                      {maskPhone(verifiedPhone)}
-                    </strong>
-                  </>
-                ) : (
-                  "Add and verify a recovery phone number."
-                )
-              }
-            >
-              <PhoneForm currentPhone={verifiedPhone} unverifiedPhone={user.phoneVerifiedAt ? null : user.phone} />
-            </RecoveryMethod>
+            {PHONE_RECOVERY_ENABLED ? (
+              <RecoveryMethod
+                title="SMS phone recovery"
+                done={Boolean(verifiedPhone)}
+                doneLabel="Verified"
+                todoLabel="Not added"
+                lede={
+                  verifiedPhone ? (
+                    <>
+                      Codes sent to:{" "}
+                      <strong className="font-semibold text-foreground" data-testid="text-phone-masked">
+                        {maskPhone(verifiedPhone)}
+                      </strong>
+                    </>
+                  ) : (
+                    "Add and verify a recovery phone number."
+                  )
+                }
+              >
+                <PhoneForm currentPhone={verifiedPhone} unverifiedPhone={user.phoneVerifiedAt ? null : user.phone} />
+              </RecoveryMethod>
+            ) : null}
             </div>
             </div>
 

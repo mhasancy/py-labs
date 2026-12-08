@@ -2,7 +2,7 @@
 import "server-only";
 import { rawRun, rawGet, rawAll, getDb } from "@/db/client";
 import { quizAttempts, lessonProgress, files, users, fileShares, exerciseAttempts, activity, sessions, feedback } from "@/db/schema";
-import { eq, desc, and, count } from "drizzle-orm";
+import { eq, desc, and, count, sql } from "drizzle-orm";
 import { invalidateLeaderboardCache, xpForUser, streakForUser, progressSnapshot, dailyGoalProgress, activityHeatmap } from "./analytics";
 import { now, DAY } from "./shared";
 import { getUserById, toAuthUser } from "./users";
@@ -82,7 +82,6 @@ export type AdminUserListRow = {
   role: "learner" | "admin";
   active: boolean;
   showOnLeaderboard: boolean;
-  forceNameChange: boolean;
   createdAt: number;
   lastSeenAt: number | null;
   xp: number;
@@ -162,7 +161,6 @@ export async function adminUsers(
     role: "learner" | "admin";
     active: number;
     showOnLeaderboard: number;
-    forceNameChange: number;
     createdAt: number;
     lastSeenAt: number | null;
     lessonsCompleted: number;
@@ -176,7 +174,6 @@ export async function adminUsers(
   }>(
     `SELECT u.id, u.username, u.name, u.email, u.role, u.active,
             s.included AS showOnLeaderboard,
-            u.force_name_change AS forceNameChange,
             u.created_at AS createdAt, u.last_seen_at AS lastSeenAt,
             s.lessons_completed AS lessonsCompleted,s.exercises_passed AS exercisesPassed,
             s.quizzes_taken AS quizzesTaken,s.quiz_points AS quizPoints,
@@ -202,7 +199,6 @@ export async function adminUsers(
       role: row.role,
       active: row.active === 1,
       showOnLeaderboard: Boolean(row.showOnLeaderboard),
-      forceNameChange: Boolean(row.forceNameChange),
       createdAt: row.createdAt,
       lastSeenAt: row.lastSeenAt,
       lessonsCompleted: row.lessonsCompleted,
@@ -407,6 +403,9 @@ export type AdminFeedbackItem = {
   userUsername: string | null;
   message: string;
   createdAt: number;
+  /** The latest one-time message replying to it (migration 0037), and when the learner saw it. */
+  replySentAt: number | null;
+  replySeenAt: number | null;
 };
 
 export async function adminFeedbackList(limit = 100): Promise<AdminFeedbackItem[]> {
@@ -418,6 +417,8 @@ export async function adminFeedbackList(limit = 100): Promise<AdminFeedbackItem[
       userUsername: users.username,
       message: feedback.message,
       createdAt: feedback.createdAt,
+      replySentAt: sql<number | null>`(SELECT MAX(created_at) FROM user_messages WHERE feedback_id = ${feedback.id})`,
+      replySeenAt: sql<number | null>`(SELECT shown_at FROM user_messages WHERE feedback_id = ${feedback.id} ORDER BY id DESC LIMIT 1)`,
     })
     .from(feedback)
     .leftJoin(users, eq(feedback.userId, users.id))

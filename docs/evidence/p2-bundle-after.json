@@ -1,27 +1,27 @@
 {
   "release": "2.0.0",
   "label": "current",
-  "measuredAt": "2026-12-02T01:59:44.776Z",
+  "measuredAt": "2026-12-08T17:45:47.359Z",
   "source": "local generated artifacts; not a hosted latency benchmark",
   "worker": {
-    "bytes": 17190592,
+    "bytes": 17626095,
     "limitBytes": 67108864,
-    "remainingBytes": 49918272,
+    "remainingBytes": 49482769,
     "files": 1,
     "largest": [
       {
         "path": "custom-worker.js",
-        "bytes": 17190592
+        "bytes": 17626095
       }
     ]
   },
   "openNext": {
-    "totalBytes": 50433317,
-    "files": 2294,
+    "totalBytes": 51451040,
+    "files": 2381,
     "largest": [
       {
         "path": "server-functions/default/handler.mjs",
-        "bytes": 13548863
+        "bytes": 13914763
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.4.6_@babel+core@7.2_e3a1ede84975cb4b24855470cfa7de2b/node_modules/next/dist/server/capsize-font-metrics.json",
@@ -29,7 +29,7 @@
       },
       {
         "path": "server-functions/default/handler.mjs.meta.json",
-        "bytes": 1136031
+        "bytes": 1195091
       },
       {
         "path": "server-functions/default/node_modules/.pnpm/next@16.4.6_@babel+core@7.2_e3a1ede84975cb4b24855470cfa7de2b/node_modules/next/dist/compiled/@edge-runtime/primitives/load.js",
@@ -49,7 +49,7 @@
       },
       {
         "path": "middleware/handler.mjs",
-        "bytes": 437934
+        "bytes": 439669
       },
       {
         "path": "server-functions/default/.next/server/chunks/src_content_search-lessons_json_[json]_cjs_1oylsdgsok5oy._.js",
@@ -62,8 +62,8 @@
     ]
   },
   "browser": {
-    "allEmittedJavaScriptBytes": 1859036,
-    "allEmittedJavaScriptGzipBytes": 616499,
+    "allEmittedJavaScriptBytes": 1914698,
+    "allEmittedJavaScriptGzipBytes": 640799,
     "note": "Sum of all emitted chunks, not the initial payload of one route."
   },
   "limitSource": "https://developers.cloudflare.com/workers/platform/limits/#worker-size"

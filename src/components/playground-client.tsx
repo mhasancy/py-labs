@@ -10,7 +10,8 @@
  * - Below the lg breakpoint the panes stack vertically and the divider
  *   disappears, since stacking is the better mobile layout anyway.
  * - Interactive input() prompts right in the output terminal.
- * - Cloud file saving & autosave into PyLabs Drive with duplicate detection.
+ * - Cloud file saving into PyLabs Drive with duplicate detection. Saving is
+ *   explicit (Save or Ctrl+S): no autosave, so typing makes no server calls.
  * - "Open from Drive" modal to browse and switch between Python projects.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -156,7 +157,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     "saved" | "saving" | "unsaved" | "error"
   >("saved");
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
-  const [autosave, setAutosave] = useState(!initialFile?.readOnly);
 
   // Duplicate prompt dialog
   const [duplicateModalOpen, setDuplicateModalOpen] = useState(false);
@@ -262,7 +262,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     });
     outputBatchRef.current = stream;
     const recordStartedRun = () => {
-      if (logged) return;
+      // Guests have nothing to record (the action returns at once without a
+      // user), so they make no request at all.
+      if (logged || !user) return;
       logged = true;
       // Recording progress never interrupts a live interpreter or loses output.
       void logPlaygroundRun().catch(() => undefined);
@@ -355,7 +357,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
       }
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => { runRef.current = run; }, [run]);
   useEffect(() => () => {
@@ -396,7 +398,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       customFilename?: string;
       targetFileId?: number;
       targetVersion?: number;
-      isAutosave?: boolean;
     }) => {
       if (!user) return;
       await saveQueue.enqueue(async ({ isCurrent }) => {
@@ -405,7 +406,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         const identity = fileIdentity.current;
         const targetName = opts?.customFilename ?? identity.name;
         const savingCode = sourceRef.current;
-        if (opts?.isAutosave && savingCode === lastSavedCode.current && targetName === lastSavedName.current) return;
         const targetId = opts?.targetFileId ?? (opts?.customFilename ? null : identity.id);
         setSaveStatus("saving");
         setSaveMessage(null);
@@ -440,18 +440,19 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               suggestedName: res.suggestedName!,
             });
             setRenameInput("");
-            if (!opts?.isAutosave) setDuplicateModalOpen(true);
-            else setSaveMessage(`"${res.filename}" already exists. Click Save to overwrite or rename.`);
+            setDuplicateModalOpen(true);
           } else {
             setSaveStatus("error");
             setSaveMessage(res.message);
           }
         } catch {
+          // Usually the server stopped the request (Workers Free CPU limit) or
+          // the network dropped it. The editor still holds the code.
           if (!isCurrent()) return;
           setSaveStatus("error");
-          setSaveMessage("Could not save to Drive.");
+          setSaveMessage("The server was busy and did not confirm this save. Your code is still here. Press Save again.");
         }
-      }, opts?.isAutosave ? 0 : 1);
+      });
     },
     [user, saveQueue],
   );
@@ -460,22 +461,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   useEffect(() => {
     executeSaveRef.current = executeSave;
   }, [executeSave]);
-
-  // Autosave (1500ms debouncing, matching notes)
-  useEffect(() => {
-    if (!user || !autosave) return;
-    if (source === lastSavedCode.current && filename === lastSavedName.current) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!duplicateModalOpen) {
-        void executeSave({ isAutosave: true });
-      }
-    }, 1500);
-
-    return () => window.clearTimeout(timer);
-  }, [source, filename, fileId, user, autosave, executeSave, duplicateModalOpen, saveQueue]);
 
   // Global Ctrl+S / Cmd+S handler
   useEffect(() => {
@@ -711,7 +696,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     fileIdentity.current = { id: file.readOnly ? null : file.id, version: file.version, name: file.name };
     setFileId(file.readOnly ? null : file.id);
     setSharedSource(file.readOnly);
-    if (file.readOnly) setAutosave(false);
     setFilename(file.name);
     setFilenameInput(file.name);
     lastSavedCode.current = file.code;
@@ -1042,24 +1026,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               </ButtonLink>
             )}
 
-            {/* Autosave Checkbox (Signed-in only) */}
-            {user ? (
-              <label
-                className="flex min-h-8 min-w-8 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-1.5 text-xs font-medium text-muted-foreground select-none hover:bg-muted hover:text-foreground"
-                title="Automatically save changes to Drive"
-              >
-                <input
-                  type="checkbox"
-                  checked={autosave}
-                  onChange={(e) => setAutosave(e.target.checked)}
-                  style={{ accentColor: "var(--primary)" }}
-                  className="size-5 cursor-pointer accent-primary"
-                  data-testid="checkbox-autosave"
-                />
-                <span className="hidden xl:inline">Autosave</span>
-              </label>
-            ) : null}
-
             <Button
               size="sm"
               variant="ghost"
@@ -1108,6 +1074,27 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               data-testid="button-stop"><Square size={14} aria-hidden="true" /> Stop</Button>
             </div>
           </div>
+
+          {/* A failed save says why in words, not only in the badge's tooltip. */}
+          {saveStatus === "error" && saveMessage ? (
+            <div
+              role="alert"
+              className="flex items-center gap-2 border-b border-danger-border bg-danger-subtle px-3 py-1.5 text-sm text-danger-text"
+              data-testid="text-save-error"
+            >
+              <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">{saveMessage}</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void executeSave()}
+                data-testid="button-save-again"
+              >
+                Save again
+              </Button>
+            </div>
+          ) : null}
 
           <div className="relative min-h-0 flex-1">
             <div

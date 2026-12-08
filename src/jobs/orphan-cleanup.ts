@@ -17,14 +17,19 @@ export async function cleanupOrphanedObjects(): Promise<{cleaned:number;failed:n
    try {
     const state=await rawGet<{cursor:string|null}>("SELECT cursor FROM storage_reconciliation_state WHERE id=1");
     const page=await bucket.list({limit:100,cursor:state?.cursor??undefined});
-    for(const object of page.objects) {
-     // Dedicated bucket only; never remove keys outside this app’s generated-key namespace.
-     if(!/^(?:pq-[a-z0-9-]+|[a-z0-9]+-[0-9a-f]{8}-[0-9a-f-]{27})$/i.test(object.key)||object.uploaded.getTime()>now-3_600_000) continue;
-     const known=await rawGet<{present:number}>("SELECT 1 AS present FROM storage_objects WHERE object_key=? UNION ALL SELECT 1 FROM files WHERE storage_key=? LIMIT 1",object.key,object.key);
-     if(!known) await rawBatch([
+    // Dedicated bucket only; never remove keys outside this app’s generated-key namespace.
+    const candidates=page.objects.filter(object=>/^(?:pq-[a-z0-9-]+|[a-z0-9]+-[0-9a-f]{8}-[0-9a-f-]{27})$/i.test(object.key)&&object.uploaded.getTime()<=now-3_600_000);
+    if(candidates.length) {
+     // One lookup for the whole page (json_each is the outer loop, so each key
+     // is two index seeks), not one query per object.
+     const known=new Set((await rawAll<{key:string}>(`SELECT q.value AS key FROM json_each(?) q
+       WHERE EXISTS(SELECT 1 FROM storage_objects WHERE object_key=q.value) OR EXISTS(SELECT 1 FROM files WHERE storage_key=q.value)`,
+       JSON.stringify(candidates.map(object=>object.key)))).map(row=>row.key));
+     const unknown=candidates.filter(object=>!known.has(object.key));
+     if(unknown.length) await rawBatch(unknown.flatMap(object=>[
       {sql:"INSERT OR IGNORE INTO storage_objects(object_key,user_id,size_bytes,state,created_at) VALUES(?,NULL,?,'deleting',?)",params:[object.key,object.size,now]},
       {sql:"INSERT INTO orphan_cleanup_queue(object_key,next_retry_at,reason) VALUES(?,?,'inventory-reconciliation') ON CONFLICT(object_key) DO UPDATE SET reconciled=0,failed=0,next_retry_at=excluded.next_retry_at",params:[object.key,now]},
-     ]);
+     ]));
     }
     await rawRun("UPDATE storage_reconciliation_state SET cursor=? WHERE id=1",page.truncated?page.cursor??null:null);
    } catch { failed++; console.error(JSON.stringify({event:"storage_inventory_reconciliation_failed"})); }

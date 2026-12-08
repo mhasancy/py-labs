@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 const quiz = readFileSync(new URL("../src/components/quiz.tsx", import.meta.url), "utf8");
 const runner = readFileSync(new URL("../src/components/quiz-runner.tsx", import.meta.url), "utf8");
 const xpPage = readFileSync(new URL("../src/app/xp/page.tsx", import.meta.url), "utf8");
-const docs = readFileSync(new URL("../src/components/docs-client.tsx", import.meta.url), "utf8");
+const docs = readFileSync(new URL("../src/components/guide-client.tsx", import.meta.url), "utf8");
 
 describe("quiz economy copy matches the atomic finalization rules", () => {
   it("states the X2 best-score rules, not the retired first-attempt or penalty math", () => {

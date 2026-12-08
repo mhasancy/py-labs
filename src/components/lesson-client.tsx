@@ -9,7 +9,6 @@
  * to the Lab and the quiz page instead (owner decision 2026-11-27).
  */
 import { withTimeout } from "@/lib/with-timeout";
-import { lessonHref } from "@/lib/lesson-url";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/components/link";
 import { Circle, CircleCheck } from "lucide-react";
@@ -21,13 +20,15 @@ import { XP_RULES } from "@/lib/xp/rules";
 
 type Props = {
   lessonId: string;
+  /** This lesson's page, for the sign-in and sign-up return path. */
+  lessonPath: string;
   signedIn: boolean;
   completed: boolean;
   moduleLessonIds: string[];
   initialModuleCompleted: number;
 };
 
-export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, initialModuleCompleted }: Props) {
+export function LessonClient({ lessonId, lessonPath, signedIn, completed, moduleLessonIds, initialModuleCompleted }: Props) {
   const [note, setNote] = useState<string | null>(null);
   const [locallyCompleted, setDone] = useState(completed);
   const done = completed || locallyCompleted;
@@ -101,7 +102,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
             {saving ? "Saving…" : `Mark complete (+${lessonXp} XP)`}
           </Button>
         ) : (
-          <ButtonLink href={`/signup?next=${lessonHref(lessonId)}`} data-testid="button-create-id-completion">
+          <ButtonLink href={`/signup?next=${encodeURIComponent(lessonPath)}`} data-testid="button-create-id-completion">
             Create a free ID
           </ButtonLink>
         )}
@@ -121,7 +122,7 @@ export function LessonClient({ lessonId, signedIn, completed, moduleLessonIds, i
           {!signedIn ? (
             <>
               {" "}
-              <Link href={`/signin?next=${encodeURIComponent(lessonHref(lessonId))}`} className="font-medium underline">
+              <Link href={`/signin?next=${encodeURIComponent(lessonPath)}`} className="font-medium underline">
                 Sign in
               </Link>
             </>

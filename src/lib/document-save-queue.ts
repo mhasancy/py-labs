@@ -2,7 +2,6 @@ export type DocumentSaveContext = { isCurrent: () => boolean };
 type Work = (context: DocumentSaveContext) => Promise<void>;
 type Entry = {
   generation: number;
-  priority: number;
   work: Work;
   resolve: () => void;
   reject: (error: unknown) => void;
@@ -34,14 +33,13 @@ export class DocumentSaveQueue {
     this.invalidate();
   }
 
-  enqueue(work: Work, priority = 0): Promise<void> {
+  enqueue(work: Work): Promise<void> {
     if (this.disposed) return Promise.resolve();
     return new Promise((resolve, reject) => {
-      const entry: Entry = { generation: this.generation, priority, work, resolve, reject };
+      const entry: Entry = { generation: this.generation, work, resolve, reject };
       if (!this.active) { this.start(entry); return; }
-      // A background autosave must not replace an explicit overwrite/save-copy
-      // decision. The retained job still reads the latest source at dispatch.
-      if (this.queued && this.queued.priority > priority) { resolve(); return; }
+      // The latest explicit save replaces a waiting one; it reads the newest
+      // source at dispatch, so nothing the learner typed is lost.
       this.queued?.resolve();
       this.queued = entry;
     });

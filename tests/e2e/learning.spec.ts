@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FULL_LESSONS as LESSONS } from "../helpers/lessons";
-import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, answerQuestion, pagesOf, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 /**
  * The course itself: lessons, quizzes, notes, the review queue, flashcards,
@@ -13,8 +13,9 @@ import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } fr
 
 // first-program is content-only (its quiz completes it), so the interactive lesson flow is tested on a later lesson.
 const LESSON_ID = "variables-constants";
-const LESSON = `/lesson/${LESSON_ID}`;
-const QUIZ_PAGE = `/quiz/${LESSON_ID}`;
+const PAGES = pagesOf(LESSON_ID);
+const LESSON = PAGES.read;
+const QUIZ_PAGE = PAGES.quiz;
 const QUIZ = LESSONS.find((lesson) => lesson.id === LESSON_ID)!.quiz;
 const QUIZ_LENGTH = QUIZ.length;
 const ONE_CLICK = new Set(["concept", "predict-output", "syntax", "spot-the-bug", "true-false"]);
@@ -53,9 +54,8 @@ test("a lesson page carries the whole lesson without an account", async ({
   await expect(page.getByTestId("button-prev-lesson")).toBeVisible();
   await expect(page.getByTestId("button-next-lesson")).toBeVisible();
 
-  // Notes need an account, and the page says so rather than showing a control
-  // that would fail.
-  await expect(page.getByText(/Sign in to keep private notes/i)).toBeVisible();
+  // Notes need an account: a guest gets no Notes button rather than one that would fail.
+  await expect(page.getByTestId("button-notes")).toHaveCount(0);
 });
 
 test("a lesson points to its quiz and its Lab instead of hosting them", async ({
@@ -68,7 +68,7 @@ test("a lesson points to its quiz and its Lab instead of hosting them", async ({
   await expect(page.locator(`#exercise-${LESSON_ID}`)).toHaveCount(0);
   await expect(page.getByTestId("quiz")).toHaveCount(0);
   const next = page.getByRole("region", { name: "Where to go next" });
-  await expect(next.getByRole("link", { name: "Open the Lab" })).toHaveAttribute("href", `/lab/${LESSON_ID}`);
+  await expect(next.getByRole("link", { name: "Open the Lab" })).toHaveAttribute("href", PAGES.lab);
   await expect(next.getByRole("link", { name: "Take the lesson quiz" })).toHaveAttribute("href", QUIZ_PAGE);
 });
 
@@ -322,11 +322,9 @@ test("a note is saved against the lesson and found again in the notebook", async
   await signUp(page, uniqueUsername("notes"), GOOD_PASSWORD);
   await page.goto(LESSON);
 
-  const note = page.getByTestId("input-note");
-  await note.fill("sep changes what goes between printed values");
-  // The editor debounces, and blur forces the write, so this does not depend on
-  // the debounce delay.
-  await note.blur();
+  await page.getByTestId("button-notes").click();
+  await page.getByTestId("input-note").fill("sep changes what goes between printed values");
+  await page.getByTestId("button-save-note").click();
   await expect(page.getByTestId("text-note-status")).toHaveText("Saved");
 
   await page.goto("/notes");
@@ -339,6 +337,7 @@ test("a note is saved against the lesson and found again in the notebook", async
 
   // Reopening the lesson has to bring the note back with it.
   await page.goto(LESSON);
+  await page.getByTestId("button-notes").click();
   await expect(page.getByTestId("input-note")).toHaveValue(
     "sep changes what goes between printed values",
   );
@@ -395,7 +394,7 @@ test("a module cheat sheet lists its sections", async ({ page }) => {
     page.getByRole("heading", { name: "Python cheat sheets", level: 1 }),
   ).toBeVisible();
 
-  await page.goto("/cheatsheet/basics");
+  await page.goto("/cheatsheets/python-foundations/basics");
   await expect(
     page.getByRole("heading", { name: /Getting Started/i }),
   ).toBeVisible();

@@ -84,13 +84,13 @@ export default function PrivacyPolicyPage() {
           <LegalBox title="Saved files and notes">
             <LegalList>
               <li>Python scripts saved from the Playground into PyLabs Cloud Drive.</li>
-              <li>Personal markdown notes written alongside curriculum lessons.</li>
+              <li>Personal notes you write, kept with the lesson, module or course they are about, or as a general note.</li>
               <li>Explicitly uploaded project datasets and reference files within your 100 MiB allowance.</li>
             </LegalList>
           </LegalBox>
           <LegalBox title="Security, telemetry and feedback">
             <LegalList>
-              <li>Hashed security question answers and optional SMS phone number for account recovery.</li>
+              <li>Hashed security question answers for account recovery. SMS phone recovery is paused: no new numbers are collected, and numbers saved earlier are kept until you delete your account.</li>
               <li>User-submitted feedback: message text, optional screenshot image, and device telemetry (OS, browser, screen resolution, viewport, IP, and page URL) retained for 30 days solely for debugging.</li>
               <li>Display &amp; accessibility preferences: text zoom level (global and per-page) stored in local browser storage and synced to your profile.</li>
               <li>Anonymous 7-day aggregate runtime crash counters (excludes learner code and stacks).</li>
@@ -145,7 +145,7 @@ export default function PrivacyPolicyPage() {
         <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
           <LegalBox tone="success" title="What we use (essential and accessibility only)">
             <LegalList>
-              <li><strong>Session cookie:</strong> Host-only, <LegalCode>Secure</LegalCode>, <LegalCode>HttpOnly</LegalCode>, <LegalCode>SameSite=Lax</LegalCode> token for authenticated access.</li>
+              <li><strong>Session cookie:</strong> Host-only, <LegalCode>Secure</LegalCode>, <LegalCode>HttpOnly</LegalCode>, <LegalCode>SameSite=Lax</LegalCode> token for authenticated access. It lasts 30 days from your last visit and renews while you use the site, so you stay signed in; after 30 days away you sign in again. A second cookie, kept for one day, only records that the session cookie was already renewed today.</li>
               <li><strong>Theme preference:</strong> A cookie that stores your chosen theme (<LegalCode>light</LegalCode> or <LegalCode>dark</LegalCode>).</li>
               <li><strong>Pause motion:</strong> A cookie that remembers when you pause page animations.</li>
               <li><strong>Accessibility and font size:</strong> Stores your text zoom scaling factor in a cookie and <LegalCode>localStorage</LegalCode> and syncs it to your account so pages render at your preferred reading size.</li>
@@ -216,7 +216,7 @@ export default function PrivacyPolicyPage() {
             <LegalList>
               <li><strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, static assets, and optional cookieless Web Analytics (performance beacon only, no advertising identifiers).</li>
               <li><strong>Google OAuth (Optional):</strong> Only when you choose to connect Google sign-in.</li>
-              <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs.</li>
+              <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs. Phone recovery is paused, so no numbers are sent to it now.</li>
               <li><strong>WhatsApp support:</strong> Directly handles learner inquiries when initiated.</li>
             </LegalList>
           </LegalBox>

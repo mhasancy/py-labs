@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   ArrowLeft,
-  BellRing,
   Flag,
   HardDrive,
   KeyRound,
   LayoutDashboard,
+  Megaphone,
   Menu,
   MessageSquare,
   PanelLeftClose,
@@ -165,6 +165,12 @@ export function AdminSidebar({
       section: "Moderation",
     },
     {
+      href: "/admin/notifications",
+      label: "Notifications",
+      icon: Megaphone,
+      section: "Moderation",
+    },
+    {
       href: "/admin/recovery",
       label: "Recovery",
       icon: KeyRound,
@@ -179,12 +185,6 @@ export function AdminSidebar({
       badge: reportCount > 0 ? reportCount : undefined,
       badgeTone: "bad",
       section: "Moderation",
-    },
-    {
-      href: "/admin/notifications",
-      label: "Notifications",
-      icon: BellRing,
-      section: "Platform",
     },
     {
       href: "/admin/files",

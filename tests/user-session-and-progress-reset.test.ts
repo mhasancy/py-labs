@@ -38,7 +38,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 describe("User session persistence, progress reset, and bonus XP", () => {
-  it("keeps a session through a month of inactivity", async () => {
+  it("keeps a session through 29 days away and ends it after 30 (D6)", async () => {
     const token = "C".repeat(43);
     await queries.createSession(userId, token);
 
@@ -46,14 +46,19 @@ describe("User session persistence, progress reset, and bonus XP", () => {
     const user = await queries.getSessionUser(token);
     expect(user?.id).toBe(userId);
 
-    // Simulate 30 days of inactivity (previously dropped at 7 days). The idle
-    // limit is SESSION_IDLE_DAYS (90); tests/db/queries/users.test.ts covers it.
+    // Simulate 29 days away. A session lives 30 days from its last use
+    // (SESSION_DAYS); tests/db/queries/users.test.ts covers the sliding expiry.
     sqlite
-      .prepare("UPDATE sessions SET last_seen_at = ? WHERE user_id = ?")
-      .run(Date.now() - 30 * 86_400_000, userId);
+      .prepare("UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE user_id = ?")
+      .run(Date.now() - 29 * 86_400_000, Date.now() + 86_400_000, userId);
 
     const userAfterMonth = await queries.getSessionUser(token);
     expect(userAfterMonth?.id).toBe(userId);
+
+    sqlite
+      .prepare("UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE user_id = ?")
+      .run(Date.now() - 31 * 86_400_000, Date.now() - 86_400_000, userId);
+    expect(await queries.getSessionUser(token)).toBeUndefined();
   });
 
   it("verifies the site header and lesson page have removed extra FontSizeControl components", () => {
@@ -65,7 +70,7 @@ describe("User session persistence, progress reset, and bonus XP", () => {
     expect(navFile).not.toContain('<FontSizeControl variant="inline"');
 
     const lessonPage = fs.readFileSync(
-      path.resolve(__dirname, "../src/app/lesson/[id]/page.tsx"),
+      path.resolve(__dirname, "../src/app/courses/[course]/[module]/[lesson]/page.tsx"),
       "utf-8",
     );
     expect(lessonPage).not.toContain("<FontSizeControl");

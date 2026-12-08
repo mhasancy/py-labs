@@ -29,26 +29,24 @@ security: []
 paths:
   /api/auth/google:
     get:
-      operationId: startGoogleOAuth
-      summary: Start Google sign-in or explicit account linking
-      description: Sets a ten-minute HttpOnly OAuth state/PKCE/nonce cookie and redirects. Link mode additionally requires
-        a signed-in account and recent authentication. The OAuth cookie is a transport detail, never an API bearer.
+      operationId: redirectGoogleOAuthLink
+      summary: Send an old Google start link to the page that holds the Google button
+      description: Starts nothing. No rate limit, cookie or database read. Link mode goes to /account; otherwise /signin,
+        keeping a safe internal next.
       tags:
       - Authentication
       security:
       - {}
-      - sessionCookie: []
       parameters:
       - name: next
         in: query
         required: false
-        description: Safe internal destination; invalid values fall back to /dashboard.
+        description: Safe internal destination; invalid values are dropped.
         schema:
           type: string
       - name: mode
         in: query
         required: false
-        description: Link requires recent authentication.
         schema:
           type: string
           enum:
@@ -56,7 +54,44 @@ paths:
           - link
           default: signin
       responses:
-        '307':
+        '303':
+          description: Redirect to /signin or /account.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+              description: Same-site page.
+    post:
+      operationId: startGoogleOAuth
+      summary: Start Google sign-in or explicit account linking
+      description: Posted by the Google button form. Sets a ten-minute HttpOnly OAuth state/PKCE/nonce cookie and redirects
+        with 303. Link mode additionally requires a signed-in account and recent authentication. The OAuth cookie is a
+        transport detail, never an API bearer.
+      tags:
+      - Authentication
+      security:
+      - {}
+      - sessionCookie: []
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                next:
+                  type: string
+                  description: Safe internal destination; invalid values fall back to /dashboard.
+                mode:
+                  type: string
+                  description: Link requires recent authentication.
+                  enum:
+                  - signin
+                  - link
+                  default: signin
+      responses:
+        '303':
           description: Redirect to Google, sign-in/reauthentication or a local configuration error page.
           headers:
             Location:
@@ -429,10 +464,10 @@ paths:
   /api/internal/maintenance:
     post:
       operationId: runMaintenance
-      summary: Run bounded hourly maintenance or daily aggregation
-      description: Separate CRON_SECRET bearer. No request body. Default runs cleanup, feedback/operational/rate/session
-        retention, abandoned assessment pruning, leaderboard refresh and current-day summary aggregation. daily computes
-        yesterday UTC only. Partial earlier steps may commit before a503; retries are safe. Inspect individual storage
+      summary: Run bounded hourly maintenance
+      description: Separate CRON_SECRET bearer. No request body. Runs cleanup, feedback/operational/rate/session
+        retention, abandoned assessment pruning, leaderboard refresh and current-day summary aggregation; the first
+        run after midnight UTC finalizes yesterday through catchUp. Partial earlier steps may commit before a503; retries are safe. Inspect individual storage
         failures even with200. Hourly catchUp processes at most two missing or stale closed UTC dates from the prior31
         days after current-day aggregation. Inspect remaining; an over-limit aggregation returns503 rather than publishing
         truncated totals. Hourly seasons closes at most two ended leaderboard seasons, oldest first, an hour or more
@@ -442,15 +477,6 @@ paths:
       - Operations
       security:
       - maintenanceBearer: []
-      parameters:
-      - name: x-maintenance-schedule
-        in: header
-        required: false
-        description: Optional daily-only mode; default is hourly full maintenance.
-        schema:
-          type: string
-          enum:
-          - daily
       responses:
         '200':
           description: Job results; each job result may be complete or busy and storage failures require follow-up.
@@ -566,7 +592,7 @@ paths:
           headers: *id001
         '503':
           description: One or more job steps failed; inspect and retry. `step` names the job step in progress when it
-            failed (for example storage_sweep, leaderboard_rebuild or daily_stats_over_limit).
+            failed (for example storage_sweep, daily_stats or daily_stats_over_limit).
           content:
             application/json:
               schema:
@@ -1440,6 +1466,16 @@ x-next-server-actions:
   successDataSchema:
     $ref: '#/components/schemas/AssessmentResult'
 - module: src/app/actions/admin.ts
+  name: adminReplyToFeedback
+  arguments: '(FormData: feedbackId,body)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
+  name: adminSendMessage
+  arguments: '(FormData: audience,username,body)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
   name: updateRole
   arguments: (userId,role)
   transport: Next.js Server Action; no stable REST URL
@@ -1502,11 +1538,6 @@ x-next-server-actions:
 - module: src/app/actions/admin.ts
   name: adminUpdateUserName
   arguments: (userId,firstName,lastName)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/admin.ts
-  name: adminToggleForceNameChange
-  arguments: (userId,force:boolean)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/auth.ts
@@ -1709,8 +1740,13 @@ x-next-server-actions:
   inputSchema:
     $ref: '#/components/schemas/ReviewSubmission'
 - module: src/app/actions/learn.ts
+  name: getMyNote
+  arguments: (key)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
   name: updateNote
-  arguments: (lessonId,body)
+  arguments: (key,body)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
@@ -1750,43 +1786,8 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: markNotificationReadAction
-  arguments: (notificationId)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: markAllNotificationsReadAction
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: clearNotificationAction
-  arguments: (notificationId)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: clearAllNotificationsAction
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: adminSendNotificationAction
-  arguments: '(FormData: title,message,type?,targetType?,targetUsername?,targetUserId?,link?)'
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: adminSendFeedbackSolutionAction
-  arguments: '(FormData: userId,solutionMessage,feedbackMessage?,link?)'
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: adminDeleteNotificationAction
-  arguments: (id)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: getLatestNotificationsAction
+- module: src/app/actions/messages.ts
+  name: claimMyMessages
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
