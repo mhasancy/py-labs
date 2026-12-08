@@ -62,6 +62,9 @@ export function middleware(request: NextRequest) {
   return response;
 }
 
+// The upload route stays outside: Next buffers a body that passes through
+// middleware and silently cuts it at 10 MB (proxyClientMaxBodySize). The route
+// checks origin, session and limits itself and sets its own cache headers.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/curriculum/|favicon.ico|favicon.svg|icon.svg|apple-icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/curriculum/|api/files/upload|favicon.ico|favicon.svg|icon.svg|apple-icon.svg).*)"],
 };

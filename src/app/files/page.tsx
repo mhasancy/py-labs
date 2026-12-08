@@ -10,11 +10,11 @@ import { listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed
 import { currentUser, signInPath } from "@/lib/session";
 import {
   ALLOWED_EXTENSIONS,
-  MAX_FILE_BYTES,
   MAX_TOTAL_BYTES,
   formatBytes,
 } from "@/lib/storage";
 import type { FileKind } from "@/lib/storage";
+import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "@/lib/upload-limits";
 
 export const metadata: Metadata = {
   title: "PyLabs Drive",
@@ -92,8 +92,8 @@ export default async function FilesPage() {
                 <dd className="font-semibold">{formatBytes(remaining)}</dd>
               </div>
               <div>
-                <dt className="text-sm text-muted-foreground">Per file</dt>
-                <dd className="font-semibold">{formatBytes(MAX_FILE_BYTES)}</dd>
+                <dt className="text-sm text-muted-foreground">Per upload</dt>
+                <dd className="font-semibold">{BATCH_LIMIT_LABEL}</dd>
               </div>
             </dl>
           </div>
@@ -103,11 +103,9 @@ export default async function FilesPage() {
       {/* One column, as on the live Drive: add a file, then your files, then what is shared with you. */}
       <section aria-labelledby="files-upload" className="space-y-4">
         <h2 id="files-upload" className="text-title">
-          Add a file
+          Add files
         </h2>
         <FileUploader
-          maxFileBytes={MAX_FILE_BYTES}
-          maxFileLabel={formatBytes(MAX_FILE_BYTES)}
           extensions={ALLOWED_EXTENSIONS}
           isGlobalLimitReached={globalStatus.isExceeded}
           globalResetDate={globalStatus.resetDateFormatted}
@@ -123,7 +121,7 @@ export default async function FilesPage() {
         <SectionHead id="files-yours" title="Your files" />
         <FileList
           files={files}
-          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${formatBytes(MAX_FILE_BYTES)} per file and ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
+          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time, ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
         />
       </section>
 

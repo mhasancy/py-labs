@@ -16,7 +16,7 @@ The badge states the configured thresholds. Actual measured results are in [test
 - **Playground.** `/playground` is open to guests. Programs run in a fresh interpreter per Run, with live `input()` where the browser supports it and a Stop control. Previous output stays visible until new output arrives.
 - **Study tools.** Spaced review (`/review`), flashcards, a reference library, cheat sheets, notes, search and a user guide (`/guide`, formerly `/docs`).
 - **Progress.** Dashboard, XP history (`/xp`), levels, achievements, season and all-time leaderboards with season badges, notifications, and global or per-page text size saved to the account.
-- **Drive.** `/files` keeps private files in R2: 10 MiB per file, 100 MiB per learner, the 56 extensions listed in `src/lib/storage.ts`. Downloads are always attachments. A shared Python file opens read-only, and Save creates the recipient's own copy.
+- **Drive.** `/files` keeps private files in R2: 10 files and 25 MiB per upload, 100 MiB per learner, the 56 extensions listed in `src/lib/storage.ts`. Downloads are always attachments. A shared Python file opens read-only, and Save creates the recipient's own copy.
 - **Accounts.** Username and password sign-in, optional Google sign-in, SMS recovery (paused, see `src/lib/recovery-channels.ts`), administrator-assisted recovery, per-device session management and self-service account erasure (`/account`).
 - **Feedback.** A message with an optional JPEG screenshot, kept for 30 days. The stored fields are listed in the [developer guide](docs/DEVELOPER_GUIDE.md).
 - **Administration.** `/admin`, for the exact `ADMIN_EMAIL` account only: learners, feedback, files and file-safety reports, notifications, recovery requests and an activity log.

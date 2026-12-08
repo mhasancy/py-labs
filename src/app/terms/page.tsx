@@ -104,8 +104,8 @@ export default function TermsPage() {
         lede="Capacity limits, file formats, and moderation policies for PyLabs Drive:"
       >
         <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
-          <LegalBox title="Capacity limits" tag={{ label: "10 MiB / 100 MiB" }}>
-            <p>Individual files are capped at 10 MiB. Each learner has a 100 MiB retained storage allowance covering active files, pending uploads, and items queued for deletion.</p>
+          <LegalBox title="Capacity limits" tag={{ label: "25 MB / 100 MB" }}>
+            <p>Upload up to 10 files and 25 MB at a time; one file can be at most 25 MB. Each learner has a 100 MB retained storage allowance covering active files, pending uploads, and items queued for deletion.</p>
           </LegalBox>
           <LegalBox title="Supported formats" tag={{ label: "56 extensions", tone: "good" }}>
             <p>Accepted types include Python scripts, notebooks, datasets (JSON/CSV), documents, web assets, and archives. Uploaded files are not scanned for malware; execute untrusted files with caution.</p>

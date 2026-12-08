@@ -212,7 +212,7 @@ This is the operating manual for the hardened source release. The implementation
 
 ## Storage, privacy and accessibility
 
-- Reserve capacity atomically before consuming an upload stream/performing a PUT. Per-file 10 MiB, per-user 100 MiB and global 9,800,000,000-byte retained caps include reservations, old overwrite versions and objects awaiting deletion.
+- Reserve capacity atomically before consuming an upload stream/performing a PUT. Per-file 25 MiB, per-user 100 MiB and global 9,800,000,000-byte retained caps include reservations, old overwrite versions and objects awaiting deletion.
 - Never erase historical PUT consumption on file/account deletion. MonthlyClassA900,000 and ClassB9,000,000 budgets and30PUTs/user/hour cover overwrite/retry paths. DELETE is free; retained storage is not monthly upload turnover.
 - Every object has an immutable key, inventory record and durable cleanup path. Overwrites require expectedVersion at admission and finalization. Failed deletes remain unreconciled/dead-lettered; no catch that reports success.
 - Existing databases require verified real R2 inventory/billing baseline before storage access is unlocked. The sweeper only owns this application's dedicatedbucket. STORAGE_PAUSED is a rolled-out flag, not cancellation of in-flight work.

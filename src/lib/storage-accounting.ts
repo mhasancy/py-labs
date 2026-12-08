@@ -22,7 +22,8 @@ export class StorageError extends Error {}
 
 export type StorageAdmissionResult =
   | { ok: true; file: { id: number; version: number }; name: string }
-  | { ok: false; message: string; status: number };
+  // `stop`: the next file of a batch would be refused for the same reason.
+  | { ok: false; message: string; status: number; stop?: boolean };
 
 export function storageErrorMessage(error: unknown): string {
   let message = "";
@@ -41,13 +42,13 @@ export function storageErrorMessage(error: unknown): string {
 /** Reservation and completion are each one atomic SQL statement. No transaction spans R2. */
 export async function writeFileWithReservation(input: StorageWrite): Promise<{ id: number; version: number }> {
   if (isEmergencyStoragePaused()) throw new StorageError("Storage has been paused by an administrator.");
-  if (!Number.isSafeInteger(input.size) || input.size < 0 || input.size > MAX_FILE_BYTES) throw new StorageError("File exceeds 10MB limit.");
+  if (!Number.isSafeInteger(input.size) || input.size < 0 || input.size > MAX_FILE_BYTES) throw new StorageError(`File exceeds the ${formatBytes(MAX_FILE_BYTES)} limit.`);
   if (input.fileId != null && (!Number.isSafeInteger(input.expectedVersion) || input.expectedVersion! < 1)) throw new StorageError("Reload this file before saving to obtain its current version.");
   const reservationId = crypto.randomUUID();
   const key = `pq-${crypto.randomUUID()}`;
   const now = Date.now();
   await rawRun(`INSERT INTO storage_reservations(reservation_id,user_id,object_key,size_bytes,file_id,expected_version,name,mime_type,kind,created_at,expires_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?)`, reservationId,input.userId,key,input.size,input.fileId ?? null,input.expectedVersion ?? null,input.name,input.mimeType,input.kind,now,now+300_000);
+    VALUES(?,?,?,?,?,?,?,?,?,?,?)`, reservationId,input.userId,key,input.size,input.fileId ?? null,input.expectedVersion ?? null,input.name,input.mimeType,input.kind,now,now+900_000); // 15 minutes: a 25 MiB body on a slow phone.
   try {
     // Native R2 accepts a File stream with its known length. No whole-file Buffer allocation.
     await putObjectAtKey(key, typeof input.body === "function" ? input.body() : input.body, input.mimeType);
@@ -145,7 +146,7 @@ export async function admitAndSaveFile(
     if (refusal) {
       return { ok: false, message: refusal.userMessage, status: 409 };
     }
-    return { ok: false, message: storageErrorMessage(error), status: 409 };
+    return { ok: false, message: storageErrorMessage(error), status: 409, stop: true };
   }
 }
 
