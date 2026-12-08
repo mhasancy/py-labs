@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-09: Production deploy of main
+
+- **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.
+- **Goal:** Owner asked to deploy `main` to production with a backup.
+- **Task list:** check main and production state (done), back up D1 (done), migrate and deploy (done, owner confirmed the drops), smoke check and record (done).
+- **Files changed:** this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** manual migrate-then-deploy because the script refuses the mixed contract and expand set.
+- **Risks:** 0037 drops are permanent; the local export holds learner data and should move to access-controlled storage.
+- **Rollback:** `wrangler rollback d323358a-78f6-4572-841d-059ac26effcf` alone is not enough, the old code reads dropped tables; restore from the bookmark into new resources (`migrations/rollback/0037_learner_messages.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-09 addendum.
+
 ## 2026-12-08: Release check of feat/server-call-cuts, merge to main, staging deploy
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts`.
@@ -41,6 +52,22 @@ Template:
 - **Risks:** Browser, e2e and a11y passes run only in CI; the staging deploy runs the coverage gate. `public/robots.txt` names the production sitemap on staging too.
 - **Rollback:** Revert the merge commit on `main`, then `pnpm deploy:cf:staging` from the reverted `main`.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-08 release check of feat/server-call-cuts](TESTING_EVIDENCE.md#2026-12-08-release-check-of-featserver-call-cuts-local).
+
+## 2026-12-09: Playground Runs send no request; Tinkerer retired; stay on Workers Free
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts`.
+- **Goal:** Owner chose both options from the Playground CPU discussion: stop logging signed-in Playground Runs (guests already sent none) and stay on Workers Free, accepting the remaining CPU terminations.
+- **Task list:**
+  - [x] Map every use of the Run log, the run counter and the Tinkerer badge.
+  - [x] Remove the client call and the `logPlaygroundRun` Server Action.
+  - [x] Retire Tinkerer: holders keep and see it, no sync awards it, badge reads skip the run counter.
+  - [x] Update the critical-path test, `openapi.yaml`, API docs, architecture note and AGENTS.md.
+  - [x] Update the inventory and this entry.
+- **Files changed:** `src/components/playground-client.tsx` (no Run log, Run callback no longer depends on `user`), `src/app/actions/learn.ts` (action and its imports removed), `src/lib/achievements.ts` (`RETIRED_ACHIEVEMENTS`, `playgroundRuns` out of `ACHIEVEMENT_STATS`, `ACHIEVEMENT_BY_CODE` keeps retired titles), `src/db/queries/learning.ts` (`achievementStatsFor` lists retired badges only to holders), `tests/critical-paths.test.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, `docs/ARCHITECTURE.md`, `AGENTS.md` (Run accounting rule), `docs/SERVER_CALL_INVENTORY.md`, this log.
+- **Rationale:** The Run log was the request Workers Free terminated most (22 of 32 terminations were `POST /playground`, Run logs and saves together). Removing it beats batching: nothing is left to cut off, and Playground Runs fed only Tinkerer and the activity feed, not the streak. Workers Paid was declined; page loads and saves can still be terminated. Left alone: the `playground_runs` column, its trigger and the readiness probe (applied migrations stay; the counter simply stops growing), the `playground` rate budget (Save, Open and the file list use it).
+- **Risks:** Nothing was run (owner rule), so typecheck, lint and tests are unverified. Signup and achievements pages now count 19 earnable badges (was 20). Old `playground` activity rows stay in the admin feed; no new ones appear. Production keeps logging Runs until this branch is deployed.
+- **Rollback:** Revert this change.
+- **Evidence:** Not run (owner rule: no test or lint runs).
 
 ## 2026-12-08: Inventory cuts 3 to 6 and 8 (crawler OAuth starts, review stats, lesson views, action results, daily goal)
 

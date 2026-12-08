@@ -19,7 +19,7 @@ import {
   progressSchema,
 } from "@/lib/scoring";
 import type { ActionResult } from "@/lib/scoring";
-import { logActivity, syncAchievementsFor, getNote, saveNote } from "@/db/queries/learning";
+import { syncAchievementsFor, getNote, saveNote } from "@/db/queries/learning";
 import { isNoteKey } from "@/lib/note-context";
 import { progressFor, type PageProgress } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
@@ -36,10 +36,7 @@ import {
 } from "@/lib/xp/service";
 import { findExercise, isLabTask, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
 import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
-import { badgeTargets } from "@/lib/achievements";
-import { getPlaygroundRunCount } from "@/db/summary-queries";
 
-const PLAYGROUND_TARGETS = badgeTargets("playgroundRuns");
 const GUEST = "Sign in to save this to your progress.";
 
 /** The curriculum lesson and its module for a progress request, or undefined for an unknown lesson. */
@@ -303,20 +300,4 @@ export async function updateDailyGoal(goal: number): Promise<ActionResult> {
   revalidatePath("/dashboard");
   revalidatePath("/account");
   return { ok: true };
-}
-
-/**
- * Signed-in Playground runs are logged for the Tinkerer badge and the admin
- * activity feed (the streak does not count them). The client skips the call
- * for guests. Fire and forget: a failed log must never block the program.
- */
-export async function logPlaygroundRun(): Promise<void> {
-  const me = await currentUser();
-  if (!me || !await enforceRateLimit("playground", String(me.id))) return;
-  try {
-    await logActivity(me.id, "playground");
-    // A Run moves only the Playground counter, so the full badge sync (about
-    // ten queries) runs only when the new count reaches a badge target.
-    if (PLAYGROUND_TARGETS.includes(await getPlaygroundRunCount(me.id))) await syncAchievementsFor(me.id, ["playgroundRuns"]);
-  } catch { console.error("playground.activity.failed"); }
 }
