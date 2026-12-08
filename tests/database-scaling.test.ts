@@ -39,11 +39,16 @@ describe("database scaling and one-time message integrity",()=>{
   payLessonXp(sqlite,1,"what-is-python");
   expect((await queries.leaderboard())[0].exercisesPassed).toBe(0);
  });
- it("returns an exact rank beyond the old 1,000-row cutoff",async()=>{
+ it("tells a learner below the stored top 100 how far they are, without counting everyone ahead",async()=>{
   const add=sqlite.prepare("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(?,?,?,?, '',0)");
   const complete=sqlite.prepare("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(?,'what-is-python','basics',1,0,0)");
   sqlite.transaction(()=>{for(let id=10;id<1015;id+=1){add.run(id,`u${id}@example.invalid`,`user${id}`,id===1014?"ZZ Last Learner":`Learner ${String(id).padStart(5,"0")}`);complete.run(id);payLessonXp(sqlite,id,"what-is-python",{at:1});}})();
-  expect(await queries.rankForUser(1014)).toBe(1006);
+  // 1,006th of 1,006: below BOARD_DEPTH there is no rank number, only the gap to the last stored place.
+  expect(await queries.rankForUser(1014)).toBeNull();
+  const {boardStanding,BOARD_DEPTH}=await import("@/db/queries/analytics");
+  expect(BOARD_DEPTH).toBe(100);
+  expect(await boardStanding(1014,"all-time")).toMatchObject({rank:null,toTop:1});
+  expect(await queries.rankForUser(10)).not.toBeNull();
   expect(await queries.leaderboard(50)).toHaveLength(50);
   const plan=sqlite.prepare("EXPLAIN QUERY PLAN SELECT user_id FROM user_learning_stats WHERE eligible=1 AND xp>0 ORDER BY xp DESC,lessons_completed DESC,name COLLATE NOCASE,user_id LIMIT 50").all() as Array<{detail:string}>;
   expect(plan.some(row=>row.detail.includes("learning_rank"))).toBe(true);

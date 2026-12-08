@@ -1,7 +1,7 @@
 /** Server-only analytics data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { cache } from "react";
-import { getDb, rawAll, rawGet, rawReadAll, rawReadGet } from "@/db/client";
+import { getDb, rawAll, rawGet, rawReadAll, rawReadGet, rawRun } from "@/db/client";
 import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
@@ -266,91 +266,182 @@ export async function leaderboard(limit = 50): Promise<LeaderboardRow[]> {
   }));
 }
 
-export const LEADERBOARD_REFRESH_MS = 4 * 3_600_000;
+/** How often a stored board is rebuilt: the first visit of each UTC hour rebuilds it. */
+export const LEADERBOARD_REFRESH_MS = 3_600_000;
+/** Learners shown by name on a board. */
 export const LEADERBOARD_TOP = 20;
-let boardSnapshot: { bucket: number; rows: LeaderboardRow[] } | null = null;
+/** How deep a stored board goes. A viewer below it is told no rank number. */
+export const BOARD_DEPTH = 100;
+/** Stored boards nobody has opened for this many windows are deleted at the next rebuild. */
+const BOARD_PRUNE_WINDOWS = 24;
 
 /**
- * Top-20 order and XP are frozen per UTC 4-hour window to skip the ranking sort.
- * Eligibility and names are re-read on primary for just those rows, so exclusion
- * and erasure still apply immediately. Snapshot is per isolate; ponytail: windows
- * can differ slightly between isolates, move it to D1/KV if exact sync matters.
+ * Stored leaderboards (migration 0040, Phase 8 S13). Counting the learners
+ * ahead of a viewer reads one row per learner ahead, so a low-ranked viewer on
+ * a large board paid tens of thousands of rows a visit. Instead each board
+ * (all time, a season across every course, a season course) keeps one
+ * `board_snapshot` row: its top BOARD_DEPTH learners as JSON, rebuilt from the
+ * rank index by the first visit of each hour. One conditional UPDATE builds
+ * it, so racing visitors build it once and the losers re-read. Every Worker
+ * reads the same row.
+ *
+ * A visit reads that one row. The board shows the first LEADERBOARD_TOP; the
+ * viewer is placed by their live figures against the other stored learners,
+ * so their own progress shows at once while others' is up to an hour old.
+ * Below BOARD_DEPTH there is no rank number.
+ *
+ * Triggers on user_learning_stats edit every stored board in the same write:
+ * a learner who is hidden, deactivated or erased is removed (learners below
+ * move up at once) and a rename is applied, so no board shows or counts them
+ * afterwards. A learner who comes back appears at the next rebuild.
  */
-export async function leaderboardSnapshot(now = Date.now()) {
-  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
-  if (boardSnapshot?.bucket !== bucket) boardSnapshot = { bucket, rows: await leaderboard(LEADERBOARD_TOP) };
-  const { rows } = boardSnapshot;
-  const live = rows.length
-    ? await rawAll<{ userId: number; name: string }>(
-        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND xp>0 AND user_id IN (${rows.map(() => "?").join(",")})`,
-        ...rows.map((row) => row.userId))
-    : [];
-  const names = new Map(live.map((row) => [row.userId, row.name] as const));
+export type BoardTarget = SeasonBoard | "all-time";
+export type BoardStanding = {
+  /** 1 to BOARD_DEPTH; null when not on the board or below BOARD_DEPTH. */
+  rank: number | null;
+  /** The viewer's own XP on this board, eligible or not. */
+  xp: number;
+  /** XP still needed to pass the last stored place; set only below BOARD_DEPTH. */
+  toTop: number | null;
+};
+
+type AllTimeEntry = Omit<LeaderboardRow, "position">;
+type SeasonEntry = Omit<SeasonBoardRow, "position">;
+type RankKeys = { userId: number; name: string; xp: number; lessonsCompleted: number; reachedAt?: number };
+
+/** SQLite NOCASE folds ASCII letters only. */
+const foldCase = (name: string) => name.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+/** LEADERBOARD_SQL order: XP, lessons, name ignoring ASCII case, id. */
+const allTimeOrder = (a: RankKeys, b: RankKeys) =>
+  b.xp - a.xp || b.lessonsCompleted - a.lessonsCompleted || byText(foldCase(a.name), foldCase(b.name)) || a.userId - b.userId;
+/** SEASON_ORDER: XP, lessons, earliest to reach it, id. */
+const seasonOrder = (a: RankKeys, b: RankKeys) =>
+  b.xp - a.xp || b.lessonsCompleted - a.lessonsCompleted || (a.reachedAt ?? 0) - (b.reachedAt ?? 0) || a.userId - b.userId;
+
+const ENTRY_JSON = {
+  allTime: `json_object('userId', userId, 'name', name, 'lessonsCompleted', lessonsCompleted, 'exercisesPassed', exercisesPassed,
+    'quizPoints', quizPoints, 'quizzesTaken', quizzesTaken, 'accuracy', accuracy, 'xp', xp, 'otherXp', COALESCE(otherXp, 0))`,
+  season: "json_object('userId', userId, 'name', name, 'xp', xp, 'lessonsCompleted', lessonsCompleted, 'reachedAt', reachedAt)",
+};
+
+type BoardRef = { key: string; source: string; params: unknown[]; entry: string; viewer: string; viewerParams: unknown[] };
+
+const VIEWER_SQL = {
+  allTime: "SELECT user_id AS userId, name, xp, lessons_completed AS lessonsCompleted, eligible FROM user_learning_stats WHERE user_id = ?",
+  overall: `SELECT s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt, u.eligible
+    FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id WHERE s.user_id = ? AND s.season_id = ?`,
+  course: `SELECT s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt, u.eligible
+    FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id WHERE s.user_id = ? AND s.season_id = ? AND s.course_id = ?`,
+};
+
+/** Board key, rank-index source and viewer read; null for an unknown season or course. */
+function boardRef(target: BoardTarget, userId = 0): BoardRef | null {
+  if (target === "all-time") {
+    return { key: "all-time", source: LEADERBOARD_SQL, params: [BOARD_DEPTH], entry: ENTRY_JSON.allTime, viewer: VIEWER_SQL.allTime, viewerParams: [userId] };
+  }
+  const checked = checkedBoard(target);
+  if (!checked) return null;
+  return checked.courseId === null
+    ? {
+        key: `season:${checked.seasonId}`, source: SEASON_SQL.overall.board, params: [checked.seasonId, BOARD_DEPTH],
+        entry: ENTRY_JSON.season, viewer: VIEWER_SQL.overall, viewerParams: [userId, checked.seasonId],
+      }
+    : {
+        key: `season:${checked.seasonId}:${checked.courseId}`, source: SEASON_SQL.course.board, params: [checked.seasonId, checked.courseId, BOARD_DEPTH],
+        entry: ENTRY_JSON.season, viewer: VIEWER_SQL.course, viewerParams: [userId, checked.seasonId, checked.courseId],
+      };
+}
+
+const targetKey = (target: BoardTarget) => (target === "all-time" ? "all-time" : `${target.seasonId}|${target.courseId ?? ""}`);
+const targetFromKey = (key: string): BoardTarget => {
+  if (key === "all-time") return key;
+  const [seasonId, courseId] = key.split("|");
+  return { seasonId, courseId: courseId || null };
+};
+
+/** One board's stored entries for an hour window, rebuilt first if older; read once per request. */
+type StoredBoard = { builtAt: number; full: boolean; entries: unknown[] };
+const storedBoard = cache(async (key: string, window: number): Promise<StoredBoard | null> => {
+  const ref = boardRef(targetFromKey(key));
+  if (!ref) return null;
+  const read = () => rawGet<{ builtWindow: number; builtAt: number; full: number; entries: string }>(
+    "SELECT built_window AS builtWindow, built_at AS builtAt, built_full AS full, entries FROM board_snapshot WHERE board = ?", ref.key);
+  let row = await read();
+  if (!row || row.builtWindow < window) {
+    if (!row) await rawRun("INSERT OR IGNORE INTO board_snapshot(board, built_window, built_at, entries) VALUES (?, -1, 0, '[]')", ref.key);
+    const start = window * LEADERBOARD_REFRESH_MS;
+    const builtAt = Math.min(Math.max(Date.now(), start), start + LEADERBOARD_REFRESH_MS - 1);
+    // The WHERE is checked before the SET subquery runs, so a visitor who
+    // lost the race to a newer build reads no rank index at all.
+    const [built] = await rawAll<{ builtAt: number; entries: string }>(
+      `UPDATE board_snapshot SET built_window = ?, built_at = ?, entries = (SELECT json_group_array(${ref.entry}) FROM (${ref.source}))
+        WHERE board = ? AND built_window < ? RETURNING built_at AS builtAt, entries`,
+      window, builtAt, ...ref.params, ref.key, window,
+    );
+    if (built) {
+      const full = (JSON.parse(built.entries) as unknown[]).length >= BOARD_DEPTH ? 1 : 0;
+      row = { builtWindow: window, full, ...built };
+      // Whether learners exist below the stored ones is fixed at build time:
+      // later removals shorten the list but do not empty the board below it.
+      await rawRun("UPDATE board_snapshot SET built_full = ? WHERE board = ? AND built_window = ?", full, ref.key, window);
+      await rawRun("DELETE FROM board_snapshot WHERE built_window < ?", window - BOARD_PRUNE_WINDOWS);
+    } else {
+      row = await read();
+    }
+  }
+  return row ? { builtAt: row.builtAt, full: row.full === 1, entries: JSON.parse(row.entries) as unknown[] } : null;
+});
+
+function boardTiming(builtAt: number | undefined, now: number) {
+  const window = Math.floor(now / LEADERBOARD_REFRESH_MS);
   return {
-    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
-    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
-    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
-    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
+    updatedAt: builtAt ?? window * LEADERBOARD_REFRESH_MS,
+    nextRefreshAt: (window + 1) * LEADERBOARD_REFRESH_MS,
+    msUntilRefresh: (window + 1) * LEADERBOARD_REFRESH_MS - now,
   };
 }
 
-/**
- * A viewer's own rank, frozen per board for the same UTC 4-hour window as the
- * board's top 20 (Phase 8, S13). Counting the learners ahead reads one row per
- * learner ahead, so a low-ranked viewer on a large board paid tens of
- * thousands of rows on every visit. The number alone is kept, per isolate, at
- * most RANK_CACHE_LIMIT entries, oldest dropped first. It never outlives an
- * exclusion, deactivation, rename or erasure: every visit re-reads, on
- * primary and in one query, the viewer's own eligibility and the board
- * generation (migration 0040), which any learner's exclusion, rename or
- * erasure moves. A new generation misses every cached rank; an ineligible
- * viewer gets no rank and loses the cached one. Names are never cached.
- */
-const RANK_CACHE_LIMIT = 1000;
-const rankCache = new Map<string, number>();
-
-/** The board generation, read with an eligibility check of the viewer. */
-const WITH_GENERATION = "(SELECT generation FROM board_generation WHERE id=1) AS generation";
-
-async function cachedRank(
-  key: string,
-  onBoard: () => Promise<{ generation: number } | undefined>,
-  count: () => Promise<number | null>,
-  now: number,
-): Promise<number | null> {
-  const viewer = await onBoard();
-  if (!viewer) {
-    for (const cached of rankCache.keys()) if (cached.startsWith(`${key}|`)) rankCache.delete(cached);
-    return null;
-  }
-  const slot = `${key}|${Math.floor(now / LEADERBOARD_REFRESH_MS)}|${viewer.generation}`;
-  const hit = rankCache.get(slot);
-  if (hit !== undefined) return hit;
-  const position = await count();
-  if (position === null) return null;
-  rankCache.set(slot, position);
-  while (rankCache.size > RANK_CACHE_LIMIT) rankCache.delete(rankCache.keys().next().value!);
-  return position;
+/** The all-time board's first LEADERBOARD_TOP from its stored snapshot. */
+export async function leaderboardSnapshot(now = Date.now()) {
+  const stored = await storedBoard("all-time", Math.floor(now / LEADERBOARD_REFRESH_MS));
+  const rows: LeaderboardRow[] = [...((stored?.entries ?? []) as AllTimeEntry[])]
+    .sort(allTimeOrder)
+    .slice(0, LEADERBOARD_TOP)
+    .map((row, index) => ({ ...row, position: index + 1 }));
+  return { rows, ...boardTiming(stored?.builtAt, now) };
 }
 
-/** Indexed rank over summaries includes learners beyond the first 1,000 rows. */
+/**
+ * The viewer's place on a board, from the stored snapshot and their own live
+ * row: one stored row and one viewer row, never a count of other learners.
+ */
+export async function boardStanding(userId: number, target: BoardTarget, now = Date.now()): Promise<BoardStanding> {
+  const none: BoardStanding = { rank: null, xp: 0, toTop: null };
+  if (!Number.isSafeInteger(userId) || userId <= 0) return none;
+  const ref = boardRef(target, userId);
+  if (!ref) return none;
+  const [viewer, stored] = await Promise.all([
+    rawGet<RankKeys & { eligible: number }>(ref.viewer, ...ref.viewerParams),
+    storedBoard(targetKey(target), Math.floor(now / LEADERBOARD_REFRESH_MS)),
+  ]);
+  if (!viewer) return none;
+  if (viewer.eligible !== 1 || viewer.xp <= 0 || !stored) return { ...none, xp: Math.max(0, viewer.xp) };
+  const order = target === "all-time" ? allTimeOrder : seasonOrder;
+  const entries = stored.entries as RankKeys[];
+  const others = entries.filter((entry) => entry.userId !== userId).sort(order);
+  const ahead = others.filter((entry) => order(entry, viewer) < 0).length;
+  // Behind every stored learner of a board that was full when built, the
+  // viewer's place is unknown: unseen learners may sit between them.
+  const known = ahead < others.length || !stored.full || others.length < entries.length;
+  if (known && ahead < BOARD_DEPTH) return { rank: ahead + 1, xp: viewer.xp, toTop: null };
+  const last = others[Math.min(others.length, BOARD_DEPTH) - 1];
+  return { rank: null, xp: viewer.xp, toTop: last ? Math.max(1, last.xp - viewer.xp + 1) : null };
+}
+
+/** All-time rank, 1 to BOARD_DEPTH; null when not on the board or below it. */
 export async function rankForUser(userId: number, now = Date.now()): Promise<number | null> {
-  if (!Number.isSafeInteger(userId) || userId <= 0) return null;
-  // Match the primary leaderboard, including immediate exclusion and erasure.
-  return cachedRank(
-    `all|${userId}`,
-    () => rawGet<{ generation: number }>(`SELECT ${WITH_GENERATION} FROM user_learning_stats WHERE user_id=? AND eligible=1 AND xp>0`, userId),
-    async () => (await rawGet<{ position: number }>(
-      // s.xp>=t.xp bounds the index range to the learners at or above the viewer;
-      // every counted row already satisfies it, so the rank is unchanged.
-      `SELECT 1+(SELECT COUNT(*) FROM user_learning_stats s WHERE s.eligible=1 AND s.xp>=t.xp AND s.xp>0 AND
-        (s.xp>t.xp OR (s.xp=t.xp AND s.lessons_completed>t.lessons_completed) OR
-         (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE<t.name COLLATE NOCASE) OR
-         (s.xp=t.xp AND s.lessons_completed=t.lessons_completed AND s.name COLLATE NOCASE=t.name COLLATE NOCASE AND s.user_id<t.user_id))) AS position
-       FROM user_learning_stats t WHERE t.user_id=? AND t.eligible=1 AND t.xp>0`, userId,
-    ))?.position ?? null,
-    now,
-  );
+  return (await boardStanding(userId, "all-time", now)).rank;
 }
 
 /**
@@ -386,25 +477,14 @@ function checkedBoard(board: SeasonBoard): SeasonBoard | null {
 // rank indexes from 0032, so the board reads in index order and stops early.
 const SEASON_ROW_COLUMNS = "s.user_id AS userId, u.name, s.xp, s.lessons_completed AS lessonsCompleted, s.reached_at AS reachedAt";
 const SEASON_ORDER = "ORDER BY s.xp DESC, s.lessons_completed DESC, s.reached_at, s.user_id";
-const SEASON_AHEAD = `(s.xp > t.xp OR (s.xp = t.xp AND (s.lessons_completed > t.lessons_completed OR
-  (s.lessons_completed = t.lessons_completed AND (s.reached_at < t.reached_at OR
-  (s.reached_at = t.reached_at AND s.user_id < t.user_id))))))`;
 const SEASON_SQL = {
   course: {
     board: `SELECT ${SEASON_ROW_COLUMNS} FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
       WHERE s.season_id = ? AND s.course_id = ? AND s.xp > 0 AND u.eligible = 1 ${SEASON_ORDER} LIMIT ?`,
-    rank: `SELECT 1 + (SELECT COUNT(*) FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
-        WHERE s.season_id = t.season_id AND s.course_id = t.course_id AND s.xp >= t.xp AND s.xp > 0 AND u.eligible = 1 AND ${SEASON_AHEAD}) AS position
-      FROM user_season_course_xp t JOIN user_learning_stats tu ON tu.user_id = t.user_id
-      WHERE t.user_id = ? AND t.season_id = ? AND t.course_id = ? AND t.xp > 0 AND tu.eligible = 1`,
   },
   overall: {
     board: `SELECT ${SEASON_ROW_COLUMNS} FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
       WHERE s.season_id = ? AND s.xp > 0 AND u.eligible = 1 ${SEASON_ORDER} LIMIT ?`,
-    rank: `SELECT 1 + (SELECT COUNT(*) FROM user_season_xp s JOIN user_learning_stats u ON u.user_id = s.user_id
-        WHERE s.season_id = t.season_id AND s.xp >= t.xp AND s.xp > 0 AND u.eligible = 1 AND ${SEASON_AHEAD}) AS position
-      FROM user_season_xp t JOIN user_learning_stats tu ON tu.user_id = t.user_id
-      WHERE t.user_id = ? AND t.season_id = ? AND t.xp > 0 AND tu.eligible = 1`,
   },
 } as const;
 
@@ -419,62 +499,25 @@ export async function seasonLeaderboard(board: SeasonBoard, limit = 50): Promise
   return rows.map((row, index) => ({ ...row, position: index + 1 }));
 }
 
-/** A learner's position on one season board, counting every eligible learner; null when not on it. */
+/** A learner's season rank, 1 to BOARD_DEPTH; null when not on the board or below it. */
 export async function seasonRankForUser(userId: number, board: SeasonBoard, now = Date.now()): Promise<number | null> {
-  const checked = checkedBoard(board);
-  if (!checked || !Number.isSafeInteger(userId) || userId <= 0) return null;
-  const { seasonId, courseId } = checked;
-  return cachedRank(
-    `season|${seasonId}|${courseId ?? ""}|${userId}`,
-    () => courseId === null
-      ? rawGet<{ generation: number }>(`SELECT ${WITH_GENERATION} FROM user_season_xp s JOIN user_learning_stats u ON u.user_id=s.user_id WHERE s.user_id=? AND s.season_id=? AND s.xp>0 AND u.eligible=1`, userId, seasonId)
-      : rawGet<{ generation: number }>(`SELECT ${WITH_GENERATION} FROM user_season_course_xp s JOIN user_learning_stats u ON u.user_id=s.user_id WHERE s.user_id=? AND s.season_id=? AND s.course_id=? AND s.xp>0 AND u.eligible=1`, userId, seasonId, courseId),
-    async () => (courseId === null
-      ? await rawGet<{ position: number }>(SEASON_SQL.overall.rank, userId, seasonId)
-      : await rawGet<{ position: number }>(SEASON_SQL.course.rank, userId, seasonId, courseId))?.position ?? null,
-    now,
-  );
+  return (await boardStanding(userId, board, now)).rank;
 }
 
-/** Boards kept frozen per isolate; at most this many, oldest dropped first. */
-const SEASON_SNAPSHOT_BOARDS = 32;
-const seasonSnapshots = new Map<string, { bucket: number; rows: SeasonBoardRow[] }>();
-
 /**
- * The season board's top 20, frozen per UTC 4-hour window like the all-time
- * board (same `LEADERBOARD_REFRESH_MS` buckets), one snapshot per season and
- * course. Order and XP come from the snapshot; names and eligibility are
- * re-read on primary for just those rows, so exclusion and erasure apply
- * immediately. Per isolate, like `leaderboardSnapshot`.
+ * A season board's first LEADERBOARD_TOP from its stored snapshot (rebuilt
+ * hourly, kept clear of hidden, erased and renamed learners by 0040's
+ * triggers); empty for an unknown season or course.
  */
 export async function seasonLeaderboardSnapshot(board: SeasonBoard, now = Date.now()) {
-  const bucket = Math.floor(now / LEADERBOARD_REFRESH_MS);
-  const timing = {
-    updatedAt: bucket * LEADERBOARD_REFRESH_MS,
-    nextRefreshAt: (bucket + 1) * LEADERBOARD_REFRESH_MS,
-    msUntilRefresh: (bucket + 1) * LEADERBOARD_REFRESH_MS - now,
-  };
   const checked = checkedBoard(board);
-  if (!checked) return { rows: [] as SeasonBoardRow[], ...timing };
-  const key = `${checked.seasonId}|${checked.courseId ?? "*"}`;
-  let snapshot = seasonSnapshots.get(key);
-  if (snapshot?.bucket !== bucket) {
-    snapshot = { bucket, rows: await seasonLeaderboard(checked, LEADERBOARD_TOP) };
-    seasonSnapshots.delete(key);
-    seasonSnapshots.set(key, snapshot);
-    while (seasonSnapshots.size > SEASON_SNAPSHOT_BOARDS) seasonSnapshots.delete(seasonSnapshots.keys().next().value!);
-  }
-  const { rows } = snapshot;
-  const live = rows.length
-    ? await rawAll<{ userId: number; name: string }>(
-        `SELECT user_id AS userId, name FROM user_learning_stats WHERE eligible=1 AND user_id IN (${rows.map(() => "?").join(",")})`,
-        ...rows.map((row) => row.userId))
-    : [];
-  const names = new Map(live.map((row) => [row.userId, row.name] as const));
-  return {
-    rows: rows.filter((row) => names.has(row.userId)).map((row) => ({ ...row, name: names.get(row.userId)! })),
-    ...timing,
-  };
+  if (!checked) return { rows: [] as SeasonBoardRow[], ...boardTiming(undefined, now) };
+  const stored = await storedBoard(targetKey(checked), Math.floor(now / LEADERBOARD_REFRESH_MS));
+  const rows: SeasonBoardRow[] = [...((stored?.entries ?? []) as SeasonEntry[])]
+    .sort(seasonOrder)
+    .slice(0, LEADERBOARD_TOP)
+    .map((row, index) => ({ ...row, position: index + 1 }));
+  return { rows, ...boardTiming(stored?.builtAt, now) };
 }
 
 /**

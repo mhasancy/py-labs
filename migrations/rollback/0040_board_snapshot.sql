@@ -1,0 +1,12 @@
+-- Rollback companion for 0040.
+--
+-- 0040 is expand only: a table of derived leaderboard snapshots and three
+-- triggers that keep them clear of hidden, erased and renamed learners. Older
+-- code ignores both, so leave them installed during a Worker rollback. No
+-- learner data lives only here: every snapshot is rebuilt from the summaries.
+-- To remove them after rolling every deployment back:
+--
+-- DROP TRIGGER IF EXISTS board_snapshot_leave;
+-- DROP TRIGGER IF EXISTS board_snapshot_erasure;
+-- DROP TRIGGER IF EXISTS board_snapshot_rename;
+-- DROP TABLE IF EXISTS board_snapshot;

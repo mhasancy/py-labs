@@ -289,7 +289,24 @@ describe("season leaderboards", () => {
     expect(await analytics.seasonRankForUser(ids[24], board)).toBe(24);
   });
 
-  it("freezes the top 20 per 4-hour window, with live names, exclusion and erasure", async () => {
+  it("gives no rank number below the stored 100, even after a removal shortens the list", async () => {
+    const season = S(2032, 1);
+    const board = { seasonId: season.id, courseId: IN_DEPTH };
+    const ids = Array.from({ length: 102 }, () => addUser());
+    for (const [index, id] of ids.entries()) await award(id, 300 - index, season.at);
+    const now = Date.UTC(2032, 2, 1, 9);
+    expect(await analytics.seasonRankForUser(ids[99], board, now)).toBe(100);
+    expect(await analytics.boardStanding(ids[101], board, now)).toEqual({ rank: null, xp: 199, toTop: 3 });
+    db.prepare("UPDATE user_learning_stats SET included = 0 WHERE user_id = ?").run(ids[0]);
+    // The stored list is 99 long now, but learners below it still exist.
+    expect(await analytics.seasonRankForUser(ids[99], board, now)).toBe(99);
+    expect(await analytics.seasonRankForUser(ids[101], board, now)).toBeNull();
+    // A learner who climbs past a stored learner is placed at once.
+    await award(ids[101], 52, season.at + 1);
+    expect(await analytics.seasonRankForUser(ids[101], board, now)).toBe(50);
+  });
+
+  it("stores each board per hour, with renames, exclusion and erasure applied to it at once", async () => {
     const season = S(2031, 2);
     const board = { seasonId: season.id, courseId: IN_DEPTH };
     const ids = Array.from({ length: 22 }, () => addUser());
@@ -298,17 +315,19 @@ describe("season leaderboards", () => {
 
     const first = await analytics.seasonLeaderboardSnapshot(board, now);
     expect(first.rows).toHaveLength(analytics.LEADERBOARD_TOP);
-    expect(first.updatedAt).toBe(Date.UTC(2031, 5, 1, 8));
-    expect(first.nextRefreshAt - first.updatedAt).toBe(analytics.LEADERBOARD_REFRESH_MS);
-    expect(first.msUntilRefresh).toBe(Date.UTC(2031, 5, 1, 12) - now);
+    expect(first.updatedAt).toBe(Date.UTC(2031, 5, 1, 9));
+    expect(first.nextRefreshAt).toBe(Date.UTC(2031, 5, 1, 10));
+    expect(first.msUntilRefresh).toBe(Date.UTC(2031, 5, 1, 10) - now);
 
-    // A new award inside the window does not reorder the frozen board.
+    // A new award inside the hour does not reorder the stored board; the triggers edit it in place.
     await award(ids[21], 1000, season.at + 1);
     db.prepare("UPDATE user_learning_stats SET name = 'Renamed' WHERE user_id = ?").run(ids[1]);
     db.prepare("UPDATE user_learning_stats SET included = 0 WHERE user_id = ?").run(ids[2]);
     await users.deleteUser(ids[3]);
     const same = await analytics.seasonLeaderboardSnapshot(board, now + 60_000);
-    expect(same.rows.map((row) => row.userId)).toEqual(first.rows.map((row) => row.userId).filter((id) => id !== ids[2] && id !== ids[3]));
+    // The board stores 100 deep, so learners below move up into the shown 20.
+    expect(same.rows.map((row) => row.userId)).toEqual(ids.filter((id) => id !== ids[2] && id !== ids[3]).slice(0, analytics.LEADERBOARD_TOP));
+    expect(same.rows.find((row) => row.userId === ids[21])?.xp).toBe(179);
     expect(same.rows.find((row) => row.userId === ids[1])?.name).toBe("Renamed");
 
     // The next window reads the board again.

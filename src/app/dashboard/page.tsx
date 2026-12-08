@@ -17,9 +17,10 @@ import { finalTargetId } from "@/lib/courses";
 import { CERTIFICATES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import {
+  BOARD_DEPTH,
+  boardStanding,
   dailyGoalProgress,
   progressSnapshot,
-  seasonRankForUser,
 } from "@/db/queries/analytics";
 import { LevelMeter } from "@/components/xp/level-meter";
 import { levelForXp } from "@/lib/xp/levels";
@@ -47,9 +48,9 @@ export default async function DashboardPage() {
   if (!user) redirect(await signInPath("/dashboard"));
 
   const season = currentSeason();
-  const [progress, seasonRank, dailyGoal, reviews, providers, securityQuestions] = await Promise.all([
+  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions] = await Promise.all([
     progressSnapshot(user.id),
-    seasonRankForUser(user.id, { seasonId: season.id, courseId: null }),
+    boardStanding(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id),
     reviewStats(user.id),
     linkedProviders(user.id),
@@ -97,8 +98,12 @@ export default async function DashboardPage() {
     { label: "Lifetime XP", value: progress.xp.toLocaleString(), hint: `Level ${levelForXp(progress.xp)}` },
     {
       label: "Season rank",
-      value: seasonRank ? `#${seasonRank.toLocaleString()}` : "-",
-      hint: seasonRank ? `${season.year} Season ${season.index}, all courses` : "Earn XP this season to rank",
+      value: seasonStanding.rank ? `#${seasonStanding.rank.toLocaleString()}` : seasonStanding.toTop ? `Below #${BOARD_DEPTH}` : "-",
+      hint: seasonStanding.rank
+        ? `${season.year} Season ${season.index}, all courses`
+        : seasonStanding.toTop
+          ? `${seasonStanding.toTop.toLocaleString()} XP to reach the top ${BOARD_DEPTH}`
+          : "Earn XP this season to rank",
     },
     { label: "Current streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}`, hint: "Consecutive active days" },
     { label: "Lessons complete", value: `${completedLessons}/${STATS.lessons}` },

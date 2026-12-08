@@ -28,9 +28,10 @@ describe("analytics domain summary contracts", () => {
       const now = Date.now();
       const frozen = await analytics.leaderboardSnapshot(now);
       expect(frozen.rows.some((row) => row.userId === 6)).toBe(true);
-      expect(frozen.nextRefreshAt - frozen.updatedAt).toBe(analytics.LEADERBOARD_REFRESH_MS);
+      expect(frozen.updatedAt).toBeLessThanOrEqual(now);
+      expect(frozen.nextRefreshAt % analytics.LEADERBOARD_REFRESH_MS).toBe(0);
       await users.deleteUser(6);
-      // Same 4-hour window: frozen order is reused but erasure applies immediately.
+      // Same hour: the stored board is reused, and erasure removed the learner from it.
       expect((await analytics.leaderboardSnapshot(now)).rows.some((row) => row.userId === 6)).toBe(false);
       expect((await analytics.leaderboard()).some((row) => row.userId === 6)).toBe(false);
       expect(await analytics.rankForUser(6)).toBeNull();
@@ -105,7 +106,7 @@ describe("analytics domain summary contracts", () => {
     const many = Array.from({ length: 250 }, (_, index) => `bulk-${index}`);
     expect((await analytics.progressFor(5, { lessonIds: many, exerciseIds: many })).lessons).toEqual({});
   });
-  it("keeps a viewer's rank for the board window but re-reads eligibility on every visit (Phase 8, S13)", async () => {
+  it("ranks a viewer from one stored row per board and their own row, never counting learners ahead (Phase 8, S13)", async () => {
     const client = await import("@/db/client");
     const { currentSeason } = await import("@/lib/xp/seasons");
     await learning.markLessonViewed(4, "what-is-python", true);
@@ -116,17 +117,20 @@ describe("analytics domain summary contracts", () => {
     const season = await analytics.seasonRankForUser(4, board, window);
     expect(first).not.toBeNull();
     expect(season).not.toBeNull();
+    const all = vi.spyOn(client, "rawAll");
     const get = vi.spyOn(client, "rawGet");
     try {
-      // A repeat visit in the same window: one eligibility read per board, no count.
+      // A later visit in the same hour: per board, the stored row and the viewer's row; no rebuild, no count.
       expect(await analytics.rankForUser(4, window + 60_000)).toBe(first);
       expect(await analytics.seasonRankForUser(4, board, window + 60_000)).toBe(season);
-      expect(get).toHaveBeenCalledTimes(2);
+      expect(get).toHaveBeenCalledTimes(4);
+      expect(all).not.toHaveBeenCalled();
       expect(get.mock.calls.every(([sql]) => !String(sql).includes("COUNT("))).toBe(true);
     } finally {
+      all.mockRestore();
       get.mockRestore();
     }
-    // Deactivation hides the rank at once and drops the cached number.
+    // Deactivation hides the rank at once; coming back places the learner live again.
     fixture.sqlite.prepare("UPDATE users SET active=0 WHERE id=4").run();
     expect(await analytics.rankForUser(4, window + 120_000)).toBeNull();
     expect(await analytics.seasonRankForUser(4, board, window + 120_000)).toBeNull();
