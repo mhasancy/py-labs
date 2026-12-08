@@ -5,7 +5,7 @@ import { notes, achievements } from "@/db/schema";
 import type { ProgressSnapshot, QuizAttempt } from "@/lib/scoring";
 import { and, eq, desc } from "drizzle-orm";
 import { assessmentReviewStats } from "@/lib/assessment";
-import { ACHIEVEMENTS, ACHIEVEMENT_STATS, badgeReads, bestFinalRatio } from "@/lib/achievements";
+import { ACHIEVEMENTS, ACHIEVEMENT_STATS, RETIRED_ACHIEVEMENTS, badgeReads, bestFinalRatio } from "@/lib/achievements";
 import type { AchievementStats } from "@/lib/achievements";
 import { MODULES } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
@@ -268,6 +268,9 @@ export async function syncAchievementsFor(userId: number, moved: readonly StatKe
   return insertEarned(userId, open.filter((achievement) => achievement.earned(stats)).map((achievement) => achievement.code));
 }
 
+/** Every earnable badge, plus each retired badge this learner already holds. */
 export async function achievementStatsFor(userId: number) {
-  return { earned: await listAchievements(userId), all: ACHIEVEMENTS };
+  const earned = await listAchievements(userId);
+  const held = new Set(earned.map((row) => row.code));
+  return { earned, all: [...ACHIEVEMENTS, ...RETIRED_ACHIEVEMENTS.filter((achievement) => held.has(achievement.code))] };
 }

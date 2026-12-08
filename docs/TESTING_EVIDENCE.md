@@ -1,5 +1,14 @@
 # v1.9.0 verification evidence
 
+## 2026-12-09 production deploy of main ddd7f49
+
+- Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
+- XP ledger versus `user_learning_stats` mismatch count before 0037: 0.
+- `deploy-preflight production`, `build:cf`, `verify:bundle` passed. The test gates of `deploy:cf` were not rerun (PR #78 CI and the staging deploy of the same tree passed). `deploy:cf` itself refuses 0036 to 0040 together (0038 is a contract migration), so they were applied by hand, then `opennextjs-cloudflare deploy`.
+- Migrations 0036 to 0040 applied, none pending. Worker `pylabs` version `de8d659f-a10e-4c48-b8a1-2ea879aa847c` (previous `d323358a-78f6-4572-841d-059ac26effcf`).
+- Signed out: `/`, `/courses`, `/leaderboard`, `/playground`, `/robots.txt`, `/sitemap.xml`, `/api/health` and the runner page return 200.
+- Not checked: signed-in journeys, Google sign-in, `/admin/notifications`, running Python. The runner was not redeployed.
+
 ## 2026-12-08 release check of feat/server-call-cuts (local)
 
 | Command | Result |

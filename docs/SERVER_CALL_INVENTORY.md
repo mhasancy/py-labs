@@ -13,6 +13,7 @@ What each page, action and job asks of the server, for a guest and for a signed-
 - [x] Measure CPU per route and action against the 10 ms Workers Free limit (production request log).
 - [x] Check every costly row against the code and write ranked suggestions; correct the admin layout storage figure.
 - [x] Make suggestions 3, 4, 5, 6 and 8 (owner, 2026-12-08; 7 skipped, 1 waits for production approval) and update the affected rows.
+- [x] Stop logging Playground Runs for signed-in learners too and retire Tinkerer; stay on Workers Free (owner, 2026-12-09).
 
 ## How to read the numbers
 
@@ -133,7 +134,7 @@ Add the shared cost above. "Guest" assumes no session cookie.
 | `/leaderboard?season=<closed>` | archive board 1 q (about 20 R) + `closedSeasons` | + archive rank 1 q + season XP 1 q, about 2 R |
 | `/dashboard` | redirect to sign-in, 0 | `progressSnapshot` 5 q (35 R), season standing 2 q (3 R), daily goal 1 q (1 R; the goal comes from the session's users row), `reviewStats` 1 q (1 R per card), providers 1 q, security questions 1 q, then streamed heatmap 1 q (6 R, P) and recent quizzes 1 q (4 R, P): about 13 q, 50 R + 1 R per review card |
 | `/xp` | sign-in prompt, 0 | streak 1 q (3 R), all-time standing 2 q, season standing 2 q, season badges 1 q (2 R), XP history 1 q (9 R), XP by source 1 q (2 R): 8 q, about 25 R |
-| `/achievements` | sign-in prompt, 0 | all badge stats: 4 snapshot parts (34 R) + `reviewStats` (1 R per card) + Playground count 1 R + note count 1 R, then the badge INSERT (18 R, 1 W per new badge, P) and the earned list 1 q: about 10 q, 55 R + 1 R per card |
+| `/achievements` | sign-in prompt, 0 | all badge stats: 4 snapshot parts (34 R) + `reviewStats` (1 R per card) + note count 1 R (no Playground count: Tinkerer is retired), then the badge INSERT (18 R, 1 W per new badge, P) and the earned list 1 q: about 10 q, 55 R + 1 R per card |
 | `/review` | redirect to sign-in, 0 | `reviewStats` + `dueAssessmentReviews`: 2 q, about 1 R per card plus 1 R per due card read (E) |
 | `/notes` | redirect, 0 | note list: 1 q, 1 R per note |
 | `/files` | redirect, 0 | outgoing shares (34 R, P), own files (13 R, P), files shared with me (1 R, P), bytes used (1 R), upload admission (3 R): 5 q, about 50 R. For the admin, files shared with me reads 693 R (P). |
@@ -168,7 +169,7 @@ Every action request pays the session lookup again (1 q, about 1 R, possibly the
 | `getMyNote` | Signed in, opening the notes dock | 1 q, at most 1 R (P). No rate limit. | - |
 | `updateNote` | Signed in, Save in the dock | account limit + insert (S 8 R, 3 W) or update (E 1 R, 2 W); a new note adds the note-badge check (2 q) | Revalidates `/notes` |
 | `updateDailyGoal` | Signed in | account limit + users UPDATE (E 1 R, 3 W) | Revalidates `/dashboard`, `/account` |
-| `logPlaygroundRun` | Signed in only, each Run (guests send nothing) | activity insert (P 6 R, 5 W) + run count 1 R; badge check at run-count targets only. Limits on the edge. | - |
+| Playground Run | Nobody (removed 2026-12-09) | 0: a Run sends no request to the app. Production `main` still posts `logPlaygroundRun` (activity insert P 6 R, 5 W, plus run count 1 R) for every Run. | Runner Worker only |
 | `savePlaygroundFile` | Signed in, Save or Ctrl+S (no autosave) | name lookup or file row, reservation (P 38 R, 18 W), finalize (P 19 R, 11 W) and ledger rows: about 6 to 8 q, 70 R, 35 W | 1 R2 PUT (Class A); old version queued for cleanup |
 | `loadPlaygroundFile` | Signed in, Open a file | as `/playground?file=` above | 1 R2 GET (Class B) |
 | `listPlaygroundFiles` | Signed in, Open dialog | 1 q, 1 R per own file | - |
@@ -244,7 +245,7 @@ Workers Free allows 10 ms of CPU per HTTP request and per Cron Trigger. Waiting 
 | Hourly cron (maintenance) | 241 to 252 p50, max 427, 75 runs | all 75 | none |
 | Under 10 ms | favicon and scanner fast paths 0 to 1, warm old-URL 308 handlers (`/practice/*`) 3 to 6 | - | - |
 
-Why Playground is the one that fails: every Run posts a Server Action costing 10 to 24 ms, and a learner running code again and again keeps one isolate over the limit, so its requests are cut at exactly 10 ms (all 22 at 10 to 12 ms CPU, 11 to 18 ms wall). This branch stops guest Run posts; signed-in Runs still post. A Next page render or Server Action rarely fits in 10 ms; only plain route handlers that render nothing (the 308 redirects) do. Workers Paid sets the limit to 30 s of CPU by default.
+Why Playground is the one that fails: every Run posts a Server Action costing 10 to 24 ms, and a learner running code again and again keeps one isolate over the limit, so its requests are cut at exactly 10 ms (all 22 at 10 to 12 ms CPU, 11 to 18 ms wall). This branch stops every Run post, guest and signed-in (owner, 2026-12-09); `POST /playground` is now only Save, Open and the file list. The owner chose to stay on Workers Free and accept the remaining terminations: the 10 page loads of the 32, and any saves among the 22 `POST /playground` (the log does not say which action each was). A Next page render or Server Action rarely fits in 10 ms; only plain route handlers that render nothing (the 308 redirects) do. Workers Paid sets the limit to 30 s of CPU by default.
 
 ## Findings, largest first
 
@@ -265,7 +266,7 @@ Weekly figures are production (P, 7 days), against the app database's 196,243 R 
 | # | Change | Saves | Effort, and who decides |
 | --- | --- | --- | --- |
 | 1 | Deploy this branch to production, then delete the `pylabs-tail-logger` Worker and the `pylabs-logs` D1 (export `req_log` first if the CPU evidence should be kept). | About 146,000 W and 25,700 Worker requests a week (167,104 W in 8 days), plus this branch's removals above (about 57,000 R and 4,600 W a week). | Operator. Deleting the database cannot be undone. |
-| 2 | Move the account to Workers Paid. | Ends the `exceededCpu` terminations on every route at once (32 in 3 days of the request log, 953 `exceededResources` in 7 days). No Next page render or Server Action reliably fits 10 ms, so no code change gets the site under the Free limit. | Owner, no code. The only code option for Playground alone is posting Run logs in batches, which changes the AGENTS.md rule that accounting fires once per started logical Run. |
+| 2 | Move the account to Workers Paid. | Ends the `exceededCpu` terminations on every route at once (32 in 3 days of the request log, 953 `exceededResources` in 7 days). No Next page render or Server Action reliably fits 10 ms, so no code change gets the site under the Free limit. | Owner, no code. Not taken (2026-12-09): the owner stays on Workers Free, accepts the remaining terminations, and removed the per-Run log instead. |
 | 3 | Done on this branch (POST form). Stop crawlers on `GET /api/auth/google`. A WAF custom rule that blocks `cf.client.bot` on that path stops verified crawlers; making the Google button a POST form stops every crawler. | 1,428 of the week's 1,960 rate-limit UPSERTs (P 2 W each): about 2,900 W a week, 18% of app writes. | Small. The WAF rule is dashboard only; the POST form changes the start route and the button. |
 | 4 | Done on this branch, with a per-card `json_extract(?, '$."<lesson id>"')` revision check instead of a join (1 R per card, and the due list keeps its `(user_id, due_at)` index). First idea: put `json_each` outside in `assessmentReviewStats` and `dueAssessmentReviews` (`FROM json_each(?) c CROSS JOIN review_items r ON r.user_id=? AND r.lesson_id=c.key AND r.curriculum_revision=c.value`), the pattern quiz submit already uses on this branch. Each lesson becomes one seek on `review_stable_question (user_id, lesson_id, question_id)`. | 43 runs a week at 298 R (12,814 R, 6.5% of app reads) drop to about 60 R plus one per card (E): about 11,000 R a week. The 104-card learner goes from 6,345 R to about 165 R (E). | Small, `src/lib/assessment.ts` only. Check the plan on D1 before merging. |
 | 5 | Done on this branch. Give a plain lesson view its own upsert that sets only `viewed_at`, and keep the `CASE` form for `completed === false`. Then the 0031 `learning_lesson_update` and 0015 `summary_target_lesson_update` triggers stop firing on views; `summary_day_lesson_view` still feeds the streak. | 12 W to about 3 W per view (E): about 540 W a week at 60 views, growing with learners. | Small, `markLessonViewed` in `src/db/queries/learning.ts`, no migration. |
