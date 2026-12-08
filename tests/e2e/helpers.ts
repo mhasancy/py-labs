@@ -1,6 +1,15 @@
 import { readFileSync } from "node:fs";
 import { expect, type Cookie, type Page } from "@playwright/test";
+import { moduleForLesson } from "../../src/content";
+import { lessonPages } from "../../src/lib/course-url";
 import { correctLineOrder, correctMatches, isChoiceKind, publicQuestion, type QuizQuestion } from "../../src/lib/quiz-kinds";
+
+/** Read, Lab and Quiz paths of a lesson, built the way the app builds them. */
+export function pagesOf(lessonId: string) {
+  const courseModule = moduleForLesson(lessonId);
+  if (!courseModule) throw new Error(`No module holds lesson ${lessonId}`);
+  return lessonPages(courseModule.course, courseModule.id, lessonId);
+}
 
 export const ADMIN = {
   username: process.env.ADMIN_USERNAME ?? "operator",

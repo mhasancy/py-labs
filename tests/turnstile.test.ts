@@ -89,7 +89,7 @@ describe("Turnstile CSP reaches pages visitors navigate from", () => {
     const { middleware } = await import("../src/middleware");
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.example");
     vi.stubEnv("TURNSTILE_SITE_KEY", KEY);
-    for (const path of ["/", "/course", "/signin"]) {
+    for (const path of ["/", "/courses", "/signin"]) {
       const csp = middleware(new NextRequest(`https://app.example${path}`)).headers.get("content-security-policy") ?? "";
       // A configured runner origin may also be listed, so match within the directive.
       expect(csp.match(/frame-src [^;]*/)?.[0], path).toContain("https://challenges.cloudflare.com");

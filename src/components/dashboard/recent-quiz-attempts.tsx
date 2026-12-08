@@ -3,6 +3,7 @@ import { getLesson, getModule } from "@/content";
 import { recentQuizAttempts } from "@/db/queries/analytics";
 import { finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { formatDateTime } from "@/lib/date";
+import { pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
 import { BookOpen, BookOpenCheck, Layers3, RotateCcw, Trophy } from "lucide-react";
 
 const percent = (part: number, total: number) =>
@@ -24,13 +25,13 @@ function scopeMeta(scope: string, targetId: string) {
     return {
       Icon: Layers3,
       label: "Module exam",
-      retake: `/exam/module/${targetId}`,
+      retake: pathForModuleExam(targetId),
     };
   }
   return {
     Icon: BookOpen,
     label: "Lesson quiz",
-    retake: `/quiz/${targetId}`,
+    retake: pathForLessonQuiz(targetId),
   };
 }
 

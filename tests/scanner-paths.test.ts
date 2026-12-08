@@ -24,7 +24,7 @@ describe("isScannerPath", () => {
   });
   it.each([
     "/", "/signin", "/signup", "/forgot", "/account", "/dashboard", "/admin",
-    "/course", "/lesson/input-output", "/files",
+    "/course", "/lesson/input-output", "/courses/python-foundations/basics/input-output", "/guide", "/files",
     "/.well-known/security.txt", "/robots.txt", "/sitemap.xml",
     "/apple-icon.svg", "/favicon.ico",
     "/api/auth/google", "/api/auth/google/callback",

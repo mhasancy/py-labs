@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
 import { QUIZ_COMPLETED_LESSONS } from "../../src/lib/lesson-completion-rules";
 import { FULL_LESSONS } from "../helpers/lessons";
-import { GOOD_PASSWORD, answerQuestion, signUp, studyLesson, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, answerQuestion, pagesOf, signUp, studyLesson, uniqueUsername } from "./helpers";
 
 const PYTHON_TIMEOUT = 180_000;
 
@@ -16,10 +16,10 @@ async function completeModule(page: Page, moduleId: string): Promise<void> {
   for (const meta of getModule(moduleId)!.lessons) {
     const lesson = FULL_LESSONS.find((item) => item.id === meta.id)!;
     if (!QUIZ_COMPLETED_LESSONS.has(lesson.id)) {
-      await page.goto(`/lesson/${lesson.id}`);
+      await page.goto(pagesOf(lesson.id).read);
       await studyLesson(page);
     }
-    await page.goto(`/quiz/${lesson.id}`);
+    await page.goto(pagesOf(lesson.id).quiz);
     await page.getByTestId("button-start-quiz").click();
     for (let index = 0; index < lesson.quiz.length; index++) {
       await answerQuestion(page, lesson.quiz[index], true);
@@ -39,10 +39,10 @@ test("the Lab is discoverable and grouped by every curriculum module", async ({
     await page.getByTestId("link-lab").click();
   } else {
     await page.getByTestId("button-menu").click();
-    await page.getByTestId("menu-panel").getByRole("link", { name: "Lab", exact: true }).click();
+    await page.getByTestId("menu-panel").getByRole("link", { name: "Labs", exact: true }).click();
   }
 
-  await expect(page).toHaveURL(/\/lab$/);
+  await expect(page).toHaveURL(/\/labs$/);
   await expect(
     page.getByRole("heading", { name: "Learn Python by writing Python" }),
   ).toBeVisible();
@@ -60,34 +60,51 @@ test("the Lab is discoverable and grouped by every curriculum module", async ({
 
 test("old Practice addresses land on the Lab", async ({ page }) => {
   await page.goto("/practice");
-  await expect(page).toHaveURL(/\/lab$/);
+  await expect(page).toHaveURL(/\/labs$/);
   await page.goto("/practice/basics");
-  await expect(page).toHaveURL(/\/lab\/module\/basics$/);
+  await expect(page).toHaveURL(/\/labs\/python-foundations\/basics$/);
+});
+
+test("old singular Lab addresses land on the section-first Lab pages", async ({ page }) => {
+  await page.goto("/lab");
+  await expect(page).toHaveURL(/\/labs$/);
+  await page.goto("/lab/module/basics");
+  await expect(page).toHaveURL(/\/labs\/python-foundations\/basics$/);
+  await page.goto("/lab/for-loop");
+  await expect(page).toHaveURL(/\/labs\/python-foundations\/flow\/for-loop$/);
 });
 
 test("guests are asked to sign in on the Lab hub and on module labs", async ({ page }) => {
-  await page.goto("/lab");
+  await page.goto("/labs");
   await expect(page.getByRole("heading", { name: "Sign in to use the Lab" })).toBeVisible();
   await expect(page.getByText("Every editor and check works now")).toHaveCount(0);
 
-  await page.goto("/module/basics");
+  // Labs live only in the Lab section: the module page links there and hosts none.
+  await page.goto("/courses/python-foundations/basics");
+  await expect(page.getByTestId("exercise-collection")).toHaveCount(0);
+  await expect(page.getByTestId("button-lab")).toHaveAttribute("href", "/labs/python-foundations/basics");
+
+  await page.goto("/labs/python-foundations/basics");
   const labs = page.getByTestId("exercise-collection");
   await expect(labs).toContainText("The Lab needs an account.");
   await expect(labs).not.toContainText("this visit");
   await expect(labs.getByTestId("exercise-signin").first()).toBeVisible();
-  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute("href", `/signin?next=${encodeURIComponent("/module/basics")}`);
+  await expect(labs.getByRole("link", { name: "Sign in" }).first()).toHaveAttribute(
+    "href",
+    `/signin?next=${encodeURIComponent("/labs/python-foundations/basics")}`,
+  );
 });
 
 test("a module Lab is open to any signed-in learner from the start", async ({
   page,
 }) => {
   // A guest is asked to sign in and is brought back here afterwards.
-  await page.goto("/lab/module/basics");
+  await page.goto("/labs/python-foundations/basics");
   const signin = page.getByTestId("lab-signin");
   await expect(signin).toContainText("Sign in to use this Lab");
   await expect(signin.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute(
     "href",
-    `/signin?next=${encodeURIComponent("/lab/module/basics")}`,
+    `/signin?next=${encodeURIComponent("/labs/python-foundations/basics")}`,
   );
   // Topic reading stays open to everyone.
   const reading = page.getByTestId("further-reading").first();
@@ -96,22 +113,22 @@ test("a module Lab is open to any signed-in learner from the start", async ({
 
   // A new learner gets the drills at once: there is no progression lock.
   await signUp(page, uniqueUsername("drills"), GOOD_PASSWORD);
-  await page.goto("/lab/module/basics");
+  await page.goto("/labs/python-foundations/basics");
   await expect(page.getByTestId("lab-signin")).toHaveCount(0);
   await expect(page.locator("[data-exercise-id]").first()).toBeVisible();
 
-  await page.goto("/module/basics");
+  await page.goto("/courses/python-foundations/basics");
   await expect(page.getByTestId("labs-locked")).toHaveCount(0);
 });
 
-test("a module lab pass is saved and shared with the module page", async ({
+test("a module lab pass is saved and shown when the module Lab is opened again", async ({
   page,
 }) => {
   test.setTimeout(PYTHON_TIMEOUT + 240_000);
   await page.clock.install();
   await signUp(page, uniqueUsername("practice"), GOOD_PASSWORD);
   await completeModule(page, "basics");
-  await page.goto("/lab/module/basics");
+  await page.goto("/labs/python-foundations/basics");
   await expect(page.getByTestId("lab-signin")).toHaveCount(0);
 
   const lab = page.locator("#exercise-practice-basics-lab-hello");
@@ -139,7 +156,7 @@ test("a module lab pass is saved and shared with the module page", async ({
     timeout: PYTHON_TIMEOUT,
   });
 
-  await page.goto("/module/basics#coding-practice");
+  await page.goto("/labs/python-foundations/basics#coding-practice");
   await expect(
     page.locator("#exercise-practice-basics-lab-hello"),
   ).toContainText("Practice complete");

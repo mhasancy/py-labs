@@ -23,6 +23,26 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-07: Section-first URLs, Labs only in the Lab section, Docs becomes Guide (plan phases 0 and 1)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/section-urls`.
+- **Goal:** Owner asked to carry out phases 0 and 1 of `docs/NAVIGATION_AND_CLEANUP_PLAN.md`: readable addresses that start with their section and name the course, Labs only in the Lab section, lesson-wise Read, Lab and Quiz pages, and `/docs` renamed to `/guide`.
+- **Task list:**
+  - [x] Phase 0: branch from the plan commit.
+  - [x] Pure builders in `src/lib/course-url.ts`, slug helpers in `src/lib/lesson-url.ts`, server lookups and resolvers in `src/lib/routes.ts`.
+  - [x] Move pages to `/courses/[course]/[module]/[lesson]`, `/labs/...`, `/quizzes/...`, `/cheatsheets/[course]/[module]`, `/certificates/[course]` and `/guide`.
+  - [x] 308 route handlers in every old folder (`src/lib/legacy-routes.ts`); `/docs` to `/guide` in `next.config.ts`; the merged-lesson list there removed.
+  - [x] Module page hosts no Lab and links its module Lab and quizzes; module Lab page lists the module's lesson Labs; `LessonSwitch` joins Read, Lab and Quiz.
+  - [x] Shared `LabHub` and `QuizHub` for the all-courses, per-course and per-module hubs.
+  - [x] Every in-app link, nav item, sitemap entry, revalidated path, noindex rule, error route class and refresh path moved to the new addresses.
+  - [x] Unit, e2e and verification tests and the UI audit script moved to the new addresses; new `tests/routes.test.ts` and `tests/legacy-paths.test.ts`.
+  - [x] README, ARCHITECTURE, SYSTEM_DESIGN, CONTENT_AND_LEARNING_ENGINE and AGENTS.md (new "URLs" section) updated; plan checklist ticked.
+- **Files changed:** `src/lib/{course-url,lesson-url,routes,legacy-routes,learning-refresh,flow,seo,error-reporting,lesson-completion,lab-tasks}.ts`, the moved pages under `src/app/{courses,labs,quizzes,cheatsheets,certificates,guide}`, route handlers under `src/app/{lesson,module,quiz,exam,lab,course,cheatsheet,certificate}`, `src/components/{lesson-switch,lab/lab-hub,quizzes/quiz-hub,guide-client}.tsx` and the components that link to lessons, `src/components/shell/*`, `src/app/{page,sitemap,dashboard/page,notes/page}.tsx`, `next.config.ts`, the tests named in the evidence, `script/ui-audit.mjs`, the docs above.
+- **Rationale:** Course ids keep `-v1` in storage and only the URL drops it, so XP keys, quiz targets and certificates are untouched. Old URLs are per-folder route handlers that run only when asked for, instead of a `next.config` list matched on every request. Client components get hrefs as props or read `usePathname()`, so no curriculum reaches the browser bundle. Hubs are shared components because a page file cannot export one.
+- **Risks:** Not run in a browser or a Next server: a handler, a route group (`(hub)`, `(index)`) or a `generateStaticParams` set could still misbehave in the build or on Workers. Search engines and bookmarks see one 308 hop. Notes still sit on the lesson page until phase 7.
+- **Rollback:** Revert the branch's Phase 1 commit; no migration or stored data changed.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-07 section-first URLs](TESTING_EVIDENCE.md#2026-12-07-section-first-urls-phase-1-local-checks-only).
+
 ## 2026-12-07: Plan for navigation, sessions, messages and notes
 
 - **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.

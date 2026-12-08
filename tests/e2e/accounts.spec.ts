@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { LESSONS } from "../../src/content";
-import { lessonHref } from "../../src/lib/lesson-url";
 import {
   fillFullName,
   GOOD_PASSWORD,
+  pagesOf,
   requestRecoveryCode,
   savePhone,
   signIn,
@@ -76,7 +76,7 @@ test("a new ID needs only a username, a name and a password", async ({
   } else {
     await page.getByTestId("button-menu").click();
     const menu = page.getByTestId("menu-panel");
-    for (const name of ["Courses", "Lab", "Quiz", "Files"]) {
+    for (const name of ["Courses", "Labs", "Quizzes", "Files"]) {
       await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
     }
   }
@@ -85,7 +85,7 @@ test("a new ID needs only a username, a name and a password", async ({
   const upNext = page.getByTestId("button-up-next");
   // A learner with no progress is pointed at the first lesson of the course.
   await expect(upNext).toContainText(LESSONS[0].title);
-  await expect(upNext).toHaveAttribute("href", lessonHref(LESSONS[0].id));
+  await expect(upNext).toHaveAttribute("href", pagesOf(LESSONS[0].id).read);
 });
 
 test("a username cannot be claimed twice, in any case", async ({ page }) => {

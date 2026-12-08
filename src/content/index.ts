@@ -5,7 +5,7 @@
  */
 import bundle from "./bundle.json";
 import { LESSON_LOADERS } from "./lesson-loaders";
-import { lessonHref } from "../lib/lesson-url";
+import { cheatSheetHref, lessonHref } from "../lib/course-url";
 import type {
   CheatSheet,
   Course,
@@ -228,7 +228,7 @@ function getSearchDocs(): Promise<SearchDoc[]> {
       ...lessons.map(({ id, title, subtitle, text }) => ({
         kind: "lesson" as const,
         id,
-        href: lessonHref(id),
+        href: moduleOfLesson.has(id) ? lessonHref(moduleOfLesson.get(id)!.course, moduleOfLesson.get(id)!.id, id) : "/courses",
         title,
         subtitle,
         ...searchable(title, [text]),
@@ -246,7 +246,7 @@ function getSearchDocs(): Promise<SearchDoc[]> {
       ...CHEATSHEETS.map((sheet) => ({
         kind: "cheatsheet" as const,
         id: sheet.moduleId,
-        href: `/cheatsheet/${sheet.moduleId}`,
+        href: moduleById.has(sheet.moduleId) ? cheatSheetHref(moduleById.get(sheet.moduleId)!.course, sheet.moduleId) : "/cheatsheets",
         title: sheet.title,
         subtitle: "Cheat sheet",
         ...searchable(sheet.title, [
