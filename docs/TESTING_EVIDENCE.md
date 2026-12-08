@@ -1,5 +1,28 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 Phase 6: one-time messages, notifications and pre-ledger XP tables dropped (feat/one-time-messages)
+
+Local working tree on `feat/one-time-messages`, not deployed.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Passed. |
+| Targeted Vitest | 18 files, 196 tests passed: messages queries, admin feedback reply, message modal, API catalog, UI rules, theme tokens, XP ledger, lesson XP, name reward, database import, database scaling, account erasure, query architecture, rate budgets, recent auth, privacy, page smoke, study timer removal. |
+| `pnpm docs:validate` | `openapi.yaml` valid. |
+| Not run | Full `pnpm test`, security and integration lists, coverage gate, browser, a11y, worker build and bundle checks (owner rule: no long suites). Migration 0037 has not run against staging or production D1; no Time Travel bookmark recorded yet. |
+
+## 2026-12-07 30-day sliding sessions (Phase 2), local checks only
+
+Branch `feat/session-30-day`, working tree on Windows. Per the owner's standing instruction no browser, e2e, coverage or full-suite run was made.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm typecheck` | Passed with exit 0 after `next typegen` refreshed stale route types. |
+| `pnpm lint --max-warnings=0` | Passed with exit 0. |
+| Targeted Vitest, 12 files | All passed: the new `tests/session-renewal.test.ts` (renewal rules and the middleware's `Set-Cookie` headers), `tests/db/queries/users.test.ts` (30-day idle refusal, learner expiry slides on the throttled touch, operator expiry does not, migration 0036 run against seeded rows), `tests/user-session-and-progress-reset.test.ts` (29 days away kept, 31 refused), `auth-security`, `recent-auth`, `turnstile`, `critical-paths`, `security/account-erasure-action`, `integration/account-erasure`, `free-plan-cpu`, `curriculum-route` and `page-smoke`. |
+| Not run | The full Vitest suite, `pnpm test:security`, `pnpm test:integration`, coverage, `pnpm verify`, `pnpm build:cf`, Worker checks and every Playwright suite. Migration 0036 ran on local SQLite only, not on D1. No browser checked that the renewed cookie is stored. |
+
 ## 2026-12-07 section-first URLs (Phase 1), local checks only
 
 Branch `feat/section-urls`, working tree on Windows, Node via pnpm. Per the owner's standing instruction no browser, e2e, visual, accessibility, coverage or full-suite run was made.
@@ -2575,3 +2598,19 @@ Local, branch `feat/phone-recovery-pause`:
 - `pnpm lint --max-warnings=0`: passed.
 - `pnpm test` on 19 files that touch the changed pages and actions, plus `theme-tokens` and `ui-rules`: 19 files, 317 tests passed.
 - Not run: browser, e2e, accessibility, full Vitest, coverage, builds.
+
+## 2026-12-07: Phase 4 leaderboard
+
+Local, branch `feat/leaderboard-4h`:
+
+- `pnpm typecheck` and `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on `analytics`, `xp-seasons`, `page-smoke` and `ui-rules`: 131 tests; one failed on the old window boundary, fixed, and `xp-seasons` (20 tests) passed on rerun.
+- Not run: browser, e2e, accessibility, full Vitest, coverage, builds.
+
+## 2026-12-07: Phase 5 multi-file upload
+
+Local, branch `feat/drive-multi-upload`:
+
+- `pnpm typecheck` and `pnpm lint --max-warnings=0`: passed.
+- `pnpm test` on the upload, storage, database, middleware, page and security files: 27 files, 429 tests passed, including a 25 MiB reservation against migrated SQLite.
+- Not run: browser, e2e (`tests/e2e/drive.spec.ts` was updated but not run), accessibility, `pnpm audit:ui`, builds, Worker tests, a hosted upload over 10 MiB, full Vitest, coverage.
