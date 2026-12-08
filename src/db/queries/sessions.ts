@@ -9,17 +9,19 @@ import { now, DAY } from "./shared";
 import { getUserById } from "./user-record";
 import { isAdminEmail } from "@/lib/roles";
 import type { DeviceInfo } from "@/lib/device";
+import { SESSION_DAYS } from "@/lib/session-cookie";
 
 /* --------------------------------------------------------------- sessions */
 
 /**
  * A session unused for this long stops working, whatever its expires_at.
- * last_seen_at is refreshed at most every five minutes while it is in use, so
- * an active learner never notices; a stolen cookie that sits unused dies.
- * Learners must stay signed in through a month away (a 7-day idle limit was
- * removed for that reason), so the limit is well beyond it.
+ * A learner session's expires_at already slides to 30 days after its last use
+ * (getSessionUser), so this check matches it and only matters for a row whose
+ * expires_at is wrong. last_seen_at is refreshed at most every five minutes
+ * while the session is in use, so an active learner never notices; a stolen
+ * cookie that sits unused dies.
  */
-export const SESSION_IDLE_DAYS = 90;
+export const SESSION_IDLE_DAYS = SESSION_DAYS;
 
 /**
  * The operator can read every learner's data, so a stolen operator cookie must
@@ -32,7 +34,7 @@ export const ADMIN_IDLE_MS = 30 * 60_000;
 export async function createSession(
   userId: number,
   token: string,
-  ttlDays = 3650,
+  ttlDays = SESSION_DAYS,
   verifiedPasswordHash?: string,
   device?: DeviceInfo,
 ): Promise<void> {
@@ -56,7 +58,10 @@ const ACTIVITY_THROTTLE_MS = 300_000;
  * The signed-in user for a session token, on primary. One JOIN reads the
  * session and its user (every signed-in request waits on this lookup, so two
  * sequential round trips were on its critical path). The session and account
- * activity stamps are throttled to five minutes and written in one batch.
+ * activity stamps are throttled to five minutes and written in one batch. The
+ * same session write slides a learner's expiry to 30 days from now, so use
+ * keeps a learner signed in at no extra D1 write; an operator session keeps
+ * its fixed 8-hour expiry.
  */
 export async function getSessionUser(token: string): Promise<User | undefined> {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return undefined;
@@ -79,11 +84,14 @@ export async function getSessionUser(token: string): Promise<User | undefined> {
   if (!row) return undefined;
   const { user, sessionCreatedAt, sessionLastSeenAt } = row;
   if (user.active !== 1) return undefined;
-  if (isAdminEmail(user.email) && (sessionLastSeenAt <= stamp - ADMIN_IDLE_MS || sessionCreatedAt <= stamp - ADMIN_SESSION_MS)) return undefined;
+  const admin = isAdminEmail(user.email);
+  if (admin && (sessionLastSeenAt <= stamp - ADMIN_IDLE_MS || sessionCreatedAt <= stamp - ADMIN_SESSION_MS)) return undefined;
   const cutoff = stamp - ACTIVITY_THROTTLE_MS;
   const touches: RawStatement[] = [];
   if (sessionLastSeenAt < cutoff) {
-    touches.push({ sql: "UPDATE sessions SET last_seen_at = ? WHERE token = ? AND last_seen_at < ?", params: [stamp, hash, cutoff] });
+    touches.push(admin
+      ? { sql: "UPDATE sessions SET last_seen_at = ? WHERE token = ? AND last_seen_at < ?", params: [stamp, hash, cutoff] }
+      : { sql: "UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE token = ? AND last_seen_at < ?", params: [stamp, stamp + SESSION_DAYS * DAY, hash, cutoff] });
   }
   if (!user.lastSeenAt || user.lastSeenAt < cutoff) {
     touches.push({ sql: "UPDATE users SET last_seen_at = ? WHERE id = ? AND (last_seen_at IS NULL OR last_seen_at < ?)", params: [stamp, user.id, cutoff] });

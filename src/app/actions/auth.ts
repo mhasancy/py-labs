@@ -78,6 +78,7 @@ import {
   SESSION_COOKIE,
   currentSessionToken,
 } from "@/lib/session";
+import { SESSION_RENEWED_COOKIE } from "@/lib/session-cookie";
 import {
   generateOtp,
   hashCode,
@@ -124,6 +125,7 @@ export async function deleteAccount(_previous: unknown, formData: FormData): Pro
   // The successful DELETE already revoked every session in the same transaction.
   // Keep redirects outside the catch: Next uses a redirect exception as control flow.
   store.delete(SESSION_COOKIE);
+  store.delete(SESSION_RENEWED_COOKIE);
   revalidatePath("/", "layout");
   redirect("/signin?reason=account-deleted");
 }
