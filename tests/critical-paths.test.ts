@@ -224,7 +224,8 @@ describe("complete critical application paths", () => {
     expect(result.ok && result.data.exercises[lesson.id]).toEqual(savedPractice.exercises[lesson.id]);
     expect(savedPractice.exercises[lesson.id]?.passed).toBe(true);
     expect((await learn.submitExercise({ lessonId: lesson.id, code: "print(1)", passed: true })).ok).toBe(false);
-    await learn.logPlaygroundRun();
+    // Playground Runs are no longer logged (2026-12-09): no Run action remains.
+    expect("logPlaygroundRun" in learn).toBe(false);
     expect((await queries.listAchievements(user.id)).length).toBeGreaterThan(0);
     expect((await learn.updateNote(lesson.id, "  ")).ok).toBe(true);
     expect(await queries.getNote(user.id, lesson.id)).toBe("");

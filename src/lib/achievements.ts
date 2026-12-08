@@ -183,13 +183,6 @@ export const ACHIEVEMENTS: Achievement[] = [
     ...count("notesWritten", 5),
   },
   {
-    code: "playground-10",
-    title: "Tinkerer",
-    body: "Run ten programs in the playground.",
-    icon: "FlaskConical",
-    ...count("playgroundRuns", 10),
-  },
-  {
     code: "xp-500",
     title: "Five hundred",
     body: "Earn 500 XP.",
@@ -206,6 +199,22 @@ export const ACHIEVEMENTS: Achievement[] = [
 ];
 
 /**
+ * Badges nobody can earn any more. Learners who hold one keep it and still see
+ * it; no sync awards it and nobody else is shown it. Tinkerer retired on
+ * 2026-12-09 when Playground Runs stopped being logged (owner decision: the
+ * per-Run request was the one Workers Free cut off most).
+ */
+export const RETIRED_ACHIEVEMENTS: Achievement[] = [
+  {
+    code: "playground-10",
+    title: "Tinkerer",
+    body: "Run ten programs in the playground.",
+    icon: "FlaskConical",
+    ...count("playgroundRuns", 10),
+  },
+];
+
+/**
  * The targets of every count badge on one counter. A write that only moves
  * this counter can earn a badge only when the new value equals one of them,
  * so it can skip the full badge sync at every other value. A missed sync is
@@ -217,7 +226,7 @@ export function badgeTargets(key: keyof AchievementStats): number[] {
 
 export const ACHIEVEMENT_STATS: readonly (keyof AchievementStats)[] = [
   "lessonsCompleted", "exercisesPassed", "quizzesTaken", "perfectQuizzes", "modulesCompleted", "finalExamPassed",
-  "streak", "xp", "reviewsCleared", "notesWritten", "playgroundRuns",
+  "streak", "xp", "reviewsCleared", "notesWritten",
 ];
 
 /** The stats one badge's predicate reads. */
@@ -227,5 +236,5 @@ export function badgeReads(achievement: Achievement): readonly (keyof Achievemen
 }
 
 export const ACHIEVEMENT_BY_CODE = new Map(
-  ACHIEVEMENTS.map((entry) => [entry.code, entry] as const),
+  [...ACHIEVEMENTS, ...RETIRED_ACHIEVEMENTS].map((entry) => [entry.code, entry] as const),
 );
