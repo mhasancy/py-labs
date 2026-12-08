@@ -15,12 +15,6 @@
       "routes": [],
       "vars": { "RUNNER_ALLOWED_ORIGINS": "https://pylabs-staging.mhasancy.workers.dev" }
     },
-    "staging-prod": {
-      "name": "pylabs-python-runner-staging-prod",
-      "workers_dev": true,
-      "routes": [],
-      "vars": { "RUNNER_ALLOWED_ORIGINS": "https://pylabs-staging-prod.mhasancy.workers.dev" }
-    },
     "local": {
       "name": "pylabs-python-runner-local",
       "routes": [],

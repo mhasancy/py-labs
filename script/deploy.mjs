@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { parsePendingMigrations, planMigrations } from "./deploy-migrations.mjs";
 const target = process.argv[2] ?? "staging";
-if (!["staging", "staging-prod", "production"].includes(target)) throw new Error("Use staging, staging-prod or production");
+if (!["staging", "production"].includes(target)) throw new Error("Use staging or production");
 const root = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
 const config = target === "production" ? root : { ...root, ...root.env[target] };
 const deployEnv = {

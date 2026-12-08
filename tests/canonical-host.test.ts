@@ -32,7 +32,7 @@ describe("alias host redirect", () => {
 });
 
 describe("deploy preflight", () => {
-  type Target = "production" | "staging" | "staging-prod";
+  type Target = "production" | "staging";
   const env = (target: Target) => {
     const vars = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
     const config = target === "production" ? vars : { ...vars, ...vars.env[target] };
@@ -56,7 +56,7 @@ describe("deploy preflight", () => {
 
   it("passes the committed configuration for every target", () => {
     const dir = copy();
-    for (const target of ["production", "staging", "staging-prod"] as const) expect(preflight(dir, target).status, preflight(dir, target).stderr).toBe(0);
+    for (const target of ["production", "staging"] as const) expect(preflight(dir, target).status, preflight(dir, target).stderr).toBe(0);
   });
 
   it("refuses a build URL that differs from the target's Wrangler vars", () => {
@@ -71,7 +71,7 @@ describe("deploy preflight", () => {
   });
 
   it("refuses a staging that shares another target's database or bucket", () => {
-    const result = preflight(copy((app) => { app.env["staging-prod"].d1_databases = app.env.staging.d1_databases; }), "staging-prod");
+    const result = preflight(copy((app) => { app.env.staging.d1_databases = app.d1_databases; }), "staging");
     expect(result.stderr).toContain("Staging must use separate D1 and R2 resources");
   });
 
