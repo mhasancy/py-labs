@@ -9,7 +9,14 @@
 | `pnpm vitest run` on 12 files (critical paths, course unlock, Lab engine, failure logging, free-plan CPU, save queue, Playground save, theme tokens, UI rules, legacy paths, scanner paths, DB failure) | 12 files, 235 tests passed |
 | `pnpm vitest run` on the 26 files importing assessment, messages, learning, analytics, jobs, maintenance, security headers or the save queue | 26 files, 279 tests passed |
 
-Not run here: the full suite, coverage, e2e, a11y and browser passes (CI and the staging deploy gates run them).
+Not run here: e2e, a11y and browser passes (CI runs them).
+
+Staging deploy of branch head `5952ae0` (same tree as the merge into `main`, which had no new commits):
+
+- First two `pnpm deploy:cf:staging` runs stopped: `SyntaxError` parsing `wrangler.jsonc` (a `//` comment), then `tests/api-catalog.test.ts` (uncataloged `adminSendMessage`). Both fixed on the branch.
+- Third run passed every gate: types, typecheck, lint, `vp test run --coverage` (145 files, 1,554 tests; statements 83.14%, branches 77.51%, functions 91.03%, lines 86.33%), docs validation, `pnpm audit`, verify, `build:cf`, bundle checks, worker smoke. No pending staging migrations. Deployed `pylabs-staging`, version `c3c947ca-6f20-464d-99e0-9f4b6a5c0e3a`, cron `0 * * * *` only.
+- After deploy, signed out: `/`, `/courses`, `/labs`, `/leaderboard`, `/signin`, `/dashboard`, `/robots.txt`, `/api/health` return 200; `GET /api/auth/google?next=/courses` returns 303 to `/signin?next=%2Fcourses`.
+- Not checked: signed-in journeys, Google sign-in through the POST form, `/admin/notifications`, the Python runner (not redeployed).
 
 ## 2026-12-08 server-call inventory measurements (feat/server-call-cuts, local)
 
