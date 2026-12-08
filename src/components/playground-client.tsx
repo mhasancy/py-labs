@@ -53,7 +53,6 @@ import { RuntimeChip } from "@/components/code";
 import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
-import { logPlaygroundRun } from "@/app/actions/learn";
 import { DocumentSaveQueue } from "@/lib/document-save-queue";
 import { markDriveDirty } from "@/lib/drive-refresh";
 import { createOutputBatcher, type OutputBatcher } from "@/lib/output-batcher";
@@ -254,21 +253,14 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     activeRunRef.current = controller;
     const isCurrent = () => runGenerationRef.current === generation && activeRunRef.current === controller;
     const frozenSource = sourceRef.current;
-    let logged = false;
     const stream = createOutputBatcher((snapshot) => {
       if (!isCurrent()) return;
       setShowPreviousOutput(false);
       setOutput(snapshot);
     });
     outputBatchRef.current = stream;
-    const recordStartedRun = () => {
-      // Guests have nothing to record (the action returns at once without a
-      // user), so they make no request at all.
-      if (logged || !user) return;
-      logged = true;
-      // Recording progress never interrupts a live interpreter or loses output.
-      void logPlaygroundRun().catch(() => undefined);
-    };
+    // A Run sends no request to the app (owner, 2026-12-09): the Run log was the
+    // Playground's most frequent Worker request and the one Workers Free cut off.
     const dispatchedAt = Date.now();
     let settled = false;
     setBusy(true);
@@ -295,7 +287,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         onStarted: () => {
           if (!isCurrent()) return;
           setStarted(true);
-          recordStartedRun();
         },
         onInput: (request) => {
           if (!isCurrent()) return;
@@ -314,7 +305,6 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       });
       if (!isCurrent()) return;
       stream.flush();
-      if (result.started) recordStartedRun();
       setStopped(result.cancelled === true);
       setShowPreviousOutput(false);
       if (result.inputUnavailable) {
@@ -357,7 +347,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
         else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
       }
     }
-  }, [user]);
+  }, []);
 
   useEffect(() => { runRef.current = run; }, [run]);
   useEffect(() => () => {

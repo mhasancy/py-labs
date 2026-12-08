@@ -1781,11 +1781,6 @@ x-next-server-actions:
   arguments: (lessonId, paths)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/learn.ts
-  name: logPlaygroundRun
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/messages.ts
   name: claimMyMessages
   arguments: ()

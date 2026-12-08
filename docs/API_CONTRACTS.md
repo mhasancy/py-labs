@@ -53,7 +53,7 @@ Local exercise grading releases Run/Stop controls before its separate `submitExe
 
 `submitExercise` no longer invokes `revalidatePath`. Successful clients update their local progress and mark same-tab learning views dirty. A bounded per-route revision causes refresh only upon actual navigation or BFCache restoration; visiting one progress route cannot consume another route's pending update. A late save settling after navigation waits for another navigation instead of refreshing the newly active editor. This mechanism contains no learner identity or source, adds no polling, and does not provide cross-tab synchronization. Explicit lesson-completion controls retain their immediate server-rendered badge update.
 
-Playground and shared code cards coalesce validated output for display, preserve the previous transcript during startup, flush before input/Stop and publish the complete final result. This changes presentation cadence, not the runner protocol, byte limits or timeouts. A prepared Run can display Running immediately; activity logging still waits for the real started message. Python assets are not fetched before an explicit Run, and each separate program still uses a fresh isolated interpreter.
+Playground and shared code cards coalesce validated output for display, preserve the previous transcript during startup, flush before input/Stop and publish the complete final result. This changes presentation cadence, not the runner protocol, byte limits or timeouts. A prepared Run can display Running immediately. A Run sends no activity request to the app (2026-12-09). Python assets are not fetched before an explicit Run, and each separate program still uses a fresh isolated interpreter.
 
 ## Files, sharing and Playground
 
