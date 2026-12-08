@@ -32,6 +32,7 @@ Template:
   - [x] Search for stale callers and references (Google GET links, `touchLesson`/`submitExercise` result readers, tail logger, `robots.ts`).
   - [x] Fix: `require-await` lint error in the Google start GET handler; ignore `.taste-skill/` (checker browser profiles were untracked, not ignored).
   - [x] Fix: remove the `//` comment the cron change added to `wrangler.jsonc`; `script/deploy.mjs`, `deploy-preflight.mjs`, `with-wrangler-env.mjs` and `tests/canonical-host.test.ts` read it with strict `JSON.parse`, so the staging deploy stopped at its first line. The hourly-only cron is explained in the tail logger entry below.
+  - [x] Fix: catalog the new `adminSendMessage` Server Action in `openapi.yaml`, `docs/API_REFERENCE.md` and `docs/API_CONTRACTS.md`; the deploy's coverage gate failed `tests/api-catalog.test.ts` without it.
   - [x] Typecheck, lint and the Vitest files for the changed modules.
   - [ ] Commit, push, PR, merge after CI, deploy `main` to staging.
 - **Files changed:** `src/app/api/auth/google/route.ts` (GET handler returns a resolved promise instead of an `async` function with no await), `wrangler.jsonc` (comment removed), `.gitignore`, this log, `docs/TESTING_EVIDENCE.md`.
