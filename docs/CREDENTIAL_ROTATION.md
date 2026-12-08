@@ -58,7 +58,7 @@ These are this project's operator review intervals, not a claim that every provi
 | --- | --- | --- |
 | SMS gateway API key | 90 days | Provision replacement, update staging then production, test an operator-owned number, revoke old key and record only its provider identifier. |
 | Google OAuth client secret | 180 days | Replace using Google Cloud, verify exact callbacks and explicit linking, revoke previous secret after the approved overlap. |
-| Opaque application sessions | 90-day revocation drill; each session already has a 30-day absolute lifetime and 7-day idle limit | Prove expired/stolen-device cookies fail and exercise `signOutAllDevices`; perform global `DELETE FROM sessions` during an incident. There is no signing secret to rotate. |
+| Opaque application sessions | 90-day revocation drill; a learner session lasts 30 days from its last use and an operator session 8 hours, 30 minutes idle | Prove expired/stolen-device cookies fail and exercise `signOutAllDevices`; perform global `DELETE FROM sessions` during an incident. There is no signing secret to rotate. |
 | Recovery pepper and operational tokens | 90-day review, immediately on exposure or access change | Rotate each environment independently; expire existing OTP/grant proofs when changing the pepper and coordinate monitor/cron token replacement. |
 | Administrator password | Review access every 90 days; replace immediately on exposure or ownership change | Use a unique managed password and the hardened credential-change route; prove old sessions are revoked. |
 
