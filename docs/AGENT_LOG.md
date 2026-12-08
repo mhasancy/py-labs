@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-08: Staging-prod removed, feat/server-call-cuts deployed to staging
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts`.
+- **Goal:** Owner deleted the staging-prod environment and asked to remove it from the repo, then to deploy the branch to staging with the full gates.
+- **Task list:**
+  - [x] Remove `staging-prod` from `wrangler.jsonc`, `runner/wrangler.jsonc`, `package.json`, `script/deploy.mjs`, CLOUDFLARE_DEPLOYMENT and `tests/canonical-host.test.ts` (history in this log and TESTING_EVIDENCE kept).
+  - [ ] Archive staging `leaderboard_cache`, note the Time Travel bookmark, apply 0036 to 0040 by hand (the deploy planner refuses the expand and contract mix).
+  - [ ] `pnpm deploy:cf:staging` with every gate; check the site responds.
+- **Files changed:** the files above.
+- **Rationale:** The staging-prod database no longer exists, so its config only broke commands. Migrations go in by hand once, in a short window, because 0038 (contract) is pending with four expand migrations.
+- **Risks:** Between applying migrations and the new Worker going live, the old staging Worker can fail on leaderboard and notification pages. 0037 and 0038 drop tables; staging notification data is gone.
+- **Rollback:** Revert the commit to restore the config. Database: `wrangler d1 time-travel restore DB --env staging --bookmark <bookmark recorded in TESTING_EVIDENCE>`, then redeploy the previous Worker.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "staging deploy of feat/server-call-cuts".
+
 ## 2026-12-08: S13 reworked as stored boards with ranks to #100
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts`, after commit 00ad886.
