@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-08: Phase 6, one-time messages replace notifications
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/one-time-messages`.
+- **Goal:** Plan Phase 6 (docs/NAVIGATION_AND_CLEANUP_PLAN.md): remove notifications and the pre-ledger XP tables, and let the operator send a learner a one-time message, mainly as a feedback reply.
+- **Task list:**
+  - [x] Migration 0037 and its rollback note (re-checked: no trigger, view or foreign key outside the dropped tables refers to them).
+  - [x] `src/db/queries/messages.ts`, `src/lib/message-validation.ts`, `claimMyMessages`, `adminReplyToFeedback`, `MessageLoader` and `LearnerMessageModal`; `users.pending_messages` on the session row.
+  - [x] Delete notification pages, components, actions, queries, validation and tests; drop the header bell and feed read; `/notifications` redirects to `/dashboard`.
+  - [x] Rename the `notifications` rate budget to `messages` (same edge bindings); update scripts, fixtures and tests.
+  - [x] AGENTS.md, CLAUDE.md, ARCHITECTURE, API reference and contracts, DATABASE_AND_MIGRATIONS, XP_SEASONS_PLAN, DESIGN_SYSTEM and `openapi.yaml`.
+  - [x] Typecheck, lint, targeted tests, docs validation.
+- **Files changed:** `migrations/0037_learner_messages.sql`, `migrations/rollback/0037_learner_messages.sql`, `src/db/` (schema, learning schema, queries), `src/app/actions/` (admin, messages; notifications deleted), `src/app/layout.tsx`, `src/app/flow.css`, `src/components/` (message loader and modal, feedback reply modal, site header, admin sidebar; notification components deleted), `src/lib/` (rate limit, message validation, seo, feedback validation, xp comments), `next.config.ts`, `script/` readiness, import, benchmark and audit scripts, tests, docs above, this log.
+- **Rationale:** Notifications cost a feed read on every signed-in page and produced the "notification could not be updated" reply error. A message is claimed and marked shown in one statement, and a counter on the users row tells the page there is something to show without an extra query. The pre-ledger XP tables had no reader since 0031 and the owner confirmed the drop.
+- **Risks:** The 0037 drops are permanent; a Worker older than this change reads the dropped notification tables, so the migration and the Worker deploy go together. Migration numbers 0036 (Phase 2) and 0039 (Phase 5) live on other branches; merge order must keep them unique.
+- **Rollback:** Revert the PR. Dropped rows come back only through a D1 Time Travel restore into new resources from the bookmark recorded before the deploy (`migrations/rollback/0037_learner_messages.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-08 Phase 6](TESTING_EVIDENCE.md).
+
 ## 2026-12-07: Plan for navigation, sessions, messages and notes
 
 - **Agent:** Claude Code (Opus 5.5), working tree on `main`, not committed.

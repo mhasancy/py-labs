@@ -29,12 +29,12 @@ export const PUBLIC_ROUTES = [
 /** "/" again: signed in, Home shows the today layer instead of the ID pitch (R4). */
 export const LEARNER_ROUTES = [
   "/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files",
-  "/review", "/flashcards", "/notifications",
+  "/review", "/flashcards",
 ] as const;
 
 /** /admin/activity is left out: it is a live event feed of the current run. */
 export const ADMIN_ROUTES = [
-  "/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications",
+  "/admin", "/admin/learners", "/admin/feedback", "/admin/files",
   "/admin/recovery", "/admin/reports",
 ] as const;
 

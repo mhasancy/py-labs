@@ -34,9 +34,9 @@ const PUBLIC = ["/", "/courses", "/course/python-foundations-v1", "/module/basic
   "/playground", "/lab", "/lab/for-loop", "/lab/module/basics", "/cheatsheets", "/cheatsheet/basics", "/reference", "/reference/builtin",
   "/reference/builtin/builtin-abs", "/docs", "/quizzes", "/exam/final/python-foundations-v1", "/exam/module/basics", "/leaderboard", "/search?q=list",
   "/signin", "/signup", "/forgot", "/privacy", "/terms", "/certificate/verify", "/no-such-page"];
-const SIGNED_IN = ["/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files", "/review", "/flashcards", "/notifications",
+const SIGNED_IN = ["/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files", "/review", "/flashcards",
   "/lesson/first-program", "/lab/for-loop", "/quiz/first-program", "/playground"];
-const ADMIN = ["/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications", "/admin/recovery", "/admin/reports", "/admin/activity"];
+const ADMIN = ["/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/recovery", "/admin/reports", "/admin/activity"];
 
 function serve() {
   const data = mkdtempSync(join(tmpdir(), "pylabs-ui-audit-"));

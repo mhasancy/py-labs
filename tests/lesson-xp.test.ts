@@ -96,12 +96,13 @@ describe("lesson completion XP", () => {
     expect(lessonRows("what-is-python")).toHaveLength(1);
   });
 
-  it("writes no user_xp_events rows (the 0027 mirrors and 0030 bridges are gone)", async () => {
-    const count = () => (sqlite.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ?").get(testUser.id) as { n: number }).n;
-    const before = count();
+  it("pays through the ledger alone: the pre-ledger user_xp_events table is gone (0037)", async () => {
+    expect(sqlite.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name = 'user_xp_events'").get()).toEqual({ n: 0 });
     const lessonId = (await lessonIds()).find((id) => !lessonRows(id).length && id !== "what-is-python")!;
+    const before = xp();
     await learn.touchLesson(lessonId, true);
-    expect(count()).toBe(before);
+    expect(lessonRows(lessonId)).toHaveLength(1);
+    expect(xp()).toBe(before + 5);
   });
 
   it("un-completing and completing again never pays twice", async () => {

@@ -1440,6 +1440,11 @@ x-next-server-actions:
   successDataSchema:
     $ref: '#/components/schemas/AssessmentResult'
 - module: src/app/actions/admin.ts
+  name: adminReplyToFeedback
+  arguments: '(FormData: feedbackId,body)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/admin.ts
   name: updateRole
   arguments: (userId,role)
   transport: Next.js Server Action; no stable REST URL
@@ -1745,43 +1750,8 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: markNotificationReadAction
-  arguments: (notificationId)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: markAllNotificationsReadAction
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: clearNotificationAction
-  arguments: (notificationId)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: clearAllNotificationsAction
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: adminSendNotificationAction
-  arguments: '(FormData: title,message,type?,targetType?,targetUsername?,targetUserId?,link?)'
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: adminSendFeedbackSolutionAction
-  arguments: '(FormData: userId,solutionMessage,feedbackMessage?,link?)'
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: adminDeleteNotificationAction
-  arguments: (id)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/notifications.ts
-  name: getLatestNotificationsAction
+- module: src/app/actions/messages.ts
+  name: claimMyMessages
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.

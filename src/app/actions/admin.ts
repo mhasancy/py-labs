@@ -14,6 +14,8 @@ import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
+import { feedbackAuthor, sendMessage } from "@/db/queries/messages";
+import { parseMessageBody, parseRecordId } from "@/lib/message-validation";
 import { normalizeDisplayName } from "@/lib/names";
 import {
   USERNAME_PATTERN,
@@ -491,4 +493,27 @@ export async function adminUpdateUserName(
     message: `Name updated to "${fullName}".`,
     name: fullName,
   };
+}
+
+/**
+ * Replies to a learner's feedback with a one-time message (migration 0037). It
+ * is shown once, in a dialog on their next page load; there is no inbox. The
+ * feedback must still exist and still belong to an active learner.
+ */
+export async function adminReplyToFeedback(formData: FormData): Promise<ActionResult> {
+  const me = await requireAdmin();
+  await requireRecentAuthentication("/admin/feedback");
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
+  if (!(formData instanceof FormData)) return { ok: false, message: "The reply could not be read. Please try again." };
+  const feedbackId = parseRecordId(formData.get("feedbackId"));
+  const body = parseMessageBody(formData.get("body"));
+  if (!feedbackId) return { ok: false, message: "That feedback no longer exists." };
+  if (!body) return { ok: false, message: "Write a reply of 1 to 2,000 characters, as plain text." };
+  const userId = await feedbackAuthor(feedbackId);
+  if (!userId) return { ok: false, message: "This feedback has no learner to reply to: it was sent signed out, or the account was deleted." };
+  if (!await sendMessage({ userId, body, feedbackId })) return { ok: false, message: "That learner's account is no longer active." };
+  await logActivity(me.id, "admin-feedback-reply", String(feedbackId));
+  revalidatePath("/admin/feedback");
+  return { ok: true, message: "Reply sent. The learner sees it once, on their next page." };
 }

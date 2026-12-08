@@ -1878,3 +1878,28 @@ html[data-keys] .page-guide:not(:focus-within) {
     min-height: 2.75rem;
   }
 }
+
+/* ---- One-time message countdown ------------------------------------------
+   The thin bar under a message from PyLabs (learner-message-modal.tsx) empties
+   over the 10 seconds before the dialog closes itself, and stops while the
+   pointer or focus is inside it. It moves only when motion is allowed; with
+   reduced or paused motion it stays full and the timer still runs. */
+@keyframes message-countdown {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 0 1;
+  }
+}
+.message-countdown {
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .message-countdown {
+    animation: message-countdown 10s linear forwards;
+  }
+  html:not([data-motion="off"]) .message-countdown[data-paused] {
+    animation-play-state: paused;
+  }
+}

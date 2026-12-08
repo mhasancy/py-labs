@@ -1,0 +1,33 @@
+-- Rollback companion for 0037. Read before deploying 0037.
+--
+-- The table drops in 0037 are permanent. A code revert does not bring back
+-- notifications, notification reads or dismissals, or the pre-ledger XP
+-- history (user_xp_events, user_one_time_rewards, user_worked_example_records,
+-- user_notification_xp, user_name_penalties). XP itself is unaffected: it
+-- lives in xp_ledger, user_learning_stats and xp_award_baseline.
+--
+-- Before applying 0037 to staging or production:
+-- 1. Record a D1 Time Travel bookmark and put it in the PR:
+--      wrangler d1 time-travel info <DB> [--env staging]
+-- 2. Prove XP does not depend on the dropped tables; expect 0:
+--      SELECT COUNT(*) FROM user_learning_stats s
+--      WHERE s.xp <> (SELECT COALESCE(SUM(l.amount), 0) FROM xp_ledger l WHERE l.user_id = s.user_id);
+--    If it is not 0, stop and investigate before dropping anything.
+--
+-- To recover the dropped rows: restore the bookmark into NEW resources per the
+-- incident rules (docs/DATABASE_AND_MIGRATIONS.md), never over the live
+-- database, and copy back only what is needed.
+--
+-- Code from before 0037 reads the notifications tables (the header feed and
+-- /notifications). Rolling the Worker back past this release therefore needs
+-- those tables back: either the restore above, or empty copies recreated from
+-- the CREATE statements in 0004, 0005 and 0007 (notifications start empty).
+--
+-- The additive half (user_messages, users.pending_messages) is safe to keep
+-- under older code, which ignores it. To remove it after rolling every
+-- deployment back, with writes drained and a backup taken:
+--   DROP TABLE IF EXISTS user_messages;
+--   ALTER TABLE users DROP COLUMN pending_messages;
+-- Keep the database migration tracking entry unless deliberately replaying a
+-- reviewed forward migration; this script alone does not update migration history.
+SELECT 1;

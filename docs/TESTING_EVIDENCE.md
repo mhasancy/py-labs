@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 Phase 6: one-time messages, notifications and pre-ledger XP tables dropped (feat/one-time-messages)
+
+Local working tree on `feat/one-time-messages`, not deployed.
+
+| Step | Observed outcome |
+| --- | --- |
+| `pnpm typecheck` | No errors. |
+| `pnpm lint --max-warnings=0` | Passed. |
+| Targeted Vitest | 18 files, 196 tests passed: messages queries, admin feedback reply, message modal, API catalog, UI rules, theme tokens, XP ledger, lesson XP, name reward, database import, database scaling, account erasure, query architecture, rate budgets, recent auth, privacy, page smoke, study timer removal. |
+| `pnpm docs:validate` | `openapi.yaml` valid. |
+| Not run | Full `pnpm test`, security and integration lists, coverage gate, browser, a11y, worker build and bundle checks (owner rule: no long suites). Migration 0037 has not run against staging or production D1; no Time Travel bookmark recorded yet. |
+
 ## 2026-12-03 production deploy of main at 4e943f7
 
 Deployed from a detached clean worktree of `main` (PR #74: home word rotator, lesson lines, leaderboard course leaders) with a frozen-lockfile install, Wrangler 4.164.0. `08bc9a2..4e943f7` changes no migrations, `runner/` or `wrangler.jsonc`, so the runner was not redeployed.

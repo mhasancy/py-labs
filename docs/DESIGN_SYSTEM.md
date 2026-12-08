@@ -37,7 +37,7 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 11. **No em dashes** (U+2014) anywhere: use a comma, colon, period or parentheses, and `-` for an empty cell.
 12. **Links come from `@/components/link`,** never from `next/link`. It prefetches when a reader reaches for it ([Speed](#speed)).
 13. **No animation or 3D library** (`motion`, `gsap`, `three`). CSS moves things, scripts write end states, WebGL is written by hand.
-14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version`, `@/lib/assessment-contract` or `@/lib/notification-validation`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
+14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version` or `@/lib/assessment-contract`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
 15. **The shell loads its menus on demand.** What every page carries (header, dock, bell, tooltips, `ui.tsx`) imports no menu, popover, dialog, select or toast. Wrap a new one in `OnIntent`.
 16. **`body` and `html` are never the subject of `:has()`,** scrolling is read through `useScrollFrame`, and a custom property a script writes while scrolling is registered with `inherits: false`.
 17. **One step for each heading level, taken from Home:** `h1` page (headline on Courses, a course and beside a gate; hero, display and close are Home's alone), `h2` title (subtitle for a panel), `h3` subtitle, `h4` item. The name of a thing in a list is `text-item` at any level. Never add a weight, a line height or a tracking to a role.
@@ -138,7 +138,7 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | Field | Home, courses, course, module, sign-in, sign-up, recovery, not found | Full-bleed ground, display type, one large object |
 | Reader | Lesson, cheat sheets, reference, docs, privacy, terms | Left rail with the pointer (`reader-rail`), one `measure` of text, notes in the margin |
 | Bench | Playground, Lab, quiz, exams, review, flashcards | The work at the top of the screen under a thin head; still while in use |
-| Ledger | Dashboard, rankings, XP, achievements, certificates, notes, files, notifications, account, search | Compact head, ruled rows and tables, figures in line |
+| Ledger | Dashboard, rankings, XP, achievements, certificates, notes, files, account, search | Compact head, ruled rows and tables, figures in line |
 | Console | Admin | Sidebar, compact head, `data-table`; full width |
 
 **Page grid.** `src/app/template.tsx` renders `page-enter`, a subgrid with `full` and `content` columns. A page is a plain block and lands on the content edge. A page that needs the whole width makes its root `page-full` and marks its bands `bleed`; `flush-top` and `flush-bottom` drop the page padding. `page-gate` (form beside a field), `bench-wide` (to the gutters) and `admin-dashboard-shell` are the other roots. `band-full` is a full-width child that lays itself out: use it, not `bleed`, when something inside must be sticky, because a sticky grid item cannot leave its row. `section-y` is the room of a section on a browse page, and `split` (`--split`, `--split-room`) its one split line: a section in two parts starts its right part five columns in, with a 24px gutter, and the left part pads the rest. A page that opens on a field sets `data-top-field="1|2|3"` on its root, and the header takes that field's ground and ink until it has scrolled past. Never set `max-w-*` on a page root or padding on `main`.
@@ -166,7 +166,7 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 - **Fonts:** Recursive (SIL OFL 1.1, `src/app/fonts/`) for text: `font-sans` is the proportional cut, `font-note` the casual one (Trace). `font-mono` is JetBrains Mono (SIL OFL 1.1) for code, the terminal, the editor and program values, at weight 500: a tall x-height, and I, l, 1, O and 0 that cannot be confused. Its ligatures are cut from the file, because a learner must see the characters they type. Self-hosted through `next/font/local`, Latin subsets, only the weights used. Figures in the interface are `font-sans tabular-nums`, not mono. `font-code` is Fira Code, used only by the code-anatomy activity ("Your first line of Python"). No page loads more than four font files.
 - **Headings:** sentence case. `h1` to `h4` balance their lines. Page headings come from `PageHero` (`h1`) and `SectionHead`.
 - **Text and space:** [Type](#type) and [Space](#space).
-- **Copy.** Say what a control does with the same word through its whole flow ("Send notification" leads to "Notification sent."). No arrows in link or button text, no middle dots between facts, no exclamation marks in status messages. An empty state says what will appear and gives the one action that fills it.
+- **Copy.** Say what a control does with the same word through its whole flow ("Send reply" leads to "Reply sent."). No arrows in link or button text, no middle dots between facts, no exclamation marks in status messages. An empty state says what will appear and gives the one action that fills it.
 - **Font size control:** `html` font size is `100% × --font-scale` (the learner's A−/A+ setting, applied before first paint). The header, mobile drawer and dropdown menus divide it back out, so navigation stays at 16px while content scales. Anything positioned under the header uses `--nav-h` (`top-(--nav-h)`), not `top-14`, because the header does not grow with the setting.
 
 ## Type
@@ -322,7 +322,7 @@ Every page is rendered on demand, so its speed is what it downloads, what it doe
 |---|---|---|
 | A prefetch is an intent | `@/components/link`: the mouse rests 70ms, a touch, or focus | A link in view used to cost two requests and a server render each: 163 requests on the Reference index |
 | What is not used is not loaded | `OnIntent` around a menu, popover or dialog; `import()` inside the handler for anything rarer | Menus, positioning and form code were a third of every page's script |
-| A control loaded on demand looks the same before and after | One trigger component for both (`menu-triggers`, `dock-triggers`, `notification-bell-trigger`) | The swap cannot be seen and keeps focus |
+| A control loaded on demand looks the same before and after | One trigger component for both (`menu-triggers`, `dock-triggers`) | The swap cannot be seen and keeps focus |
 | Editors are built near the screen, one at a time, in idle moments | `buildWhenNear` (`src/lib/editor-queue.ts`), `.code-still` until then | Twenty editors built in one task froze a lesson for 1.7 s |
 | Long pages hydrate in slices | A `Suspense` boundary a section (`LessonSection`) | The page answers input between two sections |
 | Read first, then write | `useScrollFrame`: the callback reads layout and returns its writes; nothing off screen works | Four handlers each laid the page out again, every frame |
