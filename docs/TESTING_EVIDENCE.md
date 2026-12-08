@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 Phase 8 S13 rework: stored boards, ranks to #100 (feat/server-call-cuts, local)
+
+Same harness (`tests/phase8-baseline.measure.test.ts`, workerd D1, every migration through 0040), with S13 rebuilt on `board_snapshot`. Before figures are the 2026-12-08 baseline. Identical at 1,000 and 10,000 learners unless shown.
+
+| Item | Before (queries, rows read, rows written) | After |
+| --- | --- | --- |
+| S13 ranks on 3 boards, first visit of the hour (rebuilds all 3) | 3, 44,939, 0 at 10,000 (3, 4,519, 0 at 1,000) | 18, 520, 12 |
+| S13 ranks on 3 boards, later visits in the hour | 3, 44,939, 0 at 10,000 (3, 4,519, 0 at 1,000) | 6, 8, 0 |
+| S13 course board page, later visit (top 20 and your standing) | not measured | 3, 4, 0 |
+| Rename of a learner on every stored board, 1,000 learners | 1, 3, 5 (triggers dropped) | 1, 12, 8 |
+| Same, 10,000 learners | 1, 3, 5 | 1, 26, 8 |
+| Hide of a learner on every stored board, 1,000 learners | 1, 1, 3 (triggers dropped) | 1, 10, 6 |
+| Same, 10,000 learners | 1, 1, 3 | 1, 24, 6 |
+
+The measured learner sits about 700 places below #100; they now get no rank number and the XP gap (703 at 1,000 learners, 778 at 10,000). The first run showed that learner as #100 after a top learner was hidden mid-hour; `built_full` fixed it, and `tests/xp-seasons.test.ts` covers the case. Rebuild cost is per board per hour, shared by every Worker; the course board page reads the stored row twice here because the harness runs outside a React request.
+
+Checks run: `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` passed; targeted Vitest passed: query domains, `xp-seasons`, `database-scaling`, `query-efficiency`, native D1 integration (new 0040 trigger test on workerd), page smoke, leaderboard, API catalog, deploy migration plan, theme tokens, UI rules, account erasure, legacy paths, XP. Not run: full `pnpm test`, coverage gate, browser, a11y, worker build or any hosted check (owner rule: no long suites).
+
 ## 2026-12-08 Phase 8 cuts S5, S7, S12, S13 (feat/server-call-cuts, local)
 
 Same harness and data as the baseline below (`tests/phase8-baseline.measure.test.ts`, workerd D1, every migration through 0040), now running the shipped code. Before figures are the baseline run. Identical at 1,000 and 10,000 learners unless shown.

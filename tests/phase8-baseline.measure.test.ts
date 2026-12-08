@@ -204,18 +204,35 @@ async function measure(label: string, learners: number) {
     await analytics.seasonRankForUser(TARGET, { seasonId: season, courseId: null }, at);
     await analytics.seasonRankForUser(TARGET, { seasonId: season, courseId: course.id }, at);
   };
-  // Each scenario is a fresh database in this one process, so it gets its own
-  // 4-hour window; otherwise the per-isolate cache would carry ranks across.
+  // Stored boards (0040): the first visit of an hour rebuilds each board from
+  // the top 100 of its rank index; later visits read one stored row and the
+  // viewer's own row per board. Each scenario keeps its own hour.
   const window = NOW + (learners === 1000 ? 0 : 3) * 4 * 3_600_000;
   const firstVisit = await cost(() => boards(window));
   const repeatVisit = await cost(() => boards(window + 1000));
   const before = BASELINE_RANK_ROWS[learners] ?? "not measured";
-  record(label, "S13 ranks, first visit in a window (3 boards)", before, firstVisit, "before: 2026-12-08 baseline, every visit; after: eligibility and generation plus the bounded count");
-  record(label, "S13 ranks, repeat visit in a window (3 boards)", before, repeatVisit, "after: eligibility and generation only");
-  let position: number | null = null;
-  await cost(async () => { position = await analytics.rankForUser(TARGET, window + 2000); });
+  record(label, "S13 ranks, first visit of the hour (3 boards, rebuilds them)", before, firstVisit, "before: 2026-12-08 baseline, every visit; after: one conditional rebuild per board from its top 100");
+  record(label, "S13 ranks, later visits in the hour (3 boards)", before, repeatVisit, "after: one stored row and the viewer's row per board");
+  const courseBoard = { seasonId: season, courseId: course.id };
+  const boardPage = await cost(async () => {
+    await analytics.seasonLeaderboardSnapshot(courseBoard, window + 1500);
+    await analytics.boardStanding(TARGET, courseBoard, window + 1500);
+  });
+  record(label, "S13 course board page, later visit (top 20 and your standing)", "not measured", boardPage, "stored row read twice outside a request; React cache shares it inside one");
+  // What the triggers add: the same rename and hide of a learner on every
+  // stored board, with 0040's triggers and then with them dropped.
+  const [{ userId: leader }] = await sql<{ userId: number }>("SELECT user_id AS userId FROM user_learning_stats WHERE eligible=1 ORDER BY xp DESC, user_id LIMIT 1");
+  const renameOn = await cost(() => sql("UPDATE users SET name='Renamed Leader' WHERE id=?", leader));
+  const hideOn = await cost(() => sql("UPDATE user_learning_stats SET included=0 WHERE user_id=?", leader));
+  for (const trigger of ["board_snapshot_leave", "board_snapshot_erasure", "board_snapshot_rename"]) await sql(`DROP TRIGGER ${trigger}`);
+  await sql("UPDATE user_learning_stats SET included=1 WHERE user_id=?", leader);
+  const renameOff = await cost(() => sql("UPDATE users SET name='Leader Again' WHERE id=?", leader));
+  const hideOff = await cost(() => sql("UPDATE user_learning_stats SET included=0 WHERE user_id=?", leader));
+  record(label, "S13 rename, learner on every stored board", renameOff, renameOn, "before: the same rename without 0040's triggers");
+  record(label, "S13 hide, learner on every stored board", hideOff, hideOn, "before: the same hide without 0040's triggers");
+  const standing = await (async () => { let value: unknown = null; await cost(async () => { value = await analytics.boardStanding(TARGET, "all-time", window + 2000); }); return value; })();
   const [{ days }] = await sql<{ days: number }>("SELECT COUNT(*) AS days FROM daily_activity_stats");
-  results[label].context = { learners, measuredLearnerAllTimeRank: position, publishedDailyStatsRows: days };
+  results[label].context = { learners, measuredLearnerAllTimeStanding: standing, publishedDailyStatsRows: days };
 
   // Today's composite: a signed-in lesson page render plus its view action.
   record(label, "Lesson page render (session, header XP, snapshot)",

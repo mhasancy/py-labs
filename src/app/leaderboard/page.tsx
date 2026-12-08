@@ -6,17 +6,16 @@ import { PlaceCard, Podium, courseTone } from "@/components/leaderboard/podium";
 import { SeasonPicker } from "@/components/leaderboard/season-picker";
 import { COURSES } from "@/content";
 import {
+  BOARD_DEPTH,
   LEADERBOARD_TOP,
+  boardStanding,
   closedSeasons,
   leaderboardSnapshot,
-  rankForUser,
   seasonArchiveBoard,
   seasonArchiveRankForUser,
   seasonLeaderboardSnapshot,
-  seasonRankForUser,
   seasonXpForUser,
   xpForUser,
-  LEADERBOARD_REFRESH_MS,
 } from "@/db/queries/analytics";
 import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
@@ -57,6 +56,8 @@ type Board = {
   note: string;
   yourRank: number | null;
   yourXp: number | null;
+  /** XP the viewer still needs to pass the last stored place, when below it. */
+  yourGap: number | null;
 };
 
 const releasedCourses = () => COURSES.filter((course) => course.released).map((course) => ({ id: course.id, name: course.name }));
@@ -83,14 +84,15 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
       }),
     );
     const you = rows.find((row) => row.isYou);
-    const [yourRank, yourXp] = userId
-      ? await Promise.all([you ? you.position : rankForUser(userId), you ? you.xp : xpForUser(userId)])
+    const [standing, yourXp] = userId
+      ? await Promise.all([boardStanding(userId, "all-time", now), you ? you.xp : xpForUser(userId)])
       : [null, null];
     return {
       rows,
-      yourRank,
+      yourRank: you ? you.position : (standing?.rank ?? null),
       yourXp,
-      note: `Top ${LEADERBOARD_TOP} by lifetime XP, refreshed every ${LEADERBOARD_REFRESH_MS / 3_600_000} hours. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`,
+      yourGap: you ? null : (standing?.toTop ?? null),
+      note: `Top ${LEADERBOARD_TOP} by lifetime XP, refreshed every hour. Last updated ${utcClock(board.updatedAt)}; next refresh in ${untilLabel(board.msUntilRefresh)} (${utcClock(board.nextRefreshAt)}).`,
     };
   }
 
@@ -108,6 +110,7 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
       rows,
       yourRank,
       yourXp,
+      yourGap: null,
       note: `Final standings${closedAt ? `, closed ${utcDate(closedAt)}` : ""}. Ranks are final: a learner who later leaves the board is not replaced, so a rank can be missing.`,
     };
   }
@@ -124,14 +127,13 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
     }),
   );
   const you = rows.find((row) => row.isYou);
-  const [yourRank, yourXp] = userId
-    ? await Promise.all([you ? you.position : seasonRankForUser(userId, boardKey), seasonXpForUser(userId, boardKey)])
-    : [null, null];
+  const standing = userId ? await boardStanding(userId, boardKey, now) : null;
   return {
     rows,
-    yourRank,
-    yourXp,
-    note: `Top ${LEADERBOARD_TOP} by season XP, then lessons completed this season and who reached it first. Refreshed every ${LEADERBOARD_REFRESH_MS / 3_600_000} hours; last updated ${utcClock(live.updatedAt)}, next refresh in ${untilLabel(live.msUntilRefresh)}.`,
+    yourRank: you ? you.position : (standing?.rank ?? null),
+    yourXp: standing ? standing.xp : null,
+    yourGap: you ? null : (standing?.toTop ?? null),
+    note: `Top ${LEADERBOARD_TOP} by season XP, then lessons completed this season and who reached it first. Refreshed every hour; last updated ${utcClock(live.updatedAt)}, next refresh in ${untilLabel(live.msUntilRefresh)}.`,
   };
 }
 
@@ -206,11 +208,15 @@ export default async function LeaderboardPage({
             <FactList
               testId="leaderboard-you"
               facts={[
-                { label: "Your rank", value: board.yourRank ? `#${board.yourRank.toLocaleString()}` : "-" },
+                {
+                  label: "Your rank",
+                  value: board.yourRank ? `#${board.yourRank.toLocaleString()}` : board.yourGap ? `Below #${BOARD_DEPTH}` : "-",
+                },
                 {
                   label: view.kind === "all-time" ? "Your lifetime XP" : view.kind === "final" ? "Your final XP" : "Your season XP",
                   value: board.yourXp ? board.yourXp.toLocaleString() : "-",
                 },
+                ...(board.yourGap ? [{ label: `XP to reach the top ${BOARD_DEPTH}`, value: board.yourGap.toLocaleString() }] : []),
               ]}
             />
           ) : undefined

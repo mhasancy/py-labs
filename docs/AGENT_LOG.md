@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-08: S13 reworked as stored boards with ranks to #100
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts`, after commit 00ad886.
+- **Goal:** Owner asked to make a viewer's first rank visit cheap: show the top 20 of each board, tell ranks 21 to 100 to the viewer, give no number below that, and count no hidden learner (owner set the AGENTS.md rank rule aside for the design).
+- **Task list:**
+  - [x] Read leaderboard, rank and season code; confirm D1 supports `json_each`, `json_remove`, `json_set`, `json_group_array` (Context7).
+  - [x] Replace unreleased migration 0040 (`board_generation`) with `0040_board_snapshot.sql`: stored top 100 per board, three triggers.
+  - [x] `analytics.ts`: hourly conditional rebuild, `boardStanding`, snapshot readers on the stored row; per-isolate caches and rank counts removed.
+  - [x] Leaderboard, dashboard and XP pages show "Below #100" and the XP gap.
+  - [x] Tests: query domains, seasons, scaling, native D1 trigger test; measurement updated and run.
+  - [x] Docs, evidence, this log.
+- **Files changed:** `migrations/0040_board_snapshot.sql` and rollback note (replace `0040_board_generation.sql`, never applied anywhere); `src/db/queries/analytics.ts`; `src/app/leaderboard/page.tsx`, `src/app/dashboard/page.tsx`, `src/app/xp/page.tsx`; `tests/db/queries/analytics.test.ts`, `tests/xp-seasons.test.ts`, `tests/database-scaling.test.ts`, `tests/database-d1.integration.test.ts`, `tests/phase8-baseline.measure.test.ts`; AGENTS.md, DATABASE_AND_MIGRATIONS, PERFORMANCE_IMPROVEMENTS, the plan, TESTING_EVIDENCE, this log.
+- **Rationale:** A count reads one row per learner ahead, and the per-isolate cache only helped repeat visits. One stored row per board makes every visit a fixed few rows and is shared by every Worker. Triggers edit the stored JSON in the same write as a hide, rename or erasure, so no board shows or counts a learner after they leave. The rebuild is one UPDATE whose WHERE is checked first, so racing visitors build once. `built_full` stops a learner far below the list from being shown #100 after a removal shortens it. The all-time and overall boards were kept on the same scheme rather than dropped.
+- **Risks:** Other learners' places are up to an hour old (the viewer's own is live), so two learners can briefly be told the same rank. A learner who unhides waits for the next rebuild. Rebuild writes happen on a page GET. The JSON triggers are tested on workerd D1 locally, not hosted.
+- **Rollback:** Revert the commit. 0040 is expand only; leave it installed or drop it with `migrations/rollback/0040_board_snapshot.sql`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), "Phase 8 S13 rework".
+
 ## 2026-12-08: Phase 8 measured, then S5, S7, S12 and S13
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts` from the green Phase 7 branch `feat/nav-cleanup-merged`.

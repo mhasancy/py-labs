@@ -388,7 +388,7 @@ Shared rules for both parts:
 
 Already covered elsewhere: S1 (header notification feed) is removed by Phase 6; S2 (lesson note read) by Phase 7.
 
-Status 2026-12-08, branch `feat/server-call-cuts`: S5, S7, S12 and S13 done (owner's pick), measured in TESTING_EVIDENCE.md (Phase 8 cuts). S13 also needed migration 0040 (`board_generation`) so a cached rank never outlives another learner's exclusion, rename or erasure. S3, S4, S6, S8, S9, S10 and S11 are not started.
+Status 2026-12-08, branch `feat/server-call-cuts`: S5, S7, S12 and S13 done (owner's pick), measured in TESTING_EVIDENCE.md (Phase 8 cuts). S13 was then reworked at the owner's request (same day): every board is stored as one row holding its top 100 (migration 0040, `board_snapshot`), rebuilt hourly and edited by triggers on a hide, rename or erasure; pages show the top 20 and tell a viewer their rank to #100, and nothing counts every learner ahead. The per-isolate rank cache and `board_generation` it replaced never shipped. S3, S4, S6, S8, S9, S10 and S11 are not started.
 
 ### Phase 8a: jobs and client batching (Sonnet 5.5, high; can run any time)
 
@@ -458,6 +458,8 @@ Saves: about 80% of activity writes.
 2. Eligibility is still read live on every visit: one indexed lookup of the viewer's `eligible` flag and active state on primary; if not eligible, show no rank and drop the cached value. This keeps the AGENTS.md rule that no rank outlives an exclusion, rename or erasure.
 3. Tests: a second visit in the same bucket runs no counting query; an excluded viewer sees no rank at once.
 Saves: the counting scan (rows scanned grow with the number of learners ahead) on repeat visits.
+
+As built (owner, 2026-12-08), replacing steps 1 to 3: each board is one stored row holding its top 100 (migration 0040), rebuilt by the first visit of each hour; a visit reads it and the viewer's own row. The board shows 20, the viewer gets a rank to #100 and below that the XP to reach it. Triggers remove hidden and erased learners from every stored board and apply renames in the same write.
 
 Rollback for Phase 8: revert each part's PR. Migration 0038 only dropped an unused cache table; nothing reads it after the revert either, so no restore is needed.
 
