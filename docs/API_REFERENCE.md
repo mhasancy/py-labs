@@ -14,7 +14,7 @@ Wrapped nonpublic API responses carry a server-generated `X-Request-ID`; a succe
 
 | Method and path | Authentication | Request / success | Failure or cache behavior |
 |---|---|---|---|
-| `GET /api/auth/google` | Public sign-in; `mode=link` needs current session and recent authentication | `next?` safe internal path, `mode?=signin|link`; 307 redirect and short-lived state/PKCE cookie | 429 with `Retry-After:900`; configuration/auth failures redirect to a local page. |
+| `POST /api/auth/google` (form from the Google button; `GET` only redirects to `/signin` or `/account` with no D1) | Public sign-in; `mode=link` needs current session and recent authentication | form fields `next?` safe internal path, `mode?=signin|link`; 303 redirect and short-lived state/PKCE cookie | 429 with `Retry-After:900`; configuration/auth failures redirect to a local page. |
 | `GET /api/auth/google/callback` | Pending OAuth browser state | `code`, `state`, optional provider `error`; verifies claims and provider subject, then 307 local redirect | Provider/code/state/link failures become bounded local error redirects. OAuth budget returns 429. |
 | `GET /api/certificate/verify/{id}` | Public | 200 `{valid,courseName,recipientName,issuedAt,revoked}`; timestamp is Unix milliseconds | 404 `{valid:false}` for unknown/deleted/inconsistent issuance;503 generic error. Always no-store. |
 | `POST /api/files/upload` | Cookie and exact application `Origin` | Raw bytes, explicit `Content-Length`, URL-encoded `X-File-Name`;201 `{ok:true,message}` | 400/401/403/409/411/413/415 with `{ok:false,message}`. Reserve before body consumption;1byte..10MiB. Private/no-store. |
@@ -23,7 +23,7 @@ Wrapped nonpublic API responses carry a server-generated `X-Request-ID`; a succe
 | `GET /api/curriculum/{version}` | Public | `{schemaVersion:1,modules:[{id,title,blurb,lessons:[{id,title,summary,minutes}]}]}`; quoted version ETag | Only current `sha256-`+64 lowercase hexadecimal characters version; 400 malformed/query, 404 stale, 503 unavailable. Exact matching ETag returns 304. Success public one year/immutable/SWR86400; errors private/no-store. No assessment keys or user data. |
 | `GET /api/health` | Public | 200 `{status:"ok"}` liveness only; no D1 or object probe | No-store. Use protected readiness for dependencies. |
 | `GET /api/health?ready=1` | Independent `HEALTH_CHECK_TOKEN` bearer | 200 `{status:"ok",ready:true,checks,metrics,storage,cleanup,seasons}` | 401 `{status:"error"}` unauthorized;503 degraded/error. R2 check establishes binding presence only. All no-store. |
-| `POST /api/internal/maintenance` | Independent `CRON_SECRET` bearer | No body. Default hourly jobs; `x-maintenance-schedule:daily` computes yesterday UTC | 401 unauthorized;503 partial-step failure.200 can include failed object deletions; inspect individual jobs. No-store. |
+| `POST /api/internal/maintenance` | Independent `CRON_SECRET` bearer | No body. Hourly jobs; the first run after midnight UTC finalizes yesterday through catch-up | 401 unauthorized;503 partial-step failure.200 can include failed object deletions; inspect individual jobs. No-store. |
 | `POST /api/telemetry` | Exact app Origin, anonymous budgets | JSON `{event,release,digest?}` at most1KiB;204 accepted | 400/403/408/413/415/429, empty body. No raw error/stack/code/input/URL/account fields. No-store. |
 
 Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. The independent runner Worker has its own static asset and postMessage protocol, documented in [IMPLEMENTATION_RUNNER.md](IMPLEMENTATION_RUNNER.md); it is not part of the authenticated app API.
@@ -44,6 +44,8 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
+| `adminReplyToFeedback` | `(FormData: feedbackId,body)`: sends the feedback's author a one-time message and marks the feedback resolved |
+| `adminSendMessage` | `(FormData: audience,username,body)`: sends a one-time message to every active learner (`audience=all`) or to one learner by username (`audience=one`) |
 | `updateRole` | `(userId,role)` |
 | `updateActive` | `(userId,active)` |
 | `removeUser` | `(userId)` |
@@ -57,7 +59,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `adminDeleteFileCompletely` | `(fileId)`: any file ID, including reported or quarantined files that were not shared with administrators; deletes the row, which queues durable object cleanup, then attempts the R2 delete inline and leaves a failed delete to the maintenance sweep. `{ok:true,message}` or `{ok:false,message}` |
 | `adminLiftQuarantine` | `(fileId)`: clears one file's quarantine flag and increments its version. `{ok:true,message}` or `{ok:false,message}` |
 | `adminUpdateUserName` | `(userId,firstName,lastName)`: normalized full name 2–80 characters. `{ok,message,name?}` |
-| `adminToggleForceNameChange` | `(userId,force:boolean)`: sets the learner's force-name-change flag. `{ok,message,forced}` |
 
 ### src/app/actions/sign-out.ts
 
@@ -120,16 +121,17 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
-| `touchLesson` | `(lessonId, completed?)` |
+| `touchLesson` | `(lessonId, completed?)`: returns `xpAwarded` and the lesson states of the lesson's module |
 | `viewLesson` | `(lessonId)` |
-| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed` and, for a Lab task the server did not pass, a `verdict` |
+| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
 | `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
 | `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
 | `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question}`, the graded answer and the keyed question with its explanation |
-| `updateNote` | `(lessonId,body)` |
+| `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
+| `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone |
 | `updateDailyGoal` | `(goal:integer1..10)` |
 | `logPlaygroundRun` | `()` |
 
@@ -139,18 +141,11 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 |---|---|
 | `revealLessonSecret` | `(lessonId, paths: 1..6 dotted paths such as exercises.0.solution)`: signed in; `learning` rate budget; returns the requested hint, solution, expected-output or booster-quiz values from the server-only `lesson-secrets.json`, which holds only paths the lesson renderer references (never a scored lesson-quiz key), `null` for a path with nothing to reveal, and fails for an unknown lesson. Records no XP or progress |
 
-### src/app/actions/notifications.ts
+### src/app/actions/messages.ts
 
 | Action | Arguments |
 |---|---|
-| `markNotificationReadAction` | `(notificationId)` |
-| `markAllNotificationsReadAction` | `()` |
-| `clearNotificationAction` | `(notificationId)` |
-| `clearAllNotificationsAction` | `()` |
-| `adminSendNotificationAction` | `(FormData: title,message,type?,targetType?,targetUsername?,targetUserId?,link?)` |
-| `adminSendFeedbackSolutionAction` | `(FormData: userId,solutionMessage,feedbackMessage?,link?)` |
-| `adminDeleteNotificationAction` | `(id)` |
-| `getLatestNotificationsAction` | `()` |
+| `claimMyMessages` | `()`: signed in with `pendingMessages` on the session row; `messages` rate budget; claims at most 5 waiting one-time messages (marked shown in the same statement) and returns `{id,body,createdAt}[]`; returns `[]` when nothing waits, the budget is spent or the claim fails |
 
 ### src/app/actions/playground.ts
 
@@ -179,9 +174,9 @@ Authentication creates learners only. Usernames are normalized lowercase, 4–15
 
 `submitExercise` strictly accepts lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,difficulty?,prediction?; a Lab task passes only on the server's rules (output, plus the typed prediction for `predict` and the source rule for `refactor`; `trace` tasks pass only through `checkLabTrace`, at most 40 rows of 6 cells of 80 characters); code/output each <=20,000 characters and hints 0–10. Practice receives zero verified XP. `submitReview` requires the current card ID, stable question ID, choice, schedule revision and curriculum revision; due-time/ownership/revision CAS prevents replayed schedule advancement. Notes are <=8,000 characters; daily goals 1–10; ordinary lesson views cannot undo completion.
 
-The raw upload route accepts up to 10 MiB. The legacy `uploadFile` Server Action and Playground save share the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
+The raw upload route accepts up to 25 MiB per file. The legacy `uploadFile` Server Action and Playground save share the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
 
-Notification actions return `{ok,error?,count?}`. Validate the acknowledgement before changing UI state. IDs must be positive safe integers and each individual mutation requires current visibility. Mark/read/dismiss retries are idempotent. Unread totals are independent of the 20-item feed. `getLatestNotificationsAction` returns an empty feed for signed-out visitors but throws a generic refresh error for database failure. Administrative notice titles <=120 characters, messages <=4,000; feedback replies <=3,000 and quoted feedback <=2,000. Links are safe internal paths or HTTPS without embedded credentials. Only the current exact administrator identity with fresh authentication can invoke admin actions; user role changes cannot create an arbitrary second administrator.
+One-time messages replaced notifications (migration 0037). `adminReplyToFeedback(FormData: feedbackId,body)` in `src/app/actions/admin.ts` requires the current exact administrator with fresh authentication and the admin rate budget; the feedback must exist and still belong to a learner, and the body is 1 to 2,000 plain-text characters. It sends the message and marks the feedback resolved, returning `{ok,error?}`. A message is shown once: `claimMyMessages` marks it shown as it returns it, so a retry after a lost response does not show it again. Only the current exact administrator identity with fresh authentication can invoke admin actions; user role changes cannot create an arbitrary second administrator.
 
 Feedback returns `{ok:true}` or `{ok:false,error}`. Message 1–2,000 characters; optional JPEG <=384 KiB decoded and <=1,600×1,600 pixels, with server-stripped image metadata. The 30-day policy is not anonymization. Anonymous and signed-in feedback share a durable 500-submission/32 MiB daily budget, independently of distributed request limits.
 

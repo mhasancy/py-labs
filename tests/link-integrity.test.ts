@@ -93,9 +93,12 @@ describe("internal link integrity", () => {
     const routes = collectRoutes();
     expect(routes).toContain("/");
     expect(routes).toContain("/courses");
-    expect(routes).toContain("/course/:param");
-    expect(routes).toContain("/lab");
-    expect(routes).toContain("/lab/module/:param");
+    expect(routes).toContain("/courses/:param");
+    expect(routes).toContain("/courses/:param/:param/:param");
+    expect(routes).toContain("/labs");
+    expect(routes).toContain("/labs/:param/:param");
+    expect(routes).toContain("/quizzes");
+    expect(routes).toContain("/guide");
     // Renamed in P4: only next.config.ts redirects serve these now.
     expect(routes).not.toContain("/course");
     expect(routes).not.toContain("/practice");

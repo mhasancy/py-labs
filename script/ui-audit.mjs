@@ -4,7 +4,7 @@
  *
  *   pnpm audit:ui:serve            build and serve on a throwaway database (port 3310)
  *   pnpm audit:ui                  audit every page: signed out, a learner, the operator
- *   pnpm audit:ui /lab /courses    audit these signed-out pages only
+ *   pnpm audit:ui /labs /courses    audit these signed-out pages only
  *
  * `serve` leaves `.next/dev` and the development database alone, so `pnpm dev`
  * may stay open. The audit drives headless Chrome with the CPU slowed four
@@ -30,13 +30,13 @@ const BUDGET = { longestTask: 500, blocking: 800, shift: 0.05, fps: 45, idle: 6,
 const EDITOR = { script: 420 };
 const LIVE = { idle: 35 };
 
-const PUBLIC = ["/", "/courses", "/course/python-foundations-v1", "/module/basics", "/lesson/first-program", "/lesson/for-loop", "/quiz/first-program",
-  "/playground", "/lab", "/lab/for-loop", "/lab/module/basics", "/cheatsheets", "/cheatsheet/basics", "/reference", "/reference/builtin",
-  "/reference/builtin/builtin-abs", "/docs", "/quizzes", "/exam/final/python-foundations-v1", "/exam/module/basics", "/leaderboard", "/search?q=list",
+const PUBLIC = ["/", "/courses", "/courses/python-foundations", "/courses/python-foundations/basics", "/courses/python-foundations/basics/first-program", "/courses/python-foundations/flow/for-loop", "/quizzes/python-foundations/basics/first-program",
+  "/playground", "/labs", "/labs/python-foundations/flow/for-loop", "/labs/python-foundations/basics", "/cheatsheets", "/cheatsheets/python-foundations/basics", "/reference", "/reference/builtin",
+  "/reference/builtin/builtin-abs", "/guide", "/quizzes", "/quizzes/python-foundations/final-exam", "/quizzes/python-foundations/basics/exam", "/leaderboard", "/search?q=list",
   "/signin", "/signup", "/forgot", "/privacy", "/terms", "/certificate/verify", "/no-such-page"];
-const SIGNED_IN = ["/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files", "/review", "/flashcards", "/notifications",
-  "/lesson/first-program", "/lab/for-loop", "/quiz/first-program", "/playground"];
-const ADMIN = ["/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications", "/admin/recovery", "/admin/reports", "/admin/activity"];
+const SIGNED_IN = ["/", "/dashboard", "/account", "/achievements", "/xp", "/certificates", "/notes", "/files", "/review", "/flashcards",
+  "/courses/python-foundations/basics/first-program", "/labs/python-foundations/flow/for-loop", "/quizzes/python-foundations/basics/first-program", "/playground"];
+const ADMIN = ["/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/recovery", "/admin/reports", "/admin/activity"];
 
 function serve() {
   const data = mkdtempSync(join(tmpdir(), "pylabs-ui-audit-"));

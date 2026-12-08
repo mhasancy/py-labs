@@ -51,7 +51,9 @@ export function contentSecurityPolicy(nonce: string, options: {
     "worker-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // The Google start form posts to this origin, which answers 303 to Google;
+    // browsers check form-action against that redirect too.
+    "form-action 'self' https://accounts.google.com",
     ...(options.development || options.localRunnerAllowed ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }

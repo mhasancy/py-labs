@@ -1,4 +1,5 @@
 import { CodeWindow } from "@/components/run-it";
+import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
 
 /**
  * The field beside the sign-in and recovery forms. Display only: the form owns
@@ -26,9 +27,9 @@ export function SignInAside() {
 const METHODS = [
   { title: "Security questions", body: "Answer the two private questions you saved." },
   { title: "Google", body: "Continue with the Google account linked to your ID." },
-  { title: "SMS code", body: "Get a code on the phone number you verified." },
+  ...(PHONE_RECOVERY_ENABLED ? [{ title: "SMS code", body: "Get a code on the phone number you verified." }] : []),
   { title: "Administrator help", body: "Ask for a supervised one-time reset in this browser." },
-] as const;
+];
 
 /** The recovery methods the forgot form offers, in plain words. */
 export function RecoverAside() {

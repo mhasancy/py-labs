@@ -301,10 +301,10 @@ export function DeepDiveSection({ parts }: { parts: EnrichedDeepDive[] }) {
   );
 }
 
-export function TakeawaysSection({ lessonId, points }: { lessonId: string; points: string[] }) {
+export function TakeawaysSection({ lessonId, points, quizHref }: { lessonId: string; points: string[]; quizHref: string }) {
   return (
     <LessonSection id="key-takeaways" title="Key takeaways">
-      <TakeawayChecklist lessonId={lessonId} points={points} />
+      <TakeawayChecklist lessonId={lessonId} points={points} quizHref={quizHref} />
     </LessonSection>
   );
 }

@@ -113,7 +113,7 @@ test("Playground batches a large transcript and keeps input ordering and the out
 
 test("lesson code cards preserve their output node and publish an exact large transcript", async ({ page }, testInfo) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
-  await page.goto("/lesson/first-program");
+  await page.goto("/courses/python-foundations/basics/first-program");
   const card = page.locator("[data-python-editor]").filter({ has: page.getByTestId("button-run") }).first();
   await replaceSource(card, 'print("LESSON PREVIOUS")\n');
   await card.getByTestId("button-run").click();
@@ -135,14 +135,14 @@ test("lesson code cards preserve their output node and publish an exact large tr
 test.fixme("an exercise is runnable while its completed result is still being saved", async ({ page }) => {
   test.setTimeout(PYTHON_TIMEOUT * 2);
   await signUp(page, uniqueUsername("smoothsave"), GOOD_PASSWORD);
-  await page.goto("/lesson/variables-constants");
+  await page.goto("/courses/python-foundations/basics/variables-constants");
   const exercise = page.locator("#exercise-variables-constants");
   const source = 'first = "sun"\nsecond = "moon"\nfirst, second = second, first\nprint(first, second)\n# ASYNC_EXECUTION_UI\n';
   await replaceSource(exercise, source);
   let release: () => void = () => {};
   const pendingDelivery = new Promise<void>((resolve) => { release = resolve; });
   let persisted = false;
-  await page.route("**/lesson/variables-constants", async (route) => {
+  await page.route("**/courses/python-foundations/basics/variables-constants", async (route) => {
     const request = route.request();
     if (request.method() !== "POST" || !request.headers()["next-action"] || !request.postData()?.includes("ASYNC_EXECUTION_UI")) {
       await route.continue(); return;
@@ -174,7 +174,7 @@ test.fixme("an exercise is runnable while its completed result is still being sa
 // Mounting an editor warms the runner on purpose (AGENTS.md, Python and browser
 // boundaries), so this checks the editor DOM only, not the network.
 test("a large lesson snippet keeps editor DOM bounded and its last line reachable", async ({ page }) => {
-  await page.goto("/lesson/first-program");
+  await page.goto("/courses/python-foundations/basics/first-program");
   const card = page.locator("[data-python-editor]").filter({ has: page.getByTestId("button-run") }).first();
   const editor = card.locator(".CodeMirror");
   const lineCount = 3000;

@@ -168,8 +168,9 @@ export type AuthUser = {
   phoneVerifiedAt: number | null;
   school: string | null;
   dailyGoal: number;
-  forceNameChange?: boolean;
   createdAt: number;
+  /** One-time messages waiting to be shown (migration 0037); read with the session, no extra query. */
+  pendingMessages?: number;
 };
 
 export type ProgressSnapshot = {

@@ -132,7 +132,7 @@ test.describe("phone, every page", () => {
 test.describe("320 CSS px reflow", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  for (const path of ["/", "/courses", "/module/basics", "/lesson/first-program", "/lab/for-loop", "/quiz/first-program", "/leaderboard", "/playground", "/signin", "/signup"]) {
+  for (const path of ["/", "/courses", "/courses/python-foundations/basics", "/courses/python-foundations/basics/first-program", "/labs/python-foundations/flow/for-loop", "/quizzes/python-foundations/basics/first-program", "/leaderboard", "/playground", "/signin", "/signup"]) {
     test(`${path} reflows`, async ({ page, baseURL }) => {
       await openRoute(page, baseURL!, path, "light");
       // Width only: the target minimum is checked at the phone width above.
@@ -152,7 +152,7 @@ test.describe("320 CSS px reflow", () => {
 test.describe("landscape", () => {
   test.use({ viewport: { width: 915, height: 412 } });
 
-  for (const path of ["/", "/lesson/first-program", "/playground"]) {
+  for (const path of ["/", "/courses/python-foundations/basics/first-program", "/playground"]) {
     test(`${path} works in landscape`, async ({ page, baseURL }) => {
       await openRoute(page, baseURL!, path, "dark");
       await expectFits(page, `landscape ${path}`);

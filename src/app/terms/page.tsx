@@ -77,7 +77,7 @@ export default function TermsPage() {
             <p>You can register with a unique username and password. You are responsible for safeguarding your credentials. Never share passwords or OTP codes with others.</p>
           </LegalBox>
           <LegalBox title="Configuring recovery">
-            <p>We strongly advise setting up at least one recovery channel (security questions, SMS phone verification, or Google OAuth) to avoid losing access to your learning progress.</p>
+            <p>We strongly advise setting up at least one recovery channel (security questions or Google OAuth) to avoid losing access to your learning progress. SMS phone recovery is paused.</p>
           </LegalBox>
           <LegalBox title="Profile names and fair play">
             <p>Your display name appears on your profile, leaderboards and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
@@ -104,8 +104,8 @@ export default function TermsPage() {
         lede="Capacity limits, file formats, and moderation policies for PyLabs Drive:"
       >
         <div className="grid gap-x-column gap-y-block lg:grid-cols-2">
-          <LegalBox title="Capacity limits" tag={{ label: "10 MiB / 100 MiB" }}>
-            <p>Individual files are capped at 10 MiB. Each learner has a 100 MiB retained storage allowance covering active files, pending uploads, and items queued for deletion.</p>
+          <LegalBox title="Capacity limits" tag={{ label: "25 MB / 100 MB" }}>
+            <p>Upload up to 10 files and 25 MB at a time; one file can be at most 25 MB. Each learner has a 100 MB retained storage allowance covering active files, pending uploads, and items queued for deletion.</p>
           </LegalBox>
           <LegalBox title="Supported formats" tag={{ label: "56 extensions", tone: "good" }}>
             <p>Accepted types include Python scripts, notebooks, datasets (JSON/CSV), documents, web assets, and archives. Uploaded files are not scanned for malware; execute untrusted files with caution.</p>
@@ -168,7 +168,7 @@ export default function TermsPage() {
 
       <LegalSection {...section(7)} lede="How updates to our terms are communicated:">
         <p className="max-w-3xl text-base text-muted-foreground">
-          We may revise these Terms periodically. When meaningful updates occur, we will notify learners through our in-app notification center and update the &quot;Last updated&quot; timestamp at the top of this document. Continued use of PyLabs following published changes constitutes agreement to the modified terms.
+          We may revise these Terms periodically. When meaningful updates occur, we will tell signed-in learners in a one-time message in PyLabs and update the &quot;Last updated&quot; timestamp at the top of this document. Continued use of PyLabs following published changes constitutes agreement to the modified terms.
         </p>
       </LegalSection>
 

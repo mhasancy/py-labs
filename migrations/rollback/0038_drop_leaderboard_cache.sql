@@ -1,0 +1,20 @@
+-- Rollback companion for 0038.
+--
+-- 0038 dropped a derived copy, so there is nothing to restore: no learner data,
+-- XP or ranking lived only in leaderboard_cache. Deploy 0038 with the Worker
+-- that no longer rebuilds or health-checks the table.
+--
+-- Code from before 0038 rebuilds the table in the daily maintenance run and
+-- reads it in the protected readiness check (/api/health). To roll the Worker
+-- back past this release, first recreate the empty table and its trigger
+-- (the next daily run refills it):
+--
+-- CREATE TABLE IF NOT EXISTS leaderboard_cache (
+--  rank INTEGER PRIMARY KEY CHECK(rank BETWEEN 1 AND 1000),
+--  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+--  total_xp INTEGER NOT NULL,
+--  updated_at INTEGER NOT NULL
+-- );
+-- CREATE TRIGGER IF NOT EXISTS summary_leaderboard_visibility AFTER UPDATE OF active,included ON user_learning_stats WHEN NEW.eligible=0 BEGIN
+--  DELETE FROM leaderboard_cache WHERE user_id=NEW.user_id;
+-- END;

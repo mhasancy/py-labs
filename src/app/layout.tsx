@@ -12,13 +12,14 @@ import { CanonicalUrl } from "@/components/canonical-url";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
+import { NotesButton } from "@/components/notes-button";
 import { XpToastContainer } from "@/components/xp-toast";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
-import { ForceNameChangeBanner } from "@/components/force-name-change-banner";
+import { MessageLoader } from "@/components/message-loader";
+import { currentUser } from "@/lib/session";
 import { FontSizeProvider } from "@/components/font-size-provider";
 import { FontSizeControl } from "@/components/font-size-control";
 import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
-import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
@@ -140,6 +141,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // currentUser() is cached per request; the header and font preferences read the same row.
   const [theme, initialScale, accountPreferences, user] = await Promise.all([
     getTheme(),
     getServerFontScale(),
@@ -225,15 +227,14 @@ export default async function RootLayout({
           {/* In the footer's flow on small screens, in the right margin from desktop width. */}
           <div className="tool-dock">
             <FontSizeControl variant="floating" />
+            {user ? <NotesButton owner={user.id} /> : null}
             <FeedbackButton />
             <BackToTop />
           </div>
           <XpToastContainer />
           <ForcePasswordChangeModal />
-          <ForceNameChangeBanner
-            forceRequired={Boolean(user?.forceNameChange)}
-            currentName={user?.name ?? ""}
-          />
+          {/* One-time messages: the session row says whether any wait, so no extra query (0037). */}
+          <MessageLoader pending={Boolean(user?.pendingMessages)} />
         </FontSizeProvider>
         {analyticsToken ? (
           <Script

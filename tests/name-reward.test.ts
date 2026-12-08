@@ -35,7 +35,7 @@ const form = (name: string, extra: Record<string, string> = {}) => {
 };
 const xp = () => (sqlite.prepare("SELECT xp FROM user_learning_stats WHERE user_id = ?").get(me.id) as { xp: number }).xp;
 const ledgerRows = () => (sqlite.prepare("SELECT COUNT(*) AS n FROM xp_ledger WHERE user_id = ?").get(me.id) as { n: number }).n;
-const xpEvents = () => (sqlite.prepare("SELECT COUNT(*) AS n FROM user_xp_events WHERE user_id = ?").get(me.id) as { n: number }).n;
+const preLedgerTables = () => (sqlite.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name IN ('user_xp_events', 'user_name_penalties')").get() as { n: number }).n;
 const storedName = () => (sqlite.prepare("SELECT name FROM users WHERE id = ?").get(me.id) as { name: string }).name;
 
 beforeAll(async () => {
@@ -81,7 +81,8 @@ describe("display name changes and XP", () => {
     for (const name of ["Maria Garcia", "Alexandra", "Maria Garcia"]) await auth.updateMyProfile(undefined, form(name));
     expect(xp()).toBe(0);
     expect(ledgerRows()).toBe(0);
-    expect(xpEvents()).toBe(0);
+    // The pre-ledger name reward and penalty tables were dropped by 0037.
+    expect(preLedgerTables()).toBe(0);
   });
 
   it("the old forceProceed field is ignored", async () => {

@@ -135,7 +135,7 @@ async function tabWalk(page: Page, testInfo: TestInfo, label: string, maxStops =
 test.describe("shell", () => {
   test("the first Tab stops are the skip links, shown on focus, and they move focus", async ({ page, baseURL }) => {
     const check = watchPageErrors(page);
-    for (const path of ["/", "/lesson/first-program"]) {
+    for (const path of ["/", "/courses/python-foundations/basics/first-program"]) {
       await openRoute(page, baseURL!, path, "dark");
       await page.keyboard.press("Tab");
       const content = page.getByRole("link", { name: "Skip to content", exact: true });
@@ -236,7 +236,7 @@ test.describe("shell", () => {
 });
 
 test.describe("tab walks", () => {
-  for (const path of ["/", "/courses", "/lesson/first-program", "/quiz/first-program", "/leaderboard"]) {
+  for (const path of ["/", "/courses", "/courses/python-foundations/basics/first-program", "/quizzes/python-foundations/basics/first-program", "/leaderboard"]) {
     test(`every Tab stop on ${path} is visible and outlined`, async ({ page, baseURL }, testInfo) => {
       const check = watchPageErrors(page);
       await openRoute(page, baseURL!, path, "dark");

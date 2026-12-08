@@ -1,6 +1,8 @@
 "use client";
 
+import { StaleSession } from "@/components/stale-session";
 import { useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
 import { withTimeout } from "@/lib/with-timeout";
@@ -13,7 +15,6 @@ import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
 import { emitXpToast } from "@/components/xp-toast";
 import { assessmentXpRule } from "@/lib/xp/rules";
-import { lessonHref } from "@/lib/lesson-url";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion, QuizResponse } from "@/lib/assessment-contract";
 
 type QuizRunnerProps = {
@@ -44,6 +45,7 @@ export function QuizRunner({
   lessonUrl,
   after,
 }: QuizRunnerProps) {
+  const here = usePathname();
   const [attempt, setAttempt] = useState<IssuedAssessment | null>(null);
   const [picked, setPicked] = useState<Record<string, QuizResponse>>({});
   const [index, setIndex] = useState(0);
@@ -115,11 +117,12 @@ export function QuizRunner({
   }
 
   if (!signedIn) {
-    const nextPath = lessonUrl || (scope === "lesson" ? lessonHref(targetId) : scope === "module" ? `/exam/module/${targetId}` : "/quizzes");
+    const nextPath = lessonUrl || here || "/quizzes";
     const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
     const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
     return (
       <section className="field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel" data-testid="quiz-signin">
+        <StaleSession />
         <div className="max-w-2xl space-y-1">
           <h2 className="text-subtitle">{title}</h2>
           <p className="text-base">

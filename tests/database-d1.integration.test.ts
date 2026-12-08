@@ -110,6 +110,25 @@ describe("native D1 integration",()=>{
   expect(plan.some(row=>row.detail.includes("learning_rank"))).toBe(true);
   expect(plan.some(row=>row.detail.includes("TEMP B-TREE"))).toBe(false);
  });
+ it("stores a leaderboard and keeps it clear of renamed and erased learners on native D1 (0040)",async()=>{
+  const {runWithDatabaseBinding}=await import("@/db/client");
+  const analytics=await import("@/db/queries/analytics");
+  await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(204,'board@example.invalid','board','Board Learner','',0)");
+  await query("INSERT INTO lesson_progress(user_id,lesson_id,module_id,completed,viewed_at,completed_at) VALUES(204,'what-is-python','basics',1,0,0)");
+  await query("INSERT INTO xp_ledger(user_id,amount,source,target_id,idempotency_key,created_at) VALUES(204,9,'lesson','what-is-python','lesson:204:what-is-python',1788782400000)");
+  const now=Date.UTC(2030,0,1,10);
+  await runWithDatabaseBinding(applicationBinding(),async()=>{
+   expect((await analytics.leaderboardSnapshot(now)).rows.map(row=>row.userId)).toEqual([204,1]);
+   expect(await analytics.rankForUser(1,now)).toBe(2);
+  });
+  await query("UPDATE users SET name='Renamed Board' WHERE id=204");
+  expect(await query("SELECT json_extract(e.value,'$.name') AS name FROM board_snapshot, json_each(board_snapshot.entries) e WHERE board='all-time' AND json_extract(e.value,'$.userId')=204")).toEqual([{name:"Renamed Board"}]);
+  await query("DELETE FROM users WHERE id=204");
+  await runWithDatabaseBinding(applicationBinding(),async()=>{
+   expect((await analytics.leaderboardSnapshot(now)).rows.map(row=>row.userId)).toEqual([1]);
+   expect(await analytics.rankForUser(1,now)).toBe(1);
+  });
+ });
  it("reserves, completes and erases storage with durable cleanup and retained-byte accounting",async()=>{
   const stamp=Date.now();
   await query("INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(2,'storage@example.invalid','storeuser','Storage','',?)",stamp);
@@ -143,10 +162,10 @@ describe("native D1 integration",()=>{
   const jobs=await import("@/jobs/update-summaries");
   await runWithDatabaseBinding(applicationBinding(),async()=>{
    expect(await jobs.computeDailyStats("2026-09-07")).toEqual({status:"complete",rows:1});
-   expect(await jobs.rebuildLeaderboardCache()).toEqual({status:"complete",rows:1});
   });
   expect(await query("SELECT active_users,exercises FROM daily_activity_stats WHERE date='2026-09-07'")).toEqual([{active_users:1,exercises:2}]);
-  expect(await query("SELECT rank,user_id,total_xp FROM leaderboard_cache")).toEqual([{rank:1,user_id:1,total_xp:5}]);
+  // 0038 dropped the unused leaderboard copy; exclusion must still work without it.
+  expect(await query("SELECT name FROM sqlite_master WHERE name IN ('leaderboard_cache','summary_leaderboard_visibility')")).toEqual([]);
  });
 
  it("records the actual application's per-attempt awards atomically on native D1",async()=>{

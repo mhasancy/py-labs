@@ -157,6 +157,7 @@ export default async function AdminFeedbackPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     {item.userId ? (
                       <AdminFeedbackSolutionModal
+                        feedbackId={item.id}
                         userId={item.userId}
                         userName={item.userName}
                         userUsername={item.userUsername}
@@ -164,6 +165,11 @@ export default async function AdminFeedbackPage() {
                       />
                     ) : null}
                     <AdminFeedbackDelete id={item.id} />
+                    {item.replySentAt ? (
+                      <p className="text-sm text-muted-foreground" data-testid={`feedback-reply-status-${item.id}`}>
+                        {item.replySeenAt ? `Reply seen ${dateLabel(item.replySeenAt)}` : `Reply sent ${dateLabel(item.replySentAt)}, not seen yet`}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               </li>

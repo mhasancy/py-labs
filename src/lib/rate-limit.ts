@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "notifications" | "flashcards" | "profile" | "preferences";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -20,7 +20,7 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   telemetry: { ip: 20, account: 20, windowMs: 3_600_000 },
   admin: { ip: 300, account: 120, windowMs: 900_000 },
   files: { ip: 2000, account: 300, windowMs: 3_600_000 },
-  notifications: { ip: 600, account: 120, windowMs: 3_600_000 },
+  messages: { ip: 600, account: 120, windowMs: 3_600_000 },
   // One reveal per flipped card. Generous for study, but bounds bulk answer
   // collection (exam questions share this bank).
   flashcards: { ip: 600, account: 400, windowMs: 3_600_000 },
@@ -61,15 +61,15 @@ type EdgeLimiter = { limit(options: { key: string }): Promise<{ success: boolean
  * stops spending D1 row writes (Workers Free allows 100,000 a day) on
  * bookkeeping. The per-IP budget of these actions moves to LEARNER_IP_LIMITER
  * (120 a minute). The per-account budget moves to LEARNER_ACCOUNT_LIMITER
- * (10 a minute) for Playground logging, notification receipts and font
+ * (10 a minute) for Playground logging, one-time message claims and font
  * preferences only. The learning account budget stays an exact hourly D1
  * count: it bounds an account's learning writes. Sign-in, recovery, SMS,
  * sign-up, OAuth, feedback, telemetry, files, admin, profile and flashcards
  * (exam answer collection) keep every D1 budget. Without the bindings (local
  * Node, tests) every budget uses D1.
  */
-const EDGE_IP_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["learning", "playground", "notifications", "preferences"]);
-const EDGE_ACCOUNT_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["playground", "notifications", "preferences"]);
+const EDGE_IP_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["learning", "playground", "messages", "preferences"]);
+const EDGE_ACCOUNT_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["playground", "messages", "preferences"]);
 
 async function edgeLimiters(): Promise<{ ip: EdgeLimiter; account: EdgeLimiter } | undefined> {
   try {

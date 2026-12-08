@@ -20,21 +20,21 @@ export const THEME_COOKIE = "MahadiLabs_theme";
 
 /** Signed-out pages: Tier 1, Tier 2 and Tier 3 (REDESIGN_PLAN section 6) plus the 404. */
 export const PUBLIC_ROUTES = [
-  "/", "/courses", "/course/python-foundations-v1", "/module/basics", "/lesson/first-program", "/quiz/first-program",
-  "/playground", "/lab", "/lab/for-loop", "/lab/module/basics", "/cheatsheets", "/reference", "/docs", "/quizzes",
-  "/exam/final/python-foundations-v1", "/exam/module/basics", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
+  "/", "/courses", "/courses/python-foundations", "/courses/python-foundations/basics", "/courses/python-foundations/basics/first-program", "/quizzes/python-foundations/basics/first-program",
+  "/playground", "/labs", "/labs/python-foundations/flow/for-loop", "/labs/python-foundations/basics", "/cheatsheets", "/reference", "/guide", "/quizzes",
+  "/quizzes/python-foundations/final-exam", "/quizzes/python-foundations/basics/exam", "/leaderboard", "/search?q=list", "/signin", "/signup", "/forgot",
   "/privacy", "/terms", "/certificate/verify", "/no-such-page",
 ] as const;
 
 /** "/" again: signed in, Home shows the today layer instead of the ID pitch (R4). */
 export const LEARNER_ROUTES = [
-  "/", "/dashboard", "/account", "/achievements", "/xp", "/certificate", "/notes", "/files",
-  "/review", "/flashcards", "/notifications",
+  "/", "/dashboard", "/account", "/achievements", "/xp", "/certificates", "/notes", "/files",
+  "/review", "/flashcards",
 ] as const;
 
 /** /admin/activity is left out: it is a live event feed of the current run. */
 export const ADMIN_ROUTES = [
-  "/admin", "/admin/learners", "/admin/feedback", "/admin/files", "/admin/notifications",
+  "/admin", "/admin/learners", "/admin/feedback", "/admin/files",
   "/admin/recovery", "/admin/reports",
 ] as const;
 
@@ -52,7 +52,7 @@ export async function detailRoutes(browser: Browser, testInfo: TestInfo): Promis
   const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL });
   try {
     return [
-      await firstLink(page, "/cheatsheets", /^\/cheatsheet\/[^/]+$/),
+      await firstLink(page, "/cheatsheets", /^\/cheatsheets\/[^/]+\/[^/]+$/),
       await firstLink(page, "/reference", /^\/reference\/[^/]+$/),
       await firstLink(page, "/reference", /^\/reference\/[^/]+\/[^/]+$/),
     ];

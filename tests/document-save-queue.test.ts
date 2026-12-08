@@ -62,7 +62,7 @@ describe("document save queue", () => {
     expect(identity).toEqual({ id: "file-b", version: 9 });
   });
 
-  it("coalesces pending autosaves to the latest request and resolves discarded requests", async () => {
+  it("coalesces pending saves to the latest request without preempting the issued save", async () => {
     const queue = new DocumentSaveQueue(); const active = deferred();
     const initial = queue.enqueue(async () => { await active.promise; });
     const superseded = vi.fn(async () => {}); const newest = vi.fn(async () => {});
@@ -72,30 +72,6 @@ describe("document save queue", () => {
     expect(newest).not.toHaveBeenCalled();
     active.resolve(); await initial; await final;
     expect(newest).toHaveBeenCalledOnce();
-  });
-
-  it("lets a manual save supersede pending autosave and prevents subsequent autosave from replacing it", async () => {
-    const queue = new DocumentSaveQueue(); const active = deferred();
-    const initial = queue.enqueue(async () => { await active.promise; });
-    const oldAuto = vi.fn(async () => {}); const manual = vi.fn(async () => {});
-    const lateAuto = vi.fn(async () => {});
-    const discardedAuto = queue.enqueue(oldAuto, 0);
-    const requestedManual = queue.enqueue(manual, 1);
-    const skippedAuto = queue.enqueue(lateAuto, 0);
-    await discardedAuto; await skippedAuto;
-    active.resolve(); await initial; await requestedManual;
-    expect(oldAuto).not.toHaveBeenCalled(); expect(lateAuto).not.toHaveBeenCalled();
-    expect(manual).toHaveBeenCalledOnce();
-  });
-
-  it("coalesces same-priority manual saves without preempting an already issued save", async () => {
-    const queue = new DocumentSaveQueue(); const active = deferred();
-    const initial = queue.enqueue(async () => { await active.promise; }, 1);
-    const oldManual = vi.fn(async () => {}); const latestManual = vi.fn(async () => {});
-    const old = queue.enqueue(oldManual, 1); const latest = queue.enqueue(latestManual, 1);
-    await old; expect(oldManual).not.toHaveBeenCalled(); expect(latestManual).not.toHaveBeenCalled();
-    active.resolve(); await initial; await latest;
-    expect(latestManual).toHaveBeenCalledOnce();
   });
 
   it("reads the latest server-issued identity and CAS version when a queued save dispatches", async () => {

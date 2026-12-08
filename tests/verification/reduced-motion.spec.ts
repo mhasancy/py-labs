@@ -13,7 +13,7 @@ import { learnerCookies, openRoute, watchPageErrors } from "./routes";
  * text keeps changing on its own (typewriters, tickers).
  */
 
-const PUBLIC = ["/", "/courses", "/course/python-foundations-v1", "/module/basics", "/lesson/first-program", "/lab", "/quizzes", "/leaderboard"];
+const PUBLIC = ["/", "/courses", "/courses/python-foundations", "/courses/python-foundations/basics", "/courses/python-foundations/basics/first-program", "/labs", "/quizzes", "/leaderboard"];
 const LEARNER = ["/", "/dashboard", "/xp"];
 
 /** Elements that carry a scroll-driven moment (globals.css) or a reveal (src/components/motion/reveal.tsx). */

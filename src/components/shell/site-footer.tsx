@@ -3,7 +3,7 @@ import { NextBand } from "@/components/flow/next-band";
 import { Logo } from "@/components/logo";
 import { DISPLAY_VERSION } from "@/lib/version";
 import { FooterFrame, FooterWordmark } from "./footer-frame";
-import { DOCS_NAV, MORE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
+import { GUIDE_NAV, MORE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
 import { PauseMotionButton } from "./pause-motion";
 import { WhatsAppMark } from "./whatsapp-mark";
 
@@ -17,7 +17,7 @@ function Column({ title, items, children }: { title: string; items: readonly Nav
       <ul>
         {items.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className={FOOT_LINK} data-testid={item.href === "/docs" ? "link-footer-docs" : undefined}>
+            <Link href={item.href} className={FOOT_LINK} data-testid={item.href === "/guide" ? "link-footer-guide" : undefined}>
               {item.label}
             </Link>
           </li>
@@ -51,7 +51,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
           <Column title="Learn" items={PRIMARY_NAV} />
           <Column title="Look up" items={MORE_NAV} />
-          <Column title="About" items={[DOCS_NAV]}>
+          <Column title="About" items={[GUIDE_NAV]}>
             <li>
               <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
                 Verify a certificate

@@ -7,13 +7,15 @@
  */
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
-import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName, setForceNameChange } from "@/db/queries/users";
+import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
 import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles, liftFileQuarantine } from "@/db/queries/files";
 import { deleteFileWithReconciliation } from "@/lib/storage-accounting";
 import { deleteSessionsForUser } from "@/db/queries/auth";
 import { logActivity } from "@/db/queries/learning";
 import { approveAdminRecoveryRequest, rejectAdminRecoveryRequest } from "@/db/queries/auth";
 import { setLeaderboardOverride } from "@/db/queries/admin";
+import { feedbackAuthor, sendMessage, sendMessageToAll } from "@/db/queries/messages";
+import { parseMessageBody, parseRecordId } from "@/lib/message-validation";
 import { normalizeDisplayName } from "@/lib/names";
 import {
   USERNAME_PATTERN,
@@ -494,39 +496,50 @@ export async function adminUpdateUserName(
 }
 
 /**
- * Toggles the "force name change" requirement for a learner.
- * When enabled, the user sees a prominent banner requiring them to set their real name.
+ * Replies to a learner's feedback with a one-time message (migration 0037). It
+ * is shown once, in a dialog on their next page load; there is no inbox. The
+ * feedback must still exist and still belong to an active learner.
  */
-export async function adminToggleForceNameChange(
-  userId: number,
-  force: boolean,
-): Promise<{ ok: boolean; message: string; forced: boolean }> {
+export async function adminReplyToFeedback(formData: FormData): Promise<ActionResult> {
   const me = await requireAdmin();
-  await requireRecentAuthentication();
+  await requireRecentAuthentication("/admin/feedback");
   const limited = await adminBudget(me.id);
-  if (limited) return { ...limited, forced: !force };
-  const target = await getUserById(userId);
-  if (!target) {
-    return { ok: false, message: "That user no longer exists.", forced: !force };
+  if (limited) return limited;
+  if (!(formData instanceof FormData)) return { ok: false, message: "The reply could not be read. Please try again." };
+  const feedbackId = parseRecordId(formData.get("feedbackId"));
+  const body = parseMessageBody(formData.get("body"));
+  if (!feedbackId) return { ok: false, message: "That feedback no longer exists." };
+  if (!body) return { ok: false, message: "Write a reply of 1 to 2,000 characters, as plain text." };
+  const userId = await feedbackAuthor(feedbackId);
+  if (!userId) return { ok: false, message: "This feedback has no learner to reply to: it was sent signed out, or the account was deleted." };
+  if (!await sendMessage({ userId, body, feedbackId })) return { ok: false, message: "That learner's account is no longer active." };
+  await logActivity(me.id, "admin-feedback-reply", String(feedbackId));
+  revalidatePath("/admin/feedback");
+  return { ok: true, message: "Reply sent. The learner sees it once, on their next page." };
+}
+
+/**
+ * Sends a one-time message (migration 0037) to every active learner or to one
+ * learner by username, the same message a feedback reply sends: shown once, in
+ * a dialog on the learner's next page load. No bell, inbox or page.
+ */
+export async function adminSendMessage(formData: FormData): Promise<ActionResult> {
+  const me = await requireAdmin();
+  await requireRecentAuthentication("/admin/notifications");
+  const limited = await adminBudget(me.id);
+  if (limited) return limited;
+  if (!(formData instanceof FormData)) return { ok: false, message: "The message could not be read. Please try again." };
+  const body = parseMessageBody(formData.get("body"));
+  if (!body) return { ok: false, message: "Write a message of 1 to 2,000 characters, as plain text." };
+  if (formData.get("audience") === "one") {
+    const username = formData.get("username");
+    const target = typeof username === "string" && username.trim() ? await getUserByUsername(username.trim().replace(/^@/, "")) : undefined;
+    if (!target) return { ok: false, message: "No learner has that username." };
+    if (!await sendMessage({ userId: target.id, body })) return { ok: false, message: "That learner's account is not active." };
+    await logActivity(me.id, "admin-message-one", String(target.id));
+    return { ok: true, message: `Sent to @${target.username}. They see it once, on their next page.` };
   }
-
-  await setForceNameChange(userId, force);
-
-  await logActivity(
-    me.id,
-    "admin-force-name-toggle",
-    `${userId} (${target.name}) force_name_change → ${force ? 1 : 0}`,
-  );
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/learners");
-  revalidatePath(`/admin/users/${userId}`);
-
-  return {
-    ok: true,
-    message: force
-      ? `Name change requirement active for ${target.name}. They will see a notice to update their name.`
-      : `Name change requirement cleared for ${target.name}.`,
-    forced: force,
-  };
+  const count = await sendMessageToAll(body);
+  await logActivity(me.id, "admin-message-all", String(count));
+  return { ok: true, message: `Sent to ${count} ${count === 1 ? "learner" : "learners"}. Each sees it once, on their next page.` };
 }

@@ -7,6 +7,7 @@
  * hints, solutions, expected output and answer keys at build time; those are
  * fetched by path through `revealLessonSecret` after sign-in.
  */
+import type { ReactNode } from "react";
 import type { EnrichedContent } from "@/content";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import { LessonHeader } from "./lesson-header";
@@ -85,10 +86,16 @@ export function LessonBody({
   lesson,
   enriched,
   signedIn = false,
+  quizHref = "/quizzes",
+  switcher,
 }: {
   lesson: LessonSummary;
   enriched: EnrichedContent;
   signedIn?: boolean;
+  /** This lesson's quiz page, for the link under the takeaways. */
+  quizHref?: string;
+  /** The Read, Lab and Quiz switch, under the head as on the Lab and quiz pages. */
+  switcher?: ReactNode;
 }) {
   const sections = lessonSections(enriched);
   const shown = new Set(sections.map((section) => section.id));
@@ -96,6 +103,7 @@ export function LessonBody({
   const body = (
     <div className="lesson-grid">
       <LessonHeader lesson={lesson} />
+      {switcher ? <div className="col-span-full">{switcher}</div> : null}
       {/* A direct child of the body, so it stays stuck for the whole lesson: a row below xl, a rail from xl. */}
       <LessonJumpNav sections={lessonNav(enriched, sections)} observe={sections.map((section) => section.id)} />
       {/* Staging's section rhythm (owner, 2026-12-01): 64px, 80px from sm, 40px under the head. */}
@@ -116,7 +124,7 @@ export function LessonBody({
       {shown.has("quiz-booster") ? (
         <SelfCheckSection lessonId={lesson.id} signedIn={signedIn} questions={enriched.additional_quiz_questions!} />
       ) : null}
-      {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} /> : null}
+      {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} quizHref={quizHref} /> : null}
       {shown.has("faq") ? <FaqSection items={enriched.faq} /> : null}
       {shown.has("deep-dive") ? <DeepDiveSection parts={deepDiveParts(enriched)} /> : null}
       </div>

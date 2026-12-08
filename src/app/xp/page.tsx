@@ -7,12 +7,12 @@ import { LevelMeter } from "@/components/xp/level-meter";
 import { SeasonBadges } from "@/components/xp/season-badges";
 import { getCourse } from "@/content";
 import {
-  rankForUser,
+  BOARD_DEPTH,
+  boardStanding,
   seasonBadgesForUser,
-  seasonRankForUser,
-  seasonXpForUser,
   streakForUser,
   xpForUser,
+  type BoardStanding,
 } from "@/db/queries/analytics";
 import { currentUser } from "@/lib/session";
 import { levelForXp, xpForLevel } from "@/lib/xp/levels";
@@ -45,6 +45,10 @@ const CATEGORIES: { label: string; sources: string[] }[] = [
 ];
 
 const HISTORY_SIZE = 50;
+
+/** "#12", "Below #100" past the stored board, "-" when not on it. */
+const rankLabel = (standing: BoardStanding) =>
+  standing.rank ? `#${standing.rank.toLocaleString()}` : standing.toTop ? `Below #${BOARD_DEPTH}` : "-";
 const LEVEL_STEPS = [1, 2, 3, 4, 5, 10, 15, 20];
 
 const shortSeason = (id: string | null) => {
@@ -59,17 +63,16 @@ export default async function XpPage() {
 
   const data = user
     ? await (async () => {
-        const [xp, streak, rank, seasonXp, seasonRank, badges, events, breakdown] = await Promise.all([
+        const [xp, streak, allTime, seasonStanding, badges, events, breakdown] = await Promise.all([
           xpForUser(user.id),
           streakForUser(user.id),
-          rankForUser(user.id),
-          seasonXpForUser(user.id, board),
-          seasonRankForUser(user.id, board),
+          boardStanding(user.id, "all-time"),
+          boardStanding(user.id, board),
           seasonBadgesForUser(user.id),
           getUserXpEvents(user.id, HISTORY_SIZE),
           getUserXpBreakdown(user.id),
         ]);
-        return { xp, streak, rank, seasonXp, seasonRank, badges, events, breakdown };
+        return { xp, streak, allTime, seasonStanding, badges, events, breakdown };
       })()
     : null;
 
@@ -114,9 +117,9 @@ export default async function XpPage() {
             <div className="stat-strip">
             <dl className="grid grid-cols-2 lg:grid-cols-4" data-testid="xp-stats">
               {[
-                { label: "Season XP", value: data.seasonXp.toLocaleString(), hint: seasonLabel(season) },
-                { label: "Season rank", value: data.seasonRank ? `#${data.seasonRank.toLocaleString()}` : "-", hint: "All courses" },
-                { label: "All-time rank", value: data.rank ? `#${data.rank.toLocaleString()}` : "-" },
+                { label: "Season XP", value: data.seasonStanding.xp.toLocaleString(), hint: seasonLabel(season) },
+                { label: "Season rank", value: rankLabel(data.seasonStanding), hint: "All courses" },
+                { label: "All-time rank", value: rankLabel(data.allTime) },
                 { label: "Streak", value: `${data.streak} ${data.streak === 1 ? "day" : "days"}`, hint: "Badges only, no XP" },
               ].map((stat) => (
                 <div key={stat.label}>

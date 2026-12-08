@@ -11,12 +11,10 @@ import { LogOut, Menu, Search, X } from "lucide-react";
 import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
 import { NavXpBadge } from "@/components/nav-xp-badge";
-import { NotificationBell } from "@/components/notification-bell";
 import { SearchTypewriter } from "@/components/search-typewriter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ButtonLink, buttonClass } from "@/components/ui";
 import { signOut } from "@/app/actions/sign-out";
-import { getUserNotificationFeed, type NotificationItem } from "@/db/queries/notifications";
 import { xpForUser } from "@/db/queries/analytics";
 import { isPlaceholderEmail } from "@/lib/recovery";
 import { currentUser } from "@/lib/session";
@@ -27,7 +25,7 @@ import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
 import { NavGround } from "./nav-ground";
 import { DrawerLink, NavLink } from "./nav-link";
-import { ADMIN_NAV, DOCS_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
+import { ADMIN_NAV, GUIDE_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
 
 function DrawerSection({ title, items }: { title: string; items: readonly NavItem[] }) {
   return (
@@ -44,17 +42,12 @@ function DrawerSection({ title, items }: { title: string; items: readonly NavIte
 
 export async function SiteHeader() {
   const [user, theme] = await Promise.all([currentUser(), getTheme()]);
-  let notifications: NotificationItem[] = [];
-  let unreadCount = 0;
   let xp = 0;
   if (user) {
     try {
-      const [feed, total] = await Promise.all([getUserNotificationFeed(user.id, 20), xpForUser(user.id)]);
-      notifications = feed.notifications;
-      unreadCount = feed.unreadCount;
-      xp = total;
+      xp = await xpForUser(user.id);
     } catch {
-      // The header still renders; the bell and badge start empty.
+      // The header still renders; the badge starts empty.
     }
   }
   const handle = user
@@ -69,6 +62,7 @@ export async function SiteHeader() {
     <>
       <header
         id="navigation"
+        data-signed-in={user ? "" : undefined}
         tabIndex={-1}
         aria-label="Site navigation"
         className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border nav-glass nav-scroll-hide"
@@ -100,7 +94,6 @@ export async function SiteHeader() {
             {user ? (
               <>
                 <NavXpBadge key={xp} initialXp={xp} />
-                <NotificationBell initialNotifications={notifications} initialUnreadCount={unreadCount} />
                 <ProfileMenu user={{ name: user.name, role: user.role, handle }} />
               </>
             ) : (
@@ -154,7 +147,7 @@ export async function SiteHeader() {
                       <DrawerLink key={item.href} item={item} size="lg" />
                     ))}
                   </div>
-                  <DrawerSection title="Study aids" items={[...MORE_NAV, DOCS_NAV]} />
+                  <DrawerSection title="Study aids" items={[...MORE_NAV, GUIDE_NAV]} />
                   {user ? <DrawerSection title="Your work" items={[...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ...(user.role === "admin" ? [ADMIN_NAV] : [])]} /> : null}
 
                   <div className="border-t border-border pt-4">

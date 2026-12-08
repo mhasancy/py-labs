@@ -36,7 +36,7 @@ A comprehensive architectural, operational, and development guide for PyLabs, an
 | Cloudflare D1 Database             |  | Cloudflare R2 Storage                     |
 |                                    |  |                                           |
 | - Primary SQLite DB Binding        |  | - Private Bucket for Cloud Drive files    |
-| - Migrations 0001–0029             |  | - 10 MiB per file / 100 MiB per user cap  |
+| - Migrations 0001–0029             |  | - 25 MiB per file / 100 MiB per user cap  |
 | - Read Sessions Replication        |  | - 56 Approved File Extensions             |
 | - Indexed XP & Spaced Review State |  | - Authenticated Range & Download Handlers |
 +------------------------------------+  +-------------------------------------------+
@@ -167,7 +167,7 @@ The database layer runs on Cloudflare D1 in production and `better-sqlite3` in l
 - **Lifecycle**: Unsaved feedback and screenshots are retained for at most 30 days and purged by the hourly background sweeper.
 
 ### D. Cloud Drive Storage
-- **Caps**: 10 MiB maximum single file size, 100 MiB total per user allowance.
+- **Caps**: 25 MiB maximum single file size, 10 files and 25 MiB per upload batch (checked in the uploader), 100 MiB total per user allowance.
 - **Formats**: 56 allowed extensions including `.py`, `.ipynb`, `.json`, `.csv`, `.md`, `.txt`, `.png`, `.jpg`, `.pdf`, `.zip`.
 - **Security**: Uploaded files are served as private attachments with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
 

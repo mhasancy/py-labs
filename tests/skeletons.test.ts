@@ -6,7 +6,7 @@ import { describe, expect, it } from "vite-plus/test";
 const APP = join(fileURLToPath(new URL("../src/app", import.meta.url)));
 
 const SKELETON_ROUTES = [
-  { route: "docs", label: "Loading documentation" },
+  { route: "guide", label: "Loading the guide" },
   { route: "reference", label: "Loading reference library" },
   { route: "flashcards", label: "Loading flashcards" },
   { route: "search", label: "Loading search" },

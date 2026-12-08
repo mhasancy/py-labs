@@ -2,7 +2,7 @@
  * Public FAQ pairs shown on /docs and mirrored as FAQPage structured data.
  *
  * Single-sourced on purpose: src/app/docs/page.tsx passes this list to
- * docs-client.tsx and serializes the same entries for crawlers, so the
+ * guide-client.tsx and serializes the same entries for crawlers, so the
  * visible answers and the indexed answers cannot drift apart. Counts come
  * from the generated content bundle, so they follow the curriculum. Server
  * only: the client component receives the list as a prop.
@@ -42,7 +42,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     q: "What should I do if I forget my password?",
-    a: "Visit the Forgot Password page (/forgot). If you linked Google, verified a phone number, or saved two security questions, you can reset it yourself. If not, you can request supervised admin recovery.",
+    a: "Visit the Forgot Password page (/forgot). If you linked Google or saved two security questions, you can reset it yourself. Phone recovery is paused. If not, you can request supervised admin recovery.",
   },
   {
     q: "Can I use PyLabs on mobile phones and tablets?",

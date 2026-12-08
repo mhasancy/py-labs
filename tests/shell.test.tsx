@@ -15,7 +15,7 @@ vi.mock("server-only", () => ({}));
 
 import {
   ADMIN_NAV,
-  DOCS_NAV,
+  GUIDE_NAV,
   MORE_NAV,
   PRIMARY_NAV,
   PROFILE_EXTRA_NAV,
@@ -27,7 +27,7 @@ import { PauseMotionButton } from "../src/components/shell/pause-motion";
 import { CourseCard } from "../src/components/course-card";
 import { MOTION_COOKIE, motionCookieString, motionPausedFromCookie } from "../src/lib/motion-preference";
 import { courseCatalog, courseOfModule, DEFAULT_COURSE_PATH, formatStudyTime, releasedCourse } from "../src/lib/course-catalog";
-import { COURSES_PATH, LAB_PATH, courseHref, labModuleHref } from "../src/lib/course-url";
+import { COURSES_PATH, LABS_PATH, courseHref, moduleLabHref } from "../src/lib/course-url";
 import { EMPTY_PROGRESS } from "../src/lib/scoring";
 import { MODULES } from "../src/content";
 
@@ -44,8 +44,8 @@ describe("navigation items", () => {
   it("keeps the owner's top level, More and profile menus in order", () => {
     expect(PRIMARY_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Courses", "/courses"],
-      ["Lab", "/lab"],
-      ["Quiz", "/quizzes"],
+      ["Labs", "/labs"],
+      ["Quizzes", "/quizzes"],
       ["Leaderboard", "/leaderboard"],
       ["Playground", "/playground"],
     ]);
@@ -53,14 +53,14 @@ describe("navigation items", () => {
     expect(PROFILE_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Dashboard", "/dashboard"],
       ["XP and level", "/xp"],
-      ["Certificates", "/certificate"],
+      ["Certificates", "/certificates"],
       ["Account", "/account"],
       ["Files", "/files"],
     ]);
   });
 
   it("names no retired address and gives every item a unique test id", () => {
-    const all = [...PRIMARY_NAV, ...MORE_NAV, ...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ADMIN_NAV, DOCS_NAV];
+    const all = [...PRIMARY_NAV, ...MORE_NAV, ...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ADMIN_NAV, GUIDE_NAV];
     for (const item of all) {
       expect(item.href).not.toMatch(/^\/(practice|course)$/);
       expect(item.href.startsWith("/practice")).toBe(false);
@@ -71,7 +71,7 @@ describe("navigation items", () => {
   it("stays plain data, so the server header can hand it to client islands", () => {
     // Passing a component (a function) from a server render to a client
     // component fails at runtime; JSON round-tripping proves there is none.
-    const all = [...PRIMARY_NAV, ...MORE_NAV, ...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ADMIN_NAV, DOCS_NAV];
+    const all = [...PRIMARY_NAV, ...MORE_NAV, ...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ADMIN_NAV, GUIDE_NAV];
     expect(JSON.parse(JSON.stringify(all))).toEqual(all);
     const header = read("src/components/shell/site-header.tsx");
     expect(header).not.toMatch(/icon=\{[A-Z]/);
@@ -79,21 +79,22 @@ describe("navigation items", () => {
 
   it.each([
     ["/courses", "Courses"],
-    ["/course/python-foundations-v1", "Courses"],
-    ["/module/basics", "Courses"],
-    ["/lesson/first-program", "Courses"],
-    ["/lab", "Lab"],
-    ["/lab/module/basics", "Lab"],
-    ["/quizzes", "Quiz"],
-    ["/quiz/first-program", "Quiz"],
-    ["/exam/final", "Quiz"],
+    ["/courses/python-foundations", "Courses"],
+    ["/courses/python-foundations/basics", "Courses"],
+    ["/courses/python-foundations/basics/first-program", "Courses"],
+    ["/labs", "Labs"],
+    ["/labs/python-foundations/basics", "Labs"],
+    ["/labs/python-foundations/basics/first-program", "Labs"],
+    ["/quizzes", "Quizzes"],
+    ["/quizzes/python-foundations/basics/first-program", "Quizzes"],
+    ["/quizzes/python-foundations/final-exam", "Quizzes"],
     ["/leaderboard", "Leaderboard"],
     ["/playground", "Playground"],
   ])("marks %s as inside %s", (pathname, label) => {
     expect(PRIMARY_NAV.filter((item) => isNavActive(pathname, item)).map((item) => item.label)).toEqual([label]);
   });
 
-  it.each(["/", "/labs", "/coursework", "/dashboard", "/reference"])("marks no top-level section for %s", (pathname) => {
+  it.each(["/", "/lab", "/labsx", "/coursework", "/dashboard", "/reference"])("marks no top-level section for %s", (pathname) => {
     expect(PRIMARY_NAV.some((item) => isNavActive(pathname, item))).toBe(false);
   });
 
@@ -104,7 +105,7 @@ describe("navigation items", () => {
 
 describe("NavLink and DrawerLink", () => {
   it("marks the current section with aria-current and leaves the others plain", () => {
-    nav.pathname = "/lab/module/basics";
+    nav.pathname = "/labs/python-foundations/basics";
     const html = renderToStaticMarkup(
       <>
         {PRIMARY_NAV.map((item) => (
@@ -222,7 +223,7 @@ describe("course catalog", () => {
     expect(releasedCourse("nope")).toBeUndefined();
     expect(courseOfModule(MODULES[0]).id).toBe("python-foundations-v1");
     expect(courseOfModule(MODULES.at(-1)!).id).toBe("python-in-depth-v1");
-    expect(DEFAULT_COURSE_PATH).toBe("/course/python-foundations-v1");
+    expect(DEFAULT_COURSE_PATH).toBe("/courses/python-foundations");
   });
 
   it("formats study time in hours and minutes", () => {
@@ -232,7 +233,12 @@ describe("course catalog", () => {
   });
 
   it("builds the Lab and course paths", () => {
-    expect([COURSES_PATH, LAB_PATH, labModuleHref("basics"), courseHref("x")]).toEqual(["/courses", "/lab", "/lab/module/basics", "/course/x"]);
+    expect([COURSES_PATH, LABS_PATH, moduleLabHref("python-foundations-v1", "basics"), courseHref("x-v1")]).toEqual([
+      "/courses",
+      "/labs",
+      "/labs/python-foundations/basics",
+      "/courses/x",
+    ]);
   });
 
   it("renders a coming-soon card with its prerequisite and no link", () => {
@@ -248,7 +254,7 @@ describe("course catalog", () => {
   it("renders the open course with its link and, when signed in, progress", () => {
     const foundations = courseCatalog(EMPTY_PROGRESS)[0];
     const html = renderToStaticMarkup(<CourseCard summary={foundations} signedIn />);
-    expect(html).toContain('href="/course/python-foundations-v1"');
+    expect(html).toContain('href="/courses/python-foundations"');
     expect(html).toContain("Your progress");
     expect(html).not.toContain("Coming soon");
   });

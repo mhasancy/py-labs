@@ -23,8 +23,8 @@ export function toAuthUser(user: User): AuthUser {
     phoneVerifiedAt: user.phoneVerifiedAt ?? null,
     school: user.school ?? null,
     dailyGoal: user.dailyGoal ?? 2,
-    forceNameChange: Boolean(user.forceNameChange),
     createdAt: user.createdAt,
+    pendingMessages: user.pendingMessages ?? 0,
   };
 }
 
@@ -165,11 +165,6 @@ export async function setUserProfile(
   input: { name: string; school: string | null },
 ): Promise<void> {
   await (await getDb()).update(users).set(input).where(eq(users.id, id)).run();
-}
-
-/** Sets or clears the flag that makes a learner choose a new display name. */
-export async function setForceNameChange(id: number, required: boolean): Promise<void> {
-  await rawRun("UPDATE users SET force_name_change = ? WHERE id = ?", required ? 1 : 0, id);
 }
 
 /** Changes a learner's username and updates any associated placeholder email. */
