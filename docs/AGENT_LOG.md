@@ -38,6 +38,7 @@ Template:
 - **Rollback:** `git revert` the Phase 7 commit; stored notes are untouched.
 - **CI fix:** `tests/skeletons.test.ts` still looked for `docs/loading.tsx` after the Phase 1d rename; it now checks `guide`. Evidence: the `verify` check on PR 77.
 - **CI fix 2:** new high advisory GHSA-w3gc-668g-rf8f; the `cross-spawn` override moves from 7.1.0 to 7.1.1 (dev tooling only; `pnpm-workspace.yaml`, lockfile). Rollback: revert that commit. Evidence: the `verify` check on PR 77.
+- **CI fix 3:** e2e specs caught up with the phases (the five SMS tests skip while recovery is paused, the Drive meter shows 25 MB, a guest has no Notes button). `browser-checks` failed once on Lighthouse `NO_NAVSTART`, a trace-recording error; the same app code passed it on `a6768f6`. Playwright not run locally. Evidence: PR 77 checks.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-08 Phase 7](TESTING_EVIDENCE.md).
 
 ## 2026-12-08: Phase 6, one-time messages replace notifications

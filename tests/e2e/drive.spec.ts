@@ -83,8 +83,8 @@ test("an empty drive says so and shows the quota", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "PyLabs Drive", level: 1 })).toBeVisible();
   const meter = page.getByTestId("storage-meter");
   await expect(meter).toContainText("0 B of 100.0 MiB used");
-  // The per-file limit is stated up front, not only after a file is refused.
-  await expect(meter).toContainText("10.0 MiB");
+  // The per-upload limit is stated up front, not only after a file is refused.
+  await expect(meter).toContainText("25 MB");
   await expect(page.getByText(/No files yet/i)).toBeVisible();
   await expect(page.getByTestId("dropzone")).toBeVisible();
 });
