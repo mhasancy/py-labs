@@ -1,5 +1,12 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 staging deploy of feat/server-call-cuts
+
+- Migrations 0036 to 0040 applied by hand to staging D1 (`mahadi-labs-staging`); Time Travel bookmark before them: `0000097c-00000000-0000513b-033d6795f91a40c4addcab393f5999b4`. `leaderboard_cache` archived first to `backups/staging-0038-archive-20261208.sql` (gitignored).
+- `pnpm deploy:cf:staging` passed every gate: types, typecheck, lint, `vp test run --coverage` (145 files, 1,556 tests; statements 83.39%, branches 77.82%, functions 91.13%, lines 86.59%), OpenAPI lint, `pnpm audit`, verify, `build:cf`, bundle checks, worker smoke. Deployed `pylabs-staging`, version `2d35d77f-fcaf-49fe-ae91-f16c298cb845`.
+- After deploy: `/`, `/leaderboard`, `/xp`, `/dashboard`, `/api/health` return 200; `board_snapshot` on staging holds `all-time`, `season:2026-S3` and the three course boards.
+- Not checked: signed-in journeys, the Python runner (not redeployed), browser and a11y passes.
+
 ## 2026-12-08 Phase 8 S13 rework: stored boards, ranks to #100 (feat/server-call-cuts, local)
 
 Same harness (`tests/phase8-baseline.measure.test.ts`, workerd D1, every migration through 0040), with S13 rebuilt on `board_snapshot`. Before figures are the 2026-12-08 baseline. Identical at 1,000 and 10,000 learners unless shown.
