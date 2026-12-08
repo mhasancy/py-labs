@@ -48,6 +48,8 @@ export type Achievement = {
   progress?: (stats: AchievementStats) => { value: number; target: number };
   /** The single counter and target of a count badge, so a write can tell when it can cross one. */
   counter?: { key: keyof AchievementStats; target: number };
+  /** The stats a badge without a counter reads. A badge with neither is checked against every stat. */
+  reads?: (keyof AchievementStats)[];
 };
 
 const count = (
@@ -143,6 +145,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     body: "Score at least 80% on a server-scored final exam.",
     icon: "Award",
     earned: (stats) => stats.finalExamPassed,
+    reads: ["finalExamPassed"],
   },
   {
     code: "streak-3",
@@ -210,6 +213,17 @@ export const ACHIEVEMENTS: Achievement[] = [
  */
 export function badgeTargets(key: keyof AchievementStats): number[] {
   return ACHIEVEMENTS.flatMap((achievement) => (achievement.counter?.key === key ? [achievement.counter.target] : []));
+}
+
+export const ACHIEVEMENT_STATS: readonly (keyof AchievementStats)[] = [
+  "lessonsCompleted", "exercisesPassed", "quizzesTaken", "perfectQuizzes", "modulesCompleted", "finalExamPassed",
+  "streak", "xp", "reviewsCleared", "notesWritten", "playgroundRuns",
+];
+
+/** The stats one badge's predicate reads. */
+export function badgeReads(achievement: Achievement): readonly (keyof AchievementStats)[] {
+  if (achievement.counter) return [achievement.counter.key];
+  return achievement.reads ?? ACHIEVEMENT_STATS;
 }
 
 export const ACHIEVEMENT_BY_CODE = new Map(

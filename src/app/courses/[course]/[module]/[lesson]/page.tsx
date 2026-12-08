@@ -12,7 +12,7 @@ import { Pointer } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
 import { MODULES, getLesson, loadLesson, nextLesson, previousLesson, getCheatSheet } from "@/content";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { progressFor } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { cheatSheetHref, courseHref, finalExamHref, lessonHref, lessonPages, moduleHref } from "@/lib/course-url";
 import { canonicalLessonId, lessonParams, pathForLesson, requireLesson } from "@/lib/routes";
@@ -51,7 +51,10 @@ export default async function LessonPage({ params }: { params: Params }) {
   // Content-only lessons read no learner data: the quiz and the lab are separate pages.
   const contentOnly = QUIZ_COMPLETED_LESSONS.has(lesson.id);
   const user = contentOnly ? null : await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  // Only this module's lessons and this lesson's quiz best (Phase 8, S5).
+  const progress = user
+    ? await progressFor(user.id, { lessonIds: courseModule.lessons.map((item) => item.id), quizKeys: [`lesson:${lesson.id}`] })
+    : EMPTY_PROGRESS;
   const lessonState = progress.lessons[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
 

@@ -32,4 +32,27 @@ describe("learning domain authority and learner-owned state", () => {
     // ledger write in recordLessonProgress (tests/lesson-xp.test.ts).
     expect(await analytics.getUserTotalXP(1)).toBe(0);
   });
+  it("checks only the badges a write can move and awards what the full sync would (Phase 8, S12)", async () => {
+    const client = await import("@/db/client");
+    expect(await learning.markLessonViewed(2, "what-is-python", true)).toBe(true);
+    // A note write cannot earn a lesson badge.
+    expect(await learning.syncAchievementsFor(2, ["notesWritten"])).toEqual([]);
+    const awarded = await learning.syncAchievementsFor(2, ["lessonsCompleted", "modulesCompleted", "xp", "streak"]);
+    expect(awarded).toContain("first-lesson");
+    // The family check left nothing for the full sync to add, and a replay adds nothing.
+    expect(await learning.syncAchievements(2)).toEqual([]);
+    expect(await learning.syncAchievementsFor(2, ["lessonsCompleted", "modulesCompleted", "xp", "streak"])).toEqual([]);
+    // With the notes badge already held, a note write reads the earned codes and nothing else.
+    await client.rawRun("INSERT INTO achievements(user_id,code,earned_at) VALUES(2,'notes-5',1)");
+    const all = vi.spyOn(client, "rawAll");
+    const get = vi.spyOn(client, "rawGet");
+    try {
+      expect(await learning.syncAchievementsFor(2, ["notesWritten"])).toEqual([]);
+      expect(all).toHaveBeenCalledTimes(1);
+      expect(get).not.toHaveBeenCalled();
+    } finally {
+      all.mockRestore();
+      get.mockRestore();
+    }
+  });
 });

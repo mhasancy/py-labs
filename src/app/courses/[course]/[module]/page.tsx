@@ -16,7 +16,7 @@ import {
 } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { progressFor } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import {
   cheatSheetHref,
@@ -57,7 +57,16 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
   const siblings = courseModules(course.id);
   const position = siblings.findIndex((item) => item.id === courseModule.id);
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : EMPTY_PROGRESS;
+  const exerciseIds = exerciseIdsForModule(courseModule);
+  const labs = courseModule.practice?.labs ?? [];
+  // Only this module's lessons, quizzes, exam and exercises (Phase 8, S5).
+  const progress = user
+    ? await progressFor(user.id, {
+        lessonIds: courseModule.lessons.map((lesson) => lesson.id),
+        quizKeys: [...courseModule.lessons.map((lesson) => `lesson:${lesson.id}`), `module:${courseModule.id}`],
+        exerciseIds: [...exerciseIds, ...labs.map((lab) => practiceLabProgressId(lab.id)), ...courseModule.lessons.map((lesson) => lesson.id)],
+      })
+    : EMPTY_PROGRESS;
   const lessonCount = courseModule.lessons.length;
   const completed = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
   const quizzed = courseModule.lessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length;
@@ -69,9 +78,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
   // Previous and next stay inside the course; the last module leads to the course final.
   const prev = siblings[position - 1];
   const next = siblings[position + 1];
-  const exerciseIds = exerciseIdsForModule(courseModule);
   const passedExercises = exerciseIds.filter((exerciseId) => progress.exercises[exerciseId]?.passed).length;
-  const labs = courseModule.practice?.labs ?? [];
   const labsPassed = labs.filter((lab) => progress.exercises[practiceLabProgressId(lab.id)]?.passed).length;
 
   const checklist = [

@@ -5,7 +5,7 @@ import { pruneRateLimits } from "@/lib/rate-limit";
 import { rawRun } from "@/db/client";
 import { errorCode, logEvent, matchesSecret } from "@/lib/observability";
 import { withApiContext } from "@/lib/api-context";
-import { catchUpDailyStats, computeDailyStats, rebuildLeaderboardCache, pruneSummaryJobLeases } from "@/jobs/update-summaries";
+import { catchUpDailyStats, computeDailyStats, pruneSummaryJobLeases } from "@/jobs/update-summaries";
 import { closeEndedSeasons } from "@/jobs/season-close";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +23,9 @@ export const POST = withApiContext("/api/internal/maintenance", async function P
   try {
     if (request.headers.get("x-maintenance-schedule") === "daily") {
       const daily = await run("daily_stats", () => computeDailyStats());
-      // The leaderboard_cache copy is optional reporting that no page reads; a
-      // daily refresh writes about 2,000 rows a day instead of up to 48,000.
-      const leaderboard = await run("leaderboard_rebuild", () => rebuildLeaderboardCache());
       if (daily.status === "over-limit") { step = "daily_stats_over_limit"; throw new Error("Daily aggregation requires operator attention"); }
       logEvent("maintenance.daily_completed", { durationMs: Date.now() - started, count: daily.rows });
-      return Response.json({ daily, leaderboard }, { headers });
+      return Response.json({ daily }, { headers });
     }
     const storage = await run("storage_sweep", () => cleanupOrphanedObjects());
     const feedback = await run("feedback_retention", () => purgeExpiredFeedback());

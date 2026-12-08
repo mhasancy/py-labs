@@ -1,5 +1,49 @@
 # v1.9.0 verification evidence
 
+## 2026-12-08 Phase 8 cuts S5, S7, S12, S13 (feat/server-call-cuts, local)
+
+Same harness and data as the baseline below (`tests/phase8-baseline.measure.test.ts`, workerd D1, every migration through 0040), now running the shipped code. Before figures are the baseline run. Identical at 1,000 and 10,000 learners unless shown.
+
+| Item | Before (queries, rows read, rows written) | After |
+| --- | --- | --- |
+| S5 lesson page progress | 6, 142, 0 | 2, 10, 0 |
+| S5 module page progress | 6, 142, 0 | 5, 38, 0 |
+| S7 leaderboard cache rebuild (daily) | 5, 8,007, 3,003 | table and job dropped (0038) |
+| S12 badge check after a lesson completion (nothing new earned) | 10, 181, 1 | 4, 84, 0 |
+| S12 badge check after a note, notes badge held | 10, 181, 1 | 1, 11, 0 |
+| S13 ranks on 3 boards, first visit in a 4-hour window, 1,000 learners | 3, 4,519, 0 | 6, 4,407, 0 |
+| S13 same, repeat visit in the window, 1,000 learners | 3, 4,519, 0 | 3, 8, 0 |
+| S13 ranks on 3 boards, first visit, 10,000 learners | 3, 44,939, 0 | 6, 43,687, 0 |
+| S13 same, repeat visit, 10,000 learners | 3, 44,939, 0 | 3, 8, 0 |
+| Lesson page render (session, header XP, progress) | 8, 146, 0 | 4, 14, 0 |
+
+The S12 lesson figure still reads this learner's 60 lesson rows because unearned lesson and XP badges remain; a learner holding them pays only the earned-code read. S13's first visit in each window still counts every learner ahead (the bounded all-time count saves little); the saving is on repeat visits within the window, and any learner's exclusion, rename or erasure starts a new generation, so the next visit recounts. Per isolate: a request served by a fresh isolate pays the first-visit cost.
+
+Checks run on this branch: `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` passed; 46 targeted Vitest files passed (query domains, native D1 integration, summaries, maintenance failure logging, deploy migration plan, API catalog, seasons and badges, leaderboard admin, account erasure, scaling, import, read budget, page smoke, XP ledger, UI and theme rules, security). Not run: full `pnpm test`, coverage gate, browser, a11y, worker build or any hosted check (owner rule: no long suites).
+
+## 2026-12-08 Phase 8 baseline: D1 rows per planned cut (feat/nav-cleanup-merged, local)
+
+`pnpm test tests/phase8-baseline.measure.test.ts` on Wrangler's locked workerd D1 with every migration applied. It runs the current query functions and the proposed Phase 8 SQL and sums native `rows_read`/`rows_written` per piece of work. Synthetic data: one measured learner (60 completed lessons over 30 consecutive days, 120 practice attempts, 40 verified lesson quizzes, 200 Playground runs, 5 notes) among 1,000 and then 10,000 learners with ledger XP. The measured learner ranks 878 of 1,000 and 8,728 of 10,000 (near the bottom, the costliest rank count). Rows are per event, steady state (cache already filled, closed days already published, badges already earned). Identical at both sizes unless shown.
+
+| Item | Now (queries, rows read, rows written) | Proposed |
+| --- | --- | --- |
+| S3 session lookup plus header XP | 2, 4, 0 | 1 joined lookup: 1, 3, 0 |
+| S4 repeat lesson view (action) | 4, 13, 17 | no request |
+| S5 lesson page progress | 6, 142, 0 (full snapshot) | 4, 14, 0 |
+| S5 module page progress | 6, 142, 0 | 3, 32, 0 |
+| S6 streak inside the snapshot | 1, 48, 0 | not read on learning pages |
+| S7 leaderboard cache rebuild (once a day) | 5, 8,007, 3,003 | dropped |
+| S8 hourly daily-stats work (per run, 1 active learner today) | 6, 67, 6 | live admin query: 1, 1, 0 |
+| S9 one activity touch (session and account stamps) | 1 batch, 1, 3 | same per touch, fewer touches |
+| S10 one text-size save | 1, 2, 1 | one per burst |
+| S11 ten Playground runs | 20, 120, 60 | one batch: 2, 11, 1 |
+| S12 achievement check after a write that earns nothing | 10, 181, 1 | 0, 0, 0 |
+| S13 rank on 3 boards, repeat visit, 1,000 learners | 3, 4,519, 0 | 1, 1, 0 |
+| S13 rank on 3 boards, repeat visit, 10,000 learners | 3, 44,939, 0 | 1, 1, 0 |
+| Lesson page render (session, header XP, snapshot) | 8, 146, 0 | 5, 17, 0 |
+
+Not measured: hosted D1, read replicas, latency, real traffic mix or daily totals. Edge rate limits (learning IP, Playground, preferences) cost no D1 rows and are left out. Under React `cache` a real request shares the header XP read with the snapshot, so S3 saves a query only on pages without the snapshot. S8's per-run cost grows with the number of learners active that day; this fixture has one.
+
 ## 2026-12-08 Phase 7: notes dock, and the merge of Phases 1 to 6 (feat/nav-cleanup-merged)
 
 Local branch, not pushed or deployed.

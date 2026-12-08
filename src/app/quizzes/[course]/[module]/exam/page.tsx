@@ -9,7 +9,7 @@ import { MODULE_EXAM_SIZE, courseModules, exerciseIdsForModule, getModule, modul
 import { finalExamHref, moduleExamHref, moduleHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
 import { moduleParams, requireModule } from "@/lib/routes";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { progressFor } from "@/db/queries/analytics";
 import { NoteScope } from "@/components/note-scope";
 import { moduleNoteKey } from "@/lib/note-context";
 
@@ -34,9 +34,16 @@ export default async function ModuleExamPage({ params }: { params: Params }) {
   const segments = await params;
   const { course, courseModule } = requireModule(segments.course, segments.module, moduleExamHref);
   const user = await currentUser();
-  const progress = user ? await progressSnapshot(user.id) : null;
-  const best = progress ? (progress.quizzes[`module:${courseModule.id}`] ?? null) : null;
   const exerciseIds = exerciseIdsForModule(courseModule);
+  // Only this module's lessons, quizzes, exam and Lab tasks (Phase 8, S5).
+  const progress = user
+    ? await progressFor(user.id, {
+        lessonIds: courseModule.lessons.map((lesson) => lesson.id),
+        quizKeys: [...courseModule.lessons.map((lesson) => `lesson:${lesson.id}`), `module:${courseModule.id}`],
+        exerciseIds,
+      })
+    : null;
+  const best = progress ? (progress.quizzes[`module:${courseModule.id}`] ?? null) : null;
 
   const questions = sampleQuestions(
     await moduleQuestions(courseModule.id),

@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-08: Phase 8 measured, then S5, S7, S12 and S13
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/server-call-cuts` from the green Phase 7 branch `feat/nav-cleanup-merged`.
+- **Goal:** Owner asked to measure the Phase 8 server-call cuts, then to do S5, S7, S12 and S13 in the recommended way (S12, S5, then S13 with a cheaper query before any cache).
+- **Task list:**
+  - [x] Write `tests/phase8-baseline.measure.test.ts` (real query code and proposed SQL on workerd D1, 1,000 and 10,000 learners); fix cold-start bias; record the baseline.
+  - [x] S7: migration 0038 drops `leaderboard_cache` and its trigger (registered as a contract migration); rebuild job, readiness probe and snapshot reader removed.
+  - [x] S12: `syncAchievementsFor` reads earned codes first and loads only the stats of unearned badges the write can move; all learning writes use it.
+  - [x] S5: `progressFor` page-sized reader (alias folding and exercise merge shared with the snapshot); lesson, module and module exam pages use it.
+  - [x] S13: all-time count bounded to `xp>=t.xp`; per-isolate rank cache per 4-hour window keyed on `board_generation` (migration 0040) with live eligibility.
+  - [x] Re-measure, targeted tests, docs.
+- **Files changed:** `migrations/0038_drop_leaderboard_cache.sql`, `migrations/0040_board_generation.sql` and rollback notes; `script/deploy-migrations.mjs`, `script/smoke-worker.mjs`; `src/db/queries/analytics.ts`, `src/db/queries/learning.ts`, `src/db/summary-queries.ts`, `src/jobs/update-summaries.ts`, `src/lib/achievements.ts`, `src/lib/lesson-completion.ts`, `src/actions/quiz-submit.ts`, `src/app/actions/learn.ts`, `src/app/api/health/route.ts`, `src/app/api/internal/maintenance/route.ts`, three course and quiz pages; tests (query domains, D1 integration, summaries, failure logging, measurement); `openapi.yaml`, AGENTS.md, ARCHITECTURE, DATABASE_AND_MIGRATIONS, DATABASE_PERFORMANCE, SYSTEM_DESIGN, the plan, TESTING_EVIDENCE, this log.
+- **Rationale:** Measured first, so the cuts target real rows. S12 keeps the exact badge predicates and only skips reads, so no badge is awarded early or missed. S5 shares the snapshot's alias and exercise rules and is tested equal to it. For S13 an index cannot make a count cheaper than the rows it visits, so the bounded query saves little; the cache does the work, and the generation counter keeps the AGENTS.md rule that no rank outlives an exclusion, rename or erasure (the first cache design broke `xp-seasons.test.ts` on exactly that).
+- **Risks:** 0038 is a contract migration and 0040 an expand one: they need separate deploys, 0040 before its Worker and 0038 after. A viewer's own rank can lag their own new XP until the next 4-hour window, like the frozen top 20. Cache hits depend on isolate reuse, so hosted savings will be lower than the local repeat-visit figure.
+- **Rollback:** Revert the branch. Keep 0040 installed (expand). Before running an older Worker after 0038, recreate the empty table and trigger from `migrations/rollback/0038_drop_leaderboard_cache.sql`.
+- **Evidence:** [TESTING_EVIDENCE.md, Phase 8 cuts and Phase 8 baseline](TESTING_EVIDENCE.md).
+
 ## 2026-12-08: Phase 7, notes dock and modal, on the merged Phase 1 to 6 branch
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `feat/nav-cleanup-merged`.
