@@ -6,7 +6,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 
 const handlePOST = async function POST(request: Request) {
   const response = (
-    body: { ok: boolean; message: string },
+    body: { ok: boolean; message: string; stop?: boolean },
     status: number,
   ) =>
     NextResponse.json(body, {
@@ -45,7 +45,7 @@ const handlePOST = async function POST(request: Request) {
   });
 
   if (!admission.ok) {
-    return response({ ok: false, message: admission.message }, admission.status);
+    return response({ ok: false, message: admission.message, ...(admission.stop && { stop: true }) }, admission.status);
   }
 
   return response({ ok: true, message: `${admission.name} uploaded.` }, 201);

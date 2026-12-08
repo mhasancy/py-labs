@@ -46,6 +46,7 @@ vi.mock("@/lib/rate-limit", () => ({
 
 import { POST } from "@/app/api/files/upload/route";
 import { uploadFile } from "@/app/actions/files";
+import { config as middlewareConfig } from "@/middleware";
 import { ALLOWED_EXTENSIONS, MAX_FILE_BYTES, uploadPolicy } from "@/lib/storage";
 
 // This independent list is the exact operator-requested policy, including macros and archives.
@@ -199,6 +200,13 @@ describe("all operator-requested upload formats", () => {
     expect((await POST(request("image.png", bytes, { "content-length": String(bytes.length - 1) }))).status).toBe(409);
     expect((await POST(request("image.png", bytes, { "content-length": String(bytes.length + 1) }))).status).toBe(409);
     expect(boundary.writes).toHaveLength(0);
+  });
+
+  it("keeps the upload route outside middleware, which would cut the body at 10 MB", () => {
+    const matches = (path: string) => middlewareConfig.matcher.some((source) => new RegExp(`^${source}$`).test(path));
+    expect(matches("/api/files/upload")).toBe(false);
+    expect(matches("/api/files/3")).toBe(true);
+    expect(matches("/files")).toBe(true);
   });
 
   it("rejects invalid or oversized lengths before reserving storage", async () => {

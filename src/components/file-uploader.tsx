@@ -9,35 +9,37 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useRouter } from "next/navigation";
+import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "@/lib/upload-limits";
+import { formatUploadSize, queueSummary, runUploadQueue, selectionProblem, type QueueItem, type UploadOutcome } from "@/lib/upload-queue";
 
 type FileUploaderProps = {
-  maxFileBytes: number;
-  maxFileLabel: string;
   extensions: string[];
   isGlobalLimitReached?: boolean;
   globalResetDate?: string;
 };
 
+const ROW_STATE = {
+  waiting: { label: "Waiting", className: "text-muted-foreground" },
+  uploading: { label: "Uploading", className: "text-warning-text" },
+  done: { label: "Done", className: "text-success-text" },
+  refused: { label: "Refused", className: "text-danger-text" },
+  unsent: { label: "Not sent", className: "text-muted-foreground" },
+} as const;
+
+/** One raw-body request per file. */
+async function sendFile(file: File): Promise<UploadOutcome> {
+  const result = await fetch("/api/files/upload", { method: "POST", headers: { "X-File-Name": encodeURIComponent(file.name) }, body: file, credentials: "same-origin" });
+  const body: unknown = await result.json();
+  if (!body || typeof body !== "object" || !("ok" in body) || !("message" in body) || typeof body.message !== "string") throw new Error("Invalid upload response");
+  return { ok: body.ok === true && result.ok, message: body.message, status: result.status, stop: "stop" in body && body.stop === true };
+}
+
 /**
- * `@/lib/storage` is server-only, so the limits arrive as props and the byte
- * formatting for the locally chosen file is repeated here in miniature. The
- * checks below are a courtesy that saves a round trip; the server action stays
- * the only authority on what is accepted.
+ * `@/lib/storage` is server-only, so the extension list arrives as a prop. The
+ * checks here save a round trip and hold the batch limits; the server stays the
+ * only authority on what each file may be.
  */
-const formatSize = (bytes: number) => {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
-};
-
-const extensionOf = (name: string) => {
-  const dot = name.lastIndexOf(".");
-  return dot === -1 ? "" : name.slice(dot).toLowerCase();
-};
-
 export function FileUploader({
-  maxFileBytes,
-  maxFileLabel,
   extensions,
   isGlobalLimitReached = false,
 }: FileUploaderProps) {
@@ -46,83 +48,87 @@ export function FileUploader({
   const router=useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [chosen, setChosen] = useState<{ name: string; size: number } | null>(
-    null,
-  );
+  const [chosen, setChosen] = useState<File[]>([]);
+  const [rows, setRows] = useState<QueueItem[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const locked = isGlobalLimitReached || isPending;
 
   // A settled success or failure message disappears on its own: it is feedback
   // for the upload that just finished, not a permanent part of the card. The
-  // in-flight "Uploading…" state never auto-dismisses.
+  // in-flight messages never auto-dismiss, and the file rows stay.
   useEffect(() => {
-    if (!localError && !state.message) return;
+    if (isPending || (!localError && !state.message)) return;
     const timer = window.setTimeout(() => {
       setLocalError(null);
       setState({ ok: false });
     }, 3000);
     return () => window.clearTimeout(timer);
-  }, [localError, state.message]);
-
-  const check = (file: File) => {
-    if (!extensions.includes(extensionOf(file.name))) {
-      return `That file type is not accepted. Allowed: ${extensions.join(" ")}`;
-    }
-    if (file.size > maxFileBytes) {
-      return `That file is ${formatSize(file.size)}. The limit is ${maxFileLabel} per file.`;
-    }
-    if (file.size === 0) return "That file is empty.";
-    return null;
-  };
+  }, [isPending, localError, state.message]);
 
   const accept = (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
-    setChosen({ name: file.name, size: file.size });
-    setLocalError(check(file));
+    if (!files?.length) return;
+    const next = Array.from(files);
+    setChosen(next);
+    setRows([]);
+    setState({ ok: false });
+    setLocalError(selectionProblem(next, extensions));
   };
 
   const clear = () => {
-    setChosen(null);
+    setChosen([]);
+    setRows([]);
     setLocalError(null);
     formRef.current?.reset();
   };
 
-  // A successful upload leaves the picker empty and ready for the next file.
-  const showStatus = localError ?? state.message ?? null;
-  const failed = Boolean(localError) || (state.message ? !state.ok : false);
+  const upload = async () => {
+    setLocalError(null);
+    setPending(true);
+    setState({ ok: true, message: "Uploading…" });
+    const items = await runUploadQueue(chosen, sendFile, (next, finished) => {
+      setRows(next);
+      // One announcement per finished file; the summary replaces the last one.
+      if (finished) setState({ ok: finished.state === "done", message: finished.state === "done" ? `${finished.name} uploaded.` : `${finished.name}: ${finished.message}` });
+    });
+    const complete = items.every((item) => item.state === "done");
+    setState({ ok: complete, message: queueSummary(items) });
+    setPending(false);
+    formRef.current?.reset();
+    // Keep only what still needs sending, so a retry cannot upload a file twice.
+    setChosen(chosen.filter((_, index) => items[index].state !== "done"));
+    setRows(complete ? [] : items);
+    if (items.some((item) => item.state === "done")) router.refresh();
+  };
 
-  // Status is always color-coded: red for a refused upload, green for success,
-  // amber while the request is in flight, readable at a glance. A settled
-  // message also keeps breathing room below the Upload button.
+  // A successful batch leaves the picker empty and ready for the next one.
+  const showStatus = localError ?? state.message ?? null;
+  const failed = Boolean(localError) || (!isPending && state.message ? !state.ok : false);
+  const total = chosen.reduce((sum, file) => sum + file.size, 0);
+
+  // Status is always color-coded: red for a refusal, green for success, amber
+  // while a batch is in flight, readable at a glance. A settled message also
+  // keeps breathing room below the Upload button.
   const status = showStatus ? (
-    failed ? (
-      <p
-        className="mt-3 flex items-start gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm font-medium text-danger-text"
-        role="alert"
-        data-testid="text-upload-status"
-      >
-        <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-        {showStatus}
-      </p>
-    ) : (
-      <p
-        className="mt-3 flex items-start gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm font-medium text-success-text"
-        role="status"
-        data-testid="text-upload-status"
-      >
-        <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
-        {showStatus}
-      </p>
-    )
-  ) : isPending ? (
     <p
-      className="mt-3 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm font-medium text-warning-text"
-      role="status"
+      className={`mt-3 flex items-start gap-2 rounded-md border px-3 py-2 text-sm font-medium ${
+        isPending
+          ? "border-warning-border bg-warning-subtle text-warning-text"
+          : failed
+            ? "border-danger-border bg-danger-subtle text-danger-text"
+            : "border-success-border bg-success-subtle text-success-text"
+      }`}
+      role={failed ? "alert" : "status"}
       data-testid="text-upload-status"
     >
-      <Loader2 size={14} className="shrink-0 animate-spin" />
-      Uploading…
+      {isPending ? (
+        <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin" />
+      ) : failed ? (
+        <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+      ) : (
+        <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
+      )}
+      {showStatus}
     </p>
   ) : null;
 
@@ -149,43 +155,26 @@ export function FileUploader({
         ref={formRef}
         onSubmit={(event) => {
           event.preventDefault();
-          if(isGlobalLimitReached||isPending) return;
-          const file=inputRef.current?.files?.[0];
-          if(!file){setLocalError("Choose a file.");return;}
-          const problem=check(file); if(problem){setLocalError(problem);return;}
-          setLocalError(null);setPending(true);setState({ok:false});
-          void (async()=>{
-            try {
-              const result=await fetch("/api/files/upload",{method:"POST",headers:{"X-File-Name":encodeURIComponent(file.name)},body:file,credentials:"same-origin"});
-              const body:unknown=await result.json();
-              if(!body||typeof body!=="object"||!("ok" in body)||!("message" in body)||typeof body.message!=="string")throw new Error("Invalid upload response");
-              const ok=body.ok===true&&result.ok;setState({ok,message:body.message});
-              if(ok){
-                clear();
-                router.refresh();
-              }
-            }catch{setState({ok:false,message:"Upload failed. Please retry."});}
-            finally{setPending(false);}
-          })();
+          if(locked) return;
+          if(!chosen.length){setLocalError("Choose a file.");return;}
+          const problem=selectionProblem(chosen,extensions); if(problem){setLocalError(problem);return;}
+          void upload();
         }}
         className="space-y-3"
       >
         <div className="space-y-3">
           <label
             onDragOver={(event) => {
-              if (isGlobalLimitReached) return;
+              if (locked) return;
               event.preventDefault();
               setDragging(true);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={(event) => {
-              if (isGlobalLimitReached) return;
+              // Always cancel, so a drop during a batch does not open the file.
               event.preventDefault();
               setDragging(false);
-              if (inputRef.current && event.dataTransfer.files.length) {
-                inputRef.current.files = event.dataTransfer.files;
-                accept(event.dataTransfer.files);
-              }
+              if (!locked) accept(event.dataTransfer.files);
             }}
             className={
               isGlobalLimitReached
@@ -205,22 +194,25 @@ export function FileUploader({
               }
             >
               <span className={isGlobalLimitReached ? "" : "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary"}>
-                {isGlobalLimitReached ? "Uploads currently paused" : "Choose a file"}
+                {isGlobalLimitReached ? "Uploads currently paused" : "Choose files"}
               </span>
-              {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop it here</span> : null}
+              {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop them here</span> : null}
             </div>
             <p className="mt-1 text-sm break-words text-muted-foreground">
               {isGlobalLimitReached
                 ? "Storage capacity or operation limit reached. Uploads paused."
-                : chosen
-                  ? `${chosen.name} (${formatSize(chosen.size)})`
-                  : `Up to ${maxFileLabel} per file`}
+                : chosen.length === 1
+                  ? `${chosen[0].name} (${formatUploadSize(total)})`
+                  : chosen.length
+                    ? `${chosen.length} files (${formatUploadSize(total)})`
+                    : `Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time`}
             </p>
             <input
               ref={inputRef}
               type="file"
               name="file"
-              disabled={isGlobalLimitReached}
+              multiple
+              disabled={locked}
               accept={extensions.join(",")}
               onChange={(event) => accept(event.target.files)}
               className="sr-only"
@@ -237,7 +229,7 @@ export function FileUploader({
             >
               {isPending ? "Uploading…" : "Upload"}
             </Button>
-            {chosen && !isGlobalLimitReached ? (
+            {chosen.length && !locked ? (
               <Button type="button" size="md" variant="ghost" className="shrink-0" onClick={clear}>
                 Clear
               </Button>
@@ -245,6 +237,19 @@ export function FileUploader({
           </div>
         </div>
         {status}
+        {rows.length > 1 ? (
+          <ul className="divide-y divide-border-subtle text-sm" data-testid="list-upload-queue">
+            {rows.map((row, index) => (
+              <li key={`${index}-${row.name}`} className="flex flex-wrap justify-between gap-x-4 py-2">
+                <span className="min-w-0 break-words">
+                  {row.name} <span className="text-muted-foreground">({formatUploadSize(row.size)})</span>
+                </span>
+                <span className={`font-medium ${ROW_STATE[row.state].className}`}>{ROW_STATE[row.state].label}</span>
+                {row.state === "refused" ? <span className="w-full text-danger-text">{row.message}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </form>
     </div>
   );

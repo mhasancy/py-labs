@@ -499,7 +499,7 @@ Rollback for Phase 8: revert each part's PR. Migration 0038 only dropped an unus
 - [ ] Phase 2 session 30-day sliding cookie
 - [x] Phase 3 phone recovery paused
 - [ ] Phase 4 leaderboard every 4 hours
-- [ ] Phase 5 up to 10 files, 25 MB in total per batch
+- [x] Phase 5 up to 10 files, 25 MB in total per batch
 - [ ] Phase 6 notifications and pre-ledger XP tables removed, one-time messages added
 - [ ] Phase 7 notes dock and modal
 - [ ] Phase 8a server-call cuts S7, S8, S10, S11, S12
