@@ -52,12 +52,16 @@ for (const target of PAGES) {
     try {
       // ESM-only package: loaded on demand from this CommonJS-transpiled spec.
       const { default: lighthouse } = await import("lighthouse");
-      const result = await lighthouse(new URL(target.path, baseURL).href, {
+      const measure = () => lighthouse(new URL(target.path, baseURL).href, {
         port,
         output: ["json", "html"],
         logLevel: "error",
         onlyCategories: Object.keys(BUDGET),
       });
+      // NO_NAVSTART: Chromium handed back a trace without the navigation, so nothing
+      // was measured. Only that error is run again; scores always come from one run.
+      let result = await measure();
+      for (let retry = 0; retry < 2 && result?.lhr.runtimeError?.code === "NO_NAVSTART"; retry += 1) result = await measure();
       expect(result, "Lighthouse returned a result").toBeTruthy();
       const { lhr, report } = result!;
       const [json, html] = Array.isArray(report) ? report : [report, ""];
