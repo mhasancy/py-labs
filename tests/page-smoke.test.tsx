@@ -173,6 +173,29 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain(", completed");
     });
 
+    it("numbers the outline from the course-wide number the module page uses", async () => {
+      const { ModuleOutlineList } = await import("@/components/lesson/module-outline");
+      const { firstLessonNumber } = await import("@/lib/routes");
+      const { courseModules } = await import("@/content");
+      const [first, second] = courseModules("python-foundations-v1");
+      expect(firstLessonNumber("python-foundations-v1", first.id)).toBe(1);
+      expect(firstLessonNumber("python-foundations-v1", second.id)).toBe(first.lessons.length + 1);
+      const tree = inspect(
+        ModuleOutlineList({
+          lessons: [
+            { id: "a", title: "First" },
+            { id: "b", title: "Second" },
+          ],
+          currentId: "a",
+          completed: new Set(),
+          testIdPrefix: "outline-",
+          firstNumber: 10,
+        }),
+      );
+      expect(tree.text).toContain("10");
+      expect(tree.text).toContain("11");
+    });
+
     it("keeps the quiz-completed lesson content-only", async () => {
       await asUser(1);
       const tree = await render("first-program");

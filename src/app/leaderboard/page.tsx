@@ -18,7 +18,7 @@ import {
   seasonXpForUser,
   xpForUser,
 } from "@/db/queries/analytics";
-import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
+import { ALL_TIME, leaderboardHref, leaderboardView, shortBoardName, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
 import { seasonLabel } from "@/lib/xp/seasons";
 
@@ -237,15 +237,18 @@ export default async function LeaderboardPage({
         ) : (
           <nav aria-label="Course boards" data-testid="leaderboard-courses" className="max-lg:order-2">
             <ul className="tabs">
-              {[{ id: null, name: "All courses" }, ...courses].map((course) => (
+              {[{ id: null, name: "All courses", short: "All" }, ...courses.map((course) => ({ ...course, short: shortBoardName(course.name) }))].map((course) => (
                 <li key={course.id ?? "all"}>
                   <Link
                     href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)}
                     aria-current={course.id === view.courseId ? "page" : undefined}
+                    aria-label={course.name}
                     scroll={false}
                     className="tab"
                   >
-                    {course.name}
+                    {/* Full names wrap to a second line on a phone; the short ones fit one. */}
+                    <span className="sm:hidden">{course.short}</span>
+                    <span className="max-sm:hidden">{course.name}</span>
                   </Link>
                 </li>
               ))}
