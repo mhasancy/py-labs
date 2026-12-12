@@ -452,6 +452,8 @@ Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the first t
 
 Not run here: Home in a browser with the setting on (both themes, 390px and 1366px), `pnpm audit:ui`, a11y and e2e Playwright passes, `build:cf` and bundle checks. The setting stays empty in staging and production; turning it on and the Home look wait on the owner.
 
+Second follow-up (the phone check still measured 447px, offenders were the row buttons): `pnpm test tests/cheatsheet-snippet.test.ts` passed, 5 tests; `pnpm exec tsc --noEmit` passed. The phone pass itself runs in CI.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
