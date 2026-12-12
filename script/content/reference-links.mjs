@@ -240,13 +240,16 @@ export function referenceForSnippet(snippet, index) {
 
 /**
  * Links the first inline-code mention of each reference entry per section.
- * Sections start at each heading. Code blocks (`<pre>`), headings and code
- * already inside a link are never changed.
+ * Sections start at each heading. Code blocks (`<pre>`), headings, code
+ * already inside a link and code inside a glossary term button
+ * (glossary.mjs) are never changed: a link inside the button is invalid HTML,
+ * and the button's press opens the term and would swallow the link's click.
+ * A later mention in the same section still links.
  */
 export function linkInlineCode(html, index) {
   if (!html) return html;
   let linked = new Set();
-  return html.replace(/<pre\b[\s\S]*?<\/pre>|<a\b[\s\S]*?<\/a>|<(h[1-6])\b[\s\S]*?<\/\1>|<code>([^<]*)<\/code>/g, (match, heading, code) => {
+  return html.replace(/<pre\b[\s\S]*?<\/pre>|<a\b[\s\S]*?<\/a>|<button\b[^>]*\bdata-term=[\s\S]*?<\/button>|<(h[1-6])\b[\s\S]*?<\/\1>|<code>([^<]*)<\/code>/g, (match, heading, code) => {
     if (heading) {
       linked = new Set();
       return match;

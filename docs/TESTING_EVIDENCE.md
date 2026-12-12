@@ -299,6 +299,8 @@ Not run here: the e2e download step and axe (CI runs them on the PR).
 | `pnpm docs:validate` | Valid, 1 warning (also on main) |
 | `pnpm verify` | Passed |
 
+Follow-up (term buttons): `pnpm test tests/reference-links.test.ts`, 1 file, 11 tests passed.
+
 Not run here: the e2e test (for loop lesson links `range()`, entry lists the lesson), `pnpm audit:ui` and axe on the reference entry page; no browser is installed in this session. CI runs e2e.
 
 ## 2026-12-12 WI-17 cheat sheets (local, branch feat/cheatsheets-complete)
