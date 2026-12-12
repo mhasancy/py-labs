@@ -16,6 +16,8 @@ Run on the branch `feat/fix-the-bug-moment` in a cloud container (Node 24.24.0, 
 
 Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests (so `verify-client-secrets.mjs` on a built bundle), `pnpm audit:deps`, the pinned secret scanner, and a Run in a real browser with Pyodide.
 
+Follow-up (pathlib-files fix prints `as_posix()`): `pnpm validate:lessons` passed again (60 presets); `tests/content-pipeline.test.ts` and `tests/fix-the-bug.test.tsx` passed (21 tests). Linux only; the Windows failure it fixes was in the owner's run.
+
 ## 2026-12-12 WI-1 runnable lesson code (local)
 
 Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
