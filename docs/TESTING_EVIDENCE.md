@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 class codes for teachers, WI-9b (local, branch feat/class-codes)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,568 tests passed |
+| `pnpm test:security` | 32 files, 553 tests passed (includes `tests/security/class-access.test.ts`) |
+| `pnpm test:integration` | 15 files, 193 tests passed (includes `tests/integration/classes.test.ts` and the extended erasure test) |
+| `pnpm test:coverage:check` | Passed: lines 86.12%, functions 90.93%, branches 77.31%, statements 83% |
+| `pnpm docs:validate` | Valid, 1 warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the first three). Migration 0045 was applied only to local in-memory SQLite in tests, never to a real D1 database.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

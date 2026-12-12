@@ -1641,6 +1641,36 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: createClassAction
+  arguments: '(_previous, FormData: name)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: joinClassAction
+  arguments: '(_previous, FormData: code)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: leaveClassAction
+  arguments: '(FormData: classId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: removeClassMemberAction
+  arguments: '(FormData: classId,memberId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: renewClassCodeAction
+  arguments: '(FormData: classId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: deleteClassAction
+  arguments: '(FormData: classId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/feedback.ts
   name: submitFeedback
   arguments: (message,screenshot?,clientMeta?)

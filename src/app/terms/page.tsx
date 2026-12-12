@@ -82,6 +82,9 @@ export default function TermsPage() {
           <LegalBox title="Profile names and fair play">
             <p>Your display name appears on your profile, leaderboards and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
           </LegalBox>
+          <LegalBox title="Classes">
+            <p>Any signed-in learner can make a class and share its code. Share a code only with your own learners, and use what a class shows you only to support their learning. A class is not an agreement with a school or an institution, and PyLabs does not check who makes one.</p>
+          </LegalBox>
         </div>
       </LegalSection>
 
