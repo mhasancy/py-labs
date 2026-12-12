@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Class sharing and More menu (local)
+
+Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. Migration 0046 was applied only to in-memory SQLite in tests, never to a real D1 database. No browser was run, so the share dialog, notes dialog, class page and More menu are not checked in either theme or on a phone by this run.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 193 files, 1,884 tests |
+| `pnpm test:integration` | Pass: 21 files, 221 tests (includes the new `class-shares.test.ts`, 7 tests) |
+| `pnpm test:security` | Pass: 33 files, 566 tests |
+| `pnpm test:coverage:check` | Pass: 83.37% statements, 78.06% branches, 91.29% functions, 86.39% lines |
+| `pnpm docs:validate` | Pass (valid, 1 warning) |
+
 ## 2026-12-12 Line numbers on static code blocks (local)
 
 Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. No browser was run here, so the look in both themes and on a phone is not checked by this run.

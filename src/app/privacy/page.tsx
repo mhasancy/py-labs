@@ -78,7 +78,7 @@ export default function PrivacyPolicyPage() {
               <li>Lab practice results you save (self-reported, they earn no XP).</li>
               <li>An XP history: one record per award (lesson, quiz or exam), with the season and course it counted toward.</li>
               <li>Season leaderboard standings: your season XP and, once a season closes, your final rank on each board.</li>
-              <li>Classes you make or join: the class name, its join code, and who is in it.</li>
+              <li>Classes you make or join: the class name, its join code, and who is in it. When you share one of your own files, Playground programs or notes with a class, we record that share, and everyone in the class and its teacher can open that item until you stop sharing it, leave the class, or the class is deleted. A teacher can also remove it from the class.</li>
               <li>Cryptographically verified graduation certificates issued to your name.</li>
             </LegalList>
           </LegalBox>

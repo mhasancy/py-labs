@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, FileText, Globe, ShieldCheck, UserPlus, X } from "lucide-react";
+import { Copy, FileText, Globe, ShieldCheck, UserPlus, Users, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -27,7 +27,17 @@ export type ShareModalProps = {
   /** Public read-only link (WI-19 step 2); the section shows only when both are given and the file is Python. */
   onCreatePublicLink?: (fileId: number) => void;
   onRevokePublicLink?: (fileId: number) => void;
+  /** Classes the owner teaches or is in (migration 0046); the section shows when there is at least one. */
+  classes?: { id: number; name: string }[];
+  onShareWithClass?: (fileId: number, classId: number) => void;
 };
+
+/** How a grant reads in a list: administrators, a learner's ID or a class. */
+export function shareLabel(share: { shareKey: string; recipientUsername: string | null; className?: string }): string {
+  if (share.shareKey === "admin") return "Administrators";
+  if (share.shareKey.startsWith("class:")) return `Class: ${share.className ?? "a class"}`;
+  return `@${share.recipientUsername ?? "learner"}`;
+}
 
 export function ShareModal({
   file,
@@ -40,8 +50,11 @@ export function ShareModal({
   status = null,
   onCreatePublicLink,
   onRevokePublicLink,
+  classes = [],
+  onShareWithClass,
 }: ShareModalProps) {
   const [username, setUsername] = useState("");
+  const [classChoice, setClassChoice] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
 
   if (!file) return null;
@@ -68,7 +81,7 @@ export function ShareModal({
             Share this file
           </DialogTitle>
           <DialogDescription>
-            Administrators need no ID. For another learner, enter their PyLabs ID exactly.
+            Administrators need no ID. For another learner, enter their PyLabs ID exactly. A class shares it with everyone in the class and its teacher.
           </DialogDescription>
           <div className="mt-1 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-foreground">
             <FileText size={13} className="text-primary-text shrink-0" />
@@ -121,6 +134,43 @@ export function ShareModal({
               <UserPlus size={16} /> Share by ID
             </Button>
           </form>
+
+          {onShareWithClass && classes.length ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const chosen = Number(classChoice || classes[0].id);
+                if (chosen) onShareWithClass(file.id, chosen);
+              }}
+              className="flex flex-col gap-2 sm:flex-row"
+              data-testid={`share-class-${file.id}`}
+            >
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">Class</span>
+                <select
+                  value={classChoice || String(classes[0].id)}
+                  onChange={(event) => setClassChoice(event.target.value)}
+                  className="h-9 w-full rounded-md border border-input bg-popover px-3 text-base text-foreground outline-none focus-visible:border-primary"
+                  data-testid={`select-share-class-${file.id}`}
+                >
+                  {classes.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button
+                type="submit"
+                variant="outline"
+                className="shrink-0"
+                disabled={pending}
+                data-testid={`button-share-class-${file.id}`}
+              >
+                <Users size={16} /> Share with class
+              </Button>
+            </form>
+          ) : null}
 
           {onCreatePublicLink && onRevokePublicLink && isPublishableName(file.name) ? (
             <div className="space-y-2 border-t border-border-subtle pt-4" data-testid={`public-link-${file.id}`}>
@@ -203,10 +253,7 @@ export function ShareModal({
             {file.shares.length ? (
               <ul className="mt-2 flex flex-wrap gap-2">
                 {file.shares.map((share) => {
-                  const label =
-                    share.shareKey === "admin"
-                      ? "Administrators"
-                      : `@${share.recipientUsername ?? "learner"}`;
+                  const label = shareLabel(share);
                   return (
                     <li
                       key={share.shareKey}

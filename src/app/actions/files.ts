@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getUserByUsername } from "@/db/queries/users";
 import { activePublicLinkCount, activePublicLinkForFile, createPublicCodeLink, getFile, listSharesForFile, revokeFileShare, revokePublicCodeLinks, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
+import { MAX_CLASS_FILE_SHARES, listOwnClassFileShares, listShareTargets, shareFileWithClass, unshareFromClass } from "@/db/queries/classes";
 import { PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES, isPublishableName, newPublicLinkId, publicLinkPath } from "@/lib/public-links";
 import { admitAndSaveFile, deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
@@ -164,19 +165,62 @@ export async function shareOwnFileWithUser(
  */
 export async function listOwnFileShares(
   fileId: number,
-): Promise<{ ok: true; shares: { shareKey: string; recipientUsername: string | null }[]; publicLinkId: string | null } | { ok: false; message: string }> {
+): Promise<{
+  ok: true;
+  shares: { shareKey: string; recipientUsername: string | null; className?: string }[];
+  publicLinkId: string | null;
+  classes: { id: number; name: string }[];
+} | { ok: false; message: string }> {
   const user = await requireUser();
   if (!Number.isSafeInteger(fileId) || fileId < 1) return { ok: false, message: "That file is not available." };
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id || file.quarantined) {
     return { ok: false, message: "That file is not available." };
   }
-  const [shares, link] = await Promise.all([listSharesForFile(file.id), activePublicLinkForFile(file.id)]);
+  const [shares, link, classShares, classes] = await Promise.all([
+    listSharesForFile(file.id),
+    activePublicLinkForFile(file.id),
+    listOwnClassFileShares(user.id),
+    listShareTargets(user.id),
+  ]);
   return {
     ok: true,
-    shares: shares.map(({ shareKey, recipientUsername }) => ({ shareKey, recipientUsername })),
+    shares: [
+      ...shares.map(({ shareKey, recipientUsername }) => ({ shareKey, recipientUsername })),
+      ...classShares
+        .filter((share) => share.itemId === file.id)
+        .map((share) => ({ shareKey: `class:${share.classId}`, recipientUsername: null, className: share.className })),
+    ],
     publicLinkId: link?.id ?? null,
+    classes: classes.map(({ id, name }) => ({ id, name })),
   };
+}
+
+/**
+ * Shares one of the caller's own files with a class they teach or are in
+ * (migration 0046). Everyone in the class and its teacher can then download
+ * it from the class page, and open it read-only in the Playground when it is
+ * Python. Charged to the file budget.
+ */
+export async function shareOwnFileWithClass(fileId: number, classId: number): Promise<ActionResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (!Number.isSafeInteger(fileId) || fileId < 1 || !Number.isSafeInteger(classId) || classId < 1) {
+    return { ok: false, message: "That file is not available." };
+  }
+  const result = await shareFileWithClass(user.id, fileId, classId);
+  if (!result.ok) {
+    return {
+      ok: false,
+      message: result.error === "full"
+        ? `This class already has ${MAX_CLASS_FILE_SHARES} shared files. Ask the teacher to remove some first.`
+        : "That file or class is not available.",
+    };
+  }
+  revalidatePath("/files");
+  revalidatePath(`/classes/${classId}`);
+  return { ok: true, message: result.already ? "Already shared with this class." : "Shared with the class." };
 }
 
 type PublicLinkResult = { ok: true; message: string; id: string; path: string } | { ok: false; message: string };
@@ -241,6 +285,14 @@ export async function revokeOwnFileShare(
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id) {
     return { ok: false, message: "That file is not available." };
+  }
+  const classShare = /^class:(\d+)$/.exec(shareKey);
+  if (classShare) {
+    const classId = Number(classShare[1]);
+    await unshareFromClass("file", user.id, file.id, classId);
+    revalidatePath("/files");
+    revalidatePath(`/classes/${classId}`);
+    return { ok: true, message: "Sharing removed." };
   }
   if (shareKey !== "admin" && !/^user:\d+$/.test(shareKey)) {
     return { ok: false, message: "That share is not available." };

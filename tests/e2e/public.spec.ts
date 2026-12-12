@@ -229,7 +229,7 @@ test("the burger drawer carries the learning links at this width", async ({
   // It replaces the whole top level and the More menu at this width, since
   // those inline links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Courses", "Labs", "Quizzes", "Leaderboard", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards"]) {
+  for (const label of ["Courses", "Labs", "Quizzes", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards", "Leaderboard", "Classes"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.getByTestId("link-lab")).toBeHidden();

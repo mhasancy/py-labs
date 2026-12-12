@@ -84,6 +84,7 @@ export default function TermsPage() {
           </LegalBox>
           <LegalBox title="Classes">
             <p>Any signed-in learner can make a class and share its code. Share a code only with your own learners, and use what a class shows you only to support their learning. A class is not an agreement with a school or an institution, and PyLabs does not check who makes one.</p>
+            <p>Teachers and learners in a class can share their own files, Playground programs and notes with it. Share only your own work, and only what you are happy for everyone in the class to see. Do not share anything that breaks these terms; the teacher can remove any shared item.</p>
           </LegalBox>
         </div>
       </LegalSection>

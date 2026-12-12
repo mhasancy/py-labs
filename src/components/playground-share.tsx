@@ -24,6 +24,7 @@ import {
   revokeOwnFileShare,
   revokeOwnPublicLink,
   shareOwnFileWithAdmin,
+  shareOwnFileWithClass,
   shareOwnFileWithUser,
 } from "@/app/actions/files";
 
@@ -46,6 +47,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
   const [step, setStep] = useState<"closed" | "name" | "share" | "error">("closed");
   const [nameInput, setNameInput] = useState(SHARE_DEFAULT_NAME);
   const [file, setFile] = useState<ShareFile | null>(null);
+  const [classes, setClasses] = useState<{ id: number; name: string }[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -57,6 +59,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
       return;
     }
     setFile({ id: saved.id, name: saved.name, shares: res.shares, publicLinkId: res.publicLinkId });
+    setClasses(res.classes);
     setStatus(null);
     setStep("share");
   };
@@ -121,7 +124,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
         variant="outline"
         onClick={() => void start()}
         disabled={disabled || pending}
-        title="Share this program with another learner"
+        title="Share this program with another learner or a class"
         aria-label="Share this program"
         className="px-2"
         data-testid="button-share-file"
@@ -196,6 +199,13 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
         onRevokeShare={(fileId, shareKey) => void act(() => revokeOwnFileShare(fileId, shareKey))}
         onCreatePublicLink={(fileId) => void act(() => createOwnPublicLink(fileId))}
         onRevokePublicLink={(fileId) => void act(() => revokeOwnPublicLink(fileId))}
+        classes={classes}
+        onShareWithClass={(fileId, classId) =>
+          void act(
+            () => shareOwnFileWithClass(fileId, classId),
+            (message) => `${message} Everyone in the class finds it on the class page.`,
+          )
+        }
         pending={pending}
         status={status}
       />
