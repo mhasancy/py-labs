@@ -4,7 +4,7 @@ import { Badge, EmptyState } from "@/components/ui";
 import { PageHero, StatStrip } from "@/components/run-it";
 import { adminDenied } from "@/components/admin-denied";
 import { Crumbs } from "@/components/crumbs";
-import { FileModerationControl } from "@/components/file-report-control";
+import { AdminPublicLinkControl, FileModerationControl } from "@/components/file-report-control";
 import { UserHandle } from "@/components/user-handle";
 import { fileReportOverview, recentFileReports, listQuarantinedFiles } from "@/db/queries/files";
 import { AdminQuarantinedFiles } from "@/components/admin-quarantined-files";
@@ -83,12 +83,16 @@ export default async function FileReportsPage() {
                     <Badge>{report.fileKind}</Badge>
                     {report.resolvedAt ? <Badge tone="good">Reviewed</Badge> : <Badge tone="warn">Open</Badge>}
                     {report.quarantined ? <Badge tone="bad">Quarantined</Badge> : null}
+                    {report.publicLinks > 0 ? <Badge tone="warn">Public link</Badge> : null}
                   </div>
                   <p className="text-sm text-muted-foreground tabular-nums">
                     File #{report.fileId}, {formatBytes(report.fileSize)}
                   </p>
                 </div>
-                <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
+                <div className="flex flex-wrap items-start gap-2">
+                  {report.publicLinks > 0 ? <AdminPublicLinkControl fileId={report.fileId} /> : null}
+                  <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
+                </div>
               </div>
 
               <blockquote className="max-w-3xl rounded-md border border-border-subtle bg-muted px-4 py-3 text-base">{report.reason}</blockquote>

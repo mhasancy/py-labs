@@ -1,5 +1,14 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Public read-only code links (WI-19 step 2, local, branch feat/public-code-links)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 147 files, 1,564 tests passed (includes `tests/integration/public-code-links.test.ts`, 5 tests: create, guest open, revoke 404, ids never looked up, Python-only and 20 KB limits, 20-link limit, owner-only, quarantine, reports, cascade with the file, page `noindex`).
+- `pnpm test:security`: 31 files passed. `pnpm test:integration`: 15 files, 192 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.09%, branches 77.45%, functions 91%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: Playwright, axe and `pnpm audit:ui` on `/p/[id]` (left to CI and the owner). Migration 0042 was applied only to local test databases.
+
 ## 2026-12-12 Share from the Playground (WI-19 step 1, local, branch feat/playground-share)
 
 - `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.

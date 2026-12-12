@@ -1,0 +1,11 @@
+-- Rollback companion for 0042.
+--
+-- 0042 is expand only: one table of public read-only code links. Older code
+-- ignores it, so leave it installed during a Worker rollback; links simply
+-- stop opening because no older route serves /p/<id>. Dropping the table
+-- deletes every link for good (the files themselves are untouched). To remove
+-- it after rolling every deployment back:
+--
+-- DROP INDEX IF EXISTS public_code_links_user_active;
+-- DROP INDEX IF EXISTS public_code_links_file_active;
+-- DROP TABLE IF EXISTS public_code_links;

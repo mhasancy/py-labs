@@ -23,6 +23,15 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Public read-only code links (WI-19 step 2)
+
+- **Goal:** let a learner make an unlisted, read-only public link to one of their own Python files, as the improvement guide's WI-19 step 2 asks (owner approved building it on 2026-12-12; the privacy wording waits on the owner).
+- **Tasks:** [x] migration 0042 and rollback note; [x] link queries and owner, report and admin actions; [x] `/p/[id]` page and Playground copy; [x] Files, Playground share and admin reports controls; [x] rate limit and noindex; [x] integration tests; [x] API catalog, reference and database docs; [x] checks. [ ] Privacy notice wording (owner).
+- **Changes:** `migrations/0042_public_code_links.sql`, `migrations/rollback/0042_public_code_links.sql`, `src/lib/public-links.ts`, `src/lib/public-link-read.ts`, `src/app/p/[id]/page.tsx`, `src/components/public-link-report.tsx`, `src/components/share-modal.tsx`, `src/components/file-list.tsx`, `src/components/playground-share.tsx`, `src/components/file-report-control.tsx`, `src/app/files/page.tsx`, `src/app/playground/page.tsx`, `src/app/admin/reports/page.tsx`, `src/app/actions/files.ts`, `src/db/queries/files.ts`, `src/lib/rate-limit.ts`, `src/lib/seo.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, `docs/ARCHITECTURE.md`, `tests/integration/public-code-links.test.ts`, `tests/integration/account-erasure.test.ts`, `tests/critical-paths.test.ts`.
+- **Rationale:** a link exists only after the owner presses Make a public link, one per file, at most 20 per learner, Python files up to 20 KB. The page shows the file as it is now, so a rename, growth past 20 KB, quarantine, a deactivated owner or a turned-off link makes it 404. Opens are rate limited per IP (the learner edge limiter in production) and counted as R2 reads; the page carries `noindex` in its metadata and in `X-Robots-Tag`. Reports go to the existing file report queue and need a signed-in reader, because `file_reports` names its reporter.
+- **Risks:** public pages add unauthenticated R2 reads; the edge limiter is approximate per location. Code shown is learner-written and not checked; the page says so. Privacy and terms text does not mention public links yet.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Public read-only code links](TESTING_EVIDENCE.md)
+
 ## 2026-12-12: Share from the Playground (WI-19 step 1)
 
 - **Goal:** let a signed-in learner share the program in the Playground with another learner in one place, as the improvement guide's WI-19 step 1 asks.
