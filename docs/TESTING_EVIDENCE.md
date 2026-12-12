@@ -23,6 +23,8 @@ Run on the branch `claude/pylabs-v6-integration` (the 33 guide pull requests mer
 
 The Step through outputs of `function-arguments` and `recursion` match their stated output in `tests/step-through.test.tsx`. The PNG icons are 192 by 192 and 512 by 512 (`tests/web-manifest.test.ts`).
 
+Follow-up after the term-button and drafts fixes: `pnpm typecheck` passed; `pnpm test` passed (194 files, 1,885 tests); with `BANGLA_DRAFTS=true`, `pnpm test` passed (194 files, 1,885 tests) and `pnpm verify` passed.
+
 Not run here: e2e, a11y, the browser passes, `pnpm audit:ui`, `pnpm audit:deps` and `pnpm scan:secrets` (CI runs the browser jobs on the pull request). Nothing was deployed and no remote database was touched; the staging deploy and its migrations 0041 to 0045 are the owner's run.
 
 ## 2026-12-12 WI-10 content fixes (local)
