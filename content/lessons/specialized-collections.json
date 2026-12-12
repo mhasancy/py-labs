@@ -171,7 +171,9 @@
             "about": "The method name is close, but not right. Run it and read Python's message.",
             "code": "from collections import deque\nline = deque([1, 2, 3])\nprint(line.pop_left())",
             "task": "Press Run, read the last line of the red message, then use the name Python suggests.",
-            "tip": "The method has no underscore: `popleft()`. Python's message ends with `Did you mean`."
+            "tip": "The method has no underscore: `popleft()`. Python's message ends with `Did you mean`.",
+            "expect": "1",
+            "fixed": "from collections import deque\nline = deque([1, 2, 3])\nprint(line.popleft())"
           }
         ]
       },

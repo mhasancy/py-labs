@@ -211,7 +211,9 @@
             "about": "This should print every status code. Run it and read Python's message.",
             "code": "import re\nLINE = re.compile(r\"(?P<ip>\\S+) (?P<status>\\d{3})\")\nfor line in [\"10.0.0.1 200\", \"-- broken --\"]:\n    m = LINE.match(line)\n    print(m[\"status\"])",
             "task": "Press Run, read the last line of the red message, then skip lines that do not match.",
-            "tip": "`match` returns `None` for a line that does not fit. Add `if m is None: continue` before reading a field."
+            "tip": "`match` returns `None` for a line that does not fit. Add `if m is None: continue` before reading a field.",
+            "expect": "200",
+            "fixed": "import re\nLINE = re.compile(r\"(?P<ip>\\S+) (?P<status>\\d{3})\")\nfor line in [\"10.0.0.1 200\", \"-- broken --\"]:\n    m = LINE.match(line)\n    if m is None:\n        continue\n    print(m[\"status\"])"
           }
         ]
       },

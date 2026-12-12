@@ -177,7 +177,9 @@
             "about": "The child should run the parent's setup. Run it and read Python's message.",
             "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Bird(Animal):\n    def __init__(self, name, can_fly):\n        super().__init__()\n        self.can_fly = can_fly\n\ntweety = Bird(\"Tweety\", True)\nprint(tweety.name)",
             "task": "Press Run, read the last line of the red message, then pass the right value to the parent.",
-            "tip": "The parent's `__init__` needs a name too. Pass it on: `super().__init__(name)`."
+            "tip": "The parent's `__init__` needs a name too. Pass it on: `super().__init__(name)`.",
+            "expect": "Tweety",
+            "fixed": "class Animal:\n    def __init__(self, name):\n        self.name = name\n\nclass Bird(Animal):\n    def __init__(self, name, can_fly):\n        super().__init__(name)\n        self.can_fly = can_fly\n\ntweety = Bird(\"Tweety\", True)\nprint(tweety.name)"
           }
         ]
       },

@@ -87,6 +87,7 @@ export function LessonBody({
   enriched,
   signedIn = false,
   quizHref = "/quizzes",
+  labHref,
   switcher,
 }: {
   lesson: LessonSummary;
@@ -94,6 +95,8 @@ export function LessonBody({
   signedIn?: boolean;
   /** This lesson's quiz page, for the link under the takeaways. */
   quizHref?: string;
+  /** This lesson's Lab page, for the "Try the Lab" button under a fixed bug; absent when the lesson has no Lab. */
+  labHref?: string;
   /** The Read, Lab and Quiz switch, under the head as on the Lab and quiz pages. */
   switcher?: ReactNode;
 }) {
@@ -108,7 +111,7 @@ export function LessonBody({
       <LessonJumpNav sections={lessonNav(enriched, sections)} observe={sections.map((section) => section.id)} />
       {/* Staging's section rhythm (owner, 2026-12-01): 64px, 80px from sm, 40px under the head. */}
       <div className="lesson-main space-y-16 pt-6 sm:space-y-20 xl:pt-10">
-      {enriched.activities?.length ? <LessonActivities activities={enriched.activities} /> : null}
+      {enriched.activities?.length ? <LessonActivities activities={enriched.activities} labHref={labHref} /> : null}
       {shown.has("foundations") ? <ConceptSection html={enriched.concept_html} folded={Boolean(enriched.activities?.length)} /> : null}
       {shown.has("syntax-reference") ? <SyntaxSection code={enriched.syntax_reference!} /> : null}
       {shown.has("examples") ? <ExamplesSection examples={enriched.worked_examples} /> : null}

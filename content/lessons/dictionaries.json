@@ -178,7 +178,9 @@
             "about": "One pair is missing a character. Run it and read Python's message.",
             "code": "pet = {\"name\": \"Rex\", \"age\" 3}\nprint(pet)",
             "task": "Press Run, read the last line of the red message, then add the missing piece.",
-            "tip": "Every key needs a colon between it and its value."
+            "tip": "Every key needs a colon between it and its value.",
+            "expect": "{'name': 'Rex', 'age': 3}",
+            "fixed": "pet = {\"name\": \"Rex\", \"age\": 3}\nprint(pet)"
           }
         ]
       },

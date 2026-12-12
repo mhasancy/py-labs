@@ -178,7 +178,9 @@
             "about": "This should catch the bad number, but the program still stops. Run it and read Python's message.",
             "code": "try:\n    score = int(\"ninety\")\nexcept ZeroDivisionError:\n    print(\"bad score\")",
             "task": "Press Run, read the last line of the red message, then name the right exception.",
-            "tip": "The `except` names the wrong problem. `int(\"ninety\")` raises `ValueError`, so write `except ValueError:`."
+            "tip": "The `except` names the wrong problem. `int(\"ninety\")` raises `ValueError`, so write `except ValueError:`.",
+            "expect": "bad score",
+            "fixed": "try:\n    score = int(\"ninety\")\nexcept ValueError:\n    print(\"bad score\")"
           }
         ]
       },

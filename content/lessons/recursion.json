@@ -184,7 +184,9 @@
             "about": "The function calls itself by the wrong name. Run it and read Python's message.",
             "code": "def countdown(n):\n    if n == 0:\n        print(\"Go!\")\n        return\n    print(n)\n    count_down(n - 1)\n\ncountdown(3)",
             "task": "Press Run, read the last line of the red message, then fix the recursive call.",
-            "tip": "The first call works and prints 3, then the call inside uses a name that does not exist. Python suggests `countdown`."
+            "tip": "The first call works and prints 3, then the call inside uses a name that does not exist. Python suggests `countdown`.",
+            "expect": "3\n2\n1\nGo!",
+            "fixed": "def countdown(n):\n    if n == 0:\n        print(\"Go!\")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)"
           }
         ]
       },

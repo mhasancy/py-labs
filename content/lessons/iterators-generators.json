@@ -189,7 +189,9 @@
             "about": "This class should work in a for loop. Run it and read Python's message.",
             "code": "class Dice:\n    def __init__(self):\n        self.rolls = [4, 2, 6]\n\n    def __next__(self):\n        if not self.rolls:\n            raise StopIteration\n        return self.rolls.pop(0)\n\nfor roll in Dice():\n    print(roll)",
             "task": "Press Run, read the last line of the red message, then add the missing method.",
-            "tip": "A for loop first calls `iter()` on the object. Add `def __iter__(self): return self` so the loop can start."
+            "tip": "A for loop first calls `iter()` on the object. Add `def __iter__(self): return self` so the loop can start.",
+            "expect": "4\n2\n6",
+            "fixed": "class Dice:\n    def __init__(self):\n        self.rolls = [4, 2, 6]\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if not self.rolls:\n            raise StopIteration\n        return self.rolls.pop(0)\n\nfor roll in Dice():\n    print(roll)"
           }
         ]
       },

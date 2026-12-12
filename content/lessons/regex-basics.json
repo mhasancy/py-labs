@@ -189,7 +189,9 @@
             "about": "This pulls a phone number out of some text. Run it and read Python's message.",
             "code": "import re\nm = re.search(r\"(\\d+-\\d+\", \"Call 555-1234\")\nprint(m.group(1))",
             "task": "Press Run, read the last line of the red message, then fix the pattern.",
-            "tip": "Every `(` in a pattern needs a matching `)`. Write `r\"(\\d+-\\d+)\"`."
+            "tip": "Every `(` in a pattern needs a matching `)`. Write `r\"(\\d+-\\d+)\"`.",
+            "expect": "555-1234",
+            "fixed": "import re\nm = re.search(r\"(\\d+-\\d+)\", \"Call 555-1234\")\nprint(m.group(1))"
           }
         ]
       },

@@ -176,7 +176,9 @@
             "about": "The savings account should earn interest. Run it and read Python's message.",
             "code": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\nclass Savings(Account):\n    def __init__(self, owner, balance, rate):\n        super().__init__(owner, balance)\n        self.rate = rate\n\n    def add_interest(self):\n        self.balance += self.balance * rate\n\ns = Savings(\"Cy\", 200, 0.05)\ns.add_interest()\nprint(s.balance)",
             "task": "Press Run, read the last line of the red message, then reach the rate through the object.",
-            "tip": "`rate` belongs to the object, so inside a method it is `self.rate`."
+            "tip": "`rate` belongs to the object, so inside a method it is `self.rate`.",
+            "expect": "210.0",
+            "fixed": "class Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\nclass Savings(Account):\n    def __init__(self, owner, balance, rate):\n        super().__init__(owner, balance)\n        self.rate = rate\n\n    def add_interest(self):\n        self.balance += self.balance * self.rate\n\ns = Savings(\"Cy\", 200, 0.05)\ns.add_interest()\nprint(s.balance)"
           }
         ]
       },

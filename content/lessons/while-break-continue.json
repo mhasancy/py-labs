@@ -174,7 +174,9 @@
             "about": "The first line of the loop is missing one character. Run it and read Python's message.",
             "code": "count = 0\nwhile count < 3\n    print(count)\n    count += 1",
             "task": "Press Run, read the last line of the red message, then add the missing piece.",
-            "tip": "Like `if` and `for`, a `while` line ends with a colon."
+            "tip": "Like `if` and `for`, a `while` line ends with a colon.",
+            "expect": "0\n1\n2",
+            "fixed": "count = 0\nwhile count < 3:\n    print(count)\n    count += 1"
           }
         ]
       },

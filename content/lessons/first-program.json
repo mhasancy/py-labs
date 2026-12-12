@@ -216,7 +216,9 @@
             "about": "This line is missing one small piece. Run it and let Python tell you which.",
             "code": "print(\"Lunch\", \"12:30\" sep=\" at \")",
             "task": "Press Run, read the last line of the red message, then add the missing piece.",
-            "tip": "Python's message ends with a suggestion: `Perhaps you forgot a comma?` A setting like `sep=` needs a comma before it, just like a value."
+            "tip": "Python's message ends with a suggestion: `Perhaps you forgot a comma?` A setting like `sep=` needs a comma before it, just like a value.",
+            "expect": "Lunch at 12:30",
+            "fixed": "print(\"Lunch\", \"12:30\", sep=\" at \")"
           }
         ]
       },

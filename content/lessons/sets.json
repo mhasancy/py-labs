@@ -179,7 +179,9 @@
             "about": "Sets do not use the same word as lists for adding. Run it and read Python's message.",
             "code": "tags = {\"fun\", \"python\"}\ntags.append(\"code\")\nprint(sorted(tags))",
             "task": "Press Run, read the last line of the red message, then use the set method for adding.",
-            "tip": "A set has no end to append to. Its method is `add()`."
+            "tip": "A set has no end to append to. Its method is `add()`.",
+            "expect": "['code', 'fun', 'python']",
+            "fixed": "tags = {\"fun\", \"python\"}\ntags.add(\"code\")\nprint(sorted(tags))"
           }
         ]
       },

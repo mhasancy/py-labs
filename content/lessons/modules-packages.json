@@ -185,7 +185,9 @@
             "about": "This tries to import a module. Run it and read Python's message.",
             "code": "import maths\nprint(maths.sqrt(49))",
             "task": "Press Run, read the last line of the red message, then fix the module's name.",
-            "tip": "Python found no module called `maths`. The standard one is `math`, with no s, and names must match exactly."
+            "tip": "Python found no module called `maths`. The standard one is `math`, with no s, and names must match exactly.",
+            "expect": "7.0",
+            "fixed": "import math\nprint(math.sqrt(49))"
           }
         ]
       },

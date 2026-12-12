@@ -203,7 +203,9 @@
             "about": "This should print every name and age. Run it and read Python's message.",
             "code": "import csv, io\n\nraw = \"Name,Age\\nAna,34\\nBen,27\\n\"\nfor row in csv.DictReader(io.StringIO(raw)):\n    print(row[\"name\"], row[\"age\"])",
             "task": "Press Run, read the last line of the red message, then use the exact header names.",
-            "tip": "DictReader keys are the header text exactly as written, capital letters included: `row[\"Name\"]`."
+            "tip": "DictReader keys are the header text exactly as written, capital letters included: `row[\"Name\"]`.",
+            "expect": "Ana 34\nBen 27",
+            "fixed": "import csv, io\n\nraw = \"Name,Age\\nAna,34\\nBen,27\\n\"\nfor row in csv.DictReader(io.StringIO(raw)):\n    print(row[\"Name\"], row[\"Age\"])"
           }
         ]
       },
