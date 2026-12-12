@@ -96,6 +96,9 @@ export default function TermsPage() {
           <LegalBox title="Execution timeouts and local copies">
             <p>Programs have a 5-second active execution budget, a 120-second wait for each input, and a 300-second limit for the whole program. Suspended tabs or browser memory pressure may interrupt sessions; always keep offline copies of critical scripts.</p>
           </LegalBox>
+          <LegalBox title="AI hints">
+            <p>When AI hints are switched on, a Lab task can give a short hint written by an AI model. AI hints can be wrong, never earn XP and are limited each day. If one does not help, use the written hints or the solution.</p>
+          </LegalBox>
         </div>
       </LegalSection>
 
