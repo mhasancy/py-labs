@@ -176,6 +176,13 @@ Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only 
 - `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify` exit 0.
 - `pnpm test:coverage:check`: 147 files, 1563 tests passed; statements 83.21%, branches 77.56%. `pnpm test:security`: 31 files, 546 tests passed.
 - Not run here: dashboard e2e (`tests/e2e`), `pnpm test:a11y`, `pnpm audit:ui`.
+## 2026-12-12 feat/certificate-copy-link (local, WI-9a)
+
+- `pnpm exec vp test run tests/copy-certificate-link.test.tsx tests/certificate-share-link.test.tsx tests/page-smoke.test.tsx tests/ui-rules.test.ts`: 4 files, 112 tests passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify`, `pnpm docs:validate`: exit 0.
+- `pnpm test:coverage:check`: 147 files, 1558 tests passed; statements 83.14%, branches 77.45%.
+- `pnpm test:security`: 31 files, 545 tests passed.
+- Not run here: e2e, `test:a11y`, `audit:ui`, visual tests, a real browser clipboard check.
 
 ## 2026-12-09 production deploy of main ddd7f49
 

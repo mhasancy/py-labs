@@ -8,6 +8,7 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Check } from "lucide-react";
+import { CopyCertificateLinkButton } from "@/components/copy-certificate-link-button";
 import { Crumbs } from "@/components/crumbs";
 import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
@@ -152,8 +153,13 @@ export default async function CertificatePage({ params }: Params) {
       <PageHero
         id="certificate-title"
         title="Your certificate is ready"
-        lede="Print it now or save it as a PDF for your records."
-        actions={<PrintCertificateButton />}
+        lede="Print it now, save it as a PDF, or copy a link anyone can use to check it."
+        actions={
+          <>
+            <PrintCertificateButton />
+            <CopyCertificateLinkButton path={certificateVerifyHref(verificationId)} />
+          </>
+        }
       />
       <section
         id="certificate"
