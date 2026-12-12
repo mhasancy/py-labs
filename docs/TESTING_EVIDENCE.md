@@ -25,6 +25,8 @@ The Step through outputs of `function-arguments` and `recursion` match their sta
 
 Follow-up after the term-button and drafts fixes: `pnpm typecheck` passed; `pnpm test` passed (194 files, 1,885 tests); with `BANGLA_DRAFTS=true`, `pnpm test` passed (194 files, 1,885 tests) and `pnpm verify` passed.
 
+Follow-up after the code block fix: `pnpm test` for python-code, flashcard and quiz files passed (5 files, 46 tests); `pnpm typecheck` and `pnpm lint --max-warnings=0` passed.
+
 Not run here: e2e, a11y, the browser passes, `pnpm audit:ui`, `pnpm audit:deps` and `pnpm scan:secrets` (CI runs the browser jobs on the pull request). Nothing was deployed and no remote database was touched; the staging deploy and its migrations 0041 to 0045 are the owner's run.
 
 ## 2026-12-12 WI-10 content fixes (local)

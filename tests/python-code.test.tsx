@@ -150,6 +150,8 @@ describe("quiz answer text", () => {
     expect(html).toContain(">1<");
     expect(html).toContain(">3<");
     expect(html).toContain("cm-keyword");
+    // It can scroll sideways on a phone, so a keyboard must reach it (axe scrollable-region-focusable).
+    expect(html).toMatch(/<pre tabindex="0" role="region" aria-label="Code"/);
   });
 
   it("highlights inline code in prose without colouring English keywords", () => {

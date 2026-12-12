@@ -232,7 +232,13 @@ export function QuizCodeBlock({ code }: { code: string }) {
           <div key={index}>{index + 1}</div>
         ))}
       </div>
-      <pre className="cm-s-PyLabs scroll-cue min-w-0 flex-1 px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg">
+      {/* Long lines scroll sideways on a phone, so the block is a named region a keyboard can reach. */}
+      <pre
+        tabIndex={0}
+        role="region"
+        aria-label="Code"
+        className="cm-s-PyLabs scroll-cue min-w-0 flex-1 px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg"
+      >
         <code>{highlightPython(code)}</code>
       </pre>
     </div>
