@@ -14,6 +14,8 @@ Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only
 | `pnpm test:coverage:check` | Pass: 83.37% statements, 78.06% branches, 91.29% functions, 86.39% lines |
 | `pnpm docs:validate` | Pass (valid, 1 warning) |
 
+After the class picker moved to the themed Select: `pnpm typecheck` pass, `pnpm lint --max-warnings=0` pass, `pnpm test` pass (193 files, 1,884 tests). Not looked at in a browser.
+
 ## 2026-12-12 Line numbers on static code blocks (local)
 
 Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. No browser was run here, so the look in both themes and on a phone is not checked by this run.

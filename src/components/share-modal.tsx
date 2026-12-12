@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button, Input } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { NavTooltip } from "@/components/nav-tooltip";
 import type { FileListItem } from "@/components/file-list";
 import { PUBLIC_LINK_MAX_BYTES, isPublishableName, publicLinkPath } from "@/lib/public-links";
@@ -145,21 +146,15 @@ export function ShareModal({
               className="flex flex-col gap-2 sm:flex-row"
               data-testid={`share-class-${file.id}`}
             >
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">Class</span>
-                <select
+              <div className="min-w-0 flex-1">
+                <Select
+                  aria-label="Class"
                   value={classChoice || String(classes[0].id)}
-                  onChange={(event) => setClassChoice(event.target.value)}
-                  className="h-9 w-full rounded-md border border-input bg-popover px-3 text-base text-foreground outline-none focus-visible:border-primary"
+                  onValueChange={setClassChoice}
+                  options={classes.map((item) => ({ value: String(item.id), label: item.name }))}
                   data-testid={`select-share-class-${file.id}`}
-                >
-                  {classes.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </div>
               <Button
                 type="submit"
                 variant="outline"
