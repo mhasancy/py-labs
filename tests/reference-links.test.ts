@@ -84,6 +84,14 @@ describe("inline links", () => {
     expect(out).toContain("again <code>range(3)</code>");
   });
 
+  it("never links code inside a glossary term button, and links the next mention instead", () => {
+    const term = '<button type="button" class="term" data-term="builtin-range" aria-haspopup="dialog"><code>range()</code></button>';
+    const out = linkInlineCode(`<p>Loop over ${term}. Then <code>range(5)</code>.</p>`, index);
+    expect(out).toContain(term);
+    expect(out).not.toMatch(/<button[^>]*>(?:(?!<\/button>)[\s\S])*<a /);
+    expect(out).toContain('<a href="/reference/builtin/builtin-range" class="reference-link"><code>range(5)</code></a>');
+  });
+
   it("turns plain call forms in a cheat sheet note into linked code, once per section", () => {
     const linked = new Set<string>();
     expect(linkNote("Let sum() start from 0.", index, linked)).toBe(
