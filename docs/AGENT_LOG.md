@@ -23,6 +23,26 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Content fixes from Appendix B (WI-10)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/content-appendix-b`, stacked on `fix/runnable-lesson-code` (WI-1) because both change the `file-handling` concept text.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide. WI-10 fixes the small content errors listed in its Appendix B.
+- **Task list:**
+  - [x] C-3 `while-break-continue`: the Count down task now matches its starter code.
+  - [x] C-4 `datetime-dates`: the Make a date starter holds `birthday = date(2010, 5, 17)  # change to your birthday`, and the task says to change it.
+  - [x] C-5 `lambda-builtins`: the task says to add a third lambda `half` next to `double` and `shout`.
+  - [x] C-6 `file-handling`: the Appending example appends three times in one program and prints the file, since every Run starts with an empty folder.
+  - [x] C-8 `sets`: the Watch title says sets, not lists.
+  - [x] C-12 `first-program`: "an `IndentationError`".
+  - [x] C-7, C-9, C-10, C-11 checked against the content and left alone (see Rationale).
+  - [ ] C-13, C-15, C-16 are component text, so they go in a separate UI pull request.
+  - [ ] C-14 is an owner decision (home page wording) and is not touched.
+- **Files changed:** `content/lessons/{while-break-continue,datetime-dates,lambda-builtins,file-handling,sets,first-program}.json` and the files `pnpm content` regenerates under `src/content/`.
+- **Rationale:** Each change follows the fix the appendix names. The appendix marks C-7, C-9, C-10 and C-11 as "likely" or "not found", and the content today does not show them: the `errors-exceptions` quick guess on `int(" 42 ")` already answers 42; the guessing game really has a 12-question quiz at the end and six quick guesses; the to-do list says "five steps" for five numbered steps plus a separate Fix the bug tab, and its third quick guess has the correct option `1. Read`; the tip calculator's "four parts" has four cards. Changing them would only move wording around.
+- **Risks:** Low. The new Appending block is a runnable Try it, and the C-4 starter changes the date the student sees first (May 17, 2010 is a Monday).
+- **Rollback:** Revert the commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-10 content fixes](TESTING_EVIDENCE.md).
+
 ## 2026-12-12: Every lesson Run button runs (WI-1)
 
 - **Agent:** Claude Code (Opus 5.5), branch `fix/runnable-lesson-code`.

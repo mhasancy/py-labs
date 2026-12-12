@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-10 content fixes (local)
+
+Run on the branch `fix/content-appendix-b` in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass: 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks |
+| `pnpm validate:lessons` | Pass: 60 lessons meet the budget; 247 examples print their stated output and 650 Try it blocks run |
+| `pnpm validate:quiz` | Pass: 551 programs in 364 quiz questions run as authored |
+| `pnpm test` | Pass: 145 files, 1,557 tests |
+| `pnpm verify` | Pass |
+| `pnpm docs:validate` | Pass, 1 warning (unchanged) |
+
+Not run here: `pnpm a11y`, `pnpm runner`, the Cloudflare build and worker tests, and the pinned secret scanner. No code changed in this pull request.
+
 ## 2026-12-12 WI-1 runnable lesson code (local)
 
 Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
