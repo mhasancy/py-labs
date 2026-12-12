@@ -8,6 +8,7 @@
  */
 import { useId, useRef, useState, useEffect } from "react";
 import { AlertTriangle, ListOrdered, Loader2 } from "lucide-react";
+import { NumberedPre } from "@/components/python-code";
 import { Button } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { OrderLines, type OrderLine } from "@/components/order-lines";
@@ -154,13 +155,14 @@ export function StuckHelp({ exerciseId, solutionViewed, onUseCode, onRevealed }:
               <p className="m-0 text-sm text-muted-foreground" data-testid="text-lines-shown">
                 {`Line ${revealed.shown} of ${total}`}
               </p>
-              <pre
-                className="overflow-x-auto rounded-md border border-border bg-code-ground p-3 font-mono text-code text-foreground select-none"
+              <NumberedPre
+                code={revealed.code}
+                className="rounded-md border border-border bg-code-ground font-mono text-code text-foreground select-none"
                 onCopy={(event) => event.preventDefault()}
                 data-testid="text-revealed-lines"
               >
                 {revealed.code}
-              </pre>
+              </NumberedPre>
             </>
           ) : null}
           {!allShown ? (

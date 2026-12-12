@@ -230,3 +230,19 @@ describe("PythonCode scroll label", () => {
     expect(html).toContain('aria-label="Code, row 3"');
   });
 });
+
+describe("line numbers on static code (owner, 2026-12-12)", () => {
+  it("numbers every line of a PythonCode block, outside the copied code", () => {
+    const html = renderToStaticMarkup(<PythonCode code={"items = [1, 2, 3]\nitems[0]\nitems.sort()\n"} />);
+    expect(html).toContain("code-numbered");
+    expect(html).toContain('<span aria-hidden="true" class="code-gutter">1\n2\n3</span>');
+    expect(html).toMatch(/<code>[\s\S]*items/);
+  });
+
+  it("numbers a quiz prompt's program but not its printed output", () => {
+    const program = renderToStaticMarkup(<PromptText html={"What prints?<pre>nums = [10, 20, 30]\nprint(nums[-2])</pre>"} />);
+    expect(program).toContain('class="code-gutter">1\n2</span>');
+    const output = renderToStaticMarkup(<PromptText html={"Which line is printed?<pre>10\n20</pre>"} />);
+    expect(output).not.toContain("code-gutter");
+  });
+});

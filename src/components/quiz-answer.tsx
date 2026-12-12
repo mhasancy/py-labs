@@ -13,7 +13,7 @@ import { Check, CircleCheck, CircleX } from "lucide-react";
 import { Input } from "@/components/ui";
 import { Select } from "@/components/ui-select";
 import { OrderLines } from "@/components/order-lines";
-import { PromptText, highlightPython, optionsAreCode, renderInlineCode } from "@/components/python-code";
+import { NumberedPre, PromptText, highlightPython, isProgram, optionsAreCode, renderInlineCode } from "@/components/python-code";
 import { tokenizePython } from "@/lib/python-tokens";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
 import type { GradedAnswer, PublicQuestion, QuizQuestion, QuizResponse } from "@/lib/quiz-kinds";
@@ -139,8 +139,8 @@ function BlankProgram({ code }: { code: string }) {
   // Coloured as one program, so a blank inside a string does not cut the string in two.
   const tokens = tokenizePython(code);
   return (
-    <pre className={CODE_BLOCK} data-testid="fill-blank-code" role="region" tabIndex={0} aria-label="Program with a blank">
-      <code>
+    <NumberedPre code={code} className={CODE_BLOCK} data-testid="fill-blank-code" role="region" tabIndex={0} aria-label="Program with a blank">
+      <>
         {tokens.map(({ className, text }, index) => {
           const [before, after] = text.split(BLANK);
           if (after === undefined) return <span key={index} className={className}>{text}</span>;
@@ -155,8 +155,8 @@ function BlankProgram({ code }: { code: string }) {
             </span>
           );
         })}
-      </code>
-    </pre>
+      </>
+    </NumberedPre>
   );
 }
 
@@ -249,7 +249,7 @@ function MatchOutputInput({ question, value, onChange, disabled, labelledBy }: I
           const selectId = `${baseId}-${snippet.id}`;
           return (
             <li key={snippet.id} className="grid items-center gap-x-block gap-y-2 border-t border-border-subtle py-2 sm:grid-cols-[minmax(0,1fr)_13rem]">
-              <pre className={CODE_BLOCK}>{highlightPython(snippet.code)}</pre>
+              <NumberedPre code={snippet.code} className={CODE_BLOCK}>{highlightPython(snippet.code)}</NumberedPre>
               <div className="space-y-1">
                 <label htmlFor={selectId} className="block text-sm font-medium lg:sr-only">
                   {`Snippet ${index + 1} prints`}
@@ -396,7 +396,11 @@ function Row({ label, tone, children }: { label: string; tone: "good" | "bad" | 
 /** Code or printed output: in a block of its own when it has lines of its own. */
 const Mono = ({ text }: { text: string }) =>
   text.includes("\n") ? (
-    <pre className={`${CODE_BLOCK} m-0`}>{renderQuizOptionText(text)}</pre>
+    isProgram(text) ? (
+      <NumberedPre code={text} className={`${CODE_BLOCK} m-0`}>{renderQuizOptionText(text)}</NumberedPre>
+    ) : (
+      <pre className={`${CODE_BLOCK} m-0`}>{renderQuizOptionText(text)}</pre>
+    )
   ) : (
     <span className="rounded-sm border border-border-subtle bg-code-ground px-1.5 py-0.5 font-mono text-sm whitespace-pre-wrap text-syn-fg">{renderQuizOptionText(text)}</span>
   );
@@ -415,7 +419,11 @@ const Options = ({ question, texts }: { question: { kind: string; options: reado
   ) : (
     <span>{renderInlineCode(texts[0] ?? "")}</span>
   );
-const ProgramText = ({ text }: { text: string }) => <pre className={`${CODE_BLOCK} m-0`}>{highlightPython(text)}</pre>;
+const ProgramText = ({ text }: { text: string }) => (
+  <NumberedPre code={text} className={`${CODE_BLOCK} m-0`}>
+    {highlightPython(text)}
+  </NumberedPre>
+);
 
 /** The key and the learner's answer for one finalized question, by kind. */
 export function AnswerReview({ question, answer }: { question: QuizQuestion; answer: GradedAnswer | undefined }) {

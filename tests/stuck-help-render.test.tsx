@@ -68,7 +68,7 @@ describe("StuckHelp", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Show the next line" }));
     await waitFor(() => expect(revealLabSolutionLines).toHaveBeenCalledWith({ taskId: "lab:x:y", count: 1 }));
-    expect((await screen.findByTestId("text-revealed-lines")).textContent).toBe("a = 1");
+    expect((await screen.findByTestId("text-revealed-lines")).querySelector("code")?.textContent).toBe("a = 1");
     expect(onRevealed).toHaveBeenCalledTimes(1);
 
     revealLabSolutionLines.mockResolvedValueOnce({ ok: true, data: { code: "a = 1\nprint(a)", shown: 2, total: 2 } });
