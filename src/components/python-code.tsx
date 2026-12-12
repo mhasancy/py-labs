@@ -22,16 +22,25 @@ export function highlightPython(code: string): ReactNode[] {
   );
 }
 
-/** A styled `<pre>` block; `cm-s-PyLabs` activates the shared token palette. */
+/**
+ * A styled `<pre>` block; `cm-s-PyLabs` activates the shared token palette.
+ * Give it a `label` when its lines can be wider than a phone screen: the block
+ * then scrolls sideways, so it becomes a named, focusable region that a
+ * keyboard can reach and scroll.
+ */
 export function PythonCode({
   code,
   className,
+  label,
 }: {
   code: string;
   className?: string;
+  label?: string;
 }) {
+  const region = label ? { tabIndex: 0, role: "region", "aria-label": label } : {};
   return (
     <pre
+      {...region}
       className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
     >
       <code>{highlightPython(code)}</code>
