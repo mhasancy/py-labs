@@ -138,7 +138,7 @@ export default function TermsPage() {
             <p>Seasons run January to April, May to August and September to December (UTC). When a season ends, its final standings are archived and do not change afterwards.</p>
           </LegalBox>
           <LegalBox title="Public leaderboards">
-            <p>Season and all-time leaderboards are public and show your @username, XP and rank, never your display name. You can leave every board yourself from your account page, or ask the operator to exclude your account.</p>
+            <p>Season and all-time leaderboards are public and show your first name and last initial (from your display name), XP and rank, never your username or full name. You can leave every board yourself from your account page, or ask the operator to exclude your account.</p>
           </LegalBox>
           <LegalBox title="No manipulation">
             <p>Duplicate accounts, scripted answers or any other attempt to inflate XP or rank are prohibited. The operator may exclude such accounts from leaderboards or suspend them.</p>
