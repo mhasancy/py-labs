@@ -305,6 +305,18 @@ export type GuessActivity = ActivityBase & { type: "guess"; questions: GuessQues
 
 export type MythActivity = ActivityBase & { type: "myths"; myths: { myth: string; truth: string }[] };
 
+/**
+ * A small diagram drawn from data (WI-6). Boxes sit on a grid of at most 3
+ * columns and 8 rows; arrows join two boxes; steps light up a few boxes and
+ * arrows (an arrow is named "from>to") with a note. `alt` is the text
+ * alternative, read by screen readers and shown under "Read as text".
+ */
+export type DiagramBox = { id: string; label: string; col: number; row: number; shape?: "box" | "decision" | "pill" | "value"; code?: boolean };
+/** `side` routes an arrow round the outside of the boxes, for a loop back or a jump past a box. */
+export type DiagramArrow = { from: string; to: string; label?: string; side?: "left" | "right" };
+export type DiagramStep = { note: string; focus: string[] };
+export type DiagramActivity = ActivityBase & { type: "diagram"; alt: string; boxes: DiagramBox[]; arrows: DiagramArrow[]; steps: DiagramStep[] };
+
 export type LessonActivity =
   | CardsActivity
   | AnatomyActivity
@@ -314,7 +326,8 @@ export type LessonActivity =
   | TurtleActivity
   | CompareActivity
   | GuessActivity
-  | MythActivity;
+  | MythActivity
+  | DiagramActivity;
 
 export type EnrichedContent = {
   concept_html: string;

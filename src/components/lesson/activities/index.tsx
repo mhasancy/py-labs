@@ -12,6 +12,7 @@ import { CompareTabs, GuessCards, MythCards, PlaygroundPresets } from "./play";
 import { RobotGame } from "./robot-game";
 import { TurtleDraw } from "./turtle-draw";
 import { ActivityFrame } from "./progress";
+import { DiagramStepper } from "./diagram";
 
 /** How each activity counts as finished: seen, a Run pressed, or its own game state. */
 const TRACK: Record<LessonActivity["type"], "view" | "run" | "self"> = {
@@ -24,6 +25,7 @@ const TRACK: Record<LessonActivity["type"], "view" | "run" | "self"> = {
   turtle: "self",
   guess: "self",
   myths: "self",
+  diagram: "self",
 };
 
 function Cards({ activity }: { activity: CardsActivity }) {
@@ -87,6 +89,8 @@ function Activity({ activity, labHref }: { activity: LessonActivity; labHref?: s
       return <GuessCards activity={activity} />;
     case "myths":
       return <MythCards activity={activity} />;
+    case "diagram":
+      return <DiagramStepper activity={activity} />;
   }
 }
 

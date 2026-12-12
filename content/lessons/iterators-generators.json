@@ -142,6 +142,145 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture an iterator",
+        "intro": "An iterator hands out one item each time you ask, and never goes back.",
+        "alt": "nums = [10, 20] is turned into an iterator with iter(nums). The first next(it) gives 10, the second gives 20, and the third raises StopIteration because no items are left. A generator works the same way, making each value only when next() asks.",
+        "boxes": [
+          {
+            "id": "nums",
+            "label": "nums = [10, 20]",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "it",
+            "label": "it = iter(nums)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "a",
+            "label": "next(it)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "b",
+            "label": "next(it)",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "c",
+            "label": "next(it)",
+            "col": 0,
+            "row": 4,
+            "code": true
+          },
+          {
+            "id": "ra",
+            "label": "10",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "rb",
+            "label": "20",
+            "col": 1,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "rc",
+            "label": "StopIteration",
+            "col": 1,
+            "row": 4,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "nums",
+            "to": "it"
+          },
+          {
+            "from": "it",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "ra"
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "then"
+          },
+          {
+            "from": "b",
+            "to": "rb"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "then"
+          },
+          {
+            "from": "c",
+            "to": "rc"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`iter(nums)` makes an iterator: an object that remembers where it is in the list.",
+            "focus": [
+              "nums",
+              "nums>it",
+              "it"
+            ]
+          },
+          {
+            "note": "Each `next(it)` gives the next item and moves on. First 10. A generator does the same, making each value only when asked.",
+            "focus": [
+              "it>a",
+              "a",
+              "a>ra",
+              "ra"
+            ]
+          },
+          {
+            "note": "Then 20. The iterator never goes back.",
+            "focus": [
+              "a>b",
+              "b",
+              "b>rb",
+              "rb"
+            ]
+          },
+          {
+            "note": "With no items left, `next()` raises `StopIteration`. A `for` loop catches this for you and stops.",
+            "focus": [
+              "b>c",
+              "c",
+              "c>rc",
+              "rc"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
