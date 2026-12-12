@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 project lessons end with the whole program (WI-7, feat/project-full-programs, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed |
+| `pnpm validate:lessons` | Passed: 60 lessons meet the budget; 247 examples and 659 Try it blocks run on CPython (the 9 new blocks included) |
+| `pnpm validate:quiz` | 551 programs in 364 questions pass |
+| `pnpm exec vp test run tests/project-programs.test.ts` | 10 tests passed |
+| `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | 146 files, 1,567 tests passed; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | 31 files, 546 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Hand runs on CPython 3 with the sample input the intros give: guessing game with `10 15 5 12 18` finishes (the secret is random); tip splitter with `100 15 3` prints Bill 100.00, Tip 15.00, Total 115.00 and shares 38.34, 38.33, 38.33; to-do manager with `a, Buy milk, a, Call Sam, d, 1, s, q` shows `1. [x] Buy milk`, `2. [ ] Call Sam`, `1 left`, then `Bye`. The six other programs print their reports in an empty folder. Not run here: a real Pyodide run in the browser, e2e, a11y and visual passes.
+
 ## 2026-12-12 WI-1 runnable lesson code (local)
 
 Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
