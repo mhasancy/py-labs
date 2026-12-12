@@ -38,7 +38,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | Action | Arguments |
 |---|---|
 | `beginQuiz` | `(scope: lesson / module / final, targetId)` |
-| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
+| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})`: returns the `AssessmentResult` and `newAchievements` |
 
 ### src/app/actions/admin.ts
 
@@ -121,17 +121,17 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
-| `touchLesson` | `(lessonId, completed?)`: returns `xpAwarded` and the lesson states of the lesson's module |
+| `touchLesson` | `(lessonId, completed?)`: returns `xpAwarded`, `newAchievements` (badge codes this call earned) and the lesson states of the lesson's module; a completion also returns `momentum` (`streak`, `goal`, `done`, `met`, `pct`), read on the display session for the lesson page |
 | `viewLesson` | `(lessonId)` |
-| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
-| `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice |
+| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, `newAchievements`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
+| `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice; returns `newAchievements` |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
-| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
-| `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question}`, the graded answer and the keyed question with its explanation |
+| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})`: returns the `AssessmentResult` and `newAchievements` |
+| `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question,newAchievements}`, the graded answer, the keyed question with its explanation and the badge codes the review earned |
 | `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
-| `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone |
+| `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone; returns `newAchievements` |
 | `updateDailyGoal` | `(goal:integer1..10)` |
 
 ### src/app/actions/lesson-reveal.ts

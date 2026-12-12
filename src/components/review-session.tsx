@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { submitReview } from "@/app/actions/learn";
+import { emitBadgeEarned } from "@/components/xp-toast";
 import { renderInlineCode } from "@/components/python-code";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
 import { Badge, Button, Progress } from "@/components/ui";
@@ -39,6 +40,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
       if (saved.ok) {
         setResult(saved.data);
         if (saved.data.correct) setCorrectCount((count) => count + 1);
+        emitBadgeEarned(saved.data.newAchievements);
       } else {
         setMessage(saved.message);
       }

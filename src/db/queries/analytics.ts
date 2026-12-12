@@ -2,7 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { getDb, rawAll, rawGet, rawReadAll, rawReadGet, rawRun } from "@/db/client";
-import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
+import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount, readStreakAndGoalCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
 import { LESSON_ALIASES, aliasesOf, getCourse } from "@/content";
@@ -631,6 +631,18 @@ export async function dailyGoalProgress(userId: number, knownGoal?: number) {
   const goal = knownGoal ?? (await getUserById(userId))?.dailyGoal ?? 2;
   const done = await getDailyGoalCount(userId);
   return { goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
+}
+
+/** The streak and today's goal, as the lesson page shows them after a completion. */
+export type LessonMomentum = { streak: number; goal: number; done: number; met: boolean; pct: number };
+
+/**
+ * Display only: the dashboard's streak and daily-goal figures, read on the
+ * request's display session (never a primary read of its own).
+ */
+export async function lessonMomentum(userId: number, goal: number): Promise<LessonMomentum> {
+  const { streak, done } = await readStreakAndGoalCount(userId);
+  return { streak, goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
 }
 
 /**

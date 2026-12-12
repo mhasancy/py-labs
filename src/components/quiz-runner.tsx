@@ -13,7 +13,7 @@ import { Button, ButtonLink, Progress } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
-import { emitXpToast } from "@/components/xp-toast";
+import { emitBadgeEarned, emitXpToast } from "@/components/xp-toast";
 import { assessmentXpRule } from "@/lib/xp/rules";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion, QuizResponse } from "@/lib/assessment-contract";
 
@@ -107,6 +107,7 @@ export function QuizRunner({
         if (response.data.xpEarned !== null && response.data.xpEarned !== 0) {
           emitXpToast(response.data.xpEarned, mode === "exam" ? "Exam completed" : "Quiz completed");
         }
+        emitBadgeEarned(response.data.newAchievements);
       } else setMessage(response.message);
     } catch {
       setMessage("Could not confirm your result in time. Press Finish again; this attempt is saved at most once.");

@@ -40,15 +40,19 @@ async function awardLessonCompletion(userId: number, lessonId: string, moduleId:
   });
 }
 
-/** Records a lesson view or completion; returns the XP awarded by this call. */
-export async function recordLessonProgress(userId: number, lessonId: string, moduleId: string, completed?: boolean): Promise<number> {
+/** What one lesson progress write changed: the XP it awarded and the badge codes it earned. */
+export type LessonProgressOutcome = { xpAwarded: number; newAchievements: string[] };
+
+/** Records a lesson view or completion; returns the XP and the new badges this call awarded. */
+export async function recordLessonProgress(userId: number, lessonId: string, moduleId: string, completed?: boolean): Promise<LessonProgressOutcome> {
   // The transition is the atomic exactly-once gate for activity and badges
   // (conditional RETURNING on completed=0).
   const becameCompleted = await markLessonViewed(userId, lessonId, completed);
   const xpAwarded = completed === true ? await awardLessonCompletion(userId, lessonId, moduleId) : 0;
+  let newAchievements: string[] = [];
   if (becameCompleted) {
     await logActivity(userId, "lesson-complete", lessonId);
-    await syncAchievementsFor(userId, ["lessonsCompleted", "modulesCompleted", "xp", "streak"]);
+    newAchievements = await syncAchievementsFor(userId, ["lessonsCompleted", "modulesCompleted", "xp", "streak"]);
   }
   if (completed) {
     // Refresh every surface that displays lesson progress. The literal lesson
@@ -64,5 +68,5 @@ export async function recordLessonProgress(userId: number, lessonId: string, mod
     revalidatePath("/leaderboard");
     revalidatePath("/achievements");
   }
-  return xpAwarded;
+  return { xpAwarded, newAchievements };
 }
