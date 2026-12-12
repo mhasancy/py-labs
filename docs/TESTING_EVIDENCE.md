@@ -170,6 +170,12 @@ Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only 
 - `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm validate:lessons`, `pnpm verify`, `pnpm docs:validate` exit 0.
 - `pnpm test:coverage:check`: 147 files, 1568 tests passed; statements 83.14%, branches 77.45%. `pnpm test:security`: 31 files, 545 tests passed.
 - Not run here: `pnpm test:a11y`, `pnpm test:lighthouse`, `pnpm audit:ui` (need a built server or browsers), e2e and visual suites.
+## 2026-12-12 WI-12 Today's warm-up (local, branch feat/daily-warm-up)
+
+- `tests/warm-up.test.ts` (6: review first with minutes capped at the session size, unfinished lesson skipping the hero's lesson, flashcards deck link, retired lessons ignored, streak line), `tests/flashcard-initial-deck.test.tsx` (2, jsdom) and `tests/page-smoke.test.tsx` (deck parameter; no warm-up for a new learner) passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify` exit 0.
+- `pnpm test:coverage:check`: 147 files, 1563 tests passed; statements 83.21%, branches 77.56%. `pnpm test:security`: 31 files, 546 tests passed.
+- Not run here: dashboard e2e (`tests/e2e`), `pnpm test:a11y`, `pnpm audit:ui`.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
