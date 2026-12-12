@@ -63,7 +63,7 @@
               "note": "Assign several names and values at once."
             },
             {
-              "code": "left, right = right, left",
+              "code": "left, right = \"L\", \"R\"\nleft, right = right, left\nprint(left, right)",
               "note": "Swap two existing values in one assignment."
             }
           ]
@@ -146,7 +146,7 @@
               "note": "Comparisons produce True or False."
             },
             {
-              "code": "print(age >= 18 and has_ticket)",
+              "code": "age, has_ticket = 20, True\nprint(age >= 18 and has_ticket)",
               "note": "and needs both conditions to be true."
             },
             {
@@ -184,15 +184,15 @@
           "heading": "if, elif, and else",
           "rows": [
             {
-              "code": "if score >= 90:\n    print(\"A\")",
+              "code": "score = 95\nif score >= 90:\n    print(\"A\")",
               "note": "Run an indented block only when its condition is true."
             },
             {
-              "code": "if age < 18:\n    print(\"Junior\")\nelse:\n    print(\"Adult\")",
+              "code": "age = 15\nif age < 18:\n    print(\"Junior\")\nelse:\n    print(\"Adult\")",
               "note": "else is the fallback when if is false."
             },
             {
-              "code": "if score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"",
+              "code": "score = 75\nif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nprint(grade)",
               "note": "elif checks another condition after if."
             },
             {
@@ -258,15 +258,15 @@
               "note": "Lists keep ordered values in square brackets."
             },
             {
-              "code": "print(colors[0], colors[-1])",
+              "code": "colors = [\"red\", \"green\", \"blue\"]\nprint(colors[0], colors[-1])",
               "note": "Index 0 is first; index -1 is last."
             },
             {
-              "code": "colors.append(\"purple\")\ncolors.insert(1, \"yellow\")",
+              "code": "colors = [\"red\", \"green\"]\ncolors.append(\"purple\")\ncolors.insert(1, \"yellow\")\nprint(colors)",
               "note": "Add one item at the end or at an index."
             },
             {
-              "code": "colors.remove(\"green\")\nlast_color = colors.pop()",
+              "code": "colors = [\"red\", \"green\", \"blue\"]\ncolors.remove(\"green\")\nlast_color = colors.pop()\nprint(colors, last_color)",
               "note": "Remove a matching item or remove and return the last one."
             }
           ]
@@ -283,11 +283,11 @@
               "note": "sort changes the existing list."
             },
             {
-              "code": "scores.reverse()",
+              "code": "scores = [70, 85, 90]\nscores.reverse()\nprint(scores)",
               "note": "reverse changes the existing list order."
             },
             {
-              "code": "copy_scores = scores.copy()",
+              "code": "scores = [70, 85, 90]\ncopy_scores = scores.copy()\nprint(copy_scores is scores)",
               "note": "copy makes a separate shallow list."
             }
           ]
@@ -374,7 +374,7 @@
               "note": "return sends a result back to the caller."
             },
             {
-              "code": "result = add(3, 4)",
+              "code": "def add(a, b):\n    return a + b\n\nresult = add(3, 4)\nprint(result)",
               "note": "Call a function with arguments in parentheses."
             },
             {
@@ -391,7 +391,7 @@
               "note": "Parameters receive values passed into a function."
             },
             {
-              "code": "introduce(age=12, name=\"Mina\")",
+              "code": "def introduce(name, age):\n    print(name, \"is\", age)\n\nintroduce(age=12, name=\"Mina\")",
               "note": "Keyword arguments name the parameter they fill."
             },
             {
@@ -499,7 +499,7 @@
           "heading": "Raise and finish safely",
           "rows": [
             {
-              "code": "if age < 18:\n    raise ValueError(\"Must be 18 or older\")",
+              "code": "age = 20\nif age < 18:\n    raise ValueError(\"Must be 18 or older\")",
               "note": "raise stops with an error your program should not accept."
             },
             {
@@ -524,7 +524,7 @@
               "note": "w writes a file and replaces old contents."
             },
             {
-              "code": "with open(\"demo.txt\", \"r\", encoding=\"utf-8\") as file:\n    contents = file.read()",
+              "code": "with open(\"demo.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"hello\\n\")\nwith open(\"demo.txt\", \"r\", encoding=\"utf-8\") as file:\n    contents = file.read()\nprint(contents)",
               "note": "read returns the whole file as one string."
             },
             {
@@ -532,7 +532,7 @@
               "note": "a adds text at the end without replacing it."
             },
             {
-              "code": "with open(\"demo.txt\", \"r\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(line.strip())",
+              "code": "with open(\"demo.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"one\\ntwo\\n\")\nwith open(\"demo.txt\", \"r\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(line.strip())",
               "note": "Loop over a file to handle one line at a time."
             }
           ]
@@ -545,7 +545,7 @@
               "note": "__init__ sets up a new object."
             },
             {
-              "code": "pet = Dog(\"Milo\")\nprint(pet.name)",
+              "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\npet = Dog(\"Milo\")\nprint(pet.name)",
               "note": "Create an object from a class and read its attribute."
             },
             {
@@ -562,11 +562,11 @@
           "heading": "Inheritance and generators",
           "rows": [
             {
-              "code": "class Dog(Animal):\n    pass",
+              "code": "class Animal:\n    pass\n\nclass Dog(Animal):\n    pass\n\nprint(isinstance(Dog(), Animal))",
               "note": "A child class can reuse a parent class."
             },
             {
-              "code": "class Dog(Animal):\n    def speak(self):\n        return \"Woof\"",
+              "code": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof\"\n\nprint(Dog().speak())",
               "note": "Override a parent method with child behavior."
             },
             {
@@ -615,11 +615,11 @@
               "note": "Keep the target and the current guess in named variables."
             },
             {
-              "code": "if guess == secret:\n    print(\"Correct\")",
+              "code": "secret, guess = 7, 7\nif guess == secret:\n    print(\"Correct\")",
               "note": "Compare a guess directly with the target."
             },
             {
-              "code": "if guess < secret:\n    print(\"Too low\")\nelse:\n    print(\"Too high or correct\")",
+              "code": "secret, guess = 7, 3\nif guess < secret:\n    print(\"Too low\")\nelse:\n    print(\"Too high or correct\")",
               "note": "Give feedback based on how two values compare."
             },
             {
@@ -636,15 +636,15 @@
               "note": "Store each part of a calculation in a clear variable."
             },
             {
-              "code": "total = bill + tip",
+              "code": "bill, tip = 40.0, 6.0\ntotal = bill + tip\nprint(total)",
               "note": "Build a final result from smaller results."
             },
             {
-              "code": "people = 3\nshare = total / people",
+              "code": "total = 46.0\npeople = 3\nshare = total / people\nprint(share)",
               "note": "Divide a total only after choosing the group size."
             },
             {
-              "code": "print(f\"Each person pays ${share:.2f}\")",
+              "code": "share = 15.333\nprint(f\"Each person pays ${share:.2f}\")",
               "note": "Format money with two decimal places."
             }
           ]
@@ -657,15 +657,15 @@
               "note": "Normalize and split text before analyzing it."
             },
             {
-              "code": "word_count = len(words)",
+              "code": "words = \"the cat sat\".split()\nword_count = len(words)\nprint(word_count)",
               "note": "Count words after splitting into a list."
             },
             {
-              "code": "letters = [letter for letter in text if letter.isalpha()]",
+              "code": "text = \"Hi, 2 you!\"\nletters = [letter for letter in text if letter.isalpha()]\nprint(letters)",
               "note": "Filter characters before counting letters."
             },
             {
-              "code": "counts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1",
+              "code": "words = [\"a\", \"b\", \"a\"]\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)",
               "note": "Use a dictionary to build a frequency count."
             }
           ]
@@ -678,7 +678,7 @@
               "note": "Keep changing to-do items in a list."
             },
             {
-              "code": "for index, task in enumerate(tasks, start=1):\n    print(index, task)",
+              "code": "tasks = [\"read\", \"code\"]\nfor index, task in enumerate(tasks, start=1):\n    print(index, task)",
               "note": "Display each task with a friendly number."
             },
             {
@@ -706,11 +706,11 @@
               "note": "Define key-value pairs."
             },
             {
-              "code": "d[\"email\"] = \"a@b.com\"",
+              "code": "d = {\"name\": \"Ana\"}\nd[\"email\"] = \"ana@example.com\"\nprint(d)",
               "note": "Insert new or update existing key."
             },
             {
-              "code": "val = d.get(\"role\", \"guest\")",
+              "code": "d = {\"name\": \"Ana\"}\nval = d.get(\"role\", \"guest\")\nprint(val)",
               "note": "Safe lookup with default fallback."
             }
           ]
@@ -723,11 +723,11 @@
               "note": "Set of unique items."
             },
             {
-              "code": "union = s1 | s2",
+              "code": "s1, s2 = {1, 2}, {2, 3}\nunion = s1 | s2\nprint(union)",
               "note": "Combine items from both sets."
             },
             {
-              "code": "common = s1 & s2",
+              "code": "s1, s2 = {1, 2}, {2, 3}\ncommon = s1 & s2\nprint(common)",
               "note": "Intersection: items present in both."
             }
           ]
@@ -747,11 +747,11 @@
               "note": "Inline anonymous function."
             },
             {
-              "code": "list(map(lambda x: x*2, nums))",
+              "code": "nums = [1, -2, 3]\nprint(list(map(lambda x: x * 2, nums)))",
               "note": "Transform every element lazily."
             },
             {
-              "code": "list(filter(lambda x: x>0, nums))",
+              "code": "nums = [1, -2, 3]\nprint(list(filter(lambda x: x > 0, nums)))",
               "note": "Keep elements matching predicate."
             }
           ]
@@ -760,12 +760,13 @@
           "heading": "Decorators",
           "rows": [
             {
-              "code": "@my_decorator\ndef func(): pass",
+              "code": "def my_decorator(func):\n    def wrapper():\n        print(\"before\")\n        return func()\n    return wrapper\n\n@my_decorator\ndef func():\n    print(\"inside\")\n\nfunc()",
               "note": "Wrap function execution with decorator."
             },
             {
               "code": "@functools.wraps(func)",
-              "note": "Preserve original function __name__ and __doc__."
+              "note": "Preserve original function __name__ and __doc__.",
+              "fragment": true
             }
           ]
         }
@@ -780,11 +781,11 @@
           "heading": "Modern pathlib",
           "rows": [
             {
-              "code": "p = Path(\"data\") / \"file.txt\"",
+              "code": "from pathlib import Path\np = Path(\"data\") / \"file.txt\"\nprint(p.name, p.suffix)",
               "note": "Cross-platform path composition."
             },
             {
-              "code": "text = p.read_text(encoding=\"utf-8\")",
+              "code": "from pathlib import Path\np = Path(\"file.txt\")\np.write_text(\"hello\", encoding=\"utf-8\")\ntext = p.read_text(encoding=\"utf-8\")\nprint(text)",
               "note": "Read entire file into string."
             }
           ]
@@ -793,11 +794,11 @@
           "heading": "JSON & CSV",
           "rows": [
             {
-              "code": "data = json.loads(raw_json_str)",
+              "code": "import json\nraw_json_str = '{\"name\": \"Ana\", \"age\": 30}'\ndata = json.loads(raw_json_str)\nprint(data[\"name\"])",
               "note": "Parse JSON string to Python dict."
             },
             {
-              "code": "reader = csv.DictReader(f)",
+              "code": "import csv, io\nf = io.StringIO(\"name,age\\nAna,30\\n\")\nreader = csv.DictReader(f)\nprint(next(reader))",
               "note": "Iterate CSV lines as dictionaries."
             }
           ]
@@ -850,7 +851,7 @@
               "note": "Lazy evaluation pausing at yield."
             },
             {
-              "code": "item = next(my_gen)",
+              "code": "def count_up():\n    yield 1\n    yield 2\n\nmy_gen = count_up()\nitem = next(my_gen)\nprint(item)",
               "note": "Advance generator to next yielded value."
             }
           ]
@@ -859,7 +860,7 @@
           "heading": "Context managers & types",
           "rows": [
             {
-              "code": "with open(path) as f: pass",
+              "code": "path = \"note.txt\"\nwith open(path, \"w\", encoding=\"utf-8\") as f:\n    f.write(\"saved\")",
               "note": "Guaranteed cleanup on block exit."
             },
             {
@@ -879,11 +880,11 @@
           "heading": "Regular Expressions (re)",
           "rows": [
             {
-              "code": "m = re.search(r\"\\d+\", text)",
+              "code": "import re\ntext = \"Order 42 shipped\"\nm = re.search(r\"\\d+\", text)\nprint(m.group())",
               "note": "Find first matching pattern in string."
             },
             {
-              "code": "re.sub(r\"\\s+\", \" \", text)",
+              "code": "import re\ntext = \"too   many    spaces\"\nprint(re.sub(r\"\\s+\", \" \", text))",
               "note": "Replace all matching patterns."
             }
           ]
@@ -892,12 +893,460 @@
           "heading": "Dates and Randomness",
           "rows": [
             {
-              "code": "datetime.now(timezone.utc)",
+              "code": "from datetime import datetime, timezone\nprint(datetime.now(timezone.utc).year)",
               "note": "Current timezone-aware UTC datetime."
             },
             {
-              "code": "secrets.token_hex(16)",
+              "code": "import secrets\nprint(len(secrets.token_hex(16)))",
               "note": "Cryptographically secure random token."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "practical-projects",
+      "title": "Practical Projects, cheat sheet",
+      "intro": "The patterns the three projects use: count and rank words, record and group expenses, and keep an account's balance safe behind methods.",
+      "sections": [
+        {
+          "heading": "Word statistics",
+          "rows": [
+            {
+              "code": "import re\ntext = \"The cat and the hat.\"\nwords = re.findall(r\"[a-z']+\", text.lower())\nprint(words)",
+              "note": "Lower the text, then keep only the word characters."
+            },
+            {
+              "code": "counts = {}\nfor word in [\"a\", \"b\", \"a\"]:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)",
+              "note": "Count with get and a default of 0."
+            },
+            {
+              "code": "counts = {\"the\": 2, \"cat\": 1, \"and\": 2}\ntop = sorted(counts.items(), key=lambda p: (-p[1], p[0]))\nprint(top[:2])",
+              "note": "Rank by count, then by word, so ties keep a stable order."
+            },
+            {
+              "code": "words = [\"hi\", \"there\", \"hi\"]\nprint(len(set(words)), max(words, key=len))",
+              "note": "Count unique words and find the longest one."
+            },
+            {
+              "code": "words = []\naverage = sum(map(len, words)) / len(words) if words else 0\nprint(average)",
+              "note": "Guard against empty input before dividing."
+            }
+          ]
+        },
+        {
+          "heading": "Expense records",
+          "rows": [
+            {
+              "code": "from datetime import date\nday = date.fromisoformat(\"2024-03-15\")\nprint(day.strftime(\"%Y-%m\"))",
+              "note": "Turn ISO text into a date, then make a month key."
+            },
+            {
+              "code": "class ExpenseError(Exception):\n    pass\n\ndef check(amount):\n    if amount <= 0:\n        raise ExpenseError(f\"amount must be positive, got {amount}\")\n\ncheck(12.5)",
+              "note": "Validate once and raise one custom exception with a precise message."
+            },
+            {
+              "code": "totals = {}\nfor month, amount in [(\"2024-03\", 5.0), (\"2024-03\", 2.5), (\"2024-04\", 4.0)]:\n    totals[month] = totals.get(month, 0) + amount\nprint(totals)",
+              "note": "Summarize by adding into a dictionary keyed by the group."
+            },
+            {
+              "code": "import csv, io\nbuffer = io.StringIO()\ncsv.writer(buffer).writerow([\"2024-03-15\", \"food\", 12.5])\nprint(buffer.getvalue().strip())",
+              "note": "Save a record as one CSV row with an ISO date."
+            },
+            {
+              "code": "import csv, io\nrows = csv.DictReader(io.StringIO(\"day,amount\\n2024-03-15,12.5\\n\"))\nprint([float(row[\"amount\"]) for row in rows])",
+              "note": "CSV values load as text, so convert each field back."
+            }
+          ]
+        },
+        {
+          "heading": "Bank account",
+          "rows": [
+            {
+              "code": "class BankError(Exception):\n    pass\n\nclass InsufficientFundsError(BankError):\n    pass\n\nprint(issubclass(InsufficientFundsError, BankError))",
+              "note": "A family of exceptions: callers catch every refusal or one kind."
+            },
+            {
+              "code": "class Account:\n    def __init__(self, balance=0):\n        self._balance = balance\n\n    def withdraw(self, amount):\n        if amount > self._balance:\n            raise ValueError(\"not enough money\")\n        self._balance -= amount\n\naccount = Account(50)\naccount.withdraw(20)\nprint(account._balance)",
+              "note": "Run every check first, then change the balance."
+            },
+            {
+              "code": "class Account:\n    def withdraw(self, amount):\n        print(\"withdrew\", amount)\n\nclass Savings(Account):\n    def withdraw(self, amount):\n        if amount > 100:\n            raise ValueError(\"limit is 100\")\n        super().withdraw(amount)\n\nSavings().withdraw(40)",
+              "note": "Add a rule in the subclass, then call the parent's method with super()."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "functions-resources",
+      "title": "Decorators and Context Managers, cheat sheet",
+      "intro": "Wrap extra behaviour around a function with a decorator, and setup and clean-up around a block with a context manager.",
+      "sections": [
+        {
+          "heading": "Functions as values",
+          "rows": [
+            {
+              "code": "def shout(text):\n    return text.upper()\n\nspeak = shout\nprint(speak(\"hi\"))",
+              "note": "A function is a value: give it another name, without brackets."
+            },
+            {
+              "code": "def counter():\n    count = 0\n    def step():\n        nonlocal count\n        count += 1\n        return count\n    return step\n\nnext_number = counter()\nprint(next_number(), next_number())",
+              "note": "A closure: the inner function remembers the outer function's variables."
+            }
+          ]
+        },
+        {
+          "heading": "Writing decorators",
+          "rows": [
+            {
+              "code": "import functools\n\ndef logged(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(\"calling\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@logged\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+              "note": "@logged above def add means add = logged(add); always return the result."
+            },
+            {
+              "code": "@functools.wraps(func)\ndef wrapper(*args, **kwargs):",
+              "note": "Put this on every wrapper to keep the function's name and docstring.",
+              "fragment": true
+            },
+            {
+              "code": "import functools\n\ndef repeat(times):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            for _ in range(times):\n                func(*args, **kwargs)\n        return wrapper\n    return decorator\n\n@repeat(2)\ndef hello():\n    print(\"hello\")\n\nhello()",
+              "note": "A decorator with arguments is a function that returns a decorator."
+            },
+            {
+              "code": "@outer\n@inner\ndef h(): ...",
+              "note": "Stacked decorators apply bottom up: h = outer(inner(h)).",
+              "fragment": true
+            },
+            {
+              "code": "import functools\n\n@functools.cache\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(30))",
+              "note": "A ready-made decorator that remembers earlier results."
+            }
+          ]
+        },
+        {
+          "heading": "Context managers",
+          "rows": [
+            {
+              "code": "with open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"saved\")",
+              "note": "with closes the file however the block ends."
+            },
+            {
+              "code": "class Timer:\n    def __enter__(self):\n        print(\"start\")\n        return self\n\n    def __exit__(self, exc_type, exc_value, tb):\n        print(\"stop\")\n        return False\n\nwith Timer():\n    print(\"working\")",
+              "note": "__enter__ runs first; __exit__ always runs; returning False lets errors through."
+            },
+            {
+              "code": "from contextlib import contextmanager\n\n@contextmanager\ndef tag(name):\n    print(f\"<{name}>\")\n    try:\n        yield\n    finally:\n        print(f\"</{name}>\")\n\nwith tag(\"p\"):\n    print(\"text\")",
+              "note": "A generator becomes a manager: setup, try, yield, then clean-up in finally."
+            },
+            {
+              "code": "from contextlib import suppress\n\nwith suppress(KeyError):\n    del {}[\"missing\"]\nprint(\"carried on\")",
+              "note": "Ignore exactly one kind of error and carry on."
+            },
+            {
+              "code": "with a() as x, b() as y:\n    ...",
+              "note": "Several managers enter in order and exit in reverse order.",
+              "fragment": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "classes-in-depth",
+      "title": "Classes in Depth, cheat sheet",
+      "intro": "Make your classes work with Python's operators and built-ins, choose the right kind of method, and guard attributes with properties.",
+      "sections": [
+        {
+          "heading": "Special methods",
+          "rows": [
+            {
+              "code": "class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __repr__(self):\n        return f\"Point({self.x}, {self.y})\"\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\np = Point(1, 2)\nprint(repr(p), str(p))",
+              "note": "__repr__ is for developers and containers, __str__ for print."
+            },
+            {
+              "code": "class Tag:\n    def __init__(self, name):\n        self.name = name\n\n    def __eq__(self, other):\n        if not isinstance(other, Tag):\n            return NotImplemented\n        return self.name == other.name\n\n    def __hash__(self):\n        return hash(self.name)\n\nprint(Tag(\"a\") == Tag(\"a\"), len({Tag(\"a\"), Tag(\"a\")}))",
+              "note": "__eq__ compares by value; add __hash__ so objects still work in sets."
+            },
+            {
+              "code": "import functools\n\n@functools.total_ordering\nclass Version:\n    def __init__(self, number):\n        self.number = number\n\n    def __eq__(self, other):\n        return self.number == other.number\n\n    def __lt__(self, other):\n        return self.number < other.number\n\nprint(Version(1) <= Version(2))",
+              "note": "__eq__ and __lt__ plus total_ordering give every comparison."
+            },
+            {
+              "code": "class Money:\n    def __init__(self, cents):\n        self.cents = cents\n\n    def __add__(self, other):\n        if isinstance(other, Money):\n            return Money(self.cents + other.cents)\n        return NotImplemented\n\n    def __radd__(self, other):\n        return self if other == 0 else self + other\n\nprint(sum([Money(150), Money(250)]).cents)",
+              "note": "__add__ handles a + b; __radd__ lets sum() start from 0."
+            },
+            {
+              "code": "class Playlist:\n    def __init__(self, songs):\n        self._songs = list(songs)\n\n    def __len__(self):\n        return len(self._songs)\n\n    def __getitem__(self, index):\n        return self._songs[index]\n\n    def __contains__(self, song):\n        return song in self._songs\n\nsongs = Playlist([\"a\", \"b\"])\nprint(len(songs), songs[0], \"b\" in songs)",
+              "note": "Container methods make len(), indexing and in work."
+            }
+          ]
+        },
+        {
+          "heading": "Class and static methods",
+          "rows": [
+            {
+              "code": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @classmethod\n    def from_text(cls, text):\n        return cls(float(text))\n\nprint(Temperature.from_text(\"21.5\").celsius)",
+              "note": "A class method receives the class; build with cls(...) so subclasses work too."
+            },
+            {
+              "code": "class Order:\n    @staticmethod\n    def valid_quantity(n):\n        return n > 0\n\nprint(Order.valid_quantity(3))",
+              "note": "A static method receives nothing extra: a helper that belongs with the class."
+            },
+            {
+              "code": "class Counter:\n    total = 0\n\nc = Counter()\nc.total = 5\nprint(Counter.total, c.total)",
+              "note": "Assigning through an object creates an instance attribute that hides the shared one."
+            }
+          ]
+        },
+        {
+          "heading": "Encapsulation and properties",
+          "rows": [
+            {
+              "code": "class Box:\n    def __init__(self, size):\n        self.size = size\n\n    @property\n    def size(self):\n        return self._size\n\n    @size.setter\n    def size(self, value):\n        if value < 0:\n            raise ValueError(\"size must be >= 0\")\n        self._size = value\n\nbox = Box(3)\nbox.size = 5\nprint(box.size)",
+              "note": "A setter checks every assignment, including the one in __init__."
+            },
+            {
+              "code": "class Circle:\n    def __init__(self, radius):\n        self._radius = radius\n\n    @property\n    def diameter(self):\n        return self._radius * 2\n\nprint(Circle(2).diameter)",
+              "note": "A property without a setter is read-only and never goes stale."
+            },
+            {
+              "code": "class Secret:\n    def __init__(self):\n        self.__code = 42\n\nprint(Secret()._Secret__code)",
+              "note": "Two underscores mangle the name to avoid clashes in subclasses; it is not a lock."
+            },
+            {
+              "code": "from functools import cached_property\n\nclass Report:\n    @cached_property\n    def total(self):\n        print(\"computing\")\n        return 10\n\nr = Report()\nprint(r.total, r.total)",
+              "note": "Compute once on first use, then keep the value."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "robust-code",
+      "title": "Robust Code, cheat sheet",
+      "intro": "Describe what your functions expect with type annotations, branch on the shape of data with match, and fail early with clear errors.",
+      "sections": [
+        {
+          "heading": "Type annotations",
+          "rows": [
+            {
+              "code": "def greet(name: str, times: int = 1) -> str:\n    return (\"Hi \" + name + \"! \") * times\n\nprint(greet(\"Ana\"))",
+              "note": "Annotate parameters with name: type and the return value with -> type."
+            },
+            {
+              "code": "scores: dict[str, list[int]] = {\"ana\": [90, 85]}\npoint: tuple[float, float] = (1.0, 2.5)\nprint(scores, point)",
+              "note": "Collections take item types."
+            },
+            {
+              "code": "def find(name: str) -> str | None:\n    return name.title() if name else None\n\nresult = find(\"\")\nif result is not None:\n    print(result.upper())\nprint(result)",
+              "note": "X | None warns that a value may be missing; check for None before using it."
+            },
+            {
+              "code": "from collections.abc import Callable\n\ndef apply(func: Callable[[int], int], value: int) -> int:\n    return func(value)\n\nprint(apply(abs, -4))",
+              "note": "Callable[[arguments], result] describes a function you pass in."
+            },
+            {
+              "code": "def first[T](items: list[T]) -> T:\n    return items[0]\n\nprint(first([\"a\", \"b\"]))",
+              "note": "A generic function: the result has the same type as the items (Python 3.12+)."
+            },
+            {
+              "code": "def double(x: int) -> int:\n    return x * 2\n\nprint(double(\"ab\"))",
+              "note": "Python stores annotations but never enforces them; checkers read them."
+            }
+          ]
+        },
+        {
+          "heading": "Pattern matching",
+          "rows": [
+            {
+              "code": "def describe(command):\n    match command.split():\n        case [\"go\", direction]:\n            return f\"moving {direction}\"\n        case [\"quit\" | \"exit\"]:\n            return \"bye\"\n        case _:\n            return \"unknown\"\n\nprint(describe(\"go north\"), describe(\"exit\"))",
+              "note": "Sequence patterns capture parts; | offers alternatives; _ matches anything."
+            },
+            {
+              "code": "match [1, 2, 3]:\n    case [first, *rest]:\n        print(first, rest)",
+              "note": "*rest collects the remaining items."
+            },
+            {
+              "code": "event = {\"type\": \"click\", \"x\": 5}\nmatch event:\n    case {\"type\": \"click\", \"x\": int(x)} if x > 0:\n        print(\"click at\", x)\n    case _:\n        print(\"ignored\")",
+              "note": "Mapping patterns need the keys, ignore extras; a guard adds a condition."
+            },
+            {
+              "code": "class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\nmatch Point(0, 3):\n    case Point(x=0, y=y):\n        print(\"on the y axis at\", y)",
+              "note": "A class pattern checks the type and its attributes."
+            }
+          ]
+        },
+        {
+          "heading": "Defensive code",
+          "rows": [
+            {
+              "code": "def average(values):\n    assert values, \"values must not be empty\"\n    return sum(values) / len(values)\n\nprint(average([2, 4]))",
+              "note": "assert checks your own assumptions; python -O removes it, so never use it for user input."
+            },
+            {
+              "code": "def set_age(age):\n    if not isinstance(age, int):\n        raise TypeError(\"age must be an int\")\n    if age < 0:\n        raise ValueError(f\"age cannot be negative: {age}\")\n    return age\n\nprint(set_age(30))",
+              "note": "Guard clauses at the top raise real exceptions that name the bad value."
+            },
+            {
+              "code": "class Basket:\n    def __init__(self, items):\n        self._items = list(items)\n\n    def items(self):\n        return tuple(self._items)\n\nsource = [\"apple\"]\nbasket = Basket(source)\nsource.append(\"pear\")\nprint(basket.items())",
+              "note": "Copy what comes in and hand out read-only copies of internal data."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "text-data",
+      "title": "Text and Data, cheat sheet",
+      "intro": "Pull structured fields out of text with advanced patterns, convert safely between text and bytes, and move records through a checked pipeline.",
+      "sections": [
+        {
+          "heading": "Advanced regular expressions",
+          "rows": [
+            {
+              "code": "import re\nm = re.search(r\"(?P<user>\\w+)@(?P<host>[\\w.]+)\", \"mail ana@example.com\")\nprint(m[\"user\"], m.groupdict())",
+              "note": "Named groups: read a field by name, or all of them with groupdict()."
+            },
+            {
+              "code": "import re\nprint(re.findall(r\"<.*?>\", \"<b>bold</b>\"))",
+              "note": "Add ? to make repetition lazy: it stops at the first chance to finish."
+            },
+            {
+              "code": "import re\nfor m in re.finditer(r\"\\d+\", \"a1 b22\"):\n    print(m.group(), m.span())",
+              "note": "finditer gives match objects with positions."
+            },
+            {
+              "code": "import re\ndate = re.compile(r\"\"\"\n    (?P<year>\\d{4}) -   # year\n    (?P<month>\\d{2})    # month\n\"\"\", re.VERBOSE)\nprint(date.match(\"2024-03\").groupdict())",
+              "note": "VERBOSE ignores spaces and allows # comments in a long pattern."
+            },
+            {
+              "code": "import re\nprint(re.sub(r\"\\d+\", lambda m: str(int(m.group()) * 2), \"3 apples, 10 pears\"))",
+              "note": "re.sub with a function computes each replacement."
+            },
+            {
+              "code": "import re\nprint(re.findall(r\"\\d+(?= dollars)\", \"5 dollars, 7 euros\"))",
+              "note": "A lookahead checks what follows without consuming it."
+            },
+            {
+              "code": "import re\nprint(re.findall(re.escape(\"a.b\"), \"a.b axb\"))",
+              "note": "re.escape makes text match literally."
+            }
+          ]
+        },
+        {
+          "heading": "Text and bytes",
+          "rows": [
+            {
+              "code": "data = \"café\".encode(\"utf-8\")\nprint(data, len(\"café\"), len(data))",
+              "note": "encode makes bytes; UTF-8 uses more than one byte for some characters."
+            },
+            {
+              "code": "print(b\"caf\\xe9\".decode(\"utf-8\", errors=\"replace\"))",
+              "note": "errors= chooses strict, replace or ignore when bytes are not valid text."
+            },
+            {
+              "code": "print(ord(\"é\"), chr(233), b\"hi\".hex(\" \"), bytes.fromhex(\"68 69\"))",
+              "note": "Code points, and bytes shown as hex and back."
+            },
+            {
+              "code": "import struct\nrecord = struct.pack(\"<Hf\", 7, 2.5)\nprint(struct.unpack(\"<Hf\", record))",
+              "note": "Pack numbers into a binary record and unpack them again."
+            }
+          ]
+        },
+        {
+          "heading": "Data pipeline",
+          "rows": [
+            {
+              "code": "import csv, io\n\ndef read(lines):\n    yield from csv.DictReader(lines)\n\ndef valid(rows, rejects):\n    for number, row in enumerate(rows, start=2):\n        try:\n            yield {\"name\": row[\"name\"], \"age\": int(row[\"age\"])}\n        except ValueError:\n            rejects.append((number, \"age is not a number\"))\n\nrejects = []\nsource = io.StringIO(\"name,age\\nAna,30\\nBo,x\\n\")\nprint(list(valid(read(source), rejects)), rejects)",
+              "note": "Chain generator stages; keep bad rows with a line number and a reason."
+            },
+            {
+              "code": "import json\nprint(json.dumps({\"city\": \"Dhaka\"}, ensure_ascii=False))",
+              "note": "ensure_ascii=False keeps non-ASCII text readable in JSON."
+            },
+            {
+              "code": "from pathlib import Path\ntmp = Path(\"out.json.tmp\")\ntmp.write_text(\"[]\", encoding=\"utf-8\")\ntmp.replace(\"out.json\")\nprint(Path(\"out.json\").read_text(encoding=\"utf-8\"))",
+              "note": "Write to a temporary file, then rename, so a rerun never leaves half a file."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "moduleId": "depth-projects",
+      "title": "In Depth Projects, cheat sheet",
+      "intro": "The patterns the three projects use: parse and count log lines, shift letters for a cipher, and build passwords with the secrets module.",
+      "sections": [
+        {
+          "heading": "Log analyzer",
+          "rows": [
+            {
+              "code": "import re\nLINE = re.compile(r'(?P<ip>\\S+) .* \"(?P<method>\\w+) (?P<path>\\S+)[^\"]*\" (?P<status>\\d{3})')\nm = LINE.search('1.2.3.4 - - [10/Oct/2024] \"GET /home HTTP/1.1\" 200')\nprint(m[\"ip\"], m[\"path\"], int(m[\"status\"]))",
+              "note": "One compiled pattern with named groups reads each field by name."
+            },
+            {
+              "code": "from collections import Counter\nhits = Counter([\"/home\", \"/about\", \"/home\"])\nprint(hits.most_common(1))",
+              "note": "Count and rank in one pass."
+            },
+            {
+              "code": "status = 503\nprint(status // 100 == 5)",
+              "note": "Integer division groups status codes into families."
+            },
+            {
+              "code": "errors, total = 0, 0\nrate = errors / total if total else 0.0\nprint(rate)",
+              "note": "Guard every rate against an empty log."
+            },
+            {
+              "code": "import heapq\nsizes = [(\"a\", 30), (\"b\", 90), (\"c\", 60)]\nprint(heapq.nlargest(2, sizes, key=lambda p: p[1]))",
+              "note": "The top few items without sorting everything."
+            },
+            {
+              "code": "from datetime import datetime\nprint(datetime.strptime(\"10/Oct/2024:13:55:36 +0000\", \"%d/%b/%Y:%H:%M:%S %z\"))",
+              "note": "Parse the log's time field into a datetime."
+            }
+          ]
+        },
+        {
+          "heading": "Caesar cipher",
+          "rows": [
+            {
+              "code": "def shift(ch, k):\n    if not (ch.isascii() and ch.isalpha()):\n        return ch\n    base = ord(\"a\") if ch.islower() else ord(\"A\")\n    return chr((ord(ch) - base + k) % 26 + base)\n\nprint(\"\".join(shift(c, 3) for c in \"Hi, Zed!\"))",
+              "note": "Shift plain letters with wrap-around; copy everything else."
+            },
+            {
+              "code": "import string\nlower = string.ascii_lowercase\ntable = str.maketrans(lower, lower[3:] + lower[:3])\nprint(\"abc xyz\".translate(table))",
+              "note": "maketrans and translate apply a whole substitution in one call."
+            },
+            {
+              "code": "import codecs\nprint(codecs.encode(\"Hello\", \"rot13\"))",
+              "note": "ROT13 is a Caesar shift of 13, built in."
+            },
+            {
+              "code": "best = max(range(26), key=score)",
+              "note": "With only 26 keys, try each one and keep the best-scoring shift.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Password generator",
+          "rows": [
+            {
+              "code": "import secrets, string\npool = string.ascii_letters + string.digits\npassword = \"\".join(secrets.choice(pool) for _ in range(12))\nprint(len(password))",
+              "note": "Use secrets, never random, for anything that protects something."
+            },
+            {
+              "code": "import secrets, string\npools = [string.ascii_lowercase, string.ascii_uppercase, string.digits]\nchars = [secrets.choice(p) for p in pools]\nchars += [secrets.choice(\"\".join(pools)) for _ in range(9)]\nsecrets.SystemRandom().shuffle(chars)\nprint(len(chars), any(c.isdigit() for c in chars))",
+              "note": "One from each pool, fill the rest, then shuffle securely."
+            },
+            {
+              "code": "import math\nprint(round(16 * math.log2(62), 1))",
+              "note": "Strength in bits is length times log2 of the pool size."
+            },
+            {
+              "code": "import secrets\nprint(len(secrets.token_urlsafe(16)))",
+              "note": "A random URL-safe token for links and keys."
             }
           ]
         }

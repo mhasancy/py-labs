@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Finish and upgrade the cheat sheets (WI-17)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/cheatsheets-complete`.
+- **Goal:** Owner asked to build every item of the improvement guide v6; WI-17 adds the six missing module sheets, makes every row run on its own, and gives each row Copy and Open in Playground, plus print and a Lab link.
+- **Task list:** write the six sheets (done), validator and make existing rows run alone (done), Copy and Open in Playground with a server snippet lookup (done), print rules and Print button (done), Lab link (done), counts in the content doc and index description (done), tests and records (done).
+- **Files changed:** `content/cheatsheets.json` (six new sheets; 44 existing rows given the setup line they lacked, one marked a fragment), `src/content/*` (regenerated), `src/content/types.ts`, `script/validate-cheatsheets.mjs`, `package.json` (`validate:cheatsheets`, in `verify`), `src/lib/cheatsheet-snippet.ts`, `src/app/playground/page.tsx`, `src/components/playground-client.tsx` (`initialSnippet`), `src/components/copy-code-button.tsx`, `src/components/print-page-button.tsx`, `src/app/cheatsheets/[course]/[module]/page.tsx`, `src/app/cheatsheets/(index)/page.tsx`, `src/app/globals.css` (cheat sheet print rules), `docs/CONTENT_AND_LEARNING_ENGINE.md`, tests (`cheatsheet-snippet`, `cheatsheet-validator`, `copy-code-button`, e2e in `public.spec.ts`).
+- **Rationale:** the validator runs from `pnpm verify` rather than `pnpm content` because `content` also runs before `dev` and `build`, where Python may be missing; CI runs `verify`. The Playground reads a row id, never code, from the address. Print restates the light theme's values inside `.cheatsheet-page` so a sheet prints ink on white from the dark theme too.
+- **Risks:** the print layout and the e2e copy and Playground steps were not run in a browser here; a fragment row opens in the Playground as text that does not run alone (it is labelled on the sheet).
+- **Rollback:** revert the PR; no migration or stored data is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-17 addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-17 cheat sheets (local, branch feat/cheatsheets-complete)
+
+| Command | Result |
+| --- | --- |
+| `node script/validate-cheatsheets.mjs`, first run with the new sheets | 45 existing rows failed (names defined in an earlier row, files not created, one decorator line); all new rows passed |
+| `node script/validate-cheatsheets.mjs` after the row fixes | 18 sheets, 229 rows: every runnable row ran cleanly (Python 3.13.18) |
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks, 171 reference entries, 229 cheat sheet rows |
+| `pnpm test tests/cheatsheet-validator.test.ts tests/cheatsheet-snippet.test.ts tests/copy-code-button.test.tsx` | 3 files, 9 tests passed |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 148 files, 1,563 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed: statements 86.35, branches 77.49, functions 90.89, lines 83.2 |
+| `pnpm docs:validate` | Valid, 1 warning (also on main) |
+| `pnpm verify` | Passed, including the new cheat sheet validator |
+
+Not run here: e2e (copy shows Copied, Open in Playground loads the row, unknown id opens the blank file), `pnpm audit:ui`, axe, and the `page.pdf()` print check; no browser is installed in this session. CI runs e2e.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
