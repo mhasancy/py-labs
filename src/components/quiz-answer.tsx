@@ -8,10 +8,11 @@
  * moves lines with buttons (no drag), match-output uses one labelled select
  * per snippet.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Check, CircleCheck, CircleX } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { useId, type ReactNode } from "react";
+import { Check, CircleCheck, CircleX } from "lucide-react";
+import { Input } from "@/components/ui";
 import { Select } from "@/components/ui-select";
+import { OrderLines } from "@/components/order-lines";
 import { PromptText, highlightPython, optionsAreCode, renderInlineCode } from "@/components/python-code";
 import { tokenizePython } from "@/lib/python-tokens";
 import { BLANK, MAX_BLANK_LENGTH, QUIZ_KIND_INFO, isChoiceKind, optionId, publicQuestion, wasAnswered } from "@/lib/quiz-kinds";
@@ -213,77 +214,10 @@ type InputProps<Q extends PublicQuestion = PublicQuestion> = {
 
 const chosenId = (value: QuizResponse | undefined) => (value && "chosenOptionId" in value ? value.chosenOptionId : undefined);
 
-/** Moves lines with buttons and announces each move; focus follows the moved line. */
+/** The shared line-ordering control; the response is the order of line ids. */
 function OrderLinesInput({ question, value, onChange, disabled, labelledBy }: InputProps<Extract<PublicQuestion, { kind: "order-lines" }>>) {
   const order = value && "order" in value ? value.order : question.lines.map((line) => line.id);
-  const text = new Map(question.lines.map((line) => [line.id, line.text]));
-  const [announcement, setAnnouncement] = useState("");
-  const [focusTarget, setFocusTarget] = useState<{ id: string; direction: "up" | "down" } | null>(null);
-  const buttons = useRef(new Map<string, HTMLButtonElement>());
-
-  useEffect(() => {
-    if (!focusTarget) return;
-    const preferred = buttons.current.get(`${focusTarget.id}:${focusTarget.direction}`);
-    const other = buttons.current.get(`${focusTarget.id}:${focusTarget.direction === "up" ? "down" : "up"}`);
-    (preferred && !preferred.disabled ? preferred : other)?.focus({ preventScroll: true });
-  }, [focusTarget]);
-
-  function move(position: number, step: -1 | 1) {
-    const target = position + step;
-    if (target < 0 || target >= order.length) return;
-    const next = [...order];
-    [next[position], next[target]] = [next[target], next[position]];
-    onChange({ order: next });
-    setAnnouncement(`Line moved to position ${target + 1} of ${order.length}.`);
-    setFocusTarget({ id: order[position], direction: step < 0 ? "up" : "down" });
-  }
-
-  return (
-    <div className="space-y-2">
-      <p className="text-base text-muted-foreground">Use the arrow buttons to move a line up or down. Indentation is part of each line.</p>
-      <ol aria-labelledby={labelledBy} className="border-b border-border-subtle" data-testid="order-lines">
-        {order.map((id, position) => (
-          <li key={id} className="flex items-center gap-2 border-t border-border-subtle py-1.5" data-testid={`order-line-${position}`}>
-            <span aria-hidden="true" className="w-5 shrink-0 text-xs tabular-nums text-muted-foreground">
-              {position + 1}
-            </span>
-            <code className="cm-s-PyLabs min-w-0 flex-1 overflow-x-auto font-mono text-code whitespace-pre text-syn-fg">{highlightPython(text.get(id) ?? "")}</code>
-            <Button
-              ref={(node: HTMLButtonElement | null) => {
-                if (node) buttons.current.set(`${id}:up`, node);
-                else buttons.current.delete(`${id}:up`);
-              }}
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Move line ${position + 1} up`}
-              disabled={disabled || position === 0}
-              onClick={() => move(position, -1)}
-            >
-              <ArrowUp aria-hidden="true" className="h-4 w-4" />
-            </Button>
-            <Button
-              ref={(node: HTMLButtonElement | null) => {
-                if (node) buttons.current.set(`${id}:down`, node);
-                else buttons.current.delete(`${id}:down`);
-              }}
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Move line ${position + 1} down`}
-              disabled={disabled || position === order.length - 1}
-              onClick={() => move(position, 1)}
-            >
-              <ArrowDown aria-hidden="true" className="h-4 w-4" />
-            </Button>
-          </li>
-        ))}
-      </ol>
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-    </div>
-  );
+  return <OrderLines lines={question.lines} order={order} onChange={(next) => onChange({ order: next })} disabled={disabled} labelledBy={labelledBy} />;
 }
 
 /** Lists the shuffled outputs once, then one labelled select per snippet. */

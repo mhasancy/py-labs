@@ -11,6 +11,7 @@ import { CheckDraw } from "@/components/motion";
 import { motionPaused } from "@/components/motion/preferences";
 import { submitExercise } from "@/app/actions/learn";
 import { ExerciseCard, type ServerVerdict } from "@/components/code";
+import { offersArrange } from "@/lib/lab-tasks";
 import { Badge } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import type { ClientLabTask } from "@/lib/exercise-projection";
@@ -111,6 +112,7 @@ export function LessonLab({
                 initialStatus={initialStatuses[task.progressId]}
                 signedIn={signedIn}
                 predict={task.kind === "predict"}
+                stuckHelp={offersArrange(task.kind)}
                 badge={<LabKindBadge kind={task.kind} />}
                 onResult={async (result): Promise<ServerVerdict | void> => {
                   if (!signedIn) return;

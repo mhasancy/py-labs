@@ -14,6 +14,11 @@ export type LabTaskKind = (typeof LAB_TASK_KINDS)[number];
 export const isLabTaskKind = (value: unknown): value is LabTaskKind =>
   typeof value === "string" && (LAB_TASK_KINDS as readonly string[]).includes(value);
 
+/** Kinds whose used-up hints lead to "Arrange the lines" and a line-by-line reveal (WI-21). */
+export const ARRANGE_KINDS = ["write", "complete", "fix", "refactor", "challenge"] as const satisfies readonly LabTaskKind[];
+
+export const offersArrange = (kind: string): boolean => (ARRANGE_KINDS as readonly string[]).includes(kind);
+
 /** Display label and one-line instruction for each kind, in the plan's order. */
 export const LAB_KIND_INFO: Record<LabTaskKind, { label: string; instruction: string }> = {
   write: { label: "Write it", instruction: "Solve it from the prompt, starting from an empty editor." },

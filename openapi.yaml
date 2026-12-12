@@ -1208,6 +1208,41 @@ components:
       - taskId
       - cells
       additionalProperties: false
+    LabOrderSubmission:
+      type: object
+      properties:
+        taskId:
+          type: string
+          maxLength: 120
+          description: Progress id of a write, complete, fix, refactor or challenge Lab task, lab:<lessonId>:<taskId>.
+        order:
+          type: array
+          minItems: 3
+          maxItems: 15
+          description: The shown line ids (from startLabArrange) in the learner's order.
+          items:
+            type: string
+            maxLength: 8
+      required:
+      - taskId
+      - order
+      additionalProperties: false
+    LabLineReveal:
+      type: object
+      properties:
+        taskId:
+          type: string
+          maxLength: 120
+          description: Progress id of a write, complete, fix, refactor or challenge Lab task, lab:<lessonId>:<taskId>.
+        count:
+          type: integer
+          minimum: 1
+          maximum: 500
+          description: How many non-empty solution lines to show; more than the solution has shows all of it.
+      required:
+      - taskId
+      - count
+      additionalProperties: false
     CertificateVerification:
       type: object
       properties:
@@ -1776,6 +1811,25 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
     $ref: '#/components/schemas/TraceSubmission'
+- module: src/app/actions/learn.ts
+  name: startLabArrange
+  arguments: (taskId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: checkLabOrder
+  arguments: ({taskId,order})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/LabOrderSubmission'
+- module: src/app/actions/learn.ts
+  name: revealLabSolutionLines
+  arguments: ({taskId,count})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/LabLineReveal'
 - module: src/app/actions/learn.ts
   name: revealFlashcardAnswer
   arguments: (questionId)
