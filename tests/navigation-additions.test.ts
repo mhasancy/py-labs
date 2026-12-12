@@ -41,3 +41,17 @@ describe("the phone tab bar", () => {
     expect(css).toMatch(/@media \(width >= 48rem\)\s*\{\s*\.bottom-tabs\s*\{\s*display: none;/);
   });
 });
+
+describe("where the new navigation is mounted", () => {
+  it("puts the Continue link in the header, before the theme switch", () => {
+    const header = read("src/components/shell/site-header.tsx");
+    expect(header).toContain('import { ContinueLink } from "./continue-link";');
+    expect(header.indexOf("<ContinueLink />")).toBeGreaterThan(-1);
+    expect(header.indexOf("<ContinueLink />")).toBeLessThan(header.indexOf("<ThemeToggle"));
+  });
+
+  it("mounts the phone tab bar once, in the root layout", () => {
+    const layout = read("src/app/layout.tsx");
+    expect(layout.match(/<BottomTabs \/>/g)).toHaveLength(1);
+  });
+});
