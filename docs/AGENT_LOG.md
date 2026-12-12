@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Weekly lesson count on Home, off by default (WI-9c)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/weekly-count`.
+- **Goal:** Owner approved the guide's WI-9c: show how many lessons learners completed in the last 7 days on Home, behind a setting that is off by default, only once the count reaches a minimum the owner picks (suggested 500).
+- **Task list:** pure rule for the setting and sentence (done), bounded query with a short isolate cache (done), one line on Home under the counts statement (done), setting in `wrangler.jsonc`, generated types, `.env.example` and README (done), tests (done), record checks (done).
+- **Files changed:** `src/lib/weekly-count.ts` (new), `src/db/queries/analytics.ts` (`weeklyLessonCompletions`, `resetWeeklyCountCache`), `src/app/page.tsx` (one paragraph in the numbers section), `wrangler.jsonc` and `cloudflare-env.d.ts` (`HOME_WEEKLY_COUNT_MIN`, empty in both environments), `.env.example`, `README.md`, `tests/db/queries/weekly-count.test.ts` (new); this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** the count is the sum of `daily_activity_stats.lessons` over the last seven UTC days, today included: at most seven summary rows, read through the display read session (never a decision), and reused by one isolate for ten minutes. While the setting is empty Home makes no extra read at all.
+- **Risks:** Home is the owner's to restyle; the line uses the muted body text under the statement and waits on the owner's review on staging. Today's row is only as fresh as the hourly summary job.
+- **Rollback:** revert the commit and run `pnpm cf:types`, or leave `HOME_WEEKLY_COUNT_MIN` empty. No migration.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 weekly count addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.
