@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: The guide covers every feature
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide` from `claude/pylabs-seo-geo`.
+- **Goal:** The owner asked for a guide page that tells completely what PyLabs can do and how, misses nothing and stays up to date as features are added, like a docs site.
+- **Task list:**
+  - [x] List every page route under `src/app`, every menu link and the features inside pages (lesson activities, Lab hints, playground tools, classes, account, dock buttons).
+  - [x] `src/lib/guide/entries.ts`: one entry per feature (who can use it, what it does, numbered steps, keys, a tip, links, the routes it covers), in 11 areas, client-safe. Server-enforced limits (storage, classes, shares) come from `src/lib/guide/limits.ts`, so the guide follows the code.
+  - [x] `/guide`: the 12 overview sections stay; a second contents group "Every feature" lists the areas, and each feature is an anchored card (`#f-<id>`). Search now matches section keywords and every word of every feature, and says how many sections and features match.
+  - [x] `tests/guide-coverage.test.ts`: fails while a page route or a header, More, profile or admin menu link has no entry, when an entry names a route that no longer exists, and on missing steps, links or duplicate ids. `tests/guide-page.test.tsx` checks every area and feature renders.
+  - [x] CLAUDE.md and AGENTS.md: a new feature updates its guide entry in the same change.
+  - [ ] CI on the draft PR.
+- **Files changed:** new `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `tests/guide-coverage.test.ts`; `src/components/guide-client.tsx`, `src/app/guide/page.tsx`, `tests/guide-page.test.tsx`, `CLAUDE.md`, `AGENTS.md`, this file, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** A data file plus a test is the only way the guide stays complete without someone remembering: the test walks the real routes and menus. The existing overview sections and their tested wording (quiz economy, FAQ data) are kept so nothing they prove is lost. Features that the build thread has made but not mounted yet (the header Continue link, the phone tab bar) are left out until they are live; their thread adds the entries.
+- **Risks:** The test proves every page has an entry, not that every sentence is still true after a later change; button names in steps can drift. The guide is longer, so search and the contents list carry more of the load on a phone.
+- **Rollback:** Revert this entry's commit. No data, migration or setting depends on it.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-12 Guide covers every feature".
+
 ## 2026-12-12: Growth plan, the approved follow-up work
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR #115 against `claude/pylabs-v6-integration`).

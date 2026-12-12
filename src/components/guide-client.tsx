@@ -33,6 +33,15 @@ import { cn } from "@/lib/utils";
 import type { FaqItem } from "@/lib/faq";
 import type { DocsFacts } from "@/lib/docs-facts";
 import { XP_RULES } from "@/lib/xp/rules";
+import {
+  AUDIENCE_LABEL,
+  GUIDE_AREAS,
+  entryText,
+  guideEntries,
+  type GuideAudience,
+  type GuideEntry,
+  type GuideLimits,
+} from "@/lib/guide/entries";
 
 type DocSection = {
   id: string;
@@ -40,15 +49,90 @@ type DocSection = {
   icon: React.ElementType;
   badge: string;
   description: string;
+  /** Extra words the search box matches, for what the content covers. */
+  keywords: string;
   content: React.ReactNode;
 };
+
+const AUDIENCE_TONE: Record<GuideAudience, "good" | "primary" | "warn" | "neutral"> = {
+  anyone: "good",
+  "signed-in": "primary",
+  teacher: "warn",
+  admin: "neutral",
+};
+
+/** One feature: who can use it, what it does, how, and where to find it. */
+function FeatureEntry({ entry }: { entry: GuideEntry }) {
+  return (
+    <article
+      id={`f-${entry.id}`}
+      aria-labelledby={`f-${entry.id}-title`}
+      className="scroll-mt-20 space-y-3 border-t border-border pt-block"
+      data-testid={`guide-entry-${entry.id}`}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id={`f-${entry.id}-title`} className="text-subtitle text-foreground">
+          {entry.title}
+        </h3>
+        <Badge tone={AUDIENCE_TONE[entry.who]} className="text-sm">
+          {AUDIENCE_LABEL[entry.who]}
+        </Badge>
+      </div>
+      <p className="text-base text-muted-foreground">{entry.what}</p>
+      <div className="space-y-1.5">
+        <h4 className="text-item text-foreground">How to use it</h4>
+        <ol className="list-decimal space-y-1 pl-5 text-base text-muted-foreground marker:text-foreground">
+          {entry.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </div>
+      {entry.keys?.length ? (
+        <div className="space-y-1.5">
+          <h4 className="text-item text-foreground">Keys</h4>
+          <ul className="space-y-1 text-base text-muted-foreground">
+            {entry.keys.map((key) => (
+              <li key={key}>{key}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {entry.tip ? (
+        <p className="text-base text-muted-foreground">
+          <strong className="font-semibold text-foreground">Tip:</strong> {entry.tip}
+        </p>
+      ) : null}
+      {entry.links.length ? (
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-base">
+          {entry.links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-primary-text underline underline-offset-4 hover:no-underline"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </p>
+      ) : null}
+    </article>
+  );
+}
 
 /**
  * /guide body. `facts` and `faq` are built on the server from the generated
  * content bundle (src/lib/docs-facts.ts, FAQ_ITEMS in src/lib/faq.ts), so the
  * counts and course list follow the curriculum without shipping the bundle.
  */
-export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }) {
+export function GuideClient({
+  facts,
+  faq,
+  limits,
+}: {
+  facts: DocsFacts;
+  faq: FaqItem[];
+  limits: GuideLimits;
+}) {
   const [search, setSearch] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
@@ -64,6 +148,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Getting started and account creation",
         icon: Rocket,
         badge: "Basics",
+        keywords: "account ID username password Google sign up sign in profile email",
         description:
           "Learn how PyLabs works, how to create an ID without mandatory email, and how to configure your profile.",
         content: (
@@ -83,7 +168,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
                 </h3>
                 <p className="text-base text-muted-foreground">
                   You can register with just a unique username (4–15 characters:
-                  lowercase letters, digits, dots, hyphens and underscores,
+                  small letters, digits, dots, hyphens and underscores,
                   starting with a letter) and a password. An email address is
                   entirely optional, putting your privacy and simplicity first.
                 </p>
@@ -119,6 +204,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Curriculum and interactive lessons",
         icon: BookOpen,
         badge: "Course",
+        keywords: "courses modules lessons curriculum Python run Pyodide browser",
         description: `Explore ${facts.courses.length} courses, ${facts.modules} modules and ${facts.lessons} lessons, and the in-browser Python engine.`,
         content: (
           <div className="space-y-block text-base text-muted-foreground">
@@ -177,6 +263,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "In-browser Python playground and cloud save",
         icon: Play,
         badge: "Playground",
+        keywords: "playground editor run save Drive Ctrl+S input font size panes copy conflict",
         description:
           "Write any script, adjust font size, auto-save to PyLabs Drive, and resize code/output panes.",
         content: (
@@ -246,6 +333,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Quizzes, exams and verifiable certificates",
         icon: GraduationCap,
         badge: "Credentials",
+        keywords: "quiz quizzes exam exams final module placement certificate score pass 80% retake XP",
         description: `Test your knowledge with ${facts.questions} quiz questions, pass module exams, and earn a certificate for each course.`,
         content: (
           <div className="space-y-block text-base text-muted-foreground">
@@ -384,6 +472,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "PyLabs cloud Drive and file sharing",
         icon: HardDrive,
         badge: "Storage",
+        keywords: "Drive files upload storage share download rename folder",
         description:
           "Upload supported project files, grant specific recipients access, and open scripts in Playground.",
         content: (
@@ -450,6 +539,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Practice exercises, worked examples and flashcards",
         icon: Layers,
         badge: "Practice",
+        keywords: "Lab tasks practice flashcards review spaced examples hints",
         description: `Work through ${facts.labTasks} Lab tasks, run worked examples, and review with flashcards and spaced review.`,
         content: (
           <div className="space-y-block text-base text-muted-foreground">
@@ -565,6 +655,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "XP, levels, seasons and leaderboards",
         icon: Trophy,
         badge: "XP & Seasons",
+        keywords: "XP points level season leaderboard rank badges streak",
         description:
           "Earn XP from completed lessons and verified quiz and exam results, level up, and compete on season boards for each course.",
         content: (
@@ -701,6 +792,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Account security and recovery methods",
         icon: ShieldCheck,
         badge: "Security",
+        keywords: "password recovery security questions Google phone sessions delete account privacy",
         description:
           PHONE_RECOVERY_ENABLED
           ? "Set up recovery with security questions, a verified phone, or a linked Google account."
@@ -780,6 +872,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Pro tips and keyboard shortcuts",
         icon: Keyboard,
         badge: "Shortcuts",
+        keywords: "keyboard keys shortcuts Ctrl+Enter search tips",
         description:
           "Boost your learning speed with keyboard navigation and editor commands.",
         content: (
@@ -825,6 +918,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Text size and accessibility zoom",
         icon: Type,
         badge: "Accessibility",
+        keywords: "accessibility text size font size dark mode motion screen reader",
         description:
           "Scale reading and editor fonts globally or per-page, with persistent settings synced to your profile.",
         content: (
@@ -875,6 +969,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Feedback, bug reporting and support",
         icon: MessageSquare,
         badge: "Support",
+        keywords: "feedback bug report help contact screenshot",
         description:
           "Send feedback with a screenshot; the administrator's reply appears once, in a message on your next page.",
         content: (
@@ -923,6 +1018,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         title: "Frequently asked questions (FAQ)",
         icon: HelpCircle,
         badge: "FAQ",
+        keywords: "questions answers frequently asked",
         description: "Answers to the most common questions about PyLabs and Python learning.",
         content: (
           <div>
@@ -965,16 +1061,32 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
     [expandedFaq, facts, faq],
   );
 
+  const query = search.trim().toLowerCase();
+
   const filteredSections = useMemo(() => {
-    if (!search.trim()) return sections;
-    const q = search.toLowerCase();
-    return sections.filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        s.description.toLowerCase().includes(q) ||
-        s.badge.toLowerCase().includes(q),
+    if (!query) return sections;
+    return sections.filter((s) =>
+      [s.title, s.description, s.badge, s.keywords].join(" ").toLowerCase().includes(query),
     );
-  }, [sections, search]);
+  }, [sections, query]);
+
+  const entries = useMemo(() => guideEntries(limits), [limits]);
+
+  const filteredAreas = useMemo(
+    () =>
+      GUIDE_AREAS.map((area) => ({
+        ...area,
+        entries: entries.filter(
+          (entry) =>
+            entry.area === area.id &&
+            (!query || entryText(entry).includes(query) || area.title.toLowerCase().includes(query)),
+        ),
+      })).filter((area) => area.entries.length > 0),
+    [entries, query],
+  );
+
+  const shownFeatures = filteredAreas.reduce((total, area) => total + area.entries.length, 0);
+  const nothingFound = filteredSections.length === 0 && filteredAreas.length === 0;
 
   return (
     <div className="page-stack">
@@ -982,7 +1094,7 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
         id="docs-title"
         className="head-wide"
         title="How PyLabs works"
-        lede="Your handbook for the Python courses, the Lab, the playground, your Drive, quizzes and exams, XP seasons and certificates."
+        lede="Everything you can do on PyLabs, who can use it and how, step by step: courses, the Lab, the playground, your Drive, quizzes and exams, classes, XP and certificates."
         panel={
           <div className="space-y-2">
             <label htmlFor="docs-search" className="text-sm font-semibold">
@@ -999,44 +1111,87 @@ export function GuideClient({ facts, faq }: { facts: DocsFacts; faq: FaqItem[] }
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="playground, certificate, recovery..."
+                placeholder="class, certificate, save, flashcards..."
                 // The staging field (owner, 2026-12-01): the soft edge and 14px text on wider screens.
                 className={cn(inputClass, "border-border pl-affix md:text-sm")}
               />
             </div>
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {search
-                ? `${filteredSections.length} ${filteredSections.length === 1 ? "section" : "sections"} found`
-                : `${sections.length} sections, from your first account to keyboard shortcuts.`}
+              {query
+                ? `${filteredSections.length} ${filteredSections.length === 1 ? "section" : "sections"} and ${shownFeatures} ${shownFeatures === 1 ? "feature" : "features"} found`
+                : `${sections.length} sections and ${entries.length} features, each with steps.`}
             </p>
           </div>
         }
       />
 
       <div className="frame-xl gap-y-group">
-        <nav aria-label="Guide sections" className="rail-out xl:reader-rail xl:col-span-3 xl:self-start">
-          <ol className="max-xl:grid max-xl:gap-x-column max-xl:border-b max-xl:border-border-subtle max-xl:pb-block max-xl:sm:grid-cols-2">
-            {filteredSections.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} className="rail-link max-xl:min-h-11">
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ol>
+        <nav
+          aria-label="Guide sections"
+          className="rail-out space-y-block max-xl:border-b max-xl:border-border-subtle max-xl:pb-block xl:reader-rail xl:col-span-3 xl:self-start"
+        >
+          {filteredSections.length > 0 ? (
+            <div className="space-y-1">
+              <p id="guide-nav-overview" className="pl-4 text-sm font-semibold text-muted-foreground">
+                How it works
+              </p>
+              <ol aria-labelledby="guide-nav-overview" className="max-xl:grid max-xl:gap-x-column max-xl:sm:grid-cols-2">
+                {filteredSections.map((s) => (
+                  <li key={s.id}>
+                    <a href={`#${s.id}`} className="rail-link max-xl:min-h-11">
+                      {s.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+          {filteredAreas.length > 0 ? (
+            <div className="space-y-1">
+              <p id="guide-nav-features" className="pl-4 text-sm font-semibold text-muted-foreground">
+                Every feature
+              </p>
+              <ol aria-labelledby="guide-nav-features" className="max-xl:grid max-xl:gap-x-column max-xl:sm:grid-cols-2">
+                {filteredAreas.map((area) => (
+                  <li key={area.id}>
+                    <a href={`#${area.id}`} className="rail-link max-xl:min-h-11">
+                      {area.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
         </nav>
 
         <div className="min-w-0 space-y-section xl:col-span-9 [&_:is(p,li)]:max-w-[68ch]">
-          {filteredSections.length > 0 ? (
-            filteredSections.map((sec) => (
-              <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`} className="scroll-mt-20 space-y-block">
-                <SectionHead id={`${sec.id}-title`} title={sec.title} lede={sec.description} />
-                <div>{sec.content}</div>
-              </section>
-            ))
+          {!nothingFound ? (
+            <>
+              {filteredSections.map((sec) => (
+                <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-title`} className="scroll-mt-20 space-y-block">
+                  <SectionHead id={`${sec.id}-title`} title={sec.title} lede={sec.description} />
+                  <div>{sec.content}</div>
+                </section>
+              ))}
+              {filteredAreas.map((area) => (
+                <section
+                  key={area.id}
+                  id={area.id}
+                  aria-labelledby={`${area.id}-title`}
+                  className="scroll-mt-20 space-y-block"
+                >
+                  <SectionHead id={`${area.id}-title`} title={area.title} lede={area.lede} />
+                  <div className="space-y-block">
+                    {area.entries.map((entry) => (
+                      <FeatureEntry key={entry.id} entry={entry} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </>
           ) : (
             <div className="space-y-3">
-              <h2 className="text-title">No documentation sections found</h2>
+              <h2 className="text-title">Nothing in the guide matches that</h2>
               <p className="text-base text-muted-foreground">
                 Try searching for something else, like &quot;playground&quot;, &quot;saving&quot;, or &quot;certificate&quot;.
               </p>
