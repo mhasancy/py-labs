@@ -168,7 +168,9 @@
             "about": "This line is missing one small piece. Run it and let Python tell you which.",
             "code": "print(\"Hello, World!\"",
             "task": "Press Run, read the last line of the red message, then add the missing bracket.",
-            "tip": "A `SyntaxError` means Python cannot read how the line is written. Here it says the `(` was never closed."
+            "tip": "A `SyntaxError` means Python cannot read how the line is written. Here it says the `(` was never closed.",
+            "expect": "Hello, World!",
+            "fixed": "print(\"Hello, World!\")"
           }
         ]
       },

@@ -189,7 +189,9 @@
             "about": "This should describe the shop. Run it and read Python's message.",
             "code": "class Shop:\n    def __init__(self, name):\n        self.name = name\n\n    @classmethod\n    def describe(cls):\n        return \"Shop called \" + cls.name\n\nprint(Shop(\"Corner\").describe())",
             "task": "Press Run, read the last line of the red message, then make `describe` an ordinary method.",
-            "tip": "A class method gets only the class, not the object, so it cannot see `self.name`. Remove `@classmethod` and use `self`."
+            "tip": "A class method gets only the class, not the object, so it cannot see `self.name`. Remove `@classmethod` and use `self`.",
+            "expect": "Shop called Corner",
+            "fixed": "class Shop:\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        return \"Shop called \" + self.name\n\nprint(Shop(\"Corner\").describe())"
           }
         ]
       },

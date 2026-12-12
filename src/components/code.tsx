@@ -204,6 +204,8 @@ type CodeCardProps = {
   runnable?: boolean;
   /** Drops the outer vertical margin, for cards placed inside a spaced panel rather than in prose. */
   flush?: boolean;
+  /** Called after each Run that finishes (not a stopped one), with what it printed. */
+  onResult?: (result: { ok: boolean; output: string }) => void;
 };
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
@@ -222,6 +224,7 @@ export function CodeCard({
   expectedOutput,
   runnable = true,
   flush = false,
+  onResult,
 }: CodeCardProps) {
   // Content often ends with a newline, which the editor shows as an empty numbered last line.
   const code = rawCode.replace(/\s+$/, "");
@@ -324,6 +327,7 @@ export function CodeCard({
       setLine(result.errorLine);
       setConcluded(!result.cancelled);
       settled = !result.cancelled;
+      if (!result.cancelled) onResult?.({ ok: result.ok, output: result.output });
 
     } catch {
       if (!isCurrent()) return;
@@ -348,7 +352,7 @@ export function CodeCard({
         setBusy(false);
       }
     }
-  }, [source, stdin]);
+  }, [source, stdin, onResult]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,

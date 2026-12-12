@@ -17,6 +17,9 @@
  * - every runnable concept block and every playground preset but "Fix the bug"
  *   runs on its own (a fresh interpreter, like the page's Run), unless its
  *   first line says `# This raises <Name> on purpose.` or it waits for input()
+ * - every "Fix the bug" preset has `expect` and `fixed`: its code fails as it
+ *   stands (an error, or output other than `expect`), and `fixed` runs and
+ *   prints exactly `expect`
  *
  * Shapes are already checked by `pnpm content`; Lab tasks and quiz code run
  * through validate:labs and validate:quiz.
@@ -207,6 +210,41 @@ export function conceptPrograms(enriched) {
 }
 
 /**
+ * The "Fix the bug" presets with what each must show: its code (meant to fail)
+ * and its hidden fix (meant to print `expect`). Missing fields are reported as
+ * problems instead of programs.
+ */
+export function fixTheBugPrograms(enriched) {
+  const programs = [];
+  const problems = [];
+  for (const activity of enriched.activities ?? []) {
+    if (activity.type !== "playground") continue;
+    (activity.presets ?? []).forEach((preset, index) => {
+      if (preset.label !== FIX_THE_BUG) return;
+      const label = `try-it preset ${index + 1} (Fix the bug)`;
+      if (typeof preset.expect !== "string" || !preset.expect.trim()) problems.push(`${label} needs a non-empty "expect"`);
+      if (typeof preset.fixed !== "string" || !preset.fixed.trim()) problems.push(`${label} needs a "fixed" program`);
+      else if (preset.fixed.trim() === (preset.code ?? "").trim()) problems.push(`${label} "fixed" is the same as its code`);
+      if (typeof preset.expect === "string" && typeof preset.fixed === "string") {
+        programs.push({ code: preset.code ?? "", fixed: preset.fixed, expect: preset.expect, label });
+      }
+    });
+  }
+  return { programs, problems };
+}
+
+/**
+ * Why a "Fix the bug" run is wrong, or null: the buggy code must fail (raise,
+ * or print something other than `expect`); the fixed code must print `expect`.
+ */
+export function fixTheBugProblem(kind, run, expect) {
+  const matches = !run.error && normalizeOutput(run.output) === normalizeOutput(expect);
+  if (kind === "bug") return matches ? "already prints its expected output, so there is no bug to fix" : null;
+  if (run.error) return `fixed code raises ${run.error}`;
+  return matches ? null : `fixed code prints ${JSON.stringify(run.output)}, not its "expect"`;
+}
+
+/**
  * Why a runnable block's Run fails, or null when it is fine: it finishes, or
  * it raises the error its first line names, or it waits for `input()`
  * (empty stdin raises EOFError; the page shows an input box).
@@ -279,12 +317,25 @@ function main(only) {
       for (const problem of lessonProblems(lesson, bank, course.budget)) failures.push(`${id}: ${problem}`);
       for (const example of examplePrograms(lesson.enriched_content ?? {})) jobs.push({ id, example });
       for (const program of conceptPrograms(lesson.enriched_content ?? {})) jobs.push({ id, example: program, free: true });
+      const bugs = fixTheBugPrograms(lesson.enriched_content ?? {});
+      for (const problem of bugs.problems) failures.push(`${id}: ${problem}`);
+      for (const program of bugs.programs) {
+        jobs.push({ id, example: { code: program.code, label: program.label }, bug: "bug", expect: program.expect });
+        jobs.push({ id, example: { code: program.fixed, label: program.label }, bug: "fixed", expect: program.expect });
+      }
     }
   }
   const runs = runAll(findPython(), jobs.map((job) => job.example.code));
   let runnable = 0;
-  jobs.forEach(({ id, example, free }, index) => {
+  let bugs = 0;
+  jobs.forEach(({ id, example, free, bug, expect }, index) => {
     const run = runs[index];
+    if (bug) {
+      if (bug === "fixed") bugs += 1;
+      const problem = fixTheBugProblem(bug, run, expect);
+      if (problem) failures.push(`${id}: ${example.label} ${problem}`);
+      return;
+    }
     if (free) {
       runnable += 1;
       const problem = conceptRunProblem(example.code, run.error);
@@ -298,7 +349,7 @@ function main(only) {
   });
   if (failures.length) throw new Error(`[validate-lessons] ${failures.length} problems:\n${failures.join("\n")}`);
   console.log(
-    `PASS: ${checked} course-plan lessons meet the budget; ${jobs.length - runnable} examples print their stated output and ${runnable} Try it blocks run on CPython`,
+    `PASS: ${checked} course-plan lessons meet the budget; ${jobs.length - runnable - bugs * 2} examples print their stated output, ${runnable} Try it blocks run and ${bugs} Fix the bug presets fail as written and pass when fixed, on CPython`,
   );
 }
 

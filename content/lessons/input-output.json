@@ -190,7 +190,9 @@
             "about": "One character is missing from this f-string. Run it and read Python's message.",
             "code": "score = 9\nprint(f\"Score: {score\")",
             "task": "Press Run, read the last line of the red message, then close the braces.",
-            "tip": "Every `{` needs a `}`. Python says it was expecting one before the closing quote."
+            "tip": "Every `{` needs a `}`. Python says it was expecting one before the closing quote.",
+            "expect": "Score: 9",
+            "fixed": "score = 9\nprint(f\"Score: {score}\")"
           }
         ]
       },

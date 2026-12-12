@@ -202,7 +202,9 @@
             "about": "This reads some JSON text. Run it and read Python's message.",
             "code": "import json\ntext = \"{'name': 'Ana', 'age': 12}\"\ndata = json.loads(text)\nprint(data[\"name\"])",
             "task": "Press Run, read the last line of the red message, then fix the quotes in the text.",
-            "tip": "JSON needs double quotes around every key and string. Write the text as `'{\"name\": \"Ana\", \"age\": 12}'`."
+            "tip": "JSON needs double quotes around every key and string. Write the text as `'{\"name\": \"Ana\", \"age\": 12}'`.",
+            "expect": "Ana",
+            "fixed": "import json\ntext = '{\"name\": \"Ana\", \"age\": 12}'\ndata = json.loads(text)\nprint(data[\"name\"])"
           }
         ]
       },

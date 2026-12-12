@@ -75,6 +75,8 @@ export function checkedActivities(activities, lessonId, scoredTexts = new Set())
         for (const preset of activity.presets) {
           need(isText(preset.label) && isText(preset.about) && isText(preset.code) && isText(preset.task), "preset needs label, about, code and task");
           need(icon(preset.icon), `preset icon ${preset.icon} is unknown`);
+          need(preset.expect === undefined || isText(preset.expect), "preset expect must be text");
+          need(preset.fixed === undefined || isText(preset.fixed), "preset fixed must be code");
         }
         break;
       case "robot": {

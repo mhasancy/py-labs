@@ -198,9 +198,11 @@
             "label": "Fix the bug",
             "icon": "bug",
             "about": "This writes rows of dictionaries. Run it and read Python's message.",
-            "code": "import csv\nrows = [{\"name\": \"Ana\", \"age\": 12}, {\"name\": \"Ben\", \"age\": 13}]\nwith open(\"people.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f)\n    writer.writeheader()\n    writer.writerows(rows)",
+            "code": "import csv\nrows = [{\"name\": \"Ana\", \"age\": 12}, {\"name\": \"Ben\", \"age\": 13}]\nwith open(\"people.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f)\n    writer.writeheader()\n    writer.writerows(rows)\nprint(\"Saved\", len(rows), \"rows.\")",
             "task": "Press Run, read the last line of the red message, then tell `DictWriter` the column names.",
-            "tip": "`DictWriter` must know the column order: `csv.DictWriter(f, fieldnames=[\"name\", \"age\"])`."
+            "tip": "`DictWriter` must know the column order: `csv.DictWriter(f, fieldnames=[\"name\", \"age\"])`.",
+            "expect": "Saved 2 rows.",
+            "fixed": "import csv\nrows = [{\"name\": \"Ana\", \"age\": 12}, {\"name\": \"Ben\", \"age\": 13}]\nwith open(\"people.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"name\", \"age\"])\n    writer.writeheader()\n    writer.writerows(rows)\nprint(\"Saved\", len(rows), \"rows.\")"
           }
         ]
       },

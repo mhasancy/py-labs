@@ -223,7 +223,9 @@
             "about": "This should list every pair of players. Run it and read Python's message.",
             "code": "from itertools import combinations\n\nplayers = [\"ana\", \"ben\", \"cai\", \"dev\"]\nfor pair in combinations(players):\n    print(pair)",
             "task": "Press Run, read the last line of the red message, then ask for pairs.",
-            "tip": "`combinations` needs to know how many to pick each time: `combinations(players, 2)`."
+            "tip": "`combinations` needs to know how many to pick each time: `combinations(players, 2)`.",
+            "expect": "('ana', 'ben')\n('ana', 'cai')\n('ana', 'dev')\n('ben', 'cai')\n('ben', 'dev')\n('cai', 'dev')",
+            "fixed": "from itertools import combinations\n\nplayers = [\"ana\", \"ben\", \"cai\", \"dev\"]\nfor pair in combinations(players, 2):\n    print(pair)"
           }
         ]
       },

@@ -212,7 +212,9 @@
             "about": "This tries to read the first doubled number. Run it and read Python's message.",
             "code": "nums = [1, 2, 3]\ndoubled = map(lambda n: n * 2, nums)\nprint(doubled[0])",
             "task": "Press Run, read the last line of the red message, then turn `doubled` into a list before you index it.",
-            "tip": "`map()` gives a one-use iterator, not a list, so it has no `[0]`. Write `doubled = list(map(...))` first."
+            "tip": "`map()` gives a one-use iterator, not a list, so it has no `[0]`. Write `doubled = list(map(...))` first.",
+            "expect": "2",
+            "fixed": "nums = [1, 2, 3]\ndoubled = list(map(lambda n: n * 2, nums))\nprint(doubled[0])"
           }
         ]
       },

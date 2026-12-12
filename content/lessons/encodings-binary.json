@@ -200,7 +200,9 @@
             "about": "This should turn the bytes back into text. Run it and read Python's message.",
             "code": "data = \"hello\".encode(\"utf-8\")\nagain = data.encode(\"utf-8\")\nprint(again)",
             "task": "Press Run, read the last line of the red message, then turn the bytes back into text.",
-            "tip": "Bytes are already encoded. Going back to text is `decode`: `data.decode(\"utf-8\")`."
+            "tip": "Bytes are already encoded. Going back to text is `decode`: `data.decode(\"utf-8\")`.",
+            "expect": "hello",
+            "fixed": "data = \"hello\".encode(\"utf-8\")\nagain = data.decode(\"utf-8\")\nprint(again)"
           }
         ]
       },

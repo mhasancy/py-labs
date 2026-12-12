@@ -107,7 +107,7 @@ export default async function LessonPage({ params }: { params: Params }) {
           ]}
         />
 
-        <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} quizHref={pages.quiz} switcher={<LessonSwitch pages={pages} current="read" title={lesson.title} />} />
+        <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} quizHref={pages.quiz} labHref={labTasks ? pages.lab : undefined} switcher={<LessonSwitch pages={pages} current="read" title={lesson.title} />} />
 
         <div className="lesson-after">
           {outro}
