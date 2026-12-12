@@ -1842,6 +1842,11 @@ x-next-server-actions:
   arguments: (questionId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: gradeFlashcard
+  arguments: ({questionId,known})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/lesson-reveal.ts
   name: revealLessonSecret
   arguments: (lessonId, paths)

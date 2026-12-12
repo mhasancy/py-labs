@@ -252,6 +252,32 @@ async function queueExamReviewCards(userId:number, answers:{questionId:string;co
     userId,stamp,stamp,stamp,JSON.stringify(seeds));
 }
 
+/**
+ * A flashcard marked "Still learning" joins the spaced-review queue at box 0,
+ * due now, exactly as a missed exam question does. A card already in the queue
+ * goes back to box 0; it never gains a second row. "Know it" is not a graded
+ * answer, so nothing calls this for it: a flip cannot promote a card or pay XP.
+ * Returns false when the question is unknown or its lesson has no quiz revision.
+ */
+export async function queueFlashcardReview(userId:number, questionId:string):Promise<boolean> {
+  // Question ids start with their lesson id, so only the matching lessons load.
+  const candidates = LESSONS.filter(meta=>questionId.startsWith(meta.id)).sort((a,b)=>b.id.length-a.id.length);
+  for (const meta of candidates) {
+    if (!meta.quizRevision) continue;
+    const questionIndex = (await loadLesson(meta.id))?.quiz.findIndex(question=>question.id===questionId) ?? -1;
+    if (questionIndex < 0) continue;
+    const stamp = Date.now();
+    await rawRun(`INSERT INTO review_items(user_id,lesson_id,question_index,question_id,curriculum_revision,box,due_at,lapses,reviews,last_result,created_at,updated_at,revision)
+      VALUES (?,?,?,?,?,0,?,0,0,0,?,?,0)
+      ON CONFLICT(user_id,lesson_id,question_index) DO UPDATE SET
+        question_id=excluded.question_id,curriculum_revision=excluded.curriculum_revision,
+        box=0,due_at=excluded.due_at,updated_at=excluded.updated_at,revision=review_items.revision+1`,
+      userId,meta.id,questionIndex,questionId,meta.quizRevision,stamp,stamp,stamp);
+    return true;
+  }
+  return false;
+}
+
 export { reviewSubmissionSchema };
 /** Grades one due review card on primary; the key and explanation come back only with the committed result. */
 export async function finalizeReview(userId:number,input:unknown):Promise<ReviewResult> {

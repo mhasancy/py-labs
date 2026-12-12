@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
-import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pointer } from "@/components/run-it/section-head";
 import { Button } from "@/components/ui";
@@ -10,7 +10,8 @@ import { QuizPrompt, QuizText } from "@/components/python-code";
 import { QuestionExtras } from "@/components/quiz-answer";
 import { cn } from "@/lib/utils";
 import type { PublicQuestion } from "@/lib/assessment-contract";
-import { revealFlashcardAnswer } from "@/app/actions/learn";
+import { gradeFlashcard, revealFlashcardAnswer } from "@/app/actions/learn";
+import { EMPTY_ROUND, nextUngraded, parseRound, restartRound, roundCards, roundKey, roundSummary, type Round } from "@/lib/flashcard-piles";
 
 type Deck = {
   id: string;
@@ -35,6 +36,23 @@ type FlashcardDeckProps = {
 };
 
 const ALL_DECKS = "all";
+const GUEST_NOTE_KEY = "pylabs:flashcards:guest-note";
+
+/** sessionStorage can be missing or refuse writes (private windows); the round then lives in memory only. */
+function readStore(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeStore(key: string, value: string) {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Memory only.
+  }
+}
 
 const emptySubscribe = () => () => {};
 
@@ -67,6 +85,10 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [backs, setBacks] = useState<Record<string, CardBack>>({});
+  const [rounds, setRounds] = useState<Record<string, Round>>({});
+  const [guestNote, setGuestNote] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const deckQuestions = useMemo(
     () =>
@@ -79,12 +101,22 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
   // Server and the hydration render use the deterministic content order; only
   // once the client is live does the deck shuffle. A random initializer would
   // run Math.random() on both sides and desync the server-rendered HTML.
-  const cards = useMemo(
+  const shuffled = useMemo(
     () => (isClient ? shuffle(deckQuestions) : deckQuestions),
     [isClient, deckQuestions],
   );
 
-  const currentCard = cards[cardIndex];
+  // The round (which cards are in play and how each was graded) survives a
+  // reload through sessionStorage; it is read only once the client is live.
+  const deckIds = useMemo(() => new Set(deckQuestions.map((question) => question.id)), [deckQuestions]);
+  const round = useMemo(
+    () => rounds[deckId] ?? (isClient ? parseRound(readStore(roundKey(deckId)), deckIds) : EMPTY_ROUND),
+    [rounds, deckId, isClient, deckIds],
+  );
+  const cards = useMemo(() => roundCards(shuffled, round), [shuffled, round]);
+  const summary = roundSummary(cards, round.grades);
+
+  const currentCard = cards[Math.min(cardIndex, cards.length - 1)];
   const currentBack = currentCard ? backs[currentCard.id] : undefined;
 
   /** Fetches a card's answer on first flip; later flips reuse it. */
@@ -117,6 +149,43 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
     setDeckId(nextDeckId);
     setCardIndex(0);
     setFlipped(false);
+    setSaveError(null);
+  }
+
+  function saveRound(next: Round) {
+    setRounds((current) => ({ ...current, [deckId]: next }));
+    writeStore(roundKey(deckId), JSON.stringify(next));
+  }
+
+  /** Starts a new round: the still-learning cards only, or the whole deck. */
+  function startRound(next: Round) {
+    saveRound(next);
+    setCardIndex(0);
+    setFlipped(false);
+    requestAnimationFrame(() => cardRef.current?.focus());
+  }
+
+  /** Sorts the flipped card into a pile, saves "Still learning" to review, then moves on. */
+  function grade(known: boolean) {
+    if (!currentCard || !flipped) return;
+    const grades = { ...round.grades, [currentCard.id]: known };
+    saveRound({ ...round, grades });
+    setSaveError(null);
+    void gradeFlashcard({ questionId: currentCard.id, known }).then(
+      (result) => {
+        if (!result.ok) setSaveError(result.message);
+      },
+      () => setSaveError("The card could not be added to review. Check your connection."),
+    );
+    if (!known && !signedIn && !readStore(GUEST_NOTE_KEY)) {
+      writeStore(GUEST_NOTE_KEY, "1");
+      setGuestNote(true);
+    }
+    const index = cards.indexOf(currentCard);
+    const next = nextUngraded(cards, grades, index);
+    if (next >= 0) setCardIndex(next);
+    setFlipped(false);
+    requestAnimationFrame(() => cardRef.current?.focus());
   }
 
   function moveCard(offset: number) {
@@ -133,6 +202,11 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       flip();
+      return;
+    }
+    if (flipped && (event.key === "1" || event.key === "2")) {
+      event.preventDefault();
+      grade(event.key === "2");
       return;
     }
     if (event.key === "ArrowRight") {
@@ -176,12 +250,43 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
           <p className="shrink-0 text-base text-muted-foreground">
             <span className="sr-only">{deckTitle}, card </span>
             <span className="tabular-nums">
-              {cardIndex + 1}/{cards.length}
+              {cards.indexOf(currentCard) + 1}/{cards.length}
             </span>
           </p>
         </div>
       </div>
 
+      {summary.done ? (
+        <section className="bench-work flex min-h-88 flex-col justify-center gap-4 rounded-lg border border-border bg-popover px-panel py-panel sm:px-column" aria-labelledby="flashcard-round-title" data-testid="flashcard-summary">
+          <h2 id="flashcard-round-title" className="text-title" tabIndex={-1}>
+            You know {summary.known} of {summary.total}.
+          </h2>
+          {summary.learning > 0 ? (
+            <>
+              <p className="text-base text-muted-foreground">
+                Study the {summary.learning} still learning {summary.learning === 1 ? "card" : "cards"} again?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="primary" onClick={() => startRound(restartRound(cards, round.grades))} data-testid="button-study-again">
+                  Study {summary.learning} again
+                </Button>
+                <Button type="button" variant="outline" onClick={() => startRound(EMPTY_ROUND)}>
+                  Start the whole deck
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-base text-muted-foreground">You know every card in this round.</p>
+              <div>
+                <Button type="button" variant="primary" onClick={() => startRound(EMPTY_ROUND)}>
+                  Start the whole deck
+                </Button>
+              </div>
+            </>
+          )}
+        </section>
+      ) : (
       <div className="bench-work flashcard-perspective">
         {/* The card turns over: question on the page ground, answer on the brand field.
             A long question scrolls inside it; its controls stay at its foot. */}
@@ -190,10 +295,11 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
             "flex h-full min-h-88 cursor-pointer flex-col overflow-y-auto rounded-lg border px-panel transition-colors duration-(--motion-base) ease-crisp sm:px-column",
             flipped ? "field border-primary" : "border-border bg-popover",
           )}
+          ref={cardRef}
           tabIndex={0}
           onKeyDown={handleCardKeys}
           onClick={handleCardClick}
-          aria-label="Flashcard. Click, or press space or enter to flip. Use arrow keys to move between cards."
+          aria-label="Flashcard. Click, or press space or enter to flip. After flipping, press 1 for still learning or 2 for know it. Use arrow keys to move between cards."
         >
           <div className="flex shrink-0 grow flex-col py-panel">
             {flipped ? (
@@ -220,6 +326,14 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
                     Loading answer…
                   </p>
                 )}
+                <div role="group" aria-label="Did you know it?" className="mt-block flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="inverse-outline" onClick={() => grade(false)} data-testid="button-still-learning">
+                    Still learning
+                  </Button>
+                  <Button type="button" variant="inverse" onClick={() => grade(true)} data-testid="button-know-it">
+                    Know it
+                  </Button>
+                </div>
               </div>
             ) : (
               <div key="question" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-front">
@@ -253,9 +367,21 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
           </div>
         </div>
       </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-column gap-y-2 text-sm text-muted-foreground">
         {children}
+        {summary.known + summary.learning > 0 && !summary.done ? (
+          <p data-testid="flashcard-piles">
+            {summary.known} known, {summary.learning} still learning
+          </p>
+        ) : null}
+        {saveError ? (
+          <p role="alert" className="text-danger-text">{saveError}</p>
+        ) : null}
+        {guestNote ? (
+          <p role="status">Sign in to save cards you are still learning to your review list.</p>
+        ) : null}
         {!signedIn ? (
           <p>
             <Link href="/signin?next=/flashcards" className="font-semibold text-foreground underline underline-offset-4">
