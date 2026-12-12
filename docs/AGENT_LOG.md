@@ -32,6 +32,7 @@ Template:
 - **Rationale:** the validator runs from `pnpm verify` rather than `pnpm content` because `content` also runs before `dev` and `build`, where Python may be missing; CI runs `verify`. The Playground reads a row id, never code, from the address. Print restates the light theme's values inside `.cheatsheet-page` so a sheet prints ink on white from the dark theme too.
 - **Risks:** the print layout and the e2e copy and Playground steps were not run in a browser here; a fragment row opens in the Playground as text that does not run alone (it is labelled on the sheet).
 - **Follow-up (CI axe):** the row's Playground link label now starts with its visible text ("Open in Playground, row N"), fixing axe `label-content-name-mismatch` on cheat sheet pages.
+- **Follow-up (CI phone checks):** on a 412px screen a long code row widened the page to 447px and its scrolling `pre` was not focusable. Rows now use a shrinkable single column (`grid-cols-1`, `min-w-0`), and `PythonCode` takes an optional `scrollLabel` that makes such a block focusable and named (`src/components/python-code.tsx`, `tests/python-code.test.tsx`).
 - **Rollback:** revert the PR; no migration or stored data is involved.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-17 addendum.
 
