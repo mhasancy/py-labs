@@ -103,6 +103,16 @@ afterAll(() => fixture.close());
 
 // Cold page imports pull in the whole curriculum.
 describe("page smoke renders", { timeout: 60_000 }, () => {
+  describe("not found", () => {
+    it("gives a lost reader a search box that goes to the search page", async () => {
+      const { default: NotFound } = await import("@/app/not-found");
+      const tree = inspect(NotFound());
+      expect(tree.elements.some((props) => props.action === "/search" && props.role === "search")).toBe(true);
+      expect(tree.elements.some((props) => props.name === "q" && props.id === "not-found-q")).toBe(true);
+      expect(tree.elements.some((props) => props.htmlFor === "not-found-q")).toBe(true);
+    });
+  });
+
   describe("/courses/[course]/[module]/[lesson]", () => {
     const render = async (id = "variables-constants") => {
       const { default: LessonPage } = await import("@/app/courses/[course]/[module]/[lesson]/page");
@@ -125,6 +135,18 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
       expect(find(tree, "noteKey", "label")).toMatchObject({ noteKey: "variables-constants" });
+    });
+
+    it("lists the module's lessons under the lesson, this one marked as the current page", async () => {
+      const { getLesson } = await import("@/content");
+      asGuest();
+      const tree = await render();
+      const outline = tree.elements.filter((props) => typeof props["data-testid"] === "string" && String(props["data-testid"]).startsWith("link-outline-lesson-"));
+      expect(outline.length).toBeGreaterThan(1);
+      const current = outline.filter((props) => props["aria-current"] === "page");
+      expect(current).toHaveLength(1);
+      expect(current[0]["data-testid"]).toBe("link-outline-lesson-variables-constants");
+      expect(tree.text).toContain(getLesson("variables-constants")!.title);
     });
 
     it("keeps the quiz-completed lesson content-only", async () => {
