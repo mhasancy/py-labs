@@ -715,4 +715,21 @@ export async function setLeaderboardHidden(userId: number, hidden: boolean): Pro
      ON CONFLICT(user_id) DO UPDATE SET hidden = excluded.hidden, updated_at = excluded.updated_at`,
     userId, hidden ? 1 : 0, Date.now(),
   );
+/** How long one Worker isolate reuses the weekly lesson count before reading it again. */
+export const WEEKLY_COUNT_TTL = 10 * 60_000;
+let weeklyCount: { value: number; at: number } | null = null;
+ * Lessons completed by all learners in the last seven UTC days, today included,
+ * from the hourly summary rows (at most seven rows read). A display number for
+ * Home only (WI-9c): it reads through the request's read session, and one
+ * isolate reuses it for ten minutes, so it may trail the summary job a little.
+export async function weeklyLessonCompletions(at = Date.now()): Promise<number> {
+  if (weeklyCount && at - weeklyCount.at < WEEKLY_COUNT_TTL) return weeklyCount.value;
+  const row = await rawReadGet<{ n: number | null }>(
+    `SELECT SUM(lessons) AS n FROM daily_activity_stats WHERE date>=date(?/1000,'unixepoch')`,
+    at - 6 * DAY,
+  weeklyCount = { value: Number(row?.n ?? 0), at };
+  return weeklyCount.value;
+/** Test seam: forget the cached weekly count. */
+export function resetWeeklyCountCache(): void {
+  weeklyCount = null;
 }

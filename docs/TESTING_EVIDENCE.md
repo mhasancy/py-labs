@@ -412,6 +412,20 @@ Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the first t
 - `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass (60 lessons meet the budget; 247 examples print their stated output on CPython).
 - The three flagged worked examples traced under CPython within the limits and printed their stated output.
 - Not run here: `tests/e2e/step-through.spec.ts` (@python, needs the runner), `pnpm test:runner`, `pnpm test:a11y`, `pnpm audit:ui`, the 390x844 check in a real browser.
+## 2026-12-12 weekly lesson count on Home, off by default (WI-9c, feat/weekly-count, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/db/queries/weekly-count.test.ts` | 6 tests passed: off unless the setting is a whole number of at least 1, sentence only at or above the minimum, seven UTC days summed on migrated SQLite, read session and ten-minute reuse, off in every `wrangler.jsonc` environment |
+| `pnpm cf:types`, `pnpm cf:types:check` | Types regenerated and up to date |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm exec vp test run tests/ui-rules.test.ts tests/theme-tokens.test.ts` | 34 tests passed |
+| `pnpm test:coverage:check` | 146 files, 1,560 tests passed; statements 83.19%, branches 77.56%, functions 90.88%, lines 86.36% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: Home in a browser with the setting on (both themes, 390px and 1366px), `pnpm audit:ui`, a11y and e2e Playwright passes, `build:cf` and bundle checks. The setting stays empty in staging and production; turning it on and the Home look wait on the owner.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
