@@ -193,7 +193,9 @@
             "about": "The quotes around this text do not match. Run it and read Python's message.",
             "code": "print(\"Hello')",
             "task": "Press Run, read the last line of the red message, then make the quotes match.",
-            "tip": "Text has to start and end with the same kind of quote. Python kept looking for a closing `\"` until the line ran out."
+            "tip": "Text has to start and end with the same kind of quote. Python kept looking for a closing `\"` until the line ran out.",
+            "expect": "Hello",
+            "fixed": "print(\"Hello\")"
           }
         ]
       },

@@ -189,7 +189,9 @@
             "about": "This wrapper should time any function. Run it and read Python's message.",
             "code": "def timer(func):\n    def wrapper():\n        print(\"timing\", func.__name__)\n        return func()\n    return wrapper\n\n@timer\ndef double(n):\n    return n * 2\n\nprint(double(4))",
             "task": "Press Run, read the last line of the red message, then let the wrapper take any arguments.",
-            "tip": "The wrapper replaces `double`, so it must accept what `double` accepts. Use `def wrapper(*args, **kwargs)` and pass them on."
+            "tip": "The wrapper replaces `double`, so it must accept what `double` accepts. Use `def wrapper(*args, **kwargs)` and pass them on.",
+            "expect": "timing double\n8",
+            "fixed": "def timer(func):\n    def wrapper(*args, **kwargs):\n        print(\"timing\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@timer\ndef double(n):\n    return n * 2\n\nprint(double(4))"
           }
         ]
       },

@@ -194,7 +194,9 @@
             "about": "The keyword in this call is misspelt. Run it and read Python's message.",
             "code": "def welcome(name):\n    print(\"Welcome,\", name)\n\nwelcome(nam=\"Ana\")",
             "task": "Press Run, read the last line of the red message, then fix the keyword.",
-            "tip": "A keyword must match a parameter name exactly. The message names the keyword Python did not expect: `nam`."
+            "tip": "A keyword must match a parameter name exactly. The message names the keyword Python did not expect: `nam`.",
+            "expect": "Welcome, Ana",
+            "fixed": "def welcome(name):\n    print(\"Welcome,\", name)\n\nwelcome(name=\"Ana\")"
           }
         ]
       },

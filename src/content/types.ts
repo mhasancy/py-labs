@@ -272,7 +272,18 @@ export type CardsActivity = ActivityBase & {
 
 export type AnatomyActivity = ActivityBase & { type: "anatomy"; code: string; output?: string; parts: CodeAnatomyPart[] };
 
-export type PlaygroundPreset = { label: string; icon?: string; about: string; code: string; task: string; tip?: string };
+export type PlaygroundPreset = {
+  label: string;
+  icon?: string;
+  about: string;
+  code: string;
+  task: string;
+  tip?: string;
+  /** "Fix the bug" only: what the fixed program prints. A Run that prints it shows the success line. */
+  expect?: string;
+  /** "Fix the bug" only: the fixed program. Server-only: the public lesson copy drops it. */
+  fixed?: string;
+};
 export type PlaygroundActivity = ActivityBase & { type: "playground"; tip?: string; presets: PlaygroundPreset[] };
 
 /** Grid squares are `[column, row]` from the top left; the robot starts at [0, 0] facing right. */

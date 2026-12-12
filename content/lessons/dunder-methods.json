@@ -188,7 +188,9 @@
             "about": "This should add two amounts. Run it and read Python's message.",
             "code": "class Money:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __repr__(self):\n        return f\"Money({self.amount})\"\n\nprint(Money(5) + Money(3))",
             "task": "Press Run, read the last line of the red message, then teach Money to add.",
-            "tip": "`+` calls `__add__`. Add `def __add__(self, other): return Money(self.amount + other.amount)`."
+            "tip": "`+` calls `__add__`. Add `def __add__(self, other): return Money(self.amount + other.amount)`.",
+            "expect": "Money(8)",
+            "fixed": "class Money:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __repr__(self):\n        return f\"Money({self.amount})\"\n\n    def __add__(self, other):\n        return Money(self.amount + other.amount)\n\nprint(Money(5) + Money(3))"
           }
         ]
       },

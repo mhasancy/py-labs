@@ -67,14 +67,14 @@ function Cards({ activity }: { activity: CardsActivity }) {
   );
 }
 
-function Activity({ activity }: { activity: LessonActivity }) {
+function Activity({ activity, labHref }: { activity: LessonActivity; labHref?: string }) {
   switch (activity.type) {
     case "cards":
       return <Cards activity={activity} />;
     case "anatomy":
       return <CodeAnatomyInspector anatomy={activity} activityId={activity.id} />;
     case "playground":
-      return <PlaygroundPresets activity={activity} />;
+      return <PlaygroundPresets activity={activity} labHref={labHref} />;
     case "robot":
       return <RobotGame activity={activity} />;
     case "tour":
@@ -90,13 +90,13 @@ function Activity({ activity }: { activity: LessonActivity }) {
   }
 }
 
-export function LessonActivities({ activities }: { activities: LessonActivity[] }) {
+export function LessonActivities({ activities, labHref }: { activities: LessonActivity[]; labHref?: string }) {
   return (
     <>
       {activities.map((activity) => (
         <LessonSection key={activity.id} id={activity.id} title={activity.title} intro={activity.intro}>
           <ActivityFrame id={activity.id} track={TRACK[activity.type]}>
-            <Activity activity={activity} />
+            <Activity activity={activity} labHref={labHref} />
           </ActivityFrame>
         </LessonSection>
       ))}

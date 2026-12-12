@@ -201,7 +201,9 @@
             "about": "This tries to join a folder and a file name. Run it and read Python's message.",
             "code": "folder = \"reports\"\npath = folder / \"june.txt\"\nprint(path)",
             "task": "Press Run, read the last line of the red message, then make `folder` a Path.",
-            "tip": "`/` joins paths only when one side is a `Path`. Add `from pathlib import Path` and write `folder = Path(\"reports\")`."
+            "tip": "`/` joins paths only when one side is a `Path`. Add `from pathlib import Path`, write `folder = Path(\"reports\")`, and print `path.as_posix()` so the slashes match on every computer.",
+            "expect": "reports/june.txt",
+            "fixed": "from pathlib import Path\n\nfolder = Path(\"reports\")\npath = folder / \"june.txt\"\nprint(path.as_posix())"
           }
         ]
       },

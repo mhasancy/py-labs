@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-4 Fix the bug moment (local)
+
+Run on the branch `feat/fix-the-bug-moment` in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass |
+| `pnpm validate:lessons` | Pass: 247 examples, 650 Try it blocks, and 60 Fix the bug presets that fail as written and pass when fixed |
+| `pnpm validate:quiz` | Pass: 551 programs in 364 quiz questions |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | Pass: 146 files, 1,566 tests; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | Pass: 31 files, 546 tests |
+| `pnpm verify`, `pnpm docs:validate` | Pass |
+
+Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests (so `verify-client-secrets.mjs` on a built bundle), `pnpm audit:deps`, the pinned secret scanner, and a Run in a real browser with Pyodide.
+
+Follow-up (pathlib-files fix prints `as_posix()`): `pnpm validate:lessons` passed again (60 presets); `tests/content-pipeline.test.ts` and `tests/fix-the-bug.test.tsx` passed (21 tests). Linux only; the Windows failure it fixes was in the owner's run.
+
 ## 2026-12-12 WI-1 runnable lesson code (local)
 
 Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
