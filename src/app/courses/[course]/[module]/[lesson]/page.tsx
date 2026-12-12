@@ -1,7 +1,9 @@
 import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
-import { Check } from "lucide-react";
+import { List } from "lucide-react";
+import { ModuleOutlineList } from "@/components/lesson/module-outline";
+import { RememberLesson } from "@/components/remember-lesson";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
@@ -12,7 +14,7 @@ import { LessonSwitch } from "@/components/lesson-switch";
 import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
 import { Pointer } from "@/components/run-it";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, buttonClass } from "@/components/ui";
 import { getLesson, loadLesson, nextLesson, previousLesson, getCheatSheet } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressFor } from "@/db/queries/analytics";
@@ -66,6 +68,8 @@ export default async function LessonPage({ params }: { params: Params }) {
     : EMPTY_PROGRESS;
   const lessonState = progress.lessons[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
+
+  const completed = new Set(courseModule.lessons.filter((item) => progress.lessons[item.id]?.completed).map((item) => item.id));
 
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
@@ -125,6 +129,17 @@ export default async function LessonPage({ params }: { params: Params }) {
             { label: lesson.title },
           ]}
         />
+        <RememberLesson href={pathForLesson(lesson.id)} title={lesson.title} />
+        {/* On phones the module's lessons wait behind one button at the top (owner's yes, 2026-12-12). */}
+        {courseModule.lessons.length > 1 ? (
+          <details className="mt-2 md:hidden" data-testid="lesson-outline-toggle">
+            <summary className={`${buttonClass({ variant: "outline", size: "sm" })} cursor-pointer list-none gap-1.5`}>
+              <List size={16} aria-hidden="true" />
+              Lessons in this module
+            </summary>
+            <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} testIdPrefix="link-outline-top-" className="mt-2" />
+          </details>
+        ) : null}
 
         <LessonBody lesson={summary} enriched={lesson.enriched} signedIn={Boolean(user)} quizHref={pages.quiz} labHref={labTasks ? pages.lab : undefined} switcher={<LessonSwitch pages={pages} current="read" title={lesson.title} />} />
 
@@ -137,31 +152,7 @@ export default async function LessonPage({ params }: { params: Params }) {
               <h2 id="module-outline-title" className="text-title text-foreground">
                 Lessons in {courseModule.title}
               </h2>
-              <ol className="lines mt-4">
-                {courseModule.lessons.map((item, index) => {
-                  const here = item.id === lesson.id;
-                  const done = Boolean(progress.lessons[item.id]?.completed);
-                  return (
-                    <li key={item.id} className="line" data-state={here ? "now" : done ? "done" : undefined}>
-                      <span className="line-no pl-3" aria-hidden="true">
-                        {index + 1}
-                      </span>
-                      <Link
-                        href={pathForLesson(item.id)}
-                        aria-current={here ? "page" : undefined}
-                        className="line-hit flex min-h-12 items-center justify-between gap-4 py-2 pr-3"
-                        data-testid={`link-outline-lesson-${item.id}`}
-                      >
-                        <span className="text-base font-medium">
-                          {item.title}
-                          {done ? <span className="sr-only">, completed</span> : null}
-                        </span>
-                        {done ? <Check size={17} className="shrink-0 text-success-text" aria-hidden="true" /> : null}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
+              <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} testIdPrefix="link-outline-lesson-" className="mt-4" />
             </nav>
           ) : null}
 
