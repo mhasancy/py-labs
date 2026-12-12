@@ -106,11 +106,13 @@ describe("public code links", () => {
     expect(read.status).toBe("ok");
     if (read.status === "ok") {
       expect(read.code).toBe("print('hello from a link')\n");
-      expect(read.link.ownerUsername).toBe("linkowner");
+      expect(read.link.ownerName).toBe("Link Learner");
     }
     const html = await render(made.id);
     expect(html).toContain("hello.py");
-    expect(html).toContain("@linkowner");
+    // A public name only: no username a reader could share files with.
+    expect(html).toContain("Shared by Link L.");
+    expect(html).not.toContain("linkowner");
     expect(html).toContain(`/playground?link=${made.id}`);
     expect(html).toContain("Sign in to report this code");
     expect(page.metadata.robots).toEqual({ index: false, follow: false });
