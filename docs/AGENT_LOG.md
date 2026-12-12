@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Cached guest pages go live on production
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-guest-cache` (PR 117)
+- **Goal:** The owner measured staging (repeat loads 20 to 60 ms, live 120 to 360 ms), did his signed-in checks and said "Checks pass, go live".
+- **Files changed:** `src/lib/guest-html-cache.ts` (switch also on for `pylabs.mahadi.net`), `tests/guest-html-cache.test.ts`, `docs/PUBLIC_PAGE_CACHING.md` (Going live).
+- **Rationale:** An explicit production host keeps local development and any other host off. The memory store is what was measured, so production uses it as is.
+- **Risks:** Each Cloudflare location and isolate keeps its own copy, so the hit rate on production may be lower than on staging. A page edited without a deploy can be up to 5 minutes old for guests.
+- **Rollback:** Remove `pylabs.mahadi.net` from `PRODUCTION_HOSTS` and deploy, or revert this commit.
+- **Evidence:** CI on PR 117; owner's staging timings in the project chat.
+
 ## 2026-12-12: Lesson list numbers and leaderboard tabs on phones
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
@@ -44,6 +54,16 @@ Template:
 - **Evidence:** CI on PR 115.
 
 
+## 2026-12-12: Staging trial of cached guest pages
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guest-cache` (from `claude/pylabs-seo-geo`, draft PR against it).
+- **Goal:** The owner asked to try caching signed-out visitors' public pages on staging only, to cut the time before a page starts to load. Nothing goes live.
+- **Files changed:** `src/lib/guest-html-cache.ts` (new), `custom-worker.mjs`, `tests/guest-html-cache.test.ts` (new), `docs/PUBLIC_PAGE_CACHING.md`.
+- **Rationale:** A kept page has its CSP nonce replaced on every hit, so the nonce protection stays per visitor and no experimental Next feature or script hashes are needed. Kept in Worker memory because the Cache API does nothing on `workers.dev`; switched on by the app URL's host so `wrangler.jsonc` and the generated env types stay untouched and production cannot turn it on.
+- **Risks:** A page that someday renders per visitor without a cookie (a random pick, a header read) would be shown to other guests for up to 5 minutes; the path list keeps out search, quizzes, flashcards, sign-in and account pages for that reason. Hit rate is lower than an edge cache because each isolate keeps its own copy.
+- **Rollback:** Revert the commit, or delete the `if (guestCacheEnabled(...))` block in `custom-worker.mjs` and redeploy staging.
+- **Evidence:** CI on the draft PR.
+
 ## 2026-12-12: Staging deploy no longer dirties the tree
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
@@ -56,6 +76,26 @@ Template:
 - **Risks:** None beyond the deploy script.
 - **Rollback:** Revert this commit.
 - **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)" covers the same `pnpm test` run (194 files, 1,887 tests).
+
+## 2026-12-12: The guide covers every feature
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide` from `claude/pylabs-seo-geo`.
+- **Goal:** The owner asked for a guide page that tells completely what PyLabs can do and how, misses nothing and stays up to date as features are added, like a docs site.
+- **Task list:**
+  - [x] List every page route under `src/app`, every menu link and the features inside pages (lesson activities, Lab hints, playground tools, classes, account, dock buttons).
+  - [x] `src/lib/guide/entries.ts`: one entry per feature (who can use it, what it does, numbered steps, keys, a tip, links, the routes it covers), in 11 areas, client-safe. Server-enforced limits (storage, classes, shares) come from `src/lib/guide/limits.ts`, so the guide follows the code.
+  - [x] `/guide`: the 12 overview sections stay; a second contents group "Every feature" lists the areas, and each feature is an anchored card (`#f-<id>`). Search now matches section keywords and every word of every feature, and says how many sections and features match.
+  - [x] `tests/guide-coverage.test.ts`: fails while a page route or a header, More, profile or admin menu link has no entry, when an entry names a route that no longer exists, and on missing steps, links or duplicate ids. `tests/guide-page.test.tsx` checks every area and feature renders.
+  - [x] CLAUDE.md and AGENTS.md: a new feature updates its guide entry in the same change.
+  - [x] Merged the newer `claude/pylabs-seo-geo` and brought the guide up to it: the Continue link, the phone tab bar, guest Lab practice (ticks kept in this browser only) and leaderboard short names.
+  - [x] Owner said yes (2026-12-12) to a Guide link in the desktop More menu: added after the More items in `menu-panels.tsx`, with its own test id `link-more-guide`; the More button shows as current on `/guide`. `MORE_NAV` is unchanged, so the footer and phone drawer do not list it twice.
+  - [ ] CI on the draft PR.
+- **Files changed:** new `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `tests/guide-coverage.test.ts`; `src/components/guide-client.tsx`, `src/app/guide/page.tsx`, `tests/guide-page.test.tsx`, `src/components/shell/menu-panels.tsx`, `src/components/shell/menus.tsx`, `CLAUDE.md`, `AGENTS.md`, this file, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** A data file plus a test is the only way the guide stays complete without someone remembering: the test walks the real routes and menus. The existing overview sections and their tested wording (quiz economy, FAQ data) are kept so nothing they prove is lost. Features that the build thread has made but not mounted yet (the header Continue link, the phone tab bar) are left out until they are live; their thread adds the entries.
+- **Risks:** The test proves every page has an entry, not that every sentence is still true after a later change; button names in steps can drift. The guide is longer, so search and the contents list carry more of the load on a phone.
+- **Rollback:** Revert this entry's commit. No data, migration or setting depends on it.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-12 Guide covers every feature".
+
 
 ## 2026-12-12: Growth plan, the approved follow-up work
 

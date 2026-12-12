@@ -2,6 +2,7 @@
 import handler from "./.open-next/worker.js";
 import { runInDatabaseRequest } from "./src/lib/database-request-context.ts";
 import { isScannerPath } from "./src/lib/scanner-paths.ts";
+import { GuestPageStore, guestCacheEnabled, serveGuestPage } from "./src/lib/guest-html-cache.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 function syncProcessEnv(env) {
@@ -11,6 +12,17 @@ function syncProcessEnv(env) {
       process.env[key] = value;
     }
   }
+}
+
+// Staging-only trial (docs/PUBLIC_PAGE_CACHING.md): signed-out visitors' public pages,
+// kept per isolate with a fresh CSP nonce on every hit. Off unless the app URL is a workers.dev host.
+const guestPages = new GuestPageStore();
+
+function renderApp(request, env, ctx) {
+  // Cheap public liveness/catalog can respond without D1. Data operations
+  // still fail closed in the driver if the production binding is missing.
+  if (!env.DB) return handler.fetch(request, env, ctx);
+  return runInDatabaseRequest(env.DB, async () => await handler.fetch(request, env, ctx));
 }
 
 const worker = {
@@ -50,10 +62,10 @@ const worker = {
       return response;
     }
     syncProcessEnv(env);
-    // Cheap public liveness/catalog can respond without D1. Data operations
-    // still fail closed in the driver if the production binding is missing.
-    if (!env.DB) return await handler.fetch(request, env, ctx);
-    return await runInDatabaseRequest(env.DB, async () => await handler.fetch(request, env, ctx));
+    if (guestCacheEnabled(env.NEXT_PUBLIC_APP_URL)) {
+      return await serveGuestPage(request, guestPages, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise));
+    }
+    return await renderApp(request, env, ctx);
   },
   async scheduled(controller, env, ctx) {
     syncProcessEnv(env);

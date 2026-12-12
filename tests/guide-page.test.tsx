@@ -9,9 +9,21 @@ import { GuideClient } from "../src/components/guide-client";
 import { FAQ_ITEMS } from "../src/lib/faq";
 import { docsFacts } from "../src/lib/docs-facts";
 import { STATS } from "../src/content";
+import { GUIDE_AREAS, guideEntries, type GuideLimits } from "../src/lib/guide/entries";
+
+const LIMITS: GuideLimits = {
+  storageMb: 100,
+  uploadsPerHour: 30,
+  classesTaught: 10,
+  classesJoined: 10,
+  classMembers: 60,
+  classNameMax: 80,
+  classFileShares: 200,
+  classNoteShares: 200,
+};
 
 describe("/guide (R6)", () => {
-  const html = renderToStaticMarkup(<GuideClient facts={docsFacts()} faq={FAQ_ITEMS} />);
+  const html = renderToStaticMarkup(<GuideClient facts={docsFacts()} faq={FAQ_ITEMS} limits={LIMITS} />);
 
   it("reads its counts and courses from the content bundle", () => {
     const facts = docsFacts();
@@ -54,6 +66,19 @@ describe("/guide (R6)", () => {
       expect(html).toContain(`href="#${id}"`);
       expect(html).toContain(`aria-labelledby="${id}-title"`);
     }
+  });
+
+  it("lists every feature area in the contents and every feature with its steps", () => {
+    for (const area of GUIDE_AREAS) {
+      expect(html).toContain(`id="${area.id}"`);
+      expect(html).toContain(`href="#${area.id}"`);
+      expect(html).toContain(`aria-labelledby="${area.id}-title"`);
+    }
+    for (const entry of guideEntries(LIMITS)) {
+      expect(html).toContain(`id="f-${entry.id}"`);
+      expect(html).toContain(`id="f-${entry.id}-title"`);
+    }
+    expect(html).toContain("How to use it");
   });
 
   it("closes every FAQ answer and names its toggle state", () => {
