@@ -29,9 +29,10 @@ Template:
 - **Goal:** The owner approved every open question in the growth plan with the recommended answers and asked for the rest of the plan to be built on this branch. Merging, deploying, search consoles, outside posts and paid tools stay with him.
 - **Task list:**
   - [x] Home: the closing line's decorative copy is drawn from `data-text` by CSS, so a contrast check no longer scores hidden text against the layer that covers it. Nothing on screen changes.
-- **Files changed:** `src/app/page.tsx`, `src/app/flow.css`.
+  - [x] Quiz pages in search: course, module and lesson quiz pages are indexable and in the sitemap; module exams, finals and the placement exam stay noindex. A guest sees the quiz's question prompts (the answer-free copy the runner already gets) under the sign-in box, so the page says what it asks. Lesson quiz titles name the topic and the question count.
+- **Files changed:** `src/app/page.tsx`, `src/app/flow.css`; `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/app/quizzes/[course]/[module]/[lesson]/page.tsx`, `tests/seo.test.ts`, `tests/sitemap.test.ts`, `tests/e2e/quiz-feedback.spec.ts`.
 - **Rationale:** Lighthouse flagged color-contrast on `#begin .flood-layer p.text-close`, the aria-hidden copy of the closing line under the moving field. With motion on the check reads it against the covering layer; with reduced motion it is hidden, which is why the repo's axe spec passes. Generated content is not text to a contrast check, and it looks the same.
-- **Risks:** A browser that does not support `attr()` in `content` would show the layer empty; every supported browser does.
+- **Risks:** A browser that does not support `attr()` in `content` would show the layer empty; every supported browser does. Quiz prompts are now readable without signing in; options, attempts and the answer key are still issued only to a signed-in attempt (`tests/security/answer-key-boundary.test.tsx` renders this page as a guest).
 - **Rollback:** Revert the commits listed here. No migration, flag or data change.
 - **Evidence:** CI on PR #115.
 
