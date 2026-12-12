@@ -1,0 +1,11 @@
+-- Rollback companion for 0041.
+--
+-- 0041 is expand only: a daily neuron budget for Workers AI and a cache of AI
+-- hints with no user id. Older code ignores both, so leave them installed
+-- during a Worker rollback. Nothing lives only here: the budget restarts each
+-- UTC day and the cache refills. To remove them after rolling every
+-- deployment back:
+--
+-- DROP INDEX IF EXISTS ai_hint_cache_created;
+-- DROP TABLE IF EXISTS ai_hint_cache;
+-- DROP TABLE IF EXISTS ai_neuron_budget;

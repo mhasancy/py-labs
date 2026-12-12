@@ -27,7 +27,16 @@
     "PRIVACY_CONTACT_EMAIL": "",
     "ALIAS_HOSTS": "mahadi.net",
     "CF_WEB_ANALYTICS_TOKEN": "",
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAFRhYn6yfRoCua5z"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAFRhYn6yfRoCua5z",
+    "AI_HINTS_ENABLED": "false",
+    "AI_HINTS_MODEL": "@cf/ibm-granite/granite-4.0-h-micro",
+    "AI_DAILY_NEURON_CAP": "7000",
+    "AI_HINTS_PER_STUDENT_PER_DAY": "5",
+    "AI_MODEL_INPUT_NEURONS_PER_M": "1542",
+    "AI_MODEL_OUTPUT_NEURONS_PER_M": "10158"
+  },
+  "ai": {
+    "binding": "AI"
   },
   "assets": {
     "directory": ".open-next/assets",
@@ -83,7 +92,16 @@
         "PRIVACY_CONTACT_EMAIL": "",
         "ALIAS_HOSTS": "",
         "CF_WEB_ANALYTICS_TOKEN": "",
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+        "AI_HINTS_ENABLED": "false",
+        "AI_HINTS_MODEL": "@cf/ibm-granite/granite-4.0-h-micro",
+        "AI_DAILY_NEURON_CAP": "1000",
+        "AI_HINTS_PER_STUDENT_PER_DAY": "5",
+        "AI_MODEL_INPUT_NEURONS_PER_M": "1542",
+        "AI_MODEL_OUTPUT_NEURONS_PER_M": "10158"
+      },
+      "ai": {
+        "binding": "AI"
       },
       "d1_databases": [
         {
