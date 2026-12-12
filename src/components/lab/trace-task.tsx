@@ -80,7 +80,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
       const count = response.data.wrong.length;
       setResult(
         response.data.passed
-          ? { ok: true, message: !signedIn ? "Every value is right. This browser remembers it, and signing in keeps it in your progress." : answerViewed ? "Every value is right. The answer was viewed first, so this is saved as practice, not completion." : "Every value is right. Practice complete." }
+          ? { ok: true, message: !signedIn ? "Every value is right. This browser remembers it. Sign in to save the tasks you pass to your account." : answerViewed ? "Every value is right. The answer was viewed first, so this is saved as practice, not completion." : "Every value is right. Practice complete." }
           : { ok: false, message: `${count} ${count === 1 ? "cell is" : "cells are"} not right yet. They are marked in the table.` },
       );
       if (response.data.passed && !answerViewed) onPassed();
