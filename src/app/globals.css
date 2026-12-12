@@ -1318,7 +1318,7 @@ body {
   .cheatsheet-page [data-sheet-actions] {
     display: none !important;
   }
-  .cheatsheet-page .sheet-row {
+  .cheatsheet-page .sheet-entry {
     break-inside: avoid;
     page-break-inside: avoid;
   }
