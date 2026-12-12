@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences" | "notesExport";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -28,6 +28,8 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   profile: { ip: 120, account: 30, windowMs: 3_600_000 },
   // Each font-size click saves; over budget only the account copy waits.
   preferences: { ip: 1200, account: 300, windowMs: 3_600_000 },
+  // Downloading all notes reads every note row, so it is bounded hourly.
+  notesExport: { ip: 60, account: 10, windowMs: 3_600_000 },
 };
 function keyFor(identifier: string, prefix: string): string {
   const secret = process.env.RATE_LIMIT_SECRET;
