@@ -6,8 +6,9 @@
  * into lesson-secrets.json, which `revealLessonSecret` serves one at a time.
  */
 import { splitLesson } from "../lesson-public.mjs";
-import { deepDiveSections, markdownHtml, stripCodeFences } from "./html.mjs";
+import { deepDiveSections, markdownHtml, sanitize, stripCodeFences } from "./html.mjs";
 import { checkedActivities } from "./activities.mjs";
+import { markTerms } from "./glossary.mjs";
 
 /** Whitespace- and case-insensitive question text, to match booster copies of scored questions. */
 export const normalizeQuestion = (text) => String(text).replace(/\s+/g, " ").trim().toLowerCase();
@@ -25,10 +26,12 @@ const BOOSTER_KINDS = ["additional_quiz_questions", "interactive_quiz", "quiz_qu
  *   booster copies of these are dropped so a reveal cannot leak a scored key
  * @param scoredTexts normalized prompts and code of every scored question; a
  *   public guess-card activity may not repeat one
+ * @param glossary the lesson's reference entries (glossary.mjs `glossaryEntries`);
+ *   the first inline-code use of each in the concept text becomes a term button
  * @returns `{ enriched, secrets, revealable }`, where `revealable` is the set of
  *   secret paths the renderer references
  */
-export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Set()) {
+export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Set(), glossary = []) {
   const { publicLesson, secrets } = splitLesson(authoredLesson);
   // Content may sit under `enriched_content` or at the lesson root.
   const source = publicLesson.enriched_content || publicLesson;
@@ -73,8 +76,11 @@ export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Se
       }))
       .filter((question) => Object.hasOwn(secrets, question.answerPath) && !scoredQuestions.has(normalizeQuestion(question.q)));
 
+  const concept = markTerms(markdownHtml(field("concept_explanation", "")), glossary);
   const enriched = {
-    concept_html: markdownHtml(field("concept_explanation", "")),
+    concept_html: sanitize(concept.html),
+    // Tappable terms: absent when the lesson lists no reference entries.
+    ...(glossary.length ? { glossary: glossary.map((entry) => ({ ...entry, inText: concept.marked.has(entry.id) })) } : {}),
     // Optional hands-on activities: absent stays absent, so lessons without them build unchanged.
     ...(() => {
       const activities = checkedActivities(field("activities", null), authoredLesson.id, scoredTexts);

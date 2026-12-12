@@ -1,5 +1,13 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-3a tappable reference terms (local, branch feat/glossary-terms)
+
+- `pnpm content` passed (60 lessons, 171 reference entries). 55 lessons carry a glossary of 130 terms; 59 sit in the concept text as term buttons, the other 71 are listed after the notes.
+- `tests/glossary-terms.test.ts` (8) and `tests/glossary-terms-render.test.tsx` (6, jsdom: open, second press closes, keyboard open, Escape returns focus, listed terms open) passed; `tests/lesson-body.test.tsx` passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm validate:lessons`, `pnpm verify`, `pnpm docs:validate` exit 0.
+- `pnpm test:coverage:check`: 147 files, 1568 tests passed; statements 83.14%, branches 77.45%. `pnpm test:security`: 31 files, 545 tests passed.
+- Not run here: `pnpm test:a11y`, `pnpm test:lighthouse`, `pnpm audit:ui` (need a built server or browsers), e2e and visual suites.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
