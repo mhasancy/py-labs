@@ -1,5 +1,12 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-12 Today's warm-up (local, branch feat/daily-warm-up)
+
+- `tests/warm-up.test.ts` (6: review first with minutes capped at the session size, unfinished lesson skipping the hero's lesson, flashcards deck link, retired lessons ignored, streak line), `tests/flashcard-initial-deck.test.tsx` (2, jsdom) and `tests/page-smoke.test.tsx` (deck parameter; no warm-up for a new learner) passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify` exit 0.
+- `pnpm test:coverage:check`: 147 files, 1563 tests passed; statements 83.21%, branches 77.56%. `pnpm test:security`: 31 files, 546 tests passed.
+- Not run here: dashboard e2e (`tests/e2e`), `pnpm test:a11y`, `pnpm audit:ui`.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
