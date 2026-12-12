@@ -164,6 +164,23 @@ describe("lesson activities", () => {
     expect(lessonNav(enriched).map((section) => section.id)).toEqual([...activities.map((activity) => activity.id), "foundations", "key-takeaways"]);
   });
 
+  it("renders each diagram with its picture, steps and text view, and lists it in the jump bar", async () => {
+    const { lessonNav } = await import("@/components/lesson/lesson-body");
+    const withDiagram: { id: string }[] = [];
+    for (const lesson of LESSONS) if ((await loadLesson(lesson.id))?.enriched?.activities?.some((activity) => activity.type === "diagram")) withDiagram.push(lesson);
+    expect(withDiagram.length).toBeGreaterThanOrEqual(12);
+    for (const { id } of withDiagram) {
+      const { enriched, html } = await renderLesson(id);
+      const diagrams = (enriched.activities ?? []).filter((activity) => activity.type === "diagram");
+      for (const diagram of diagrams) {
+        expect(html, id).toContain(`data-testid="diagram-${diagram.id}"`);
+        expect(lessonNav(enriched).map((section) => section.id), id).toContain(diagram.id);
+      }
+      expect((html.match(/role="img"/g) ?? []).length, id).toBeGreaterThanOrEqual(diagrams.length);
+      expect(html, id).toContain("Read as text");
+    }
+  });
+
   it("leaves deep-dive parts out when an activity lesson already says them elsewhere", async () => {
     const { deepDiveParts } = await import("@/components/lesson/lesson-body");
     const part = (id: string) => ({ id, title: id, html: "<p>x</p>" });
