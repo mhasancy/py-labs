@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { emitReviewAnswered } from "@/lib/review-events";
 import { submitReview } from "@/app/actions/learn";
 import { renderInlineCode } from "@/components/python-code";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
@@ -38,6 +39,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
       });
       if (saved.ok) {
         setResult(saved.data);
+        emitReviewAnswered();
         if (saved.data.correct) setCorrectCount((count) => count + 1);
       } else {
         setMessage(saved.message);

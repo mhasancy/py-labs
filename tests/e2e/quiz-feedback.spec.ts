@@ -75,3 +75,20 @@ test("a guest is asked to sign in before a lesson quiz and sees no questions", a
   await expect(page.getByTestId("button-start-quiz")).toHaveCount(0);
   await expect(page.locator('[data-testid^="option-"]')).toHaveCount(0);
 });
+
+test("missed quiz questions show as a header review count that opens /review (WI-16)", async ({ page }) => {
+  await signUp(page, uniqueUsername("reviewdue"), GOOD_PASSWORD);
+  await page.goto(pagesOf(lesson.id).read);
+  // A new learner has nothing due, so the header shows no review link.
+  await expect(page.getByTestId("link-review-due")).toHaveCount(0);
+  await page.goto(quizPath);
+  await page.getByTestId("button-start-quiz").click();
+  await finishWithCorrectCount(page, lesson.quiz.length - 2);
+  await expect(page.getByTestId("review-due-count")).toHaveText("2");
+  await expect(page.getByTestId("button-practise-review")).toHaveAttribute("href", "/review");
+  await page.reload();
+  await expect(page.getByTestId("review-due-count")).toHaveText("2");
+  await page.getByTestId("link-review-due").click();
+  await expect(page).toHaveURL(/\/review$/);
+  await expect(page.getByTestId("review-due-panel")).toContainText("2");
+});

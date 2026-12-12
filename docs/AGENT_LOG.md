@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: WI-16 review count in the header
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/review-due-link`.
+- **Goal:** Owner asked for the v6 improvement guide items; WI-16 shows due reviews in the header and links quiz mistakes to review.
+- **Task list:** `countDueReviews` (done), header link (done), same-tab updates from review and quiz results (done), "Practise these in review" on quiz results (done), unit, component and e2e tests (done), records and PR (done).
+- **Files changed:** `src/lib/assessment.ts` (`countDueReviews`, React `cache`), `src/lib/review-events.ts` (new), `src/components/review-due-link.tsx` (new), `src/components/shell/site-header.tsx`, `src/components/review-session.tsx`, `src/components/quiz-runner.tsx`, `src/actions/quiz-submit.ts` (returns `dueReviews` after a quiz with mistakes), `tests/review-due-count.test.ts`, `tests/review-due-link.test.tsx`, `tests/e2e/quiz-feedback.spec.ts`.
+- **Rationale:** the count uses the same filter as the "Due now" figure on /review, so the two agree. The header lives in the root layout, which a soft navigation does not render again, so the review session and the quiz result update the link in the tab instead of a refresh or polling. The header is server rendered per request already, so no route handler was added.
+- **Risks:** one more indexed D1 read on every signed-in page; a count changed in another tab shows on the next full page load.
+- **Rollback:** revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-16 addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.
