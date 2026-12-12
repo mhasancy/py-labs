@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: WI-25 download my notes as Markdown
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/notes-export`.
+- **Goal:** Owner asked for the v6 improvement guide items; WI-25 lets a learner download all their notes as one Markdown file.
+- **Task list:** formatter (done), signed-in route with its own rate budget (done), button on /notes (done), unit, integration and e2e tests (done), records and PR (done).
+- **Files changed:** `src/lib/notes-markdown.ts` (new, pure), `src/app/notes/export/route.ts` (new GET), `src/lib/rate-limit.ts` (`notesExport` budget, 10 an hour per account, 60 per address), `src/app/notes/page.tsx`, `tests/notes-markdown.test.ts`, `tests/integration/notes-export.test.ts`, `tests/e2e/learning.spec.ts`.
+- **Rationale:** reads through `listNotes` (primary, caller's rows only), like the notes page. Answers are `private, no-store` with `nosniff`. The route sits under /notes, not /api, as the guide asks, so it is not an OpenAPI path. Control characters are stripped; titles stay on one heading line.
+- **Risks:** the budget is a D1 count, one row write per download.
+- **Rollback:** revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-25 addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

@@ -330,6 +330,11 @@ test("a note is saved against the lesson and found again in the notebook", async
   await page.goto("/notes");
   await expect(page.getByText(/sep changes what goes between/i)).toBeVisible();
 
+  // WI-25: the notebook downloads as one Markdown file.
+  const download = page.waitForEvent("download");
+  await page.getByTestId("link-download-notes").click();
+  expect((await download).suggestedFilename()).toMatch(/^pylabs-notes-\d{4}-\d{2}-\d{2}\.md$/);
+
   await page.getByTestId("input-note-search").fill("nothing like this");
   await expect(page.getByText(/sep changes what goes between/i)).toHaveCount(0);
   await page.getByTestId("input-note-search").fill("sep changes");
