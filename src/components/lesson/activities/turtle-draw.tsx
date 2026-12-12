@@ -181,7 +181,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Draw again
           </Button>
           <p className="text-base text-muted-foreground">
-            Real Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
+            On your own computer, Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
           </p>
         </div>
 
