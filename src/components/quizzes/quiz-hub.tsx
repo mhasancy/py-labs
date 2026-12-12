@@ -136,40 +136,6 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
         </ul>
       </nav>
 
-      {finals.length ? (
-      <div id="final-exams" className="grid scroll-mt-16 gap-x-column gap-y-4 lg:grid-cols-3">
-        {finals.map(({ course, best }, index) => (
-          <section
-            key={course.id}
-            aria-labelledby={`final-exam-title-${course.id}`}
-            className="field flex flex-col justify-between gap-4 rounded-lg p-panel md:max-lg:flex-row md:max-lg:items-center"
-            data-course-tone={index + 1}
-            data-testid={`final-exam-${course.id}`}
-          >
-            <div>
-              <p className="text-base font-semibold">{course.name}</p>
-              <h2 id={`final-exam-title-${course.id}`} className="text-title">
-                Final exam<span className="sr-only">: {course.name}</span>
-              </h2>
-              <p className="text-base">
-                {FINAL_EXAM_SIZE} questions from every module.{best ? ` Best ${best.best}/${best.total}.` : ""}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 md:max-lg:shrink-0">
-              <ButtonLink href={finalExamHref(course.id)} data-testid="button-final-exam" variant="inverse">
-                <Pointer />
-                Open final exam
-                <span className="sr-only">: {course.name}</span>
-              </ButtonLink>
-              <ButtonLink href={certificateHref(course.id)} variant="inverse-outline" data-testid="button-view-certificate">
-                Certificate<span className="sr-only">: {course.name}</span>
-              </ButtonLink>
-            </div>
-          </section>
-        ))}
-      </div>
-      ) : null}
-
       <section className="scroll-mt-16" id="lesson-quizzes" aria-labelledby="lesson-quizzes-heading">
         <h2 id="lesson-quizzes-heading" className="text-title">
           Lesson quizzes
@@ -277,6 +243,41 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
           })}
         </ol>
       </section>
+
+      {/* Final exams come last, after the practice that leads to them (owner's yes, 2026-12-12). */}
+      {finals.length ? (
+      <div id="final-exams" className="grid scroll-mt-16 gap-x-column gap-y-4 pt-group lg:grid-cols-3">
+        {finals.map(({ course, best }, index) => (
+          <section
+            key={course.id}
+            aria-labelledby={`final-exam-title-${course.id}`}
+            className="field flex flex-col justify-between gap-4 rounded-lg p-panel md:max-lg:flex-row md:max-lg:items-center"
+            data-course-tone={index + 1}
+            data-testid={`final-exam-${course.id}`}
+          >
+            <div>
+              <p className="text-base font-semibold">{course.name}</p>
+              <h2 id={`final-exam-title-${course.id}`} className="text-title">
+                Final exam<span className="sr-only">: {course.name}</span>
+              </h2>
+              <p className="text-base">
+                {FINAL_EXAM_SIZE} questions from every module.{best ? ` Best ${best.best}/${best.total}.` : ""}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 md:max-lg:shrink-0">
+              <ButtonLink href={finalExamHref(course.id)} data-testid="button-final-exam" variant="inverse">
+                <Pointer />
+                Open final exam
+                <span className="sr-only">: {course.name}</span>
+              </ButtonLink>
+              <ButtonLink href={certificateHref(course.id)} variant="inverse-outline" data-testid="button-view-certificate">
+                Certificate<span className="sr-only">: {course.name}</span>
+              </ButtonLink>
+            </div>
+          </section>
+        ))}
+      </div>
+      ) : null}
     </div>
   );
 }
