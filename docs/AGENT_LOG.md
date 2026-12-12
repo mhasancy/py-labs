@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: One wording for the practice counts (C-14)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/practice-counts`.
+- **Goal:** Owner approved C-14: the site description said "167 graded coding exercises" and Home said "420 Lab tasks"; use the same words in both, "420 Lab tasks and 167 Module Lab exercises", from `STATS`.
+- **Task list:** shared wording (done), site description and Home statement (done), test (done), records (done).
+- **Files changed:** `src/content/stats.ts` (`PRACTICE_COUNTS`), `src/app/layout.tsx`, `src/app/page.tsx` (the closing statement line only), `tests/practice-counts.test.ts`.
+- **Rationale:** one constant built from `STATS` keeps both places in step when the content changes. The Home edit changes words only, no layout or style; it waits on the owner's review because Home is owner-only.
+- **Risks:** the Home statement is a few words longer and could wrap differently on a phone.
+- **Rollback:** revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 practice counts addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

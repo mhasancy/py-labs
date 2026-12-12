@@ -16,6 +16,7 @@ import { WriteRunFix } from "@/components/home/write-run-fix";
 import { TraceDemo } from "@/components/home/trace-demo";
 import { LessonLines } from "@/components/home/lesson-lines";
 import { STATS, LESSONS, type Module } from "@/content";
+import { PRACTICE_COUNTS } from "@/content/stats";
 import { courseCatalog, formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
 import { CERTIFICATE_VERIFY_PATH, COURSES_PATH, LABS_PATH, lessonHref, moduleHref, QUIZZES_PATH } from "@/lib/course-url";
 import { pathForLesson } from "@/lib/routes";
@@ -125,7 +126,7 @@ export default async function HomePage() {
     },
   ];
 
-  const statement = `${STATS.lessons} lessons. ${STATS.labTasks} Lab tasks. ${STATS.questions} quiz questions. Score 80% on a course final and the certificate carries your name.`;
+  const statement = `${STATS.lessons} lessons. ${PRACTICE_COUNTS}. ${STATS.questions} quiz questions. Score 80% on a course final and the certificate carries your name.`;
   const closing = user && completed > 0 ? nextUp.title : "Your first program is one line long";
 
   return (
