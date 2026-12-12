@@ -25,7 +25,7 @@ describe("LeaderboardVisibilityForm", () => {
     const toggle = screen.getByTestId("switch-leaderboard-visibility");
     expect(toggle.getAttribute("role")).toBe("switch");
     expect(toggle.getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByText("Others see your @username and XP. Turn this off to leave the board.")).toBeTruthy();
+    expect(screen.getByText("Others see your first name, last initial and XP. Turn this off to leave the board.")).toBeTruthy();
 
     await act(async () => { fireEvent.click(toggle); });
     expect(actions.setMyLeaderboardVisibility).toHaveBeenCalledWith(false);

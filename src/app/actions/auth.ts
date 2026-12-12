@@ -475,7 +475,7 @@ export async function updateMyProfile(
 
 /**
  * The learner's own leaderboard choice (improvement guide WI-22). Boards show
- * the @username and XP; turning this off removes the learner from every board
+ * the first name, last initial and XP; turning this off removes the learner from every board
  * at once. An administrator's hide always wins, so a learner the administrator
  * hid stays off the board whatever they choose here.
  */

@@ -44,7 +44,7 @@ export function LeaderboardVisibilityForm({ initialShown }: { initialShown: bool
         <span className="text-sm font-semibold">{shown ? "On" : "Off"}</span>
       </button>
       <p id="leaderboard-visibility-hint" className="text-sm text-muted-foreground">
-        Others see your @username and XP. Turn this off to leave the board.
+        Others see your first name, last initial and XP. Turn this off to leave the board.
       </p>
       <p role="status" aria-live="polite" className="text-sm" data-testid="text-leaderboard-visibility-status">
         {message}
