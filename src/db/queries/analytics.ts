@@ -11,6 +11,7 @@ import { seasonBadgeTier, type SeasonBadgeTier } from "@/lib/xp/badges";
 import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
 import { getUserById } from "./users";
+import { publicName } from "@/lib/public-name";
 
 /**
  * The learner's lifetime totals row, read once per request: the header's XP
@@ -682,20 +683,21 @@ export async function getUserCompletedLessons(userId: number): Promise<number> {
 }
 
 /**
- * Leaderboard privacy (improvement guide WI-22, migration 0043). Boards show a
- * learner's @username, never their full name: the handles of the rows a page
- * shows are read here at display time, on primary, so an administrator's
- * username change reaches every board at once. A learner without a username
- * (legacy accounts) maps to null and is shown without a handle.
+ * Leaderboard privacy (improvement guide WI-22, migration 0043; owner change
+ * 2026-12-12). Boards show a learner's public name (first name and last
+ * initial, src/lib/public-name.ts), never their username, since a username is
+ * enough to share files with someone, and never their full name. The names of
+ * the rows a page shows are read here at display time, on primary, so a rename
+ * reaches every board at once.
  */
-export async function boardHandles(userIds: readonly number[]): Promise<Map<number, string | null>> {
+export async function boardNames(userIds: readonly number[]): Promise<Map<number, string>> {
   const ids = [...new Set(userIds.filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, 90);
   if (!ids.length) return new Map();
-  const rows = await rawAll<{ id: number; username: string | null }>(
-    `SELECT id, username FROM users WHERE id IN (${ids.map(() => "?").join(", ")})`,
+  const rows = await rawAll<{ id: number; name: string | null }>(
+    `SELECT id, name FROM users WHERE id IN (${ids.map(() => "?").join(", ")})`,
     ...ids,
   );
-  return new Map(rows.map((row) => [row.id, row.username]));
+  return new Map(rows.map((row) => [row.id, publicName(row.name)]));
 }
 
 /** Whether the learner chose to leave the leaderboards (an administrator's hide is separate). */

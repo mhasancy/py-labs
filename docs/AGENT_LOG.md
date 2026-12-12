@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Leaderboard and public links show names, not usernames
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** The owner pointed out that showing @usernames on the leaderboard lets anyone share files with those learners, and asked for names instead. Boards and public code links now show the first name and last initial of the display name ("Amina K."), never the username or the full name.
+- **Task list:**
+  - [x] Find every public page that shows a username: the leaderboard (public to visitors) and the `/p/{id}` public code link.
+  - [x] Add `src/lib/public-name.ts` and replace `boardHandles` with `boardNames`; public links read `u.name` and show `publicName()`.
+  - [x] Update account, profile, privacy and terms wording, comments and `docs/DATABASE_AND_MIGRATIONS.md`.
+  - [x] Update the integration, form and e2e tests; add `tests/public-name.test.ts`.
+  - [x] Run the checks; record results in TESTING_EVIDENCE.md.
+- **Files changed:** `src/lib/public-name.ts`, `src/db/queries/analytics.ts`, `src/db/queries/files.ts`, `src/app/leaderboard/page.tsx`, `src/app/p/[id]/page.tsx`, `src/app/account/page.tsx`, `src/components/profile-form.tsx`, `src/components/leaderboard-visibility-form.tsx`, `src/app/actions/auth.ts`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `docs/DATABASE_AND_MIGRATIONS.md`, tests.
+- **Rationale:** Sharing works by username, so a public username invites unwanted shares. Full names were rejected for a public board of school learners; first name and last initial still read as a name. Class pages keep "Name (@username)" because only class members see them and they can already share there. No schema change.
+- **Risks:** Two learners can show the same public name; ranks and the "You" badge still tell the viewer which row is theirs. The e2e change is not run here.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)".
+
 ## 2026-12-12: Share with a class, and Classes and the leaderboard in More
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).

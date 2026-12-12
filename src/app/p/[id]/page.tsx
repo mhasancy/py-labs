@@ -8,6 +8,7 @@ import Link from "@/components/link";
 import { readPublicCode } from "@/lib/public-link-read";
 import { currentUser, signInPath } from "@/lib/session";
 import { publicLinkPath } from "@/lib/public-links";
+import { publicName } from "@/lib/public-name";
 
 /**
  * A public read-only code link (improvement guide WI-19 step 2). Anyone with
@@ -38,7 +39,8 @@ export default async function PublicCodePage({ params }: { params: Promise<{ id:
   }
   const { link, code } = read;
   const user = await currentUser();
-  const owner = link.ownerUsername ? `@${link.ownerUsername}` : "a PyLabs learner";
+  // A public name only: a username here would let any reader share files with the owner.
+  const owner = link.ownerName ? publicName(link.ownerName) : "a PyLabs learner";
 
   return (
     <div className="page-stack">
