@@ -23,6 +23,25 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Combine the v6 guide work into one branch for staging
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration`, built from `main` by merging the 33 guide pull requests (#81 to #113) in the owner's merge order.
+- **Goal:** The owner accepted every recommendation on the four review points and asked for one combined branch with everything except the deploy, which they run themselves from VS Code.
+- **Task list:**
+  - [x] Merge #81, #83, #85, #88, #82, #84, #86, #92, #99, #87, #111, #89, #90, #91, #97, #93, #94, #95, #96, #98, #100, #101, #102, #103, #104, #105, #106, #107, #113, #108, #109, #110, #112, resolving conflicts so every branch's lines stay.
+  - [x] Privacy and terms wording for public code links (#102), with the leaderboard (#103), classes (#109), offline reading (#113) and AI hints (#92) wording the branches already carry; both pages dated December 12, 2026.
+  - [x] Home weekly count shown from 500 (`HOME_WEEKLY_COUNT_MIN` in production and staging).
+  - [x] AI hints on for staging only (`AI_HINTS_ENABLED` true in `env.staging`, false in production).
+  - [x] Step through on the loop and function lessons of Foundations: `function-arguments` and `recursion` join `for-loop`, `while-break-continue` and `functions`.
+  - [x] App icons: 192 and 512 PNGs rendered from `public/icon.svg` and listed in the manifest.
+  - [x] Bangla notes kept as unchecked drafts (`bn_checked: false`), system Bangla font, no web font.
+  - [x] Local checks, push and one draft pull request to `main`.
+- **Files changed:** every file of the 33 pull requests; on top of them `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `tests/legal-pages.test.tsx`, `wrangler.jsonc`, `cloudflare-env.d.ts` (regenerated), `content/lessons/{function-arguments,recursion}.json` and regenerated `src/content/`, `content/CONTENT_SPEC.md`, `tests/{step-through,lesson-body,web-manifest}.test.ts*`, `src/app/manifest.ts`, `public/icon-{192,512}.png`, and the combined weekly count and streak reads in `src/db/summary-queries.ts` and `src/db/queries/analytics.ts`.
+- **Rationale:** one branch lets the owner deploy everything to staging in one run with the repository's own deploy route, which applies migrations 0041 to 0045 to the staging database in order. Conflicts were joined rather than picked, so no branch loses behavior; `readStreakAndGoalCount` now reads the streak through the streak-freeze rules. The PNG icons were made with the image library already in the dependency tree, nothing new installed.
+- **Risks:** the merges were checked locally, not in a browser here; the Bangla notes are unchecked drafts and show on staging only when it is built with `BANGLA_DRAFTS=true`; AI hints on staging use the Workers AI free allowance and stop at the daily neuron cap. The individual pull requests stay open and would conflict with this branch once it merges.
+- **Rollback:** do not merge this branch, or revert its merge commit. Staging data written by migrations 0041 to 0045 stays (migrations are forward only); turn AI hints off with `AI_HINTS_ENABLED` false in `env.staging`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 combined branch addendum.
+
 ## 2026-12-12: Content fixes from Appendix B (WI-10)
 
 - **Agent:** Claude Code (Opus 5.5), branch `fix/content-appendix-b`, stacked on `fix/runnable-lesson-code` (WI-1) because both change the `file-handling` concept text.
@@ -271,7 +290,7 @@ Template:
 - **Rationale:** the validator runs from `pnpm verify` rather than `pnpm content` because `content` also runs before `dev` and `build`, where Python may be missing; CI runs `verify`. The Playground reads a row id, never code, from the address. Print restates the light theme's values inside `.cheatsheet-page` so a sheet prints ink on white from the dark theme too.
 - **Risks:** the print layout and the e2e copy and Playground steps were not run in a browser here; a fragment row opens in the Playground as text that does not run alone (it is labelled on the sheet).
 - **Follow-up (CI axe):** the row's Playground link label now starts with its visible text ("Open in Playground, row N"), fixing axe `label-content-name-mismatch` on cheat sheet pages.
-- **Follow-up (CI phone checks):** on a 412px screen a long code row widened the page to 447px and its scrolling `pre` was not focusable. Rows now use a shrinkable single column (`grid-cols-1`, `min-w-0`), and `PythonCode` is given a `label` (the region prop from WI-20 in the combined branch), which makes such a block focusable and named (`src/components/python-code.tsx`, `tests/python-code.test.tsx`).
+- **Follow-up (CI phone checks):** on a 412px screen a long code row widened the page to 447px and its scrolling `pre` was not focusable. Rows now use a shrinkable single column (`grid-cols-1`, `min-w-0`), and `PythonCode` is given a `label` (the region prop from WI-1 in the combined branch), which makes such a block focusable and named (`src/components/python-code.tsx`, `tests/python-code.test.tsx`).
 - **Rollback:** revert the PR; no migration or stored data is involved.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-17 addendum.
 ## 2026-12-12: Public read-only code links (WI-19 step 2)

@@ -87,7 +87,7 @@ describe.skipIf(!hasPython)("tracer under CPython", () => {
 
   it("matches the stated output of every worked example that offers Step through", () => {
     let flagged = 0;
-    for (const id of ["for-loop", "while-break-continue", "functions"]) {
+    for (const id of ["for-loop", "while-break-continue", "functions", "function-arguments", "recursion"]) {
       const lesson = JSON.parse(readFileSync(`src/content/lessons/${id}.json`, "utf8"));
       for (const example of lesson.enriched.worked_examples) {
         if (!example.stepThrough) continue;
@@ -97,7 +97,7 @@ describe.skipIf(!hasPython)("tracer under CPython", () => {
         expect(result.output.trim()).toBe(example.output.trim());
       }
     }
-    expect(flagged).toBe(3);
+    expect(flagged).toBe(5);
   });
 });
 

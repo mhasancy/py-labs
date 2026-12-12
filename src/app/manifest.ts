@@ -8,7 +8,9 @@ import type { MetadataRoute } from "next";
  *
  * The colours are the --background token, light theme, as in the viewport's
  * theme-color (src/app/layout.tsx); a manifest cannot read CSS variables.
- * Icons are the existing SVG marks; PNG sizes wait on the owner's artwork.
+ * Icons are the SVG mark plus 192 and 512 PNGs rendered from public/icon.svg
+ * (owner choice, 2026-12-12), because some Android browsers want a PNG before
+ * they offer Install.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -22,6 +24,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#f6f7f2",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
   };
 }

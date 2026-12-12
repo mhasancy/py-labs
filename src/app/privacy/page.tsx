@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
       <LegalHero
         id="privacy-title"
         title="Privacy policy"
-        updated="November 28, 2026"
+        updated="December 12, 2026"
         lede="A clear, transparent breakdown of how your learning data is handled, protected, and removed."
         sections={SECTIONS}
       />
@@ -205,6 +205,9 @@ export default function PrivacyPolicyPage() {
           </LegalBox>
           <LegalBox title="AI hint cache" tag={{ label: "30 days" }}>
             <p>An AI hint is stored for 30 days with the task and a fingerprint of the code it answered, never your account, so the same mistake gets the same hint. Old hints are deleted by the hourly sweeper.</p>
+          </LegalBox>
+          <LegalBox title="Public code links" tag={{ label: "Until you turn it off" }}>
+            <p>When you make a public link to one of your Python files, anyone with the link can read that file, including visitors who are not signed in. The page shows the file name, the code as it is now and your @username, never your display name or email. Search engines are asked not to list it. The link works until you turn it off, delete or rename the file, or an administrator turns it off after a report; deleting your account removes your links at once.</p>
           </LegalBox>
           <LegalBox title="Classes" tag={{ label: "Shared with your teacher" }}>
             <p>When you join a class with its code, the learner who made the class sees your display name, your username, which lessons you have completed and your best score on each quiz and exam. They never see your code, notes, files, answers or account details. You can leave a class at any time, the teacher can remove you or delete the class, and deleting your account removes your classes and memberships at once.</p>

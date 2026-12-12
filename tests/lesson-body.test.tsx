@@ -176,8 +176,8 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
       expect(buttons, `${id} step through`).toBe(flagged);
       offered += buttons;
     }
-    // The owner's first picks: one example each in for loops, while loops and functions.
-    expect(offered).toBe(3);
+    // The owner picked the loop and function lessons of Foundations: one example each.
+    expect(offered).toBe(5);
   });
 });
 

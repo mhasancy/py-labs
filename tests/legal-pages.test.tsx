@@ -9,8 +9,8 @@ import PrivacyPolicyPage from "../src/app/privacy/page";
 import TermsPage from "../src/app/terms/page";
 
 const pages = [
-  { name: "/privacy", Page: PrivacyPolicyPage, title: "Privacy policy", heroId: "privacy-title", updated: "November 28, 2026", sections: 8 },
-  { name: "/terms", Page: TermsPage, title: "Terms and Conditions", heroId: "terms-title", updated: "November 28, 2026", sections: 9 },
+  { name: "/privacy", Page: PrivacyPolicyPage, title: "Privacy policy", heroId: "privacy-title", updated: "December 12, 2026", sections: 8 },
+  { name: "/terms", Page: TermsPage, title: "Terms and Conditions", heroId: "terms-title", updated: "December 12, 2026", sections: 9 },
 ];
 
 describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) => {

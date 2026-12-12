@@ -1,5 +1,30 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Combined branch for staging (local)
+
+Run on the branch `claude/pylabs-v6-integration` (the 33 guide pull requests merged into `main` 4ca16e6, plus the owner's choices) in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass: 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks, 171 reference entries, 229 cheat sheet rows |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 194 files, 1,883 tests |
+| `pnpm test:security` | Pass: 33 files, 566 tests |
+| `pnpm test:integration` | Pass: 20 files, 214 tests |
+| `pnpm test:coverage:check` | Pass: lines 87.22%; password module lines 100%, functions 100%, branches 97.29%, statements 98.21% |
+| `pnpm docs:validate` | Pass: openapi.yaml valid |
+| `pnpm verify` | Pass: 60 lessons meet the budget, 247 examples print their stated output, 659 Try it blocks run, 60 Fix the bug presets behave; 18 cheat sheets, 229 rows run |
+| `pnpm cf:types:check` | Pass |
+| `pnpm build:cf` | Pass |
+| `pnpm verify:bundle` | Pass: 2,235 files, no native addon, S3 client or R2 credential path |
+| `pnpm analyze:bundle` | Pass: Worker upload 18,264.11 KiB, gzip 4,247.21 KiB; emitted browser JavaScript 2,042,410 bytes, gzip 688,528 |
+| `pnpm test:worker` | Pass: 15 of 15 local workerd checks |
+
+The Step through outputs of `function-arguments` and `recursion` match their stated output in `tests/step-through.test.tsx`. The PNG icons are 192 by 192 and 512 by 512 (`tests/web-manifest.test.ts`).
+
+Not run here: e2e, a11y, the browser passes, `pnpm audit:ui`, `pnpm audit:deps` and `pnpm scan:secrets` (CI runs the browser jobs on the pull request). Nothing was deployed and no remote database was touched; the staging deploy and its migrations 0041 to 0045 are the owner's run.
+
 ## 2026-12-12 WI-10 content fixes (local)
 
 Run on the branch `fix/content-appendix-b` in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
