@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 diagrams for hard ideas (WI-6, feat/diagrams, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content`, `node script/validate-lessons.mjs` | Passed (60 lessons, 12 diagrams accepted by the validator) |
+| `pnpm exec vp test run tests/diagram-activity.test.tsx tests/lesson-body.test.tsx` | 7 and 16 tests passed; no authored diagram has a label on a box, a line or another label, or a line through a box it does not join |
+| `pnpm exec vp test run tests/theme-tokens.test.ts tests/ui-rules.test.ts` | 34 tests passed |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 146 files, 1,569 tests passed; statements 83.14%, branches 77.45%, functions 90.84%, lines 86.32% |
+| `pnpm test:security` | 31 files, 546 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed (docs:validate with its 1 existing warning) |
+
+Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, `pnpm audit:ui`, a real look at 390px and 1366px in both themes, `build:cf` and bundle checks. CI runs the browser passes it covers.
+
 ## 2026-12-12 a turtle or robot activity in every Foundations module (WI-5, feat/visual-activities, local)
 
 | Command | Result |
