@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getUserByUsername } from "@/db/queries/users";
-import { getFile, revokeFileShare, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
+import { getFile, listSharesForFile, revokeFileShare, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
 import { admitAndSaveFile, deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -155,6 +155,23 @@ export async function shareOwnFileWithUser(
   await shareFileWithUser(file.id, recipient.id);
   revalidatePath("/files");
   return { ok: true, message: `Shared with @${recipient.username}.` };
+}
+
+/**
+ * Who can open one of the caller's own files, for the Playground's Share
+ * dialog (WI-19). Read on primary: it shows the grants the owner can revoke.
+ */
+export async function listOwnFileShares(
+  fileId: number,
+): Promise<{ ok: true; shares: { shareKey: string; recipientUsername: string | null }[] } | { ok: false; message: string }> {
+  const user = await requireUser();
+  if (!Number.isSafeInteger(fileId) || fileId < 1) return { ok: false, message: "That file is not available." };
+  const file = await getFile(fileId);
+  if (!file || file.userId !== user.id || file.quarantined) {
+    return { ok: false, message: "That file is not available." };
+  }
+  const shares = await listSharesForFile(file.id);
+  return { ok: true, shares: shares.map(({ shareKey, recipientUsername }) => ({ shareKey, recipientUsername })) };
 }
 
 /** Revoke one grant without changing the file or any other recipient. */
