@@ -87,3 +87,9 @@ export function leaderboardHref({ season, courseId }: { season: SeasonId | typeo
   const text = query.toString();
   return text ? `${LEADERBOARD_PATH}?${text}` : LEADERBOARD_PATH;
 }
+
+/** A course name without the word Python, so four tabs fit one line on a phone: "Practical Python" reads "Practical". */
+export function shortBoardName(name: string) {
+  const short = name.replace(/\bPython\b/i, "").replace(/\s+/g, " ").trim();
+  return short ? short.charAt(0).toUpperCase() + short.slice(1) : name;
+}
