@@ -4,7 +4,8 @@ import { Terminal } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
-import { CodeWindow, Minimap, Pointer, SectionHead } from "@/components/run-it";
+import { Minimap, Pointer, SectionHead } from "@/components/run-it";
+import { CodeCard } from "@/components/code";
 import { LessonField } from "@/components/flow/lesson-field";
 import type { FieldRow } from "@/components/flow/lesson-field-scene";
 import { RotatingHeadline } from "@/components/flow/rotating-headline";
@@ -100,17 +101,13 @@ export default async function HomePage() {
       call: "run(lesson.example)",
       title: "An example you can change",
       body: "Every example is an editor with a Run button. Real CPython answers, in the page, with nothing to install.",
+      // A real editor, so a visitor can try Python on Home: Run loads Python only when pressed.
       show: (
-        <CodeWindow
-          file="example.py"
-          label="Example: a for loop over three words"
-          lines={['for word in ["red", "green", "blue"]:', "    print(word, len(word))"]}
-          output={
-            <span className="whitespace-pre">
-              <span className="sr-only">Output: </span>
-              {"red 3\ngreen 5\nblue 4"}
-            </span>
-          }
+        <CodeCard
+          code={'for word in ["red", "green", "blue"]:\n    print(word, len(word))'}
+          expectedOutput={"red 3\ngreen 5\nblue 4"}
+          caption="Try it: change a word, then Run"
+          flush
         />
       ),
     },
