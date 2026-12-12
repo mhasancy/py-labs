@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 error help when code fails (WI-11, feat/error-help, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/error-help.test.ts tests/error-help-render.test.tsx` | 2 files, 27 tests passed |
+| `pnpm typecheck` | Passed (first run failed on a missing `passed` prop in the new render test; passed after the fix) |
+| `pnpm lint` | Passed |
+| `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | First run failed `tests/ui-rules.test.ts` (`pl-6` is off the spacing scale in the new panel); after the fix 147 files, 1,581 tests passed; statements 83.22%, branches 77.53% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm verify` | Passed (lessons, labs, quiz, course plan, client graphs) |
+| `pnpm docs:validate` | Passed |
+
+Not run here: `pnpm audit:ui` (needs a built server), a11y and visual Playwright passes, `build:cf` and bundle checks, and a real Pyodide run in a browser. CI runs the browser passes.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

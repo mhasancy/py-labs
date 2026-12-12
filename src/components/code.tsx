@@ -37,6 +37,8 @@ import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
+import { explainError, type ErrorHelp } from "@/lib/error-help";
+import { ErrorHelpDetails } from "@/components/error-help";
 
 /* --------------------------------------------------------------- editor */
 
@@ -230,6 +232,7 @@ export function CodeCard({
   const [previousOutput, setPreviousOutput] = useState(false);
   const [concluded, setConcluded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [help, setHelp] = useState<ErrorHelp | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [line, setLine] = useState<number | null>(null);
@@ -316,6 +319,7 @@ export function CodeCard({
       setPreviousOutput(false);
       setStopped(result.cancelled === true);
       setFailed(!result.ok && !result.cancelled);
+      setHelp(result.ok || result.cancelled ? null : explainError(result.error, result));
       setOutput(
         result.ok
           ? result.output || "(no output)"
@@ -330,6 +334,7 @@ export function CodeCard({
       stream.dispose();
       setPreviousOutput(false);
       setFailed(true);
+      setHelp(null);
       setOutput("Python could not start. Check your connection and try again.");
       setConcluded(true);
       settled = true;
@@ -512,6 +517,9 @@ export function CodeCard({
               <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
             )}
           </pre>
+          {help && failed && !busy && output !== null ? (
+            <ErrorHelpDetails help={help} className="px-4 pb-2" />
+          ) : null}
           {comparable ? (
             <p
               className={`px-4 pb-2 text-xs ${
@@ -590,6 +598,8 @@ export function ExerciseCard({
     ok: boolean;
     message: string;
     output: string;
+    help?: ErrorHelp | null;
+    said?: string;
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
@@ -752,6 +762,8 @@ export function ExerciseCard({
             : "Your prediction does not match the output. Compare the two and try again."
           : result.message,
         output: result.output,
+        help: result.error === undefined ? null : explainError(result.error, result),
+        said: result.error?.split("\n").filter(Boolean).at(-1),
       });
       setLine(result.errorLine);
       // Browser execution has finished. A server save must not hold the Run
@@ -1079,6 +1091,9 @@ export function ExerciseCard({
           {!verdict.ok && (
             <p className="mt-1 mb-0 text-muted-foreground">{verdict.message}</p>
           )}
+          {!verdict.ok && verdict.help ? (
+            <ErrorHelpDetails help={verdict.help} said={verdict.said} className="mt-2" />
+          ) : null}
         </div>
       )}
 
