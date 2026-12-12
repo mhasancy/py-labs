@@ -34,8 +34,9 @@ Template:
   - [x] Teach `validate:lessons` to run every runnable block and fail on an unexpected error; tests for the new rules.
   - [x] Update `content/CONTENT_SPEC.md`; run `pnpm content`.
   - [x] Run the local checks; commit, push, open a draft PR.
+  - [x] Fix the CI axe failure: the static Syntax block scrolls sideways on a phone, so make it a named, focusable region.
   - [ ] Later items (WI-2 onward) go in their own entries and PRs.
-- **Files changed:** `src/components/lesson/reading.tsx`, `script/validate-lessons.mjs`, `content/CONTENT_SPEC.md`, 41 files in `content/lessons/` and their generated copies in `src/content/`, `tests/lesson-body.test.tsx`, `tests/lesson-budget.test.ts`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Files changed:** `src/components/lesson/reading.tsx`, `src/components/python-code.tsx`, `script/validate-lessons.mjs`, `content/CONTENT_SPEC.md`, 41 files in `content/lessons/` and their generated copies in `src/content/`, `tests/lesson-body.test.tsx`, `tests/lesson-budget.test.ts`, this log, `docs/TESTING_EVIDENCE.md`.
 - **Rationale:** Each Run is a fresh interpreter with an empty namespace, folder and stdin, so a block that leans on an earlier block fails for the learner. Fixing the content and checking it in `validate:lessons` keeps new lessons honest. Blocks that wait on `input()` are allowed to end in EOFError in the check, since a learner types into the box. Project fragments that only make sense as a whole program became static text; WI-7 adds the full programs. The guide's `content/validate_content.py` does not exist in this repo, so `pnpm content` and `validate:lessons` stand in for it.
 - **Risks:** The check runs local CPython 3.13, not Pyodide 3.14; a block could still differ in the browser. The case-study section still has a Run button, but no lesson uses it.
 - **Rollback:** Revert the merge commit; then `pnpm content`.
