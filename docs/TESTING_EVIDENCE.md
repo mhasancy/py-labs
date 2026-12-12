@@ -1,5 +1,14 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Guide covers every feature (local, partial)
+
+Run on `claude/pylabs-guide` in a cloud container without the project's packages installed, so the Vitest suite, lint and the full typecheck were not run here; they run in CI on the pull request. No browser was run, so the guide is not checked in either theme or on a phone by this run.
+
+| Command | Result |
+| --- | --- |
+| `tsc --noEmit` (strict) on `src/lib/guide/entries.ts` and its imports | Pass |
+| Route walk of `src/app` against the routes named in `entries.ts` (the coverage test's rule, in Python) | 58 page routes, 0 missing, 0 stale |
+
 ## 2026-12-12 Class sharing and More menu (local)
 
 Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. Migration 0046 was applied only to in-memory SQLite in tests, never to a real D1 database. No browser was run, so the share dialog, notes dialog, class page and More menu are not checked in either theme or on a phone by this run.
