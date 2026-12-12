@@ -13,7 +13,8 @@ vi.mock("server-only", () => ({}));
 const reveal = vi.hoisted(() => vi.fn());
 vi.mock("@/app/actions/lesson-reveal", () => ({ revealLessonSecret: reveal }));
 
-const { LESSONS, MODULES, loadLesson, moduleForLesson } = await import("@/content");
+const { LESSONS, getCourse, loadLesson, moduleForLesson } = await import("@/content");
+const { lessonPosition } = await import("@/lib/routes");
 const { lessonSummary } = await import("@/lib/assessment-contract");
 const { LessonBody, lessonSections } = await import("@/components/lesson/lesson-body");
 const { splitLesson } = await import("../script/lesson-public.mjs");
@@ -64,10 +65,9 @@ async function renderLesson(id: string, signedIn = false) {
   const lesson = await loadLesson(id);
   const courseModule = moduleForLesson(id);
   if (!lesson?.enriched || !courseModule) throw new Error(`no content for ${id}`);
-  const summary = lessonSummary(lesson, {
-    moduleNumber: MODULES.findIndex((m) => m.id === courseModule.id) + 1,
-    lessonNumber: courseModule.lessons.findIndex((l) => l.id === id) + 1,
-  });
+  const course = getCourse(courseModule.course);
+  if (!course) throw new Error(`no course for ${id}`);
+  const summary = lessonSummary(lesson, lessonPosition(course, courseModule, id));
   return { enriched: lesson.enriched, html: renderToStaticMarkup(<LessonBody lesson={summary} enriched={lesson.enriched} signedIn={signedIn} />) };
 }
 
@@ -303,5 +303,21 @@ describe("prediction checks", () => {
       { kind: "code", code: 'print("a < b")' },
       { kind: "html", html: '<p>After</p><pre><code class="language-text">x</code></pre>' },
     ]);
+  });
+});
+
+describe("activity wording", { timeout: 120_000 }, () => {
+  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it("keeps a space between the Python label and its line count", async () => {
+    const { html } = await renderLesson("variables-constants");
+    expect(text(html)).toContain("Python 2 lines");
+    expect(text(html)).not.toContain("Python2 lines");
+  });
+
+  it("explains the turtle window without naming another site", async () => {
+    const { html } = await renderLesson("what-is-python");
+    expect(text(html)).toContain("On your own computer, Python opens the turtle in its own window");
+    expect(text(html)).not.toContain("Real Python");
   });
 });

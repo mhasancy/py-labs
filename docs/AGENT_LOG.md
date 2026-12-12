@@ -103,6 +103,20 @@ Template:
 - **Risks:** A completion now runs two more small reads. The card only shows in the tab that made the request. Not checked in a browser.
 - **Rollback:** Revert the merge commit. No migration.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-2 badge and streak moments](TESTING_EVIDENCE.md#2026-12-12-wi-2-badge-and-streak-moments-local).
+## 2026-12-12: Lesson header numbering and two wording fixes (C-13, C-15, C-16)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/lesson-ui-wording`.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide. These are the three Appendix B items that live in components rather than lesson content.
+- **Task list:**
+  - [x] C-15: the lesson header numbers the module within its own course ("Module 5, lesson 3"), the way the course page does, not across all courses.
+  - [x] C-15: "Beginner friendly" still shows on the first three modules of Python Foundations only, now worked out from the course instead of the global module index.
+  - [x] C-13: the Compare activity's Python label and line count read "Python 2 lines" to screen readers and copied text, not "Python2 lines".
+  - [x] C-16: the turtle note says "On your own computer, Python opens the turtle in its own window" instead of "Real Python", which reads like the name of another website.
+- **Files changed:** `src/lib/routes.ts` (new `lessonPosition`), `src/lib/assessment-contract.ts` (`beginner` on `LessonSummary`), the lesson page, `src/components/lesson/lesson-header.tsx`, `src/components/lesson/activities/{play,turtle-draw}.tsx`, `tests/routes.test.ts`, `tests/lesson-body.test.tsx`.
+- **Rationale:** The `LessonSummary` comment already said the number is the position in the course; the page counted across `MODULES` instead. One helper in `routes.ts` keeps the page and the tests on the same rule. The Compare fix is a single space between two flex items, so nothing moves on screen.
+- **Risks:** Later-course lesson headers now show smaller module numbers, which is the point. Anyone who memorised the old global numbers will see a change.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 lesson header and wording fixes](TESTING_EVIDENCE.md).
 
 ## 2026-12-09: Production deploy of main
 

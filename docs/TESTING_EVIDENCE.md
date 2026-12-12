@@ -77,6 +77,19 @@ Branch `feat/badge-and-streak-moments` from `main` 4ca16e6, Node 24.24.0, pnpm 1
 | `pnpm verify`, `pnpm docs:validate` | Passed |
 
 Not run here: a11y, browser, worker and bundle suites (CI runs them). Not deployed.
+## 2026-12-12 Lesson header and wording fixes (local)
+
+Run on the branch `fix/lesson-ui-wording` in a cloud container (Node 24.24.0, pnpm 12.22.0).
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/lesson-body.test.tsx tests/routes.test.ts` | Pass: 2 files, 49 tests, including the new position and wording tests |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | Pass: 145 files, 1,558 tests; statements 83.16%, branches 77.46% |
+| `pnpm test:security` | Pass: 31 files, 547 tests |
+| `pnpm verify` | Pass |
+
+Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests, `pnpm audit:deps` and the pinned secret scanner.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
