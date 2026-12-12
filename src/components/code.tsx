@@ -554,6 +554,12 @@ type ExerciseCardProps = {
   initialStatus?: string;
   signedIn?: boolean;
   /**
+   * A visitor without an account may still write and check the task (the Lab).
+   * Hints and the solution keep asking them to sign in; `onResult` decides
+   * what, if anything, is kept.
+   */
+  guestRuns?: boolean;
+  /**
    * "Predict, then run": the program is read-only, the learner types what it
    * will print, and a run compares the prediction with the real output.
    */
@@ -589,6 +595,7 @@ export function ExerciseCard({
   passed,
   initialStatus,
   signedIn = true,
+  guestRuns = false,
   predict = false,
   badge,
   stuckHelp = false,
@@ -844,7 +851,7 @@ export function ExerciseCard({
     onPasteBlocked: handlePasteBlocked,
   });
 
-  if (!signedIn) {
+  if (!signedIn && !guestRuns) {
     const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
