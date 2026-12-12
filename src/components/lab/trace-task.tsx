@@ -12,6 +12,7 @@ import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { AlertTriangle, CircleAlert, CircleCheck, Eye, Lightbulb, Table2 } from "lucide-react";
 import { checkLabTrace, revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
+import { emitBadgeEarned } from "@/components/xp-toast";
 import { CodeCard } from "@/components/code";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { Badge, Button } from "@/components/ui";
@@ -70,6 +71,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
         return;
       }
       setWrong(new Set(response.data.wrong.map(([row, column]) => cellKey(row, column))));
+      emitBadgeEarned(response.data.newAchievements);
       const count = response.data.wrong.length;
       setResult(
         response.data.passed

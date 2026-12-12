@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CheckDraw } from "@/components/motion";
 import { motionPaused } from "@/components/motion/preferences";
 import { submitExercise } from "@/app/actions/learn";
+import { emitBadgeEarned } from "@/components/xp-toast";
 import { ExerciseCard, type ServerVerdict } from "@/components/code";
 import { Badge } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
@@ -128,6 +129,7 @@ export function LessonLab({
                     return;
                   }
                   setNote(null);
+                  emitBadgeEarned(response.data.newAchievements);
                   if (response.data.passed && !result.solutionViewed) markPassed(task);
                   return response.data.verdict;
                 }}

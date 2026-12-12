@@ -64,6 +64,19 @@ Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.
 Not run here: a11y, browser, runner, worker and bundle suites (CI runs them). Not deployed.
 
 CI follow-up (same day): `browser-checks` failed axe `scrollable-region-focusable` on the mobile `/courses/python-foundations/basics/first-program` page, light and dark, at `#syntax-reference > pre` (run 48933421844). After making that block a focusable region: `pnpm test tests/lesson-body.test.tsx` 16 passed, `pnpm typecheck` passed, `pnpm lint --max-warnings=0` passed, `tests/ui-rules.test.ts` and `tests/theme-tokens.test.ts` 34 passed. The axe pass itself was not run here (no local browser); CI reruns it.
+## 2026-12-12 WI-2 badge and streak moments (local)
+
+Branch `feat/badge-and-streak-moments` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0.
+
+| Command | Result |
+| --- | --- |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 1,562 tests passed; statements 83.2%, branches 77.51%, functions 90.78%, lines 86.35% |
+| `pnpm test:security` | 545 tests passed (includes `tests/lesson-xp.test.ts`, unchanged) |
+| `pnpm test:integration` | 190 tests passed (includes the new `tests/badge-streak-moments.test.ts`) |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: a11y, browser, worker and bundle suites (CI runs them). Not deployed.
 
 ## 2026-12-09 production deploy of main ddd7f49
 

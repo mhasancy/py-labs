@@ -37,7 +37,7 @@ describe("NotesList", () => {
 
   beforeEach(() => {
     vi.mocked(getMyNote).mockReset();
-    vi.mocked(updateNote).mockReset().mockResolvedValue({ ok: true });
+    vi.mocked(updateNote).mockReset().mockResolvedValue({ ok: true, data: { newAchievements: [] } });
   });
   afterEach(cleanup);
 
