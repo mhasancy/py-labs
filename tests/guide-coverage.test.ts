@@ -4,7 +4,7 @@
  * by an entry in src/lib/guide/entries.ts (shown on /guide). A new page or nav
  * link without an entry fails here; add the entry in the same change.
  */
-import { readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GUIDE_AREAS, guideEntries, type GuideLimits } from "../src/lib/guide/entries";
@@ -88,6 +88,15 @@ describe("guide coverage", () => {
     for (const area of areas) {
       expect(entries.some((entry) => entry.area === area), `${area} has no entries`).toBe(true);
     }
+  });
+
+  it("links the guide from the desktop More menu, after the other items", () => {
+    const panels = readFileSync(join(process.cwd(), "src/components/shell/menu-panels.tsx"), "utf8");
+    expect(panels).toMatch(/const MORE_GUIDE: NavItem = \{ \.\.\.GUIDE_NAV,/);
+    expect(panels).toContain('testId: "link-more-guide"');
+    const more = panels.slice(panels.indexOf("export function MoreMenu"), panels.indexOf("export function ProfileMenu"));
+    expect(more.indexOf("MORE_NAV.map")).toBeGreaterThan(-1);
+    expect(more.indexOf("item={MORE_GUIDE}")).toBeGreaterThan(more.indexOf("MORE_NAV.map"));
   });
 
   it("writes the guide without em dashes", () => {
