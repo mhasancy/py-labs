@@ -12,6 +12,10 @@
  * - content/quizzes/<id>.json: the scored lesson quiz (checked by ./quiz-questions.mjs)
  * - content/coding-practice.json, practice*.json, lesson-extras.json,
  *   related-references.json, reference/*.json, cheatsheets.json
+ *
+ * Reference entries list the lessons whose code uses them, and lesson text
+ * and cheat sheet notes link their first inline-code mention of an entry
+ * (./reference-links.mjs). The build fails on a reference link to no entry.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -21,10 +25,13 @@ import { stripTags } from "./html.mjs";
 import { checkLabTasks } from "./lab-tasks.mjs";
 import { lessonBody, normalizeQuestion } from "./lesson-body.mjs";
 import { checkQuizQuestions, quizKindCounts } from "./quiz-questions.mjs";
+import { brokenReferenceLinks, lessonCode, linkInlineCode, linkNote, referenceIndex, referencesInCode } from "./reference-links.mjs";
 
 const REFERENCE_CATEGORIES = ["builtin", "list", "dict", "string", "set", "tuple", "file"];
 const PRACTICE_PACKS = ["practice.json", "practice2.json", "practice3.json"];
 const SAFE_LESSON_ID = /^[a-z0-9][a-z0-9-]*$/;
+/** At most this many lessons are listed under a reference entry. */
+export const USED_IN_LIMIT = 6;
 
 /** Generated-file paths, relative to src/content. */
 export const OUTPUT_DIRS = ["lessons", "lessons-public"];
@@ -119,6 +126,9 @@ export function buildContent(contentDir) {
   const reference = REFERENCE_CATEGORIES.map((category) => read("reference", `${category}.json`));
   const relatedReferences = read("related-references.json");
   const references = referenceResolver(reference, relatedReferences);
+  const referenceLinks = referenceIndex(reference);
+  /** Reference entry id to the lessons whose code uses it, in course order. */
+  const usedIn = new Map();
   // End-of-lesson worked examples, keyed by lesson id across several files.
   const practicePacks = Object.assign({}, ...PRACTICE_PACKS.map((file) => optional(file) ?? {}));
   const moduleLabs = optional("coding-practice.json");
@@ -162,6 +172,11 @@ export function buildContent(contentDir) {
       const body = lessonBody(withoutLab(authored), scoredQuestions, scoredTexts);
       bodies.set(id, body);
       const { enriched } = body;
+      for (const target of new Map(lessonCode(enriched).flatMap((code) => referencesInCode(code, referenceLinks)).map((t) => [t.id, t])).values()) {
+        usedIn.set(target.id, [...(usedIn.get(target.id) ?? []), { lessonId: id, title }]);
+      }
+      enriched.concept_html = linkInlineCode(enriched.concept_html, referenceLinks);
+      enriched.deep_dive = enriched.deep_dive.map((section) => ({ ...section, html: linkInlineCode(section.html, referenceLinks) }));
 
       files.set(`lessons/${id}.json`, jsonLine({ quiz, exercise, labTasks, practice, enriched, extras: lessonExtras[id] }));
       loaders.push(`  "${id}": () => import("./lessons/${id}.json").then((m) => m.default as unknown as LessonBody),`);
@@ -203,7 +218,21 @@ export function buildContent(contentDir) {
   });
 
   const cheatsheetsDoc = read("cheatsheets.json");
-  const cheatsheets = Array.isArray(cheatsheetsDoc) ? cheatsheetsDoc : cheatsheetsDoc.sheets;
+  // Notes link their first mention of an entry once per sheet section.
+  const cheatsheets = (Array.isArray(cheatsheetsDoc) ? cheatsheetsDoc : cheatsheetsDoc.sheets).map((sheet) => ({
+    ...sheet,
+    sections: sheet.sections.map((section) => {
+      const linked = new Set();
+      return { ...section, rows: section.rows.map((row) => ({ ...row, note: linkNote(row.note, referenceLinks, linked) })) };
+    }),
+  }));
+  const referenceWithLessons = reference.map((group) => ({
+    ...group,
+    entries: group.entries.map((entry) => {
+      const lessons = usedIn.get(entry.id);
+      return lessons ? { ...entry, usedIn: lessons.slice(0, USED_IN_LIMIT) } : entry;
+    }),
+  }));
   const allLessons = modules.flatMap((courseModule) => courseModule.lessons);
   const lessonExercises = allLessons.filter((lesson) => lesson.exercise).length;
   const practiceLabs = sumOf(modules, (courseModule) => courseModule.practice?.labs.length ?? 0);
@@ -225,7 +254,7 @@ export function buildContent(contentDir) {
     ...courseModule,
     lessons: courseModule.lessons.map(({ exercise, quiz, ...meta }) => meta),
   }));
-  files.set("bundle.json", jsonLine({ courses, modules: indexModules, aliases, cheatsheets, reference, stats }));
+  files.set("bundle.json", jsonLine({ courses, modules: indexModules, aliases, cheatsheets, reference: referenceWithLessons, stats }));
   files.set("search-lessons.json", jsonLine(searchLessons));
   files.set(
     "lesson-loaders.ts",
@@ -247,6 +276,10 @@ export function buildContent(contentDir) {
     if (allowed.length) lessonSecrets[id] = Object.fromEntries(allowed);
   }
   files.set("lesson-secrets.json", jsonLine(lessonSecrets));
+
+  // Every reference link in every generated file, authored or linked here, names an entry.
+  const broken = [...files].flatMap(([path, text]) => brokenReferenceLinks(text, referenceLinks).map((url) => `${path}: ${url}`));
+  if (broken.length) fail(`Reference links to no entry:\n${[...new Set(broken)].join("\n")}`);
 
   return { files, stats };
 }
