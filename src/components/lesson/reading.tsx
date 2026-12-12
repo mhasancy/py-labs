@@ -111,7 +111,7 @@ export function SyntaxSection({ code }: { code: string }) {
       title="Syntax"
       intro="The general shape of the statements in this lesson. It is a pattern to read, not a program to run."
     >
-      <PythonCode code={stripFences(code)} />
+      <PythonCode code={stripFences(code)} label="Syntax pattern" />
     </LessonSection>
   );
 }
