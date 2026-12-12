@@ -62,6 +62,7 @@ import {
   savePlaygroundFile,
 } from "@/app/actions/playground";
 import { ClientDate } from "@/components/client-date";
+import { PlaygroundShare } from "@/components/playground-share";
 
 const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nprint("Hello, PyLabs!")\n\nname = "Ada"\nage = 10\n\nprint(f"{name} is {age} years old.")\nprint(f"Next year, {name} will be {age + 1}.")\n`;
 
@@ -445,6 +446,22 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       });
     },
     [user, saveQueue],
+  );
+
+  /** Saves for Share: the file as saved, or null when the save did not go through (WI-19). */
+  const saveForShare = useCallback(
+    async (customFilename?: string) => {
+      const before = fileIdentity.current;
+      await executeSave(customFilename ? { customFilename } : undefined);
+      const after = fileIdentity.current;
+      // A successful save replaces the identity; a duplicate name or an error leaves it.
+      return after !== before && after.id !== null ? { id: after.id, name: after.name } : null;
+    },
+    [executeSave],
+  );
+  const shareFileState = useCallback(
+    () => ({ id: fileIdentity.current.id, name: fileIdentity.current.name, dirty: sourceRef.current !== lastSavedCode.current }),
+    [],
   );
 
   const executeSaveRef = useRef(executeSave);
@@ -1015,6 +1032,9 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 <Save size={14} />
               </ButtonLink>
             )}
+
+            {/* Share: saves when needed, then the Files share dialog for this file. */}
+            {user ? <PlaygroundShare fileState={shareFileState} save={saveForShare} disabled={saveStatus === "saving"} /> : null}
 
             <Button
               size="sm"

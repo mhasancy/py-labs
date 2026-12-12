@@ -14,13 +14,15 @@ import { NavTooltip } from "@/components/nav-tooltip";
 import type { FileListItem } from "@/components/file-list";
 
 export type ShareModalProps = {
-  file: FileListItem | null;
+  file: Pick<FileListItem, "id" | "name" | "shares"> | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onShareWithAdmin: (fileId: number) => void;
   onShareWithUser: (fileId: number, username: string) => void;
   onRevokeShare: (fileId: number, shareKey: string) => void;
   pending?: boolean;
+  /** The result of the last share or revoke, read out to screen readers. */
+  status?: string | null;
 };
 
 export function ShareModal({
@@ -31,6 +33,7 @@ export function ShareModal({
   onShareWithUser,
   onRevokeShare,
   pending = false,
+  status = null,
 }: ShareModalProps) {
   const [username, setUsername] = useState("");
 
@@ -111,6 +114,12 @@ export function ShareModal({
               <UserPlus size={16} /> Share by ID
             </Button>
           </form>
+
+          {status ? (
+            <p role="status" className="text-base text-foreground" data-testid={`text-share-status-${file.id}`}>
+              {status}
+            </p>
+          ) : null}
 
           <div className="border-t border-border-subtle pt-4">
             <p className="text-base font-semibold">
