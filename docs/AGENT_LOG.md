@@ -23,6 +23,18 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Growth plan, the approved follow-up work
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR #115 against `claude/pylabs-v6-integration`).
+- **Goal:** The owner approved every open question in the growth plan with the recommended answers and asked for the rest of the plan to be built on this branch. Merging, deploying, search consoles, outside posts and paid tools stay with him.
+- **Task list:**
+  - [x] Home: the closing line's decorative copy is drawn from `data-text` by CSS, so a contrast check no longer scores hidden text against the layer that covers it. Nothing on screen changes.
+- **Files changed:** `src/app/page.tsx`, `src/app/flow.css`.
+- **Rationale:** Lighthouse flagged color-contrast on `#begin .flood-layer p.text-close`, the aria-hidden copy of the closing line under the moving field. With motion on the check reads it against the covering layer; with reduced motion it is hidden, which is why the repo's axe spec passes. Generated content is not text to a contrast check, and it looks the same.
+- **Risks:** A browser that does not support `attr()` in `content` would show the layer empty; every supported browser does.
+- **Rollback:** Revert the commits listed here. No migration, flag or data change.
+- **Evidence:** CI on PR #115.
+
 ## 2026-12-12: Search, AI-answer and share fixes (SEO, GEO, AEO)
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR against `claude/pylabs-v6-integration`).

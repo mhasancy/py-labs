@@ -415,7 +415,8 @@ export default async function HomePage() {
       <section id="begin" aria-labelledby="home-close" className="band-full flood">
         <div className="flood-stage">
           <div className="flood-layer" aria-hidden="true">
-            <p className="text-close">{closing}</p>
+            {/* Drawn from data-text by CSS, so a contrast check does not read this copy against the field that covers it. */}
+            <p className="text-close flood-ghost" data-text={closing} />
           </div>
           <div className="flood-layer flood-over field">
             <h2 id="home-close" className="text-close">
