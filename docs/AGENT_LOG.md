@@ -22,6 +22,16 @@ Template:
 - **Rollback:** <exact steps>
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
+## 2026-12-12: Flashcards keep their card when the theme changes
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
+- **Goal:** A staging check found that switching the theme on /flashcards showed a different card while the counter stayed at 1. Keep the card in place.
+- **Files changed:** `src/components/flashcard-deck.tsx` (the shuffle now keys on the card ids, not on the deck array), `tests/flashcard-stable-shuffle.test.tsx` (new).
+- **Rationale:** The theme switch is a server action, so Next refreshes the page and passes new deck objects with the same cards. The old `useMemo` keyed on the array and reshuffled. Keying on a string of ids keeps one order for as long as the cards are the same. Previous on card 1 still wraps to the last card on purpose.
+- **Risks:** A deck whose cards really change (a new deploy while the page is open) reshuffles, as before.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** CI on PR 115.
+
 
 ## 2026-12-12: Staging deploy no longer dirties the tree
 
