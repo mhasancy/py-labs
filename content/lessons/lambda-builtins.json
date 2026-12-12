@@ -176,7 +176,7 @@
             "icon": "book",
             "about": "A lambda is a function in one line. Store it under a name and call it like any function.",
             "code": "double = lambda n: n * 2\nshout = lambda word: word.upper() + \"!\"\nprint(double(21))\nprint(shout(\"hello\"))",
-            "task": "Write a lambda `half` that divides a number by 2, then print `half(9)`."
+            "task": "Add a third lambda `half` that divides a number by 2, then print `half(9)`."
           },
           {
             "label": "Sort with key",

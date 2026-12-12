@@ -187,7 +187,7 @@
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",
-        "title": "Watch two clubs compare lists",
+        "title": "Watch two clubs compare sets",
         "intro": "Press Step to run one line at a time. The numbers are pupil ticket numbers from two clubs.",
         "code": "chess = {1, 2, 3, 4}\nart = {3, 4, 5}\nboth = chess & art\neither = chess | art\nonly_chess = chess - art\nprint(both)\nprint(len(either), only_chess)",
         "steps": [
