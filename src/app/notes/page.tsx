@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Download } from "lucide-react";
 import { PageHero } from "@/components/run-it";
+import { Button } from "@/components/ui";
 import { NotesList } from "@/components/notes-list";
 import { listNotes } from "@/db/queries/learning";
 import { describeNoteKey } from "@/lib/note-context";
@@ -30,6 +32,17 @@ export default async function NotesPage() {
             {notes.length ? `${notes.length} ${notes.length === 1 ? "note" : "notes"}, the one you changed last on top. ` : ""}
             Press Notes on any page to write one; it is saved to your ID.
           </p>
+        }
+        actions={
+          notes.length ? (
+            // A plain link: the file is a download, so it must not be prefetched or routed client-side.
+            <Button asChild variant="outline">
+              <a href="/notes/export" download data-testid="link-download-notes">
+                <Download aria-hidden="true" />
+                Download my notes
+              </a>
+            </Button>
+          ) : null
         }
       />
       <NotesList owner={user.id} notes={notes} />
