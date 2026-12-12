@@ -1,6 +1,7 @@
 import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
@@ -129,6 +130,40 @@ export default async function LessonPage({ params }: { params: Params }) {
 
         <div className="lesson-after">
           {outro}
+
+          {/* The whole module at a glance, this lesson marked, as W3Schools and Programiz keep beside a lesson (2026-12-12). */}
+          {courseModule.lessons.length > 1 ? (
+            <nav aria-labelledby="module-outline-title" className="mt-section" data-testid="lesson-module-outline">
+              <h2 id="module-outline-title" className="text-title text-foreground">
+                Lessons in {courseModule.title}
+              </h2>
+              <ol className="lines mt-4">
+                {courseModule.lessons.map((item, index) => {
+                  const here = item.id === lesson.id;
+                  const done = Boolean(progress.lessons[item.id]?.completed);
+                  return (
+                    <li key={item.id} className="line" data-state={here ? "now" : done ? "done" : undefined}>
+                      <span className="line-no pl-3" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <Link
+                        href={pathForLesson(item.id)}
+                        aria-current={here ? "page" : undefined}
+                        className="line-hit flex min-h-12 items-center justify-between gap-4 py-2 pr-3"
+                        data-testid={`link-outline-lesson-${item.id}`}
+                      >
+                        <span className="text-base font-medium">
+                          {item.title}
+                          {done ? <span className="sr-only">, completed</span> : null}
+                        </span>
+                        {done ? <Check size={17} className="shrink-0 text-success-text" aria-hidden="true" /> : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+          ) : null}
 
           <nav className="mt-section grid border-y border-border sm:grid-cols-2" aria-label="Lesson navigation">
             {prev ? (
