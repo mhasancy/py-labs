@@ -137,16 +137,40 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "noteKey", "label")).toMatchObject({ noteKey: "variables-constants" });
     });
 
-    it("lists the module's lessons under the lesson, this one marked as the current page", async () => {
+    it("lists the module's lessons at the end and, on phones, behind a button at the top", async () => {
       const { getLesson } = await import("@/content");
+      const { pathForLesson } = await import("@/lib/routes");
       asGuest();
       const tree = await render();
-      const outline = tree.elements.filter((props) => typeof props["data-testid"] === "string" && String(props["data-testid"]).startsWith("link-outline-lesson-"));
-      expect(outline.length).toBeGreaterThan(1);
-      const current = outline.filter((props) => props["aria-current"] === "page");
-      expect(current).toHaveLength(1);
-      expect(current[0]["data-testid"]).toBe("link-outline-lesson-variables-constants");
-      expect(tree.text).toContain(getLesson("variables-constants")!.title);
+      const lists = tree.elements.filter((props) => typeof props.testIdPrefix === "string");
+      expect(lists.map((props) => props.testIdPrefix).sort()).toEqual(["link-outline-lesson-", "link-outline-top-"]);
+      for (const list of lists) {
+        expect(list.currentId).toBe("variables-constants");
+        const lessons = list.lessons as { id: string }[];
+        expect(lessons.length).toBeGreaterThan(1);
+        expect(lessons.some((item) => item.id === "variables-constants")).toBe(true);
+      }
+      expect(tree.elements.some((props) => props["data-testid"] === "lesson-outline-toggle")).toBe(true);
+      // The lesson is remembered for the header's Continue link.
+      expect(tree.elements.some((props) => props.href === pathForLesson("variables-constants") && props.title === getLesson("variables-constants")!.title)).toBe(true);
+    });
+
+    it("marks the open lesson as the current page and ticks finished ones in the outline", async () => {
+      const { ModuleOutlineList } = await import("@/components/lesson/module-outline");
+      const tree = inspect(
+        ModuleOutlineList({
+          lessons: [
+            { id: "a", title: "First" },
+            { id: "b", title: "Second" },
+          ],
+          currentId: "b",
+          completed: new Set(["a"]),
+          testIdPrefix: "outline-",
+        }),
+      );
+      const links = tree.elements.filter((props) => String(props["data-testid"] ?? "").startsWith("outline-"));
+      expect(links.map((props) => props["aria-current"])).toEqual([undefined, "page"]);
+      expect(tree.text).toContain(", completed");
     });
 
     it("keeps the quiz-completed lesson content-only", async () => {
