@@ -37,6 +37,8 @@ Not run here: the e2e test (for loop lesson links `range()`, entry lists the les
 
 Not run here: e2e (copy shows Copied, Open in Playground loads the row, unknown id opens the blank file), `pnpm audit:ui`, axe, and the `page.pdf()` print check; no browser is installed in this session. CI runs e2e.
 
+Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; axe `scrollable-region-focusable` on two rows): `pnpm test tests/python-code.test.tsx tests/ui-rules.test.ts tests/theme-tokens.test.ts` 57 passed; `pnpm typecheck` and `pnpm lint --max-warnings=0` passed. The phone checks themselves run in CI.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

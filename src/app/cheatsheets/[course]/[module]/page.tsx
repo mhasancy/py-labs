@@ -77,11 +77,11 @@ export default async function CheatSheetPage({ params }: { params: Params }) {
                 const n = (rowNumber += 1);
                 const codeId = `sheet-row-${n}`;
                 return (
-                  <div key={n} className="sheet-row grid gap-x-column gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center" data-testid="sheet-row">
+                  <div key={n} className="sheet-row grid grid-cols-1 gap-x-column gap-y-2 border-t border-border-subtle py-3 md:grid-cols-2 md:items-center" data-testid="sheet-row">
                     <div id={codeId} className="min-w-0">
-                      <PythonCode code={row.code} />
+                      <PythonCode code={row.code} scrollLabel={`Code, row ${n}`} />
                     </div>
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <div
                         className="prose-lesson text-base text-muted-foreground"
                         dangerouslySetInnerHTML={{ __html: row.note }}

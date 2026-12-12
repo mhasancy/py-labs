@@ -26,12 +26,16 @@ export function highlightPython(code: string): ReactNode[] {
 export function PythonCode({
   code,
   className,
+  scrollLabel,
 }: {
   code: string;
   className?: string;
+  /** Names a block that may scroll sideways and makes it focusable, so a keyboard can scroll it. */
+  scrollLabel?: string;
 }) {
   return (
     <pre
+      {...(scrollLabel ? { tabIndex: 0, "aria-label": scrollLabel } : {})}
       className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
     >
       <code>{highlightPython(code)}</code>
