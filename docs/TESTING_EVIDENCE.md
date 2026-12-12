@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-26 reference links (local, branch feat/reference-links)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks, 171 reference entries, 229 cheat sheet rows; 90 of 171 entries list lessons, 192 inline links in lesson text, 3 in cheat sheet notes |
+| `pnpm test tests/reference-links.test.ts` | 1 file, 10 tests passed |
+| `pnpm test tests/content-pipeline.test.ts` | 1 file, 16 tests passed |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 149 files, 1,574 tests passed |
+| `pnpm test:security` | 31 files, 546 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed: statements 83.2, branches 77.49, functions 90.89, lines 86.35 |
+| `pnpm docs:validate` | Valid, 1 warning (also on main) |
+| `pnpm verify` | Passed |
+
+Not run here: the e2e test (for loop lesson links `range()`, entry lists the lesson), `pnpm audit:ui` and axe on the reference entry page; no browser is installed in this session. CI runs e2e.
+
 ## 2026-12-12 WI-17 cheat sheets (local, branch feat/cheatsheets-complete)
 
 | Command | Result |
