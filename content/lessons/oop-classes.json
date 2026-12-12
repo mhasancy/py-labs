@@ -142,6 +142,121 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a class and its objects",
+        "intro": "One blueprint, as many objects as you make.",
+        "alt": "The class Dog is a blueprint. rex = Dog(\"Rex\") makes a new object with name = \"Rex\", and ben = Dog(\"Ben\") makes a separate object with name = \"Ben\". rex.bark() runs the method with self set to rex.",
+        "boxes": [
+          {
+            "id": "cls",
+            "label": "class Dog",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "make1",
+            "label": "rex = Dog(\"Rex\")",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "make2",
+            "label": "ben = Dog(\"Ben\")",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "obj1",
+            "label": "name = \"Rex\"",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "obj2",
+            "label": "name = \"Ben\"",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "meth",
+            "label": "rex.bark()",
+            "col": 0,
+            "row": 3,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "cls",
+            "to": "make1",
+            "label": "blueprint"
+          },
+          {
+            "from": "cls",
+            "to": "make2",
+            "label": "blueprint"
+          },
+          {
+            "from": "make1",
+            "to": "obj1",
+            "label": "new object"
+          },
+          {
+            "from": "make2",
+            "to": "obj2",
+            "label": "new object"
+          },
+          {
+            "from": "meth",
+            "to": "obj1",
+            "label": "self is rex"
+          }
+        ],
+        "steps": [
+          {
+            "note": "A class is a blueprint. Writing `class Dog` makes no dog yet.",
+            "focus": [
+              "cls"
+            ]
+          },
+          {
+            "note": "Calling `Dog(\"Rex\")` builds a new object and runs `__init__`, which stores `name` on it.",
+            "focus": [
+              "cls>make1",
+              "make1",
+              "make1>obj1",
+              "obj1"
+            ]
+          },
+          {
+            "note": "Each call makes a separate object with its own attributes.",
+            "focus": [
+              "cls>make2",
+              "make2",
+              "make2>obj2",
+              "obj2"
+            ]
+          },
+          {
+            "note": "`rex.bark()` runs the method with `self` set to `rex`, so it uses Rex's name.",
+            "focus": [
+              "meth",
+              "meth>obj1",
+              "obj1"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",

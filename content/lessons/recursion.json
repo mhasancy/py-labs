@@ -137,6 +137,126 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture the call stack",
+        "intro": "Each call waits for the one below it, then the answers come back up.",
+        "alt": "A call stack for fact(3). fact(3) calls fact(2), which calls fact(1). fact(1) is the base case and returns 1. Then fact(2) returns 2 * 1 = 2, and fact(3) returns 3 * 2 = 6.",
+        "boxes": [
+          {
+            "id": "c3",
+            "label": "fact(3)",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "c2",
+            "label": "fact(2)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "c1",
+            "label": "fact(1)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "r1",
+            "label": "1",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "r2",
+            "label": "2 * 1 = 2",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "r3",
+            "label": "3 * 2 = 6",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "c3",
+            "to": "c2",
+            "label": "calls"
+          },
+          {
+            "from": "c2",
+            "to": "c1",
+            "label": "calls"
+          },
+          {
+            "from": "c1",
+            "to": "r1",
+            "label": "base case"
+          },
+          {
+            "from": "r1",
+            "to": "r2",
+            "label": "returns"
+          },
+          {
+            "from": "r2",
+            "to": "r3",
+            "label": "returns"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`fact(3)` cannot answer yet: it needs `fact(2)` first, so it waits.",
+            "focus": [
+              "c3"
+            ]
+          },
+          {
+            "note": "`fact(2)` waits too and calls `fact(1)`. Each waiting call sits on the call stack.",
+            "focus": [
+              "c3>c2",
+              "c2"
+            ]
+          },
+          {
+            "note": "`fact(1)` is the base case. It returns 1 straight away, with no more calls.",
+            "focus": [
+              "c2>c1",
+              "c1",
+              "c1>r1",
+              "r1"
+            ]
+          },
+          {
+            "note": "Now `fact(2)` can finish: 2 times 1 is 2.",
+            "focus": [
+              "r1>r2",
+              "r2"
+            ]
+          },
+          {
+            "note": "Last, `fact(3)` finishes: 3 times 2 is 6. The stack is empty again.",
+            "focus": [
+              "r2>r3",
+              "r3"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",

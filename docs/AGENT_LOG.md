@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Diagrams for hard ideas (WI-6)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/diagrams` (stacked on `feat/visual-activities`, which also edits `lists.json`).
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-6: a `diagram` activity type (boxes, arrows, labels, steps) drawn as inline SVG in the design tokens, and one diagram in each of the guide's twelve candidate lessons.
+- **Task list:** types, validator and renderer (done); twelve diagrams (done: if-else, for-loop, while-break-continue, functions, recursion, variables-constants, lists, dictionaries, nested-data-structures, errors-exceptions, iterators-generators, oop-classes); geometry, validator and stepper tests (done); `CONTENT_SPEC.md` (done); record checks (done).
+- **Files changed:** `src/content/types.ts` (`DiagramActivity`), `script/content/activities.mjs` (`diagram` type and `DIAGRAM_LIMITS`), `src/components/lesson/activities/diagram.tsx` (new renderer), `src/components/lesson/activities/index.tsx` (wiring; the guide's `interactive.tsx` is this file in the repo), the twelve `content/lessons/*.json` (a "Picture it" activity after each anatomy), `content/CONTENT_SPEC.md`, `tests/diagram-activity.test.tsx` (new), `tests/lesson-body.test.tsx` (new test); this log and `TESTING_EVIDENCE.md`. Generated `src/content/` is rebuilt by `pnpm content`.
+- **Rationale:** boxes sit on a grid of at most three columns (most diagrams use two, so a 390px phone shows the labels near full size); arrows are straight from edge to edge, or routed along a side lane for loops back. Labels of arrows inside one row sit just under the gap, which is too narrow for text. Back, Next and the arrow keys light the parts each step names, and a status line reads each step aloud. The SVG has a title and the authored description, and "Read as text" shows the description and every arrow as a sentence. A test checks every authored diagram for labels on boxes, lines or other labels and lines through boxes they do not join.
+- **Risks:** the twelve pictures are my choices and wait on the owner's review; text width in the overlap test is an estimate (8.5 units a character), and the real look at 390px in both themes needs a browser pass.
+- **Rollback:** revert the branch's commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 diagrams addendum.
+
 ## 2026-12-12: A turtle or robot activity in every Foundations module (WI-5)
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/visual-activities`.
