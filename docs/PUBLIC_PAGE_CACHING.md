@@ -40,4 +40,6 @@ The owner chose to try caching on staging. The trial takes a fourth route that k
 
 ### Going live
 
-Not done. Production would need its own on/off switch (a Wrangler variable, with `cloudflare-env.d.ts` regenerated) and, on the custom domain, the Cache API as a second layer keyed by the deploy version. That waits for the owner's yes after the staging results.
+Done with the owner's yes on 2026-12-12, after his staging numbers: first load 263 ms, repeat loads 20 to 60 ms on staging, against 387 ms and 120 to 360 ms on the live site. `guestCacheEnabled` is now on for `https://pylabs.mahadi.net` as well as `*.workers.dev`; local development (http) stays off. Production uses the same memory store as the trial; the Cache API layer was not added, since the measured gain came from memory alone.
+
+To turn it off again, take `pylabs.mahadi.net` out of `PRODUCTION_HOSTS` in `src/lib/guest-html-cache.ts` and deploy.

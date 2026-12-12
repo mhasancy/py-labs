@@ -1,6 +1,7 @@
 /**
- * Staging-only trial: keep the HTML of public pages that a signed-out visitor
- * gets, so a repeat visit skips the Next render. See docs/PUBLIC_PAGE_CACHING.md.
+ * Keep the HTML of public pages that a signed-out visitor gets, so a repeat
+ * visit skips the Next render. Tried on staging first, then turned on for
+ * production with the owner's yes (2026-12-12). See docs/PUBLIC_PAGE_CACHING.md.
  *
  * Why a nonce rewrite: every page carries a per-request CSP nonce. A stored page
  * keeps the nonce it was rendered with, and every hit swaps it for a fresh one in
@@ -8,7 +9,7 @@
  * share a nonce. Only a page whose stored nonce is found in the body is kept.
  *
  * Why memory: the Workers Cache API does nothing on *.workers.dev, where staging
- * runs. The store lives in the isolate, is lost on every deploy (so a page never
+ * runs, and memory is what the staging numbers measured, so production uses it too. The store lives in the isolate, is lost on every deploy (so a page never
  * points at an older build's scripts) and is capped in entries and size.
  *
  * Import-safe from custom-worker.mjs: no "server-only", no Next imports.
@@ -42,12 +43,15 @@ export const GUEST_CACHE_MAX_ENTRIES = 48;
 export const GUEST_CACHE_MAX_BYTES = 600_000;
 const NONCE_PATTERN = /'nonce-([A-Za-z0-9+/=]{16,})'/;
 
-/** On only for the staging host. Production's app URL can never match, so it stays as it is. */
+/** Production's own host, where the owner said yes after the staging numbers (2026-12-12). */
+const PRODUCTION_HOSTS = new Set(["pylabs.mahadi.net"]);
+
+/** On for the staging host and for production. Local development (http) stays off. */
 export function guestCacheEnabled(appUrl: string | undefined): boolean {
   if (!appUrl) return false;
   try {
     const url = new URL(appUrl);
-    return url.protocol === "https:" && url.hostname.endsWith(".workers.dev");
+    return url.protocol === "https:" && (url.hostname.endsWith(".workers.dev") || PRODUCTION_HOSTS.has(url.hostname));
   } catch {
     return false;
   }

@@ -27,19 +27,22 @@ function rendered(body = `<html><script nonce="${NONCE}">a</script><script>self.
 }
 
 describe("guest page cache switch", () => {
-  it("is on only for a workers.dev app URL, so production stays as it is", () => {
+  it("is on for the staging and production app URLs only", () => {
     expect(guestCacheEnabled("https://pylabs-staging.mhasancy.workers.dev")).toBe(true);
-    expect(guestCacheEnabled("https://pylabs.mahadi.net")).toBe(false);
+    expect(guestCacheEnabled("https://pylabs.mahadi.net")).toBe(true);
+    expect(guestCacheEnabled("http://pylabs.mahadi.net")).toBe(false);
+    expect(guestCacheEnabled("https://other.mahadi.net")).toBe(false);
+    expect(guestCacheEnabled("http://localhost:3000")).toBe(false);
     expect(guestCacheEnabled("http://pylabs-staging.mhasancy.workers.dev")).toBe(false);
     expect(guestCacheEnabled("https://workers.dev.example.com")).toBe(false);
     expect(guestCacheEnabled(undefined)).toBe(false);
     expect(guestCacheEnabled("not a url")).toBe(false);
   });
-  it("keeps production's wrangler settings untouched and wires the worker behind the switch", () => {
+  it("is on for both wrangler environments and wires the worker behind the switch", () => {
     const worker = readFileSync("custom-worker.mjs", "utf8");
     expect(worker).toContain("if (guestCacheEnabled(env.NEXT_PUBLIC_APP_URL))");
     const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
-    expect(guestCacheEnabled(config.vars.NEXT_PUBLIC_APP_URL)).toBe(false);
+    expect(guestCacheEnabled(config.vars.NEXT_PUBLIC_APP_URL)).toBe(true);
     expect(guestCacheEnabled(config.env.staging.vars.NEXT_PUBLIC_APP_URL)).toBe(true);
   });
 });
