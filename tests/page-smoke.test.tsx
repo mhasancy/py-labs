@@ -606,6 +606,15 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.elements.some((props) => props.id === "module-exams")).toBe(true);
       expect(tree.elements.some((props) => props.id === "final-exams")).toBe(true);
     });
+
+    it("puts lesson quizzes first and final exams last", async () => {
+      asGuest();
+      const tree = await render(undefined);
+      const at = (id: string) => tree.elements.findIndex((props) => props.id === id);
+      expect(at("lesson-quizzes")).toBeGreaterThan(-1);
+      expect(at("lesson-quizzes")).toBeLessThan(at("module-exams"));
+      expect(at("module-exams")).toBeLessThan(at("final-exams"));
+    });
   });
 
   describe("/labs/[course]/[module]/[lesson]", () => {
