@@ -8,6 +8,7 @@ import { COURSES } from "@/content";
 import {
   BOARD_DEPTH,
   LEADERBOARD_TOP,
+  boardNames,
   boardStanding,
   closedSeasons,
   leaderboardSnapshot,
@@ -17,7 +18,7 @@ import {
   seasonXpForUser,
   xpForUser,
 } from "@/db/queries/analytics";
-import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
+import { ALL_TIME, leaderboardHref, leaderboardView, shortBoardName, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
 import { seasonLabel } from "@/lib/xp/seasons";
 
@@ -41,6 +42,7 @@ const utcDate = (ms: number) =>
 /** One board row, whatever the board: all-time rows also carry their activity columns. */
 type BoardRow = {
   userId: number;
+  /** The learner's public name, first name and last initial (src/lib/public-name.ts): never a username or full name. */
   name: string;
   xp: number;
   position: number;
@@ -63,14 +65,19 @@ type Board = {
 const releasedCourses = () => COURSES.filter((course) => course.released).map((course) => ({ id: course.id, name: course.name }));
 
 async function loadBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
-  const mark = <T extends { userId: number }>(row: T) => ({ ...row, isYou: row.userId === userId });
+  const board = await loadRankedBoard(view, userId, now, closedAt);
+  const names = await boardNames(board.rows.map((row) => row.userId));
+  return { ...board, rows: board.rows.map((row) => ({ ...row, name: names.get(row.userId) ?? "A learner" })) };
+}
+
+async function loadRankedBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
+  const mark = <T extends { userId: number }>(row: T) => ({ ...row, name: "", isYou: row.userId === userId });
 
   if (view.kind === "all-time") {
     const board = await leaderboardSnapshot(now);
     const rows: BoardRow[] = board.rows.map((row, index) =>
       mark({
         userId: row.userId,
-        name: row.name,
         xp: row.xp,
         position: index + 1,
         detail: `${plural(row.lessonsCompleted, "lesson")}, ${plural(row.exercisesPassed, "exercise")}`,
@@ -100,7 +107,7 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
   if (view.kind === "final") {
     const archive = await seasonArchiveBoard(boardKey, LEADERBOARD_TOP);
     const rows: BoardRow[] = archive.map((row) =>
-      mark({ userId: row.userId, name: row.name, xp: row.xp, position: row.position, detail: `Final rank #${row.position}` }),
+      mark({ userId: row.userId, xp: row.xp, position: row.position, detail: `Final rank #${row.position}` }),
     );
     const you = rows.find((row) => row.isYou);
     const [yourRank, yourXp] = userId
@@ -119,7 +126,6 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
   const rows: BoardRow[] = live.rows.map((row, index) =>
     mark({
       userId: row.userId,
-      name: row.name,
       xp: row.xp,
       position: index + 1,
       detail: `${plural(row.lessonsCompleted, "lesson")} this season`,
@@ -231,15 +237,18 @@ export default async function LeaderboardPage({
         ) : (
           <nav aria-label="Course boards" data-testid="leaderboard-courses" className="max-lg:order-2">
             <ul className="tabs">
-              {[{ id: null, name: "All courses" }, ...courses].map((course) => (
+              {[{ id: null, name: "All courses", short: "All" }, ...courses.map((course) => ({ ...course, short: shortBoardName(course.name) }))].map((course) => (
                 <li key={course.id ?? "all"}>
                   <Link
                     href={leaderboardHref({ season: pickedValue, courseId: course.id }, now)}
                     aria-current={course.id === view.courseId ? "page" : undefined}
+                    aria-label={course.name}
                     scroll={false}
                     className="tab"
                   >
-                    {course.name}
+                    {/* Full names wrap to a second line on a phone; the short ones fit one. */}
+                    <span className="sm:hidden">{course.short}</span>
+                    <span className="max-sm:hidden">{course.name}</span>
                   </Link>
                 </li>
               ))}

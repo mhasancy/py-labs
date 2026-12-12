@@ -23,7 +23,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
             </li>
           ) : null}
           <li>About {lesson.minutes} minutes</li>
-          <li>{(lesson.moduleNumber ?? 1) <= 3 ? "Beginner friendly" : "Builds on earlier lessons"}</li>
+          <li>{(lesson.beginner ?? (lesson.moduleNumber ?? 1) <= 3) ? "Beginner friendly" : "Builds on earlier lessons"}</li>
           <li>{lesson.quizCount}-question quiz at the end</li>
         </ul>
       }

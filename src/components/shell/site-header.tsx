@@ -11,15 +11,18 @@ import { LogOut, Menu, Search, X } from "lucide-react";
 import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
 import { NavXpBadge } from "@/components/nav-xp-badge";
+import { ReviewDueLink } from "@/components/review-due-link";
 import { SearchTypewriter } from "@/components/search-typewriter";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ButtonLink, buttonClass } from "@/components/ui";
 import { signOut } from "@/app/actions/sign-out";
 import { xpForUser } from "@/db/queries/analytics";
+import { countDueReviews } from "@/lib/assessment";
 import { isPlaceholderEmail } from "@/lib/recovery";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { ContinueLink } from "./continue-link";
 import { MobileMenu } from "./mobile-menu";
 import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
@@ -43,12 +46,12 @@ function DrawerSection({ title, items }: { title: string; items: readonly NavIte
 export async function SiteHeader() {
   const [user, theme] = await Promise.all([currentUser(), getTheme()]);
   let xp = 0;
+  let due = 0;
   if (user) {
-    try {
-      xp = await xpForUser(user.id);
-    } catch {
-      // The header still renders; the badge starts empty.
-    }
+    // Two indexed reads; either may fail without taking the header down.
+    const [xpRead, dueRead] = await Promise.allSettled([xpForUser(user.id), countDueReviews(user.id)]);
+    if (xpRead.status === "fulfilled") xp = xpRead.value;
+    if (dueRead.status === "fulfilled") due = dueRead.value;
   }
   const handle = user
     ? isPlaceholderEmail(user.email)
@@ -89,10 +92,12 @@ export async function SiteHeader() {
               <Search size={17} aria-hidden="true" />
             </Link>
 
+            <ContinueLink />
             <ThemeToggle initialTheme={theme} />
 
             {user ? (
               <>
+                <ReviewDueLink key={due} initialCount={due} />
                 <NavXpBadge key={xp} initialXp={xp} />
                 <ProfileMenu user={{ name: user.name, role: user.role, handle }} />
               </>

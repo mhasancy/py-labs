@@ -1,5 +1,529 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Guide covers every feature (local, partial)
+
+Run on `claude/pylabs-guide` in a cloud container without the project's packages installed, so the Vitest suite, lint and the full typecheck were not run here; they run in CI on the pull request. No browser was run, so the guide is not checked in either theme or on a phone by this run.
+
+| Command | Result |
+| --- | --- |
+| `tsc --noEmit` (strict) on `src/lib/guide/entries.ts` and its imports | Pass |
+| Route walk of `src/app` against the routes named in `entries.ts` (the coverage test's rule, in Python) | 58 page routes, 0 missing, 0 stale |
+
+## 2026-12-12 Leaderboard names instead of usernames (local)
+
+Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). No browser was run, and the e2e spec change was not executed.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | pass |
+| `pnpm lint --max-warnings=0` | pass |
+| `pnpm test` | 194 files, 1,887 tests passed |
+| `pnpm test:integration` | 21 files, 221 tests passed |
+| `pnpm test:security` | 33 files, 566 tests passed |
+| `pnpm docs:validate` | valid, 1 warning (unchanged) |
+
+## 2026-12-12 Class sharing and More menu (local)
+
+Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. Migration 0046 was applied only to in-memory SQLite in tests, never to a real D1 database. No browser was run, so the share dialog, notes dialog, class page and More menu are not checked in either theme or on a phone by this run.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 193 files, 1,884 tests |
+| `pnpm test:integration` | Pass: 21 files, 221 tests (includes the new `class-shares.test.ts`, 7 tests) |
+| `pnpm test:security` | Pass: 33 files, 566 tests |
+| `pnpm test:coverage:check` | Pass: 83.37% statements, 78.06% branches, 91.29% functions, 86.39% lines |
+| `pnpm docs:validate` | Pass (valid, 1 warning) |
+
+After the class picker moved to the themed Select: `pnpm typecheck` pass, `pnpm lint --max-warnings=0` pass, `pnpm test` pass (193 files, 1,884 tests). Not looked at in a browser.
+
+## 2026-12-12 Line numbers on static code blocks (local)
+
+Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. No browser was run here, so the look in both themes and on a phone is not checked by this run.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 192 files, 1,876 tests |
+| `pnpm test:coverage:check` | Pass: 84.11% statements, 78.68% branches, 91.8% functions, 87.22% lines |
+
+## 2026-12-12 Bangla removed from the combined branch (local)
+
+Run on `claude/pylabs-v6-integration` after reverting the #108 merge, in a cloud container (Node 24, CPython 3.13). Linux only; the owner's Windows run is separate.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass, no change to the committed bundle |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 192 files, 1,874 tests |
+| `pnpm test:coverage:check` | Pass: 84.11% statements, 78.65% branches, 91.8% functions, 87.22% lines |
+| `pnpm verify` | Pass: 420 Lab tasks, 551 quiz programs, 247 examples, 659 Try it blocks, 60 Fix the bug presets, 229 cheat sheet rows |
+
+## 2026-12-12 Combined branch for staging (local)
+
+Run on the branch `claude/pylabs-v6-integration` (the 33 guide pull requests merged into `main` 4ca16e6, plus the owner's choices) in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass: 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks, 171 reference entries, 229 cheat sheet rows |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 194 files, 1,883 tests |
+| `pnpm test:security` | Pass: 33 files, 566 tests |
+| `pnpm test:integration` | Pass: 20 files, 214 tests |
+| `pnpm test:coverage:check` | Pass: lines 87.22%; password module lines 100%, functions 100%, branches 97.29%, statements 98.21% |
+| `pnpm docs:validate` | Pass: openapi.yaml valid |
+| `pnpm verify` | Pass: 60 lessons meet the budget, 247 examples print their stated output, 659 Try it blocks run, 60 Fix the bug presets behave; 18 cheat sheets, 229 rows run |
+| `pnpm cf:types:check` | Pass |
+| `pnpm build:cf` | Pass |
+| `pnpm verify:bundle` | Pass: 2,235 files, no native addon, S3 client or R2 credential path |
+| `pnpm analyze:bundle` | Pass: Worker upload 18,264.11 KiB, gzip 4,247.21 KiB; emitted browser JavaScript 2,042,410 bytes, gzip 688,528 |
+| `pnpm test:worker` | Pass: 15 of 15 local workerd checks |
+
+The Step through outputs of `function-arguments` and `recursion` match their stated output in `tests/step-through.test.tsx`. The PNG icons are 192 by 192 and 512 by 512 (`tests/web-manifest.test.ts`).
+
+Follow-up after the term-button and drafts fixes: `pnpm typecheck` passed; `pnpm test` passed (194 files, 1,885 tests); with `BANGLA_DRAFTS=true`, `pnpm test` passed (194 files, 1,885 tests) and `pnpm verify` passed.
+
+Follow-up after the code block fix: `pnpm test` for python-code, flashcard and quiz files passed (5 files, 46 tests); `pnpm typecheck` and `pnpm lint --max-warnings=0` passed.
+
+Not run here: e2e, a11y, the browser passes, `pnpm audit:ui`, `pnpm audit:deps` and `pnpm scan:secrets` (CI runs the browser jobs on the pull request). Nothing was deployed and no remote database was touched; the staging deploy and its migrations 0041 to 0045 are the owner's run.
+
+## 2026-12-12 WI-10 content fixes (local)
+
+Run on the branch `fix/content-appendix-b` in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass: 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks |
+| `pnpm validate:lessons` | Pass: 60 lessons meet the budget; 247 examples print their stated output and 650 Try it blocks run |
+| `pnpm validate:quiz` | Pass: 551 programs in 364 quiz questions run as authored |
+| `pnpm test` | Pass: 145 files, 1,557 tests |
+| `pnpm verify` | Pass |
+| `pnpm docs:validate` | Pass, 1 warning (unchanged) |
+
+Not run here: `pnpm a11y`, `pnpm runner`, the Cloudflare build and worker tests, and the pinned secret scanner. No code changed in this pull request.
+## 2026-12-12 WI-4 Fix the bug moment (local)
+
+Run on the branch `feat/fix-the-bug-moment` in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass |
+| `pnpm validate:lessons` | Pass: 247 examples, 650 Try it blocks, and 60 Fix the bug presets that fail as written and pass when fixed |
+| `pnpm validate:quiz` | Pass: 551 programs in 364 quiz questions |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | Pass: 146 files, 1,566 tests; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | Pass: 31 files, 546 tests |
+| `pnpm verify`, `pnpm docs:validate` | Pass |
+
+Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests (so `verify-client-secrets.mjs` on a built bundle), `pnpm audit:deps`, the pinned secret scanner, and a Run in a real browser with Pyodide.
+## 2026-12-12 project lessons end with the whole program (WI-7, feat/project-full-programs, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed |
+| `pnpm validate:lessons` | Passed: 60 lessons meet the budget; 247 examples and 659 Try it blocks run on CPython (the 9 new blocks included) |
+| `pnpm validate:quiz` | 551 programs in 364 questions pass |
+| `pnpm exec vp test run tests/project-programs.test.ts` | 10 tests passed |
+| `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | 146 files, 1,567 tests passed; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | 31 files, 546 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Hand runs on CPython 3 with the sample input the intros give: guessing game with `10 15 5 12 18` finishes (the secret is random); tip splitter with `100 15 3` prints Bill 100.00, Tip 15.00, Total 115.00 and shares 38.34, 38.33, 38.33; to-do manager with `a, Buy milk, a, Call Sam, d, 1, s, q` shows `1. [x] Buy milk`, `2. [ ] Call Sam`, `1 left`, then `Bye`. The six other programs print their reports in an empty folder. Not run here: a real Pyodide run in the browser, e2e, a11y and visual passes.
+
+Follow-up (pathlib-files fix prints `as_posix()`): `pnpm validate:lessons` passed again (60 presets); `tests/content-pipeline.test.ts` and `tests/fix-the-bug.test.tsx` passed (21 tests). Linux only; the Windows failure it fixes was in the owner's run.
+
+## 2026-12-12 WI-1 runnable lesson code (local)
+
+Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed: 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks |
+| `pnpm validate:lessons` | Passed: 60 lessons meet the budget; 247 examples print their stated output; 650 Try it blocks run |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 145 files, 1,557 tests passed |
+| `pnpm test:security` | Passed |
+| `pnpm test:integration` | Passed |
+| `pnpm test:coverage:check` | Passed (statements 83.14%) |
+| `pnpm docs:validate` | Valid, 1 warning |
+| `pnpm verify` | Passed |
+
+Not run here: a11y, browser, runner, worker and bundle suites (CI runs them). Not deployed.
+
+CI follow-up (same day): `browser-checks` failed axe `scrollable-region-focusable` on the mobile `/courses/python-foundations/basics/first-program` page, light and dark, at `#syntax-reference > pre` (run 48933421844). After making that block a focusable region: `pnpm test tests/lesson-body.test.tsx` 16 passed, `pnpm typecheck` passed, `pnpm lint --max-warnings=0` passed, `tests/ui-rules.test.ts` and `tests/theme-tokens.test.ts` 34 passed. The axe pass itself was not run here (no local browser); CI reruns it.
+## 2026-12-12 WI-2 badge and streak moments (local)
+
+Branch `feat/badge-and-streak-moments` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0.
+
+| Command | Result |
+| --- | --- |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 1,562 tests passed; statements 83.2%, branches 77.51%, functions 90.78%, lines 86.35% |
+| `pnpm test:security` | 545 tests passed (includes `tests/lesson-xp.test.ts`, unchanged) |
+| `pnpm test:integration` | 190 tests passed (includes the new `tests/badge-streak-moments.test.ts`) |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: a11y, browser, worker and bundle suites (CI runs them). Not deployed.
+## 2026-12-12 Lesson header and wording fixes (local)
+
+Run on the branch `fix/lesson-ui-wording` in a cloud container (Node 24.24.0, pnpm 12.22.0).
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/lesson-body.test.tsx tests/routes.test.ts` | Pass: 2 files, 49 tests, including the new position and wording tests |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | Pass: 145 files, 1,558 tests; statements 83.16%, branches 77.46% |
+| `pnpm test:security` | Pass: 31 files, 547 tests |
+| `pnpm verify` | Pass |
+
+Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests, `pnpm audit:deps` and the pinned secret scanner.
+## 2026-12-12 arrange the lines, then line-by-line reveal (WI-21, feat/arrange-lines, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/lab-arrange.test.ts tests/stuck-help-render.test.tsx` | 2 files, 14 tests passed (every authored Lab task's shuffle checked; actions against real migrated SQLite). The first render-test run failed because the open dialog hides the page buttons from role queries; passed after querying inside the dialog |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 153 files, 1,632 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed; lines 86.75%, functions 91.17%, branches 77.91%, statements 83.62% |
+| `pnpm docs:validate` | Valid, 1 warning (the validator's telemetry host is blocked here) |
+| `pnpm verify` | Passed |
+
+Not run locally: the new e2e test in `tests/e2e/practice.spec.ts` and the existing quiz order-lines e2e (no Playwright browser here; CI runs them), `pnpm test:a11y`, `pnpm audit:ui`, `pnpm build:cf` and `pnpm test:worker`.
+
+## 2026-12-12 AI hints with Workers AI (WI-14, feat/free-ai-hints, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/ai-hint-prompt.test.ts tests/ai-budget.test.ts tests/ai-hint-action.test.ts tests/ai-hint-render.test.tsx` | 4 files, 37 tests passed (real migrated SQLite for the budget, cache and action; the Workers AI binding is a fake) |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm cf:types:check` | Passed |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | First run failed `tests/api-catalog.test.ts` (the new action was missing from `openapi.yaml`); after adding it and its API reference row, 151 files, 1,618 tests passed; statements 83.46%, branches 77.73% |
+
+Not run: no real Workers AI call, no staging deploy and no migration applied to any D1 database; `pnpm build:cf`, `pnpm test:worker`, e2e, a11y and `pnpm audit:ui` were not run locally.
+
+## 2026-12-12 error help when code fails (WI-11, feat/error-help, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/error-help.test.ts tests/error-help-render.test.tsx` | 2 files, 27 tests passed |
+| `pnpm typecheck` | Passed (first run failed on a missing `passed` prop in the new render test; passed after the fix) |
+| `pnpm lint` | Passed |
+| `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | First run failed `tests/ui-rules.test.ts` (`pl-6` is off the spacing scale in the new panel); after the fix 147 files, 1,581 tests passed; statements 83.22%, branches 77.53% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm verify` | Passed (lessons, labs, quiz, course plan, client graphs) |
+| `pnpm docs:validate` | Passed |
+
+Not run here: `pnpm audit:ui` (needs a built server), a11y and visual Playwright passes, `build:cf` and bundle checks, and a real Pyodide run in a browser. CI runs the browser passes.
+## 2026-12-12 diagrams for hard ideas (WI-6, feat/diagrams, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content`, `node script/validate-lessons.mjs` | Passed (60 lessons, 12 diagrams accepted by the validator) |
+| `pnpm exec vp test run tests/diagram-activity.test.tsx tests/lesson-body.test.tsx` | 7 and 16 tests passed; no authored diagram has a label on a box, a line or another label, or a line through a box it does not join |
+| `pnpm exec vp test run tests/theme-tokens.test.ts tests/ui-rules.test.ts` | 34 tests passed |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 146 files, 1,569 tests passed; statements 83.14%, branches 77.45%, functions 90.84%, lines 86.32% |
+| `pnpm test:security` | 31 files, 546 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed (docs:validate with its 1 existing warning) |
+
+Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, `pnpm audit:ui`, a real look at 390px and 1366px in both themes, `build:cf` and bundle checks. CI runs the browser passes it covers.
+
+## 2026-12-12 a turtle or robot activity in every Foundations module (WI-5, feat/visual-activities, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed (18 modules, 60 lessons) |
+| `pnpm exec vp test run tests/lesson-body.test.tsx tests/lesson-budget.test.ts` | 122 tests passed before the new describe, including every robot level solvable within `maxSteps`; 114 tests in `lesson-budget` after it |
+| `pnpm validate:lessons` | Passed |
+| `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | 145 files, 1,561 tests passed; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only play in a browser (the activity components are unchanged), `build:cf` and bundle checks. CI runs the browser passes.
+## 2026-12-12 WI-3a tappable reference terms (local, branch feat/glossary-terms)
+
+- `pnpm content` passed (60 lessons, 171 reference entries). 55 lessons carry a glossary of 130 terms; 59 sit in the concept text as term buttons, the other 71 are listed after the notes.
+- `tests/glossary-terms.test.ts` (8) and `tests/glossary-terms-render.test.tsx` (6, jsdom: open, second press closes, keyboard open, Escape returns focus, listed terms open) passed; `tests/lesson-body.test.tsx` passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm validate:lessons`, `pnpm verify`, `pnpm docs:validate` exit 0.
+- `pnpm test:coverage:check`: 147 files, 1568 tests passed; statements 83.14%, branches 77.45%. `pnpm test:security`: 31 files, 545 tests passed.
+- Not run here: `pnpm test:a11y`, `pnpm test:lighthouse`, `pnpm audit:ui` (need a built server or browsers), e2e and visual suites.
+## 2026-12-12 WI-12 Today's warm-up (local, branch feat/daily-warm-up)
+
+- `tests/warm-up.test.ts` (6: review first with minutes capped at the session size, unfinished lesson skipping the hero's lesson, flashcards deck link, retired lessons ignored, streak line), `tests/flashcard-initial-deck.test.tsx` (2, jsdom) and `tests/page-smoke.test.tsx` (deck parameter; no warm-up for a new learner) passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify` exit 0.
+- `pnpm test:coverage:check`: 147 files, 1563 tests passed; statements 83.21%, branches 77.56%. `pnpm test:security`: 31 files, 546 tests passed.
+- Not run here: dashboard e2e (`tests/e2e`), `pnpm test:a11y`, `pnpm audit:ui`.
+## 2026-12-12 WI-24 certificate to LinkedIn and share (feat/certificate-linkedin, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/linkedin-certificate.test.tsx` | First run failed (the certificate page test needed `server-only` mocked); after that, 9 tests passed: link fields, encoding, months 1 to 12, Share hidden without the API, preview only for valid certificates, page link with new tab and `noopener noreferrer` |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 148 files, 1,567 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.33%, functions 90.85%, branches 77.47%, statements 83.15% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed |
+
+Not run here: Playwright (no e2e reaches an issued certificate; the page test checks the link instead) and axe (CI).
+
+## 2026-12-12 feat/certificate-copy-link (local, WI-9a)
+
+- `pnpm exec vp test run tests/copy-certificate-link.test.tsx tests/certificate-share-link.test.tsx tests/page-smoke.test.tsx tests/ui-rules.test.ts`: 4 files, 112 tests passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify`, `pnpm docs:validate`: exit 0.
+- `pnpm test:coverage:check`: 147 files, 1558 tests passed; statements 83.14%, branches 77.45%.
+- `pnpm test:security`: 31 files, 545 tests passed.
+- Not run here: e2e, `test:a11y`, `audit:ui`, visual tests, a real browser clipboard check.
+## 2026-12-12 WI-15 flashcards that remember (feat/flashcards-remember, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/flashcard-piles.test.ts tests/flashcard-grade-action.test.ts tests/api-catalog.test.ts` | 3 files, 14 tests passed |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,565 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.43%, functions 90.88%, branches 77.61%, statements 83.26% |
+| `pnpm docs:validate` | Passed (1 existing warning) |
+| `pnpm verify` | Passed |
+
+Not run here: axe, e2e and browser passes (CI runs them on the PR).
+## 2026-12-12 WI-16 review count in the header (feat/review-due-link, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/review-due-count.test.ts tests/review-due-link.test.tsx` | 2 files, 9 tests passed (includes the query plan using `review_due_idx`) |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | First run failed `tests/ui-rules.test.ts` (`px-2.5` off the space scale in the new link); 147 files, 1,563 tests passed after the fix |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.38%, functions 90.9%, branches 77.46%, statements 83.2% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed (130 client component graphs) |
+
+Not run here: the new e2e test, axe, `pnpm audit:ui` at 1366x610 and 390x844 (no local browser; CI runs e2e and axe on the PR).
+## 2026-12-12 WI-18 search finds Labs and quizzes (feat/search-labs-quizzes, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | 420 Lab tasks written to `search-labs.json` |
+| `pnpm test tests/security/search-no-answers.test.ts` | First three runs failed while the test was being written (it flagged prompts that quote their own output and identifiers that the public lesson pages also show; the check now exempts only text a learner already sees). Final run: 4 tests passed |
+| `pnpm test tests/search-labs-quizzes.test.ts` | 3 tests passed |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,561 tests passed |
+| `pnpm test:security` | 32 files, 549 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.32%, functions 90.84%, branches 77.45%, statements 83.14% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed (129 client component graphs do not bundle the curriculum) |
+
+Not run here: the new e2e test and axe (CI runs them on the PR).
+## 2026-12-12 WI-25 download my notes (feat/notes-export, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/notes-markdown.test.ts tests/integration/notes-export.test.ts` | 2 files, 9 tests passed (guest 401, own two notes only, other learner isolated, 429 over budget) |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,563 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 15 files, 191 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.35%, functions 90.89%, branches 77.46%, statements 83.18% |
+| `pnpm docs:validate` | Passed (the one warning is on main too) |
+| `pnpm verify` | Passed |
+
+Not run here: the e2e download step and axe (CI runs them on the PR).
+## 2026-12-12 WI-26 reference links (local, branch feat/reference-links)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks, 171 reference entries, 229 cheat sheet rows; 90 of 171 entries list lessons, 192 inline links in lesson text, 3 in cheat sheet notes |
+| `pnpm test tests/reference-links.test.ts` | 1 file, 10 tests passed |
+| `pnpm test tests/content-pipeline.test.ts` | 1 file, 16 tests passed |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 149 files, 1,574 tests passed |
+| `pnpm test:security` | 31 files, 546 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed: statements 83.2, branches 77.49, functions 90.89, lines 86.35 |
+| `pnpm docs:validate` | Valid, 1 warning (also on main) |
+| `pnpm verify` | Passed |
+
+Follow-up (term buttons): `pnpm test tests/reference-links.test.ts`, 1 file, 11 tests passed.
+
+Not run here: the e2e test (for loop lesson links `range()`, entry lists the lesson), `pnpm audit:ui` and axe on the reference entry page; no browser is installed in this session. CI runs e2e.
+
+## 2026-12-12 WI-17 cheat sheets (local, branch feat/cheatsheets-complete)
+
+| Command | Result |
+| --- | --- |
+| `node script/validate-cheatsheets.mjs`, first run with the new sheets | 45 existing rows failed (names defined in an earlier row, files not created, one decorator line); all new rows passed |
+| `node script/validate-cheatsheets.mjs` after the row fixes | 18 sheets, 229 rows: every runnable row ran cleanly (Python 3.13.18) |
+| `pnpm content` | 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks, 171 reference entries, 229 cheat sheet rows |
+| `pnpm test tests/cheatsheet-validator.test.ts tests/cheatsheet-snippet.test.ts tests/copy-code-button.test.tsx` | 3 files, 9 tests passed |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 148 files, 1,563 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed: statements 86.35, branches 77.49, functions 90.89, lines 83.2 |
+| `pnpm docs:validate` | Valid, 1 warning (also on main) |
+| `pnpm verify` | Passed, including the new cheat sheet validator |
+
+Not run here: e2e (copy shows Copied, Open in Playground loads the row, unknown id opens the blank file), `pnpm audit:ui`, axe, and the `page.pdf()` print check; no browser is installed in this session. CI runs e2e.
+
+Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; axe `scrollable-region-focusable` on two rows): `pnpm test tests/python-code.test.tsx tests/ui-rules.test.ts tests/theme-tokens.test.ts` 57 passed; `pnpm typecheck` and `pnpm lint --max-warnings=0` passed. The phone checks themselves run in CI.
+## 2026-12-12 Public read-only code links (WI-19 step 2, local, branch feat/public-code-links)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 147 files, 1,564 tests passed (includes `tests/integration/public-code-links.test.ts`, 5 tests: create, guest open, revoke 404, ids never looked up, Python-only and 20 KB limits, 20-link limit, owner-only, quarantine, reports, cascade with the file, page `noindex`).
+- `pnpm test:security`: 31 files passed. `pnpm test:integration`: 15 files, 192 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.09%, branches 77.45%, functions 91%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: Playwright, axe and `pnpm audit:ui` on `/p/[id]` (left to CI and the owner). Migration 0042 was applied only to local test databases.
+
+## 2026-12-12 Share from the Playground (WI-19 step 1, local, branch feat/playground-share)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 146 files, 1,559 tests passed (includes `tests/playground-share.test.tsx`, 5 tests, and the new `listOwnFileShares` checks in `tests/critical-paths.test.ts`).
+- `pnpm test:security`: 31 files, 545 tests passed. `pnpm test:integration`: 14 files, 187 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.17%, branches 77.5%, functions 90.87%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: the new Playwright test in `tests/e2e/playground.spec.ts`, axe and `pnpm audit:ui` (left to CI and the owner).
+## 2026-12-12 Leaderboard privacy (WI-22, local, branch feat/leaderboard-privacy)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 147 files, 1,559 tests passed (includes `tests/integration/leaderboard-privacy.test.ts`, 3 tests: leave and rejoin the all-time and season boards, administrator hide wins both ways, handles and a username change, page shows no full names; and `tests/leaderboard-visibility-form.test.tsx`, 2 tests).
+- `pnpm test:security`: 31 files, 545 tests passed. `pnpm test:integration`: 15 files, 190 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.16%, branches 77.42%, functions 90.9%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: the changed Playwright test in `tests/e2e/learning.spec.ts`, axe and `pnpm audit:ui` on `/account` and `/leaderboard` (left to CI and the owner). Migration 0043 was applied only to local test databases.
+## 2026-12-12 streak freeze (WI-23, branch feat/streak-freeze, local)
+## 2026-12-12 class codes for teachers, WI-9b (local, branch feat/class-codes)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,568 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 15 files, 192 tests passed |
+| `pnpm test:coverage:check` | Gate passed (83.3% statements, 77.66% branches, 90.95% functions, 86.49% lines) |
+| `pnpm docs:validate` | Valid, 1 existing warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui` on the dashboard (CI runs the browser jobs). Migration 0044 was applied only to local test databases.
+## 2026-12-12 guest line on the lesson completion card (WI-2c, branch feat/guest-benefits, local)
+## 2026-12-12 one wording for the practice counts (C-14, branch fix/practice-counts, local)
+## 2026-12-12 offline reading of lessons already opened (WI-13 step 2, branch feat/offline-reading, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 148 files, 1,574 tests passed; 83.14% statements, 77.45% branches, 90.84% functions, 86.32% lines |
+| `pnpm test:security` | 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm docs:validate`, `pnpm verify` | Passed |
+| `pnpm build:cf`, `pnpm verify:bundle` | Passed; `.open-next/assets` contains `sw.js` and the `/sw.js` rule in `_headers` |
+| `pnpm test:worker` | Passed |
+| CI browser-checks, first run | Failed: Lighthouse best-practices on the lesson page 0.92 (budget 0.96). Cause: NextURL renames 127.0.0.1 to localhost, so the policy allowed `http://localhost:3210/sw.js` while the page registered `http://127.0.0.1:3210/sw.js`, and the browser refused it |
+| Fix check: `next build`, `next start -H 127.0.0.1`, `curl` | `worker-src http://127.0.0.1:3299/sw.js`; a malformed Host header falls back to the NextURL origin |
+| `pnpm test tests/security/headers.test.ts tests/offline-reading`, `pnpm test:security`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | 21 tests passed; 547 security tests passed; passed |
+
+Scope: the service worker logic runs in a Node `vm` sandbox with an in-memory Cache Storage and a mocked fetch (`tests/offline-reading.test.ts`). No browser ran it: real registration, offline navigation, cache eviction and page sizes are staging checks listed in `docs/OFFLINE_READING.md`. Playwright e2e and axe were left to CI.
+
+## 2026-12-12 installable app, web app manifest (WI-13 step 1, branch feat/installable-app, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 146 files, 1,556 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Gate passed |
+| `pnpm docs:validate`, `pnpm verify` | Passed (1 existing OpenAPI warning) |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui` on a lesson page (CI runs the browser jobs).
+| `pnpm test` | 145 files, 1,554 tests passed before the new test; the new test passed (2 tests) |
+| `pnpm test:security` | 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check`, `pnpm docs:validate`, `pnpm verify` | Passed |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui /` (CI runs the browser jobs; the owner reviews Home).
+| `pnpm test` | 146 files, 1,559 tests passed |
+| `pnpm test:security` | 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check`, `pnpm docs:validate`, `pnpm verify` | Passed |
+| `pnpm build:cf` | Passed; route list shows `/manifest.webmanifest` as static |
+
+Not run here: `pnpm test:lighthouse` (Installable), the Android install check on staging, e2e and axe. Nothing was deployed.
+## 2026-12-12 Bangla notes, WI-8 (local, branch feat/bangla-notes)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed; generated lessons carry no Bangla fields (drafts unchecked) |
+| `BANGLA_DRAFTS=true pnpm content` | Passed; `what-is-python` and `first-program` carry `bangla` with `draft: true` (output then rebuilt without the flag) |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,565 tests passed (new: `tests/bangla-notes.test.ts`, `tests/bangla-toggle.test.tsx`, 11 tests) |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed (statements 83.14%) |
+| `pnpm docs:validate` | Valid, 1 existing warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the browser jobs). The Bangla wording and the system font rendering need the owner's check on staging.
+| `pnpm test:security` | 32 files, 553 tests passed (includes `tests/security/class-access.test.ts`) |
+| `pnpm test:integration` | 15 files, 193 tests passed (includes `tests/integration/classes.test.ts` and the extended erasure test) |
+| `pnpm test:coverage:check` | Passed: lines 86.12%, functions 90.93%, branches 77.31%, statements 83% |
+| `pnpm docs:validate` | Valid, 1 warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the first three). Migration 0045 was applied only to local in-memory SQLite in tests, never to a real D1 database.
+## 2026-12-12 WI-20 step through (local, branch feat/step-through)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 146 files, 1,575 tests pass (includes `tests/step-through.test.tsx`, 20 tests; its tracer cases ran under local CPython 3.13).
+- `pnpm test:security`: 31 files, 546 tests pass. `pnpm test:integration`: 14 files, 187 tests pass.
+- `pnpm test:coverage:check`: pass (statements 83.3%, branches 77.75%, functions 90.96%, lines 86.48%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass (60 lessons meet the budget; 247 examples print their stated output on CPython).
+- The three flagged worked examples traced under CPython within the limits and printed their stated output.
+- Not run here: `tests/e2e/step-through.spec.ts` (@python, needs the runner), `pnpm test:runner`, `pnpm test:a11y`, `pnpm audit:ui`, the 390x844 check in a real browser.
+## 2026-12-12 weekly lesson count on Home, off by default (WI-9c, feat/weekly-count, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/db/queries/weekly-count.test.ts` | 6 tests passed: off unless the setting is a whole number of at least 1, sentence only at or above the minimum, seven UTC days summed on migrated SQLite, read session and ten-minute reuse, off in every `wrangler.jsonc` environment |
+| `pnpm cf:types`, `pnpm cf:types:check` | Types regenerated and up to date |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm exec vp test run tests/ui-rules.test.ts tests/theme-tokens.test.ts` | 34 tests passed |
+| `pnpm test:coverage:check` | 146 files, 1,560 tests passed; statements 83.19%, branches 77.56%, functions 90.88%, lines 86.36% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: Home in a browser with the setting on (both themes, 390px and 1366px), `pnpm audit:ui`, a11y and e2e Playwright passes, `build:cf` and bundle checks. The setting stays empty in staging and production; turning it on and the Home look wait on the owner.
+
+Second follow-up (the phone check still measured 447px, offenders were the row buttons): `pnpm test tests/cheatsheet-snippet.test.ts` passed, 5 tests; `pnpm exec tsc --noEmit` passed. The phone pass itself runs in CI.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

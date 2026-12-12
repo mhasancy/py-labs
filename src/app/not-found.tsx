@@ -1,6 +1,6 @@
 import Link from "@/components/link";
-import { Library } from "lucide-react";
-import { ButtonLink } from "@/components/ui";
+import { Library, Search } from "lucide-react";
+import { Button, ButtonLink, inputClass } from "@/components/ui";
 import { Pointer } from "@/components/run-it";
 
 /**
@@ -21,6 +21,18 @@ export default function NotFound() {
         <p className="mt-3 max-w-xl text-lede text-muted-foreground">
           The address may be outdated, or the page may have moved. You can pick a course or look something up instead.
         </p>
+        {/* A search box, as W3Schools and MDN give a lost reader (2026-12-12). */}
+        <form action="/search" role="search" className="mt-block max-w-xl" data-testid="not-found-search">
+          <label htmlFor="not-found-q" className="text-base font-semibold">
+            Search lessons
+          </label>
+          <div className="mt-2 flex gap-2">
+            <input id="not-found-q" name="q" type="search" autoComplete="off" className={inputClass} />
+            <Button type="submit" variant="outline" className="shrink-0">
+              <Search aria-hidden="true" /> Search
+            </Button>
+          </div>
+        </form>
         <div className="mt-block flex flex-wrap gap-2">
           <ButtonLink href="/courses" size="lg">
             <Pointer /> Browse courses

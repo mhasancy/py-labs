@@ -5,6 +5,8 @@ import { CodeCard } from "@/components/code";
 import { CodeWindow, PageHero, SectionHead } from "@/components/run-it";
 import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
+import { pathForLesson } from "@/lib/routes";
+import { referenceSeoTitle, seoDescription } from "@/lib/lesson-seo";
 
 export function generateStaticParams() {
   return REFERENCE.flatMap((group) =>
@@ -22,8 +24,8 @@ export async function generateMetadata({
   if (!found || found.group.category !== category)
     return { title: "Reference entry not found" };
   return {
-    title: `${found.entry.name} reference`,
-    description: found.entry.summary,
+    title: referenceSeoTitle(found.entry, found.group.category),
+    description: seoDescription(`${found.entry.summary} Syntax, parameters, return value and examples with output.`),
   };
 }
 
@@ -117,6 +119,24 @@ export default async function ReferenceEntryPage({
             <ul className="prose-lesson space-y-2 text-base">
               {entry.notes.map((note) => (
                 <li key={note} className="list-none" dangerouslySetInnerHTML={{ __html: note }} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {/* Built by the content pipeline from the code each lesson shows (WI-26). */}
+        {entry.usedIn?.length ? (
+          <section aria-labelledby="reference-used-in" className="space-y-4" data-testid="reference-used-in">
+            <h2 id="reference-used-in" className="text-title">
+              Used in these lessons
+            </h2>
+            <ul className="space-y-2 text-base">
+              {entry.usedIn.map((lesson) => (
+                <li key={lesson.lessonId}>
+                  <Link href={pathForLesson(lesson.lessonId)} className="text-link font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
+                    {lesson.title}
+                  </Link>
+                </li>
               ))}
             </ul>
           </section>

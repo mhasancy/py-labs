@@ -23,6 +23,7 @@ import {
   Expand,
   FileCode,
   FilePlus2,
+  Footprints,
   FolderOpen,
   HardDrive,
   Loader2,
@@ -52,16 +53,20 @@ import {
 import { RuntimeChip } from "@/components/code";
 import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
+import { StepThrough } from "@/components/step-through";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { DocumentSaveQueue } from "@/lib/document-save-queue";
 import { markDriveDirty } from "@/lib/drive-refresh";
 import { createOutputBatcher, type OutputBatcher } from "@/lib/output-batcher";
+import { cleanTurtleTraceback, splitTurtleOutput, usesTurtle, wrapTurtleSource, type TurtleDrawing } from "@/lib/turtle";
+import { TurtleCanvas } from "@/components/turtle-canvas";
 import {
   listPlaygroundFiles,
   loadPlaygroundFile,
   savePlaygroundFile,
 } from "@/app/actions/playground";
 import { ClientDate } from "@/components/client-date";
+import { PlaygroundShare } from "@/components/playground-share";
 
 const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nprint("Hello, PyLabs!")\n\nname = "Ada"\nage = 10\n\nprint(f"{name} is {age} years old.")\nprint(f"Next year, {name} will be {age + 1}.")\n`;
 
@@ -79,6 +84,8 @@ function formatByteSize(bytes: number): string {
 export type PlaygroundClientProps = {
   user?: { id: number; name: string; email: string } | null;
   initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean } | null;
+  /** A cheat sheet row opened with `?snippet=cs:<module>:<n>`: a new, unsaved file. */
+  initialSnippet?: { name: string; code: string } | null;
 };
 
 /** Marks the line an error names, as lessons do, and takes the last mark off. */
@@ -95,14 +102,15 @@ function markErrorLine(editor: CmEditor | null, mark: { current: CmLineHandle | 
   editor.scrollIntoView?.({ line: line - 1, ch: 0 }, 40);
 }
 
-export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
+export function PlaygroundClient({ user, initialFile, initialSnippet }: PlaygroundClientProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<CmEditor | null>(null);
   const errorMarkRef = useRef<CmLineHandle | null>(null);
-  const initialCode = initialFile?.code ?? START;
+  const initialCode = initialFile?.code ?? initialSnippet?.code ?? START;
+  const initialName = initialFile?.name ?? initialSnippet?.name ?? "main.py";
   const sourceRef = useRef(initialCode);
   const lastSavedCode = useRef(initialCode);
-  const lastSavedName = useRef(initialFile?.name ?? "main.py");
+  const lastSavedName = useRef(initialName);
   const [saveQueue] = useState(() => new DocumentSaveQueue());
   const fileLoadGeneration = useRef(0);
   const promptRef = useRef<HTMLInputElement>(null);
@@ -120,9 +128,14 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const [ready, setReady] = useState(false);
   const [source, setSource] = useState(initialCode);
   const [output, setOutput] = useState("");
+  // The drawing of the last run that used turtle (lib/turtle.ts).
+  const [drawing, setDrawing] = useState<TurtleDrawing | null>(null);
   const [showPreviousOutput, setShowPreviousOutput] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Step through (WI-20): the source being stepped, and whether it is still recording.
+  const [stepSource, setStepSource] = useState<string | null>(null);
+  const [stepBusy, setStepBusy] = useState(false);
   const [started, setStarted] = useState(false);
   const [stopped, setStopped] = useState(false);
   /** Set while a run is parked on an input() the learner has not answered. */
@@ -144,13 +157,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const fileIdentity = useRef({
     id: initialFile?.readOnly ? null : initialFile?.id ?? null,
     version: initialFile?.version ?? 1,
-    name: initialFile?.name ?? "main.py",
+    name: initialName,
   });
   const [sharedSource, setSharedSource] = useState(initialFile?.readOnly ?? false);
-  const [filename, setFilename] = useState<string>(initialFile?.name ?? "main.py");
+  const [filename, setFilename] = useState<string>(initialName);
   const [editingFilename, setEditingFilename] = useState(false);
   const [filenameInput, setFilenameInput] = useState<string>(
-    initialFile?.name ?? "main.py",
+    initialName,
   );
   const [saveStatus, setSaveStatus] = useState<
     "saved" | "saving" | "unsaved" | "error"
@@ -252,11 +265,15 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     const generation = ++runGenerationRef.current;
     activeRunRef.current = controller;
     const isCurrent = () => runGenerationRef.current === generation && activeRunRef.current === controller;
+    // A Run closes the step view, which stops any recording still under way.
+    setStepSource(null);
     const frozenSource = sourceRef.current;
+    // A program that imports turtle runs with a stand-in that reports its drawing.
+    const turtle = usesTurtle(frozenSource);
     const stream = createOutputBatcher((snapshot) => {
       if (!isCurrent()) return;
       setShowPreviousOutput(false);
-      setOutput(snapshot);
+      setOutput(turtle ? splitTurtleOutput(snapshot).text : snapshot);
     });
     outputBatchRef.current = stream;
     // A Run sends no request to the app (owner, 2026-12-09): the Run log was the
@@ -281,7 +298,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     setShowPreviousOutput(!isPythonPrepared());
     followOutputRef.current = true;
     try {
-      const result = await runPython(frozenSource, {
+      const result = await runPython(turtle ? wrapTurtleSource(frozenSource) : frozenSource, {
         interactive: true,
         signal: controller.signal,
         onStarted: () => {
@@ -307,25 +324,30 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       stream.flush();
       setStopped(result.cancelled === true);
       setShowPreviousOutput(false);
+      const split = turtle ? splitTurtleOutput(result.output) : { text: result.output, drawing: null };
+      const printed = split.text;
+      const error = turtle ? cleanTurtleTraceback(result.error) : result.error;
+      setDrawing(split.drawing);
       if (result.inputUnavailable) {
         setFailed(false);
         setOutput(
-          `${result.output ? `${result.output.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
+          `${printed ? `${printed.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
         );
       } else {
         setFailed(!result.ok && !result.cancelled);
         markErrorLine(editorRef.current, errorMarkRef, result.ok || result.cancelled ? null : result.errorLine);
         setOutput(
           result.ok
-            ? result.output || "(no output)"
-            : `${result.output}${result.error}`,
+            ? printed || (split.drawing ? "(nothing printed, see the drawing below)" : "(no output)")
+            : `${printed}${error}`,
         );
       }
       settled = !result.cancelled;
     } catch {
       if (!isCurrent()) return;
-      const streamedOutput = stream.snapshot();
+      const streamedOutput = turtle ? splitTurtleOutput(stream.snapshot()).text : stream.snapshot();
       stream.flush();
+      setDrawing(null);
       setShowPreviousOutput(false);
       setFailed(true);
       setOutput(`${streamedOutput}${streamedOutput && !streamedOutput.endsWith("\n") ? "\n" : ""}Python could not complete this run. Check the runner connection and try again.`);
@@ -445,6 +467,22 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
       });
     },
     [user, saveQueue],
+  );
+
+  /** Saves for Share: the file as saved, or null when the save did not go through (WI-19). */
+  const saveForShare = useCallback(
+    async (customFilename?: string) => {
+      const before = fileIdentity.current;
+      await executeSave(customFilename ? { customFilename } : undefined);
+      const after = fileIdentity.current;
+      // A successful save replaces the identity; a duplicate name or an error leaves it.
+      return after !== before && after.id !== null ? { id: after.id, name: after.name } : null;
+    },
+    [executeSave],
+  );
+  const shareFileState = useCallback(
+    () => ({ id: fileIdentity.current.id, name: fileIdentity.current.name, dirty: sourceRef.current !== lastSavedCode.current }),
+    [],
   );
 
   const executeSaveRef = useRef(executeSave);
@@ -694,6 +732,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     setSaveMessage("Loaded from Drive");
     load(file.code);
     setOutput("");
+    setDrawing(null);
     setDriveModalOpen(false);
     setLoadingDriveFiles(false);
   };
@@ -711,6 +750,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
     setSaveMessage(null);
     load(START);
     setOutput("");
+    setDrawing(null);
     setDriveModalOpen(false);
     setLoadingDriveFiles(false);
   };
@@ -1016,12 +1056,16 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
               </ButtonLink>
             )}
 
+            {/* Share: saves when needed, then the Files share dialog for this file. */}
+            {user ? <PlaygroundShare fileState={shareFileState} save={saveForShare} disabled={saveStatus === "saving"} /> : null}
+
             <Button
               size="sm"
               variant="ghost"
               onClick={() => {
                 load(START);
                 setOutput("");
+                setDrawing(null);
               }}
               title="Reset to starter code"
               aria-label="Reset to starter code"
@@ -1045,8 +1089,19 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             <div className="ml-auto flex min-w-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
             <Button
               size="sm"
+              variant="ghost"
+              onClick={() => setStepSource(sourceRef.current)}
+              disabled={busy || stepBusy}
+              type="button"
+              title="Run once and watch each line, with its variables"
+              data-testid="button-step-through"
+            >
+              <Footprints size={14} aria-hidden="true" /> Step through
+            </Button>
+            <Button
+              size="sm"
               onClick={run}
-              disabled={busy}
+              disabled={busy || stepBusy}
               // Busy, it still says what is happening, so it keeps its contrast.
               className="w-24 disabled:opacity-100"
               type="button"
@@ -1175,6 +1230,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 variant="ghost"
                 onClick={() => {
                   setOutput("");
+                  setDrawing(null);
                   setFailed(false);
                   setStopped(false);
                   setPrompt(null);
@@ -1190,7 +1246,11 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             </div>
           </div>
 
-          <div ref={terminalRef} className={`flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none] ${prompt ? "cursor-text" : ""}`} data-testid="terminal-scroll"
+          {stepSource !== null ? (
+            <StepThrough source={stepSource} onClose={() => setStepSource(null)} onBusyChange={setStepBusy} />
+          ) : null}
+          {/* The terminal stays mounted while stepping; it is only hidden. */}
+          <div ref={terminalRef} className={`flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none] ${prompt ? "cursor-text" : ""} ${stepSource !== null ? "hidden" : ""}`} data-testid="terminal-scroll"
             onScroll={(event) => {
               const terminal = event.currentTarget;
               followOutputRef.current = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight <= 24;
@@ -1246,6 +1306,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
                 />
               ) : null}
             </pre>
+            {drawing && (!busy || showPreviousOutput) ? <TurtleCanvas drawing={drawing} /> : null}
 
             {prompt ? (
               <form
@@ -1265,7 +1326,7 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
             {inputError && <p id="playground-input-error" role="alert" className="px-4 pb-3 text-xs text-danger-text">{inputError}</p>}
           </div>
 
-          <p className="m-0 flex h-12 shrink-0 items-center border-t border-border px-4 py-1.5 text-xs text-muted-foreground" data-testid="terminal-help">
+          <p className={`m-0 h-12 shrink-0 items-center border-t border-border px-4 py-1.5 text-xs text-muted-foreground ${stepSource !== null ? "hidden" : "flex"}`} data-testid="terminal-help">
             {prompt ? "Type a value and press Enter to continue. Stop cancels this run."
               : "Output appears here. Code edits apply to your next run."}
           </p>

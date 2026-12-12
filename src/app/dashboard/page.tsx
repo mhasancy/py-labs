@@ -7,11 +7,11 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { pathForLesson, pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Award, NotebookPen, Trophy } from "lucide-react";
+import { Award, NotebookPen, Snowflake, Trophy, Users } from "lucide-react";
 import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
-import { COURSES, STATS, courseModules, getLesson, getModule } from "@/content";
+import { COURSES, STATS, courseModules, getLesson, getModule, moduleForLesson } from "@/content";
 import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
 import { CERTIFICATES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
@@ -21,13 +21,16 @@ import {
   boardStanding,
   dailyGoalProgress,
   progressSnapshot,
+  streakDetailsFor,
 } from "@/db/queries/analytics";
+import { freezeReadyText, weekdayName } from "@/lib/streak";
 import { LevelMeter } from "@/components/xp/level-meter";
 import { levelForXp } from "@/lib/xp/levels";
 import { currentSeason } from "@/lib/xp/seasons";
 import { reviewStats } from "@/db/queries/learning";
 import { linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { currentUser, signInPath } from "@/lib/session";
+import { chooseWarmUp, streakLine, warmUpText } from "@/lib/warm-up";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -43,18 +46,35 @@ function targetLabel(scope: string, targetId: string) {
     : (getLesson(targetId)?.title ?? targetId);
 }
 
+/** Streak freezes (WI-23): what one covered, then how many are ready. */
+function StreakHint({ freezes, coveredDay }: { freezes: number; coveredDay: string | null }) {
+  const ready = freezeReadyText(freezes);
+  if (!coveredDay && !ready) return <>Consecutive active days</>;
+  return (
+    <span className="flex flex-col gap-0.5" data-testid="streak-freeze">
+      {coveredDay ? <span>Your streak freeze covered {weekdayName(coveredDay)}.</span> : null}
+      {ready ? (
+        <span className="inline-flex items-center gap-1">
+          <Snowflake aria-hidden="true" className="size-3.5 shrink-0 text-info-text" /> {ready}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/dashboard"));
 
   const season = currentSeason();
-  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions] = await Promise.all([
+  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails] = await Promise.all([
     progressSnapshot(user.id),
     boardStanding(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id, user.dailyGoal),
     reviewStats(user.id),
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
+    streakDetailsFor(user.id),
   ]);
   const noRecoveryYet = !providers.includes("google") && !(PHONE_RECOVERY_ENABLED && user.phoneVerifiedAt) && securityQuestions.length < 2;
   const completedLessons = Object.values(progress.lessons).filter(
@@ -105,12 +125,23 @@ export default async function DashboardPage() {
           ? `${seasonStanding.toTop.toLocaleString()} XP to reach the top ${BOARD_DEPTH}`
           : "Earn XP this season to rank",
     },
-    { label: "Current streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}`, hint: "Consecutive active days" },
+    { label: "Current streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}`, hint: <StreakHint freezes={streakDetails.freezes} coveredDay={streakDetails.coveredDay} /> },
     { label: "Lessons complete", value: `${completedLessons}/${STATS.lessons}` },
     { label: "Practice completed", value: `${passedExercises}/${STATS.exercises}` },
     { label: "Quiz accuracy", value: `${quizAccuracy}%`, hint: "Best score for each quiz" },
   ];
   const certificateReady = finalPassed && !nextLesson;
+  const warmUp = chooseWarmUp({
+    due: reviews.due,
+    lessons: progress.lessons,
+    nextLessonId: nextLesson?.id,
+    lessonInfo: (id) => {
+      const lesson = getLesson(id);
+      const unit = moduleForLesson(id);
+      return lesson && unit ? { title: lesson.title, href: pathForLesson(id), moduleId: unit.id, moduleTitle: unit.title } : undefined;
+    },
+  });
+  const warmUpAction = warmUp.kind === "review" ? "Start review" : warmUp.kind === "lesson" ? "Resume lesson" : "Open flashcards";
   // Someone who has done nothing yet is not welcomed back, and has nothing to continue.
   const isNew = progress.xp === 0 && Object.keys(progress.lessons).length === 0 && Object.keys(progress.quizzes).length === 0;
 
@@ -132,6 +163,9 @@ export default async function DashboardPage() {
               </ButtonLink>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm" data-testid="link-header-leaderboard">
                 <Trophy aria-hidden="true" /> Season board
+              </ButtonLink>
+              <ButtonLink href="/classes" variant="ghost" size="sm" data-testid="link-header-classes">
+                <Users aria-hidden="true" /> Classes
               </ButtonLink>
             </div>
           </div>
@@ -212,6 +246,21 @@ export default async function DashboardPage() {
       </section>
 
       <section className="grid gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
+        {/* One short thing to do today. A learner with nothing yet is pointed at the first lesson above instead. */}
+        {isNew ? null : (
+          <article className="border-t-2 border-foreground pt-4 md:col-span-2 lg:col-span-3" data-testid="card-warm-up" data-kind={warmUp.kind}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-column gap-y-2">
+              <div className="min-w-0">
+                <h2 className="text-subtitle">Today’s warm-up</h2>
+                <p className="text-base">{warmUpText(warmUp)}</p>
+                <p className="text-sm text-muted-foreground" data-testid="text-warm-up-streak">{streakLine(progress.streak)}</p>
+              </div>
+              <ButtonLink href={warmUp.href} variant="outline" className="shrink-0">
+                <Pointer className="text-primary-text" /> {warmUpAction}
+              </ButtonLink>
+            </div>
+          </article>
+        )}
         <article className="border-t-2 border-foreground pt-4" data-testid="card-daily-goal">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-subtitle">Daily goal</h2>

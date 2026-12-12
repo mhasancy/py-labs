@@ -31,6 +31,7 @@ const LITERAL_ALLOWED = new Set([
   "components/shell/whatsapp-mark.tsx", // WhatsApp brand mark
   "app/global-error.tsx", // renders without the stylesheet; light values inline
   "app/layout.tsx", // <meta name="theme-color">: --background, light and dark
+  "app/manifest.ts", // web app manifest: --background, light (cannot read CSS variables)
 ]);
 
 const UTIL = "(?:bg|text|border(?:-[trblxyse])?|ring|from|to|via|fill|stroke|outline|decoration|divide|caret|placeholder)";

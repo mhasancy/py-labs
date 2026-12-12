@@ -99,6 +99,18 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       expect(existsSync(resolve(publicDir, "icon.svg"))).toBe(true);
     });
 
+    it("serves the offline-reading service worker from static assets, so it costs no Worker CPU (WI-13 step 2)", async () => {
+      const { existsSync, readFileSync } = await import("node:fs");
+      const { resolve } = await import("node:path");
+      const publicDir = resolve(process.cwd(), "public");
+      // Workers static assets answer files in public/ before the Worker runs.
+      expect(existsSync(resolve(publicDir, "sw.js"))).toBe(true);
+      expect(isScannerPath("/sw.js")).toBe(false);
+      expect(isScannerPath("/service-worker.js")).toBe(true);
+      const headers = readFileSync(resolve(publicDir, "_headers"), "utf8");
+      expect(headers).toMatch(/\/sw\.js\n  Cache-Control: no-cache\n  Content-Security-Policy: default-src 'self'/);
+    });
+
     it("redirects legacy auth aliases (/login, /sign-in, /register, /forgot-password, /reset-password) at the edge in <0.5ms", async () => {
       const { middleware } = await import("@/middleware");
       const { NextRequest } = await import("next/server");

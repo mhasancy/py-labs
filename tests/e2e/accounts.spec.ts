@@ -74,7 +74,7 @@ test("a new ID needs only a username, a name and a password", async ({
   // The desktop top level collapses into the mobile menu below lg; signed in,
   // the menu also carries the profile pages.
   if ((page.viewportSize()?.width ?? 0) >= 1024) {
-    for (const testId of ["link-courses", "link-lab", "link-quizzes", "link-leaderboard", "link-playground"]) {
+    for (const testId of ["link-courses", "link-lab", "link-quizzes", "link-playground"]) {
       await expect(page.getByTestId(testId)).toBeVisible();
     }
   } else {

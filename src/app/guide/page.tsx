@@ -3,11 +3,12 @@ import { headers } from "next/headers";
 import { GuideClient } from "@/components/guide-client";
 import { FAQ_ITEMS } from "@/lib/faq";
 import { docsFacts } from "@/lib/docs-facts";
+import { guideLimits } from "@/lib/guide/limits";
 
 export const metadata: Metadata = {
   title: "Guide: how to use PyLabs",
   description:
-    "Guide to PyLabs: Python courses, in-browser playground, Drive file saving, Lab practice, quizzes and exams, XP seasons, certificates, and shortcuts.",
+    "How to use every PyLabs feature, step by step: lessons, the Lab, the playground, your Drive and notes, quizzes, classes, XP and certificates.",
   keywords: [
     "Python documentation",
     "PyLabs guide",
@@ -44,7 +45,7 @@ export default async function GuidePage() {
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <GuideClient facts={docsFacts()} faq={FAQ_ITEMS} />
+      <GuideClient facts={docsFacts()} faq={FAQ_ITEMS} limits={guideLimits()} />
     </>
   );
 }

@@ -1,8 +1,8 @@
 // OpenNext currently treats Node Proxy as experimental. This Web-API-only middleware
 // uses the supported Edge middleware adapter; application routes remain Node runtime.
 import { NextRequest, NextResponse } from "next/server";
-import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
-import { isNoIndexPath } from "@/lib/seo";
+import { contentSecurityPolicy, pageOrigin, webAnalyticsToken } from "@/lib/security-headers";
+import { isNoIndexUrl } from "@/lib/seo";
 import { aliasRedirect } from "@/lib/canonical-host";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { SESSION_COOKIE, SESSION_RENEWED_COOKIE, sessionRenewalCookies } from "@/lib/session-cookie";
@@ -25,7 +25,7 @@ export function middleware(request: NextRequest) {
     development: process.env.NODE_ENV !== "production",
     localRunnerAllowed: process.env.ALLOW_LOCAL_DATABASE === "true" && !("WebSocketPair" in globalThis),
     runnerUrl: process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL,
-    appOrigin: request.nextUrl.origin,
+    appOrigin: pageOrigin(request.nextUrl.protocol, request.headers.get("host"), request.nextUrl.origin),
     embedOrigins: ["/playground", "/reference", "/cheatsheets"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
       ? process.env.PUBLIC_EMBED_ORIGINS : undefined,
     webAnalytics: Boolean(webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN)),
@@ -46,7 +46,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   // robots.txt disallows these paths from crawling, but a disallow alone does
   // not remove URLs from the index; an explicit noindex does.
-  if (isNoIndexPath(request.nextUrl.pathname)) {
+  if (isNoIndexUrl(request.nextUrl.pathname, request.nextUrl.search)) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   // Keep an active learner signed in: send the sign-in cookie again with a
@@ -68,3 +68,4 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: ["/((?!_next/static|_next/image|api/curriculum/|api/files/upload|favicon.ico|favicon.svg|icon.svg|apple-icon.svg).*)"],
 };
+

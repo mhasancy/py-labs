@@ -11,7 +11,7 @@ import {
 import { PrivacyContact } from "@/components/privacy-contact";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | PyLabs",
+  title: "Terms and Conditions",
   description:
     "PyLabs Terms of Service and Conditions: educational guidelines, code ownership, fair use, and platform safety rules.",
 };
@@ -40,7 +40,7 @@ export default function TermsPage() {
       <LegalHero
         id="terms-title"
         title="Terms and Conditions"
-        updated="November 28, 2026"
+        updated="December 12, 2026"
         lede="Clear, fair, and learner-first rules for using the PyLabs interactive platform."
         sections={SECTIONS}
       />
@@ -80,7 +80,11 @@ export default function TermsPage() {
             <p>We strongly advise setting up at least one recovery channel (security questions or Google OAuth) to avoid losing access to your learning progress. SMS phone recovery is paused.</p>
           </LegalBox>
           <LegalBox title="Profile names and fair play">
-            <p>Your display name appears on your profile, leaderboards and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
+            <p>Your display name appears on your profile and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
+          </LegalBox>
+          <LegalBox title="Classes">
+            <p>Any signed-in learner can make a class and share its code. Share a code only with your own learners, and use what a class shows you only to support their learning. A class is not an agreement with a school or an institution, and PyLabs does not check who makes one.</p>
+            <p>Teachers and learners in a class can share their own files, Playground programs and notes with it. Share only your own work, and only what you are happy for everyone in the class to see. Do not share anything that breaks these terms; the teacher can remove any shared item.</p>
           </LegalBox>
         </div>
       </LegalSection>
@@ -95,6 +99,9 @@ export default function TermsPage() {
           </LegalBox>
           <LegalBox title="Execution timeouts and local copies">
             <p>Programs have a 5-second active execution budget, a 120-second wait for each input, and a 300-second limit for the whole program. Suspended tabs or browser memory pressure may interrupt sessions; always keep offline copies of critical scripts.</p>
+          </LegalBox>
+          <LegalBox title="AI hints">
+            <p>When AI hints are switched on, a Lab task can give a short hint written by an AI model. AI hints can be wrong, never earn XP and are limited each day. If one does not help, use the written hints or the solution.</p>
           </LegalBox>
         </div>
       </LegalSection>
@@ -114,7 +121,7 @@ export default function TermsPage() {
             <p>You may not store or share malware, pirated code, copyrighted assets without authorization, or unlawful material. Abusive accounts may be throttled or suspended.</p>
           </LegalBox>
           <LegalBox title="Moderation and sharing" tag={{ label: "Report system" }}>
-            <p>Shared files open in read-only mode for named recipients. Recipients can report inappropriate content; administrators may quarantine files or revoke sharing privileges upon review.</p>
+            <p>Shared files open in read-only mode for named recipients. You may also make a public link to one of your own Python files; anyone with that link can read it, so share only code you wrote or may share, with no passwords, keys or other people&apos;s personal details in it. Recipients and readers can report inappropriate content; administrators may quarantine files, turn off public links or revoke sharing privileges upon review.</p>
           </LegalBox>
         </div>
       </LegalSection>
@@ -131,7 +138,7 @@ export default function TermsPage() {
             <p>Seasons run January to April, May to August and September to December (UTC). When a season ends, its final standings are archived and do not change afterwards.</p>
           </LegalBox>
           <LegalBox title="Public leaderboards">
-            <p>Season and all-time leaderboards are public and show your display name, XP and rank. You can ask the operator to exclude your account from every board.</p>
+            <p>Season and all-time leaderboards are public and show your first name and last initial (from your display name), XP and rank, never your username or full name. You can leave every board yourself from your account page, or ask the operator to exclude your account.</p>
           </LegalBox>
           <LegalBox title="No manipulation">
             <p>Duplicate accounts, scripted answers or any other attempt to inflate XP or rank are prohibited. The operator may exclude such accounts from leaderboards or suspend them.</p>

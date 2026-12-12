@@ -5,14 +5,20 @@
  * the shared exercise editor (predict mode for "Predict, then run"); trace
  * tasks use the table. Saves go through `submitExercise` / `checkLabTrace`
  * under the task's `lab:<lessonId>:<taskId>` id. Practice only, no XP.
+ * A visitor without an account can write and check every task too: the
+ * server checks without saving (`checkLabTaskAsGuest`) and this browser
+ * keeps the ticks (`src/lib/guest-practice.ts`).
  */
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CheckDraw } from "@/components/motion";
 import { motionPaused } from "@/components/motion/preferences";
-import { submitExercise } from "@/app/actions/learn";
+import { checkLabTaskAsGuest, submitExercise } from "@/app/actions/learn";
+import { emitBadgeEarned } from "@/components/xp-toast";
 import { ExerciseCard, type ServerVerdict } from "@/components/code";
+import { offersArrange } from "@/lib/lab-tasks";
 import { Badge } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
+import { readGuestPractice, rememberGuestPass } from "@/lib/guest-practice";
 import type { ClientLabTask } from "@/lib/exercise-projection";
 import { LAB_KIND_INFO, type LabTaskKind } from "@/lib/lab-tasks";
 import { TraceTask } from "./trace-task";
@@ -45,11 +51,18 @@ export function LessonLab({
       mounted.current = false;
     };
   }, []);
+  // A visitor's earlier passes live only in this browser.
+  useEffect(() => {
+    if (signedIn) return;
+    const stored = readGuestPractice();
+    if (stored.length) setLocalPassed((current) => ({ ...Object.fromEntries(stored.map((id) => [id, true])), ...current }));
+  }, [signedIn]);
   // Fresh server progress from a navigation refresh is applied without remounting editors.
   const isPassed = (task: ClientLabTask) => Boolean(initialPassed[task.progressId] || localPassed[task.progressId]);
   const markPassed = (task: ClientLabTask) => {
     setLocalPassed((current) => ({ ...current, [task.progressId]: true }));
-    markLearningDirty();
+    if (signedIn) markLearningDirty();
+    else rememberGuestPass(task.progressId);
   };
   const passedCount = tasks.filter(isPassed).length;
 
@@ -59,14 +72,14 @@ export function LessonLab({
       aria-labelledby="lesson-lab-tasks"
       data-testid="lesson-lab"
     >
-      <TaskRail tasks={tasks} isPassed={isPassed} signedIn={signedIn} />
+      <TaskRail tasks={tasks} isPassed={isPassed} />
       <div className="min-w-0 lg:col-span-9">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="lesson-lab-tasks" className="text-title">
           Tasks
         </h2>
         <p className="text-base tabular-nums text-muted-foreground">
-          {signedIn ? `${passedCount}/${tasks.length} done` : `${tasks.length} tasks`}
+          {passedCount}/{tasks.length} done
         </p>
       </div>
       {note ? (
@@ -110,10 +123,30 @@ export function LessonLab({
                 passed={isPassed(task)}
                 initialStatus={initialStatuses[task.progressId]}
                 signedIn={signedIn}
+                guestRuns
                 predict={task.kind === "predict"}
+                stuckHelp={offersArrange(task.kind)}
                 badge={<LabKindBadge kind={task.kind} />}
                 onResult={async (result): Promise<ServerVerdict | void> => {
-                  if (!signedIn) return;
+                  if (!signedIn) {
+                    // A run the browser failed is not a pass anywhere; only a
+                    // browser pass needs the server's word (rules, predictions).
+                    if (!result.passed) return;
+                    const guest = await checkLabTaskAsGuest({
+                      lessonId: task.progressId,
+                      code: result.code,
+                      reportedOutput: result.reportedOutput,
+                      ...(result.prediction !== undefined ? { prediction: result.prediction } : {}),
+                    });
+                    if (!mounted.current) return;
+                    if (!guest.ok) {
+                      setNote(guest.message ?? "The task could not be checked. Please retry.");
+                      return;
+                    }
+                    setNote(null);
+                    if (guest.data.passed && !result.solutionViewed) markPassed(task);
+                    return guest.data.verdict;
+                  }
                   const response = await submitExercise({
                     lessonId: task.progressId,
                     code: result.code,
@@ -128,6 +161,7 @@ export function LessonLab({
                     return;
                   }
                   setNote(null);
+                  emitBadgeEarned(response.data.newAchievements);
                   if (response.data.passed && !result.solutionViewed) markPassed(task);
                   return response.data.verdict;
                 }}
@@ -149,11 +183,9 @@ export function LessonLab({
 function TaskRail({
   tasks,
   isPassed,
-  signedIn,
 }: {
   tasks: ClientLabTask[];
   isPassed: (task: ClientLabTask) => boolean;
-  signedIn: boolean;
 }) {
   const [active, setActive] = useState(1);
   useEffect(() => {
@@ -186,7 +218,7 @@ function TaskRail({
         <ol className="grid border-b border-border-subtle max-lg:sm:grid-cols-2 max-lg:sm:gap-x-column">
           {tasks.map((task, index) => {
             const number = index + 1;
-            const passed = signedIn && isPassed(task);
+            const passed = isPassed(task);
             return (
               <li key={task.progressId} className="border-t border-border-subtle">
                 <a

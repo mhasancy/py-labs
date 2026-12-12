@@ -143,6 +143,109 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a call and a return",
+        "intro": "Where Python goes when it calls a function, and how it comes back.",
+        "alt": "A call diagram: the line x = add(2, 3) jumps into the function, where a = 2 and b = 3. The body, return a + b, sends 5 back to the call, so x = 5. Then the next line, print(x), runs.",
+        "boxes": [
+          {
+            "id": "call",
+            "label": "x = add(2, 3)",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "params",
+            "label": "a = 2, b = 3",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "body",
+            "label": "return a + b",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "back",
+            "label": "x = 5",
+            "col": 0,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "next",
+            "label": "print(x)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "call",
+            "to": "params",
+            "label": "call"
+          },
+          {
+            "from": "params",
+            "to": "body"
+          },
+          {
+            "from": "body",
+            "to": "back",
+            "label": "5 comes back"
+          },
+          {
+            "from": "back",
+            "to": "next"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Python reaches `add(2, 3)` and pauses this line until the call is done.",
+            "focus": [
+              "call"
+            ]
+          },
+          {
+            "note": "It jumps into the function. The parameters get the arguments: `a` is 2 and `b` is 3.",
+            "focus": [
+              "call>params",
+              "params"
+            ]
+          },
+          {
+            "note": "The body runs. `return a + b` works out 5 and ends the function.",
+            "focus": [
+              "params>body",
+              "body"
+            ]
+          },
+          {
+            "note": "The return value comes back to where the call was, so `x` names 5. The names `a` and `b` are gone.",
+            "focus": [
+              "body>back",
+              "back"
+            ]
+          },
+          {
+            "note": "The program carries on from the line after the call.",
+            "focus": [
+              "back>next",
+              "next"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
@@ -190,7 +293,9 @@
             "about": "The call comes before the function exists. Run it and read Python's message.",
             "code": "say_hi()\n\ndef say_hi():\n    print(\"Hi\")",
             "task": "Press Run, read the last line of the red message, then move the call so it works.",
-            "tip": "Python runs top to bottom. A function can only be called after its `def` line has run."
+            "tip": "Python runs top to bottom. A function can only be called after its `def` line has run.",
+            "expect": "Hi",
+            "fixed": "def say_hi():\n    print(\"Hi\")\n\nsay_hi()"
           }
         ]
       },
@@ -368,6 +473,7 @@
     "worked_examples": [
       {
         "title": "A reusable price calculator",
+        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Write a function that takes a price and a discount percentage and returns the final price rounded to 2 places. Use it for three items and a basket total.",
         "solution": "def discounted(price, percent):\n    \"\"\"Return price after taking off percent per cent, rounded to 2 places.\"\"\"\n    return round(price * (100 - percent) / 100, 2)\n\nshoes = discounted(60, 25)\ncoat = discounted(120, 10)\nhat = discounted(15, 0)\nprint(shoes, coat, hat)\nprint(\"Basket:\", round(shoes + coat + hat, 2))\n",

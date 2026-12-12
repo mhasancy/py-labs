@@ -1,13 +1,33 @@
 import type { Metadata } from "next";
+import Link from "@/components/link";
+import { pathForLesson } from "@/lib/routes";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
+import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
+import { readPublicCode } from "@/lib/public-link-read";
 
-export const metadata: Metadata = {
-  title: "Python playground",
-  description:
-    "Write and run Python in your browser: code on the left, output on the right, resizable panes, and fullscreen.",
-};
+type PlaygroundSearch = { fileId?: string; snippet?: string | string[]; link?: string };
+
+const TITLE = "Free online Python compiler and playground";
+const DESCRIPTION =
+  "Write and run Python 3 online for free, right in your browser: no install, no sign-up to run code, input() support, and saving to your own Drive.";
+
+/**
+ * The blank Playground is indexable. Opened with a saved file, a cheat sheet
+ * snippet or a public code link it shows one learner's code, so it carries
+ * noindex, matching the middleware's X-Robots-Tag (isNoIndexUrl).
+ */
+export async function generateMetadata({ searchParams }: { searchParams?: Promise<PlaygroundSearch> }): Promise<Metadata> {
+  const params = searchParams ? await searchParams : undefined;
+  const opened = Boolean(params && (params.fileId || params.snippet || params.link));
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    openGraph: { title: TITLE, description: DESCRIPTION, url: "/playground" },
+    ...(opened ? { robots: { index: false, follow: false } } : {}),
+  };
+}
 
 /** The keys the playground answers to (`playground-client.tsx`); shown, never bound here. */
 const KEYS: { keys: string[]; does: string }[] = [
@@ -20,7 +40,7 @@ const KEYS: { keys: string[]; does: string }[] = [
 export default async function PlaygroundPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ fileId?: string }>;
+  searchParams?: Promise<PlaygroundSearch>;
 }) {
   const user = await currentUser();
   const params = searchParams ? await searchParams : undefined;
@@ -31,6 +51,15 @@ export default async function PlaygroundPage({
     const result = await loadPlaygroundFile(rawFileId);
     if (result.ok) initialFile = { id: result.fileId, name: result.filename, code: result.code, version: result.version, readOnly: result.readOnly };
   }
+  // "Open a copy" from a public code link (WI-19): the code arrives as a
+  // read-only original, so Save makes the reader's own copy and never touches
+  // the owner's file. Guests can read and run it; saving needs sign-in.
+  if (!initialFile && params?.link) {
+    const shared = await readPublicCode(params.link);
+    if (shared.status === "ok") initialFile = { id: shared.link.fileId, name: shared.link.fileName, code: shared.code, version: 1, readOnly: true };
+  }
+  // A cheat sheet row, looked up by id; an unknown id opens the usual blank file.
+  const initialSnippet = initialFile ? null : cheatSheetSnippet(params?.snippet);
 
   return (
     <div className="bench-wide">
@@ -40,6 +69,7 @@ export default async function PlaygroundPage({
       <PlaygroundClient
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
+        initialSnippet={initialSnippet}
       />
       <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <p className="text-sm text-muted-foreground">
@@ -60,6 +90,28 @@ export default async function PlaygroundPage({
           ))}
         </ul>
       </div>
+      {/* Plain words for people who searched "online Python compiler": what this is and what it can do. */}
+      <section aria-labelledby="playground-about" className="mt-section measure space-y-3" data-testid="playground-about">
+        <h2 id="playground-about" className="text-item font-semibold">
+          A free online Python compiler
+        </h2>
+        <p className="text-base text-muted-foreground">
+          The Playground runs real Python 3 inside your browser tab, so nothing needs installing and your code never waits for a
+          server. It works on a laptop, a tablet or a shared school computer.
+        </p>
+        <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
+          <li>Type on the left and press Run. Output, error messages and input() questions appear on the right.</li>
+          <li>The standard library is there, including math, random, datetime, json, re and collections.</li>
+          <li>Running code needs no account. Sign in free to save programs to your Drive and share them with a link or a class.</li>
+        </ul>
+        <p className="text-base text-muted-foreground">
+          New to Python?{" "}
+          <Link href={pathForLesson("what-is-python")} className="text-link">
+            Start with the first lesson
+          </Link>
+          , then come back here to try your own ideas.
+        </p>
+      </section>
     </div>
   );
 }

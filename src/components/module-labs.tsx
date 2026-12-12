@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
 import { Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
+import { emitBadgeEarned } from "@/components/xp-toast";
 import { ExerciseCard } from "@/components/code";
 import { ButtonLink } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
@@ -166,6 +167,7 @@ export function ExerciseCollection({
             // The exercise result already labels self-reported practice. Avoid
             // inserting a success banner above every editor in this collection.
             if (save === saveSequence.current) setNote(null);
+            emitBadgeEarned(response.data.newAchievements);
             setPassed((previous) => ({
               ...previous,
               [item.progressId]: Boolean(

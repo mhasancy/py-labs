@@ -78,7 +78,7 @@ export function ProfileNameForm({
 
       <Field
         label="Display name"
-        hint="4–30 characters. Shown on your profile, leaderboards and certificates."
+        hint="4–30 characters. Shown on your profile and certificates. Leaderboards show your first name and last initial."
       >
         <div className="grid gap-x-column gap-y-3 sm:grid-cols-2">
           <Input

@@ -8,12 +8,16 @@ import { searchContent, type SearchResult } from "@/content";
 
 export const metadata: Metadata = {
   title: "Search",
-  description: "Search PyLabs lessons, reference entries and cheat sheets.",
+  description: "Search PyLabs lessons, Labs, quizzes, reference entries and cheat sheets.",
+  // Matches the middleware's X-Robots-Tag (NOINDEX_PATH_PREFIXES), so the two signals agree.
+  robots: { index: false, follow: false },
 };
 
 type SearchParams = Promise<{ q?: string | string[] }>;
 const LABELS = {
   lesson: "Lessons",
+  lab: "Labs",
+  quiz: "Quizzes",
   reference: "Reference",
   cheatsheet: "Cheat sheets",
 } as const;
@@ -74,7 +78,7 @@ export default async function SearchPage({
       </section>
 
       {!query ? (
-        <EmptyState title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, reference entries and cheat sheets are searched together." />
+        <EmptyState title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, Labs, quizzes, reference entries and cheat sheets are searched together." />
       ) : null}
 
       {query && results.length === 0 ? (
@@ -90,7 +94,7 @@ export default async function SearchPage({
             <span className="font-semibold tabular-nums text-foreground">{results.length}</span> result
             {results.length === 1 ? "" : "s"} for “{query}”
           </h2>
-          {(["lesson", "reference", "cheatsheet"] as const).map((kind) => {
+          {(["lesson", "lab", "quiz", "reference", "cheatsheet"] as const).map((kind) => {
             const matches = groups.get(kind) ?? [];
             return matches.length ? (
               <section key={kind} aria-labelledby={`search-${kind}`} className="grid gap-x-16 gap-y-2 lg:grid-cols-[12rem_minmax(0,1fr)]">

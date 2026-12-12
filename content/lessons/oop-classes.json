@@ -142,6 +142,121 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a class and its objects",
+        "intro": "One blueprint, as many objects as you make.",
+        "alt": "The class Dog is a blueprint. rex = Dog(\"Rex\") makes a new object with name = \"Rex\", and ben = Dog(\"Ben\") makes a separate object with name = \"Ben\". rex.bark() runs the method with self set to rex.",
+        "boxes": [
+          {
+            "id": "cls",
+            "label": "class Dog",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "make1",
+            "label": "rex = Dog(\"Rex\")",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "make2",
+            "label": "ben = Dog(\"Ben\")",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "obj1",
+            "label": "name = \"Rex\"",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "obj2",
+            "label": "name = \"Ben\"",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "meth",
+            "label": "rex.bark()",
+            "col": 0,
+            "row": 3,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "cls",
+            "to": "make1",
+            "label": "blueprint"
+          },
+          {
+            "from": "cls",
+            "to": "make2",
+            "label": "blueprint"
+          },
+          {
+            "from": "make1",
+            "to": "obj1",
+            "label": "new object"
+          },
+          {
+            "from": "make2",
+            "to": "obj2",
+            "label": "new object"
+          },
+          {
+            "from": "meth",
+            "to": "obj1",
+            "label": "self is rex"
+          }
+        ],
+        "steps": [
+          {
+            "note": "A class is a blueprint. Writing `class Dog` makes no dog yet.",
+            "focus": [
+              "cls"
+            ]
+          },
+          {
+            "note": "Calling `Dog(\"Rex\")` builds a new object and runs `__init__`, which stores `name` on it.",
+            "focus": [
+              "cls>make1",
+              "make1",
+              "make1>obj1",
+              "obj1"
+            ]
+          },
+          {
+            "note": "Each call makes a separate object with its own attributes.",
+            "focus": [
+              "cls>make2",
+              "make2",
+              "make2>obj2",
+              "obj2"
+            ]
+          },
+          {
+            "note": "`rex.bark()` runs the method with `self` set to `rex`, so it uses Rex's name.",
+            "focus": [
+              "meth",
+              "meth>obj1",
+              "obj1"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
@@ -189,7 +304,9 @@
             "about": "This makes a lamp and switches it on. Run it and read Python's message.",
             "code": "class Lamp:\n    def __init__(self):\n        self.on = False\n\n    def switch():\n        self.on = not self.on\n\nlamp = Lamp()\nlamp.switch()\nprint(lamp.on)",
             "task": "Press Run, read the last line of the red message, then fix the method's first line.",
-            "tip": "Python passes the object in as the first argument, so every method needs `self`: `def switch(self):`."
+            "tip": "Python passes the object in as the first argument, so every method needs `self`: `def switch(self):`.",
+            "expect": "True",
+            "fixed": "class Lamp:\n    def __init__(self):\n        self.on = False\n\n    def switch(self):\n        self.on = not self.on\n\nlamp = Lamp()\nlamp.switch()\nprint(lamp.on)"
           }
         ]
       },
@@ -362,7 +479,7 @@
         ]
       }
     ],
-    "concept_explanation": "## You have been using objects all along\n\nEvery value in Python is an **object**, and every object has a **type**, also called its **class**:\n\n```python\nprint(type(\"hello\"))      # <class 'str'>\nprint(type([1, 2]))       # <class 'list'>\nprint(\"hello\".upper())    # HELLO\n```\n\n`\"hello\"` is an object of class `str`. `upper` is a **method**: a function that belongs to the class and works on the object it is called on. The class `str` is the blueprint; each string is one object built from it. A **class** is the design, an **object** (or **instance**) is one thing made from that design.\n\n### Defining a class\n\nThe `class` statement creates a new type:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n```\n\nClass names use **CapitalisedWords** by convention. Inside the class body are function definitions, which become the class's methods.\n\n`__init__` (with two underscores on each side) is a special method that Python calls automatically whenever a new object is created. Its job is to set the object up. The next lesson looks at it in detail.\n\n### Creating objects\n\nCall the class like a function to create an object:\n\n```python\nrex = Dog(\"Rex\", 4)\nfido = Dog(\"Fido\", 9)\nprint(rex.describe())     # Rex is 4 years old\nprint(fido.name)          # Fido\n```\n\n`Dog(\"Rex\", 4)` creates a new, empty `Dog` object, then runs `__init__` with `self` set to that object, `name` set to `\"Rex\"` and `age` set to `4`. The lines `self.name = name` store the values **on the object**. These stored values are called **attributes**, and you read them with a dot: `rex.name`.\n\nEach object has its own attributes. `rex` and `fido` were made from the same class, but changing one does not affect the other:\n\n```python\nrex.age = 5\nprint(rex.age, fido.age)  # 5 9\n```\n\n### Methods and self\n\nA method is a function defined inside a class. Its first parameter, called `self` by convention, is the object the method was called on. When you write `rex.describe()`, Python passes `rex` in as `self` automatically, so inside the method `self.name` means `rex.name`. Called on `fido`, the same method reads `fido.name`.\n\nThat is why every method needs `self` as its first parameter, and why you never pass it yourself. `rex.describe()` is really shorthand for `Dog.describe(rex)`.\n\nMethods can also change the object:\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def click(self):\n        self.count += 1\n\n    def reset(self):\n        self.count = 0\n\nc = Counter()\nc.click()\nc.click()\nprint(c.count)            # 2\n```\n\nThe object remembers its state between calls. That is the big difference from a plain function, whose local variables vanish when it returns.\n\n### Data plus behaviour\n\nCompare a dictionary-based design with a class:\n\n```python\n# Dictionary version: the rules live elsewhere\naccount = {\"owner\": \"Ana\", \"balance\": 100}\ndef deposit(acc, amount):\n    acc[\"balance\"] += amount\n\n# Class version: the rules live with the data\nclass Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n```\n\nBoth work. The class version keeps the operations next to the data they change, gives the thing a name (`Account`) and makes typos such as `acc[\"balanse\"]` far less likely. With a class, everything you can do to an account is listed in one place.\n\n### Designing a class\n\nBefore writing a class, answer two questions in plain words. What does each object need to **remember**? Those become attributes, set in `__init__`. What should each object be able to **do**? Those become methods, named with verbs: `deposit`, `scan`, `is_square`. A method that answers a question usually returns a value; a method that changes the object usually returns nothing. If you find a method that does not use `self` at all, it may not belong in the class.\n\n### Checking types\n\n`type(obj)` gives an object's class, and `isinstance(obj, Class)` asks whether an object belongs to a class:\n\n```python\nprint(type(rex).__name__)        # Dog\nprint(isinstance(rex, Dog))      # True\nprint(isinstance(\"rex\", Dog))    # False\n```\n\n`isinstance` is usually the better question, because, as the inheritance lesson shows, it also understands families of classes, just as `except` did with exception families.\n\n### Two names, one object\n\nAssigning an object to another name does not copy it. Both names refer to the **same** object:\n\n```python\na = Counter()\nb = a\nb.click()\nprint(a.count)            # 1\n```\n\nThis is the same behaviour you saw with lists. To get a second, independent object, call the class again.\n\n### Printing objects\n\nPrinting an object of your own class shows something like `<__main__.Dog object at 0x7f3a...>`, with a memory address that changes every run. That is not very helpful. Until the next lesson shows how to fix it, print the attributes or a method's result instead, as in `print(rex.describe())`.",
+    "concept_explanation": "## You have been using objects all along\n\nEvery value in Python is an **object**, and every object has a **type**, also called its **class**:\n\n```python\nprint(type(\"hello\"))      # <class 'str'>\nprint(type([1, 2]))       # <class 'list'>\nprint(\"hello\".upper())    # HELLO\n```\n\n`\"hello\"` is an object of class `str`. `upper` is a **method**: a function that belongs to the class and works on the object it is called on. The class `str` is the blueprint; each string is one object built from it. A **class** is the design, an **object** (or **instance**) is one thing made from that design.\n\n### Defining a class\n\nThe `class` statement creates a new type:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n```\n\nClass names use **CapitalisedWords** by convention. Inside the class body are function definitions, which become the class's methods.\n\n`__init__` (with two underscores on each side) is a special method that Python calls automatically whenever a new object is created. Its job is to set the object up. The next lesson looks at it in detail.\n\n### Creating objects\n\nCall the class like a function to create an object:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n\nrex = Dog(\"Rex\", 4)\nfido = Dog(\"Fido\", 9)\nprint(rex.describe())     # Rex is 4 years old\nprint(fido.name)          # Fido\n```\n\n`Dog(\"Rex\", 4)` creates a new, empty `Dog` object, then runs `__init__` with `self` set to that object, `name` set to `\"Rex\"` and `age` set to `4`. The lines `self.name = name` store the values **on the object**. These stored values are called **attributes**, and you read them with a dot: `rex.name`.\n\nEach object has its own attributes. `rex` and `fido` were made from the same class, but changing one does not affect the other:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n\nrex = Dog(\"Rex\", 4)\nfido = Dog(\"Fido\", 9)\nrex.age = 5\nprint(rex.age, fido.age)  # 5 9\n```\n\n### Methods and self\n\nA method is a function defined inside a class. Its first parameter, called `self` by convention, is the object the method was called on. When you write `rex.describe()`, Python passes `rex` in as `self` automatically, so inside the method `self.name` means `rex.name`. Called on `fido`, the same method reads `fido.name`.\n\nThat is why every method needs `self` as its first parameter, and why you never pass it yourself. `rex.describe()` is really shorthand for `Dog.describe(rex)`.\n\nMethods can also change the object:\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def click(self):\n        self.count += 1\n\n    def reset(self):\n        self.count = 0\n\nc = Counter()\nc.click()\nc.click()\nprint(c.count)            # 2\n```\n\nThe object remembers its state between calls. That is the big difference from a plain function, whose local variables vanish when it returns.\n\n### Data plus behaviour\n\nCompare a dictionary-based design with a class:\n\n```python\n# Dictionary version: the rules live elsewhere\naccount = {\"owner\": \"Ana\", \"balance\": 100}\ndef deposit(acc, amount):\n    acc[\"balance\"] += amount\n\n# Class version: the rules live with the data\nclass Account:\n    def __init__(self, owner, balance):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n```\n\nBoth work. The class version keeps the operations next to the data they change, gives the thing a name (`Account`) and makes typos such as `acc[\"balanse\"]` far less likely. With a class, everything you can do to an account is listed in one place.\n\n### Designing a class\n\nBefore writing a class, answer two questions in plain words. What does each object need to **remember**? Those become attributes, set in `__init__`. What should each object be able to **do**? Those become methods, named with verbs: `deposit`, `scan`, `is_square`. A method that answers a question usually returns a value; a method that changes the object usually returns nothing. If you find a method that does not use `self` at all, it may not belong in the class.\n\n### Checking types\n\n`type(obj)` gives an object's class, and `isinstance(obj, Class)` asks whether an object belongs to a class:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def describe(self):\n        return f\"{self.name} is {self.age} years old\"\n\nrex = Dog(\"Rex\", 4)\nprint(type(rex).__name__)        # Dog\nprint(isinstance(rex, Dog))      # True\nprint(isinstance(\"rex\", Dog))    # False\n```\n\n`isinstance` is usually the better question, because, as the inheritance lesson shows, it also understands families of classes, just as `except` did with exception families.\n\n### Two names, one object\n\nAssigning an object to another name does not copy it. Both names refer to the **same** object:\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def click(self):\n        self.count += 1\n\na = Counter()\nb = a\nb.click()\nprint(a.count)            # 1\n```\n\nThis is the same behaviour you saw with lists. To get a second, independent object, call the class again.\n\n### Printing objects\n\nPrinting an object of your own class shows something like `<__main__.Dog object at 0x7f3a...>`, with a memory address that changes every run. That is not very helpful. Until the next lesson shows how to fix it, print the attributes or a method's result instead, as in `print(rex.describe())`.",
     "syntax_reference": "class Dog:                          # define a class\n    def __init__(self, name):       # runs on creation\n        self.name = name            # attribute on this object\n    def speak(self):                # method: self is the object\n        return self.name + \" says woof\"\n\nrex = Dog(\"Rex\")                    # create an instance\nrex.name                            # read an attribute\nrex.speak()                         # call a method\nisinstance(rex, Dog)                # True\n",
     "worked_examples": [
       {

@@ -103,6 +103,16 @@ afterAll(() => fixture.close());
 
 // Cold page imports pull in the whole curriculum.
 describe("page smoke renders", { timeout: 60_000 }, () => {
+  describe("not found", () => {
+    it("gives a lost reader a search box that goes to the search page", async () => {
+      const { default: NotFound } = await import("@/app/not-found");
+      const tree = inspect(NotFound());
+      expect(tree.elements.some((props) => props.action === "/search" && props.role === "search")).toBe(true);
+      expect(tree.elements.some((props) => props.name === "q" && props.id === "not-found-q")).toBe(true);
+      expect(tree.elements.some((props) => props.htmlFor === "not-found-q")).toBe(true);
+    });
+  });
+
   describe("/courses/[course]/[module]/[lesson]", () => {
     const render = async (id = "variables-constants") => {
       const { default: LessonPage } = await import("@/app/courses/[course]/[module]/[lesson]/page");
@@ -125,6 +135,65 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "kind", "initialSaved")).toBeUndefined();
       expect(find(tree, "lessonId", "moduleLessonIds")).toMatchObject({ signedIn: true });
       expect(find(tree, "noteKey", "label")).toMatchObject({ noteKey: "variables-constants" });
+    });
+
+    it("lists the module's lessons at the end and, on phones, behind a button at the top", async () => {
+      const { getLesson } = await import("@/content");
+      const { pathForLesson } = await import("@/lib/routes");
+      asGuest();
+      const tree = await render();
+      const lists = tree.elements.filter((props) => typeof props.testIdPrefix === "string");
+      expect(lists.map((props) => props.testIdPrefix).sort()).toEqual(["link-outline-lesson-", "link-outline-top-"]);
+      for (const list of lists) {
+        expect(list.currentId).toBe("variables-constants");
+        const lessons = list.lessons as { id: string }[];
+        expect(lessons.length).toBeGreaterThan(1);
+        expect(lessons.some((item) => item.id === "variables-constants")).toBe(true);
+      }
+      expect(tree.elements.some((props) => props["data-testid"] === "lesson-outline-toggle")).toBe(true);
+      // The lesson is remembered for the header's Continue link.
+      expect(tree.elements.some((props) => props.href === pathForLesson("variables-constants") && props.title === getLesson("variables-constants")!.title)).toBe(true);
+    });
+
+    it("marks the open lesson as the current page and ticks finished ones in the outline", async () => {
+      const { ModuleOutlineList } = await import("@/components/lesson/module-outline");
+      const tree = inspect(
+        ModuleOutlineList({
+          lessons: [
+            { id: "a", title: "First" },
+            { id: "b", title: "Second" },
+          ],
+          currentId: "b",
+          completed: new Set(["a"]),
+          testIdPrefix: "outline-",
+        }),
+      );
+      const links = tree.elements.filter((props) => String(props["data-testid"] ?? "").startsWith("outline-"));
+      expect(links.map((props) => props["aria-current"])).toEqual([undefined, "page"]);
+      expect(tree.text).toContain(", completed");
+    });
+
+    it("numbers the outline from the course-wide number the module page uses", async () => {
+      const { ModuleOutlineList } = await import("@/components/lesson/module-outline");
+      const { firstLessonNumber } = await import("@/lib/routes");
+      const { courseModules } = await import("@/content");
+      const [first, second] = courseModules("python-foundations-v1");
+      expect(firstLessonNumber("python-foundations-v1", first.id)).toBe(1);
+      expect(firstLessonNumber("python-foundations-v1", second.id)).toBe(first.lessons.length + 1);
+      const tree = inspect(
+        ModuleOutlineList({
+          lessons: [
+            { id: "a", title: "First" },
+            { id: "b", title: "Second" },
+          ],
+          currentId: "a",
+          completed: new Set(),
+          testIdPrefix: "outline-",
+          firstNumber: 10,
+        }),
+      );
+      expect(tree.text).toContain("10");
+      expect(tree.text).toContain("11");
     });
 
     it("keeps the quiz-completed lesson content-only", async () => {
@@ -369,6 +438,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(deck.decks.map((item) => item.id)).toEqual(MODULES.map((item) => item.id));
       for (const question of deck.decks.flatMap((item) => item.questions)) expect(question).not.toHaveProperty("answer");
     });
+
+    it("opens the deck a warm-up link names, and ignores an unknown one", async () => {
+      const { default: FlashcardsPage } = await import("@/app/flashcards/page");
+      const { MODULES } = await import("@/content");
+      asGuest();
+      const opened = find(inspect(await FlashcardsPage({ searchParams: Promise.resolve({ deck: MODULES[1].id }) })), "decks", "signedIn") as { initialDeckId?: string };
+      expect(opened.initialDeckId).toBe(MODULES[1].id);
+      const listed = find(inspect(await FlashcardsPage({ searchParams: Promise.resolve({ deck: ["a", "b"] }) })), "decks", "signedIn") as { initialDeckId?: string };
+      expect(listed.initialDeckId).toBeUndefined();
+    });
   });
 
   describe("/search (R5)", () => {
@@ -586,6 +665,25 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
         expect(tree.elements.some((props) => props.href === quizOf("first-program"))).toBe(true);
       }
     });
+
+    it("offers jump links to each part of the long hub page", async () => {
+      asGuest();
+      const tree = await render(undefined);
+      for (const href of ["#lesson-quizzes", "#module-exams", "#final-exams"]) {
+        expect(tree.elements.some((props) => props.href === href)).toBe(true);
+      }
+      expect(tree.elements.some((props) => props.id === "module-exams")).toBe(true);
+      expect(tree.elements.some((props) => props.id === "final-exams")).toBe(true);
+    });
+
+    it("puts lesson quizzes first and final exams last", async () => {
+      asGuest();
+      const tree = await render(undefined);
+      const at = (id: string) => tree.elements.findIndex((props) => props.id === id);
+      expect(at("lesson-quizzes")).toBeGreaterThan(-1);
+      expect(at("lesson-quizzes")).toBeLessThan(at("module-exams"));
+      expect(at("module-exams")).toBeLessThan(at("final-exams"));
+    });
   });
 
   describe("/labs/[course]/[module]/[lesson]", () => {
@@ -594,10 +692,10 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       return inspect(await LessonLabPage({ params: Promise.resolve(await lessonSegments(lessonId)) }));
     };
 
-    it("shows a guest the tasks behind a sign-in card, with no answers in the props", async () => {
+    it("lets a guest try the tasks, offers sign-in for progress, and puts no answers in the props", async () => {
       asGuest();
       const tree = await render("lists");
-      expect(tree.text).toContain("Sign in to use this Lab");
+      expect(tree.text).toContain("Try every task below without an account.");
       const lab = find(tree, "tasks", "signedIn") as { tasks: Record<string, unknown>[]; signedIn: boolean };
       expect(lab.signedIn).toBe(false);
       expect(lab.tasks.map((task) => task.kind)).toEqual(["predict", "write", "complete", "fix", "trace", "refactor", "challenge"]);
@@ -769,6 +867,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       // Learner 1 has done nothing yet, so nobody is welcomed back.
       expect(tree.text).toContain("Welcome,");
       expect(tree.text).toContain("Start your first lesson");
+      // A learner with nothing yet gets the first lesson, not a warm-up.
+      expect(tree.elements.some((props) => props["data-testid"] === "card-warm-up")).toBe(false);
       expect(tree.text).toContain("Season rank");
       expect(tree.elements.some((props) => props.href === "/xp" && props["data-testid"] === "dashboard-level")).toBe(true);
       for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-notes", "link-header-certificate", "link-header-leaderboard"]) {

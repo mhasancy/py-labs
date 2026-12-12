@@ -260,8 +260,9 @@ test("a review session shows every card it opened with", async ({
 
 test("marking a lesson complete saves immediately and earns XP once", async ({ page }) => {
   const name = "Completing Learner";
+  const username = uniqueUsername("complete");
   await page.clock.install();
-  await signUp(page, uniqueUsername("complete"), GOOD_PASSWORD, name);
+  await signUp(page, username, GOOD_PASSWORD, name);
   await page.goto(LESSON);
 
   const completion = page.getByTestId("lesson-completion-panel");
@@ -284,8 +285,11 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   const courseBoard = "/leaderboard?course=python-foundations-v1";
   const boardXp = async () => {
     await page.goto(courseBoard);
-    const entry = page.locator("tr, article").filter({ hasText: name });
+    // Boards show the first name and last initial, never the username or full name.
+    const entry = page.locator("tr, article").filter({ hasText: "Completing L." }).filter({ has: page.getByText("You", { exact: true }) });
     await expect(entry).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(name);
+    await expect(page.getByRole("main")).not.toContainText(username);
     return (await entry.textContent())?.match(/([\d,]+)\s*XP/)?.[1];
   };
   const earned = await boardXp();
@@ -294,6 +298,19 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   await expect(page.getByTestId("lesson-completion-panel")).toContainText("Lesson complete");
   await expect(page.getByTestId("button-complete")).toHaveCount(0);
   expect(await boardXp()).toBe(earned);
+
+  // "Show me on the leaderboard" off: the learner leaves the board at once.
+  await page.goto("/account");
+  const visibility = page.getByTestId("switch-leaderboard-visibility");
+  await expect(visibility).toHaveAttribute("aria-checked", "true");
+  await visibility.click();
+  await expect(page.getByTestId("text-leaderboard-visibility-status")).toContainText("You have left the leaderboard.");
+  await expect(visibility).toHaveAttribute("aria-checked", "false");
+  await page.goto(courseBoard);
+  const mine = () => page.locator("tr, article").filter({ hasText: "Completing L." }).filter({ has: page.getByText("You", { exact: true }) });
+  await expect(mine()).toHaveCount(0);
+  await page.reload();
+  await expect(mine()).toHaveCount(0);
 
   // The dashboard is the other place progress has to appear, or a learner has no
   // reason to believe the click did anything.
@@ -329,6 +346,11 @@ test("a note is saved against the lesson and found again in the notebook", async
 
   await page.goto("/notes");
   await expect(page.getByText(/sep changes what goes between/i)).toBeVisible();
+
+  // WI-25: the notebook downloads as one Markdown file.
+  const download = page.waitForEvent("download");
+  await page.getByTestId("link-download-notes").click();
+  expect((await download).suggestedFilename()).toMatch(/^pylabs-notes-\d{4}-\d{2}-\d{2}\.md$/);
 
   await page.getByTestId("input-note-search").fill("nothing like this");
   await expect(page.getByText(/sep changes what goes between/i)).toHaveCount(0);
@@ -386,6 +408,21 @@ test("the reference can be browsed from group to entry", async ({ page }) => {
   // An entry is only useful with its signature and an explanation, not just a
   // name.
   await expect(page.getByText("abs(num)", { exact: true })).toBeVisible();
+});
+
+test("a lesson links range() to its reference entry, and the entry lists the lesson", async ({ page }) => {
+  await page.goto(pagesOf("for-loop").read);
+  // The concept text sits under Notes when the lesson opens with activities.
+  const notes = page.getByTestId("concept-notes");
+  if (await notes.count()) await notes.locator("summary").click();
+  const link = page.locator('a.reference-link[href="/reference/builtin/builtin-range"]').first();
+  // Any call form: with glossary term buttons the first `range()` is a term, and a later mention links.
+  await expect(link).toHaveText(/^range\(.*\)$/);
+  await link.click();
+  await expect(page).toHaveURL(/\/reference\/builtin\/builtin-range$/);
+  const usedIn = page.getByTestId("reference-used-in");
+  await expect(usedIn.getByRole("heading", { name: "Used in these lessons" })).toBeVisible();
+  await expect(usedIn.getByRole("link", { name: "Definite Iteration & for Loops" })).toHaveAttribute("href", pagesOf("for-loop").read);
 });
 
 test("a module cheat sheet lists its sections", async ({ page }) => {

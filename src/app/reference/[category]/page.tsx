@@ -5,6 +5,7 @@ import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
 import { getReferenceGroup, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
+import { seoDescription } from "@/lib/lesson-seo";
 
 export function generateStaticParams() {
   return REFERENCE.map((group) => ({ category: group.category }));
@@ -18,7 +19,10 @@ export async function generateMetadata({
   const { category } = await params;
   const group = getReferenceGroup(category);
   if (!group) return { title: "Reference group not found" };
-  return { title: group.label, description: group.blurb };
+  return {
+    title: `Python ${group.label.toLowerCase()}: full list with examples`,
+    description: seoDescription(`${group.blurb} Every entry has its syntax, parameters and an example with output.`),
+  };
 }
 
 export default async function ReferenceGroupPage({

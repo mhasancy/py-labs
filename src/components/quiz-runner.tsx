@@ -13,7 +13,8 @@ import { Button, ButtonLink, Progress } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
-import { emitXpToast } from "@/components/xp-toast";
+import { emitBadgeEarned, emitXpToast } from "@/components/xp-toast";
+import { emitReviewCount } from "@/lib/review-events";
 import { assessmentXpRule } from "@/lib/xp/rules";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion, QuizResponse } from "@/lib/assessment-contract";
 
@@ -104,9 +105,11 @@ export function QuizRunner({
       }));
       if (response.ok) {
         setResult(response.data);
+        if (response.data.dueReviews !== null) emitReviewCount(response.data.dueReviews);
         if (response.data.xpEarned !== null && response.data.xpEarned !== 0) {
           emitXpToast(response.data.xpEarned, mode === "exam" ? "Exam completed" : "Quiz completed");
         }
+        emitBadgeEarned(response.data.newAchievements);
       } else setMessage(response.message);
     } catch {
       setMessage("Could not confirm your result in time. Press Finish again; this attempt is saved at most once.");
@@ -181,6 +184,12 @@ export function QuizRunner({
             <ButtonLink href={next.href} size="lg" data-testid="button-quiz-next">
               <Pointer /> {next.label}
             </ButtonLink>
+            {result.score < result.total ? (
+              // Missed questions are already queued for spaced review (WI-16); this is only the way there.
+              <ButtonLink href="/review" variant="outline" size="lg" data-testid="button-practise-review">
+                Practise these in review
+              </ButtonLink>
+            ) : null}
             <Button variant="outline" size="lg" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="h-4 w-4" />{busy ? "Preparing…" : `Retake ${noun}`}</Button>
           </div>
           <QuizReview questions={result.questions} answers={result.answers} />

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import { rawAll, rawBatch, rawGet, rawRun } from "@/db/client";
 import { xpImprovementStatement, xpKeys, type XpGuard } from "@/lib/xp/ledger";
@@ -201,6 +202,17 @@ export async function assessmentReviewStats(userId: number): Promise<{total:numb
     WHERE r.user_id=? AND r.question_id IS NOT NULL AND ${CURRENT_REVISION_SQL}`,stamp,MASTERED_BOX,stamp,userId,await currentRevisionMap());
   return row ?? {total:0,due:0,mastered:0,reviewsCleared:0,nextDueAt:null};
 }
+/**
+ * Due-card count for the header link (WI-16). The same filter as the "Due now"
+ * figure on /review, read through review_due_idx (user_id, due_at), so the
+ * header and the review page agree. Cached per render: the layout and a page
+ * that both ask run it once.
+ */
+export const countDueReviews = cache(async (userId:number):Promise<number> => {
+  const row=await rawGet<{due:number}>(`SELECT COUNT(*) AS due FROM review_items r
+    WHERE r.user_id=? AND r.due_at<=? AND r.question_id IS NOT NULL AND ${CURRENT_REVISION_SQL}`,userId,Date.now(),await currentRevisionMap());
+  return row?.due ?? 0;
+});
 export async function dueAssessmentReviews(userId:number):Promise<DueReviewCard[]> {
   // review_due_idx (user_id, due_at) gives the order, so only due cards are read.
   const rows=await rawAll<ReviewRow>(`SELECT r.* FROM review_items r
@@ -250,6 +262,32 @@ async function queueExamReviewCards(userId:number, answers:{questionId:string;co
       question_id=excluded.question_id,curriculum_revision=excluded.curriculum_revision,
       box=0,due_at=excluded.due_at,updated_at=excluded.updated_at,revision=review_items.revision+1`,
     userId,stamp,stamp,stamp,JSON.stringify(seeds));
+}
+
+/**
+ * A flashcard marked "Still learning" joins the spaced-review queue at box 0,
+ * due now, exactly as a missed exam question does. A card already in the queue
+ * goes back to box 0; it never gains a second row. "Know it" is not a graded
+ * answer, so nothing calls this for it: a flip cannot promote a card or pay XP.
+ * Returns false when the question is unknown or its lesson has no quiz revision.
+ */
+export async function queueFlashcardReview(userId:number, questionId:string):Promise<boolean> {
+  // Question ids start with their lesson id, so only the matching lessons load.
+  const candidates = LESSONS.filter(meta=>questionId.startsWith(meta.id)).sort((a,b)=>b.id.length-a.id.length);
+  for (const meta of candidates) {
+    if (!meta.quizRevision) continue;
+    const questionIndex = (await loadLesson(meta.id))?.quiz.findIndex(question=>question.id===questionId) ?? -1;
+    if (questionIndex < 0) continue;
+    const stamp = Date.now();
+    await rawRun(`INSERT INTO review_items(user_id,lesson_id,question_index,question_id,curriculum_revision,box,due_at,lapses,reviews,last_result,created_at,updated_at,revision)
+      VALUES (?,?,?,?,?,0,?,0,0,0,?,?,0)
+      ON CONFLICT(user_id,lesson_id,question_index) DO UPDATE SET
+        question_id=excluded.question_id,curriculum_revision=excluded.curriculum_revision,
+        box=0,due_at=excluded.due_at,updated_at=excluded.updated_at,revision=review_items.revision+1`,
+      userId,meta.id,questionIndex,questionId,meta.quizRevision,stamp,stamp,stamp);
+    return true;
+  }
+  return false;
 }
 
 export { reviewSubmissionSchema };
