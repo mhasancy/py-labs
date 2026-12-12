@@ -233,3 +233,20 @@ describe("Python in Depth content (P10)", () => {
     expect(JSON.stringify(read("quizzes", `${id}.json`))).not.toMatch(/Option [A-D]\b/);
   });
 });
+
+describe("a playful visual activity in every Foundations module (WI-5)", () => {
+  const modules = Array.from({ length: 18 }, (_, index) => read(`m${index + 1}.json`) as { module: { id: string; course: string }; lessons: string[] })
+    .filter(({ module }) => module.course === "python-foundations-v1");
+
+  it("finds the six Foundations modules", () => {
+    expect(modules.map(({ module }) => module.id)).toEqual(["basics", "flow", "sequences", "dictionaries-sets", "functions", "foundations-projects"]);
+  });
+
+  it.each(modules.map(({ module, lessons }) => [module.id, lessons] as const))("%s has a turtle or robot activity", (_id, lessons) => {
+    const visual = lessons.filter((lesson) => {
+      const activities = (read("lessons", `${lesson}.json`).enriched_content.activities ?? []) as { type: string }[];
+      return activities.some(({ type }) => type === "turtle" || type === "robot");
+    });
+    expect(visual.length).toBeGreaterThan(0);
+  });
+});

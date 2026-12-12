@@ -149,6 +149,16 @@ Template:
 - **Risks:** a later Python version could word an error differently; unknown kinds return no panel, so the card falls back to Python's message alone. Copy is in code, not `content/`, so changing it needs a code change.
 - **Rollback:** revert the branch's commit; no data or migration is involved.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 error help addendum.
+## 2026-12-12: A turtle or robot activity in every Foundations module (WI-5)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/visual-activities`.
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-5: one playful visual activity in each Foundations module that had none, using the existing `turtle` and `robot` types only.
+- **Task list:** find the modules without one (done: Lists, Tuples and Strings; Dictionaries and Sets; Functions; Foundations Projects), add one activity each (done), add a test that every Foundations module keeps one (done), record checks (done).
+- **Files changed:** `content/lessons/lists.json` (robot: a program is a list of moves), `content/lessons/sets.json` (robot: the walls are a set of squares), `content/lessons/function-arguments.json` (turtle: the numbers in `t.forward()` and `t.right()` are arguments), `content/lessons/project-todo-list.json` (robot: plan the steps as a list); `tests/lesson-budget.test.ts` (new describe); this log and `TESTING_EVIDENCE.md`. Generated `src/content/` is rebuilt by `pnpm content`.
+- **Rationale:** the robot game already builds a list of moves and checks each next square against the walls, so it teaches lists and set membership honestly; the turtle shows `t.forward(size)` and `t.right(turn)`, so its sliders are arguments. The guide's ideas that need conditions or a loop inside the robot (walk until a wall, turn at a wall) or a `def` in the turtle code cannot be shown by the existing types, so they were left out rather than adding a new activity type. Robots sit after the Try it presets and the turtle after the anatomy, as in the lessons that already have them.
+- **Risks:** a learner may expect the robot program to accept loops; the intros describe it as a list of moves only. Activity text is not counted as prose, so the lesson budget is unchanged.
+- **Rollback:** revert the branch's commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 visual activities addendum.
 
 ## 2026-12-09: Production deploy of main
 
