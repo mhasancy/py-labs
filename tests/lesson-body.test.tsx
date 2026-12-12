@@ -148,6 +148,19 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
       expect((html.match(/>Buggy code: run it</g) ?? []).length, `${id} pitfalls`).toBe(buggy);
     }
   });
+
+  it("offers Step through only on worked examples that opt in (WI-20)", async () => {
+    let offered = 0;
+    for (const { id } of LESSONS) {
+      const { enriched, html } = await renderLesson(id);
+      const flagged = enriched.worked_examples.filter((example) => example.stepThrough).length;
+      const buttons = (html.match(/data-testid="button-lesson-step-through"/g) ?? []).length;
+      expect(buttons, `${id} step through`).toBe(flagged);
+      offered += buttons;
+    }
+    // The owner's first picks: one example each in for loops, while loops and functions.
+    expect(offered).toBe(3);
+  });
 });
 
 describe("lesson activities", () => {

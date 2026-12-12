@@ -368,6 +368,7 @@
     "worked_examples": [
       {
         "title": "A reusable price calculator",
+        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Write a function that takes a price and a discount percentage and returns the final price rounded to 2 places. Use it for three items and a basket total.",
         "solution": "def discounted(price, percent):\n    \"\"\"Return price after taking off percent per cent, rounded to 2 places.\"\"\"\n    return round(price * (100 - percent) / 100, 2)\n\nshoes = discounted(60, 25)\ncoat = discounted(120, 10)\nhat = discounted(15, 0)\nprint(shoes, coat, hat)\nprint(\"Basket:\", round(shoes + coat + hat, 2))\n",

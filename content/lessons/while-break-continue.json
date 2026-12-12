@@ -392,6 +392,7 @@
     "worked_examples": [
       {
         "title": "Saving up for a bike",
+        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Start with 15 in savings and add 12 each week. Work out how many weeks it takes to reach 120, printing the balance each week.",
         "solution": "TARGET = 120\nsavings = 15\nweeks = 0\nwhile savings < TARGET:\n    savings += 12\n    weeks += 1\n    print(f\"Week {weeks}: {savings}\")\nprint(f\"Target reached in {weeks} weeks\")\n",

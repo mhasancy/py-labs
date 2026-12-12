@@ -479,6 +479,7 @@
     "worked_examples": [
       {
         "title": "A shopping receipt",
+        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Print each item of a basket with its number, and the total at the end, using enumerate() and an accumulator.",
         "solution": "items = [\"bread\", \"milk\", \"eggs\"]\nprices = [1.2, 0.95, 2.1]\ntotal = 0\nfor number, (item, price) in enumerate(zip(items, prices), start=1):\n    print(f\"{number}. {item:<6} {price:.2f}\")\n    total += price\nprint(f\"Total: {total:.2f}\")\n",
