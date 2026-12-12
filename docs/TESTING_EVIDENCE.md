@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 offline reading of lessons already opened (WI-13 step 2, branch feat/offline-reading, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 148 files, 1,574 tests passed; 83.14% statements, 77.45% branches, 90.84% functions, 86.32% lines |
+| `pnpm test:security` | 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm docs:validate`, `pnpm verify` | Passed |
+| `pnpm build:cf`, `pnpm verify:bundle` | Passed; `.open-next/assets` contains `sw.js` and the `/sw.js` rule in `_headers` |
+| `pnpm test:worker` | Passed |
+| CI browser-checks, first run | Failed: Lighthouse best-practices on the lesson page 0.92 (budget 0.96). Cause: NextURL renames 127.0.0.1 to localhost, so the policy allowed `http://localhost:3210/sw.js` while the page registered `http://127.0.0.1:3210/sw.js`, and the browser refused it |
+| Fix check: `next build`, `next start -H 127.0.0.1`, `curl` | `worker-src http://127.0.0.1:3299/sw.js`; a malformed Host header falls back to the NextURL origin |
+| `pnpm test tests/security/headers.test.ts tests/offline-reading`, `pnpm test:security`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | 21 tests passed; 547 security tests passed; passed |
+
+Scope: the service worker logic runs in a Node `vm` sandbox with an in-memory Cache Storage and a mocked fetch (`tests/offline-reading.test.ts`). No browser ran it: real registration, offline navigation, cache eviction and page sizes are staging checks listed in `docs/OFFLINE_READING.md`. Playwright e2e and axe were left to CI.
+
 ## 2026-12-12 installable app, web app manifest (WI-13 step 1, branch feat/installable-app, local)
 
 | Command | Result |

@@ -48,7 +48,9 @@ export function contentSecurityPolicy(nonce: string, options: {
     `connect-src 'self'${options.webAnalytics ? " https://cloudflareinsights.com" : ""}${options.turnstile ? ` ${TURNSTILE_ORIGIN}` : ""}${options.development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
     `frame-src ${frames}`,
     `frame-ancestors 'self'${parents.length ? ` ${parents.join(" ")}` : ""}`,
-    "worker-src 'none'",
+    // Only the offline-reading service worker (WI-13 step 2, docs/OFFLINE_READING.md).
+    // Learner Python never runs in this origin: no other Worker script is allowed.
+    `worker-src ${options.appOrigin}/sw.js`,
     "object-src 'none'",
     "base-uri 'self'",
     // The Google start form posts to this origin, which answers 303 to Google;
@@ -56,4 +58,13 @@ export function contentSecurityPolicy(nonce: string, options: {
     "form-action 'self' https://accounts.google.com",
     ...(options.development || options.localRunnerAllowed ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
+}
+
+/**
+ * The origin the browser loaded the page from. NextURL rewrites a loopback host such as
+ * 127.0.0.1 to localhost, and worker-src must name the exact origin that registers /sw.js, so
+ * the Host header is used when it is a plain host[:port]. Anything else keeps nextUrl's origin.
+ */
+export function pageOrigin(protocol: string, host: string | null, fallback: string): string {
+  return host && /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(host) ? `${protocol}//${host.toLowerCase()}` : fallback;
 }
