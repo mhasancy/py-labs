@@ -79,6 +79,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `confirmPhoneVerification` | `(_previous, FormData: phone, code)` |
 | `removeMyPhone` | `()` |
 | `updateMyProfile` | `(_previous, FormData: name, school?)` |
+| `setMyLeaderboardVisibility` | `(show: boolean)` |
 | `updateMySecurityQuestions` | `(_previous, FormData: current, remove?=1 OR question1,question2,answer1,answer2)` |
 | `startRecovery` | `(_previous, FormData: identity)` |
 | `sendRecoveryPhoneCode` | `(_previous, FormData: identity)` |

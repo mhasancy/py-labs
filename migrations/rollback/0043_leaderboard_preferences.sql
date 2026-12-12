@@ -1,0 +1,18 @@
+-- Rollback companion for 0043.
+--
+-- 0043 is expand only: a table of learners' own leaderboard choices and
+-- triggers that fold it into user_learning_stats.included. Older code ignores
+-- the table and still reads `included`, so learners who hid themselves stay
+-- hidden during a Worker rollback. Leave it installed.
+--
+-- To remove it after rolling every deployment back, restore the 0018 trigger
+-- bodies (migrations/0018_xp_and_timers.sql: learning_user_update and the
+-- three learning_visibility_* triggers), then:
+--
+-- DROP TRIGGER IF EXISTS leaderboard_preference_insert;
+-- DROP TRIGGER IF EXISTS leaderboard_preference_update;
+-- DROP TABLE IF EXISTS leaderboard_preferences;
+--
+-- Dropping the table puts every learner who hid themselves back on the
+-- boards at the next rebuild unless an administrator hides them, so tell
+-- learners first or copy their choices into leaderboard_overrides.

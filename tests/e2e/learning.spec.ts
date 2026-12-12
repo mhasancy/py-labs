@@ -260,8 +260,9 @@ test("a review session shows every card it opened with", async ({
 
 test("marking a lesson complete saves immediately and earns XP once", async ({ page }) => {
   const name = "Completing Learner";
+  const username = uniqueUsername("complete");
   await page.clock.install();
-  await signUp(page, uniqueUsername("complete"), GOOD_PASSWORD, name);
+  await signUp(page, username, GOOD_PASSWORD, name);
   await page.goto(LESSON);
 
   const completion = page.getByTestId("lesson-completion-panel");
@@ -284,8 +285,10 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   const courseBoard = "/leaderboard?course=python-foundations-v1";
   const boardXp = async () => {
     await page.goto(courseBoard);
-    const entry = page.locator("tr, article").filter({ hasText: name });
+    // Boards show the @username, never the full name (WI-22).
+    const entry = page.locator("tr, article").filter({ hasText: username });
     await expect(entry).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(name);
     return (await entry.textContent())?.match(/([\d,]+)\s*XP/)?.[1];
   };
   const earned = await boardXp();
@@ -294,6 +297,18 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   await expect(page.getByTestId("lesson-completion-panel")).toContainText("Lesson complete");
   await expect(page.getByTestId("button-complete")).toHaveCount(0);
   expect(await boardXp()).toBe(earned);
+
+  // "Show me on the leaderboard" off: the learner leaves the board at once.
+  await page.goto("/account");
+  const visibility = page.getByTestId("switch-leaderboard-visibility");
+  await expect(visibility).toHaveAttribute("aria-checked", "true");
+  await visibility.click();
+  await expect(page.getByTestId("text-leaderboard-visibility-status")).toContainText("You have left the leaderboard.");
+  await expect(visibility).toHaveAttribute("aria-checked", "false");
+  await page.goto(courseBoard);
+  await expect(page.locator("tr, article").filter({ hasText: username })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("tr, article").filter({ hasText: username })).toHaveCount(0);
 
   // The dashboard is the other place progress has to appear, or a learner has no
   // reason to believe the click did anything.

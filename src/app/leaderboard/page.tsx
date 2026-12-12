@@ -8,6 +8,7 @@ import { COURSES } from "@/content";
 import {
   BOARD_DEPTH,
   LEADERBOARD_TOP,
+  boardHandles,
   boardStanding,
   closedSeasons,
   leaderboardSnapshot,
@@ -19,6 +20,7 @@ import {
 } from "@/db/queries/analytics";
 import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
+import { UserHandle } from "@/components/user-handle";
 import { seasonLabel } from "@/lib/xp/seasons";
 
 export const metadata: Metadata = {
@@ -41,6 +43,9 @@ const utcDate = (ms: number) =>
 /** One board row, whatever the board: all-time rows also carry their activity columns. */
 type BoardRow = {
   userId: number;
+  /** The learner's @username (WI-22): boards never show full names. Null for a legacy account without one. */
+  handle: string | null;
+  /** What the podium shows: the handle with its @, or "A learner". */
   name: string;
   xp: number;
   position: number;
@@ -62,15 +67,26 @@ type Board = {
 
 const releasedCourses = () => COURSES.filter((course) => course.released).map((course) => ({ id: course.id, name: course.name }));
 
+/** Podium label: the handle with its @, or a neutral word for a legacy account without one. */
+const handleLabel = (handle: string | null) => (handle ? `@${handle}` : "A learner");
+
 async function loadBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
-  const mark = <T extends { userId: number }>(row: T) => ({ ...row, isYou: row.userId === userId });
+  const board = await loadRankedBoard(view, userId, now, closedAt);
+  const handles = await boardHandles(board.rows.map((row) => row.userId));
+  return { ...board, rows: board.rows.map((row) => {
+    const handle = handles.get(row.userId) ?? null;
+    return { ...row, handle, name: handleLabel(handle) };
+  }) };
+}
+
+async function loadRankedBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
+  const mark = <T extends { userId: number }>(row: T) => ({ ...row, handle: null, name: "", isYou: row.userId === userId });
 
   if (view.kind === "all-time") {
     const board = await leaderboardSnapshot(now);
     const rows: BoardRow[] = board.rows.map((row, index) =>
       mark({
         userId: row.userId,
-        name: row.name,
         xp: row.xp,
         position: index + 1,
         detail: `${plural(row.lessonsCompleted, "lesson")}, ${plural(row.exercisesPassed, "exercise")}`,
@@ -100,7 +116,7 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
   if (view.kind === "final") {
     const archive = await seasonArchiveBoard(boardKey, LEADERBOARD_TOP);
     const rows: BoardRow[] = archive.map((row) =>
-      mark({ userId: row.userId, name: row.name, xp: row.xp, position: row.position, detail: `Final rank #${row.position}` }),
+      mark({ userId: row.userId, xp: row.xp, position: row.position, detail: `Final rank #${row.position}` }),
     );
     const you = rows.find((row) => row.isYou);
     const [yourRank, yourXp] = userId
@@ -119,7 +135,6 @@ async function loadBoard(view: LeaderboardView, userId: number | null, now: numb
   const rows: BoardRow[] = live.rows.map((row, index) =>
     mark({
       userId: row.userId,
-      name: row.name,
       xp: row.xp,
       position: index + 1,
       detail: `${plural(row.lessonsCompleted, "lesson")} this season`,
@@ -318,7 +333,7 @@ export default async function LeaderboardPage({
                         {row.position}
                       </td>
                       <td className="px-4 py-2 font-medium">
-                        {row.name}
+                        {row.handle ? <UserHandle username={row.handle} size="md" /> : "A learner"}
                         {row.isYou ? (
                           <Badge tone="primary" className="ml-2">
                             You

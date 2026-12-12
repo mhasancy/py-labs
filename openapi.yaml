@@ -1597,6 +1597,11 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/auth.ts
+  name: setMyLeaderboardVisibility
+  arguments: '(show: boolean)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
   name: updateMySecurityQuestions
   arguments: '(_previous, FormData: current, remove?=1 OR question1,question2,answer1,answer2)'
   transport: Next.js Server Action; no stable REST URL

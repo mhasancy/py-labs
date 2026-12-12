@@ -1,5 +1,14 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Leaderboard privacy (WI-22, local, branch feat/leaderboard-privacy)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 147 files, 1,559 tests passed (includes `tests/integration/leaderboard-privacy.test.ts`, 3 tests: leave and rejoin the all-time and season boards, administrator hide wins both ways, handles and a username change, page shows no full names; and `tests/leaderboard-visibility-form.test.tsx`, 2 tests).
+- `pnpm test:security`: 31 files, 545 tests passed. `pnpm test:integration`: 15 files, 190 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.16%, branches 77.42%, functions 90.9%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: the changed Playwright test in `tests/e2e/learning.spec.ts`, axe and `pnpm audit:ui` on `/account` and `/leaderboard` (left to CI and the owner). Migration 0043 was applied only to local test databases.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
