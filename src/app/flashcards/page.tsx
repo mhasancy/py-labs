@@ -14,8 +14,8 @@ const KEYS: { keys: string[]; does: string }[] = [
   { keys: ["←", "→"], does: "Previous or next card" },
 ];
 
-export default async function FlashcardsPage() {
-  const user = await currentUser();
+export default async function FlashcardsPage({ searchParams }: { searchParams?: Promise<{ deck?: string | string[] }> } = {}) {
+  const [user, { deck }] = await Promise.all([currentUser(), searchParams ?? Promise.resolve({ deck: undefined })]);
   const decks = await Promise.all(MODULES.map(async (courseModule) => ({
     id: courseModule.id,
     title: courseModule.title,
@@ -26,7 +26,7 @@ export default async function FlashcardsPage() {
 
   return (
     <div className="bench-fit">
-      <FlashcardDeck decks={decks} signedIn={Boolean(user)} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
+      <FlashcardDeck decks={decks} signedIn={Boolean(user)} initialDeckId={typeof deck === "string" ? deck : undefined} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
         <ul className="flex flex-wrap gap-x-column gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
           {KEYS.map((item) => (
             <li key={item.does} className="flex items-center gap-2">

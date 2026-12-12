@@ -30,6 +30,8 @@ type FlashcardDeckProps = {
   heading: ReactNode;
   /** The shortcut list, under the card. */
   children?: ReactNode;
+  /** A deck id to open first (the dashboard warm-up links `?deck=`); unknown ids open all decks. */
+  initialDeckId?: string;
 };
 
 const ALL_DECKS = "all";
@@ -55,13 +57,13 @@ function shuffle<T>(items: T[]): T[] {
   return cards;
 }
 
-export function FlashcardDeck({ decks, signedIn, heading, children }: FlashcardDeckProps) {
+export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckId }: FlashcardDeckProps) {
   const allQuestions = useMemo(
     () => decks.flatMap((deck) => deck.questions),
     [decks],
   );
   const isClient = useIsClient();
-  const [deckId, setDeckId] = useState(ALL_DECKS);
+  const [deckId, setDeckId] = useState(() => (decks.some((deck) => deck.id === initialDeckId) ? initialDeckId! : ALL_DECKS));
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [backs, setBacks] = useState<Record<string, CardBack>>({});
