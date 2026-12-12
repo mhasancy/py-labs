@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Staging trial of cached guest pages
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guest-cache` (from `claude/pylabs-seo-geo`, draft PR against it).
+- **Goal:** The owner asked to try caching signed-out visitors' public pages on staging only, to cut the time before a page starts to load. Nothing goes live.
+- **Files changed:** `src/lib/guest-html-cache.ts` (new), `custom-worker.mjs`, `tests/guest-html-cache.test.ts` (new), `docs/PUBLIC_PAGE_CACHING.md`.
+- **Rationale:** A kept page has its CSP nonce replaced on every hit, so the nonce protection stays per visitor and no experimental Next feature or script hashes are needed. Kept in Worker memory because the Cache API does nothing on `workers.dev`; switched on by the app URL's host so `wrangler.jsonc` and the generated env types stay untouched and production cannot turn it on.
+- **Risks:** A page that someday renders per visitor without a cookie (a random pick, a header read) would be shown to other guests for up to 5 minutes; the path list keeps out search, quizzes, flashcards, sign-in and account pages for that reason. Hit rate is lower than an edge cache because each isolate keeps its own copy.
+- **Rollback:** Revert the commit, or delete the `if (guestCacheEnabled(...))` block in `custom-worker.mjs` and redeploy staging.
+- **Evidence:** CI on the draft PR.
+
 ## 2026-12-12: Growth plan, the approved follow-up work
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR #115 against `claude/pylabs-v6-integration`).
