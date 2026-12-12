@@ -95,7 +95,7 @@ export default async function CheatSheetPage({ params }: { params: Params }) {
                           href={`/playground?snippet=${encodeURIComponent(cheatSheetSnippetId(courseModule.id, n))}`}
                           variant="ghost"
                           size="sm"
-                          aria-label={`Open row ${n} in the Playground`}
+                          aria-label={`Open in Playground, row ${n}`}
                           data-testid="link-row-playground"
                         >
                           <Play aria-hidden="true" /> Open in Playground
