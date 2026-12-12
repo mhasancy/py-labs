@@ -75,7 +75,8 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
         return;
       }
       setWrong(new Set(response.data.wrong.map(([row, column]) => cellKey(row, column))));
-      if ("newAchievements" in response.data) emitBadgeEarned(response.data.newAchievements);
+      const earned = "newAchievements" in response.data ? (response.data as { newAchievements: string[] }).newAchievements : undefined;
+      if (earned) emitBadgeEarned(earned);
       const count = response.data.wrong.length;
       setResult(
         response.data.passed

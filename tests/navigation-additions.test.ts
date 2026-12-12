@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
+vi.mock("server-only", () => ({}));
 import { isLessonHref, parseLastLesson } from "@/lib/last-lesson";
 import { pathForLesson } from "@/lib/routes";
 
@@ -37,8 +38,10 @@ describe("the phone tab bar", () => {
 
   it("leaves room at the foot of the page and hides from tablet width up", () => {
     const css = read("src/app/trace.css");
-    expect(css).toMatch(/body:has\(\.bottom-tabs\)\s*\{\s*padding-block-end:/);
-    expect(css).toMatch(/@media \(width >= 48rem\)\s*\{\s*\.bottom-tabs\s*\{\s*display: none;/);
+    const source = read("src/components/shell/bottom-tabs.tsx");
+    expect(source).toContain('<div className="bottom-tabs-space" aria-hidden="true" />');
+    expect(css).toMatch(/\.bottom-tabs-space\s*\{\s*block-size:/);
+    expect(css).toMatch(/@media \(width >= 48rem\)\s*\{\s*\.bottom-tabs,\s*\.bottom-tabs-space\s*\{\s*display: none;/);
   });
 });
 
