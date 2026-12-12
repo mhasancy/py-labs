@@ -17,7 +17,7 @@ describe("isScannerPath", () => {
     "/swagger.json", "/openapi.json", "/debug/vars", "/debug/pprof",
     "/telescope/requests", "/actuator/loggers", "/server-status", "/server-info",
     "/_debugbar/open", "/_profiler/latest", "/_ignition/health-check", "/app_dev.php/_profiler",
-    "/sw.js", "/service-worker.js", "/ngsw.json", "/manifest.webmanifest",
+    "/sw.js", "/service-worker.js", "/ngsw.json",
     "/Dockerfile", "/health", "/config.json", "/settings.json", "/secrets.yml", "/values.yaml",
   ])("blocks %s", p => {
     expect(isScannerPath(p)).toBe(true);
@@ -26,12 +26,17 @@ describe("isScannerPath", () => {
     "/", "/signin", "/signup", "/forgot", "/account", "/dashboard", "/admin",
     "/course", "/lesson/input-output", "/courses/python-foundations/basics/input-output", "/guide", "/files",
     "/.well-known/security.txt", "/robots.txt", "/sitemap.xml",
-    "/apple-icon.svg", "/favicon.ico",
+    "/apple-icon.svg", "/favicon.ico", "/manifest.webmanifest", "/icon.svg",
     "/api/auth/google", "/api/auth/google/callback",
     "/api/certificate/verify/abc",
     "/api/curriculum/abc", "/api/health", "/api/internal/maintenance",
     "/api/files/1", "/api/telemetry", "/_next/static/a.js",
   ])("allows %s", p => {
     expect(isScannerPath(p)).toBe(false);
+  });
+  it("lets the web app manifest through while no service worker exists (WI-13 step 1)", () => {
+    expect(isScannerPath("/manifest.webmanifest")).toBe(false);
+    expect(isScannerPath("/sw.js")).toBe(true);
+    expect(isScannerPath("/service-worker.js")).toBe(true);
   });
 });
