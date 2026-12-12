@@ -1,6 +1,6 @@
 # Content and learning engine
 
-The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 12 modules, 72 lessons, 1011 questions, 120 exercises and 162 Lab tasks. Treat `STATS` in the compiled bundle as authoritative when content changes.
+The source of curriculum truth is `content/`; `pnpm content` compiles it to `src/content/bundle.json` and typed accessors. Current inventory is 18 modules, 60 lessons, 720 quiz questions, 167 exercises (60 lesson exercises and 107 Module Lab exercises), 420 Lab tasks, 171 reference entries and 18 cheat sheets with 229 rows. Treat `STATS` in the compiled bundle as authoritative when content changes.
 
 ## Course plan and lesson budget (P8)
 
@@ -18,7 +18,7 @@ Migration `0029_drop_study_timers.sql` removes the timer tables. It leaves exist
 
 ## Lesson renderer
 
-Every lesson page renders through one component, `LessonBody` in `src/components/lesson/lesson-body.tsx`, fed the public lesson content (`enriched`). It shows only the sections the lesson has, in this order: concept, syntax, worked examples, pitfalls, real world, case study, guided labs, practice tasks, check yourself, takeaways, common questions, deep dive. The reading sections (`reading.tsx`) are server components. Only guided labs and practice tasks (`labs.tsx`) and the unscored check-yourself questions (`self-check.tsx`) run on the client. Hints, solutions, expected output and practice answers are never in the props. They are fetched by path through `revealLessonSecret` (`use-lesson-secrets.ts`) after sign-in, and the reveal allowlist never includes a scored quiz key. `tests/lesson-body.test.tsx` server-renders all 72 lessons and checks their sections and that no authored secret reaches the HTML.
+Every lesson page renders through one component, `LessonBody` in `src/components/lesson/lesson-body.tsx`, fed the public lesson content (`enriched`). It shows only the sections the lesson has, in this order: concept, syntax, worked examples, pitfalls, real world, case study, guided labs, practice tasks, check yourself, takeaways, common questions, deep dive. The reading sections (`reading.tsx`) are server components. Only guided labs and practice tasks (`labs.tsx`) and the unscored check-yourself questions (`self-check.tsx`) run on the client. Hints, solutions, expected output and practice answers are never in the props. They are fetched by path through `revealLessonSecret` (`use-lesson-secrets.ts`) after sign-in, and the reveal allowlist never includes a scored quiz key. `tests/lesson-body.test.tsx` server-renders all 60 lessons and checks their sections and that no authored secret reaches the HTML.
 
 ## Assessments
 
@@ -93,3 +93,7 @@ A course certificate requires every canonical lesson completed and at least **80
 `/certificate/verify` is the public lookup page. `/api/certificate/verify/[id]` returns only validity, course name, recipient name, issue timestamp and revocation state. It returns no user IDs, grades, email addresses or source code. Revoked certificates cannot verify as valid. Account erasure cascades to issuance records; their previous public URLs then stop verifying.
 
 Run `pnpm test:security` and `pnpm test:integration`. Assessment tests cover ownership, expiry, canonical answer validation, concurrent finalization, bounded issuance, practice classification, review replay protection and certificate eligibility/revocation.
+
+## Cheat sheets
+
+`content/cheatsheets.json` holds one sheet per module (18), each a title, an intro and sections of rows (`code`, `note`, optional `fragment`). `pnpm validate:cheatsheets` (also in `pnpm verify`) fails a module with no sheet, a sheet for no module, an empty row, and any row that is not a fragment and does not run on CPython on its own in a fresh interpreter and an empty folder. A fragment is a line or two that shows a shape (a decorator line, a stacked `with`) and is labelled as such on the page. Each row on `/cheatsheets/[course]/[module]` has Copy (Clipboard API, falls back to selecting the code) and Open in Playground, which links to `/playground?snippet=cs:<module>:<n>`; the Playground looks the row up on the server (`src/lib/cheatsheet-snippet.ts`, n counts rows across the sheet from 1), so an address never carries code, and an unknown or malformed id opens the usual blank file. Each sheet links to its module Lab. Printing (the page's Print or save as PDF button, `window.print()`) keeps the title, `pylabs.mahadi.net` and the rows, in ink on white whatever the theme, with no row split across pages; nothing is rendered to PDF on the server.

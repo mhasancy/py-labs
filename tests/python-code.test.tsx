@@ -217,3 +217,14 @@ describe("quiz answer text", () => {
     expect(textOf(html)).toContain("Reads and runs Python instructions");
   });
 });
+
+describe("PythonCode scroll label", () => {
+  it("stays out of the tab order by default", () => {
+    expect(renderToStaticMarkup(<PythonCode code="print(1)" />)).not.toContain("tabindex");
+  });
+  it("makes a block that may scroll sideways focusable and named", () => {
+    const html = renderToStaticMarkup(<PythonCode code="print(1)" label="Code, row 3" />);
+    expect(html).toContain('tabindex="0"');
+    expect(html).toContain('aria-label="Code, row 3"');
+  });
+});
