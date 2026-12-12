@@ -14,6 +14,8 @@ const SANITIZE = {
     "strong", "em", "hr", "br", "table", "thead", "tbody", "tr", "th", "td",
     "a", "div", "span", "svg", "g", "rect", "circle", "text", "line", "path",
     "marker", "defs", "linearGradient", "stop",
+    // Glossary terms (glossary.mjs): a plain button the lesson renderer opens as a popover.
+    "button",
   ],
   allowedAttributes: {
     "*": ["class", "id"],
@@ -31,6 +33,7 @@ const SANITIZE = {
     linearGradient: ["id", "x1", "y1", "x2", "y2"],
     stop: ["offset", "stop-color", "stop-opacity"],
     g: ["fill", "stroke", "transform"],
+    button: ["type", "data-term", "aria-haspopup"],
   },
   // A code block scrolls sideways when wide, so keyboard users must be able to
   // focus it (WCAG 2.1.1; axe scrollable-region-focusable, R7 2026-11-27).

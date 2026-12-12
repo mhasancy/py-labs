@@ -163,6 +163,13 @@ Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, `pnpm audit:ui
 | `pnpm verify`, `pnpm docs:validate` | Passed |
 
 Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only play in a browser (the activity components are unchanged), `build:cf` and bundle checks. CI runs the browser passes.
+## 2026-12-12 WI-3a tappable reference terms (local, branch feat/glossary-terms)
+
+- `pnpm content` passed (60 lessons, 171 reference entries). 55 lessons carry a glossary of 130 terms; 59 sit in the concept text as term buttons, the other 71 are listed after the notes.
+- `tests/glossary-terms.test.ts` (8) and `tests/glossary-terms-render.test.tsx` (6, jsdom: open, second press closes, keyboard open, Escape returns focus, listed terms open) passed; `tests/lesson-body.test.tsx` passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm validate:lessons`, `pnpm verify`, `pnpm docs:validate` exit 0.
+- `pnpm test:coverage:check`: 147 files, 1568 tests passed; statements 83.14%, branches 77.45%. `pnpm test:security`: 31 files, 545 tests passed.
+- Not run here: `pnpm test:a11y`, `pnpm test:lighthouse`, `pnpm audit:ui` (need a built server or browsers), e2e and visual suites.
 
 ## 2026-12-09 production deploy of main ddd7f49
 

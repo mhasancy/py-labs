@@ -170,6 +170,16 @@ Template:
 - **Risks:** a learner may expect the robot program to accept loops; the intros describe it as a list of moves only. Activity text is not counted as prose, so the lesson budget is unchanged.
 - **Rollback:** revert the branch's commit and run `pnpm content`.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 visual activities addendum.
+## 2026-12-12: WI-3a tappable reference terms in lesson notes
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/glossary-terms`.
+- **Goal:** Implementation guide WI-3a: make the reference entries a lesson lists tappable, with a one-line definition and a link to the full reference page.
+- **Task list:** check the data (done: every entry already has a `summary` of 15 words at most, so no `short` field), mark the first inline-code use at build time (done), open a popover on intent (done), list entries the text never names (done), tests and checks (done). WI-3b left out: the lesson header already shows "What you will learn".
+- **Files changed:** new `script/content/glossary.mjs`; `script/content/build.mjs`, `lesson-body.mjs`, `html.mjs` (sanitizer allows `button` with `type`, `data-term`, `aria-haspopup`); generated `src/content/lessons/*.json`; `src/content/types.ts` (`GlossaryTerm`); new `src/components/lesson/glossary-terms.tsx` and `glossary-popover.tsx`; `reading.tsx`, `lesson-body.tsx`; `src/app/globals.css` (`.term`); new `tests/glossary-terms.test.ts`, `tests/glossary-terms-render.test.tsx`.
+- **Rationale:** the terms come from `content/related-references.json` (55 lessons), the same list the Lab's related reading uses. Marking happens in the build, so the browser parses nothing. The popover and Radix positioning load only when a term is reached for, as `OnIntent` does; `OnIntent` itself wraps a React trigger and the terms are in build-time HTML, so one listener around the notes does the same job. Entries the prose never names (Variables, Strings) are listed after the notes so every listed term is still tappable once.
+- **Risks:** a name that is also a common word in code (for example `get`) is marked where the text first writes it, which may be an earlier, unrelated use. The popover focuses its link on open (Radix default).
+- **Rollback:** revert the branch and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-3a addendum.
 
 ## 2026-12-09: Production deploy of main
 
