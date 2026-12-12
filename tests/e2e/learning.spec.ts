@@ -285,10 +285,11 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   const courseBoard = "/leaderboard?course=python-foundations-v1";
   const boardXp = async () => {
     await page.goto(courseBoard);
-    // Boards show the @username, never the full name (WI-22).
-    const entry = page.locator("tr, article").filter({ hasText: username });
+    // Boards show the first name and last initial, never the username or full name.
+    const entry = page.locator("tr, article").filter({ hasText: "Completing L." }).filter({ has: page.getByText("You", { exact: true }) });
     await expect(entry).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText(name);
+    await expect(page.getByRole("main")).not.toContainText(username);
     return (await entry.textContent())?.match(/([\d,]+)\s*XP/)?.[1];
   };
   const earned = await boardXp();
@@ -306,9 +307,10 @@ test("marking a lesson complete saves immediately and earns XP once", async ({ p
   await expect(page.getByTestId("text-leaderboard-visibility-status")).toContainText("You have left the leaderboard.");
   await expect(visibility).toHaveAttribute("aria-checked", "false");
   await page.goto(courseBoard);
-  await expect(page.locator("tr, article").filter({ hasText: username })).toHaveCount(0);
+  const mine = () => page.locator("tr, article").filter({ hasText: "Completing L." }).filter({ has: page.getByText("You", { exact: true }) });
+  await expect(mine()).toHaveCount(0);
   await page.reload();
-  await expect(page.locator("tr, article").filter({ hasText: username })).toHaveCount(0);
+  await expect(mine()).toHaveCount(0);
 
   // The dashboard is the other place progress has to appear, or a learner has no
   // reason to believe the click did anything.

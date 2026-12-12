@@ -3,7 +3,8 @@
  * migration 0043's triggers and the stored boards: a learner who turns off
  * "Show me on the leaderboard" leaves the all-time and season boards and the
  * podium at once, an administrator's hide wins over the learner's choice,
- * and boards show @usernames, never full names.
+ * and boards show a public name (first name, last initial), never a username
+ * or a full name.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -85,7 +86,7 @@ afterAll(async () => {
 });
 
 describe("leaderboard privacy", () => {
-  it("lets a learner leave and rejoin every board, keeps an administrator's hide, and shows @usernames", async () => {
+  it("lets a learner leave and rejoin every board, keeps an administrator's hide, and shows public names", async () => {
     const amina = await learner("amina_k", "Amina Khatun", 300);
     const rafi = await learner("rafi_h", "Rafi Hossain", 200);
     const sumi = await learner("sumi_a", "Sumi Akter", 100);
@@ -118,13 +119,13 @@ describe("leaderboard privacy", () => {
     expect(ids((await analytics.leaderboardSnapshot(nextHour())).rows)).toEqual([amina.id, rafi.id, sumi.id]);
     expect(await auth.setMyLeaderboardVisibility(true)).toEqual({ ok: true, message: "You are back on the leaderboard. You appear at the next hourly refresh.", shown: true });
 
-    // Handles, never names. A username change reaches the board at once.
-    const handles = await analytics.boardHandles([amina.id, rafi.id, sumi.id, -1, 0]);
-    expect([...handles.entries()].sort()).toEqual([[amina.id, "amina_k"], [rafi.id, "rafi_h"], [sumi.id, "sumi_a"]].sort());
-    sqlite.prepare("UPDATE users SET username = 'sumi_new' WHERE id = ?").run(sumi.id);
-    expect((await analytics.boardHandles([sumi.id])).get(sumi.id)).toBe("sumi_new");
+    // Public names, never usernames or full names. A rename reaches the board at once.
+    const names = await analytics.boardNames([amina.id, rafi.id, sumi.id, -1, 0]);
+    expect([...names.entries()].sort()).toEqual([[amina.id, "Amina K."], [rafi.id, "Rafi H."], [sumi.id, "Sumi A."]].sort());
+    sqlite.prepare("UPDATE users SET name = 'Sumaiya Akter Lima' WHERE id = ?").run(sumi.id);
+    expect((await analytics.boardNames([sumi.id])).get(sumi.id)).toBe("Sumaiya L.");
 
-    // The page shows @usernames on the season podium and table, and no full name.
+    // The page shows public names on the podium and table: no username, no full name.
     vi.useFakeTimers({ now: nextHour(), toFake: ["Date"] });
     try {
       const page = await import("@/app/leaderboard/page");
@@ -134,11 +135,14 @@ describe("leaderboard privacy", () => {
       for (const html of [allTime, seasonHtml]) {
         expect(html).not.toContain("Amina Khatun");
         expect(html).not.toContain("Rafi Hossain");
-        expect(html).not.toContain("Sumi Akter");
+        expect(html).not.toContain("Sumaiya Akter Lima");
+        expect(html).not.toContain("amina_k");
+        expect(html).not.toContain("rafi_h");
+        expect(html).not.toContain("sumi_a");
       }
-      expect(allTime).toContain("amina_k");
-      expect(allTime).toContain("sumi_new");
-      expect(seasonHtml).toContain("@amina_k");
+      expect(allTime).toContain("Amina K.");
+      expect(allTime).toContain("Sumaiya L.");
+      expect(seasonHtml).toContain("Amina K.");
     } finally {
       vi.useRealTimers();
     }

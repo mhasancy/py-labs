@@ -12,7 +12,7 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 export const metadata: Metadata = {
   title: "Free Python courses: beginner, intermediate and advanced",
   description:
-    "Three free Python courses that run in your browser: Python Foundations for beginners, Practical Python, and Python in Depth. Lessons, Labs, quizzes and certificates.",
+    "Three free Python courses in your browser: Python Foundations for beginners, Practical Python and Python in Depth, with Labs, quizzes and certificates.",
 };
 
 /**

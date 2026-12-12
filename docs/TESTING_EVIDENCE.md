@@ -9,6 +9,19 @@ Run on `claude/pylabs-guide` in a cloud container without the project's packages
 | `tsc --noEmit` (strict) on `src/lib/guide/entries.ts` and its imports | Pass |
 | Route walk of `src/app` against the routes named in `entries.ts` (the coverage test's rule, in Python) | 58 page routes, 0 missing, 0 stale |
 
+## 2026-12-12 Leaderboard names instead of usernames (local)
+
+Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). No browser was run, and the e2e spec change was not executed.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | pass |
+| `pnpm lint --max-warnings=0` | pass |
+| `pnpm test` | 194 files, 1,887 tests passed |
+| `pnpm test:integration` | 21 files, 221 tests passed |
+| `pnpm test:security` | 33 files, 566 tests passed |
+| `pnpm docs:validate` | valid, 1 warning (unchanged) |
+
 ## 2026-12-12 Class sharing and More menu (local)
 
 Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. Migration 0046 was applied only to in-memory SQLite in tests, never to a real D1 database. No browser was run, so the share dialog, notes dialog, class page and More menu are not checked in either theme or on a phone by this run.

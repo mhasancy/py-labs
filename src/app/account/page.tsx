@@ -178,7 +178,7 @@ export default async function AccountPage({
           <ProfileNameForm currentName={user.name} currentSchool={user.school} username={user.username ?? ""} />
         </SettingsRow>
 
-        <SettingsRow id="account-leaderboard" title="Leaderboard" lede="Boards show your @username, never your name.">
+        <SettingsRow id="account-leaderboard" title="Leaderboard" lede="Boards show your first name and last initial, never your username.">
           <LeaderboardVisibilityForm initialShown={!leaderboardHidden} />
         </SettingsRow>
 

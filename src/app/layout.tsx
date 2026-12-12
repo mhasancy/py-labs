@@ -14,6 +14,7 @@ import { LearningRefresh } from "@/components/learning-refresh";
 import { FeedbackButton } from "@/components/feedback-button";
 import { NotesButton } from "@/components/notes-button";
 import { XpToastContainer } from "@/components/xp-toast";
+import { BottomTabs } from "@/components/shell/bottom-tabs";
 import { ForcePasswordChangeModal } from "@/components/force-password-change-modal";
 import { MessageLoader } from "@/components/message-loader";
 import { currentUser } from "@/lib/session";
@@ -268,6 +269,7 @@ export default async function RootLayout({
             <BackToTop />
           </div>
           <XpToastContainer />
+          <BottomTabs />
           <ForcePasswordChangeModal />
           {/* One-time messages: the session row says whether any wait, so no extra query (0037). */}
           <MessageLoader pending={Boolean(user?.pendingMessages)} />

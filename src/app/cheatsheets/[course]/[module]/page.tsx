@@ -11,6 +11,7 @@ import { CopyCodeButton } from "@/components/copy-code-button";
 import { PrintPageButton } from "@/components/print-page-button";
 import { cheatSheetSnippetId } from "@/lib/cheatsheet-snippet";
 import { moduleParams, requireModule } from "@/lib/routes";
+import { cheatSheetDescription } from "@/lib/seo-descriptions";
 
 export function generateStaticParams() {
   return moduleParams((courseModule) => Boolean(getCheatSheet(courseModule.id)));
@@ -21,7 +22,8 @@ type Params = Promise<{ course: string; module: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const sheet = getCheatSheet((await params).module);
   if (!sheet) return { title: "Cheat sheet not found" };
-  return { title: sheet.title, description: sheet.intro };
+  const courseModule = getModule((await params).module);
+  return { title: sheet.title, description: cheatSheetDescription(sheet.intro, courseModule?.title ?? sheet.title) };
 }
 
 /** A section heading's in-page anchor. */
