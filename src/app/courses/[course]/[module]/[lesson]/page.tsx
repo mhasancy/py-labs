@@ -2,7 +2,6 @@ import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
@@ -22,7 +21,7 @@ import { canonicalLessonId, lessonParams, lessonPosition, pathForLesson, require
 import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 import { lessonJsonLd, lessonSeoTitle, seoDescription } from "@/lib/lesson-seo";
-import { serializeJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 /**
  * Every lesson is known at build time, so they are pre-rendered as static
@@ -101,7 +100,6 @@ export default async function LessonPage({ params }: { params: Params }) {
   );
 
   if (lesson.enriched) {
-    const nonce = (await headers()).get("x-nonce") ?? undefined;
     const structured = lessonJsonLd({
       id: lesson.id,
       title: lesson.title,
@@ -115,7 +113,7 @@ export default async function LessonPage({ params }: { params: Params }) {
     });
     return (
       <article>
-        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
+        <JsonLd data={structured} />
         <NoteScope noteKey={lesson.id} label={lesson.title} />
         {user ? null : <StaleSession />}
         <OfflineReading />
