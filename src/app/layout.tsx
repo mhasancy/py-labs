@@ -23,10 +23,23 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { getTheme } from "@/lib/theme";
 import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
-import { PRACTICE_COUNTS, STATS } from "@/content/stats";
+import { STATS } from "@/content/stats";
+import { serializeJsonLd } from "@/lib/seo";
 import "./globals.css";
 
-const COURSE_COUNTS = `${STATS.lessons} lessons across ${STATS.modules} modules, ${STATS.questions} quiz questions, ${PRACTICE_COUNTS}`;
+/**
+ * Kept under 160 characters so a results page shows it whole, and led by the
+ * plain facts AI assistants quote: free, in the browser, no install, counts.
+ */
+const SITE_DESCRIPTION = `Learn Python free in your browser: 3 courses from beginner to advanced, ${STATS.lessons} lessons, ${STATS.questions} quiz questions and ${STATS.labTasks} coding tasks. No install.`;
+
+/** Static share image (public/og-image.png), 1200 by 630. */
+const SHARE_IMAGE = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "PyLabs: learn Python by writing it. Free courses, Labs and quizzes that run real Python in your browser.",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net"),
@@ -34,8 +47,7 @@ export const metadata: Metadata = {
     default: "PyLabs | Learn Python by Writing It",
     template: "%s · PyLabs",
   },
-  description:
-    `Three Python courses from beginner to advanced: ${COURSE_COUNTS}, plus a full method reference, running real CPython in your browser.`,
+  description: SITE_DESCRIPTION,
   applicationName: "PyLabs",
   keywords: [
     "Python",
@@ -66,14 +78,14 @@ export const metadata: Metadata = {
     url: "https://pylabs.mahadi.net",
     siteName: "PyLabs",
     title: "PyLabs | Learn Python by Writing It",
-    description:
-      `Interactive in-browser Python courses with ${COURSE_COUNTS}, and instant execution.`,
+    description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "PyLabs | Learn Python by Writing It",
-    description:
-      `Interactive in-browser Python courses with ${COURSE_COUNTS}, and instant execution.`,
+    description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE.url],
     creator: "@MahadiHasan",
   },
   robots: {
@@ -97,42 +109,66 @@ export const viewport: Viewport = {
   ],
 };
 
+const SITE = "https://pylabs.mahadi.net";
+
+/** The three released courses, in order, for the Course entries below. */
+const COURSE_DATA = [
+  {
+    slug: "python-foundations",
+    name: "Python Foundations",
+    level: "Beginner",
+    description:
+      "Start from zero: your first programs, operators and control flow, lists, tuples and strings, dictionaries and sets, functions, and small projects.",
+  },
+  {
+    slug: "practical-python",
+    name: "Practical Python",
+    level: "Intermediate",
+    description:
+      "Use Python for real work: functional tools and modules, files and data formats, errors and exceptions, classes and objects, the standard library, and projects.",
+  },
+  {
+    slug: "python-in-depth",
+    name: "Python in Depth",
+    level: "Advanced",
+    description:
+      "Go deeper: iterators and generators, decorators and context managers, classes in depth, robust code, text and data, and larger projects.",
+  },
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://pylabs.mahadi.net/#website",
-      "url": "https://pylabs.mahadi.net",
-      "name": "PyLabs",
-      "description":
-        `Learn Python by Writing It, ${STATS.lessons} interactive lessons, ${STATS.questions} quiz questions, and instant in-browser code execution.`,
-      "publisher": {
-        "@type": "Person",
-        "name": "Mahadi Hasan",
-        "url": "https://mahadi.net",
-      },
+      "@id": `${SITE}/#website`,
+      url: SITE,
+      name: "PyLabs",
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE}/#organization` },
     },
     {
-      "@type": "Course",
-      "@id": "https://pylabs.mahadi.net/#course",
-      "name": "Python from Scratch: Beginner to Confident Developer",
-      "description":
-        "Comprehensive interactive Python course covering fundamentals, data structures, control flow, functions, OOP, and real-world projects with in-browser execution.",
-      "provider": {
-        "@type": "EducationalOrganization",
-        "name": "PyLabs",
-        "url": "https://pylabs.mahadi.net",
-      },
-      "educationalLevel": "Beginner to Intermediate",
-      "isAccessibleForFree": true,
-      "inLanguage": "en",
-      "hasCourseInstance": {
-        "@type": "CourseInstance",
-        "courseMode": "online",
-        "courseWorkload": "PT15H",
-      },
+      "@type": "EducationalOrganization",
+      "@id": `${SITE}/#organization`,
+      name: "PyLabs",
+      url: SITE,
+      logo: `${SITE}/icon-512.png`,
+      founder: { "@type": "Person", name: "Mahadi Hasan", url: "https://mahadi.net" },
     },
+    ...COURSE_DATA.map((course) => ({
+      "@type": "Course",
+      "@id": `${SITE}/courses/${course.slug}#course`,
+      url: `${SITE}/courses/${course.slug}`,
+      name: course.name,
+      description: course.description,
+      provider: { "@id": `${SITE}/#organization` },
+      educationalLevel: course.level,
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      offers: { "@type": "Offer", category: "Free", price: 0, priceCurrency: "USD" },
+      hasCourseInstance: { "@type": "CourseInstance", courseMode: "online" },
+    })),
   ],
 };
 
@@ -168,7 +204,7 @@ export default async function RootLayout({
         <script
           type="application/ld+json"
           nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
       </head>
       {/* Browser extensions stamp attributes on <body> before hydration; this ignores only body's own attributes. */}

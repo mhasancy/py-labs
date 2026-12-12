@@ -1,26 +1,44 @@
 # PyLabs
 
-> Learn Python by writing it. Interactive Python courses with lessons, worked
-> examples, Labs, quizzes, module exams, course finals, cheat sheets, a Python
-> reference library, flashcards, spaced review, XP seasons and real CPython
-> execution in the browser. Every released course is open from the start.
+> PyLabs is a free website for learning Python by writing it. Real Python 3
+> runs in the browser (CPython compiled to WebAssembly), so there is nothing
+> to install. Three courses go from beginner to advanced, with 60 lessons,
+> 420 Lab tasks, 720 quiz questions, module exams, a final exam and a
+> certificate for each course, 18 cheat sheets, a Python reference library
+> and a free online Python playground. Every released course is open from the
+> start. Made by Mahadi Hasan (https://mahadi.net).
 
-## Docs
+## Key facts
 
-- Platform guide: https://pylabs.mahadi.net/docs
-- Courses: https://pylabs.mahadi.net/courses
-- Labs: https://pylabs.mahadi.net/lab
-- Quizzes and exams: https://pylabs.mahadi.net/quizzes
-- Python reference: https://pylabs.mahadi.net/reference
-- Cheat sheets: https://pylabs.mahadi.net/cheatsheets
-- Leaderboard: https://pylabs.mahadi.net/leaderboard
-- Full sitemap: https://pylabs.mahadi.net/sitemap.xml
+- Price: free. No payment and no trial period.
+- Setup: none. Code runs in the browser tab on a laptop, tablet or school computer.
+- Running code in the Playground needs no account. A free account saves progress, XP, files and certificates.
+- Level: complete beginners first (Python Foundations), then intermediate (Practical Python) and advanced (Python in Depth).
+- Language: English.
+
+## Courses
+
+- Python Foundations (beginner): https://pylabs.mahadi.net/courses/python-foundations
+- Practical Python (intermediate): https://pylabs.mahadi.net/courses/practical-python
+- Python in Depth (advanced): https://pylabs.mahadi.net/courses/python-in-depth
+- All courses: https://pylabs.mahadi.net/courses
+- First lesson: https://pylabs.mahadi.net/courses/python-foundations/basics/introduction-to-python
 
 ## Practice
 
-- Python playground: https://pylabs.mahadi.net/playground
-- Spaced review: https://pylabs.mahadi.net/review
+- Free online Python compiler and playground: https://pylabs.mahadi.net/playground
+- Python coding exercises (Labs): https://pylabs.mahadi.net/labs
+- Python projects with step-by-step guides: https://pylabs.mahadi.net/projects
+- Quizzes and exams: https://pylabs.mahadi.net/quizzes
 - Flashcards: https://pylabs.mahadi.net/flashcards
+
+## Reference
+
+- Python cheat sheet, every topic on one printable page: https://pylabs.mahadi.net/cheatsheets/all
+- Cheat sheets by module: https://pylabs.mahadi.net/cheatsheets
+- Python reference (built-in functions and methods with examples): https://pylabs.mahadi.net/reference
+- How to use PyLabs: https://pylabs.mahadi.net/guide
+- Full sitemap: https://pylabs.mahadi.net/sitemap.xml
 
 ## Policies
 
@@ -30,10 +48,11 @@
 
 ## Notes
 
-- Public learning content (lessons, worked examples, reference, docs, cheat
-  sheets) is free and indexable. Labs, exercises, review, quizzes and exams
-  need a free sign-in because grading, saves and XP are server-owned.
-  Dashboards, account pages and file storage are not indexed.
+- Lessons, worked examples, the reference, cheat sheets, the guide and the
+  blank Playground are public and indexable. Quizzes, exams, review and the
+  leaderboard are not indexed; grading, saves and XP are server-owned and
+  need a free sign-in. Dashboards, account pages and file storage are not
+  indexed.
 - The Python runner executes learner code in an isolated origin; browser
   practice never earns XP or certificates. XP and certificates come only from
   server-scored assessments and lesson completion.

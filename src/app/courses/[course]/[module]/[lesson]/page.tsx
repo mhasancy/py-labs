@@ -2,6 +2,7 @@ import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
@@ -20,6 +21,8 @@ import { cheatSheetHref, courseHref, finalExamHref, lessonHref, lessonPages, mod
 import { canonicalLessonId, lessonParams, lessonPosition, pathForLesson, requireLesson } from "@/lib/routes";
 import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
+import { lessonJsonLd, lessonSeoTitle, seoDescription } from "@/lib/lesson-seo";
+import { serializeJsonLd } from "@/lib/seo";
 
 /**
  * Every lesson is known at build time, so they are pre-rendered as static
@@ -36,9 +39,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { lesson: segment } = await params;
   const lesson = getLesson(canonicalLessonId(segment));
   if (!lesson) return { title: "Lesson not found" };
+  // Search titles lead with the words people type (src/lib/lesson-seo.ts).
+  const title = lessonSeoTitle(lesson.id, lesson.title);
+  const description = seoDescription(lesson.summary);
   return {
-    title: lesson.title,
-    description: lesson.summary,
+    title,
+    description,
+    openGraph: { type: "article", title, description, url: pathForLesson(lesson.id) },
   };
 }
 
@@ -94,8 +101,21 @@ export default async function LessonPage({ params }: { params: Params }) {
   );
 
   if (lesson.enriched) {
+    const nonce = (await headers()).get("x-nonce") ?? undefined;
+    const structured = lessonJsonLd({
+      id: lesson.id,
+      title: lesson.title,
+      summary: lesson.summary,
+      minutes: lesson.minutes,
+      path: pages.read,
+      courseName: course.name,
+      coursePath: courseHref(course.id),
+      moduleTitle: courseModule.title,
+      faq: lesson.enriched.faq,
+    });
     return (
       <article>
+        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
         <NoteScope noteKey={lesson.id} label={lesson.title} />
         {user ? null : <StaleSession />}
         <OfflineReading />

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { canonicalUrl, isNoIndexPath, serializeJsonLd } from "../src/lib/seo";
+import { canonicalUrl, isNoIndexPath, isNoIndexUrl, serializeJsonLd } from "../src/lib/seo";
 
 const middleware = readFileSync(
   new URL("../src/middleware.ts", import.meta.url),
@@ -57,7 +57,8 @@ describe("noindex boundaries", () => {
       "/quizzes/python-foundations/basics/exam",
       "/quizzes/python-foundations/final-exam",
       "/review",
-      "/playground",
+      "/leaderboard",
+      "/leaderboard/practical-python",
     ]) {
       expect(isNoIndexPath(path)).toBe(true);
     }
@@ -75,14 +76,25 @@ describe("noindex boundaries", () => {
       "/quizzes",
       "/quizzes?kind=trace",
       "/quizzesque",
-      "/leaderboard",
+      "/playground",
       "/privacy",
     ]) {
       expect(isNoIndexPath(path)).toBe(false);
     }
   });
+  it("keeps the blank Playground indexable and every opened file out", () => {
+    expect(isNoIndexUrl("/playground")).toBe(false);
+    expect(isNoIndexUrl("/playground", "")).toBe(false);
+    expect(isNoIndexUrl("/playground", "?")).toBe(false);
+    expect(isNoIndexUrl("/playground", "?fileId=12")).toBe(true);
+    expect(isNoIndexUrl("/playground", "?snippet=lists-1")).toBe(true);
+    expect(isNoIndexUrl("/playground?link=abc")).toBe(true);
+    // Querystrings elsewhere change nothing.
+    expect(isNoIndexUrl("/courses", "?tab=all")).toBe(false);
+    expect(isNoIndexUrl("/dashboard")).toBe(true);
+  });
   it("emits an X-Robots-Tag header from the middleware", () => {
-    expect(middleware).toContain("isNoIndexPath");
+    expect(middleware).toContain("isNoIndexUrl(request.nextUrl.pathname, request.nextUrl.search)");
     expect(middleware).toContain("X-Robots-Tag");
     expect(middleware).toContain("noindex");
   });
@@ -95,6 +107,11 @@ describe("serializeJsonLd", () => {
     expect(html).not.toMatch(/[<>&]/);
     // The escapes are ordinary JSON, so the value parses back unchanged.
     expect(JSON.parse(html)).toEqual({ name: label });
+  });
+
+  it("is what the root layout renders", () => {
+    expect(layout).toContain("serializeJsonLd(jsonLd)");
+    expect(layout).not.toContain("JSON.stringify(jsonLd)");
   });
 
   it("is what the breadcrumb component renders", () => {

@@ -24,9 +24,10 @@ export function canonicalUrl(
 
 /**
  * First path segments that must never appear in search results: signed-in
- * tools, account/admin surfaces and thin interactive runners. Public learning
- * content (course, lessons, reference, guide, leaderboard) stays indexable.
- * The /quizzes hub is indexable; every quiz and exam beneath it is not.
+ * tools, account/admin surfaces, learner names (leaderboard) and unlisted
+ * code. Public learning content (course, lessons, reference, guide) and the
+ * blank Playground stay indexable. The /quizzes hub is indexable; every quiz
+ * and exam beneath it is not.
  */
 export const NOINDEX_PATH_PREFIXES = [
   "/admin",
@@ -43,8 +44,17 @@ export const NOINDEX_PATH_PREFIXES = [
   "/review",
   // Public code links (WI-19): unlisted student code, never in search results.
   "/p",
-  "/playground",
+  // Learner display names and XP; a page of names is no answer to a search.
+  "/leaderboard",
 ] as const;
+
+/**
+ * Pages that are indexable only as a bare path. The blank Playground answers
+ * "online Python compiler"; the same page opened with a saved file, a cheat
+ * sheet snippet or a public code link (?fileId, ?snippet, ?link) shows one
+ * learner's code and must stay out of results.
+ */
+export const NOINDEX_WITH_QUERY = ["/playground"] as const;
 
 /** A hub that stays indexable while every page beneath it does not. */
 const NOINDEX_BELOW_HUB = "/quizzes";
@@ -56,6 +66,19 @@ export function isNoIndexPath(pathname: string): boolean {
   return NOINDEX_PATH_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`),
   );
+}
+
+/**
+ * The full check for a request: the path rules above, plus a querystring on a
+ * page that is indexable only bare. The middleware's X-Robots-Tag and a page's
+ * own robots metadata both use this, so the two signals never disagree.
+ */
+export function isNoIndexUrl(pathname: string, search = ""): boolean {
+  if (isNoIndexPath(pathname)) return true;
+  const path = pathname.split(/[?#]/)[0] || "/";
+  const query = search || (pathname.includes("?") ? pathname.slice(pathname.indexOf("?")) : "");
+  const hasQuery = query.replace(/^\?/, "").length > 0;
+  return hasQuery && (NOINDEX_WITH_QUERY as readonly string[]).includes(path);
 }
 
 /**

@@ -33,6 +33,7 @@ import { moduleParams, requireModule } from "@/lib/routes";
 import { passesAt80 } from "@/lib/xp/rules";
 import { NoteScope } from "@/components/note-scope";
 import { moduleNoteKey } from "@/lib/note-context";
+import { seoDescription } from "@/lib/lesson-seo";
 
 export function generateStaticParams() {
   return moduleParams();
@@ -42,7 +43,10 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
   const { module: moduleId } = await params;
   const courseModule = getModule(moduleId);
   if (!courseModule) return { title: "Module not found" };
-  return { title: courseModule.title, description: courseModule.blurb };
+  return {
+    title: `${courseModule.title}: Python lessons and practice`,
+    description: seoDescription(`${courseModule.blurb} Free lessons with worked examples, Lab tasks and a quiz for each one.`),
+  };
 }
 
 /**
