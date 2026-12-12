@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { LAB_TASK_KINDS } from "../script/content/lab-tasks.mjs";
 import { QUIZ_KINDS } from "../script/content/quiz-questions.mjs";
-import { DIFFICULTY_MIX, QUIZ_SIZE, examplePrograms, lessonProblems, proseWords } from "../script/validate-lessons.mjs";
+import { DIFFICULTY_MIX, QUIZ_SIZE, conceptPrograms, conceptRunProblem, examplePrograms, lessonProblems, proseWords } from "../script/validate-lessons.mjs";
 
 const read = (...parts: string[]) => JSON.parse(readFileSync(join("content", ...parts), "utf8"));
 const plan = read("course-plan.json") as {
@@ -92,6 +92,41 @@ describe("budget rules", () => {
       "worked example 2",
       "real-world example 1",
     ]);
+  });
+});
+
+describe("runnable Try it blocks (every Run is a fresh interpreter)", () => {
+  const concept = [
+    "Intro.",
+    "```python\nprint(1)\n```",
+    "```py\nprint(2)\n```",
+    "```\nprint(3)\n```",
+    "```text\nnot a program\n```",
+    "```json\n{}\n```",
+  ].join("\n\n");
+  const presets = [
+    { label: "Start", code: "print(4)" },
+    { label: "Fix the bug", code: "print(oops)" },
+  ];
+
+  it("lists python, py and unlabelled fences and the playground presets except Fix the bug", () => {
+    const programs = conceptPrograms({ concept_explanation: concept, activities: [{ type: "playground", presets }] });
+    expect(programs.map((program) => [program.label, program.code])).toEqual([
+      ["concept block 1", "print(1)"],
+      ["concept block 2", "print(2)"],
+      ["concept block 3", "print(3)"],
+      ["try-it preset 1", "print(4)"],
+    ]);
+  });
+
+  it("passes a block that finishes, waits for input, or raises the error its first line names", () => {
+    expect(conceptRunProblem("print(1)", null)).toBeNull();
+    expect(conceptRunProblem('name = input("Name: ")', "EOFError: EOF when reading a line")).toBeNull();
+    const marked = "# This raises ValueError on purpose.\nint('x')";
+    expect(conceptRunProblem(marked, "ValueError: invalid literal")).toBeNull();
+    expect(conceptRunProblem(marked, "NameError: name 'x' is not defined")).toMatch(/not the ValueError/);
+    expect(conceptRunProblem(marked, null)).toMatch(/finishes/);
+    expect(conceptRunProblem("print(scores)", "NameError: name 'scores' is not defined")).toMatch(/^fails: NameError/);
   });
 });
 

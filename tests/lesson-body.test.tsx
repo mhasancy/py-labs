@@ -136,6 +136,22 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
     expect(questions).toBe(0);
   });
 
+  it("shows the syntax reference as static code with no editor and no Run button", async () => {
+    let checked = 0;
+    for (const { id } of LESSONS) {
+      const { enriched, html } = await renderLesson(id);
+      if (!enriched.syntax_reference?.trim()) continue;
+      checked += 1;
+      const start = html.indexOf('<section id="syntax-reference"');
+      expect(start, `${id} syntax section`).toBeGreaterThan(-1);
+      const section = html.slice(start, html.indexOf("</section>", start));
+      expect(section, id).not.toContain("data-python-editor");
+      expect(section, id).not.toContain('data-testid="button-run"');
+      expect(section, id).toContain("cm-s-PyLabs");
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it("makes concept code runnable and asks for a prediction on every worked example", async () => {
     const { conceptSegments } = await import("@/components/lesson/reading");
     for (const { id } of LESSONS) {

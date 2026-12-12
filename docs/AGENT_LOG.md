@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Every lesson Run button runs (WI-1)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/runnable-lesson-code`.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide, one pull request each, starting with WI-1: every "Try it" Run in a lesson must work in a fresh interpreter, and the Syntax reference must not offer a Run button.
+- **Task list:**
+  - [x] Render the Syntax reference as static code (no editor, no Run).
+  - [x] Make every runnable concept block and Playground preset (except "Fix the bug") run on its own: add the imports, values, classes and sample files it needs.
+  - [x] Mark blocks that raise on purpose with `# This raises <Name> on purpose.`; turn non-programs (a second file, an endless loop, project fragments) into ```text.
+  - [x] Teach `validate:lessons` to run every runnable block and fail on an unexpected error; tests for the new rules.
+  - [x] Update `content/CONTENT_SPEC.md`; run `pnpm content`.
+  - [x] Run the local checks; commit, push, open a draft PR.
+  - [ ] Later items (WI-2 onward) go in their own entries and PRs.
+- **Files changed:** `src/components/lesson/reading.tsx`, `script/validate-lessons.mjs`, `content/CONTENT_SPEC.md`, 41 files in `content/lessons/` and their generated copies in `src/content/`, `tests/lesson-body.test.tsx`, `tests/lesson-budget.test.ts`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Each Run is a fresh interpreter with an empty namespace, folder and stdin, so a block that leans on an earlier block fails for the learner. Fixing the content and checking it in `validate:lessons` keeps new lessons honest. Blocks that wait on `input()` are allowed to end in EOFError in the check, since a learner types into the box. Project fragments that only make sense as a whole program became static text; WI-7 adds the full programs. The guide's `content/validate_content.py` does not exist in this repo, so `pnpm content` and `validate:lessons` stand in for it.
+- **Risks:** The check runs local CPython 3.13, not Pyodide 3.14; a block could still differ in the browser. The case-study section still has a Run button, but no lesson uses it.
+- **Rollback:** Revert the merge commit; then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-1 runnable lesson code](TESTING_EVIDENCE.md#2026-12-12-wi-1-runnable-lesson-code-local).
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.
