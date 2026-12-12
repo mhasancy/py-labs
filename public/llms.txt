@@ -29,6 +29,7 @@
 - Free online Python compiler and playground: https://pylabs.mahadi.net/playground
 - Python coding exercises (Labs): https://pylabs.mahadi.net/labs
 - Python projects with step-by-step guides: https://pylabs.mahadi.net/projects
+- Python interview questions and answers, by topic: https://pylabs.mahadi.net/interview-questions
 - Quizzes and exams: https://pylabs.mahadi.net/quizzes
 - Flashcards: https://pylabs.mahadi.net/flashcards
 

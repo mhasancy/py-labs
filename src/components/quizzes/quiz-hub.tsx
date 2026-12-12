@@ -70,7 +70,16 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
         lede={
           onlyModule
             ? `${questionTotal} questions across ${lessons.length} lesson quizzes and one module exam. The server marks every answer, and keys stay hidden until you finish.`
-            : `${questionTotal} questions across ${lessons.length} lesson quizzes, ${examModules.length} module exams, and ${only ? "the final exam" : "one final exam per course"}. The server marks every answer, and keys stay hidden until you finish.`
+            : (
+                <p>
+                  {`${questionTotal} questions across ${lessons.length} lesson quizzes, ${examModules.length} module exams, and ${only ? "the final exam" : "one final exam per course"}. The server marks every answer, and keys stay hidden until you finish.`}{" "}
+                  Getting ready for an interview? Read the{" "}
+                  <Link href="/interview-questions" className="text-link" data-testid="link-quizzes-interview">
+                    Python interview questions
+                  </Link>
+                  .
+                </p>
+              )
         }
         actions={
           user ? null : (
