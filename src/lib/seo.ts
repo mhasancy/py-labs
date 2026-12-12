@@ -26,8 +26,8 @@ export function canonicalUrl(
  * First path segments that must never appear in search results: signed-in
  * tools, account/admin surfaces, learner names (leaderboard) and unlisted
  * code. Public learning content (course, lessons, reference, guide) and the
- * blank Playground stay indexable. The /quizzes hub is indexable; every quiz
- * and exam beneath it is not.
+ * blank Playground stay indexable. Quizzes are indexable (a lesson quiz answers
+ * "<topic> quiz"; its answer key never reaches the page); exams are not.
  */
 export const NOINDEX_PATH_PREFIXES = [
   "/admin",
@@ -56,13 +56,21 @@ export const NOINDEX_PATH_PREFIXES = [
  */
 export const NOINDEX_WITH_QUERY = ["/playground"] as const;
 
-/** A hub that stays indexable while every page beneath it does not. */
-const NOINDEX_BELOW_HUB = "/quizzes";
+/**
+ * Graded exams under /quizzes: a module exam, a course final and the placement
+ * exam. They count toward certificates, so they stay out of results; the
+ * course, module and lesson quiz pages beside them are indexable.
+ */
+const QUIZZES_HUB = "/quizzes";
+const NOINDEX_EXAM_SEGMENTS = new Set(["exam", "final-exam", "placement-exam"]);
 
 /** True when the path itself or anything beneath it is non-indexable. */
 export function isNoIndexPath(pathname: string): boolean {
   const path = pathname.split(/[?#]/)[0] || "/";
-  if (path.startsWith(`${NOINDEX_BELOW_HUB}/`)) return true;
+  if (path.startsWith(`${QUIZZES_HUB}/`)) {
+    const segments = path.slice(QUIZZES_HUB.length + 1).split("/");
+    if (segments.some((segment) => NOINDEX_EXAM_SEGMENTS.has(segment))) return true;
+  }
   return NOINDEX_PATH_PREFIXES.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`),
   );

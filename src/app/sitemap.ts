@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE, getCourse, moduleForLesson } from "@/content";
-import { courseHref, GUIDE_PATH, LABS_PATH } from "@/lib/course-url";
+import { courseHref, GUIDE_PATH, LABS_PATH, quizzesHref } from "@/lib/course-url";
 import { CHANGELOG } from "@/lib/version";
 import {
   pathForCheatSheet,
   pathForLesson,
   pathForLessonLab,
+  pathForLessonQuiz,
   pathForModule,
   pathForModuleLab,
 } from "@/lib/routes";
@@ -18,8 +19,8 @@ import {
 const CONTENT_UPDATED = new Date(Math.max(...CHANGELOG.map((entry) => entry.date)));
 
 /**
- * Only indexable pages belong here. Quizzes and exams under /quizzes, the
- * leaderboard and search are noindex (src/lib/seo.ts), and listing a noindex
+ * Only indexable pages belong here. Exams under /quizzes, the leaderboard and
+ * search are noindex (src/lib/seo.ts), and listing a noindex
  * URL sends search engines mixed signals. tests/sitemap.test.ts checks every
  * entry against isNoIndexPath.
  */
@@ -78,6 +79,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
+  const released = (courseId: string | undefined) => Boolean(getCourse(courseId ?? "")?.released);
+
+  // Quiz pages: each released course, its modules and every lesson with a quiz.
+  // Exams stay out (noindex).
+  const quizRoutes: MetadataRoute.Sitemap = [
+    ...COURSES.filter((course) => course.released).map((course) => quizzesHref(course.id)),
+    ...MODULES.filter((mod) => released(mod.course)).map((mod) => quizzesHref(mod.course, mod.id)),
+    ...LESSONS.filter((lesson) => lesson.quizCount > 0 && released(moduleForLesson(lesson.id)?.course)).map((lesson) =>
+      pathForLessonQuiz(lesson.id),
+    ),
+  ].map((path) => ({ url: `${baseUrl}${path}`, lastModified, changeFrequency: "monthly", priority: 0.6 }));
+
   // Lesson routes
   const lessonRoutes: MetadataRoute.Sitemap = LESSONS.map((lesson) => ({
     url: `${baseUrl}${pathForLesson(lesson.id)}`,
@@ -119,6 +132,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...labRoutes,
     ...lessonLabRoutes,
     ...lessonRoutes,
+    ...quizRoutes,
     ...cheatsheetRoutes,
     ...referenceCategoryRoutes,
     ...referenceRoutes,

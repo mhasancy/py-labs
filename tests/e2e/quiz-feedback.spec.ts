@@ -66,12 +66,14 @@ test("selected quiz colors persist through navigation and review shows authorita
   await expect(result.getByTestId("quiz-xp")).toContainText("+0 XP earned");
 });
 
-test("a guest is asked to sign in before a lesson quiz and sees no questions", async ({ page }) => {
+test("a guest is asked to sign in before a lesson quiz and sees only the question prompts", async ({ page }) => {
   await page.goto(quizPath);
   const locked = page.getByTestId("quiz-signin");
   await expect(locked).toBeVisible();
   await expect(locked.getByRole("link", { name: "Sign in to start quiz" })).toHaveAttribute("href", /^\/signin\?next=/);
-  // Questions and the answer key are only issued to a signed-in attempt.
+  // The prompts are public so the page says what it asks (and can be found in search);
+  // an attempt, its options and the answer key are only issued once signed in.
+  await expect(page.getByTestId("quiz-preview").getByRole("listitem")).toHaveCount(lesson.quiz.length);
   await expect(page.getByTestId("button-start-quiz")).toHaveCount(0);
   await expect(page.locator('[data-testid^="option-"]')).toHaveCount(0);
 });

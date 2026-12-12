@@ -15,8 +15,15 @@ describe("sitemap routes", () => {
     const { isNoIndexPath } = await import("../src/lib/seo");
     const paths = build().map((entry) => new URL(entry.url).pathname);
     expect(paths.filter((path) => isNoIndexPath(path))).toEqual([]);
-    expect(paths.filter((path) => path.startsWith("/quizzes/"))).toEqual([]);
+    expect(paths).toContain("/quizzes/python-foundations");
+    expect(paths).toContain("/quizzes/python-foundations/basics");
+    expect(paths.filter((path) => /\/(exam|final-exam|placement-exam)$/.test(path))).toEqual([]);
     expect(paths).toContain("/courses/python-foundations/basics");
+    const { LESSONS } = await import("../src/content");
+    const { pathForLessonQuiz } = await import("../src/lib/routes");
+    const quizLesson = LESSONS.find((lesson) => lesson.quizCount > 0);
+    expect(quizLesson).toBeDefined();
+    expect(paths).toContain(pathForLessonQuiz(quizLesson!.id));
     expect(paths).toContain("/quizzes");
     expect(paths).toContain("/playground");
     expect(paths).toContain("/projects");
