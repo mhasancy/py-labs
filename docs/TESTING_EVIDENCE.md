@@ -73,6 +73,8 @@ Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and wor
 
 Hand runs on CPython 3 with the sample input the intros give: guessing game with `10 15 5 12 18` finishes (the secret is random); tip splitter with `100 15 3` prints Bill 100.00, Tip 15.00, Total 115.00 and shares 38.34, 38.33, 38.33; to-do manager with `a, Buy milk, a, Call Sam, d, 1, s, q` shows `1. [x] Buy milk`, `2. [ ] Call Sam`, `1 left`, then `Bye`. The six other programs print their reports in an empty folder. Not run here: a real Pyodide run in the browser, e2e, a11y and visual passes.
 
+Follow-up (pathlib-files fix prints `as_posix()`): `pnpm validate:lessons` passed again (60 presets); `tests/content-pipeline.test.ts` and `tests/fix-the-bug.test.tsx` passed (21 tests). Linux only; the Windows failure it fixes was in the owner's run.
+
 ## 2026-12-12 WI-1 runnable lesson code (local)
 
 Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
