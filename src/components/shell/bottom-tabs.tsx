@@ -37,6 +37,8 @@ export function BottomTabs() {
   if (pathname?.startsWith("/admin")) return null;
 
   return (
+    <>
+    <div className="bottom-tabs-space" aria-hidden="true" />
     <nav aria-label="Sections" className="bottom-tabs" data-typing={typing ? "" : undefined} data-testid="bottom-tabs">
       <ul>
         {PRIMARY_NAV.map((item) => {
@@ -52,5 +54,6 @@ export function BottomTabs() {
         })}
       </ul>
     </nav>
+    </>
   );
 }
