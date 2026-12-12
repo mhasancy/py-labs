@@ -41,6 +41,8 @@ export const NOINDEX_PATH_PREFIXES = [
   "/signup",
   "/forgot",
   "/review",
+  // Public code links (WI-19): unlisted student code, never in search results.
+  "/p",
   "/playground",
 ] as const;
 
