@@ -127,6 +127,118 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a while loop and break",
+        "intro": "Check, run, check again, until something stops it.",
+        "alt": "A loop diagram: the condition n < 10 is checked first. True leads to the body, n = n + 3, then to a check n == 9. If that check is False, the arrow goes back to the condition. If it is True, break jumps to after the loop. The condition being False also leads to after the loop.",
+        "boxes": [
+          {
+            "id": "test",
+            "label": "n < 10",
+            "col": 0,
+            "row": 0,
+            "shape": "decision",
+            "code": true
+          },
+          {
+            "id": "body",
+            "label": "n = n + 3",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "stop",
+            "label": "n == 9",
+            "col": 0,
+            "row": 2,
+            "shape": "decision",
+            "code": true
+          },
+          {
+            "id": "exit",
+            "label": "After the loop",
+            "col": 1,
+            "row": 1,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "test",
+            "to": "body",
+            "label": "True"
+          },
+          {
+            "from": "body",
+            "to": "stop"
+          },
+          {
+            "from": "stop",
+            "to": "test",
+            "side": "left"
+          },
+          {
+            "from": "stop",
+            "to": "exit",
+            "label": "True: break"
+          },
+          {
+            "from": "test",
+            "to": "exit",
+            "label": "False"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Python checks the condition first. `n` starts at 0, and `0 < 10` is `True`.",
+            "focus": [
+              "test"
+            ]
+          },
+          {
+            "note": "The body runs, and `n` becomes 3.",
+            "focus": [
+              "test>body",
+              "body"
+            ]
+          },
+          {
+            "note": "The `if` inside asks whether `n == 9`. Not yet, so the loop goes back to the condition.",
+            "focus": [
+              "body>stop",
+              "stop",
+              "stop>test"
+            ]
+          },
+          {
+            "note": "Round again: `n` becomes 6, then 9. Each time, the condition is checked first.",
+            "focus": [
+              "stop>test",
+              "test",
+              "test>body",
+              "body"
+            ]
+          },
+          {
+            "note": "When `n == 9`, `break` ends the loop at once, even though `n < 10` is still `True`.",
+            "focus": [
+              "stop>exit",
+              "exit"
+            ]
+          },
+          {
+            "note": "Without a `break`, the loop would end when the condition turns `False`.",
+            "focus": [
+              "test>exit",
+              "exit"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",

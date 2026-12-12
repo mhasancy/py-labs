@@ -130,6 +130,133 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a list of lists",
+        "intro": "Read a nested index from left to right, one step at a time.",
+        "alt": "grid is a list of two lists. grid[0] is [1, 2, 3] and grid[1] is [4, 5, 6]. grid[1][2] takes grid[1] first, then its item at index 2, which is 6.",
+        "boxes": [
+          {
+            "id": "outer",
+            "label": "grid",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "r0",
+            "label": "grid[0]",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "r1",
+            "label": "grid[1]",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "cell",
+            "label": "grid[1][2]",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "l0",
+            "label": "[1, 2, 3]",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "l1",
+            "label": "[4, 5, 6]",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "six",
+            "label": "6",
+            "col": 1,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "outer",
+            "to": "r0"
+          },
+          {
+            "from": "outer",
+            "to": "r1",
+            "side": "left"
+          },
+          {
+            "from": "r0",
+            "to": "l0"
+          },
+          {
+            "from": "r1",
+            "to": "l1"
+          },
+          {
+            "from": "l1",
+            "to": "six",
+            "label": "index 2"
+          },
+          {
+            "from": "cell",
+            "to": "six"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`grid` is one list whose items are lists.",
+            "focus": [
+              "outer"
+            ]
+          },
+          {
+            "note": "`grid[0]` is the first inner list, `[1, 2, 3]`.",
+            "focus": [
+              "outer>r0",
+              "r0",
+              "r0>l0",
+              "l0"
+            ]
+          },
+          {
+            "note": "`grid[1]` is the second, `[4, 5, 6]`.",
+            "focus": [
+              "outer>r1",
+              "r1",
+              "r1>l1",
+              "l1"
+            ]
+          },
+          {
+            "note": "`grid[1][2]` reads left to right: take `grid[1]`, then its item at index 2, which is 6.",
+            "focus": [
+              "cell",
+              "l1",
+              "l1>six",
+              "cell>six",
+              "six"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",

@@ -127,6 +127,95 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture an if and else",
+        "intro": "Two roads, and Python takes exactly one of them.",
+        "alt": "A decision diamond asks temp > 30. The True arrow leads to print(\"Hot\") and the False arrow leads to print(\"Cool\"). Both lead on to the next line after the if statement, so exactly one of the two prints runs.",
+        "boxes": [
+          {
+            "id": "check",
+            "label": "temp > 30",
+            "col": 0,
+            "row": 0,
+            "shape": "decision",
+            "code": true
+          },
+          {
+            "id": "hot",
+            "label": "print(\"Hot\")",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "cool",
+            "label": "print(\"Cool\")",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "after",
+            "label": "Next line runs",
+            "col": 0,
+            "row": 2,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "check",
+            "to": "hot",
+            "label": "True"
+          },
+          {
+            "from": "check",
+            "to": "cool",
+            "label": "False"
+          },
+          {
+            "from": "hot",
+            "to": "after"
+          },
+          {
+            "from": "cool",
+            "to": "after"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Python works out `temp > 30`. The answer is `True` or `False`, nothing else.",
+            "focus": [
+              "check"
+            ]
+          },
+          {
+            "note": "If it is `True`, Python runs the `if` block and skips the `else` block.",
+            "focus": [
+              "check>hot",
+              "hot"
+            ]
+          },
+          {
+            "note": "If it is `False`, Python skips the `if` block and runs the `else` block.",
+            "focus": [
+              "check>cool",
+              "cool"
+            ]
+          },
+          {
+            "note": "Either way, exactly one block ran. The program carries on from the first line after the whole `if` statement.",
+            "focus": [
+              "hot>after",
+              "cool>after",
+              "after"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",

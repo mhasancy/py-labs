@@ -131,6 +131,123 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture keys and values",
+        "intro": "A key leads straight to its value.",
+        "alt": "The dictionary person has three keys, each with one value: \"name\" leads to \"Rina\", \"age\" leads to 14 and \"city\" leads to \"Dhaka\". The lookup person[\"age\"] goes straight to the key \"age\" and gives back 14.",
+        "boxes": [
+          {
+            "id": "k1",
+            "label": "\"name\"",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "k2",
+            "label": "\"age\"",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "k3",
+            "label": "\"city\"",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "look",
+            "label": "person[\"age\"]",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "v1",
+            "label": "\"Rina\"",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v2",
+            "label": "14",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v3",
+            "label": "\"Dhaka\"",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "k1",
+            "to": "v1"
+          },
+          {
+            "from": "k2",
+            "to": "v2"
+          },
+          {
+            "from": "k3",
+            "to": "v3"
+          },
+          {
+            "from": "look",
+            "to": "k2",
+            "side": "left"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Each key appears once in a dictionary. It is how you find a value.",
+            "focus": [
+              "k1",
+              "k2",
+              "k3"
+            ]
+          },
+          {
+            "note": "Every key leads to exactly one value.",
+            "focus": [
+              "k1>v1",
+              "k2>v2",
+              "k3>v3"
+            ]
+          },
+          {
+            "note": "`person[\"age\"]` goes straight to the key `\"age\"` and gives back its value, 14. There is no counting through items.",
+            "focus": [
+              "look",
+              "look>k2",
+              "k2",
+              "k2>v2",
+              "v2"
+            ]
+          },
+          {
+            "note": "`person[\"city\"] = \"Sylhet\"` would change only the value. The key stays the same.",
+            "focus": [
+              "k3",
+              "k3>v3",
+              "v3"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",

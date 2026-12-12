@@ -145,6 +145,112 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture try and except",
+        "intro": "Two paths: the line works, or it raises an error that except catches.",
+        "alt": "A try statement: x = int(text) runs first. If it works, print(x * 2) runs. If it raises ValueError, the matching except ValueError block runs print(\"Oops\") instead. Both paths lead on to the rest of the program.",
+        "boxes": [
+          {
+            "id": "try",
+            "label": "x = int(text)",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "ok",
+            "label": "print(x * 2)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "exc",
+            "label": "except ValueError",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "msg",
+            "label": "print(\"Oops\")",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "after",
+            "label": "Program goes on",
+            "col": 0,
+            "row": 3,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "try",
+            "to": "ok",
+            "label": "works"
+          },
+          {
+            "from": "try",
+            "to": "exc",
+            "label": "ValueError"
+          },
+          {
+            "from": "exc",
+            "to": "msg"
+          },
+          {
+            "from": "ok",
+            "to": "after"
+          },
+          {
+            "from": "msg",
+            "to": "after"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Python tries the line in the `try` block. With `text = \"21\"`, it works.",
+            "focus": [
+              "try"
+            ]
+          },
+          {
+            "note": "No error, so the rest of the `try` block runs and the `except` block is skipped.",
+            "focus": [
+              "try>ok",
+              "ok"
+            ]
+          },
+          {
+            "note": "With `text = \"hi\"`, `int()` raises `ValueError`. Python stops the `try` block at that line and looks for a matching `except`.",
+            "focus": [
+              "try>exc",
+              "exc"
+            ]
+          },
+          {
+            "note": "The matching `except` block runs instead of the program crashing.",
+            "focus": [
+              "exc>msg",
+              "msg"
+            ]
+          },
+          {
+            "note": "Either way, the program carries on after the whole `try` statement.",
+            "focus": [
+              "ok>after",
+              "msg>after",
+              "after"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
