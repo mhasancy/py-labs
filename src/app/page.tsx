@@ -24,7 +24,8 @@ import { QUIZ_KINDS } from "@/lib/quiz-kinds";
 import { XP_RULES } from "@/lib/xp/rules";
 import { SEASON_MONTHS } from "@/lib/xp/seasons";
 import { currentUser } from "@/lib/session";
-import { progressSnapshot } from "@/db/queries/analytics";
+import { progressSnapshot, weeklyLessonCompletions } from "@/db/queries/analytics";
+import { weeklyCountLine, weeklyCountMinimum } from "@/lib/weekly-count";
 import { EMPTY_PROGRESS, type ProgressSnapshot } from "@/lib/scoring";
 
 /** The minimap rows of some modules, with the learner's finished lessons filled in. */
@@ -67,6 +68,9 @@ export default async function HomePage() {
     ? (LESSONS.find((lesson) => !progress.lessons[lesson.id]?.completed) ?? LESSONS[0])
     : LESSONS[0];
   const catalog = courseCatalog(progress);
+  // WI-9c: no database read at all while the setting is off (the default).
+  const weeklyMinimum = weeklyCountMinimum(process.env.HOME_WEEKLY_COUNT_MIN);
+  const weeklyLine = weeklyMinimum === null ? null : weeklyCountLine(await weeklyLessonCompletions(), weeklyMinimum);
 
   const xpRows = [
     { what: "Complete a lesson", xp: `${XP_RULES.lessonComplete} XP` },
@@ -305,6 +309,11 @@ export default async function HomePage() {
             </span>
           ))}
         </p>
+        {weeklyLine ? (
+          <p className="mt-6 text-base text-muted-foreground" data-testid="text-home-weekly-count">
+            {weeklyLine}
+          </p>
+        ) : null}
         <div className="mt-10 flex flex-wrap gap-3">
           <ButtonLink href={LABS_PATH} variant="outline" size="lg" data-testid="link-home-lab">
             Open the Lab

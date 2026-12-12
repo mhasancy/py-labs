@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 weekly lesson count on Home, off by default (WI-9c, feat/weekly-count, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/db/queries/weekly-count.test.ts` | 6 tests passed: off unless the setting is a whole number of at least 1, sentence only at or above the minimum, seven UTC days summed on migrated SQLite, read session and ten-minute reuse, off in every `wrangler.jsonc` environment |
+| `pnpm cf:types`, `pnpm cf:types:check` | Types regenerated and up to date |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm exec vp test run tests/ui-rules.test.ts tests/theme-tokens.test.ts` | 34 tests passed |
+| `pnpm test:coverage:check` | 146 files, 1,560 tests passed; statements 83.19%, branches 77.56%, functions 90.88%, lines 86.36% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: Home in a browser with the setting on (both themes, 390px and 1366px), `pnpm audit:ui`, a11y and e2e Playwright passes, `build:cf` and bundle checks. The setting stays empty in staging and production; turning it on and the Home look wait on the owner.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
