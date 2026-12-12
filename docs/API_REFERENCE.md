@@ -134,6 +134,12 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone |
 | `updateDailyGoal` | `(goal:integer1..10)` |
 
+### src/app/actions/ai-hint.ts
+
+| Action | Arguments |
+|---|---|
+| `requestAiHint` | `({exerciseId,code,error,shown})`: signed in, learning rate limit; code at most 4,000 characters. Returns a Workers AI hint (`source: "ai"`, with the learner's AI hints left today), a cached AI hint (`"cache"`, free) or the next written hint (`"written"`, with its index) when AI hints are switched off, the learner's daily allowance or the day's neuron budget is used, or the model fails. Records the hint as used; never awards XP; sends no learner field to the model |
+
 ### src/app/actions/lesson-reveal.ts
 
 | Action | Arguments |

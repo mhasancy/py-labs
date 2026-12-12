@@ -2,6 +2,7 @@ import { pruneOperationalMetrics } from "@/lib/operational-metrics";
 import { cleanupOrphanedObjects } from "@/jobs/orphan-cleanup";
 import { purgeExpiredFeedback } from "@/jobs/privacy-retention";
 import { pruneRateLimits } from "@/lib/rate-limit";
+import { pruneAiHints } from "@/lib/ai-budget";
 import { rawRun } from "@/db/client";
 import { errorCode, logEvent, matchesSecret } from "@/lib/observability";
 import { withApiContext } from "@/lib/api-context";
@@ -27,6 +28,7 @@ export const POST = withApiContext("/api/internal/maintenance", async function P
     const feedback = await run("feedback_retention", () => purgeExpiredFeedback());
     const rateLimits = await run("rate_limit_prune", () => pruneRateLimits());
     const metrics = await run("metrics_prune", () => pruneOperationalMetrics());
+    const aiHints = await run("ai_hint_prune", () => pruneAiHints());
     const abandonedAssessments = await run("assessment_expiry", () => rawRun("DELETE FROM issued_assessment_attempts WHERE id IN (SELECT id FROM issued_assessment_attempts WHERE finalized_at IS NULL AND expires_at < ? LIMIT 5000)", Date.now() - 86_400_000));
     const sessions = await run("session_expiry", () => rawRun("DELETE FROM sessions WHERE token IN (SELECT token FROM sessions WHERE expires_at <= ? LIMIT 1000)", Date.now()));
     const daily = await run("daily_stats", () => computeDailyStats(new Date().toISOString().slice(0, 10)));
@@ -38,7 +40,7 @@ export const POST = withApiContext("/api/internal/maintenance", async function P
     if (daily.status === "over-limit" || catchUp.overLimit) { step = "daily_stats_over_limit"; throw new Error("Daily aggregation requires operator attention"); }
     if (seasons.attention) { step = "season_close_deferred"; throw new Error("Season close requires operator attention"); }
     logEvent("maintenance.completed", { durationMs: Date.now() - started, cleaned: storage.cleaned, failed: storage.failed });
-    return Response.json({ storage, feedback, rateLimits, sessions, metrics, abandonedAssessments, daily, catchUp, summaryLeases, seasons }, { headers });
+    return Response.json({ storage, feedback, rateLimits, aiHints, sessions, metrics, abandonedAssessments, daily, catchUp, summaryLeases, seasons }, { headers });
   } catch (error) {
     logEvent("maintenance.failed", { durationMs: Date.now() - started, component: step, code: errorCode(error) }, "error");
     return Response.json({ error: "Maintenance failed; retry is safe", step }, { status: 503, headers });

@@ -1540,6 +1540,11 @@ x-next-server-actions:
   arguments: (userId,firstName,lastName)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/ai-hint.ts
+  name: requestAiHint
+  arguments: ({exerciseId,code,error,shown})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/auth.ts
   name: deleteAccount
   arguments: '(_previous, FormData: confirmation=DELETE)'

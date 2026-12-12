@@ -115,7 +115,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li className="space-y-1 border-t border-border-subtle pt-4">
               <span className="block font-semibold text-foreground">3. Explicit saving</span>
-              <p>Running code alone does not transmit it. Code is only uploaded when you explicitly click Save or submit a practice challenge.</p>
+              <p>Running code alone does not transmit it. Code is only uploaded when you explicitly click Save, submit a practice challenge, or ask for an AI hint.</p>
             </li>
           </ol>
         </LegalBox>
@@ -201,6 +201,9 @@ export default function PrivacyPolicyPage() {
           <LegalBox title="Leaderboard visibility" tag={{ label: "Public boards" }}>
             <p>Season and all-time leaderboards are public, including to visitors who are not signed in, and show your display name, XP, and rank. Season badges are shown from the archived standings. You can ask the operator (section 8) to exclude your account from every board, current and past.</p>
           </LegalBox>
+          <LegalBox title="AI hint cache" tag={{ label: "30 days" }}>
+            <p>An AI hint is stored for 30 days with the task and a fingerprint of the code it answered, never your account, so the same mistake gets the same hint. Old hints are deleted by the hourly sweeper.</p>
+          </LegalBox>
           <LegalBox title="Backup retention" tag={{ label: "Isolated archive" }}>
             <p>Database recovery snapshots expire under deployment retention policies. When a database restore is rehearsed, user erasure records are reapplied before making any restored database live.</p>
           </LegalBox>
@@ -215,6 +218,7 @@ export default function PrivacyPolicyPage() {
           <LegalBox title="Infrastructure providers">
             <LegalList>
               <li><strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, static assets, and optional cookieless Web Analytics (performance beacon only, no advertising identifiers).</li>
+              <li><strong>Cloudflare Workers AI (when AI hints are on):</strong> When you press Ask AI for a hint, the task, your code and its error are sent to an AI model that Cloudflare runs. Your name, email and account are not sent.</li>
               <li><strong>Google OAuth (Optional):</strong> Only when you choose to connect Google sign-in.</li>
               <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs. Phone recovery is paused, so no numbers are sent to it now.</li>
               <li><strong>WhatsApp support:</strong> Directly handles learner inquiries when initiated.</li>

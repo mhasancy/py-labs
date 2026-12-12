@@ -35,6 +35,7 @@ import { Button, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
+import { AiHint } from "@/components/ai-hint";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
 import { explainError, type ErrorHelp } from "@/lib/error-help";
@@ -600,6 +601,10 @@ export function ExerciseCard({
     output: string;
     help?: ErrorHelp | null;
     said?: string;
+    /** The checked code and its Python error, for an AI hint. */
+    code?: string;
+    error?: string;
+    checkedAt?: number;
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
@@ -764,6 +769,9 @@ export function ExerciseCard({
         output: result.output,
         help: result.error === undefined ? null : explainError(result.error, result),
         said: result.error?.split("\n").filter(Boolean).at(-1),
+        code: source,
+        error: result.error ?? "",
+        checkedAt: dispatchedAt,
       });
       setLine(result.errorLine);
       // Browser execution has finished. A server save must not hold the Run
@@ -1042,6 +1050,24 @@ export function ExerciseCard({
           </ol>
         </div>
       )}
+
+      {signedIn && verdict && !verdict.ok && !busy && verdict.code !== undefined ? (
+        <AiHint
+          key={verdict.checkedAt}
+          exerciseId={exerciseId}
+          code={verdict.code}
+          error={verdict.error ?? ""}
+          shown={hintsShown}
+          onWrittenHint={(index, hint) => {
+            setHints((current) => {
+              const next = [...current];
+              next[index] = hint;
+              return next;
+            });
+            setHintsShown((count) => Math.max(count, index + 1));
+          }}
+        />
+      ) : null}
 
       {(output !== null || busy) && (
         <div className="mt-3 overflow-hidden rounded-md border border-border bg-background" role="region" aria-label="Practice execution output">
