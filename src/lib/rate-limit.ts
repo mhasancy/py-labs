@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences" | "aiHints";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -28,6 +28,9 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   profile: { ip: 120, account: 30, windowMs: 3_600_000 },
   // Each font-size click saves; over budget only the account copy waits.
   preferences: { ip: 1200, account: 300, windowMs: 3_600_000 },
+  // Workers AI hints. The account budget is AI_HINTS_PER_STUDENT_PER_DAY,
+  // charged by takeAiHint; this account figure is only its upper bound.
+  aiHints: { ip: 60, account: 50, windowMs: 86_400_000 },
 };
 function keyFor(identifier: string, prefix: string): string {
   const secret = process.env.RATE_LIMIT_SECRET;
@@ -121,6 +124,24 @@ export async function enforceAccountRateLimit(action: RateLimitAction, identifie
   } catch {
     console.error(JSON.stringify({ event: "rate_limit_unavailable", action }));
     return false;
+  }
+}
+/**
+ * Charges one AI hint: the per-address daily budget, then the learner's own
+ * budget of `perStudent` a day (wrangler var AI_HINTS_PER_STUDENT_PER_DAY).
+ * Returns how many are left today, or -1 when a budget is spent. Both stay in
+ * D1 (exact counts) and fail closed.
+ */
+export async function takeAiHint(userId: number, perStudent: number, suppliedHeaders?: Headers): Promise<number> {
+  const max = Math.min(perStudent, policies.aiHints.account);
+  if (!Number.isSafeInteger(max) || max < 1) return -1;
+  if (!await enforceRateLimit("aiHints", undefined, suppliedHeaders)) return -1;
+  try {
+    const result = await checkRateLimit(String(userId), { keyPrefix: "aiHints:account:", windowMs: policies.aiHints.windowMs, maxAttempts: max });
+    return result.allowed ? result.remaining : -1;
+  } catch {
+    console.error(JSON.stringify({ event: "rate_limit_unavailable", action: "aiHints" }));
+    return -1;
   }
 }
 /**

@@ -39,6 +39,7 @@ Configure these rules using the actual account's supported analytics/notificatio
 | R2 operation budgets | Warn at 80% and raise a critical alert at 90% of either monthly Class A or Class B budget. | Compare application counters with actual provider billing, including any external writers. Investigate excessive autosaves, reads and retries. |
 | Cleanup backlog | Any dead letter, an unreconciled job overdue by more than 24 hours, or backlog growth across three runs. | Check bucket permissions and failure causes. Keep capacity charged until confirmed deletion; retry and reconcile using the storage runbook. |
 | Missing maintenance | No `maintenance.completed` event within two hours. | Check Cron registration, required secrets, bindings and deployment state. Use readiness and the maintenance failure events to diagnose it. |
+| Workers AI hints (WI-14) | Daily neurons in the Cloudflare dashboard (Workers AI) above 8,000 on one day, or `ai.hint_failed` warnings above 10% of hint calls. The app's own reservation table (`ai_neuron_budget`) stops reservations at `AI_DAILY_NEURON_CAP`, so a dashboard total above the cap means another writer or a price that changed. | Switch AI hints off with `AI_HINTS_ENABLED="false"` and deploy; learners then get written hints. Compare the dashboard with `SELECT day, reserved, calls FROM ai_neuron_budget ORDER BY day DESC LIMIT 7` and the model's current neuron prices before switching on again. |
 | Client infrastructure errors | A sudden increase in application/startup reports for the current release. | Compare deployment timing and runner asset availability. Correlate safe release/digest information with private source maps and synthetic browser journeys. |
 
 Use native Workers request analytics for ratio denominators. Sampled logs and anonymous client reports are not complete traffic counts. Do not count expected learner syntax errors, explicit Stop actions or ordinary execution timeouts as application failures. Anonymous reports are rate limited but remain untrusted; they should prompt investigation, not automatically disable accounts or perform destructive actions.
@@ -56,7 +57,7 @@ Use native Workers request analytics for ratio denominators. Sampled logs and an
 
 For the full cleanup inventory, use the restricted diagnostic queries in [IMPLEMENTATION_STORAGE.md](IMPLEMENTATION_STORAGE.md), rather than treating the bounded health view as an exact full-queue report. Secret-protected readiness should remain lower frequency than public liveness.
 
-The maintenance endpoint returns separate results for storage, feedback, rate limits, sessions, operational metrics and abandoned assessments. An HTTP 503 indicates that part of the invocation failed; earlier steps may already have committed. Repeating the maintenance job is safe, but investigate recurring errors and preserve the durable outbox.
+The maintenance endpoint returns separate results for storage, feedback, rate limits, sessions, operational metrics, AI hint pruning and abandoned assessments. An HTTP 503 indicates that part of the invocation failed; earlier steps may already have committed. Repeating the maintenance job is safe, but investigate recurring errors and preserve the durable outbox.
 
 ## Incident procedure
 

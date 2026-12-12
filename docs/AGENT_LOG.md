@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Free, capped AI hints in the Lab with Workers AI (WI-14)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/free-ai-hints` (stacked on `feat/error-help`, which supplies the error kind).
+- **Goal:** Owner approved WI-14: AI hints on Cloudflare Workers AI inside the free daily allowance only, never paid. "Ask AI for a hint" under a failed Lab or practice check; written hints whenever AI is off, used up or failing.
+- **Task list:** wrangler vars and the `AI` binding with both switches off (done), migration 0041 for the daily budget and the hint cache (done), pure settings, cost, prompt and cleaning helpers (done), budget reservation, cache and pruning (done), per-learner daily allowance in `rate-limit.ts` (done), the server action with written-hint fallbacks (done), the button in the exercise card (done), tests (done), privacy, terms, retention, runbook, migration, API docs (done), record checks (done).
+- **Files changed:** `wrangler.jsonc` and regenerated `cloudflare-env.d.ts`; new `migrations/0041_ai_hints.sql` and its comment-only rollback; new `src/lib/ai-hint-prompt.ts`, `src/lib/ai-budget.ts`, `src/app/actions/ai-hint.ts`, `src/components/ai-hint.tsx`; `src/lib/rate-limit.ts` (`aiHints` policy and `takeAiHint`); `src/app/api/internal/maintenance/route.ts` (prunes the cache and old budget days); `src/components/code.tsx` (ExerciseCard shows the button after a failed check, signed in only); `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`; `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATA_RETENTION.md`, `docs/OBSERVABILITY_RUNBOOK.md`, `docs/DATABASE_AND_MIGRATIONS.md`; new `tests/ai-hint-prompt.test.ts`, `tests/ai-budget.test.ts`, `tests/ai-hint-action.test.ts`, `tests/ai-hint-render.test.tsx`; this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** every model call first reserves its worst-case neuron cost (two characters a token plus the full 250-token output) with one conditional UPSERT that refuses to pass `AI_DAILY_NEURON_CAP`, and reservations are never refunded, so concurrent calls cannot overspend. A cap above 9,000, a missing price or a malformed model switches the feature off. Production 7,000 plus staging 1,000 stays under the shared 10,000 free neurons a day. Cached hints (keyed by model, exercise, normalized code and error kind, no user id) cost nothing. A hint that contains the solution's main line is dropped. Trace and predict tasks get written hints only, because their answer is a table or a typed output, not code.
+- **Risks:** the model and its prices in `wrangler.jsonc` are a placeholder until the staging measurement in the guide's step 9; a price change on Cloudflare's side makes the reservation too small or too large (the runbook row covers this). The per-learner allowance is a rolling 24 hours, not a UTC day. A model can still give a weak or wrong hint; the card says so and written hints stay one tap away.
+- **Rollback:** set `AI_HINTS_ENABLED` to `"false"` and deploy; learners get written hints. Reverting the code leaves 0041's two tables unused; they hold no user data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 AI hints entry.
+
 ## 2026-12-12: Plain-language help when code fails (WI-11)
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/error-help`.
