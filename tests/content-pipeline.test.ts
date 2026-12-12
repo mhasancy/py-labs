@@ -6,23 +6,8 @@ import { buildContent, OUTPUT_DIRS } from "../script/content/build.mjs";
 
 const generatedDir = "src/content";
 
-/**
- * The committed files are the production build. A staging deploy sets
- * BANGLA_DRAFTS=true so its build shows the Bangla drafts; that must not make
- * the deploy's own test gate compare a drafts build against the committed one.
- */
-function productionBuild() {
-  const drafts = process.env.BANGLA_DRAFTS;
-  delete process.env.BANGLA_DRAFTS;
-  try {
-    return buildContent("content");
-  } finally {
-    if (drafts !== undefined) process.env.BANGLA_DRAFTS = drafts;
-  }
-}
-
 describe("content pipeline output", () => {
-  const { files, stats } = productionBuild();
+  const { files, stats } = buildContent("content");
 
   it("matches every committed generated file byte for byte (run pnpm content after editing /content)", () => {
     const stale = [...files].filter(([path, text]) => readFileSync(join(generatedDir, path), "utf8") !== text).map(([path]) => path);

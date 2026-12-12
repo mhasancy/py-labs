@@ -128,7 +128,6 @@ pnpm runner:deploy:staging
 pnpm deploy:cf:staging
 ```
 
-- [ ] To check the Bangla note drafts (WI-8) before release, build staging with `BANGLA_DRAFTS=true pnpm deploy:cf:staging`, open the lessons that have notes and turn on "বাংলা". Never set `BANGLA_DRAFTS` for production: production shows only notes with `bn_checked: true`.
 - [ ] Verify public liveness and bearer-protected readiness. Readiness reports `ok`, `degraded` or `error` and checks R2 binding presence, not actual object PUT or Google/SMS delivery. Exercise those dependencies separately.
 - [ ] Complete signup/sign-in, reset consumption and replay rejection, all-device sign-out, issued quiz scoring/idempotent finalization, practice-only completion and certificate issuance/verification. Confirm a client score cannot grant XP.
 - [ ] Test raw streaming upload, overlapping/truncated bodies, failed PUT, overwrite version conflict, read-only shared Python/Save copy, share revocation and authorized byte ranges/304. Apply migration 0039 before deploying. The raw endpoint supports 25 MiB per file; test a file over 10 MiB on the hosted Worker. Server Actions retain a shared 1 MiB parser ceiling including protocol overhead.

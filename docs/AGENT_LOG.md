@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Remove Bangla notes (WI-8) from the combined branch
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration`.
+- **Goal:** The owner asked to remove Bangla now and to make sure every suggestion from guide versions 3 to 6 is on this one branch.
+- **Task list:**
+  - [x] Revert the #108 merge: the `BANGLA_DRAFTS` build setting, the Bangla toggle, the two draft notes (`first-program`, `what-is-python`), their tests and the spec and deployment lines.
+  - [x] Put the content drift test back to the plain build, since there is no draft setting left.
+  - [x] Check every work item of guide versions 3 to 6 against the branch: WI-1 to WI-26 and Appendix B are all present, except WI-8 (removed by the owner) and WI-3b (the lesson header already shows "What you will learn", so the guide's own condition for it is not met). Nothing was missing.
+  - [x] Local checks and push.
+- **Files changed:** `script/content/lesson-body.mjs`, `script/validate-lessons.mjs`, `src/components/lesson/lesson-body.tsx`, `src/components/lesson/reading.tsx`, `src/content/types.ts`, `content/lessons/first-program.json`, `content/lessons/what-is-python.json`, `content/CONTENT_SPEC.md`, `docs/DEPLOYMENT_CHECKLIST.md`, `tests/content-pipeline.test.ts`; removed `script/content/bangla.mjs`, `src/components/lesson/bangla.tsx`, `tests/bangla-notes.test.ts`, `tests/bangla-toggle.test.tsx`.
+- **Rationale:** A revert of the one merge commit removes exactly the Bangla work and nothing else. The earlier log entries for WI-8 stay as history. The committed content bundle never held the drafts, so it does not change.
+- **Risks:** Low. A staging shell that still has `BANGLA_DRAFTS` set now has no effect, because nothing reads it.
+- **Rollback:** Revert this commit, which brings the Bangla drafts back.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Bangla removed from the combined branch](TESTING_EVIDENCE.md).
+
 ## 2026-12-12: Combine the v6 guide work into one branch for staging
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration`, built from `main` by merging the 33 guide pull requests (#81 to #113) in the owner's merge order.
