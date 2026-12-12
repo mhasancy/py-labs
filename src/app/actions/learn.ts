@@ -33,9 +33,11 @@ import {
   recordExerciseAttempt,
   recordExerciseHintReveal,
   recordExerciseSolutionReveal,
+  getExerciseRecord,
 } from "@/lib/xp/service";
 import { findExercise, isLabTask, practicePassed, revealedAnswer } from "@/lib/exercise-projection";
 import { parseLabTaskId, TRACE_LIMITS, traceMistakes } from "@/lib/lab-tasks";
+import { ARRANGE_LIMITS, arrangeLines, checkArrangement, offersArrange, revealableLineCount, revealSolutionLines, solutionLines, type ArrangeLine } from "@/lib/lab-arrange";
 
 const GUEST = "Sign in to save this to your progress.";
 
@@ -227,6 +229,93 @@ export async function checkLabTrace(input: unknown): Promise<ActionResult<{ pass
   return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status, newAchievements } };
 }
 
+
+/* ------------------------------------------------------- stuck help (WI-21) */
+
+const labTaskIdSchema = z.string().min(1).max(120);
+
+/** A Lab task that offers arrange and the line-by-line reveal, or undefined. */
+async function stuckHelpTask(taskId: unknown) {
+  const id = labTaskIdSchema.safeParse(taskId);
+  if (!id.success || !parseLabTaskId(id.data)) return undefined;
+  const task = await findExercise(id.data);
+  return isLabTask(task) && offersArrange(task.kind) ? { id: id.data, task } : undefined;
+}
+
+/** Arrange opens only after every written hint was revealed and recorded. */
+async function hintsExhausted(userId: number, taskId: string, hintCount: number) {
+  if (hintCount === 0) return true;
+  const record = await getExerciseRecord(userId, taskId);
+  return (record?.hintsUsed ?? 0) >= hintCount;
+}
+
+/**
+ * Opens "Arrange the lines" for a Lab task once its written hints are used up.
+ * Returns the reference solution's non-empty lines in a seeded shuffle that is
+ * never the solved order, with stable ids; never the order itself. `lines` is
+ * null when the solution is too short or too long to arrange, and the learner
+ * goes straight to the line-by-line reveal.
+ */
+export async function startLabArrange(taskId: unknown): Promise<ActionResult<{ lines: ArrangeLine[] | null; total: number }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const found = await stuckHelpTask(taskId);
+  if (!found) return { ok: false, message: "Unknown Lab task." };
+  if (!await hintsExhausted(me.id, found.id, found.task.hints.length)) return { ok: false, message: "Use the written hints first." };
+  return { ok: true, data: { lines: arrangeLines(found.id, found.task.solution), total: revealableLineCount(found.task.solution) } };
+}
+
+const arrangeSubmissionSchema = z.strictObject({
+  taskId: labTaskIdSchema,
+  order: z.array(z.string().min(1).max(8)).min(ARRANGE_LIMITS.min).max(ARRANGE_LIMITS.max),
+});
+
+/**
+ * Checks an arranged order. A right order returns the code to put in the
+ * editor; a wrong one returns only the position of the first line out of
+ * place. Arranging is not a solution reveal and saves nothing; no XP.
+ */
+export async function checkLabOrder(input: unknown): Promise<ActionResult<{ correct: boolean; firstWrong: number; code?: string }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: GUEST };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const parsed = arrangeSubmissionSchema.safeParse(input);
+  const found = parsed.success ? await stuckHelpTask(parsed.data.taskId) : undefined;
+  if (!parsed.success || !found) return { ok: false, message: "Unknown Lab task." };
+  if (!await hintsExhausted(me.id, found.id, found.task.hints.length)) return { ok: false, message: "Use the written hints first." };
+  const result = checkArrangement(found.id, found.task.solution, parsed.data.order);
+  if (!result) return { ok: false, message: "That arrangement does not match these lines." };
+  return {
+    ok: true,
+    data: result.correct
+      ? { correct: true, firstWrong: -1, code: `${solutionLines(found.task.solution).join("\n")}\n` }
+      : { correct: false, firstWrong: result.firstWrong },
+  };
+}
+
+const lineRevealSchema = z.strictObject({
+  taskId: labTaskIdSchema,
+  count: z.number().int().min(1).max(500),
+});
+
+/**
+ * Reveals the reference solution up to its `count`th non-empty line, after
+ * recording a solution reveal exactly like "Show solution": a later pass is
+ * saved as practice, not solved, and XP is unchanged.
+ */
+export async function revealLabSolutionLines(input: unknown): Promise<ActionResult<{ code: string; shown: number; total: number }>> {
+  const me = await currentUser();
+  if (!me) return { ok: false, message: "Sign in to reveal solutions." };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  const parsed = lineRevealSchema.safeParse(input);
+  const found = parsed.success ? await stuckHelpTask(parsed.data.taskId) : undefined;
+  if (!parsed.success || !found) return { ok: false, message: "Unknown Lab task." };
+  await recordExerciseSolutionReveal(me.id, found.id);
+  const total = revealableLineCount(found.task.solution);
+  const shown = Math.min(parsed.data.count, total);
+  return { ok: true, data: { code: revealSolutionLines(found.task.solution, shown), shown, total } };
+}
 
 /**
  * Reveals one flashcard's answer when it is flipped. Answer keys are never

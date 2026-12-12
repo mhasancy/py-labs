@@ -90,6 +90,22 @@ Run on the branch `fix/lesson-ui-wording` in a cloud container (Node 24.24.0, pn
 | `pnpm verify` | Pass |
 
 Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests, `pnpm audit:deps` and the pinned secret scanner.
+## 2026-12-12 arrange the lines, then line-by-line reveal (WI-21, feat/arrange-lines, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/lab-arrange.test.ts tests/stuck-help-render.test.tsx` | 2 files, 14 tests passed (every authored Lab task's shuffle checked; actions against real migrated SQLite). The first render-test run failed because the open dialog hides the page buttons from role queries; passed after querying inside the dialog |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 153 files, 1,632 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed; lines 86.75%, functions 91.17%, branches 77.91%, statements 83.62% |
+| `pnpm docs:validate` | Valid, 1 warning (the validator's telemetry host is blocked here) |
+| `pnpm verify` | Passed |
+
+Not run locally: the new e2e test in `tests/e2e/practice.spec.ts` and the existing quiz order-lines e2e (no Playwright browser here; CI runs them), `pnpm test:a11y`, `pnpm audit:ui`, `pnpm build:cf` and `pnpm test:worker`.
+
 ## 2026-12-12 AI hints with Workers AI (WI-14, feat/free-ai-hints, local)
 
 | Command | Result |
