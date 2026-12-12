@@ -39,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/cheatsheets`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/flashcards`, lastModified, changeFrequency: "weekly", priority: 0.7 },
     { url: `${baseUrl}/projects`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/interview-questions`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/cheatsheets/all`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}${GUIDE_PATH}`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/privacy`, lastModified, changeFrequency: "monthly", priority: 0.6 },
