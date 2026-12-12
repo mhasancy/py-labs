@@ -379,6 +379,22 @@ Not run here: e2e, axe, browser passes and `pnpm audit:ui /` (CI runs the browse
 | `pnpm build:cf` | Passed; route list shows `/manifest.webmanifest` as static |
 
 Not run here: `pnpm test:lighthouse` (Installable), the Android install check on staging, e2e and axe. Nothing was deployed.
+## 2026-12-12 Bangla notes, WI-8 (local, branch feat/bangla-notes)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed; generated lessons carry no Bangla fields (drafts unchecked) |
+| `BANGLA_DRAFTS=true pnpm content` | Passed; `what-is-python` and `first-program` carry `bangla` with `draft: true` (output then rebuilt without the flag) |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,565 tests passed (new: `tests/bangla-notes.test.ts`, `tests/bangla-toggle.test.tsx`, 11 tests) |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed (statements 83.14%) |
+| `pnpm docs:validate` | Valid, 1 existing warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the browser jobs). The Bangla wording and the system font rendering need the owner's check on staging.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
