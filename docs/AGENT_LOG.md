@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: WI-18 search finds Labs and quizzes without answers
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/search-labs-quizzes`.
+- **Goal:** Owner asked for the v6 improvement guide items; WI-18 adds Lab tasks and lesson quizzes to search without indexing any answer.
+- **Task list:** Lab index from `pnpm content` (done), lab and quiz documents (done), page labels and description (done), security, unit and e2e tests (done), records and PR (done).
+- **Files changed:** `script/content/build.mjs` and the generated `src/content/search-labs.json` (task title and prompt only), `src/content/index.ts` (`lab` and `quiz` kinds, released courses only, `getSearchDocs` exported for the test), `src/app/search/page.tsx`, `docs/ARCHITECTURE.md`, `tests/security/search-no-answers.test.ts`, `tests/search-labs-quizzes.test.ts`, `tests/e2e/public.spec.ts`.
+- **Rationale:** one document per Lab task (title and prompt) and one per lesson quiz (title and lesson summary), never per question, because quiz questions are shared with module and final exams. The Lab index is a separate JSON loaded only when someone searches, like the lesson index.
+- **Risks:** Lab prompts become visible in search results to guests, who otherwise see a sign-in prompt on Lab pages; the guide asks for this. A prompt that quotes its own expected output (as many write tasks do) is searchable, which the Lab already shows.
+- **Rollback:** revert the PR and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-18 addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.
