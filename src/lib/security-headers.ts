@@ -48,7 +48,9 @@ export function contentSecurityPolicy(nonce: string, options: {
     `connect-src 'self'${options.webAnalytics ? " https://cloudflareinsights.com" : ""}${options.turnstile ? ` ${TURNSTILE_ORIGIN}` : ""}${options.development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
     `frame-src ${frames}`,
     `frame-ancestors 'self'${parents.length ? ` ${parents.join(" ")}` : ""}`,
-    "worker-src 'none'",
+    // Only the offline-reading service worker (WI-13 step 2, docs/OFFLINE_READING.md).
+    // Learner Python never runs in this origin: no other Worker script is allowed.
+    `worker-src ${options.appOrigin}/sw.js`,
     "object-src 'none'",
     "base-uri 'self'",
     // The Google start form posts to this origin, which answers 303 to Google;

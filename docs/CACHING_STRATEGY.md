@@ -12,6 +12,7 @@ Audit references: original audit §5 response-header verification, §7 public co
 | Dashboard, account, learning HTML and other personalized pages | Private, no-store | Per-request session state and CSP nonce |
 | User files, shares, health detail, auth and ordinary APIs | Private/no-store | Fresh authorization and revocation checks |
 | Invalid or unavailable curriculum requests | Private, no-store; 400, 404 or 503 | Errors must not poison a public cache |
+| `/sw.js` (offline reading) | `no-cache`, static asset | Its Cache Storage holds only the cookie-less guest copy of lesson Read pages a learner opened and the `/_next/static/*` files they use; see [OFFLINE_READING.md](OFFLINE_READING.md) |
 
 Authenticated dashboard HTML deliberately remains no-store. A five-minute browser cache would reuse a response after logout or revocation and reuse nonce-bearing HTML. The requested P2 example allowing dashboard caching conflicts with the P0/P1 trust boundary. Database summaries and streaming sections improve this route without caching its authenticated response.
 
