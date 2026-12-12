@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: WI-24 add the certificate to LinkedIn and share it
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/certificate-linkedin` (stacked on `feat/certificate-copy-link`, PR #91).
+- **Goal:** Owner asked for the v6 improvement guide items; WI-24 adds Add to LinkedIn, native Share and a link preview for the public verify page.
+- **Task list:** LinkedIn link builder (done), Add to LinkedIn and Share on the certificate page (done), Open Graph and Twitter metadata on the verify page (done), tests (done), records and PR (done).
+- **Files changed:** `src/lib/linkedin.ts` (new, URLSearchParams), `src/components/share-certificate-button.tsx` (new, Web Share API, hidden without it), `src/app/certificates/[course]/page.tsx`, `src/app/certificate/verify/[id]/page.tsx` (`generateMetadata`, the row read once per request through React `cache`), `tests/linkedin-certificate.test.tsx`.
+- **Rationale:** the LinkedIn button is a plain link to LinkedIn's own form, new tab, `noopener noreferrer`; no LinkedIn script, pixel or SDK. Uses `organizationName=PyLabs` because PyLabs has no LinkedIn page id yet. The preview repeats only the course, the recipient name as issued and the date, which the page already shows for a valid certificate; revoked and unknown ids get no preview text. The page stays noindex.
+- **Risks:** LinkedIn may change its Add to profile parameters; the link then opens LinkedIn's empty form.
+- **Rollback:** revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-24 addendum.
+
 ## 2026-12-12: Copy link on certificates (WI-9a)
 
 - Agent: Claude Code (thread for the PyLabs improvement guide)
