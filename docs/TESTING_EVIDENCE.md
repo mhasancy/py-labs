@@ -335,6 +335,18 @@ Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; ax
 | `pnpm verify` | Passed |
 
 Not run here: e2e, axe, browser passes and `pnpm audit:ui` on the dashboard (CI runs the browser jobs). Migration 0044 was applied only to local test databases.
+## 2026-12-12 guest line on the lesson completion card (WI-2c, branch feat/guest-benefits, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 146 files, 1,556 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Gate passed |
+| `pnpm docs:validate`, `pnpm verify` | Passed (1 existing OpenAPI warning) |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui` on a lesson page (CI runs the browser jobs).
 
 ## 2026-12-09 production deploy of main ddd7f49
 
