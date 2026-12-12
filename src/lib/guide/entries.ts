@@ -156,7 +156,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Use the header links for Courses, Labs, Quizzes and Playground.",
         "Open More for the reference, cheat sheets, review, flashcards, leaderboard and classes.",
         "When signed in, open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
-        "On a phone, open the menu button to see all of these.",
+        "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
+        "Press Continue in the header to go back to the last lesson you opened in this browser.",
         "When questions are due, a Review link with the number appears in the header.",
       ],
       links: [
@@ -282,7 +283,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       ],
       links: [{ href: "/labs", label: "Labs" }],
       routes: ["/labs", "/labs/[course]", "/labs/[course]/[module]", "/labs/[course]/[module]/[lesson]"],
-      tip: "Sign in to save which tasks you have passed. Lab tasks do not give XP; they build skill for the quizzes.",
+      tip: "Without an ID you can still check lesson tasks, and your ticks stay only in this browser; they do not move to your ID when you sign in. Hints, answers and module Labs need a free ID. Lab tasks do not give XP; they build skill for the quizzes.",
     },
     {
       id: "lab-help",
@@ -550,7 +551,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-progress",
       title: "Leaderboards and seasons",
       who: "anyone",
-      what: "See who earned the most XP this season, in each course and of all time. Seasons run January to April, May to August and September to December. Boards show usernames, never real names.",
+      what: "See who earned the most XP this season, in each course and of all time. Seasons run January to April, May to August and September to December. Boards show a short name, such as Amina R. (first name and the first letter of the last), never usernames.",
       steps: [
         "Open Leaderboard and choose a board.",
         "Switch between the season, a course and all time.",
