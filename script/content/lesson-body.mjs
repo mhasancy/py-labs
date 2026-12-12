@@ -102,6 +102,8 @@ export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Se
       code: example.solution || example.code || "",
       output: example.output || "",
       explanation: example.explanation || "",
+      // Opt-in per example (WI-20): absent stays absent.
+      ...(example.stepThrough === true ? { stepThrough: true } : {}),
     })),
     common_pitfalls: field("common_pitfalls", []).map((pitfall) => ({
       name: pitfall.name || pitfall.title || "Common Pitfall",

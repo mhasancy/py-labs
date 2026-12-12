@@ -23,6 +23,7 @@ import {
   Expand,
   FileCode,
   FilePlus2,
+  Footprints,
   FolderOpen,
   HardDrive,
   Loader2,
@@ -52,6 +53,7 @@ import {
 import { RuntimeChip } from "@/components/code";
 import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
+import { StepThrough } from "@/components/step-through";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { DocumentSaveQueue } from "@/lib/document-save-queue";
 import { markDriveDirty } from "@/lib/drive-refresh";
@@ -127,6 +129,9 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const [showPreviousOutput, setShowPreviousOutput] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Step through (WI-20): the source being stepped, and whether it is still recording.
+  const [stepSource, setStepSource] = useState<string | null>(null);
+  const [stepBusy, setStepBusy] = useState(false);
   const [started, setStarted] = useState(false);
   const [stopped, setStopped] = useState(false);
   /** Set while a run is parked on an input() the learner has not answered. */
@@ -256,6 +261,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     const generation = ++runGenerationRef.current;
     activeRunRef.current = controller;
     const isCurrent = () => runGenerationRef.current === generation && activeRunRef.current === controller;
+    // A Run closes the step view, which stops any recording still under way.
+    setStepSource(null);
     const frozenSource = sourceRef.current;
     const stream = createOutputBatcher((snapshot) => {
       if (!isCurrent()) return;
@@ -1068,8 +1075,19 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             <div className="ml-auto flex min-w-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
             <Button
               size="sm"
+              variant="ghost"
+              onClick={() => setStepSource(sourceRef.current)}
+              disabled={busy || stepBusy}
+              type="button"
+              title="Run once and watch each line, with its variables"
+              data-testid="button-step-through"
+            >
+              <Footprints size={14} aria-hidden="true" /> Step through
+            </Button>
+            <Button
+              size="sm"
               onClick={run}
-              disabled={busy}
+              disabled={busy || stepBusy}
               // Busy, it still says what is happening, so it keeps its contrast.
               className="w-24 disabled:opacity-100"
               type="button"
@@ -1213,7 +1231,11 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             </div>
           </div>
 
-          <div ref={terminalRef} className={`flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none] ${prompt ? "cursor-text" : ""}`} data-testid="terminal-scroll"
+          {stepSource !== null ? (
+            <StepThrough source={stepSource} onClose={() => setStepSource(null)} onBusyChange={setStepBusy} />
+          ) : null}
+          {/* The terminal stays mounted while stepping; it is only hidden. */}
+          <div ref={terminalRef} className={`flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none] ${prompt ? "cursor-text" : ""} ${stepSource !== null ? "hidden" : ""}`} data-testid="terminal-scroll"
             onScroll={(event) => {
               const terminal = event.currentTarget;
               followOutputRef.current = terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight <= 24;
@@ -1288,7 +1310,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             {inputError && <p id="playground-input-error" role="alert" className="px-4 pb-3 text-xs text-danger-text">{inputError}</p>}
           </div>
 
-          <p className="m-0 flex h-12 shrink-0 items-center border-t border-border px-4 py-1.5 text-xs text-muted-foreground" data-testid="terminal-help">
+          <p className={`m-0 h-12 shrink-0 items-center border-t border-border px-4 py-1.5 text-xs text-muted-foreground ${stepSource !== null ? "hidden" : "flex"}`} data-testid="terminal-help">
             {prompt ? "Type a value and press Enter to continue. Stop cancels this run."
               : "Output appears here. Code edits apply to your next run."}
           </p>
