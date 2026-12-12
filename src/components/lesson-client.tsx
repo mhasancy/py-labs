@@ -19,6 +19,9 @@ import { emitBadgeEarned, emitXpToast } from "@/components/xp-toast";
 import { XP_RULES } from "@/lib/xp/rules";
 import type { LessonMomentum } from "@/db/queries/analytics";
 
+/** What a free account adds, shown to guests on the completion card (WI-2c). */
+const GUEST_BENEFITS = "Free account: save your progress, keep a daily streak, earn badges and a certificate.";
+
 type Props = {
   lessonId: string;
   /** This lesson's page, for the sign-in and sign-up return path. */
@@ -98,6 +101,11 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
                   ? "Mark it complete to save your progress."
                   : "Create an ID or sign in to save your progress across devices."}
             </p>
+            {done || signedIn ? null : (
+              <p className="mt-1 text-sm text-muted-foreground" data-testid="text-guest-benefits">
+                {GUEST_BENEFITS}
+              </p>
+            )}
           </div>
         </div>
         {done ? null : signedIn ? (

@@ -309,6 +309,16 @@ Template:
 - **Risks:** the first streak read of a day is now a write on page loads that show the streak (at most one row a learner a day). A learner away for more than 62 days restarts from history, keeping held freezes.
 - **Rollback:** revert the branch; leave table 0044 in place (older code ignores it), or drop it as `migrations/rollback/0044_streak_freezes.sql` describes.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 streak freeze addendum.
+## 2026-12-12: Guest line on the lesson completion card (WI-2c)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/guest-benefits`.
+- **Goal:** Owner approved WI-2c: tell guests what a free account adds, on each lesson's Mark complete card, not on Home.
+- **Task list:** add the line (done), component test (done), records (done).
+- **Files changed:** `src/components/lesson-client.tsx`, `tests/lesson-client-guest.test.tsx`.
+- **Rationale:** one muted line under the existing guest sentence; the Create a free ID link stays as it was, with no pop-up and no blocking. Home is not touched (owner restyles Home).
+- **Risks:** none beyond one more line of text on the guest card.
+- **Rollback:** revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 guest line addendum.
 
 ## 2026-12-09: Production deploy of main
 
