@@ -18,6 +18,7 @@ import type {
 } from "@/content";
 import { BlockLabel, LessonSection } from "./section";
 import { PredictOutput, TakeawayChecklist } from "./interactive";
+import { StepThroughLauncher } from "@/components/step-through-launcher";
 import { Deck } from "./deck";
 import { Paragraphs, TitleWithTier, inlineCode, stripFences } from "./text";
 
@@ -155,6 +156,7 @@ export function ExamplesSection({ examples }: { examples: EnrichedWorkedExample[
                     ) : null}
                   </div>
                 </div>
+                {example.stepThrough ? <StepThroughLauncher code={example.code} /> : null}
               </div>
           );
         })}

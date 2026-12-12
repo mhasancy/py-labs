@@ -32,6 +32,7 @@ Every lesson and project listed in `course-plan.json` follows the budget in `doc
 - Prose is 1,200 to 1,800 words in Foundations, 1,200 to 2,000 in Practical Python and 1,200 to 2,500 in Python in Depth (owner decisions 2026-11-26); each course's `budget` in `course-plan.json` holds its limits. Code, outputs, titles and the syntax reference do not count. `minutes`, `readingTime` and `time_estimate_minutes` are equal and within 25% of words / 150.
 - No Level 3 tier, no emoji, no em dash.
 - Worked and real-world examples must run without `input()` and print their stated `output` exactly; the gate runs them. Code inside `concept_explanation` is not run and may use `input()`.
+- A worked example may add `"stepThrough": true` to offer Step through under its code (WI-20). Only `true` is allowed, the code may have at most 60 lines, and the owner chooses which examples get it. The first three are the first worked examples of `for-loop`, `while-break-continue` and `functions`.
 - A merge survivor teaches the absorbed lesson's topic; the absorbed lesson file stays unchanged until the restructure.
 - The Lab has 6 to 8 tasks with every kind at least once and the `challenge` last; the quiz has exactly 12 questions with every kind, at least 3 `predict-output`, and 5 easy, 5 medium and 2 hard.
 - Labs and quiz code avoid `input()`: give the typed answer in a variable instead. Never print a set of strings, whose order changes between runs; print `sorted(...)`.

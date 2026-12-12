@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Step through a program line by line (WI-20)
+
+- **Agent:** Claude Code (Claude Opus), Claude Duet thread, branch `feat/step-through`
+- **Goal:** Guide v6 WI-20: a Step through view for short programs in the Playground and, behind `stepThrough: true` on a worked example, in lessons.
+- **Files changed:** `src/lib/step-through.ts` (tracer program, limits, strict result parser), `src/components/step-through.tsx` (view), `src/components/step-through-launcher.tsx` (lesson button, loads the view on press), `src/components/playground-client.tsx` (toolbar button; the terminal stays mounted under the view), `src/components/lesson/reading.tsx`, `script/content/lesson-body.mjs`, `script/validate-lessons.mjs`, `src/content/types.ts`, three lesson files and their generated copies, `content/CONTENT_SPEC.md`, `tests/step-through.test.tsx`, `tests/lesson-body.test.tsx`, `tests/e2e/step-through.spec.ts` (@python, local only).
+- **Rationale:** The tracer is written from scratch (no Python Tutor or futurecoder code) and runs as an ordinary program through `runPython`, so the runner protocol, its watchdogs and its origin checks are unchanged and nothing runs on the server. Steps carry only changed variables, values cut to 80 characters, at most 300 steps and 20 variables, so the result stays under the runner's output cap. The printed result is untrusted: it needs a random per-run marker and every field is checked. `input()` is replaced by a stop, also when built at run time. No new library API (React state and a dynamic import already used in the repo), so no Context7 lookup.
+- **Risks:** Pyodide 3.14 and CI's CPython 3.12 run the same `sys.settrace` line events, but the jsdom and CPython tests are not the runner: the @python Playwright spec must be run locally. The owner picks which lesson examples get the flag; three are set as a start.
+- **Rollback:** Revert the PR. No migration, no stored data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-20 addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

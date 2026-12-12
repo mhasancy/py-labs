@@ -35,6 +35,8 @@ export const QUIZ_SIZE = 12;
 export const DIFFICULTY_MIX = { easy: 5, medium: 5, hard: 2 };
 export const SECTION_COUNTS = { worked_examples: 2, common_pitfalls: 3, real_world_examples: 1 };
 const LAB_RANGE = [6, 8];
+/** STEP_LIMITS.lines in src/lib/step-through.ts. */
+const STEP_THROUGH_MAX_LINES = 60;
 const RUN_TIMEOUT_MS = 120_000;
 
 /** Lesson sections the budget leaves out: the Lab and the quiz bank replace them. */
@@ -111,6 +113,13 @@ export function lessonProblems(lesson, bank, budget) {
   for (const [field, count] of Object.entries(SECTION_COUNTS)) {
     const found = Array.isArray(enriched[field]) ? enriched[field].length : 0;
     if (found !== count) problems.push(`needs ${count} ${field}, has ${found}`);
+  }
+  // A worked example may offer Step through (WI-20): `stepThrough: true` only, on code the tracer accepts.
+  for (const [index, example] of (enriched.worked_examples ?? []).entries()) {
+    if (example?.stepThrough === undefined) continue;
+    const code = String(example.solution || example.code || "");
+    if (example.stepThrough !== true) problems.push(`worked example ${index + 1}: stepThrough must be true or absent`);
+    else if (code.replace(/\s+$/, "").split("\n").length > STEP_THROUGH_MAX_LINES) problems.push(`worked example ${index + 1}: Step through allows at most ${STEP_THROUGH_MAX_LINES} lines`);
   }
   for (const field of [...DROPPED_FIELDS, ...EXTRA_SECTIONS]) {
     if (enriched[field] !== undefined || lesson[field] !== undefined) problems.push(`drop ${field}: the budget allows one concept section, and the Lab and quiz replace in-lesson practice`);

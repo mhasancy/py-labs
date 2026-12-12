@@ -1,5 +1,15 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-20 step through (local, branch feat/step-through)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 146 files, 1,575 tests pass (includes `tests/step-through.test.tsx`, 20 tests; its tracer cases ran under local CPython 3.13).
+- `pnpm test:security`: 31 files, 546 tests pass. `pnpm test:integration`: 14 files, 187 tests pass.
+- `pnpm test:coverage:check`: pass (statements 83.3%, branches 77.75%, functions 90.96%, lines 86.48%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass (60 lessons meet the budget; 247 examples print their stated output on CPython).
+- The three flagged worked examples traced under CPython within the limits and printed their stated output.
+- Not run here: `tests/e2e/step-through.spec.ts` (@python, needs the runner), `pnpm test:runner`, `pnpm test:a11y`, `pnpm audit:ui`, the 390x844 check in a real browser.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
