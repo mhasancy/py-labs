@@ -1,5 +1,24 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-1 runnable lesson code (local)
+
+Branch `fix/runnable-lesson-code` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0, local Python 3.13.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed: 18 modules, 60 lessons, 720 quiz questions, 167 exercises, 420 Lab tasks |
+| `pnpm validate:lessons` | Passed: 60 lessons meet the budget; 247 examples print their stated output; 650 Try it blocks run |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 145 files, 1,557 tests passed |
+| `pnpm test:security` | Passed |
+| `pnpm test:integration` | Passed |
+| `pnpm test:coverage:check` | Passed (statements 83.14%) |
+| `pnpm docs:validate` | Valid, 1 warning |
+| `pnpm verify` | Passed |
+
+Not run here: a11y, browser, runner, worker and bundle suites (CI runs them). Not deployed.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

@@ -99,10 +99,19 @@ export function ConceptSection({ html, folded = false }: { html: string; folded?
   );
 }
 
+/**
+ * The syntax reference is cheat-sheet notation (placeholder names, several
+ * statements on one line), never a whole program, so it renders as static code
+ * with no editor and no Run button.
+ */
 export function SyntaxSection({ code }: { code: string }) {
   return (
-    <LessonSection id="syntax-reference" title="Syntax" intro="The general shape of the statements in this lesson.">
-      <CodeCard code={stripFences(code)} caption="syntax.py" />
+    <LessonSection
+      id="syntax-reference"
+      title="Syntax"
+      intro="The general shape of the statements in this lesson. It is a pattern to read, not a program to run."
+    >
+      <PythonCode code={stripFences(code)} />
     </LessonSection>
   );
 }
