@@ -5,6 +5,7 @@
  * lives next to the mutation, not in the UI that triggers it, so a hand-crafted
  * request cannot skip the check by avoiding the admin page.
  */
+import { leaderboardHiddenFor } from "@/db/queries/analytics";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
 import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
@@ -438,6 +439,11 @@ export async function toggleLeaderboardVisibility(
   revalidatePath("/admin/learners");
   revalidatePath(`/admin/users/${userId}`);
   revalidatePath("/leaderboard");
+
+  // A learner who left the board themselves stays off it (WI-22); say so.
+  if (included && await leaderboardHiddenFor(userId)) {
+    return { ok: true, message: `${target.name} has turned off "Show me on the leaderboard", so they stay off the board.`, included: false };
+  }
 
   return {
     ok: true,
