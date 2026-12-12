@@ -243,6 +243,21 @@ Not run here: the new e2e test, axe, `pnpm audit:ui` at 1366x610 and 390x844 (no
 | `pnpm verify` | Passed (129 client component graphs do not bundle the curriculum) |
 
 Not run here: the new e2e test and axe (CI runs them on the PR).
+## 2026-12-12 WI-25 download my notes (feat/notes-export, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/notes-markdown.test.ts tests/integration/notes-export.test.ts` | 2 files, 9 tests passed (guest 401, own two notes only, other learner isolated, 429 over budget) |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,563 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 15 files, 191 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.35%, functions 90.89%, branches 77.46%, statements 83.18% |
+| `pnpm docs:validate` | Passed (the one warning is on main too) |
+| `pnpm verify` | Passed |
+
+Not run here: the e2e download step and axe (CI runs them on the PR).
 
 ## 2026-12-09 production deploy of main ddd7f49
 
