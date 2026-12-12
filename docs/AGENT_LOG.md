@@ -291,6 +291,14 @@ Template:
 - **Rationale:** Share reuses the Playground save (a new program is named, `playground.py` by default; unsaved changes save to the same file) and the Files share dialog and actions, so sharing, revoking, limits and reports keep one server path. The status line names where the other learner looks: the Files section is titled "Shared with you" (the guide says "Shared with me").
 - **Risks:** a save that the save queue coalesces returns no file, so Share asks to be pressed again. Public links are step 2, in a separate PR.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Share from the Playground](TESTING_EVIDENCE.md)
+## 2026-12-12: Leaderboard privacy, @username and "Show me on the leaderboard" (WI-22)
+
+- **Goal:** boards show learners by @username, never their full name, and any learner can leave or rejoin every board in one press (improvement guide WI-22, approved by the owner on 2026-12-12).
+- **Tasks:** [x] migration 0043 and rollback note; [x] preference queries and `boardHandles`; [x] `setMyLeaderboardVisibility` action; [x] account page switch; [x] leaderboard table and podium show handles; [x] administrator toggle follows the learner's choice; [x] draft privacy, terms and profile hint wording; [x] integration, render and Playwright tests; [x] API catalog and database docs; [x] checks. [ ] Privacy and terms wording approved by the owner.
+- **Changes:** `migrations/0043_leaderboard_preferences.sql`, `migrations/rollback/0043_leaderboard_preferences.sql`, `src/db/queries/analytics.ts`, `src/app/actions/auth.ts`, `src/app/actions/admin.ts`, `src/components/leaderboard-visibility-form.tsx`, `src/components/admin-leaderboard-toggle.tsx`, `src/components/profile-form.tsx`, `src/app/account/page.tsx`, `src/app/leaderboard/page.tsx`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, `tests/integration/leaderboard-privacy.test.ts`, `tests/leaderboard-visibility-form.test.tsx`, `tests/e2e/learning.spec.ts`.
+- **Rationale:** the learner's choice folds into the one column the boards already read (`user_learning_stats.included`), so the 0040 snapshot trigger removes a leaving learner from every stored board in the same write and no board query changes. The administrator's hide always wins. Handles are read at display time for the rows a page shows (one primary query of at most a page of ids), so stored snapshots and archives keep no handles and a username change shows at once. Season archives hold no names, so past seasons follow the same rule.
+- **Risks:** a learner who rejoins appears at the next hourly rebuild, which the status line says. Stored snapshots still carry full names for the all-time tie-break, never shown. Privacy and terms text changed as a draft for the owner.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Leaderboard privacy](TESTING_EVIDENCE.md)
 
 ## 2026-12-09: Production deploy of main
 

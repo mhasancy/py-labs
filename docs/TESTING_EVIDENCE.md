@@ -313,6 +313,14 @@ Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; ax
 - `pnpm test:coverage:check`: pass (statements 83.17%, branches 77.5%, functions 90.87%, lines 86.34%).
 - `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
 - Not run locally: the new Playwright test in `tests/e2e/playground.spec.ts`, axe and `pnpm audit:ui` (left to CI and the owner).
+## 2026-12-12 Leaderboard privacy (WI-22, local, branch feat/leaderboard-privacy)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 147 files, 1,559 tests passed (includes `tests/integration/leaderboard-privacy.test.ts`, 3 tests: leave and rejoin the all-time and season boards, administrator hide wins both ways, handles and a username change, page shows no full names; and `tests/leaderboard-visibility-form.test.tsx`, 2 tests).
+- `pnpm test:security`: 31 files, 545 tests passed. `pnpm test:integration`: 15 files, 190 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.16%, branches 77.42%, functions 90.9%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: the changed Playwright test in `tests/e2e/learning.spec.ts`, axe and `pnpm audit:ui` on `/account` and `/leaderboard` (left to CI and the owner). Migration 0043 was applied only to local test databases.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
