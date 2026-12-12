@@ -22,6 +22,17 @@ Template:
 - **Rollback:** <exact steps>
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
+
+## 2026-12-12: Lesson list numbers and leaderboard tabs on phones
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
+- **Goal:** Two small things from the staging check: the end-of-lesson list numbered lessons 1 to 4 while the module page numbers them across the course (10 to 13), and at phone width the four leaderboard course tabs wrapped onto a second line.
+- **Files changed:** `src/lib/routes.ts` (new `firstLessonNumber`), `src/components/lesson/module-outline.tsx` (`firstNumber` prop), the lesson and module pages (both use the helper), `src/lib/leaderboard-view.ts` (new `shortBoardName`), `src/app/leaderboard/page.tsx` (short tab names under the `sm` breakpoint, full name kept as the link's accessible name), tests in `tests/page-smoke.test.tsx` and `tests/leaderboard-short-names.test.ts`. Commit 5b927a7.
+- **Rationale:** One helper gives both pages the same numbers. The shared `tabs` style wraps on purpose below 64rem rather than hiding tabs past the edge, so the leaderboard keeps that rule and uses shorter labels ("All", "Foundations", "Practical", "In Depth") instead of changing tabs everywhere.
+- **Risks:** A future course whose name is only the word Python keeps its full name on the tab.
+- **Rollback:** `git revert 5b927a7`.
+- **Evidence:** CI on PR 115.
+
 ## 2026-12-12: Flashcards keep their card when the theme changes
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
