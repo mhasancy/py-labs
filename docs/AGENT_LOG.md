@@ -299,6 +299,16 @@ Template:
 - **Rationale:** the learner's choice folds into the one column the boards already read (`user_learning_stats.included`), so the 0040 snapshot trigger removes a leaving learner from every stored board in the same write and no board query changes. The administrator's hide always wins. Handles are read at display time for the rows a page shows (one primary query of at most a page of ids), so stored snapshots and archives keep no handles and a username change shows at once. Season archives hold no names, so past seasons follow the same rule.
 - **Risks:** a learner who rejoins appears at the next hourly rebuild, which the status line says. Stored snapshots still carry full names for the all-time tie-break, never shown. Privacy and terms text changed as a draft for the owner.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Leaderboard privacy](TESTING_EVIDENCE.md)
+## 2026-12-12: Streak freeze, earned by learning (WI-23)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/streak-freeze`.
+- **Goal:** Owner approved WI-23 of the improvement guide: one freeze per 7 days in a row, at most 2, used by itself on one missed day, never bought, no XP; covered days count toward the streak badges.
+- **Task list:** pure replay with unit tests (done), migration 0044 and rollback note (done), streak read through the stored state (done), dashboard streak card (done), integration and erasure tests (done), docs and records (done).
+- **Files changed:** `src/lib/streak.ts` (new, pure), `src/db/summary-queries.ts` (`getStreakDetails`, `getCurrentStreak` now reads through it), `src/db/queries/analytics.ts` (`streakDetailsFor`), `src/app/dashboard/page.tsx` (snowflake line and covered day), `migrations/0044_streak_freezes.sql` and its rollback note, `tests/streak-freeze.test.ts`, `tests/integration/streak-freeze.test.ts`, `tests/integration/account-erasure.test.ts`, `docs/DATABASE_AND_MIGRATIONS.md`, `docs/DATABASE_PERFORMANCE.md`, `docs/ARCHITECTURE.md`.
+- **Rationale:** a freeze held on a day depends on when it was earned, so the guide's table gains two columns (`checked_day`, `run_days`) and the first read of each UTC day replays only the days since then. The result is the same whoever reads and when, so a second request or an admin view cannot change it. A freeze spent on the first of two missed days is given back. Streaks running at the switch earn from their next multiple of 7; nothing is granted for the past.
+- **Risks:** the first streak read of a day is now a write on page loads that show the streak (at most one row a learner a day). A learner away for more than 62 days restarts from history, keeping held freezes.
+- **Rollback:** revert the branch; leave table 0044 in place (older code ignores it), or drop it as `migrations/rollback/0044_streak_freezes.sql` describes.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 streak freeze addendum.
 
 ## 2026-12-09: Production deploy of main
 

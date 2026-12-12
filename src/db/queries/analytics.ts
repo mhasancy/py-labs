@@ -2,7 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { getDb, rawAll, rawGet, rawReadAll, rawReadGet, rawRun } from "@/db/client";
-import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount, readStreakAndGoalCount } from "@/db/summary-queries";
+import { getUserLearningTotals, getPracticeProgress, getStreakDetails, getDailyGoalCount, type StreakDetails, getActivityDayCounts, getPlaygroundRunCount, readStreakAndGoalCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
 import { LESSON_ALIASES, aliasesOf, getCourse } from "@/content";
@@ -236,11 +236,20 @@ export async function playgroundRunsCount(userId: number): Promise<number> {
   return await getPlaygroundRunCount(userId);
 }
 
-const streakForUserCached = cache(async (userId: number): Promise<number> => getCurrentStreak(userId));
+const streakDetailsCached = cache(async (userId: number): Promise<StreakDetails> => getStreakDetails(userId));
 
-/** Consecutive days (ending today or yesterday) with any recorded activity (cached per request). */
+/**
+ * Consecutive days (ending today or yesterday) with recorded activity, a day
+ * covered by a streak freeze included (cached per request). Primary: the first
+ * read of a day may save the learner's streak freeze state.
+ */
 export async function streakForUser(userId: number): Promise<number> {
-  return streakForUserCached(userId);
+  return (await streakDetailsCached(userId)).streak;
+}
+
+/** The streak with the learner's streak freezes, from the same per-request read. */
+export async function streakDetailsFor(userId: number): Promise<StreakDetails> {
+  return streakDetailsCached(userId);
 }
 
 /** Transactionally maintained summaries remove request-time history scans. */

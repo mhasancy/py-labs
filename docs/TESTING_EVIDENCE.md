@@ -321,6 +321,20 @@ Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; ax
 - `pnpm test:coverage:check`: pass (statements 83.16%, branches 77.42%, functions 90.9%, lines 86.34%).
 - `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
 - Not run locally: the changed Playwright test in `tests/e2e/learning.spec.ts`, axe and `pnpm audit:ui` on `/account` and `/leaderboard` (left to CI and the owner). Migration 0043 was applied only to local test databases.
+## 2026-12-12 streak freeze (WI-23, branch feat/streak-freeze, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,568 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 15 files, 192 tests passed |
+| `pnpm test:coverage:check` | Gate passed (83.3% statements, 77.66% branches, 90.95% functions, 86.49% lines) |
+| `pnpm docs:validate` | Valid, 1 existing warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui` on the dashboard (CI runs the browser jobs). Migration 0044 was applied only to local test databases.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
