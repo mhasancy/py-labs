@@ -23,10 +23,10 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { getTheme } from "@/lib/theme";
 import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
-import { STATS } from "@/content/stats";
+import { PRACTICE_COUNTS, STATS } from "@/content/stats";
 import "./globals.css";
 
-const COURSE_COUNTS = `${STATS.lessons} lessons across ${STATS.modules} modules, ${STATS.questions} quiz questions, ${STATS.exercises} graded coding exercises`;
+const COURSE_COUNTS = `${STATS.lessons} lessons across ${STATS.modules} modules, ${STATS.questions} quiz questions, ${PRACTICE_COUNTS}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net"),
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s · PyLabs",
   },
   description:
-    `Three Python courses from beginner to advanced: ${COURSE_COUNTS} and a full method reference, running real CPython in your browser.`,
+    `Three Python courses from beginner to advanced: ${COURSE_COUNTS}, plus a full method reference, running real CPython in your browser.`,
   applicationName: "PyLabs",
   keywords: [
     "Python",
