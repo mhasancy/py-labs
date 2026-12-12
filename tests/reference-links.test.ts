@@ -123,6 +123,7 @@ describe("the committed course", () => {
     const range = entries.find((item: { id: string }) => item.id === "builtin-range");
     expect(range.usedIn.map((lesson: { lessonId: string }) => lesson.lessonId)).toContain("for-loop");
     const forLoop = JSON.parse(files.get("lessons/for-loop.json")!);
-    expect(forLoop.enriched.concept_html).toContain('<a href="/reference/builtin/builtin-range" class="reference-link"><code>range()</code></a>');
+    // Any call form: with WI-3a's term buttons, the first `range()` is a term and a later mention links.
+    expect(forLoop.enriched.concept_html).toMatch(/<a href="\/reference\/builtin\/builtin-range" class="reference-link"><code>range\([^<]*\)<\/code><\/a>/);
   });
 });
