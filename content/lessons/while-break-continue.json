@@ -138,7 +138,7 @@
             "icon": "rocket",
             "about": "Start, check, change: the three parts every counting loop needs.",
             "code": "n = 5\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Go!\")",
-            "task": "Make it count down from 10 in twos."
+            "task": "Change it to start at 10 and count down in twos: 10, 8, 6, 4, 2."
           },
           {
             "label": "Double up",

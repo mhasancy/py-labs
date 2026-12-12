@@ -153,8 +153,8 @@
             "label": "Make a date",
             "icon": "book",
             "about": "A date has a year, a month and a day. Python checks that it really exists.",
-            "code": "from datetime import date\nlaunch = date(2026, 7, 4)\nprint(launch)\nprint(launch.year, launch.month, launch.day)\nprint(launch.strftime(\"%A\"))",
-            "task": "Make the date of your birthday and print its weekday."
+            "code": "from datetime import date\nbirthday = date(2010, 5, 17)  # change to your birthday\nprint(birthday)\nprint(birthday.year, birthday.month, birthday.day)\nprint(birthday.strftime(\"%A\"))",
+            "task": "Change the date on the second line to your own birthday, then run it to see the weekday you were born on."
           },
           {
             "label": "Add time",
