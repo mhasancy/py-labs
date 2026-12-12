@@ -227,6 +227,22 @@ Not run here: axe, e2e and browser passes (CI runs them on the PR).
 | `pnpm verify` | Passed (130 client component graphs) |
 
 Not run here: the new e2e test, axe, `pnpm audit:ui` at 1366x610 and 390x844 (no local browser; CI runs e2e and axe on the PR).
+## 2026-12-12 WI-18 search finds Labs and quizzes (feat/search-labs-quizzes, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | 420 Lab tasks written to `search-labs.json` |
+| `pnpm test tests/security/search-no-answers.test.ts` | First three runs failed while the test was being written (it flagged prompts that quote their own output and identifiers that the public lesson pages also show; the check now exempts only text a learner already sees). Final run: 4 tests passed |
+| `pnpm test tests/search-labs-quizzes.test.ts` | 3 tests passed |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,561 tests passed |
+| `pnpm test:security` | 32 files, 549 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.32%, functions 90.84%, branches 77.45%, statements 83.14% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed (129 client component graphs do not bundle the curriculum) |
+
+Not run here: the new e2e test and axe (CI runs them on the PR).
 
 ## 2026-12-09 production deploy of main ddd7f49
 

@@ -271,3 +271,9 @@ test("Pause motion in the footer rests the page and survives a reload", async ({
   await page.getByTestId("button-pause-motion").click();
   await expect(page.locator("html")).not.toHaveAttribute("data-motion", "off");
 });
+
+test("search finds a Lab task by its title and groups it under Labs (WI-18)", async ({ page }) => {
+  await page.goto("/search?q=Make%20a%20pet%20card");
+  await expect(page.getByRole("heading", { name: /^Labs/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Make a pet card/ }).first()).toHaveAttribute("href", /#lab-task-2$/);
+});
