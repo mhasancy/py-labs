@@ -10,7 +10,7 @@ Use the current implementation and measured evidence for decisions. Historical a
 | Database, sessions and performance | [Database performance](DATABASE_PERFORMANCE.md), [D1 read replication](D1_READ_REPLICAS.md), [migration runbook](MIGRATION_RUNBOOK.md), [rollback procedures](MIGRATION_ROLLBACK.md) |
 | Storage and recovery | [Storage implementation](IMPLEMENTATION_STORAGE.md), [legacy import](DATA_IMPORT.md), [retention](DATA_RETENTION.md) |
 | Authentication and assessments | [Authentication implementation](IMPLEMENTATION_AUTH.md), [credential rotation](CREDENTIAL_ROTATION.md), [learning engine](CONTENT_AND_LEARNING_ENGINE.md), [assessment implementation](IMPLEMENTATION_ASSESSMENT.md) |
-| Browser execution and caching | [Runner isolation](IMPLEMENTATION_RUNNER.md), [cache strategy](CACHING_STRATEGY.md), [frontend changes](P2_FRONTEND.md), [editor assets](THIRD_PARTY_EDITOR_ASSETS.md) |
+| Browser execution and caching | [Runner isolation](IMPLEMENTATION_RUNNER.md), [cache strategy](CACHING_STRATEGY.md), [offline reading](OFFLINE_READING.md), [frontend changes](P2_FRONTEND.md), [editor assets](THIRD_PARTY_EDITOR_ASSETS.md) |
 | HTTP and Server Actions | [API reference](API_REFERENCE.md), [contracts](API_CONTRACTS.md), [OpenAPI](../openapi.yaml) |
 | Quality and measured results | [Testing evidence](TESTING_EVIDENCE.md), [performance measurements](PERFORMANCE_IMPROVEMENTS.md), [coverage scope](COVERAGE_POLICY.md), [accessibility](ACCESSIBILITY_REPORT.md), [native Worker checks](WORKER_RUNTIME_SMOKE.md) |
 | Deployment and incidents | [Checklist](DEPLOYMENT_CHECKLIST.md), [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md), [observability](OBSERVABILITY_RUNBOOK.md), [alert rules](ALERTING_RULES.md), [incident response](INCIDENT_RESPONSE.md) |

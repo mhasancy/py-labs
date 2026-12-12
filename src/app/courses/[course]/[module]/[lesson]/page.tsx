@@ -6,6 +6,7 @@ import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { LessonClient } from "@/components/lesson-client";
 import { NoteScope } from "@/components/note-scope";
+import { OfflineReading } from "@/components/offline-reading";
 import { LessonSwitch } from "@/components/lesson-switch";
 import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
@@ -99,6 +100,7 @@ export default async function LessonPage({ params }: { params: Params }) {
       <article>
         <NoteScope noteKey={lesson.id} label={lesson.title} />
         {user ? null : <StaleSession />}
+        <OfflineReading />
         <Crumbs
           items={[
             { label: course.name, href: courseHref(course.id) },

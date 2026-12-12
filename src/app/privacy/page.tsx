@@ -150,6 +150,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Pause motion:</strong> A cookie that remembers when you pause page animations.</li>
               <li><strong>Accessibility and font size:</strong> Stores your text zoom scaling factor in a cookie and <LegalCode>localStorage</LegalCode> and syncs it to your account so pages render at your preferred reading size.</li>
               <li><strong>Lesson activity ticks:</strong> Which lesson activities you finished, kept only in this browser&apos;s <LegalCode>localStorage</LegalCode>; never sent to our servers.</li>
+              <li><strong>Lessons for reading offline:</strong> A copy of each lesson page you open is kept in this browser&apos;s cache so you can read it without a connection. It is the public version of the page, with no account details, progress or code of yours in it. The list of saved lessons shows which lessons were opened on this device; clearing this site&apos;s data in your browser removes it.</li>
               <li><strong>Sign-Out invalidation:</strong> Signing out revokes tokens immediately; &quot;Sign out all devices&quot; revokes all bearer sessions.</li>
               <li><strong>Device labels:</strong> Each sign-in stores a short device name, device type, operating system and browser (for example &quot;iPhone, Mobile, iOS 17.4, Safari&quot;) so you can recognise it under Active Logins &amp; Sessions. The full browser identification string is not stored, and the labels are deleted with the session.</li>
             </LegalList>

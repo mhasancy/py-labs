@@ -9,7 +9,8 @@ describe("production origin boundaries", () => {
     expect(csp).toContain(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic';`);
     expect(csp).toContain("connect-src 'self';");
     expect(csp).toContain("frame-src https://runner.example;");
-    expect(csp).toContain("worker-src 'none'");
+    expect(csp).toContain("worker-src https://app.example/sw.js;");
+    expect(csp).not.toContain("worker-src 'self'");
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain("frame-ancestors 'self'");
   });
