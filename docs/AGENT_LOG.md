@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Bangla notes on lessons (WI-8)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/bangla-notes`.
+- **Goal:** Guide v6 WI-8: optional Bangla notes validated by `pnpm content`, a "বাংলা" toggle in the lesson head kept in localStorage, and draft notes on two Foundations lessons for the owner to check.
+- **Task list:** content fields and checks (done), toggle and notes UI (done), drafts for `what-is-python` and `first-program` marked unchecked (done), tests (done), docs and records (done), draft PR (done).
+- **Files changed:** `script/content/bangla.mjs` (new), `script/content/lesson-body.mjs`, `script/validate-lessons.mjs`, `content/lessons/what-is-python.json`, `content/lessons/first-program.json`, `src/content/types.ts`, `src/components/lesson/bangla.tsx` (new), `src/components/lesson/lesson-body.tsx`, `src/components/lesson/reading.tsx`, `tests/bangla-notes.test.ts`, `tests/bangla-toggle.test.tsx`, `content/CONTENT_SPEC.md`, `docs/DEPLOYMENT_CHECKLIST.md`, this log, `TESTING_EVIDENCE.md`.
+- **Rationale:** the owner checks every note, so each lesson carries `bn_checked`; a production build drops unchecked notes and the source fields, and only a staging build with `BANGLA_DRAFTS=true` shows drafts, labelled as drafts. The toggle reads localStorage through `useSyncExternalStore` with a closed server snapshot, so hydration always matches and no request is sent. No font added: the fonts are latin subsets, so Bangla uses the system font, and a web font is the owner's choice.
+- **Risks:** the two drafts are agent-written and wait on the owner's check; system Bangla fonts differ by device; generated lesson JSON committed without drafts must be rebuilt without `BANGLA_DRAFTS`.
+- **Rollback:** revert the commit; no migration, no stored data (the toggle key `pylabs:bangla` in a browser is harmless if left).
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 Bangla notes addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

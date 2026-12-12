@@ -67,6 +67,10 @@ const NOT_PROSE = new Set([
   "title",
   // Hands-on activities (game levels, card blurbs, guess cards) are not reading prose.
   "activities",
+  // Bangla notes (WI-8) repeat English prose; they are checked by `pnpm content`.
+  "why_this_matters_bn",
+  "key_takeaways_bn",
+  "bn_checked",
 ]);
 // Built from code points so this file never holds the character it bans.
 const EM_DASH = String.fromCodePoint(0x2014);
