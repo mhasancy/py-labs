@@ -42,6 +42,22 @@ Template:
 - **Risks:** Low. The new Appending block is a runnable Try it, and the C-4 starter changes the date the student sees first (May 17, 2010 is a Monday).
 - **Rollback:** Revert the commit and run `pnpm content`.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-10 content fixes](TESTING_EVIDENCE.md).
+## 2026-12-12: Fix the bug presets get a success moment (WI-4)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/fix-the-bug-moment`, stacked on `fix/runnable-lesson-code` (WI-1) because both change `script/validate-lessons.mjs`.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide. WI-4 turns each lesson's "Fix the bug" preset into a small challenge: a Run that prints what the fixed program prints shows "Fixed it! That is exactly what Python wanted." and a "Try the Lab" button. No XP.
+- **Task list:**
+  - [x] `expect` and `fixed` on all 60 "Fix the bug" presets; `fixed` is the fix the preset's tip describes.
+  - [x] Where a fix could print different things, the preset prints something that does not change (a length, a month name, a yes or no), or the task names the value: `csv-processing`, `custom-exceptions`, `datetime-dates`, `file-handling`, `init-self-attributes`, `operators`, `project-expense-tracker`, `project-guessing-game`, `project-password-generator`, `random-module`, `tuples`. Two tips follow their task (`operators`, `project-expense-tracker`).
+  - [x] `pnpm validate:lessons` checks each preset: the code fails as written, `fixed` runs and prints `expect`.
+  - [x] `script/lesson-public.mjs` keeps `fixed` out of the public lesson copy; `expect` ships, since the page compares against it.
+  - [x] `CodeCard` reports each finished Run through an optional `onResult`; `PlaygroundPresets` shows the success line with `CheckDraw` and links to the lesson's Lab when it has one.
+  - [x] `script/content/activities.mjs`, `src/content/types.ts` and `content/CONTENT_SPEC.md` describe the two fields.
+- **Files changed:** 60 `content/lessons/*.json` and their generated copies; `script/{validate-lessons,lesson-public}.mjs`, `script/content/activities.mjs`; `src/content/types.ts`; `src/components/code.tsx`; `src/components/lesson/{lesson-body.tsx,activities/index.tsx,activities/play.tsx}`; the lesson page; `content/CONTENT_SPEC.md`; tests `tests/fix-the-bug.test.tsx` (new) and `tests/lesson-budget.test.ts`.
+- **Rationale:** The comparison runs in the browser, like the worked-example check that `CodeCard` already does, so no server call and no record. `fixed` is treated like a solution and stays server-side. The guide named `interactive.tsx`; the playground now lives in `activities/play.tsx`, so the change is there.
+- **Risks:** A student who fixes the bug in a way that prints something else (for example a different spelling of the text) sees no success line. The task wording names the value where that was likely. `expect` is visible in the page data, which only gives away the output, not the fix.
+- **Rollback:** Revert the commit and run `pnpm content`. No data or schema change.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-4 Fix the bug moment](TESTING_EVIDENCE.md).
 
 ## 2026-12-12: Every lesson Run button runs (WI-1)
 

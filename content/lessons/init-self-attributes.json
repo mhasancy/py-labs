@@ -194,8 +194,10 @@
             "icon": "bug",
             "about": "This sets up a new robot. Run it and read Python's message.",
             "code": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\nbot = Robot()\nprint(bot.name)",
-            "task": "Press Run, read the last line of the red message, then give the robot a name.",
-            "tip": "`__init__` needs a `name`, but `Robot()` passed none. Write `Robot(\"Robo\")`, or give `name` a default."
+            "task": "Press Run, read the last line of the red message, then give the robot the name Robo.",
+            "tip": "`__init__` needs a `name`, but `Robot()` passed none. Write `Robot(\"Robo\")`, or give `name` a default.",
+            "expect": "Robo",
+            "fixed": "class Robot:\n    def __init__(self, name):\n        self.name = name\n\nbot = Robot(\"Robo\")\nprint(bot.name)"
           }
         ]
       },

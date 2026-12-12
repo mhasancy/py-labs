@@ -211,7 +211,9 @@
             "about": "This prints the loop name after the comprehension. Run it and read Python's message.",
             "code": "nums = [3, 6, 9]\ntripled = [x * 3 for x in nums]\nprint(x)",
             "task": "Press Run, read the last line of the red message, then print the new list instead.",
-            "tip": "A comprehension's loop name lives only inside its brackets. Outside, `x` does not exist, so print `tripled`."
+            "tip": "A comprehension's loop name lives only inside its brackets. Outside, `x` does not exist, so print `tripled`.",
+            "expect": "[9, 18, 27]",
+            "fixed": "nums = [3, 6, 9]\ntripled = [x * 3 for x in nums]\nprint(tripled)"
           }
         ]
       },

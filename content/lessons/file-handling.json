@@ -211,9 +211,11 @@
             "label": "Fix the bug",
             "icon": "bug",
             "about": "This saves a score to a file. Run it and read Python's message.",
-            "code": "score = 42\nwith open(\"score.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(score)",
+            "code": "score = 42\nwith open(\"score.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(score)\nprint(\"Saved the score.\")",
             "task": "Press Run, read the last line of the red message, then write the score as text.",
-            "tip": "`write()` takes text only. Turn the number into text first: `f.write(str(score) + \"\\n\")`."
+            "tip": "`write()` takes text only. Turn the number into text first: `f.write(str(score) + \"\\n\")`.",
+            "expect": "Saved the score.",
+            "fixed": "score = 42\nwith open(\"score.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(score) + \"\\n\")\nprint(\"Saved the score.\")"
           }
         ]
       },

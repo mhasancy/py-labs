@@ -179,7 +179,9 @@
             "about": "This asks for one colour too many. Run it and read Python's message.",
             "code": "def two_colours():\n    yield \"red\"\n    yield \"blue\"\n\nc = two_colours()\nprint(next(c))\nprint(next(c))\nprint(next(c))",
             "task": "Press Run, read the last line of the red message, then make the last line print \"none left\".",
-            "tip": "The generator has only two yields. Give `next()` a default: `next(c, \"none left\")`."
+            "tip": "The generator has only two yields. Give `next()` a default: `next(c, \"none left\")`.",
+            "expect": "red\nblue\nnone left",
+            "fixed": "def two_colours():\n    yield \"red\"\n    yield \"blue\"\n\nc = two_colours()\nprint(next(c))\nprint(next(c))\nprint(next(c, \"none left\"))"
           }
         ]
       },

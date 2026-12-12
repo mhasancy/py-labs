@@ -176,7 +176,9 @@
             "about": "This program is one letter away from working. Run it and read Python's message.",
             "code": "Score = 10\nprint(score)",
             "task": "Press Run, read the last line of the red message, then make the two names match.",
-            "tip": "Python cares about capital letters: `Score` and `score` are different names, so `score` was never created."
+            "tip": "Python cares about capital letters: `Score` and `score` are different names, so `score` was never created.",
+            "expect": "10",
+            "fixed": "score = 10\nprint(score)"
           }
         ]
       },

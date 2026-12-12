@@ -182,7 +182,9 @@
             "about": "Method names are case sensitive. Run it and read Python's message.",
             "code": "name = \"ana\"\nprint(name.Upper())",
             "task": "Press Run, read the last line of the red message, then fix the method name.",
-            "tip": "String methods are all lower case. Python even suggests the right name: `Did you mean: 'upper'?`"
+            "tip": "String methods are all lower case. Python even suggests the right name: `Did you mean: 'upper'?`",
+            "expect": "ANA",
+            "fixed": "name = \"ana\"\nprint(name.upper())"
           }
         ]
       },

@@ -174,7 +174,9 @@
             "about": "Python cannot tell which line belongs to the `if`. Run it and read the message.",
             "code": "stars = 3\nif stars > 2:\nprint(\"Great job\")",
             "task": "Press Run, read the last line of the red message, then fix the line under the `if`.",
-            "tip": "The line after a colon needs four spaces in front of it. That is how Python knows it belongs to the `if`."
+            "tip": "The line after a colon needs four spaces in front of it. That is how Python knows it belongs to the `if`.",
+            "expect": "Great job",
+            "fixed": "stars = 3\nif stars > 2:\n    print(\"Great job\")"
           }
         ]
       },

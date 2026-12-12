@@ -200,7 +200,9 @@
             "about": "This should accept \"add\" or \"plus\". Run it and read Python's message.",
             "code": "def parse(cmd):\n    match cmd:\n        case [\"add\", n] | [\"plus\", m]:\n            return int(n) + 1\n        case _:\n            return 0\n\nprint(parse([\"plus\", \"4\"]))",
             "task": "Press Run, read the red message, then make both sides of the `|` bind the same name.",
-            "tip": "Each side of an or-pattern must capture the same names, so the case body always has them. Use `n` on both sides."
+            "tip": "Each side of an or-pattern must capture the same names, so the case body always has them. Use `n` on both sides.",
+            "expect": "5",
+            "fixed": "def parse(cmd):\n    match cmd:\n        case [\"add\", n] | [\"plus\", n]:\n            return int(n) + 1\n        case _:\n            return 0\n\nprint(parse([\"plus\", \"4\"]))"
           }
         ]
       },

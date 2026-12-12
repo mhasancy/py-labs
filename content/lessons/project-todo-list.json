@@ -178,7 +178,9 @@
             "about": "Dictionary keys must match exactly. Run it and read Python's message.",
             "code": "task = {\"title\": \"Read\", \"done\": False}\nprint(task[\"Done\"])",
             "task": "Press Run, read the last line of the red message, then fix the key.",
-            "tip": "`\"Done\"` and `\"done\"` are different keys. The `KeyError` shows the key Python could not find."
+            "tip": "`\"Done\"` and `\"done\"` are different keys. The `KeyError` shows the key Python could not find.",
+            "expect": "False",
+            "fixed": "task = {\"title\": \"Read\", \"done\": False}\nprint(task[\"done\"])"
           }
         ]
       },

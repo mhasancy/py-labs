@@ -221,7 +221,9 @@
             "about": "This should print the most common word. Run it and read Python's message.",
             "code": "counts = {\"sun\": 2, \"moon\": 5}\ntop = max(counts.items(), key=lambda pair: pair[2])\nprint(top)",
             "task": "Press Run, read the last line of the red message, then use the right index.",
-            "tip": "Each pair is `(word, count)`, so the count is at index 1, not 2."
+            "tip": "Each pair is `(word, count)`, so the count is at index 1, not 2.",
+            "expect": "('moon', 5)",
+            "fixed": "counts = {\"sun\": 2, \"moon\": 5}\ntop = max(counts.items(), key=lambda pair: pair[1])\nprint(top)"
           }
         ]
       },

@@ -173,9 +173,11 @@
             "label": "Fix the bug",
             "icon": "bug",
             "about": "This should stop with your own exception. Run it and read Python's message.",
-            "code": "class PinError(Exception):\n    pass\n\npin = \"12\"\nif len(pin) != 4:\n    raise PinEror(\"PIN must have 4 digits\")",
-            "task": "Press Run, read the last line of the red message, then fix the name. Run again: now your own error stops the program.",
-            "tip": "The class is `PinError`, but the `raise` line spells it `PinEror`. A misspelt name gives `NameError` instead of your exception."
+            "code": "class PinError(Exception):\n    pass\n\npin = \"12\"\ntry:\n    if len(pin) != 4:\n        raise PinEror(\"PIN must have 4 digits\")\nexcept PinError as error:\n    print(\"Caught:\", error)",
+            "task": "Press Run, read the last line of the red message, then fix the name. Run again: now the `except` block catches your own error.",
+            "tip": "The class is `PinError`, but the `raise` line spells it `PinEror`. A misspelt name gives `NameError` instead of your exception.",
+            "expect": "Caught: PIN must have 4 digits",
+            "fixed": "class PinError(Exception):\n    pass\n\npin = \"12\"\ntry:\n    if len(pin) != 4:\n        raise PinError(\"PIN must have 4 digits\")\nexcept PinError as error:\n    print(\"Caught:\", error)"
           }
         ]
       },

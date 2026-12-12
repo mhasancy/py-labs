@@ -195,7 +195,9 @@
             "about": "These two prices arrived as text. Run it and read Python's message.",
             "code": "price = \"5\"\nquantity = \"2\"\nprint(price * quantity)",
             "task": "Press Run, read the last line of the red message, then convert both values so it prints 10.",
-            "tip": "Python can repeat text a whole number of times, but it cannot multiply text by text. Wrap each one in `int()`."
+            "tip": "Python can repeat text a whole number of times, but it cannot multiply text by text. Wrap each one in `int()`.",
+            "expect": "10",
+            "fixed": "price = \"5\"\nquantity = \"2\"\nprint(int(price) * int(quantity))"
           }
         ]
       },

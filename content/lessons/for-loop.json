@@ -264,7 +264,9 @@
             "about": "The loop name and the name inside the loop do not match. Run it and read the message.",
             "code": "colours = [\"red\", \"blue\"]\nfor c in colours:\n    print(colour)",
             "task": "Press Run, read the last line of the red message, then make the names agree.",
-            "tip": "The loop gives each item the name `c`. `colour` was never created, so Python reports a `NameError`."
+            "tip": "The loop gives each item the name `c`. `colour` was never created, so Python reports a `NameError`.",
+            "expect": "red\nblue",
+            "fixed": "colours = [\"red\", \"blue\"]\nfor c in colours:\n    print(c)"
           }
         ]
       },

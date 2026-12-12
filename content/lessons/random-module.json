@@ -197,9 +197,11 @@
             "label": "Fix the bug",
             "icon": "bug",
             "about": "This should pick three colours. Run it and read Python's message.",
-            "code": "import random\ncolours = [\"red\", \"blue\"]\nprint(random.sample(colours, 3))",
+            "code": "import random\ncolours = [\"red\", \"blue\"]\npicks = random.sample(colours, 3)\nprint(len(picks), \"picks\")",
             "task": "Press Run, read the last line of the red message, then pick in a way that allows repeats.",
-            "tip": "`sample()` never repeats, so it cannot pick 3 from 2. Use `random.choices(colours, k=3)` to allow repeats."
+            "tip": "`sample()` never repeats, so it cannot pick 3 from 2. Use `random.choices(colours, k=3)` to allow repeats.",
+            "expect": "3 picks",
+            "fixed": "import random\ncolours = [\"red\", \"blue\"]\npicks = random.choices(colours, k=3)\nprint(len(picks), \"picks\")"
           }
         ]
       },
