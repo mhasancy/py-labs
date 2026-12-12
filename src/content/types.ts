@@ -387,6 +387,8 @@ export type ReferenceEntry = {
   output2?: string;
   notes?: string[];
   related?: string[];
+  /** Up to six lessons whose code uses this entry, in course order (built by the content pipeline). */
+  usedIn?: { lessonId: string; title: string }[];
 };
 
 export type ReferenceGroup = {
