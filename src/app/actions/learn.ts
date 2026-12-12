@@ -11,7 +11,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { recordLessonProgress } from "@/lib/lesson-completion";
-import { AssessmentError, recordPractice, finalizeReview } from "@/lib/assessment";
+import { AssessmentError, recordPractice, finalizeReview, queueFlashcardReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult, ReviewResult } from "@/lib/assessment-contract";
 import { answerText } from "@/lib/quiz-kinds";
@@ -334,6 +334,32 @@ export async function revealFlashcardAnswer(
   const question = await findQuestion(parsed.data);
   if (!question) return { ok: false, message: "Unknown card." };
   return { ok: true, data: { answer: answerText(question), explain: question.explain } };
+}
+
+const flashcardGradeSchema = z.object({ questionId: z.string().min(1).max(120), known: z.boolean() }).strict();
+
+/**
+ * "Still learning" puts a flashcard's question in the learner's review queue at
+ * box 0, due now. "Know it" changes nothing on the server: a flip is not a
+ * graded answer, so it never promotes a card or pays XP. Guests may use both
+ * buttons; nothing is saved for them.
+ */
+export async function gradeFlashcard(input: unknown): Promise<ActionResult<{ saved: boolean }>> {
+  const parsed = flashcardGradeSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, message: "Unknown card." };
+  const me = await currentUser();
+  if (!me) return { ok: true, data: { saved: false } };
+  if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
+  if (parsed.data.known) return { ok: true, data: { saved: false } };
+  try {
+    if (!await queueFlashcardReview(me.id, parsed.data.questionId)) return { ok: false, message: "Unknown card." };
+  } catch {
+    console.error("flashcard.review.failed");
+    return { ok: false, message: "The card could not be added to review. Please retry." };
+  }
+  revalidatePath("/review");
+  revalidatePath("/dashboard");
+  return { ok: true, data: { saved: true } };
 }
 
 /** Compatibility action name; the old client-score payload is rejected. */

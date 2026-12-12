@@ -199,6 +199,20 @@ Not run here: Playwright (no e2e reaches an issued certificate; the page test ch
 - `pnpm test:coverage:check`: 147 files, 1558 tests passed; statements 83.14%, branches 77.45%.
 - `pnpm test:security`: 31 files, 545 tests passed.
 - Not run here: e2e, `test:a11y`, `audit:ui`, visual tests, a real browser clipboard check.
+## 2026-12-12 WI-15 flashcards that remember (feat/flashcards-remember, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/flashcard-piles.test.ts tests/flashcard-grade-action.test.ts tests/api-catalog.test.ts` | 3 files, 14 tests passed |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,565 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.43%, functions 90.88%, branches 77.61%, statements 83.26% |
+| `pnpm docs:validate` | Passed (1 existing warning) |
+| `pnpm verify` | Passed |
+
+Not run here: axe, e2e and browser passes (CI runs them on the PR).
 
 ## 2026-12-09 production deploy of main ddd7f49
 

@@ -133,6 +133,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
 | `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})`: returns the `AssessmentResult` and `newAchievements` |
 | `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question,newAchievements}`, the graded answer, the keyed question with its explanation and the badge codes the review earned |
+| `gradeFlashcard` | `({questionId,known})`: guests allowed and get `saved:false`; `learning` rate budget; `known:false` puts the question in `review_items` at box 0, due now (a second press resets it, never a second row); `known:true` writes nothing; no XP |
 | `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
 | `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone; returns `newAchievements` |
 | `updateDailyGoal` | `(goal:integer1..10)` |
