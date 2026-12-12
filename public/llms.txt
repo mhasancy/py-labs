@@ -43,6 +43,7 @@
 
 ## Policies
 
+- About PyLabs and its teacher: https://pylabs.mahadi.net/about
 - Privacy policy: https://pylabs.mahadi.net/privacy
 - Terms of service: https://pylabs.mahadi.net/terms
 - Certificate verification: https://pylabs.mahadi.net/certificate/verify
