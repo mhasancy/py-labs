@@ -84,7 +84,7 @@ describe("explainError (WI-11)", () => {
   it("keeps the copy free of em dashes", () => {
     for (const [, last] of cases) {
       const help = explainError(traceback(last));
-      expect(`${help?.title}${help?.text}${help?.tip}`).not.toContain("—");
+      expect(`${help?.title}${help?.text}${help?.tip}`).not.toContain(String.fromCharCode(0x2014));
     }
   });
 });
