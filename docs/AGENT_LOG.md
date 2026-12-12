@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Line numbers on every static code block
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** The owner asked that every place code is shown has line numbers, like the editors already do. Their screenshots showed the Quick guesses code and the lesson Syntax block without them.
+- **Task list:**
+  - [x] Find every static code block: `PythonCode` (Syntax, pitfall fixes, Quick guesses, cheat sheets and their dialog, shared `/p/` pages), quiz prompts and answers (`PromptText`, fill-blank, match-output snippets, code options, the answer key), the Compare tabs, the turtle code and the Lab "Still stuck?" lines.
+  - [x] Add `NumberedPre` and `.code-numbered`: the same gutter as `.code-still`, sticky when a line scrolls sideways, hidden from screen readers and from a copy.
+  - [x] Tests, local checks and push.
+- **Files changed:** `src/components/python-code.tsx`, `src/components/quiz-answer.tsx`, `src/components/lesson/activities/play.tsx`, `src/components/lesson/activities/turtle-draw.tsx`, `src/components/lab/stuck-help.tsx`, `src/app/globals.css`, `tests/python-code.test.tsx`, `tests/stuck-help-render.test.tsx`.
+- **Rationale:** One component and one CSS rule, copied from the editor's own gutter, so every block matches. Printed output (what a program prints, terminals, step-through output) stays unnumbered because it is not code. `CodeWindow` and the editors were already numbered and are left alone.
+- **Risks:** Not checked in a browser here. A cheat sheet printed with a line long enough to wrap shows its numbers one line off from that point.
+- **Rollback:** Revert this commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Line numbers on static code blocks](TESTING_EVIDENCE.md).
+
 ## 2026-12-12: Remove Bangla notes (WI-8) from the combined branch
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration`.

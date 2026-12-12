@@ -7,7 +7,7 @@
  * so the palette in globals.css colours both surfaces
  * identically, including dark mode, with no duplicated colour values.
  */
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type HTMLAttributes, type ReactNode } from "react";
 import { BUILTINS, CONSTANTS, KEYWORDS, tokenizePython } from "@/lib/python-tokens";
 
 export function highlightPython(code: string): ReactNode[] {
@@ -22,11 +22,39 @@ export function highlightPython(code: string): ReactNode[] {
   );
 }
 
+/** "1\n2\n3" for a block of three lines: one number a line, as the editors' gutter shows them. */
+export function lineNumbers(code: string): string {
+  const count = code.replace(/\n+$/, "").split("\n").length;
+  return Array.from({ length: count }, (_, index) => index + 1).join("\n");
+}
+
 /**
- * A styled `<pre>` block; `cm-s-PyLabs` activates the shared token palette.
- * Give it a `label` when its lines can be wider than a phone screen: the block
- * then scrolls sideways, so it becomes a named, focusable region that a
- * keyboard can reach and scroll.
+ * A static code block with the editors' numbered gutter (`.code-numbered` in
+ * globals.css, the same gutter as a snippet before its editor is built). The
+ * numbers are hidden from screen readers and from a copy, so copying the code
+ * copies only the code.
+ */
+export function NumberedPre({
+  code,
+  className,
+  children,
+  ...attributes
+}: { code: string; className?: string; children: ReactNode } & Omit<HTMLAttributes<HTMLPreElement>, "children" | "className">) {
+  return (
+    <pre {...attributes} className={`code-numbered ${className ?? ""}`}>
+      <span aria-hidden="true" className="code-gutter">
+        {lineNumbers(code)}
+      </span>
+      <code>{children}</code>
+    </pre>
+  );
+}
+
+/**
+ * A styled, numbered `<pre>` block; `cm-s-PyLabs` activates the shared token
+ * palette. Give it a `label` when its lines can be wider than a phone screen:
+ * the block then scrolls sideways, so it becomes a named, focusable region that
+ * a keyboard can reach and scroll.
  */
 export function PythonCode({
   code,
@@ -39,12 +67,13 @@ export function PythonCode({
 }) {
   const region = label ? { tabIndex: 0, role: "region", "aria-label": label } : {};
   return (
-    <pre
+    <NumberedPre
       {...region}
-      className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground p-3 font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
+      code={code}
+      className={`cm-s-PyLabs scroll-cue rounded-md border border-border bg-code-ground font-mono text-sm leading-relaxed text-syn-fg ${className ?? ""}`}
     >
-      <code>{highlightPython(code)}</code>
-    </pre>
+      {highlightPython(code)}
+    </NumberedPre>
   );
 }
 
@@ -218,29 +247,12 @@ export const optionsAreCode = (options: readonly string[]): boolean => options.e
  * unmistakable next to prose.
  */
 export function QuizCodeBlock({ code }: { code: string }) {
-  const lines = code.split("\n");
   return (
-    <div
-      data-testid="quiz-code-block"
-      className="my-3 flex overflow-hidden rounded-lg border border-border bg-code-ground font-normal tracking-normal"
-    >
-      <div
-        aria-hidden="true"
-        className="shrink-0 select-none border-r border-border px-2 py-2 text-right font-mono text-sm leading-relaxed text-muted-foreground"
-      >
-        {lines.map((_, index) => (
-          <div key={index}>{index + 1}</div>
-        ))}
-      </div>
+    <div data-testid="quiz-code-block" className="my-3 overflow-hidden rounded-lg border border-border bg-code-ground font-normal tracking-normal">
       {/* Long lines scroll sideways on a phone, so the block is a named region a keyboard can reach. */}
-      <pre
-        tabIndex={0}
-        role="region"
-        aria-label="Code"
-        className="cm-s-PyLabs scroll-cue min-w-0 flex-1 px-3 py-2 font-mono text-sm leading-relaxed text-syn-fg"
-      >
-        <code>{highlightPython(code)}</code>
-      </pre>
+      <NumberedPre tabIndex={0} role="region" aria-label="Code" code={code} className="cm-s-PyLabs scroll-cue font-mono text-sm leading-relaxed text-syn-fg">
+        {highlightPython(code)}
+      </NumberedPre>
     </div>
   );
 }
@@ -297,9 +309,9 @@ export function QuizText({ text }: { text: string }) {
 /** A prompt's code block can scroll sideways, so keyboard users must be able to focus it (WCAG 2.1.1). */
 function PromptPre({ code }: { code: string }) {
   return isProgram(code) ? (
-    <pre tabIndex={0} className="cm-s-PyLabs">
+    <NumberedPre tabIndex={0} code={code} className="cm-s-PyLabs">
       {highlightPython(code)}
-    </pre>
+    </NumberedPre>
   ) : (
     <pre tabIndex={0}>{code}</pre>
   );
@@ -307,7 +319,7 @@ function PromptPre({ code }: { code: string }) {
 
 /**
  * A quiz prompt: its `<pre>` programs, its `<code>` and the code its sentences
- * mention. The same rules as a flashcard, without line numbers.
+ * mention. The same rules as a flashcard: a program gets line numbers, printed output does not.
  */
 export function PromptText({ html }: { html: string }) {
   return (

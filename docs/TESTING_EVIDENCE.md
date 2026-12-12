@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Line numbers on static code blocks (local)
+
+Run on `claude/pylabs-v6-integration` in a cloud container (Node 24). Linux only. No browser was run here, so the look in both themes and on a phone is not checked by this run.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 192 files, 1,876 tests |
+| `pnpm test:coverage:check` | Pass: 84.11% statements, 78.68% branches, 91.8% functions, 87.22% lines |
+
 ## 2026-12-12 Bangla removed from the combined branch (local)
 
 Run on `claude/pylabs-v6-integration` after reverting the #108 merge, in a cloud container (Node 24, CPython 3.13). Linux only; the owner's Windows run is separate.

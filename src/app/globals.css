@@ -1212,6 +1212,44 @@ body {
   white-space: pre;
 }
 
+/* A static code block (NumberedPre in components/python-code.tsx): the
+   gutter of .code-still above, so every code block on the site is numbered
+   like the editors (owner, 2026-12-12). The gutter stays put when a long line
+   scrolls sideways. `pre.` outranks `.quiz-prompt pre/code` and the padding
+   utilities a caller passes. */
+pre.code-numbered {
+  display: flex;
+  padding: 0;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre.code-numbered > .code-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-sizing: content-box;
+  flex: none;
+  min-width: 20px;
+  padding: 0.75rem 8px;
+  border-right: 1px solid var(--border);
+  background-color: var(--code-ground);
+  color: var(--syn-line-number);
+  font-weight: var(--code-weight);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+pre.code-numbered > code {
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 0.75rem 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  white-space: pre;
+}
+
 /* A phone: 13px code, and the shade of `scroll-cue` on an editor whose lines go
    on. CodeMirror hides its scroller's last 50px, so the shade stands before them. */
 @media (width < 40rem) {
@@ -1348,9 +1386,13 @@ body {
   .cheatsheet-page section > h2 {
     break-after: avoid;
   }
-  .cheatsheet-page pre {
+  .cheatsheet-page pre,
+  .cheatsheet-page pre.code-numbered > code {
     white-space: pre-wrap;
     overflow: visible !important;
+  }
+  .cheatsheet-page pre.code-numbered > .code-gutter {
+    position: static;
   }
 }
 

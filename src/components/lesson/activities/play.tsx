@@ -12,7 +12,7 @@ import { CodeCard } from "@/components/code";
 import { CheckDraw } from "@/components/motion";
 import { ButtonLink } from "@/components/ui";
 import { normalizeOutput } from "@/lib/lab-tasks";
-import { PythonCode } from "@/components/python-code";
+import { NumberedPre, PythonCode } from "@/components/python-code";
 import { inlineCode } from "../text";
 import { ActivityIcon } from "./icons";
 import { Deck, Stepper } from "../deck";
@@ -210,9 +210,9 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
             <span className="text-sm font-semibold text-foreground">{tab.name}</span>
             <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
           </div>
-          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-code-ground p-3 font-mono text-code text-syn-fg">
+          <NumberedPre role="region" tabIndex={0} aria-label={`${tab.name} code`} code={tab.code} className="rounded-lg border border-border bg-code-ground font-mono text-code text-syn-fg">
             {tab.code}
-          </pre>
+          </NumberedPre>
           <p className="text-base text-foreground">{inlineCode(tab.note)}</p>
         </div>
       </div>
