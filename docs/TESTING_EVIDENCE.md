@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-15 flashcards that remember (feat/flashcards-remember, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/flashcard-piles.test.ts tests/flashcard-grade-action.test.ts tests/api-catalog.test.ts` | 3 files, 14 tests passed |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,565 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.43%, functions 90.88%, branches 77.61%, statements 83.26% |
+| `pnpm docs:validate` | Passed (1 existing warning) |
+| `pnpm verify` | Passed |
+
+Not run here: axe, e2e and browser passes (CI runs them on the PR).
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

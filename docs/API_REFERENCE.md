@@ -128,6 +128,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
+| `gradeFlashcard` | `({questionId,known})`: guests allowed and get `saved:false`; `learning` rate budget; `known:false` puts the question in `review_items` at box 0, due now (a second press resets it, never a second row); `known:true` writes nothing; no XP |
 | `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
 | `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question}`, the graded answer and the keyed question with its explanation |
 | `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
