@@ -64,7 +64,13 @@ function applyMigrations() {
   }
 }
 
-for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", "analyze:bundle", "test:worker"]) run("pnpm", [task]);
+// analyze:bundle writes its report into the gitignored build output, not over the
+// committed docs/evidence snapshot: a deploy must not leave a tracked file changed,
+// or the clean-tree check above stops the next deploy.
+const BUNDLE_REPORT = ".open-next/bundle-report.json";
+for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", ["analyze:bundle", "--output", BUNDLE_REPORT], "test:worker"]) {
+  run("pnpm", Array.isArray(task) ? task : [task]);
+}
 if (plan.phase === "before-deploy") applyMigrations();
 run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", "--env", target === "production" ? "" : target]);
 if (plan.phase === "after-deploy") {

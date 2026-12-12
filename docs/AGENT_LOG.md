@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: A deploy no longer blocks the next one
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide`.
+- **Goal:** The owner's staging deploys kept stopping at "Commit or stash tracked changes before deploying". `script/deploy.mjs` runs `analyze:bundle`, which overwrote the tracked `docs/evidence/p2-bundle-after.json`, so every deploy left the tree dirty for the next.
+- **Task list:**
+  - [x] `script/deploy.mjs` runs `analyze:bundle --output .open-next/bundle-report.json` (gitignored build output). The size limit check is unchanged; the committed evidence snapshot is only rewritten by running `pnpm analyze:bundle` by hand.
+- **Files changed:** `script/deploy.mjs`.
+- **Risks:** Low. The deploy still fails when the Worker is over the size limit; only where the report is written changed.
+- **Rollback:** Revert this entry's commit.
+- **Evidence:** `node --check script/deploy.mjs` passes. Not run against Cloudflare from here; the owner's next staging deploy is the check.
+
 ## 2026-12-12: The guide covers every feature
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide` from `claude/pylabs-seo-geo`.
