@@ -148,6 +148,8 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
       expect(section, id).not.toContain("data-python-editor");
       expect(section, id).not.toContain('data-testid="button-run"');
       expect(section, id).toContain("cm-s-PyLabs");
+      // Wide patterns scroll sideways on a phone, so the block is a focusable region.
+      expect(section, id).toMatch(/<pre[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="Syntax pattern"/);
     }
     expect(checked).toBeGreaterThan(0);
   });
