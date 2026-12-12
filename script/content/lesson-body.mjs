@@ -8,6 +8,7 @@
 import { splitLesson } from "../lesson-public.mjs";
 import { deepDiveSections, markdownHtml, stripCodeFences } from "./html.mjs";
 import { checkedActivities } from "./activities.mjs";
+import { BANGLA_KEYS, checkedBangla } from "./bangla.mjs";
 
 /** Whitespace- and case-insensitive question text, to match booster copies of scored questions. */
 export const normalizeQuestion = (text) => String(text).replace(/\s+/g, " ").trim().toLowerCase();
@@ -25,10 +26,12 @@ const BOOSTER_KINDS = ["additional_quiz_questions", "interactive_quiz", "quiz_qu
  *   booster copies of these are dropped so a reveal cannot leak a scored key
  * @param scoredTexts normalized prompts and code of every scored question; a
  *   public guess-card activity may not repeat one
+ * @param banglaDrafts keep Bangla notes the owner has not checked yet (a
+ *   staging build sets BANGLA_DRAFTS=true); production leaves them out
  * @returns `{ enriched, secrets, revealable }`, where `revealable` is the set of
  *   secret paths the renderer references
  */
-export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Set()) {
+export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Set(), banglaDrafts = process.env.BANGLA_DRAFTS === "true") {
   const { publicLesson, secrets } = splitLesson(authoredLesson);
   // Content may sit under `enriched_content` or at the lesson root.
   const source = publicLesson.enriched_content || publicLesson;
@@ -80,6 +83,11 @@ export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Se
       const activities = checkedActivities(field("activities", null), authoredLesson.id, scoredTexts);
       return activities ? { activities } : {};
     })(),
+    // Optional Bangla notes (WI-8): absent unless the lesson has notes to show.
+    ...(() => {
+      const bangla = checkedBangla(source, authoredLesson.id, banglaDrafts);
+      return bangla ? { bangla } : {};
+    })(),
     syntax_reference: stripCodeFences(field("syntax_reference", "")),
     worked_examples: field("worked_examples", []).map((example) => ({
       title: example.title || "Worked Example",
@@ -130,5 +138,11 @@ export function lessonBody(authoredLesson, scoredQuestions, scoredTexts = new Se
       ...enriched.additional_quiz_questions.flatMap((question) => [question.answerPath, question.explainPath]),
     ].filter((path) => path && Object.hasOwn(secrets, path)),
   );
+  // The Bangla source fields stay out of the public lesson: `enriched.bangla`
+  // carries what may be shown, so an unchecked draft never ships in production.
+  for (const key of BANGLA_KEYS) {
+    delete source[key];
+    delete publicLesson[key];
+  }
   return { enriched, publicLesson, secrets, revealable };
 }

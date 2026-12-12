@@ -28,6 +28,7 @@ import {
 } from "./reading";
 import { GuidedLabsSection, PracticeTasksSection } from "./labs";
 import { SelfCheckSection } from "./self-check";
+import { BanglaHead } from "./bangla";
 
 /**
  * Parts that repeat a lesson with hands-on activities: its cards say why it
@@ -104,6 +105,11 @@ export function LessonBody({
     <div className="lesson-grid">
       <LessonHeader lesson={lesson} />
       {switcher ? <div className="col-span-full">{switcher}</div> : null}
+      {enriched.bangla ? (
+        <div className="col-span-full">
+          <BanglaHead notes={enriched.bangla} />
+        </div>
+      ) : null}
       {/* A direct child of the body, so it stays stuck for the whole lesson: a row below xl, a rail from xl. */}
       <LessonJumpNav sections={lessonNav(enriched, sections)} observe={sections.map((section) => section.id)} />
       {/* Staging's section rhythm (owner, 2026-12-01): 64px, 80px from sm, 40px under the head. */}
@@ -124,7 +130,7 @@ export function LessonBody({
       {shown.has("quiz-booster") ? (
         <SelfCheckSection lessonId={lesson.id} signedIn={signedIn} questions={enriched.additional_quiz_questions!} />
       ) : null}
-      {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} quizHref={quizHref} /> : null}
+      {shown.has("key-takeaways") ? <TakeawaysSection lessonId={lesson.id} points={enriched.key_takeaways} quizHref={quizHref} bangla={enriched.bangla} /> : null}
       {shown.has("faq") ? <FaqSection items={enriched.faq} /> : null}
       {shown.has("deep-dive") ? <DeepDiveSection parts={deepDiveParts(enriched)} /> : null}
       </div>
