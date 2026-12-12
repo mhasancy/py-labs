@@ -296,6 +296,15 @@ Not run here: the e2e test (for loop lesson links `range()`, entry lists the les
 Not run here: e2e (copy shows Copied, Open in Playground loads the row, unknown id opens the blank file), `pnpm audit:ui`, axe, and the `page.pdf()` print check; no browser is installed in this session. CI runs e2e.
 
 Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; axe `scrollable-region-focusable` on two rows): `pnpm test tests/python-code.test.tsx tests/ui-rules.test.ts tests/theme-tokens.test.ts` 57 passed; `pnpm typecheck` and `pnpm lint --max-warnings=0` passed. The phone checks themselves run in CI.
+## 2026-12-12 Public read-only code links (WI-19 step 2, local, branch feat/public-code-links)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 147 files, 1,564 tests passed (includes `tests/integration/public-code-links.test.ts`, 5 tests: create, guest open, revoke 404, ids never looked up, Python-only and 20 KB limits, 20-link limit, owner-only, quarantine, reports, cascade with the file, page `noindex`).
+- `pnpm test:security`: 31 files passed. `pnpm test:integration`: 15 files, 192 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.09%, branches 77.45%, functions 91%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: Playwright, axe and `pnpm audit:ui` on `/p/[id]` (left to CI and the owner). Migration 0042 was applied only to local test databases.
+
 ## 2026-12-12 Share from the Playground (WI-19 step 1, local, branch feat/playground-share)
 
 - `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.

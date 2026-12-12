@@ -143,6 +143,89 @@ export async function listSharesForFile(fileId: number): Promise<FileShareView[]
         LIMIT ?`, fileId, MAX_LIST_LIMIT) as FileShareView[];
 }
 
+export type PublicCodeLink = {
+  id: string;
+  fileId: number;
+  fileName: string;
+  fileSize: number;
+  storageKey: string;
+  ownerUsername: string | null;
+  createdAt: number;
+};
+
+/**
+ * Publishes one of the owner's files at a new public link, in one statement:
+ * the insert happens only while the owner holds fewer than `maxActive` active
+ * links, and the partial unique index allows one active link per file. Null
+ * when either limit stopped it; the caller reads the existing link to tell
+ * which. Primary: the limit is a decision.
+ */
+export async function createPublicCodeLink(input: { id: string; fileId: number; userId: number; maxActive: number }): Promise<{ id: string } | null> {
+  const row = await rawGet<{ id: string }>(
+    `INSERT INTO public_code_links (id, file_id, user_id, created_at)
+     SELECT ?, ?, ?, ?
+      WHERE (SELECT COUNT(*) FROM public_code_links WHERE user_id = ? AND revoked_at IS NULL) < ?
+     ON CONFLICT DO NOTHING
+     RETURNING id`,
+    input.id, input.fileId, input.userId, now(), input.userId, input.maxActive,
+  );
+  return row ?? null;
+}
+
+/** The active public link of one file, if any. */
+export async function activePublicLinkForFile(fileId: number): Promise<{ id: string; createdAt: number } | undefined> {
+  return await rawGet<{ id: string; createdAt: number }>(
+    "SELECT id, created_at AS createdAt FROM public_code_links WHERE file_id = ? AND revoked_at IS NULL",
+    fileId,
+  );
+}
+
+/** How many active public links a learner holds. */
+export async function activePublicLinkCount(userId: number): Promise<number> {
+  const row = await rawGet<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM public_code_links WHERE user_id = ? AND revoked_at IS NULL",
+    userId,
+  );
+  return row?.n ?? 0;
+}
+
+/** Every active public link a learner holds, for the Files page (at most PUBLIC_LINK_MAX_ACTIVE rows). */
+export async function listActivePublicLinksForOwner(userId: number): Promise<{ fileId: number; id: string }[]> {
+  return await rawAll<{ fileId: number; id: string }>(
+    "SELECT file_id AS fileId, id FROM public_code_links WHERE user_id = ? AND revoked_at IS NULL LIMIT ?",
+    userId, MAX_LIST_LIMIT,
+  );
+}
+
+/** Turns off the active link of a file. With `ownerId`, only that owner's link. Returns how many were turned off. */
+export async function revokePublicCodeLinks(fileId: number, ownerId?: number): Promise<number> {
+  const rows = await rawAll<{ id: string }>(
+    ownerId === undefined
+      ? "UPDATE public_code_links SET revoked_at = ? WHERE file_id = ? AND revoked_at IS NULL RETURNING id"
+      : "UPDATE public_code_links SET revoked_at = ? WHERE file_id = ? AND user_id = ? AND revoked_at IS NULL RETURNING id",
+    ...(ownerId === undefined ? [now(), fileId] : [now(), fileId, ownerId]),
+  );
+  return rows.length;
+}
+
+/**
+ * The file behind an active public link, only while it may still be shown:
+ * not turned off, the file not quarantined, its owner still active and still
+ * its owner. Name and size are checked by the caller against the current
+ * limits. Primary, so a revoke or quarantine takes effect at once.
+ */
+export async function getPublicCodeLink(id: string): Promise<PublicCodeLink | undefined> {
+  return await rawGet<PublicCodeLink>(
+    `SELECT l.id, l.file_id AS fileId, f.name AS fileName, f.size AS fileSize,
+            f.storage_key AS storageKey, u.username AS ownerUsername, l.created_at AS createdAt
+       FROM public_code_links l
+       JOIN files f ON f.id = l.file_id AND f.user_id = l.user_id
+       JOIN users u ON u.id = l.user_id
+      WHERE l.id = ? AND l.revoked_at IS NULL AND f.quarantined = 0 AND u.active = 1`,
+    id,
+  );
+}
+
 export async function shareFileWithAdmin(fileId: number): Promise<void> {
   await (await getDb()).insert(fileShares)
     .values({
@@ -349,6 +432,8 @@ export type FileReportRow = {
   ownerName: string;
   reporterUsername: string | null;
   reporterName: string | null;
+  /** Active public links to the file (WI-19); the admin can turn them off. */
+  publicLinks: number;
 };
 
 /** Recent safety reports with the reported file, its owner and the reporter. */
@@ -358,7 +443,8 @@ export async function recentFileReports(limit = 100): Promise<FileReportRow[]> {
             r.resolved_at AS resolvedAt, f.name AS fileName, f.kind AS fileKind,
             f.size AS fileSize, f.quarantined, f.user_id AS ownerId,
             owner.username AS ownerUsername, owner.name AS ownerName,
-            reporter.username AS reporterUsername, reporter.name AS reporterName
+            reporter.username AS reporterUsername, reporter.name AS reporterName,
+            (SELECT COUNT(*) FROM public_code_links pl WHERE pl.file_id = f.id AND pl.revoked_at IS NULL) AS publicLinks
        FROM file_reports r
        JOIN files f ON f.id = r.file_id
        LEFT JOIN users owner ON owner.id = f.user_id

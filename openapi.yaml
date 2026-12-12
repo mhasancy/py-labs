@@ -1729,6 +1729,16 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
+  name: createOwnPublicLink
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: revokeOwnPublicLink
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
   name: revokeOwnFileShare
   arguments: (fileId,shareKey:admin|user:<id>)
   transport: Next.js Server Action; no stable REST URL
@@ -1736,6 +1746,16 @@ x-next-server-actions:
 - module: src/app/actions/files.ts
   name: reportFile
   arguments: (fileId,reason:10..500characters)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: reportPublicLink
+  arguments: (linkId,reason:10..500characters)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: adminRevokePublicLinks
+  arguments: (fileId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
