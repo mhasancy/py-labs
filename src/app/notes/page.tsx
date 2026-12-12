@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { NotesList } from "@/components/notes-list";
 import { listNotes } from "@/db/queries/learning";
 import { describeNoteKey } from "@/lib/note-context";
+import { listOwnClassNoteShares, listShareTargets } from "@/db/queries/classes";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -17,9 +18,15 @@ export default async function NotesPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/notes"));
 
-  const notes = (await listNotes(user.id)).map((note) => {
+  const [rows, classShares, classes] = await Promise.all([
+    listNotes(user.id),
+    listOwnClassNoteShares(user.id),
+    listShareTargets(user.id),
+  ]);
+  const notes = rows.map((note) => {
     const { kind, label, href } = describeNoteKey(note.lessonId);
-    return { id: note.id, noteKey: note.lessonId, kind, href, title: label, body: note.body, updatedAt: note.updatedAt };
+    const sharedWith = classShares.filter((share) => share.itemId === note.id).map((share) => share.classId);
+    return { id: note.id, noteKey: note.lessonId, kind, href, title: label, body: note.body, updatedAt: note.updatedAt, sharedWith };
   });
 
   return (
@@ -30,7 +37,7 @@ export default async function NotesPage() {
         lede={
           <p data-testid="notes-count">
             {notes.length ? `${notes.length} ${notes.length === 1 ? "note" : "notes"}, the one you changed last on top. ` : ""}
-            Press Notes on any page to write one; it is saved to your ID.
+            Press Notes on any page to write one; it is saved to your ID. Share a note with a class you teach or are in, and everyone in that class can read it.
           </p>
         }
         actions={
@@ -45,7 +52,7 @@ export default async function NotesPage() {
           ) : null
         }
       />
-      <NotesList owner={user.id} notes={notes} />
+      <NotesList owner={user.id} notes={notes} classes={classes.map(({ id, name }) => ({ id, name }))} />
     </div>
   );
 }

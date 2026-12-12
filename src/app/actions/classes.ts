@@ -14,6 +14,9 @@ import {
   MAX_LEARNER_CLASSES,
   MAX_TEACHER_CLASSES,
   CLASS_NAME_MAX,
+  MAX_CLASS_NOTE_SHARES,
+  shareNoteWithClass,
+  unshareFromClass,
 } from "@/db/queries/classes";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { currentUser } from "@/lib/session";
@@ -110,4 +113,62 @@ export async function deleteClassAction(form: FormData): Promise<void> {
   if (!user || !id || !await enforceRateLimit("classes", String(user.id))) return;
   await deleteClass(user.id, id);
   revalidatePath("/classes");
+}
+
+/**
+ * Shares one of the signed-in person's own notes with a class they teach or
+ * are in (migration 0046). Everyone in the class and its teacher can read it
+ * on the class page; it always shows the latest version of the note.
+ */
+export async function shareNoteWithClassAction(noteId: number, targetClassId: number): Promise<ClassFormState> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGN_IN };
+  const note = classId(String(noteId));
+  const id = classId(String(targetClassId));
+  if (!note || !id) return { ok: false, message: "That note or class is not available." };
+  if (!await enforceRateLimit("classes", String(user.id))) return { ok: false, message: BUSY };
+  try {
+    const result = await shareNoteWithClass(user.id, note, id);
+    if (!result.ok) {
+      return {
+        ok: false,
+        message: result.error === "full"
+          ? `This class already has ${MAX_CLASS_NOTE_SHARES} shared notes. Ask the teacher to remove some first.`
+          : "That note or class is not available.",
+      };
+    }
+    revalidatePath("/notes");
+    revalidatePath(`/classes/${id}`);
+    return { ok: true, message: result.already ? "Already shared with this class." : "Shared with the class." };
+  } catch {
+    console.warn(JSON.stringify({ event: "class_note_share_failed" }));
+    return { ok: false, message: FAILED };
+  }
+}
+
+/** Stops sharing one of the signed-in person's notes with a class. */
+export async function unshareNoteFromClassAction(noteId: number, targetClassId: number): Promise<ClassFormState> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGN_IN };
+  const note = classId(String(noteId));
+  const id = classId(String(targetClassId));
+  if (!note || !id) return { ok: false, message: "That note or class is not available." };
+  if (!await enforceRateLimit("classes", String(user.id))) return { ok: false, message: BUSY };
+  await unshareFromClass("note", user.id, note, id);
+  revalidatePath("/notes");
+  revalidatePath(`/classes/${id}`);
+  return { ok: true, message: "No longer shared with the class." };
+}
+
+/** Removes a shared file or note from a class page: the person who shared it, or the teacher. */
+export async function removeClassShareAction(form: FormData): Promise<void> {
+  const user = await currentUser();
+  const id = classId(form.get("classId"));
+  const itemId = classId(form.get("itemId"));
+  const kind = form.get("kind");
+  if (!user || !id || !itemId || (kind !== "file" && kind !== "note")) return;
+  if (!await enforceRateLimit("classes", String(user.id))) return;
+  await unshareFromClass(kind, user.id, itemId, id);
+  revalidatePath(`/classes/${id}`);
+  revalidatePath(kind === "file" ? "/files" : "/notes");
 }

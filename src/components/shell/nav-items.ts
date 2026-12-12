@@ -10,6 +10,7 @@ export type NavIconName =
   | "lab"
   | "quiz"
   | "leaderboard"
+  | "classes"
   | "playground"
   | "reference"
   | "cheatsheets"
@@ -36,21 +37,22 @@ export type NavItem = {
   testId: string;
 };
 
-/** Top level, in this order (owner decision 2026-11-07). */
+/** Top level, in this order (owner decision 2026-11-07; the leaderboard moved into More on 2026-12-12). */
 export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/courses", label: "Courses", icon: "courses", match: ["/courses"], testId: "link-courses" },
   { href: "/labs", label: "Labs", icon: "lab", match: ["/labs"], testId: "link-lab" },
   { href: "/quizzes", label: "Quizzes", icon: "quiz", match: ["/quizzes"], testId: "link-quizzes" },
-  { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", match: ["/leaderboard"], testId: "link-leaderboard" },
   { href: "/playground", label: "Playground", icon: "playground", match: ["/playground"], testId: "link-playground" },
 ];
 
-/** The "More" menu. */
+/** The "More" menu. Leaderboard and Classes joined it on 2026-12-12 (owner decision). */
 export const MORE_NAV: readonly NavItem[] = [
   { href: "/reference", label: "Reference", icon: "reference", description: "Built-in functions and every type's methods", match: ["/reference"], testId: "link-more-reference" },
   { href: "/cheatsheets", label: "Cheat sheets", icon: "cheatsheets", description: "One page of syntax per module", match: ["/cheatsheets"], testId: "link-more-cheatsheets" },
   { href: "/review", label: "Review", icon: "review", description: "Spaced review of questions you missed", match: ["/review"], testId: "link-more-review" },
   { href: "/flashcards", label: "Flashcards", icon: "flashcards", description: "Short cards for syntax you keep forgetting", match: ["/flashcards"], testId: "link-more-flashcards" },
+  { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", description: "Season and all-time XP rankings", match: ["/leaderboard"], testId: "link-more-leaderboard" },
+  { href: "/classes", label: "Classes", icon: "classes", description: "Join a class and share files, code and notes with it", match: ["/classes"], testId: "link-more-classes" },
 ];
 
 /** The profile menu, for a signed-in learner (owner decision 2026-11-07). */

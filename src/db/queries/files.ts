@@ -6,6 +6,7 @@ import { files, fileShares } from "@/db/schema";
 import { eq, desc, and, or, like } from "drizzle-orm";
 import { getMonthlyResetInfo, isEmergencyStoragePaused, MAX_GLOBAL_MONTHLY_BYTES, MAX_GLOBAL_MONTHLY_CLASS_A_OPS, formatBytes, getStorageBackendName } from "@/lib/storage";
 import { now } from "./shared";
+import { fileSharedWithClassOf } from "./classes";
 
 /* ----------------------------------------------------------------- files */
 
@@ -302,7 +303,9 @@ export async function canDownloadFile(
   return (
     file.userId === viewer.id ||
     await fileIsSharedWithUser(file.id, viewer.id) ||
-    (viewer.role === "admin" && await fileIsSharedWithAdmin(file.id))
+    (viewer.role === "admin" && await fileIsSharedWithAdmin(file.id)) ||
+    // Shared with a class the viewer teaches or is in (migration 0046).
+    await fileSharedWithClassOf(file.id, viewer.id)
   );
 }
 

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "@/components/link";
 import { updateNote } from "@/app/actions/learn";
+import { shareNoteWithClassAction, unshareNoteFromClassAction } from "@/app/actions/classes";
 import { Button, ButtonLink, EmptyState, Input } from "@/components/ui";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NoteDialog } from "@/components/notes-panel";
@@ -16,11 +17,15 @@ export type NoteListItem = {
   title: string;
   body: string;
   updatedAt: number;
+  /** Ids of the classes this note is shared with (migration 0046). */
+  sharedWith?: number[];
 };
+
+type ShareClass = { id: number; name: string };
 
 const KIND_LABEL = { lesson: "Lesson", module: "Module", course: "Course", general: "General", older: "Page removed" } as const;
 
-export function NotesList({ owner, notes }: { owner: number; notes: NoteListItem[] }) {
+export function NotesList({ owner, notes, classes = [] }: { owner: number; notes: NoteListItem[]; classes?: ShareClass[] }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState(notes);
   const [source, setSource] = useState(notes);
@@ -31,6 +36,8 @@ export function NotesList({ owner, notes }: { owner: number; notes: NoteListItem
   }
   const [editing, setEditing] = useState<NoteListItem | null>(null);
   const [removing, setRemoving] = useState<NoteListItem | null>(null);
+  const [sharing, setSharing] = useState<NoteListItem | null>(null);
+  const [shareStatus, setShareStatus] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const opener = useRef<HTMLElement | null>(null);
@@ -65,6 +72,24 @@ export function NotesList({ owner, notes }: { owner: number; notes: NoteListItem
         setRemoving(null);
       } catch {
         setError("The note could not be deleted. Try again.");
+      }
+    });
+  }
+
+  function toggleShare(note: NoteListItem, classId: number, shared: boolean) {
+    setShareStatus("");
+    startTransition(async () => {
+      try {
+        const result = shared ? await unshareNoteFromClassAction(note.id, classId) : await shareNoteWithClassAction(note.id, classId);
+        setShareStatus(result.message);
+        if (!result.ok) return;
+        const sharedWith = shared
+          ? (note.sharedWith ?? []).filter((id) => id !== classId)
+          : [...(note.sharedWith ?? []).filter((id) => id !== classId), classId];
+        setItems((current) => current.map((item) => (item.id === note.id ? { ...item, sharedWith } : item)));
+        setSharing((current) => (current && current.id === note.id ? { ...current, sharedWith } : current));
+      } catch {
+        setShareStatus("That did not save. Try again.");
       }
     });
   }
@@ -133,6 +158,21 @@ export function NotesList({ owner, notes }: { owner: number; notes: NoteListItem
                     >
                       Delete
                     </Button>
+                    {classes.length ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Share the note for ${note.title} with a class`}
+                        data-testid={`button-share-note-${note.id}`}
+                        onClick={(event) => {
+                          opener.current = event.currentTarget;
+                          setShareStatus("");
+                          setSharing(note);
+                        }}
+                      >
+                        {note.sharedWith?.length ? `Shared with ${note.sharedWith.length} ${note.sharedWith.length === 1 ? "class" : "classes"}` : "Share"}
+                      </Button>
+                    ) : null}
                     {note.href ? (
                       <Link href={note.href} className="text-link text-sm font-medium" data-testid={`link-note-${note.id}`}>
                         Open the {note.kind}
@@ -160,6 +200,59 @@ export function NotesList({ owner, notes }: { owner: number; notes: NoteListItem
           onSaved={saved}
           returnFocus={returnFocus}
         />
+      ) : null}
+
+      {sharing ? (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setSharing(null);
+          }}
+        >
+          <DialogContent
+            data-testid={`dialog-share-note-${sharing.id}`}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              returnFocus()?.focus();
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Share this note with a class</DialogTitle>
+              <DialogDescription>
+                Everyone in the class and its teacher can read your note for {sharing.title} on the class page. They always see your latest version.
+              </DialogDescription>
+            </DialogHeader>
+            <ul className="divide-y divide-border-subtle">
+              {classes.map((item) => {
+                const shared = sharing.sharedWith?.includes(item.id) ?? false;
+                return (
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <span className="text-item">{item.name}</span>
+                    <Button
+                      size="sm"
+                      variant={shared ? "ghost" : "outline"}
+                      disabled={pending}
+                      data-testid={`button-note-class-${sharing.id}-${item.id}`}
+                      onClick={() => toggleShare(sharing, item.id, shared)}
+                    >
+                      {shared ? "Stop sharing" : "Share"}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+            {shareStatus ? (
+              <p role="status" className="text-sm text-muted-foreground" data-testid="text-note-share-status">
+                {shareStatus}
+              </p>
+            ) : null}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Done</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       ) : null}
 
       {removing ? (

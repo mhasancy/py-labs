@@ -1719,6 +1719,21 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/classes.ts
+  name: shareNoteWithClassAction
+  arguments: (noteId,classId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: unshareNoteFromClassAction
+  arguments: (noteId,classId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: removeClassShareAction
+  arguments: '(FormData: classId,itemId,kind)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
   name: deleteClassAction
   arguments: '(FormData: classId)'
   transport: Next.js Server Action; no stable REST URL
@@ -1756,6 +1771,11 @@ x-next-server-actions:
 - module: src/app/actions/files.ts
   name: shareOwnFileWithUser
   arguments: (fileId,rawUsername)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: shareOwnFileWithClass
+  arguments: (fileId,classId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts

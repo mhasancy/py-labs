@@ -25,7 +25,7 @@ export default async function ClassesPage() {
       <PageHero
         id="classes-title"
         title="Classes"
-        lede={<p>Join your teacher&apos;s class with its code, or make a class and share its code with your learners.</p>}
+        lede={<p>Join your teacher&apos;s class with its code, or make a class and share its code with your learners. Open a class to see the files, code and notes shared with it.</p>}
       />
 
       <ClassSection id="classes-joined" title="Classes you are in">
@@ -34,7 +34,9 @@ export default async function ClassesPage() {
             {joined.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div className="min-w-0">
-                  <p className="text-item">{item.name}</p>
+                  <Link href={`/classes/${item.id}`} className="text-item text-link" data-testid={`link-joined-class-${item.id}`}>
+                    {item.name}
+                  </Link>
                   <p className="text-sm text-muted-foreground">Teacher: {item.teacherName}</p>
                 </div>
                 <form action={leaveClassAction}>
@@ -54,7 +56,7 @@ export default async function ClassesPage() {
 
       <ClassSection id="classes-teaching" title="Classes you teach">
         <p className="text-base text-muted-foreground">
-          A class holds up to {MAX_CLASS_MEMBERS} learners. You see their completed lessons and best quiz scores, never their code, notes or files.
+          A class holds up to {MAX_CLASS_MEMBERS} learners. You see their completed lessons and best quiz scores. You see their code, notes or files only when they share them with the class.
         </p>
         {teaching.length ? (
           <ul className="divide-y divide-border-subtle" data-testid="list-teaching-classes">

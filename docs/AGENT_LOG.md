@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Share with a class, and Classes and the leaderboard in More
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** The owner asked that Playground code, Drive files and notes can be shared with a whole class, by the teacher and by the learners in it, that notes become shareable, and that Classes and the leaderboard move into the header's More menu.
+- **Task list:**
+  - [x] Migration 0046: `class_file_shares` and `class_note_shares`, with a trigger that removes a learner's shares when they leave or are removed.
+  - [x] Queries: share, stop sharing, list a class's shared items, and let class members download a shared file or open shared Python read-only.
+  - [x] Share dialog (Drive and Playground): a "Share with a class" choice and the classes in "Who can access it".
+  - [x] Notes page: share a note with a class.
+  - [x] Class page: a "Shared with the class" list for the teacher and every member; learners can open their classes.
+  - [x] Header: Classes and Leaderboard in More.
+  - [x] Privacy, terms, AGENTS.md, API and database docs; tests; local checks; push.
+- **Files changed:** `migrations/0046_class_shares.sql` and its rollback note; `src/db/queries/classes.ts` (class shares, `classSpace`), `src/db/queries/files.ts` (`canDownloadFile` admits class members); `src/app/actions/classes.ts`, `src/app/actions/files.ts`; `src/components/share-modal.tsx`, `file-list.tsx`, `playground-share.tsx`, `notes-list.tsx`; `src/app/files/page.tsx`, `src/app/notes/page.tsx`, `src/app/classes/page.tsx`, `src/app/classes/[id]/page.tsx`; `src/components/shell/nav-items.ts`, `nav-icon.tsx`; privacy and terms pages; `AGENTS.md`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_AND_MIGRATIONS.md`; tests (`tests/integration/class-shares.test.ts`, erasure, critical paths, shell and browser nav specs).
+- **Rationale:** new tables rather than a `class:` key in `file_shares`, whose CHECK allows only `admin` and `user:<id>`; changing it would rebuild an applied table. A class share follows membership: anyone in the class, teacher included, may share their own item, everyone in it sees it, and the sharer or the teacher may remove it. Notes are shared live (the class sees the latest text) and go when the note is deleted. Default chosen without asking: a learner's shares leave with them.
+- **Risks:** a class of up to 60 learners plus the teacher can read a shared note or download a shared file, so a mistaken share reaches them all until it is removed. The class page reads up to 200 files and 200 notes per visit. Browser checks of the new dialog and page were not run here.
+- **Rollback:** revert this commit. Keep migration 0046 applied (expand only); a Worker without the feature never reads the tables. Dropping them stops every class share (`migrations/rollback/0046_class_shares.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Class sharing](TESTING_EVIDENCE.md#2026-12-12-class-sharing-and-more-menu-local).
+
 ## 2026-12-12: Line numbers on every static code block
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).

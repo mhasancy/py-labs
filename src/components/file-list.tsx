@@ -25,11 +25,12 @@ import {
   revokeOwnFileShare,
   revokeOwnPublicLink,
   shareOwnFileWithAdmin,
+  shareOwnFileWithClass,
   shareOwnFileWithUser,
 } from "@/app/actions/files";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
-import { ShareModal } from "@/components/share-modal";
+import { ShareModal, shareLabel } from "@/components/share-modal";
 import { NavTooltip } from "@/components/nav-tooltip";
 import { ClientDate } from "@/components/client-date";
 import { FileReportControl } from "@/components/file-report-control";
@@ -47,6 +48,8 @@ export type FileListItem = {
   shares: Array<{
     shareKey: string;
     recipientUsername: string | null;
+    /** Set for a share with a class (`class:<id>`, migration 0046). */
+    className?: string;
   }>;
   /** The active public read-only link, if the owner made one (WI-19). */
   publicLinkId?: string | null;
@@ -55,6 +58,8 @@ export type FileListItem = {
 type FileListProps = {
   files: FileListItem[];
   emptyBody: string;
+  /** Classes the owner teaches or is in, for the share dialog. */
+  classes?: { id: number; name: string }[];
 };
 
 const KIND_ICONS = {
@@ -67,7 +72,7 @@ const KIND_ICONS = {
   other: Braces,
 } satisfies Record<FileKind, LucideIcon>;
 
-export function FileList({ files, emptyBody }: FileListProps) {
+export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -209,10 +214,7 @@ export function FileList({ files, emptyBody }: FileListProps) {
                     {file.shares.length ? (
                       <ul className="flex flex-wrap items-center gap-1.5">
                         {file.shares.map((share) => {
-                          const label =
-                            share.shareKey === "admin"
-                              ? "Administrators"
-                              : `@${share.recipientUsername ?? "learner"}`;
+                          const label = shareLabel(share);
                           return (
                             <li
                               key={share.shareKey}
@@ -371,6 +373,10 @@ export function FileList({ files, emptyBody }: FileListProps) {
         }}
         onRevokeShare={(fileId, shareKey) => {
           invoke(() => revokeOwnFileShare(fileId, shareKey));
+        }}
+        classes={classes}
+        onShareWithClass={(fileId, classId) => {
+          invoke(() => shareOwnFileWithClass(fileId, classId));
         }}
         onCreatePublicLink={(fileId) => {
           invoke(() => createOwnPublicLink(fileId));

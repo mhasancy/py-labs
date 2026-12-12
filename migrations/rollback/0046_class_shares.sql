@@ -1,0 +1,11 @@
+-- Rollback companion for 0046.
+--
+-- 0046 is expand only: two new tables and one trigger that older code never
+-- reads, so leave them installed during a Worker rollback. Dropping them
+-- removes every class share, which learners and teachers would have to make
+-- again; the files and notes themselves stay. To remove them after rolling
+-- every deployment back:
+--
+-- DROP TRIGGER IF EXISTS class_members_leave_shares;
+-- DROP TABLE IF EXISTS class_note_shares;
+-- DROP TABLE IF EXISTS class_file_shares;

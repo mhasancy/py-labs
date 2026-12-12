@@ -7,6 +7,7 @@ import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
 import { DriveRefresh } from "@/components/drive-refresh";
 import { listFiles, listActivePublicLinksForOwner, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
+import { listOwnClassFileShares, listShareTargets } from "@/db/queries/classes";
 import { currentUser, signInPath } from "@/lib/session";
 import {
   ALLOWED_EXTENSIONS,
@@ -35,7 +36,7 @@ export default async function FilesPage() {
   // page redirects with a useful status rather than throwing.
   const user = await currentUser();
   if (!user) redirect(await signInPath("/files"));
-  const [shares, ownedFiles, sharedFiles, used, globalStatus, publicLinks] = await Promise.all([
+  const [shares, ownedFiles, sharedFiles, used, globalStatus, publicLinks, classShares, classes] = await Promise.all([
     listFileSharesForOwner(user.id),
     listFiles(user.id),
     listFilesSharedWithUser(user.id, user.role),
@@ -43,6 +44,8 @@ export default async function FilesPage() {
     // One indexed read; the full admin storage status would scan every learner's files.
     uploadAdmissionStatus(),
     listActivePublicLinksForOwner(user.id),
+    listOwnClassFileShares(user.id),
+    listShareTargets(user.id),
   ]);
   const publicLinkByFile = new Map(publicLinks.map((link) => [link.fileId, link.id]));
   const files = ownedFiles.map((file) => ({
@@ -59,7 +62,12 @@ export default async function FilesPage() {
       .map((share) => ({
         shareKey: share.shareKey,
         recipientUsername: share.recipientUsername,
-      })),
+      }))
+      .concat(
+        classShares
+          .filter((share) => share.itemId === file.id)
+          .map((share) => ({ shareKey: `class:${share.classId}`, recipientUsername: null, className: share.className })),
+      ),
     publicLinkId: publicLinkByFile.get(file.id) ?? null,
   }));
   const sharedWithMe = sharedFiles.map((file) => ({
@@ -77,7 +85,7 @@ export default async function FilesPage() {
         id="files-title"
         className="head-wide"
         title="PyLabs Drive"
-        lede="Your uploads are private by default. Download them again anytime, or explicitly share one with administrators or another learner ID."
+        lede="Your uploads are private by default. Download them again anytime, or share one with administrators, another learner ID or a class you are in."
         panel={
           <div data-testid="storage-meter">
             <p className="text-item tabular-nums">
@@ -124,6 +132,7 @@ export default async function FilesPage() {
         <SectionHead id="files-yours" title="Your files" />
         <FileList
           files={files}
+          classes={classes.map(({ id, name }) => ({ id, name }))}
           emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time, ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
         />
       </section>
