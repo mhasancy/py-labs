@@ -245,6 +245,30 @@ test("the burger drawer carries the learning links at this width", async ({
   await expect(page).toHaveURL(/\/cheatsheets$/);
 });
 
+test("a cheat sheet row copies, opens in the Playground and the sheet links to its Lab", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/cheatsheets/python-in-depth/robust-code");
+  await expect(page.getByTestId("link-sheet-lab")).toHaveAttribute("href", "/labs/python-in-depth/robust-code");
+  await expect(page.getByTestId("button-print-sheet")).toBeVisible();
+
+  const first = page.getByTestId("sheet-row").first();
+  await first.getByTestId("button-copy-row").click();
+  await expect(first.getByTestId("button-copy-row")).toContainText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("def greet(name: str, times: int = 1) -> str:");
+
+  // The address names the row; the code comes from the server, never the URL.
+  await first.getByTestId("link-row-playground").click();
+  await expect(page).toHaveURL(/\/playground\?snippet=cs%3Arobust-code%3A1$/);
+  await expect(page.getByText("robust-code-1.py").first()).toBeVisible();
+  await expect(page.locator("[data-testid=playground-workspace]")).toContainText("def greet", { timeout: 60_000 });
+});
+
+test("an unknown cheat sheet snippet opens the usual blank Playground file", async ({ page }) => {
+  await page.goto("/playground?snippet=cs:robust-code:999");
+  await expect(page.locator("[data-testid=playground-workspace]")).toContainText("Hello, PyLabs!", { timeout: 60_000 });
+});
+
 test("lesson code samples become editors on the client", async ({ page }) => {
   await page.goto("/courses/python-foundations/basics/first-program");
   // Runnable samples are plain pre blocks until CodeMirror is fetched from the

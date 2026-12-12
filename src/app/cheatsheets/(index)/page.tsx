@@ -7,7 +7,7 @@ import { pathForCheatSheet } from "@/lib/routes";
 export const metadata: Metadata = {
   title: "Python cheat sheets",
   description:
-    "Six concise Python cheat sheets, organized to match the course modules.",
+    "Eighteen concise Python cheat sheets, one for every course module, with code you can copy, run in the Playground or print.",
 };
 
 const CHEATSHEET_CARDS = CHEATSHEETS.map((sheet) => {

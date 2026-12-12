@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
+import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
 
 export const metadata: Metadata = {
   title: "Python playground",
@@ -20,7 +21,7 @@ const KEYS: { keys: string[]; does: string }[] = [
 export default async function PlaygroundPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ fileId?: string }>;
+  searchParams?: Promise<{ fileId?: string; snippet?: string | string[] }>;
 }) {
   const user = await currentUser();
   const params = searchParams ? await searchParams : undefined;
@@ -31,6 +32,8 @@ export default async function PlaygroundPage({
     const result = await loadPlaygroundFile(rawFileId);
     if (result.ok) initialFile = { id: result.fileId, name: result.filename, code: result.code, version: result.version, readOnly: result.readOnly };
   }
+  // A cheat sheet row, looked up by id; an unknown id opens the usual blank file.
+  const initialSnippet = initialFile ? null : cheatSheetSnippet(params?.snippet);
 
   return (
     <div className="bench-wide">
@@ -40,6 +43,7 @@ export default async function PlaygroundPage({
       <PlaygroundClient
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
+        initialSnippet={initialSnippet}
       />
       <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <p className="text-sm text-muted-foreground">
