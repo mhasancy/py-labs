@@ -59,3 +59,12 @@ export function contentSecurityPolicy(nonce: string, options: {
     ...(options.development || options.localRunnerAllowed ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
+
+/**
+ * The origin the browser loaded the page from. NextURL rewrites a loopback host such as
+ * 127.0.0.1 to localhost, and worker-src must name the exact origin that registers /sw.js, so
+ * the Host header is used when it is a plain host[:port]. Anything else keeps nextUrl's origin.
+ */
+export function pageOrigin(protocol: string, host: string | null, fallback: string): string {
+  return host && /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(host) ? `${protocol}//${host.toLowerCase()}` : fallback;
+}

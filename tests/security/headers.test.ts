@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { contentSecurityPolicy, webAnalyticsToken } from "@/lib/security-headers";
+import { contentSecurityPolicy, pageOrigin, webAnalyticsToken } from "@/lib/security-headers";
 import { matchesSecret } from "@/lib/observability";
 
 describe("production origin boundaries", () => {
@@ -35,5 +35,18 @@ describe("production origin boundaries", () => {
     expect(await matchesSecret("a".repeat(32), undefined)).toBe(false);
     expect(await matchesSecret("a".repeat(32), "b".repeat(32))).toBe(false);
     expect(await matchesSecret("a".repeat(32), "a".repeat(32))).toBe(true);
+  });
+});
+
+describe("page origin for the service worker policy", () => {
+  it("keeps a loopback host that NextURL would rename to localhost", () => {
+    expect(pageOrigin("http:", "127.0.0.1:3210", "http://localhost:3210")).toBe("http://127.0.0.1:3210");
+    expect(pageOrigin("https:", "PyLabs.Example", "https://pylabs.example")).toBe("https://pylabs.example");
+  });
+  it("falls back for a missing or malformed Host header, so nothing reaches the policy unchecked", () => {
+    expect(pageOrigin("https:", null, "https://app.example")).toBe("https://app.example");
+    expect(pageOrigin("https:", "evil; script-src *", "https://app.example")).toBe("https://app.example");
+    expect(pageOrigin("https:", "a.example/x", "https://app.example")).toBe("https://app.example");
+    expect(pageOrigin("http:", "[::1]:3000", "http://localhost:3000")).toBe("http://localhost:3000");
   });
 });

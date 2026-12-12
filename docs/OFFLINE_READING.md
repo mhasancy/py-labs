@@ -49,7 +49,7 @@ Browsers can evict Cache Storage under storage pressure. The learner then sees t
 
 ## Security and privacy notes
 
-- The app's Content Security Policy changes from `worker-src 'none'` to `worker-src {app origin}/sw.js`. That allows this one script and nothing else, so learner Python still cannot start a Worker in the app origin. The runner origin keeps its own `worker-src 'none'`.
+- The app's Content Security Policy changes from `worker-src 'none'` to `worker-src {app origin}/sw.js`. That allows this one script and nothing else, so learner Python still cannot start a Worker in the app origin. The origin comes from the request's Host header when it is a plain host and port (`pageOrigin` in `src/lib/security-headers.ts`), because NextURL renames a loopback host such as 127.0.0.1 to localhost and the browser would then refuse the registration. The runner origin keeps its own `worker-src 'none'`.
 - `/sw.js` carries its own policy from `public/_headers`: `default-src 'self'`.
 - A saved page keeps the headers it was served with, including its Content Security Policy and the matching nonce in its HTML. Offline, the browser replays that exact response; no new response is made with a reused nonce, and the page holds no learner input.
 - The cached copies hold only pages any visitor can fetch, but the list of saved lessons does show which lessons were opened on this device, much like browser history. It is cleared with the site's data in browser settings. The privacy page gets a line saying so (draft, for the owner to review).
