@@ -15,10 +15,12 @@ import type {
   EnrichedPitfall,
   EnrichedRealWorld,
   EnrichedWorkedExample,
+  GlossaryTerm,
 } from "@/content";
 import { BlockLabel, LessonSection } from "./section";
 import { PredictOutput, TakeawayChecklist } from "./interactive";
 import { Deck } from "./deck";
+import { GlossaryTerms, MoreTerms } from "./glossary-terms";
 import { Paragraphs, TitleWithTier, inlineCode, stripFences } from "./text";
 
 /** Build-time sanitized lesson HTML (concept and deep-dive sections). */
@@ -59,11 +61,13 @@ export function conceptSegments(html: string): ConceptSegment[] {
 /**
  * The concept explanation. `folded` (lessons with hands-on activities) puts
  * it behind one "read the notes" toggle, so the page leads with doing and the
- * full text stays one tap away.
+ * full text stays one tap away. `glossary` makes the lesson's reference
+ * terms tappable: those in the text open where they stand, the rest are listed
+ * after the notes.
  */
-export function ConceptSection({ html, folded = false }: { html: string; folded?: boolean }) {
+export function ConceptSection({ html, folded = false, glossary = [] }: { html: string; folded?: boolean; glossary?: GlossaryTerm[] }) {
   let snippet = 0;
-  const body = (
+  const segments = (
     <div className="space-y-4">
       {conceptSegments(html).map((segment, index) =>
         segment.kind === "html" ? (
@@ -72,8 +76,10 @@ export function ConceptSection({ html, folded = false }: { html: string; folded?
           <CodeCard key={index} code={segment.code} caption={`Try it ${++snippet}: edit me, then Run`} />
         ),
       )}
+      <MoreTerms terms={glossary.filter((term) => !term.inText)} />
     </div>
   );
+  const body = glossary.length ? <GlossaryTerms terms={glossary}>{segments}</GlossaryTerms> : segments;
   if (!folded) {
     return (
       <LessonSection id="foundations" title="Concept">

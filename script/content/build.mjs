@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { splitLesson } from "../lesson-public.mjs";
 import { stripTags } from "./html.mjs";
+import { glossaryEntries } from "./glossary.mjs";
 import { checkLabTasks } from "./lab-tasks.mjs";
 import { lessonBody, normalizeQuestion } from "./lesson-body.mjs";
 import { checkQuizQuestions, quizKindCounts } from "./quiz-questions.mjs";
@@ -159,7 +160,7 @@ export function buildContent(contentDir) {
         practicePacks[id] || relatedReferences.lessons?.[id]
           ? { example: practicePacks[id]?.example, references: references("lessons", id) }
           : undefined;
-      const body = lessonBody(withoutLab(authored), scoredQuestions, scoredTexts);
+      const body = lessonBody(withoutLab(authored), scoredQuestions, scoredTexts, glossaryEntries(reference, relatedReferences.lessons?.[id]));
       bodies.set(id, body);
       const { enriched } = body;
 

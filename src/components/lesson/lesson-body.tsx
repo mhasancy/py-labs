@@ -109,7 +109,7 @@ export function LessonBody({
       {/* Staging's section rhythm (owner, 2026-12-01): 64px, 80px from sm, 40px under the head. */}
       <div className="lesson-main space-y-16 pt-6 sm:space-y-20 xl:pt-10">
       {enriched.activities?.length ? <LessonActivities activities={enriched.activities} /> : null}
-      {shown.has("foundations") ? <ConceptSection html={enriched.concept_html} folded={Boolean(enriched.activities?.length)} /> : null}
+      {shown.has("foundations") ? <ConceptSection html={enriched.concept_html} folded={Boolean(enriched.activities?.length)} glossary={enriched.glossary} /> : null}
       {shown.has("syntax-reference") ? <SyntaxSection code={enriched.syntax_reference!} /> : null}
       {shown.has("examples") ? <ExamplesSection examples={enriched.worked_examples} /> : null}
       {shown.has("pitfalls") ? <PitfallsSection pitfalls={enriched.common_pitfalls} /> : null}
