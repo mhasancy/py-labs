@@ -58,6 +58,8 @@ import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type Inp
 import { DocumentSaveQueue } from "@/lib/document-save-queue";
 import { markDriveDirty } from "@/lib/drive-refresh";
 import { createOutputBatcher, type OutputBatcher } from "@/lib/output-batcher";
+import { cleanTurtleTraceback, splitTurtleOutput, usesTurtle, wrapTurtleSource, type TurtleDrawing } from "@/lib/turtle";
+import { TurtleCanvas } from "@/components/turtle-canvas";
 import {
   listPlaygroundFiles,
   loadPlaygroundFile,
@@ -126,6 +128,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const [ready, setReady] = useState(false);
   const [source, setSource] = useState(initialCode);
   const [output, setOutput] = useState("");
+  // The drawing of the last run that used turtle (lib/turtle.ts).
+  const [drawing, setDrawing] = useState<TurtleDrawing | null>(null);
   const [showPreviousOutput, setShowPreviousOutput] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -264,10 +268,12 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     // A Run closes the step view, which stops any recording still under way.
     setStepSource(null);
     const frozenSource = sourceRef.current;
+    // A program that imports turtle runs with a stand-in that reports its drawing.
+    const turtle = usesTurtle(frozenSource);
     const stream = createOutputBatcher((snapshot) => {
       if (!isCurrent()) return;
       setShowPreviousOutput(false);
-      setOutput(snapshot);
+      setOutput(turtle ? splitTurtleOutput(snapshot).text : snapshot);
     });
     outputBatchRef.current = stream;
     // A Run sends no request to the app (owner, 2026-12-09): the Run log was the
@@ -292,7 +298,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setShowPreviousOutput(!isPythonPrepared());
     followOutputRef.current = true;
     try {
-      const result = await runPython(frozenSource, {
+      const result = await runPython(turtle ? wrapTurtleSource(frozenSource) : frozenSource, {
         interactive: true,
         signal: controller.signal,
         onStarted: () => {
@@ -318,25 +324,30 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       stream.flush();
       setStopped(result.cancelled === true);
       setShowPreviousOutput(false);
+      const split = turtle ? splitTurtleOutput(result.output) : { text: result.output, drawing: null };
+      const printed = split.text;
+      const error = turtle ? cleanTurtleTraceback(result.error) : result.error;
+      setDrawing(split.drawing);
       if (result.inputUnavailable) {
         setFailed(false);
         setOutput(
-          `${result.output ? `${result.output.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
+          `${printed ? `${printed.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
         );
       } else {
         setFailed(!result.ok && !result.cancelled);
         markErrorLine(editorRef.current, errorMarkRef, result.ok || result.cancelled ? null : result.errorLine);
         setOutput(
           result.ok
-            ? result.output || "(no output)"
-            : `${result.output}${result.error}`,
+            ? printed || (split.drawing ? "(nothing printed, see the drawing below)" : "(no output)")
+            : `${printed}${error}`,
         );
       }
       settled = !result.cancelled;
     } catch {
       if (!isCurrent()) return;
-      const streamedOutput = stream.snapshot();
+      const streamedOutput = turtle ? splitTurtleOutput(stream.snapshot()).text : stream.snapshot();
       stream.flush();
+      setDrawing(null);
       setShowPreviousOutput(false);
       setFailed(true);
       setOutput(`${streamedOutput}${streamedOutput && !streamedOutput.endsWith("\n") ? "\n" : ""}Python could not complete this run. Check the runner connection and try again.`);
@@ -721,6 +732,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setSaveMessage("Loaded from Drive");
     load(file.code);
     setOutput("");
+    setDrawing(null);
     setDriveModalOpen(false);
     setLoadingDriveFiles(false);
   };
@@ -738,6 +750,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setSaveMessage(null);
     load(START);
     setOutput("");
+    setDrawing(null);
     setDriveModalOpen(false);
     setLoadingDriveFiles(false);
   };
@@ -1052,6 +1065,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               onClick={() => {
                 load(START);
                 setOutput("");
+                setDrawing(null);
               }}
               title="Reset to starter code"
               aria-label="Reset to starter code"
@@ -1216,6 +1230,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 variant="ghost"
                 onClick={() => {
                   setOutput("");
+                  setDrawing(null);
                   setFailed(false);
                   setStopped(false);
                   setPrompt(null);
@@ -1291,6 +1306,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 />
               ) : null}
             </pre>
+            {drawing && (!busy || showPreviousOutput) ? <TurtleCanvas drawing={drawing} /> : null}
 
             {prompt ? (
               <form
