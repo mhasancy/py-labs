@@ -135,6 +135,19 @@ Not run: no real Workers AI call, no staging deploy and no migration applied to 
 | `pnpm docs:validate` | Passed |
 
 Not run here: `pnpm audit:ui` (needs a built server), a11y and visual Playwright passes, `build:cf` and bundle checks, and a real Pyodide run in a browser. CI runs the browser passes.
+## 2026-12-12 a turtle or robot activity in every Foundations module (WI-5, feat/visual-activities, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed (18 modules, 60 lessons) |
+| `pnpm exec vp test run tests/lesson-body.test.tsx tests/lesson-budget.test.ts` | 122 tests passed before the new describe, including every robot level solvable within `maxSteps`; 114 tests in `lesson-budget` after it |
+| `pnpm validate:lessons` | Passed |
+| `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | 145 files, 1,561 tests passed; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only play in a browser (the activity components are unchanged), `build:cf` and bundle checks. CI runs the browser passes.
 
 ## 2026-12-09 production deploy of main ddd7f49
 

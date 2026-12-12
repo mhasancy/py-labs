@@ -186,6 +186,55 @@
         ]
       },
       {
+        "type": "robot",
+        "id": "robot",
+        "nav": "Robot game",
+        "title": "A program is a list of moves",
+        "intro": "The robot's program is a list: each move is one item, and the robot runs them in order, first to last. Add, remove or reorder items until it reaches the star.",
+        "size": 5,
+        "maxSteps": 12,
+        "levels": [
+          {
+            "title": "One item at a time",
+            "goal": [
+              3,
+              0
+            ],
+            "hint": "Each `forward()` is one item in the list. How many items reach column 3?"
+          },
+          {
+            "title": "Order matters",
+            "goal": [
+              0,
+              3
+            ],
+            "hint": "The list runs from the first item. Put `turn_right()` first, then the steps down."
+          },
+          {
+            "title": "Around the block",
+            "goal": [
+              3,
+              2
+            ],
+            "walls": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "hint": "Turn to face down, walk two squares, turn back to the right, then walk to the star."
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

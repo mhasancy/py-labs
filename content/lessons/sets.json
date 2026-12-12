@@ -186,6 +186,79 @@
         ]
       },
       {
+        "type": "robot",
+        "id": "robot",
+        "nav": "Robot game",
+        "title": "Walls are a set of squares",
+        "intro": "Each wall is a square like `(2, 0)`. In Python you would keep the walls in a set, because `in` on a set answers fast: is the next square in the walls? Plan a path that never steps into the set.",
+        "size": 5,
+        "maxSteps": 14,
+        "levels": [
+          {
+            "title": "One wall",
+            "goal": [
+              4,
+              1
+            ],
+            "walls": [
+              [
+                2,
+                0
+              ]
+            ],
+            "hint": "The square ahead after one step is a wall. Drop down a row before you pass it."
+          },
+          {
+            "title": "A row of walls",
+            "goal": [
+              2,
+              2
+            ],
+            "walls": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "hint": "The walls fill the middle of row 1. Go down the left edge first, then walk right."
+          },
+          {
+            "title": "Through the gap",
+            "goal": [
+              0,
+              4
+            ],
+            "walls": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "hint": "Column 3 is the only square in row 2 that is not in the walls set. Go through it, then walk back to the left."
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",
