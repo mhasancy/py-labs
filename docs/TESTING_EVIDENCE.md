@@ -322,6 +322,7 @@ Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; ax
 - `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
 - Not run locally: the changed Playwright test in `tests/e2e/learning.spec.ts`, axe and `pnpm audit:ui` on `/account` and `/leaderboard` (left to CI and the owner). Migration 0043 was applied only to local test databases.
 ## 2026-12-12 streak freeze (WI-23, branch feat/streak-freeze, local)
+## 2026-12-12 class codes for teachers, WI-9b (local, branch feat/class-codes)
 
 | Command | Result |
 | --- | --- |
@@ -395,6 +396,13 @@ Not run here: `pnpm test:lighthouse` (Installable), the Android install check on
 | `pnpm verify` | Passed |
 
 Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the browser jobs). The Bangla wording and the system font rendering need the owner's check on staging.
+| `pnpm test:security` | 32 files, 553 tests passed (includes `tests/security/class-access.test.ts`) |
+| `pnpm test:integration` | 15 files, 193 tests passed (includes `tests/integration/classes.test.ts` and the extended erasure test) |
+| `pnpm test:coverage:check` | Passed: lines 86.12%, functions 90.93%, branches 77.31%, statements 83% |
+| `pnpm docs:validate` | Valid, 1 warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, a11y, browser passes and `pnpm audit:ui` (CI runs the first three). Migration 0045 was applied only to local in-memory SQLite in tests, never to a real D1 database.
 
 ## 2026-12-09 production deploy of main ddd7f49
 

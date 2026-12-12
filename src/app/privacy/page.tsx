@@ -78,6 +78,7 @@ export default function PrivacyPolicyPage() {
               <li>Lab practice results you save (self-reported, they earn no XP).</li>
               <li>An XP history: one record per award (lesson, quiz or exam), with the season and course it counted toward.</li>
               <li>Season leaderboard standings: your season XP and, once a season closes, your final rank on each board.</li>
+              <li>Classes you make or join: the class name, its join code, and who is in it.</li>
               <li>Cryptographically verified graduation certificates issued to your name.</li>
             </LegalList>
           </LegalBox>
@@ -204,6 +205,9 @@ export default function PrivacyPolicyPage() {
           </LegalBox>
           <LegalBox title="AI hint cache" tag={{ label: "30 days" }}>
             <p>An AI hint is stored for 30 days with the task and a fingerprint of the code it answered, never your account, so the same mistake gets the same hint. Old hints are deleted by the hourly sweeper.</p>
+          </LegalBox>
+          <LegalBox title="Classes" tag={{ label: "Shared with your teacher" }}>
+            <p>When you join a class with its code, the learner who made the class sees your display name, your username, which lessons you have completed and your best score on each quiz and exam. They never see your code, notes, files, answers or account details. You can leave a class at any time, the teacher can remove you or delete the class, and deleting your account removes your classes and memberships at once.</p>
           </LegalBox>
           <LegalBox title="Backup retention" tag={{ label: "Isolated archive" }}>
             <p>Database recovery snapshots expire under deployment retention policies. When a database restore is rehearsed, user erasure records are reapplied before making any restored database live.</p>

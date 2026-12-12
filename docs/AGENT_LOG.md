@@ -361,6 +361,16 @@ Template:
 - **Risks:** the two drafts are agent-written and wait on the owner's check; system Bangla fonts differ by device; generated lesson JSON committed without drafts must be rebuilt without `BANGLA_DRAFTS`.
 - **Rollback:** revert the commit; no migration, no stored data (the toggle key `pylabs:bangla` in a browser is harmless if left).
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 Bangla notes addendum.
+## 2026-12-12: Class codes for teachers (WI-9b)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/class-codes`.
+- **Goal:** Owner asked for every item of guide v6; WI-9b lets a teacher make a class code, learners join, and the teacher sees completed lessons and quiz bests.
+- **Task list:** migration 0045 and rollback note (done), `src/db/queries/classes.ts` (done), `classes` rate budget (done), server actions (done), `/classes` and `/classes/[id]` pages and dashboard link (done), integration, security and erasure tests (done), API catalog, migration, architecture docs (done), privacy and terms drafts for owner review (done), checks and draft PR (done).
+- **Files changed:** `migrations/0045_classes.sql`, `migrations/rollback/0045_classes.sql`, `src/db/queries/classes.ts`, `src/app/actions/classes.ts`, `src/app/classes/`, `src/components/class-forms.tsx`, `src/app/dashboard/page.tsx`, `src/lib/rate-limit.ts`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `tests/integration/classes.test.ts`, `tests/integration/account-erasure.test.ts`, `tests/security/class-access.test.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, `docs/ARCHITECTURE.md`, this log, `TESTING_EVIDENCE.md`.
+- **Rationale:** limits (10 classes per teacher, 60 learners per class, 10 classes per learner) are in conditional INSERTs so two requests at once cannot pass them; every read and write is on primary because membership decides who sees a learner's progress; the teacher sees no code, notes, files or answers. Any signed-in learner can make a class: no teacher role exists, and inventing one was left to the owner.
+- **Risks:** a teacher sees a member's progress for as long as the member stays; privacy and terms wording is a draft and the privacy page date is unchanged until the owner approves it; the migration must be applied before the Worker that reads it.
+- **Rollback:** revert the PR; the tables can stay (nothing else reads them). Dropping them deletes every class (`migrations/rollback/0045_classes.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 class codes addendum.
 
 ## 2026-12-09: Production deploy of main
 

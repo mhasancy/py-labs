@@ -1,0 +1,9 @@
+-- Rollback companion for 0045.
+--
+-- 0045 is expand only: two new tables that older code never reads, so leave
+-- them installed during a Worker rollback. Dropping them deletes every class
+-- and membership, which teachers would have to create again. To remove them
+-- after rolling every deployment back:
+--
+-- DROP TABLE IF EXISTS class_members;
+-- DROP TABLE IF EXISTS classes;

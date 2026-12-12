@@ -90,6 +90,19 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `signOutAllDevices` | `()` |
 | `signOutOtherDevices` | `()`: signed in; deletes every session of the learner except the current bearer and keeps this browser signed in. `{ok,count?,message?}` |
 
+### src/app/actions/classes.ts
+
+Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per address, 30 per account) before any write. The account always comes from the session; a class or member id from the form only names the row, and every teacher write is conditional on `teacher_id`. Class codes are 8 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, normalized before lookup.
+
+| Action | Arguments |
+|---|---|
+| `createClassAction` | `(_previous, FormData: name)`: 1 to 80 characters; at most 10 classes per teacher. `{ok,message}` with the new code |
+| `joinClassAction` | `(_previous, FormData: code)`: at most 60 learners per class and 10 classes per learner; never your own class. `{ok,message}` |
+| `leaveClassAction` | `(FormData: classId)`: the signed-in learner leaves |
+| `removeClassMemberAction` | `(FormData: classId,memberId)`: the teacher of that class only |
+| `renewClassCodeAction` | `(FormData: classId)`: the teacher only; the old code stops working |
+| `deleteClassAction` | `(FormData: classId)`: the teacher only; memberships go with it |
+
 ### src/app/actions/feedback.ts
 
 | Action | Arguments |

@@ -7,7 +7,7 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { pathForLesson, pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Award, NotebookPen, Snowflake, Trophy } from "lucide-react";
+import { Award, NotebookPen, Snowflake, Trophy, Users } from "lucide-react";
 import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
@@ -163,6 +163,9 @@ export default async function DashboardPage() {
               </ButtonLink>
               <ButtonLink href="/leaderboard" variant="ghost" size="sm" data-testid="link-header-leaderboard">
                 <Trophy aria-hidden="true" /> Season board
+              </ButtonLink>
+              <ButtonLink href="/classes" variant="ghost" size="sm" data-testid="link-header-classes">
+                <Users aria-hidden="true" /> Classes
               </ButtonLink>
             </div>
           </div>
