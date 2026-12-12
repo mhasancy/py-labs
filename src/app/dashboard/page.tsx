@@ -11,7 +11,7 @@ import { Award, NotebookPen, Trophy } from "lucide-react";
 import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
-import { COURSES, STATS, courseModules, getLesson, getModule } from "@/content";
+import { COURSES, STATS, courseModules, getLesson, getModule, moduleForLesson } from "@/content";
 import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
 import { CERTIFICATES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
@@ -28,6 +28,7 @@ import { currentSeason } from "@/lib/xp/seasons";
 import { reviewStats } from "@/db/queries/learning";
 import { linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { currentUser, signInPath } from "@/lib/session";
+import { chooseWarmUp, streakLine, warmUpText } from "@/lib/warm-up";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -111,6 +112,17 @@ export default async function DashboardPage() {
     { label: "Quiz accuracy", value: `${quizAccuracy}%`, hint: "Best score for each quiz" },
   ];
   const certificateReady = finalPassed && !nextLesson;
+  const warmUp = chooseWarmUp({
+    due: reviews.due,
+    lessons: progress.lessons,
+    nextLessonId: nextLesson?.id,
+    lessonInfo: (id) => {
+      const lesson = getLesson(id);
+      const unit = moduleForLesson(id);
+      return lesson && unit ? { title: lesson.title, href: pathForLesson(id), moduleId: unit.id, moduleTitle: unit.title } : undefined;
+    },
+  });
+  const warmUpAction = warmUp.kind === "review" ? "Start review" : warmUp.kind === "lesson" ? "Resume lesson" : "Open flashcards";
   // Someone who has done nothing yet is not welcomed back, and has nothing to continue.
   const isNew = progress.xp === 0 && Object.keys(progress.lessons).length === 0 && Object.keys(progress.quizzes).length === 0;
 
@@ -212,6 +224,21 @@ export default async function DashboardPage() {
       </section>
 
       <section className="grid gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
+        {/* One short thing to do today. A learner with nothing yet is pointed at the first lesson above instead. */}
+        {isNew ? null : (
+          <article className="border-t-2 border-foreground pt-4 md:col-span-2 lg:col-span-3" data-testid="card-warm-up" data-kind={warmUp.kind}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-column gap-y-2">
+              <div className="min-w-0">
+                <h2 className="text-subtitle">Today’s warm-up</h2>
+                <p className="text-base">{warmUpText(warmUp)}</p>
+                <p className="text-sm text-muted-foreground" data-testid="text-warm-up-streak">{streakLine(progress.streak)}</p>
+              </div>
+              <ButtonLink href={warmUp.href} variant="outline" className="shrink-0">
+                <Pointer className="text-primary-text" /> {warmUpAction}
+              </ButtonLink>
+            </div>
+          </article>
+        )}
         <article className="border-t-2 border-foreground pt-4" data-testid="card-daily-goal">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-subtitle">Daily goal</h2>

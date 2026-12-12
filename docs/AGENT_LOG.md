@@ -180,6 +180,16 @@ Template:
 - **Risks:** a name that is also a common word in code (for example `get`) is marked where the text first writes it, which may be an earlier, unrelated use. The popover focuses its link on open (Radix default).
 - **Rollback:** revert the branch and run `pnpm content`.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-3a addendum.
+## 2026-12-12: WI-12 Today's warm-up card on the dashboard
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/daily-warm-up`.
+- **Goal:** Implementation guide WI-12: one obvious "do this today" entry point on the dashboard.
+- **Task list:** read what counts toward the daily goal (done: lessons, practice completions and quizzes; a review session does not, and that rule is unchanged), chooser and copy (done), dashboard card (done), flashcards `?deck=` (done), tests and checks (done).
+- **Files changed:** new `src/lib/warm-up.ts`; `src/app/dashboard/page.tsx`; `src/app/flashcards/page.tsx` and `src/components/flashcard-deck.tsx` (`initialDeckId`); new `tests/warm-up.test.ts`, `tests/flashcard-initial-deck.test.tsx`; `tests/page-smoke.test.tsx`.
+- **Rationale:** due reviews first (count from `reviewStats`, the number `/review` shows as Due now; minutes counted only for the 20 cards one session reads), then the unfinished lesson read last that the "Continue learning" block does not already offer, then flashcards from the module read last. The streak line uses the existing streak; WI-2b's streak message is a toast on another branch, so it is not reused here, and the line names what counts toward the streak because a review does not.
+- **Risks:** with reviews due, the warm-up and the existing "Due for review" card say the same thing. A learner with nothing yet sees no warm-up, only the first lesson.
+- **Rollback:** revert the branch. No migration or data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-12 addendum.
 
 ## 2026-12-09: Production deploy of main
 

@@ -369,6 +369,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(deck.decks.map((item) => item.id)).toEqual(MODULES.map((item) => item.id));
       for (const question of deck.decks.flatMap((item) => item.questions)) expect(question).not.toHaveProperty("answer");
     });
+
+    it("opens the deck a warm-up link names, and ignores an unknown one", async () => {
+      const { default: FlashcardsPage } = await import("@/app/flashcards/page");
+      const { MODULES } = await import("@/content");
+      asGuest();
+      const opened = find(inspect(await FlashcardsPage({ searchParams: Promise.resolve({ deck: MODULES[1].id }) })), "decks", "signedIn") as { initialDeckId?: string };
+      expect(opened.initialDeckId).toBe(MODULES[1].id);
+      const listed = find(inspect(await FlashcardsPage({ searchParams: Promise.resolve({ deck: ["a", "b"] }) })), "decks", "signedIn") as { initialDeckId?: string };
+      expect(listed.initialDeckId).toBeUndefined();
+    });
   });
 
   describe("/search (R5)", () => {
@@ -769,6 +779,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       // Learner 1 has done nothing yet, so nobody is welcomed back.
       expect(tree.text).toContain("Welcome,");
       expect(tree.text).toContain("Start your first lesson");
+      // A learner with nothing yet gets the first lesson, not a warm-up.
+      expect(tree.elements.some((props) => props["data-testid"] === "card-warm-up")).toBe(false);
       expect(tree.text).toContain("Season rank");
       expect(tree.elements.some((props) => props.href === "/xp" && props["data-testid"] === "dashboard-level")).toBe(true);
       for (const testId of ["dashboard-next", "card-daily-goal", "card-review-due", "card-weak-areas", "link-header-notes", "link-header-certificate", "link-header-leaderboard"]) {
