@@ -1,5 +1,13 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 feat/certificate-copy-link (local, WI-9a)
+
+- `pnpm exec vp test run tests/copy-certificate-link.test.tsx tests/certificate-share-link.test.tsx tests/page-smoke.test.tsx tests/ui-rules.test.ts`: 4 files, 112 tests passed.
+- `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify`, `pnpm docs:validate`: exit 0.
+- `pnpm test:coverage:check`: 147 files, 1558 tests passed; statements 83.14%, branches 77.45%.
+- `pnpm test:security`: 31 files, 545 tests passed.
+- Not run here: e2e, `test:a11y`, `audit:ui`, visual tests, a real browser clipboard check.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
