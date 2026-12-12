@@ -16,7 +16,7 @@ import {
 import { signOut } from "@/app/actions/sign-out";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
-import { ADMIN_NAV, MORE_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, isNavActive, type NavItem } from "./nav-items";
+import { ADMIN_NAV, GUIDE_NAV, MORE_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, isNavActive, type NavItem } from "./nav-items";
 import { useAnyNavActive } from "./nav-link";
 import { MoreTrigger, ProfileTrigger, type ProfileMenuUser } from "./menu-triggers";
 
@@ -55,11 +55,17 @@ function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; 
   );
 }
 
-/** The header's "More" menu: Reference, Cheat sheets, Review, Flashcards. */
+/**
+ * The guide's place in the desktop More menu (owner's yes, 2026-12-12). Its own
+ * test id, because the footer's Guide link uses GUIDE_NAV's.
+ */
+const MORE_GUIDE: NavItem = { ...GUIDE_NAV, description: "How to use every PyLabs feature, step by step", testId: "link-more-guide" };
+
+/** The header's "More" menu: the MORE_NAV items, then the Guide. */
 export function MoreMenu({ defaultOpen = false, openedByKeyboard = false }: Opening) {
   const [open, setOpen] = useState(defaultOpen);
   const pathname = usePathname();
-  const active = useAnyNavActive(MORE_NAV);
+  const active = useAnyNavActive([...MORE_NAV, GUIDE_NAV]);
   const entry = useKeyboardEntry(openedByKeyboard);
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
@@ -70,6 +76,8 @@ export function MoreMenu({ defaultOpen = false, openedByKeyboard = false }: Open
         {MORE_NAV.map((item) => (
           <MenuLink key={item.href} item={item} pathname={pathname} withDescription />
         ))}
+        <DropdownMenuSeparator className="my-1 bg-border" />
+        <MenuLink item={MORE_GUIDE} pathname={pathname} withDescription />
       </DropdownMenuContent>
     </DropdownMenu>
   );
