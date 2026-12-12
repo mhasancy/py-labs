@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Badge moment and streak on the lesson page (WI-2a, WI-2b)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/badge-and-streak-moments`.
+- **Goal:** Owner asked to build the improvement guide's work items; WI-2 shows the motivation PyLabs already has where learners work: a moment when a badge is earned, and the streak and daily goal on the lesson page.
+- **Task list:**
+  - [x] Return the badge codes each learning action earns (`newAchievements`): lesson completion, practice, trace tasks, review, notes, quizzes.
+  - [x] Badge-earned card beside the XP toast (`emitBadgeEarned`), with the badge icon, title and a link to `/achievements`.
+  - [x] Streak and daily goal line after "Lesson complete", from `touchLesson`, read on the display session.
+  - [x] Share the badge icon map between the achievements page and the card.
+  - [x] Tests, API docs, `openapi.yaml`.
+  - [ ] WI-2c guest line: waits on the owner's answer (lesson card or home page only), not built.
+- **Files changed:** `src/lib/lesson-completion.ts`, `src/app/actions/learn.ts`, `src/actions/quiz-submit.ts`, `src/db/summary-queries.ts`, `src/db/queries/analytics.ts`, `src/components/xp-toast.tsx`, new `src/components/achievement-icon.ts`, `src/app/achievements/page.tsx`, `src/components/lesson-client.tsx`, the Lab, trace, module Labs, review, notes and quiz clients, new `tests/badge-moment.test.tsx` and `tests/badge-streak-moments.test.ts` (added to `test:integration`), `tests/notes.test.tsx`, `package.json`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** `syncAchievementsFor` already returned the codes it inserted, so the actions pass them on and no new query decides a badge. The streak and goal are display only, so they are read through `rawReadGet` on the request's display session; after the completion write that session reads from primary, so the figures match the dashboard. The streak query is wrapped in a plain SELECT because display handles accept SELECT only. Nothing pays XP.
+- **Risks:** A completion now runs two more small reads. The card only shows in the tab that made the request. Not checked in a browser.
+- **Rollback:** Revert the merge commit. No migration.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-2 badge and streak moments](TESTING_EVIDENCE.md#2026-12-12-wi-2-badge-and-streak-moments-local).
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

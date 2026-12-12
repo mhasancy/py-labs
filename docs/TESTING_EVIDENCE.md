@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-2 badge and streak moments (local)
+
+Branch `feat/badge-and-streak-moments` from `main` 4ca16e6, Node 24.24.0, pnpm 12.22.0.
+
+| Command | Result |
+| --- | --- |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test:coverage:check` | 1,562 tests passed; statements 83.2%, branches 77.51%, functions 90.78%, lines 86.35% |
+| `pnpm test:security` | 545 tests passed (includes `tests/lesson-xp.test.ts`, unchanged) |
+| `pnpm test:integration` | 190 tests passed (includes the new `tests/badge-streak-moments.test.ts`) |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: a11y, browser, worker and bundle suites (CI runs them). Not deployed.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

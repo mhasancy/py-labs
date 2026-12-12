@@ -1051,6 +1051,13 @@ components:
       - questions
       additionalProperties: false
       properties:
+        newAchievements:
+          type: array
+          items:
+            type: string
+          description: >-
+            Badge codes this submission earned (display only, never XP), for the badge-earned
+            moment. Empty when none; absent from a replayed receipt read elsewhere.
         attemptId:
           type: string
           format: uuid

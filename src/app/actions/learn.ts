@@ -21,7 +21,7 @@ import {
 import type { ActionResult } from "@/lib/scoring";
 import { syncAchievementsFor, getNote, saveNote } from "@/db/queries/learning";
 import { isNoteKey } from "@/lib/note-context";
-import { progressFor, type PageProgress } from "@/db/queries/analytics";
+import { lessonMomentum, progressFor, type LessonMomentum, type PageProgress } from "@/db/queries/analytics";
 import { setDailyGoal } from "@/db/queries/users";
 import { currentUser } from "@/lib/session";
 import {
@@ -53,18 +53,23 @@ function lessonTarget(lessonId: unknown, completed?: boolean) {
 export async function touchLesson(
   lessonId: string,
   completed?: boolean,
-): Promise<ActionResult<PageProgress & { xpAwarded: number }>> {
+): Promise<ActionResult<PageProgress & { xpAwarded: number; newAchievements: string[]; momentum?: LessonMomentum }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   const target = lessonTarget(lessonId, completed);
   if (!target) return { ok: false, message: "Unknown lesson." };
 
-  const xpAwarded = await recordLessonProgress(me.id, target.lessonId, target.moduleId, target.completed);
+  const { xpAwarded, newAchievements } = await recordLessonProgress(me.id, target.lessonId, target.moduleId, target.completed);
   // The lesson page shows its module's lesson states; the revalidated render
-  // refreshes everything else, so the full snapshot is not read here.
-  const progress = await progressFor(me.id, { lessonIds: target.moduleLessonIds });
-  return { ok: true, data: { ...progress, xpAwarded } };
+  // refreshes everything else, so the full snapshot is not read here. A
+  // completion also returns the streak and daily goal for the lesson page's
+  // display-only line, read on the display session after the write.
+  const [progress, momentum] = await Promise.all([
+    progressFor(me.id, { lessonIds: target.moduleLessonIds }),
+    target.completed === true ? lessonMomentum(me.id, me.dailyGoal ?? 2).catch(() => undefined) : undefined,
+  ]);
+  return { ok: true, data: { ...progress, xpAwarded, newAchievements, ...(momentum ? { momentum } : {}) } };
 }
 
 /**
@@ -87,7 +92,7 @@ export async function viewLesson(lessonId: string): Promise<ActionResult> {
  * the server's own check of a Lab task (prediction or refactor rule) decides
  * differently from what the browser could see, so the card can show it.
  */
-export async function submitExercise(input: unknown): Promise<ActionResult<PageProgress & { xpAwarded: number; status?: string; passed?: boolean; verdict?: { ok: boolean; message: string } }>> {
+export async function submitExercise(input: unknown): Promise<ActionResult<PageProgress & { xpAwarded: number; newAchievements: string[]; status?: string; passed?: boolean; verdict?: { ok: boolean; message: string } }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -121,14 +126,15 @@ export async function submitExercise(input: unknown): Promise<ActionResult<PageP
     });
 
     // A first solve is the only practice write that can move a practice badge.
+    let newAchievements: string[] = [];
     if (practice.status === "solved" && !practice.alreadySolved) {
-      try { await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
+      try { newAchievements = await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
     }
     // A Lab card reads only its own exercise record from the result.
     const progress = await progressFor(me.id, { exerciseIds: [raw.lessonId] });
     return {
       ok: true,
-      data: { ...progress, xpAwarded: 0, status: practice.status, passed, ...(verdict ? { verdict } : {}) },
+      data: { ...progress, xpAwarded: 0, newAchievements, status: practice.status, passed, ...(verdict ? { verdict } : {}) },
       message: practice.status === "solved" && !practice.alreadySolved
         ? "Practice complete."
         : practice.alreadySolved
@@ -197,7 +203,7 @@ const traceSubmissionSchema = z.strictObject({
  * of wrong cells are returned, never the expected values. A right table is
  * saved as solved practice, unless the answer was revealed first; no XP.
  */
-export async function checkLabTrace(input: unknown): Promise<ActionResult<{ passed: boolean; wrong: [number, number][]; status: string }>> {
+export async function checkLabTrace(input: unknown): Promise<ActionResult<{ passed: boolean; wrong: [number, number][]; status: string; newAchievements: string[] }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -214,10 +220,11 @@ export async function checkLabTrace(input: unknown): Promise<ActionResult<{ pass
     code: JSON.stringify(parsed.data.cells),
     passed: wrong.length === 0,
   });
+  let newAchievements: string[] = [];
   if (practice.status === "solved" && !practice.alreadySolved) {
-    try { await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
+    try { newAchievements = await syncAchievementsFor(me.id, ["exercisesPassed", "streak"]); } catch { console.error("practice.achievements.failed"); }
   }
-  return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status } };
+  return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status, newAchievements } };
 }
 
 
@@ -248,16 +255,17 @@ export async function submitQuiz(input: unknown): Promise<ActionResult<Assessmen
 /* ------------------------------------------------------ review, notes, saves */
 
 /** Grades one review card and reschedules it. */
-export async function submitReview(input: unknown): Promise<ActionResult<ReviewResult>> {
+export async function submitReview(input: unknown): Promise<ActionResult<ReviewResult & { newAchievements: string[] }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
   try {
     const result = await finalizeReview(me.id, input);
-    try { await syncAchievementsFor(me.id, ["reviewsCleared", "streak"]); } catch { console.error("review.achievements.failed"); }
+    let newAchievements: string[] = [];
+    try { newAchievements = await syncAchievementsFor(me.id, ["reviewsCleared", "streak"]); } catch { console.error("review.achievements.failed"); }
     revalidatePath("/review");
     revalidatePath("/dashboard");
-    return { ok: true, data: result };
+    return { ok: true, data: { ...result, newAchievements } };
   } catch (error) {
     if (!(error instanceof AssessmentError)) console.error("review.save.failed");
     return { ok: false, message: error instanceof AssessmentError ? error.message : "Review could not be saved. Please retry." };
@@ -275,7 +283,7 @@ export async function getMyNote(key: string): Promise<ActionResult<string>> {
 export async function updateNote(
   key: string,
   body: string,
-): Promise<ActionResult> {
+): Promise<ActionResult<{ newAchievements: string[] }>> {
   const me = await currentUser();
   if (!me) return { ok: false, message: GUEST };
   if (!await enforceRateLimit("learning", String(me.id))) return { ok: false, message: "Too many learning updates. Please try again later." };
@@ -285,9 +293,9 @@ export async function updateNote(
   if (typeof key !== "string" || key.length > 200 || (body.trim() && !isNoteKey(key))) return { ok: false, message: "Unknown note." };
 
   // Only a new note can move the notes badge.
-  if (await saveNote(me.id, key, body) === "created") await syncAchievementsFor(me.id, ["notesWritten"]);
+  const newAchievements = await saveNote(me.id, key, body) === "created" ? await syncAchievementsFor(me.id, ["notesWritten"]) : [];
   revalidatePath("/notes");
-  return { ok: true };
+  return { ok: true, data: { newAchievements } };
 }
 
 export async function updateDailyGoal(goal: number): Promise<ActionResult> {
