@@ -596,6 +596,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
         expect(tree.elements.some((props) => props.href === quizOf("first-program"))).toBe(true);
       }
     });
+
+    it("offers jump links to each part of the long hub page", async () => {
+      asGuest();
+      const tree = await render(undefined);
+      for (const href of ["#lesson-quizzes", "#module-exams", "#final-exams"]) {
+        expect(tree.elements.some((props) => props.href === href)).toBe(true);
+      }
+      expect(tree.elements.some((props) => props.id === "module-exams")).toBe(true);
+      expect(tree.elements.some((props) => props.id === "final-exams")).toBe(true);
+    });
   });
 
   describe("/labs/[course]/[module]/[lesson]", () => {

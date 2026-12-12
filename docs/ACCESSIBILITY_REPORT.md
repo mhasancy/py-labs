@@ -15,7 +15,7 @@ REDESIGN_PLAN.md R7 verifies the Run it redesign (R2 to R6). The passes below ex
 
 Fixed while building the passes: Sign out in the desktop profile menu was a plain button inside the menu, which keeps Tab out of its content, so the keyboard could not reach it (now a menu item); Escape in the narrow-window drawer left focus on a hidden control (now returns to the toggle); the `prefers-reduced-motion` block set 0.01ms durations but kept infinite iteration counts, so spinners and skeleton pulses kept repainting (now one iteration, like Pause motion).
 
-Open finding (owner decision): in lesson code blocks and exercises (`src/components/code.tsx`), Escape moves focus to the first button in the block header, which comes before the editor, so Tab leads back into the editor and a keyboard learner cannot move forward past it. The keyboard walk records this as a `finding` annotation rather than failing.
+Fixed 2026-12-12 (owner approved the growth plan's calls): in lesson code blocks and exercises (`src/components/code.tsx`), Escape used to move focus to the first button in the block header, which comes before the editor, so Tab led back into the editor. Escape now moves focus to the first control after the editor (`src/lib/focus-after.ts`), so Tab carries on through the page; Run stays one Shift+Tab back and on Ctrl+Enter. The keyboard walk still records a `finding` if this ever regresses. The Playground keeps Escape to Run, as its splitter test expects.
 
 Not covered by any pass: screen readers, Firefox and Safari, real phones and touch latency, browser zoom to 400%, text spacing overrides, and hosted (Cloudflare) performance.
 
