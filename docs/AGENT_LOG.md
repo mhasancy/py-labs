@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Guest line on the lesson completion card (WI-2c)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/guest-benefits`.
+- **Goal:** Owner approved WI-2c: tell guests what a free account adds, on each lesson's Mark complete card, not on Home.
+- **Task list:** add the line (done), component test (done), records (done).
+- **Files changed:** `src/components/lesson-client.tsx`, `tests/lesson-client-guest.test.tsx`.
+- **Rationale:** one muted line under the existing guest sentence; the Create a free ID link stays as it was, with no pop-up and no blocking. Home is not touched (owner restyles Home).
+- **Risks:** none beyond one more line of text on the guest card.
+- **Rollback:** revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 guest line addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

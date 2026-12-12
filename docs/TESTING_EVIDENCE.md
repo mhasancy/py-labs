@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 guest line on the lesson completion card (WI-2c, branch feat/guest-benefits, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 146 files, 1,556 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Gate passed |
+| `pnpm docs:validate`, `pnpm verify` | Passed (1 existing OpenAPI warning) |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui` on a lesson page (CI runs the browser jobs).
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
