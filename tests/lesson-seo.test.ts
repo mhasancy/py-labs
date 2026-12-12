@@ -90,10 +90,10 @@ describe("lesson structured data", () => {
     expect(faq.mainEntity).toHaveLength(1);
     expect(faq.mainEntity[0].name).toBe("Does range(5) include 5?");
   });
-  it("is rendered by the lesson page through serializeJsonLd", () => {
+  it("is rendered by the lesson page through JsonLd, which escapes it", () => {
     const page = readFileSync(new URL("../src/app/courses/[course]/[module]/[lesson]/page.tsx", import.meta.url), "utf8");
     expect(page).toContain("lessonJsonLd(");
-    expect(page).toContain("serializeJsonLd(structured)");
+    expect(page).toContain("<JsonLd data={structured} />");
     expect(page).toContain("faq: lesson.enriched.faq");
   });
 });

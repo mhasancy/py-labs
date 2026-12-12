@@ -23,7 +23,7 @@ import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/fon
 import { getTheme } from "@/lib/theme";
 import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
-import { STATS } from "@/content/stats";
+import { PRACTICE_COUNTS, STATS } from "@/content/stats";
 import { serializeJsonLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -31,7 +31,7 @@ import "./globals.css";
  * Kept under 160 characters so a results page shows it whole, and led by the
  * plain facts AI assistants quote: free, in the browser, no install, counts.
  */
-const SITE_DESCRIPTION = `Learn Python free in your browser: 3 courses from beginner to advanced, ${STATS.lessons} lessons, ${STATS.questions} quiz questions and ${STATS.labTasks} coding tasks. No install.`;
+const SITE_DESCRIPTION = `Learn Python free in your browser: 3 courses, ${STATS.lessons} lessons, ${STATS.questions} quiz questions, ${PRACTICE_COUNTS}. No install.`;
 
 /** Static share image (public/og-image.png), 1200 by 630. */
 const SHARE_IMAGE = {
