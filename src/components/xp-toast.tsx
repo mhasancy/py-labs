@@ -149,7 +149,7 @@ export function XpToastContainer() {
 
   // The live region stays mounted, so the first announcement is not lost.
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
+    <div className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
       {levelUp ? <LevelUpCard event={levelUp} onClose={() => setLevelUp(null)} /> : null}
       {badges.map((badge) => (
         <BadgeCard key={badge.id} event={badge} onClose={() => setBadges((list) => list.filter((item) => item.id !== badge.id))} />

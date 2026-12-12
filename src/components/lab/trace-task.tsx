@@ -5,13 +5,15 @@
  * fill in, one row per change. The expected table never reaches the browser:
  * `checkLabTrace` compares it on the server and returns only the coordinates
  * of wrong cells. Hints and the answer are revealed through the same recorded
- * reveal actions as every other exercise. Practice only, no XP.
+ * reveal actions as every other exercise. Practice only, no XP. A visitor
+ * without an account can fill in and check the table (`checkLabTraceAsGuest`,
+ * nothing stored); hints and the answer stay behind sign-in.
  */
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { AlertTriangle, CircleAlert, CircleCheck, Eye, Lightbulb, Table2 } from "lucide-react";
-import { checkLabTrace, revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
+import { checkLabTrace, checkLabTraceAsGuest, revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { emitBadgeEarned } from "@/components/xp-toast";
 import { CodeCard } from "@/components/code";
 import { ConfirmModal } from "@/components/confirm-modal";
@@ -64,18 +66,21 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
     const sequence = ++checkSequence.current;
     setBusy(true);
     try {
-      const response = await checkLabTrace({ taskId: task.progressId, cells });
+      const response = signedIn
+        ? await checkLabTrace({ taskId: task.progressId, cells })
+        : await checkLabTraceAsGuest({ taskId: task.progressId, cells });
       if (sequence !== checkSequence.current) return;
       if (!response.ok) {
         setResult({ ok: false, message: response.message ?? "The table could not be checked. Please retry." });
         return;
       }
       setWrong(new Set(response.data.wrong.map(([row, column]) => cellKey(row, column))));
-      emitBadgeEarned(response.data.newAchievements);
+      const earned = "newAchievements" in response.data ? (response.data as { newAchievements: string[] }).newAchievements : undefined;
+      if (earned) emitBadgeEarned(earned);
       const count = response.data.wrong.length;
       setResult(
         response.data.passed
-          ? { ok: true, message: answerViewed ? "Every value is right. The answer was viewed first, so this is saved as practice, not completion." : "Every value is right. Practice complete." }
+          ? { ok: true, message: !signedIn ? "Every value is right. This browser remembers it. Sign in to save the tasks you pass to your account." : answerViewed ? "Every value is right. The answer was viewed first, so this is saved as practice, not completion." : "Every value is right. Practice complete." }
           : { ok: false, message: `${count} ${count === 1 ? "cell is" : "cells are"} not right yet. They are marked in the table.` },
       );
       if (response.data.passed && !answerViewed) onPassed();
@@ -119,21 +124,13 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
           </Badge>
         ) : answerViewed ? (
           <Badge tone="warn">Answer viewed</Badge>
-        ) : signedIn ? (
-          <Badge tone="neutral">Not passed yet</Badge>
         ) : (
-          <Badge tone="neutral">Sign-in required</Badge>
+          <Badge tone="neutral">Not passed yet</Badge>
         )}
       </div>
       <div className="prose-lesson text-base" dangerouslySetInnerHTML={{ __html: task.prompt }} />
       <CodeCard code={task.starter} caption="The program to trace" runnable={false} />
 
-      {!signedIn ? (
-        <p className="py-1 text-base text-muted-foreground">
-          <Link href={`/signin?next=${back}`} className="font-medium text-primary-text underline">Sign in</Link> or{" "}
-          <Link href={`/signup?next=${back}`} className="font-medium text-primary-text underline">create a free ID</Link> to fill in and check this table.
-        </p>
-      ) : (
         <form onSubmit={check} className="space-y-3">
           <div className="overflow-x-auto rounded-md border border-border">
             <table className="w-full border-collapse text-sm" aria-describedby={captionId}>
@@ -179,18 +176,23 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
             <Button type="submit" disabled={busy} className="w-36 shrink-0" data-testid="button-check-trace">
               <Table2 className="h-4 w-4" aria-hidden="true" /> {busy ? "Checking" : "Check table"}
             </Button>
+            {signedIn ? (
             <Button type="button" variant="outline" onClick={() => void nextHint()} disabled={hints.length >= task.hintCount}>
               <Lightbulb className="h-4 w-4" aria-hidden="true" />
               {hints.length === 0 ? "Show a hint" : hints.length >= task.hintCount ? "No hints left" : `Next hint (${hints.length}/${task.hintCount})`}
             </Button>
-            {hints.length >= task.hintCount || result ? (
+            ) : (
+              <p className="m-0 self-center text-sm text-muted-foreground" data-testid="trace-guest-help">
+                <Link href={`/signin?next=${back}`} className="text-link">Sign in</Link> for hints and the answer.
+              </p>
+            )}
+            {signedIn && (hints.length >= task.hintCount || result) ? (
               <Button type="button" variant="ghost" onClick={() => (answerViewed && answer ? setAnswer(null) : answerViewed ? void showAnswer() : setConfirmOpen(true))}>
                 <Eye className="h-4 w-4" aria-hidden="true" /> {answer ? "Hide the answer" : "Show the answer"}
               </Button>
             ) : null}
           </div>
         </form>
-      )}
 
       {revealError ? <p className="mt-2 text-xs font-medium text-danger-text" role="alert">{revealError}</p> : null}
       {hints.length > 0 ? (

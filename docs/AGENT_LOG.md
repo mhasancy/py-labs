@@ -23,6 +23,47 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Cached guest pages go live on production
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-guest-cache` (PR 117)
+- **Goal:** The owner measured staging (repeat loads 20 to 60 ms, live 120 to 360 ms), did his signed-in checks and said "Checks pass, go live".
+- **Files changed:** `src/lib/guest-html-cache.ts` (switch also on for `pylabs.mahadi.net`), `tests/guest-html-cache.test.ts`, `docs/PUBLIC_PAGE_CACHING.md` (Going live).
+- **Rationale:** An explicit production host keeps local development and any other host off. The memory store is what was measured, so production uses it as is.
+- **Risks:** Each Cloudflare location and isolate keeps its own copy, so the hit rate on production may be lower than on staging. A page edited without a deploy can be up to 5 minutes old for guests.
+- **Rollback:** Remove `pylabs.mahadi.net` from `PRODUCTION_HOSTS` and deploy, or revert this commit.
+- **Evidence:** CI on PR 117; owner's staging timings in the project chat.
+
+## 2026-12-12: Lesson list numbers and leaderboard tabs on phones
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
+- **Goal:** Two small things from the staging check: the end-of-lesson list numbered lessons 1 to 4 while the module page numbers them across the course (10 to 13), and at phone width the four leaderboard course tabs wrapped onto a second line.
+- **Files changed:** `src/lib/routes.ts` (new `firstLessonNumber`), `src/components/lesson/module-outline.tsx` (`firstNumber` prop), the lesson and module pages (both use the helper), `src/lib/leaderboard-view.ts` (new `shortBoardName`), `src/app/leaderboard/page.tsx` (short tab names under the `sm` breakpoint, full name kept as the link's accessible name), tests in `tests/page-smoke.test.tsx` and `tests/leaderboard-short-names.test.ts`. Commit 5b927a7.
+- **Rationale:** One helper gives both pages the same numbers. The shared `tabs` style wraps on purpose below 64rem rather than hiding tabs past the edge, so the leaderboard keeps that rule and uses shorter labels ("All", "Foundations", "Practical", "In Depth") instead of changing tabs everywhere.
+- **Risks:** A future course whose name is only the word Python keeps its full name on the tab.
+- **Rollback:** `git revert 5b927a7`.
+- **Evidence:** CI on PR 115.
+
+## 2026-12-12: Flashcards keep their card when the theme changes
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
+- **Goal:** A staging check found that switching the theme on /flashcards showed a different card while the counter stayed at 1. Keep the card in place.
+- **Files changed:** `src/components/flashcard-deck.tsx` (the shuffle now keys on the card ids, not on the deck array), `tests/flashcard-stable-shuffle.test.tsx` (new).
+- **Rationale:** The theme switch is a server action, so Next refreshes the page and passes new deck objects with the same cards. The old `useMemo` keyed on the array and reshuffled. Keying on a string of ids keeps one order for as long as the cards are the same. Previous on card 1 still wraps to the last card on purpose.
+- **Risks:** A deck whose cards really change (a new deploy while the page is open) reshuffles, as before.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** CI on PR 115.
+
+
+## 2026-12-12: Staging trial of cached guest pages
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guest-cache` (from `claude/pylabs-seo-geo`, draft PR against it).
+- **Goal:** The owner asked to try caching signed-out visitors' public pages on staging only, to cut the time before a page starts to load. Nothing goes live.
+- **Files changed:** `src/lib/guest-html-cache.ts` (new), `custom-worker.mjs`, `tests/guest-html-cache.test.ts` (new), `docs/PUBLIC_PAGE_CACHING.md`.
+- **Rationale:** A kept page has its CSP nonce replaced on every hit, so the nonce protection stays per visitor and no experimental Next feature or script hashes are needed. Kept in Worker memory because the Cache API does nothing on `workers.dev`; switched on by the app URL's host so `wrangler.jsonc` and the generated env types stay untouched and production cannot turn it on.
+- **Risks:** A page that someday renders per visitor without a cookie (a random pick, a header read) would be shown to other guests for up to 5 minutes; the path list keeps out search, quizzes, flashcards, sign-in and account pages for that reason. Hit rate is lower than an edge cache because each isolate keeps its own copy.
+- **Rollback:** Revert the commit, or delete the `if (guestCacheEnabled(...))` block in `custom-worker.mjs` and redeploy staging.
+- **Evidence:** CI on the draft PR.
+
 ## 2026-12-12: Staging deploy no longer dirties the tree
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
@@ -35,6 +76,73 @@ Template:
 - **Risks:** None beyond the deploy script.
 - **Rollback:** Revert this commit.
 - **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)" covers the same `pnpm test` run (194 files, 1,887 tests).
+
+## 2026-12-12: The guide covers every feature
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide` from `claude/pylabs-seo-geo`.
+- **Goal:** The owner asked for a guide page that tells completely what PyLabs can do and how, misses nothing and stays up to date as features are added, like a docs site.
+- **Task list:**
+  - [x] List every page route under `src/app`, every menu link and the features inside pages (lesson activities, Lab hints, playground tools, classes, account, dock buttons).
+  - [x] `src/lib/guide/entries.ts`: one entry per feature (who can use it, what it does, numbered steps, keys, a tip, links, the routes it covers), in 11 areas, client-safe. Server-enforced limits (storage, classes, shares) come from `src/lib/guide/limits.ts`, so the guide follows the code.
+  - [x] `/guide`: the 12 overview sections stay; a second contents group "Every feature" lists the areas, and each feature is an anchored card (`#f-<id>`). Search now matches section keywords and every word of every feature, and says how many sections and features match.
+  - [x] `tests/guide-coverage.test.ts`: fails while a page route or a header, More, profile or admin menu link has no entry, when an entry names a route that no longer exists, and on missing steps, links or duplicate ids. `tests/guide-page.test.tsx` checks every area and feature renders.
+  - [x] CLAUDE.md and AGENTS.md: a new feature updates its guide entry in the same change.
+  - [x] Merged the newer `claude/pylabs-seo-geo` and brought the guide up to it: the Continue link, the phone tab bar, guest Lab practice (ticks kept in this browser only) and leaderboard short names.
+  - [x] Owner said yes (2026-12-12) to a Guide link in the desktop More menu: added after the More items in `menu-panels.tsx`, with its own test id `link-more-guide`; the More button shows as current on `/guide`. `MORE_NAV` is unchanged, so the footer and phone drawer do not list it twice.
+  - [ ] CI on the draft PR.
+- **Files changed:** new `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `tests/guide-coverage.test.ts`; `src/components/guide-client.tsx`, `src/app/guide/page.tsx`, `tests/guide-page.test.tsx`, `src/components/shell/menu-panels.tsx`, `src/components/shell/menus.tsx`, `CLAUDE.md`, `AGENTS.md`, this file, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** A data file plus a test is the only way the guide stays complete without someone remembering: the test walks the real routes and menus. The existing overview sections and their tested wording (quiz economy, FAQ data) are kept so nothing they prove is lost. Features that the build thread has made but not mounted yet (the header Continue link, the phone tab bar) are left out until they are live; their thread adds the entries.
+- **Risks:** The test proves every page has an entry, not that every sentence is still true after a later change; button names in steps can drift. The guide is longer, so search and the contents list carry more of the load on a phone.
+- **Rollback:** Revert this entry's commit. No data, migration or setting depends on it.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-12 Guide covers every feature".
+
+
+## 2026-12-12: Growth plan, the approved follow-up work
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR #115 against `claude/pylabs-v6-integration`).
+- **Goal:** The owner approved every open question in the growth plan with the recommended answers and asked for the rest of the plan to be built on this branch. Merging, deploying, search consoles, outside posts and paid tools stay with him.
+- **Task list:**
+  - [x] Home: the closing line's decorative copy is drawn from `data-text` by CSS, so a contrast check no longer scores hidden text against the layer that covers it. Nothing on screen changes.
+  - [x] Quiz pages in search: course, module and lesson quiz pages are indexable and in the sitemap; module exams, finals and the placement exam stay noindex. A guest sees the quiz's question prompts (the answer-free copy the runner already gets) under the sign-in box, so the page says what it asks. Lesson quiz titles name the topic and the question count.
+  - [x] `/interview-questions`: every lesson's "Common questions" with short answers, grouped by course and linked to the lesson, with FAQPage data; linked from the quiz hub, in the sitemap and `llms.txt`. Built from lesson FAQs, not the quiz bank, so no graded answer appears.
+  - [x] `/about` (draft for the owner to check): who makes PyLabs, what is free, how content is checked, how to get in touch; AboutPage and Person data; linked from the footer's About column, the sitemap and `llms.txt`. Only facts the owner stated or the site already shows; the school is not named.
+  - [x] Home "try Python now": the "An example you can change" step shows the lessons' real editor (`CodeCard`) instead of a picture of one, so a visitor can edit and run Python on Home. Python loads only when Run is pressed.
+  - [x] Playground turtle drawing: a program that imports `turtle` runs with a small stand-in module (sent inside the code, the isolated runner is unchanged) that records moves, fills, dots and text and prints one marked line of JSON at the end. The Playground takes that line out of the output and draws it as SVG under the output, fitted to view, y up. Colours are limited to names, hex and rgb(); a drawing keeps at most 3,000 points. Errors show only the learner's frames.
+  - [x] UI and accessibility pass (owner asked 2026-12-12; lesson, Playground and quiz hub checked on staging at phone and desktop width, Programiz's lesson page compared): pressing Escape in a lesson's code card now moves focus to the next control after the card (`src/lib/focus-after.ts`) instead of back to the card's own header, which made a keyboard loop; the Playground keeps Escape-to-Run, which its test expects. The quiz hub, a long page on a phone, gets three jump links (lesson quizzes, module exams, final exams). Left as suggestions for the owner: the header search's spoken name ("Search the course") differs from its visible hint ("Search lessons"), and the green band above the first course on `/courses` at desktop width pushes the courses down.
+  - [x] The three suggestions, after the owner's yes on 2026-12-12: the header search box's spoken name is now "Search lessons", the words it shows (`src/components/search-typewriter.tsx` only; the header file, edited on PR #114, is untouched); on `/courses` at desktop width the first course starts just under the header instead of in the middle of a full screen of its tone (`src/app/flow.css`); the quiz hub puts lesson quizzes first and final exams last, after the module exams, in the order of its jump links.
+  - [x] Navigation, after the owner asked for design and navigation ideas from the competitor research (2026-12-12): every lesson ends with its module's lessons as numbered lines, the current one marked `aria-current="page"` and finished ones ticked for a signed-in learner, as W3Schools and Programiz keep a lesson list beside each lesson (it uses the progress the page already reads, so no new query); the 404 page gets a labelled search box that goes to `/search`, as W3Schools and MDN give a lost reader. Left for the owner because they change the header or the overall look: a "Continue" link in the header back to the last lesson, an outline button at the top of a lesson on phones, and a bottom tab bar on phones.
+  - [x] The owner said yes to all three (2026-12-12): a "Continue" link back to the last lesson opened in this browser (`src/lib/last-lesson.ts` keeps `{href, title}` in localStorage under `pylabs_last_lesson`, accepted only when it is a `/courses/<c>/<m>/<l>` address; `RememberLesson` writes it on every lesson; `components/shell/continue-link.tsx` shows it); the module's lessons behind a "Lessons in this module" button at the top of a lesson below `md` (`components/lesson/module-outline.tsx`, shared with the list at the end); and a bottom tab bar on phones (`components/shell/bottom-tabs.tsx`, the four `PRIMARY_NAV` sections, hidden from 48rem, while a field or editor has focus and on admin pages; the page gets matching room at its foot and the XP toast sits above it). The build thread (PR #114) confirmed it has no pending edits to the header or layout, so `<ContinueLink />` now sits in the header's right cluster before the theme switch and `<BottomTabs />` is mounted once in `src/app/layout.tsx`; `tests/navigation-additions.test.ts` checks both mounts.
+  - [x] Live-site OpenSEO audit (owner ran it 2026-12-12, 50 of 532 URLs): this branch already fixed the home description (192 to 133 characters), the short course, module and Lab hub descriptions, and the Playground's X-Robots-Tag (the blank Playground is indexable; only `?fileId`, `?snippet` and `?link` carry noindex). New here: `src/lib/seo-descriptions.ts` builds the cheat sheet, course quiz, module quiz and lesson Lab descriptions so `tests/seo-descriptions.test.ts` can check every one is 100 to 155 characters, adding an extra sentence only when it fits so none is cut mid-thought; longer descriptions for `/courses` (was 165), the quiz hub, the reference index and achievements; `/search` now says noindex in its own metadata to match the header; `/flashcards` (flagged thin at 118 words) gets a server-rendered section on what the cards are, how to study with them and a deck list by course linking each module.
+  - [x] Guests practise lesson Labs (plan item, approved 2026-12-12): a visitor without an account can now run and check every lesson Lab task. Code tasks are graded in the browser as before and then confirmed by `checkLabTaskAsGuest` in `src/app/actions/learn.ts`, which gives the same pass or verdict as the signed-in check but writes nothing; trace tables go to `checkLabTraceAsGuest`, which returns only the wrong cells. Both are limited per connection by a new `guestPractice` rate limit (1,200 an hour). Passes are kept only in this browser under `pylabs_guest_practice` (`src/lib/guest-practice.ts`) and are not copied into an account on sign-in, because a browser's word is not proof. Hints, the trace hint and showing the answer still need sign-in; module Labs keep their sign-in gate. `CodeCard` gets a `guestRuns` prop so only the lesson Lab lets guests run. The privacy page names the two browser-only keys (`pylabs_guest_practice` and the Continue link's `pylabs_last_lesson`). Tests: `tests/guest-practice.test.ts` (new) and the lesson Lab guest case in `tests/page-smoke.test.tsx`.
+  - [ ] Caching public pages for guests: not built. `docs/PUBLIC_PAGE_CACHING.md` explains why (the per-response CSP nonce keeps every page dynamic and uncacheable) and the options; trying a hash-based CSP on staging waits on the owner's yes because it changes the security policy. The Search Console and Bing steps and draft posts are in the plan doc for the owner to do himself; no code was needed, since verification is by DNS record.
+  - [x] CI fixes for this branch: the phone tab bar no longer uses `body:has(.bottom-tabs)` (the UI rules forbid body as the subject of `:has()`); `BottomTabs` renders a spacer before the bar for the room at the foot of the page, and the XP toast moves up with `.xp-toasts:has(~ .bottom-tabs)`. The flashcards page's two h3s use `text-item` (h3 may be subtitle or item). `tests/navigation-additions.test.ts` mocks `server-only`, which `@/lib/routes` imports. A type narrowing in `trace-task.tsx` is spelled out for the build's type check.
+- **Files changed:** `src/app/page.tsx`, `src/app/flow.css`; `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/app/quizzes/[course]/[module]/[lesson]/page.tsx`, `tests/seo.test.ts`, `tests/sitemap.test.ts`, `tests/e2e/quiz-feedback.spec.ts`; `src/app/interview-questions/page.tsx` (new), `src/components/quizzes/quiz-hub.tsx`, `public/llms.txt`, `tests/interview-questions.test.ts` (new); `src/app/about/page.tsx` (new), `src/components/shell/site-footer.tsx` (one link, no restyle); `src/app/page.tsx` again for the editor; `src/lib/turtle.ts` (new), `src/components/turtle-canvas.tsx` (new), `src/components/playground-client.tsx`, `tests/turtle.test.ts` (new); `src/lib/focus-after.ts` (new), `src/components/code.tsx`, `docs/ACCESSIBILITY_REPORT.md`, `src/components/quizzes/quiz-hub.tsx` again, `tests/page-smoke.test.tsx`; `src/components/search-typewriter.tsx`, `src/app/flow.css` again, `src/components/quizzes/quiz-hub.tsx` again, `tests/page-smoke.test.tsx` again; `src/app/courses/[course]/[module]/[lesson]/page.tsx`, `src/app/not-found.tsx`, `tests/page-smoke.test.tsx` again; `src/lib/last-lesson.ts`, `src/components/remember-lesson.tsx`, `src/components/shell/continue-link.tsx`, `src/components/shell/bottom-tabs.tsx`, `src/components/lesson/module-outline.tsx` (all new), `src/app/trace.css`, `src/components/xp-toast.tsx` (one class name), `tests/navigation-additions.test.ts` (new); `src/lib/guest-practice.ts` (new), `src/lib/rate-limit.ts`, `src/app/actions/learn.ts`, `src/components/code.tsx`, `src/components/lab/lesson-lab.tsx`, `src/components/lab/trace-task.tsx`, `src/app/labs/[course]/[module]/[lesson]/page.tsx`, `src/app/privacy/page.tsx`, `tests/guest-practice.test.ts` (new), `tests/page-smoke.test.tsx` again; `docs/PUBLIC_PAGE_CACHING.md` (new).
+- **Rationale:** Lighthouse flagged color-contrast on `#begin .flood-layer p.text-close`, the aria-hidden copy of the closing line under the moving field. With motion on the check reads it against the covering layer; with reduced motion it is hidden, which is why the repo's axe spec passes. Generated content is not text to a contrast check, and it looks the same.
+- **Risks:** The Home editor sits on the pinned "How a lesson runs" stage on wide screens; a long output could crowd it, so check it on staging. Turtle drawing is drawn at once, not animated, and click or key handlers never fire; the step-through view does not know the stand-in. A browser that does not support `attr()` in `content` would show the layer empty; every supported browser does. Quiz prompts are now readable without signing in; options, attempts and the answer key are still issued only to a signed-in attempt (`tests/security/answer-key-boundary.test.tsx` renders this page as a guest).
+- **Rollback:** Revert the commits listed here. No migration, flag or data change.
+- **Evidence:** CI on PR #115.
+
+## 2026-12-12: Search, AI-answer and share fixes (SEO, GEO, AEO)
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR against `claude/pylabs-v6-integration`).
+- **Goal:** The owner asked for competitor and SEO, GEO and AEO research across the whole site, a detailed plan, and then the recommended changes. This entry covers the changes that need no decision from the owner; the rest are questions in the plan.
+- **Task list:**
+  - [x] Lesson search titles (60, unique, short enough for a results page) and descriptions cut at a word.
+  - [x] Lesson structured data: a LearningResource inside its course, and an FAQPage built only from the FAQ the lesson already shows.
+  - [x] Site structured data: the three real courses (the old graph named one course that does not exist), the organization and its founder, escaped with `serializeJsonLd`.
+  - [x] Home description shortened to fit results pages; a 1200 by 630 share image (`public/og-image.png`).
+  - [x] Sitemap: only indexable pages, dated by the newest release instead of every request; quiz and exam pages, search and the leaderboard left out.
+  - [x] Playground indexable when blank, noindex with a saved file, snippet or public link; a short "free online Python compiler" section under the editor.
+  - [x] Leaderboard noindex (it lists learners' names).
+  - [x] New pages: `/projects` (every project lesson) and `/cheatsheets/all` (every sheet on one printable page), linked from Courses and Cheat sheets.
+  - [x] Search titles and descriptions for course, module, Lab, reference, flashcards, terms and privacy pages. Only the titles of terms and privacy changed, not their wording.
+  - [x] `public/llms.txt` rewritten with current facts and URLs.
+  - [x] Tests: `tests/lesson-seo.test.ts`, updated `tests/seo.test.ts`, `tests/sitemap.test.ts`, `tests/integration/public-code-links.test.ts`.
+- **Files changed:** `src/lib/lesson-seo.ts` (new), `src/components/json-ld.tsx` (new), `src/lib/seo.ts`, `src/middleware.ts`, `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/playground/page.tsx`, `src/app/projects/page.tsx` (new), `src/app/cheatsheets/all/page.tsx` (new), `src/app/cheatsheets/(index)/page.tsx`, the course, module, lesson, Lab, reference, flashcards, terms and privacy pages under `src/app/`, `public/og-image.png` (new), `public/llms.txt`, the tests above.
+- **Rationale:** Research (the growth plan) found PyLabs in no AI answer, an AI Overview on every results page checked, a 192-character home description, mixed index signals on the Playground and search, and generic titles that match no search. Titles name what people search for; structured data repeats only what the page shows, so it stays honest. Left alone on purpose: Home, the header and the footer (owner only), the temporary `/course` redirect (deliberate per its comment), the body of `/flashcards`, quiz indexing, edge caching and anything needing a search console, a paid tool or a Cloudflare setting; those are questions in the plan.
+- **Risks:** Not run locally (no install here); CI is the only check. Search engines may take weeks to pick the new titles up, and old URLs in their index still show old counts until recrawled. The Playground now appears in results as a blank editor; a share link opened there stays noindex through both the header and the page metadata.
+- **Rollback:** Revert this commit. No migration, flag or data change.
+- **Evidence:** CI on the draft pull request.
 
 ## 2026-12-12: Leaderboard and public links show names, not usernames
 

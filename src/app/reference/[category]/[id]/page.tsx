@@ -6,6 +6,7 @@ import { CodeWindow, PageHero, SectionHead } from "@/components/run-it";
 import { getReferenceEntry, REFERENCE } from "@/content";
 import { Crumbs } from "@/components/crumbs";
 import { pathForLesson } from "@/lib/routes";
+import { referenceSeoTitle, seoDescription } from "@/lib/lesson-seo";
 
 export function generateStaticParams() {
   return REFERENCE.flatMap((group) =>
@@ -23,8 +24,8 @@ export async function generateMetadata({
   if (!found || found.group.category !== category)
     return { title: "Reference entry not found" };
   return {
-    title: `${found.entry.name} reference`,
-    description: found.entry.summary,
+    title: referenceSeoTitle(found.entry, found.group.category),
+    description: seoDescription(`${found.entry.summary} Syntax, parameters, return value and examples with output.`),
   };
 }
 

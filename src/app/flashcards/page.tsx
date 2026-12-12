@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { FlashcardDeck } from "@/components/flashcard-deck";
-import { MODULES, moduleQuestions } from "@/content";
+import Link from "@/components/link";
+import { COURSES, MODULES, STATS, moduleQuestions } from "@/content";
+import { moduleHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
 import { publicQuestion } from "@/lib/assessment-contract";
 
 export const metadata: Metadata = {
-  title: "Flashcards",
-  description: "A self-paced flashcard deck built from PyLabs quiz questions.",
+  title: "Python flashcards",
+  description: `Free Python flashcards built from ${STATS.questions} real quiz questions: flip a card, check the answer and learn syntax, output and common bugs at your own pace.`,
 };
 
 const KEYS: { keys: string[]; does: string }[] = [
@@ -26,7 +28,10 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
     questions: (await moduleQuestions(courseModule.id)).map(publicQuestion),
   })));
 
+  const counts = new Map(decks.map((item) => [item.id, item.questions.length]));
+
   return (
+    <>
     <div className="bench-fit">
       <FlashcardDeck decks={decks} signedIn={Boolean(user)} initialDeckId={typeof deck === "string" ? deck : undefined} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
         <ul className="flex flex-wrap gap-x-column gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
@@ -45,5 +50,39 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
         </ul>
       </FlashcardDeck>
     </div>
+    {/* Server-rendered words for people who searched "Python flashcards": what the deck covers and how to use it. */}
+    <section aria-labelledby="flashcards-about" className="mt-section measure space-y-3" data-testid="flashcards-about">
+      <h2 id="flashcards-about" className="text-item font-semibold">
+        Python flashcards from real quiz questions
+      </h2>
+      <p className="text-base text-muted-foreground">
+        Every card is a question from a PyLabs lesson quiz: what a short program prints, which line has the bug, what a built-in
+        returns or which word fills a gap. There are {STATS.questions} cards in {MODULES.length} decks, one deck for each course
+        module, so you can study the topic you are working on or mix them all.
+      </p>
+      <h3 className="text-item font-semibold text-foreground">How to study with them</h3>
+      <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
+        <li>Pick a deck, read the question and answer it in your head before you flip the card.</li>
+        <li>After flipping, mark the card as one you know or one you are still learning. At the end of a round you can go through the ones you are still learning again.</li>
+        <li>No account is needed. Sign in free and the cards you are still learning go to your review list, which spaces them out over the coming days.</li>
+      </ul>
+      <h3 className="text-item font-semibold text-foreground">Decks by course</h3>
+      {COURSES.filter((course) => course.released).map((course) => (
+        <div key={course.id} className="space-y-1">
+          <p className="text-base font-medium text-foreground">{course.name}</p>
+          <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground" data-testid={`flashcards-decks-${course.id}`}>
+            {MODULES.filter((courseModule) => courseModule.course === course.id).map((courseModule) => (
+              <li key={courseModule.id}>
+                <Link href={moduleHref(course.id, courseModule.id)} className="text-link">
+                  {courseModule.title}
+                </Link>
+                : {counts.get(courseModule.id) ?? 0} cards. {courseModule.blurb}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+    </>
   );
 }

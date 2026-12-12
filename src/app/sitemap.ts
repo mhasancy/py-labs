@@ -1,19 +1,32 @@
 import type { MetadataRoute } from "next";
 import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE, getCourse, moduleForLesson } from "@/content";
-import { courseHref, finalExamHref, GUIDE_PATH, LABS_PATH } from "@/lib/course-url";
+import { courseHref, GUIDE_PATH, LABS_PATH, quizzesHref } from "@/lib/course-url";
+import { CHANGELOG } from "@/lib/version";
 import {
   pathForCheatSheet,
   pathForLesson,
   pathForLessonLab,
   pathForLessonQuiz,
   pathForModule,
-  pathForModuleExam,
   pathForModuleLab,
 } from "@/lib/routes";
 
+/**
+ * The date of the newest release note. A sitemap that says every page changed
+ * today, on every request, teaches search engines to ignore its dates; this
+ * one moves only when content ships.
+ */
+const CONTENT_UPDATED = new Date(Math.max(...CHANGELOG.map((entry) => entry.date)));
+
+/**
+ * Only indexable pages belong here. Exams under /quizzes, the leaderboard and
+ * search are noindex (src/lib/seo.ts), and listing a noindex
+ * URL sends search engines mixed signals. tests/sitemap.test.ts checks every
+ * entry against isNoIndexPath.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://pylabs.mahadi.net";
-  const lastModified = new Date();
+  const lastModified = CONTENT_UPDATED;
 
   // Static core routes
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -25,11 +38,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/reference`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/cheatsheets`, lastModified, changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/flashcards`, lastModified, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/leaderboard`, lastModified, changeFrequency: "daily", priority: 0.7 },
+    { url: `${baseUrl}/projects`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/interview-questions`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/cheatsheets/all`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}${GUIDE_PATH}`, lastModified, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/about`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/privacy`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/terms`, lastModified, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/search`, lastModified, changeFrequency: "monthly", priority: 0.5 },
   ];
 
   // Released course pages (unreleased ids are a 404)
@@ -66,20 +81,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.75,
   }));
 
+  const released = (courseId: string | undefined) => Boolean(getCourse(courseId ?? "")?.released);
+
+  // Quiz pages: each released course, its modules and every lesson with a quiz.
+  // Exams stay out (noindex).
+  const quizRoutes: MetadataRoute.Sitemap = [
+    ...COURSES.filter((course) => course.released).map((course) => quizzesHref(course.id)),
+    ...MODULES.filter((mod) => released(mod.course)).map((mod) => quizzesHref(mod.course, mod.id)),
+    ...LESSONS.filter((lesson) => lesson.quizCount > 0 && released(moduleForLesson(lesson.id)?.course)).map((lesson) =>
+      pathForLessonQuiz(lesson.id),
+    ),
+  ].map((path) => ({ url: `${baseUrl}${path}`, lastModified, changeFrequency: "monthly", priority: 0.6 }));
+
   // Lesson routes
   const lessonRoutes: MetadataRoute.Sitemap = LESSONS.map((lesson) => ({
     url: `${baseUrl}${pathForLesson(lesson.id)}`,
     lastModified,
     changeFrequency: "weekly",
     priority: 0.8,
-  }));
-
-  // Quiz routes
-  const quizRoutes: MetadataRoute.Sitemap = LESSONS.map((lesson) => ({
-    url: `${baseUrl}${pathForLessonQuiz(lesson.id)}`,
-    lastModified,
-    changeFrequency: "monthly",
-    priority: 0.6,
   }));
 
   // Cheatsheet routes
@@ -108,22 +127,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }))
   );
 
-  // Exam routes
-  const examRoutes: MetadataRoute.Sitemap = [
-    ...COURSES.filter((course) => course.released).map((course) => ({
-      url: `${baseUrl}${finalExamHref(course.id)}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.75,
-    })),
-    ...MODULES.map((mod) => ({
-      url: `${baseUrl}${pathForModuleExam(mod.id)}`,
-      lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
-  ];
-
   return [
     ...staticRoutes,
     ...courseRoutes,
@@ -135,6 +138,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...cheatsheetRoutes,
     ...referenceCategoryRoutes,
     ...referenceRoutes,
-    ...examRoutes,
   ];
 }

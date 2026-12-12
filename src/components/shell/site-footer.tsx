@@ -53,6 +53,11 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           <Column title="Look up" items={MORE_NAV} />
           <Column title="About" items={[GUIDE_NAV]}>
             <li>
+              <Link href="/about" className={FOOT_LINK} data-testid="link-footer-about">
+                About PyLabs
+              </Link>
+            </li>
+            <li>
               <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
                 Verify a certificate
               </Link>
