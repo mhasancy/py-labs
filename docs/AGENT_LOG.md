@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Cached guest pages go live on production
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-guest-cache` (PR 117)
+- **Goal:** The owner measured staging (repeat loads 20 to 60 ms, live 120 to 360 ms), did his signed-in checks and said "Checks pass, go live".
+- **Files changed:** `src/lib/guest-html-cache.ts` (switch also on for `pylabs.mahadi.net`), `tests/guest-html-cache.test.ts`, `docs/PUBLIC_PAGE_CACHING.md` (Going live).
+- **Rationale:** An explicit production host keeps local development and any other host off. The memory store is what was measured, so production uses it as is.
+- **Risks:** Each Cloudflare location and isolate keeps its own copy, so the hit rate on production may be lower than on staging. A page edited without a deploy can be up to 5 minutes old for guests.
+- **Rollback:** Remove `pylabs.mahadi.net` from `PRODUCTION_HOSTS` and deploy, or revert this commit.
+- **Evidence:** CI on PR 117; owner's staging timings in the project chat.
+
 ## 2026-12-12: Lesson list numbers and leaderboard tabs on phones
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
