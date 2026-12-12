@@ -48,3 +48,13 @@ describe("cheat sheet snippets", () => {
     }
   });
 });
+
+describe("cheat sheet row layout", () => {
+  it("does not reuse the Home row class, whose two-column grid squeezed the note and buttons on phones", async () => {
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync("src/app/cheatsheets/[course]/[module]/page.tsx", "utf8");
+    expect(page).not.toMatch(/className="sheet-row[\s"]/);
+    expect(page).toContain('className="sheet-entry grid grid-cols-1');
+    expect(readFileSync("src/app/globals.css", "utf8")).toContain(".cheatsheet-page .sheet-entry {");
+  });
+});
