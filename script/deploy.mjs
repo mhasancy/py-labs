@@ -64,11 +64,9 @@ function applyMigrations() {
   }
 }
 
-// analyze:bundle writes its report into the gitignored build output, not over the
-// committed docs/evidence snapshot: a deploy must not leave a tracked file changed,
-// or the clean-tree check above stops the next deploy.
-const BUNDLE_REPORT = ".open-next/bundle-report.json";
-for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", ["analyze:bundle", "--output", BUNDLE_REPORT], "test:worker"]) {
+// analyze:bundle writes its report into the gitignored build folder, so a deploy
+// never changes the tracked evidence file and the next deploy still starts clean.
+for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", ["analyze:bundle", "--output", ".open-next/bundle-report.json"], "test:worker"]) {
   run("pnpm", Array.isArray(task) ? task : [task]);
 }
 if (plan.phase === "before-deploy") applyMigrations();
