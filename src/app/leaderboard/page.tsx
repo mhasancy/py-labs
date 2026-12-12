@@ -8,7 +8,7 @@ import { COURSES } from "@/content";
 import {
   BOARD_DEPTH,
   LEADERBOARD_TOP,
-  boardHandles,
+  boardNames,
   boardStanding,
   closedSeasons,
   leaderboardSnapshot,
@@ -20,7 +20,6 @@ import {
 } from "@/db/queries/analytics";
 import { ALL_TIME, leaderboardHref, leaderboardView, type LeaderboardView } from "@/lib/leaderboard-view";
 import { currentUser } from "@/lib/session";
-import { UserHandle } from "@/components/user-handle";
 import { seasonLabel } from "@/lib/xp/seasons";
 
 export const metadata: Metadata = {
@@ -43,9 +42,7 @@ const utcDate = (ms: number) =>
 /** One board row, whatever the board: all-time rows also carry their activity columns. */
 type BoardRow = {
   userId: number;
-  /** The learner's @username (WI-22): boards never show full names. Null for a legacy account without one. */
-  handle: string | null;
-  /** What the podium shows: the handle with its @, or "A learner". */
+  /** The learner's public name, first name and last initial (src/lib/public-name.ts): never a username or full name. */
   name: string;
   xp: number;
   position: number;
@@ -67,20 +64,14 @@ type Board = {
 
 const releasedCourses = () => COURSES.filter((course) => course.released).map((course) => ({ id: course.id, name: course.name }));
 
-/** Podium label: the handle with its @, or a neutral word for a legacy account without one. */
-const handleLabel = (handle: string | null) => (handle ? `@${handle}` : "A learner");
-
 async function loadBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
   const board = await loadRankedBoard(view, userId, now, closedAt);
-  const handles = await boardHandles(board.rows.map((row) => row.userId));
-  return { ...board, rows: board.rows.map((row) => {
-    const handle = handles.get(row.userId) ?? null;
-    return { ...row, handle, name: handleLabel(handle) };
-  }) };
+  const names = await boardNames(board.rows.map((row) => row.userId));
+  return { ...board, rows: board.rows.map((row) => ({ ...row, name: names.get(row.userId) ?? "A learner" })) };
 }
 
 async function loadRankedBoard(view: LeaderboardView, userId: number | null, now: number, closedAt: number | undefined): Promise<Board> {
-  const mark = <T extends { userId: number }>(row: T) => ({ ...row, handle: null, name: "", isYou: row.userId === userId });
+  const mark = <T extends { userId: number }>(row: T) => ({ ...row, name: "", isYou: row.userId === userId });
 
   if (view.kind === "all-time") {
     const board = await leaderboardSnapshot(now);
@@ -333,7 +324,7 @@ export default async function LeaderboardPage({
                         {row.position}
                       </td>
                       <td className="px-4 py-2 font-medium">
-                        {row.handle ? <UserHandle username={row.handle} size="md" /> : "A learner"}
+                        {row.name}
                         {row.isYou ? (
                           <Badge tone="primary" className="ml-2">
                             You

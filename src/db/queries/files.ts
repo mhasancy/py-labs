@@ -150,7 +150,8 @@ export type PublicCodeLink = {
   fileName: string;
   fileSize: number;
   storageKey: string;
-  ownerUsername: string | null;
+  /** The owner's display name; pages show only publicName() of it, never a username. */
+  ownerName: string | null;
   createdAt: number;
 };
 
@@ -218,7 +219,7 @@ export async function revokePublicCodeLinks(fileId: number, ownerId?: number): P
 export async function getPublicCodeLink(id: string): Promise<PublicCodeLink | undefined> {
   return await rawGet<PublicCodeLink>(
     `SELECT l.id, l.file_id AS fileId, f.name AS fileName, f.size AS fileSize,
-            f.storage_key AS storageKey, u.username AS ownerUsername, l.created_at AS createdAt
+            f.storage_key AS storageKey, u.name AS ownerName, l.created_at AS createdAt
        FROM public_code_links l
        JOIN files f ON f.id = l.file_id AND f.user_id = l.user_id
        JOIN users u ON u.id = l.user_id

@@ -14,6 +14,7 @@ import { clientLabTask } from "@/lib/exercise-projection";
 import { canonicalLessonId, lessonParams, pathForLessonLab, requireLesson } from "@/lib/routes";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { currentUser } from "@/lib/session";
+import { lessonLabDescription } from "@/lib/seo-descriptions";
 import { NoteScope } from "@/components/note-scope";
 
 /** A lesson Lab page exists only for a lesson with Lab tasks in a released course. */
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!found) return { title: "Lab not found" };
   return {
     title: `${found.lesson.title} Lab`,
-    description: `Write, fix, predict and trace Python for the ${found.lesson.title} lesson in the PyLabs Lab.`,
+    description: lessonLabDescription(found.lesson.title),
   };
 }
 
@@ -103,8 +104,8 @@ export default async function LessonLabPage({ params }: { params: Params }) {
         <div className="stack-near field flex flex-wrap items-center justify-between gap-x-column gap-y-3 rounded-lg px-panel py-3" data-testid="lab-signin">
           <StaleSession />
           <p className="text-base font-semibold">
-            Sign in to use this Lab.{" "}
-            <span className="font-normal">You can read every task below; running, checking and saving them needs a free ID.</span>
+            Try every task below without an account.{" "}
+            <span className="font-normal">Your ticks stay in this browser. Sign in to keep your progress, get hints and see answers.</span>
           </p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm" variant="inverse">
