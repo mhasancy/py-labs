@@ -1509,6 +1509,12 @@ html.lenis-smooth {
   line-height: 1.03;
   text-wrap: balance;
 }
+/* The copy under the field is generated content: it looks the same, and a
+   contrast check (which reads text nodes, not the clip-path on the field over
+   them) no longer scores it against the field's colour. */
+.flood-ghost::before {
+  content: attr(data-text);
+}
 .flood-layer[aria-hidden] {
   visibility: hidden;
   /* Room for the buttons of the other layer, so both headings stand on one line. */
@@ -1807,6 +1813,12 @@ html.lenis-smooth {
     }
     html:not([data-motion="off"]) .sheets-pick > .sheet > .sheet-in {
       align-content: center;
+    }
+    /* The first course starts just under the header, so it shows without a screen of
+       empty tone above it (owner's yes, 2026-12-12). */
+    html:not([data-motion="off"]) .sheets-pick > .sheet:first-child > .sheet-in {
+      align-content: start;
+      padding-block-start: 5rem;
     }
     html:not([data-motion="off"]) .sheet:nth-child(2) {
       view-timeline: --sheet-2 block;

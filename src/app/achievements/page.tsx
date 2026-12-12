@@ -14,7 +14,7 @@ import { achievementIcon } from "@/components/achievement-icon";
 
 export const metadata: Metadata = {
   title: "Achievements",
-  description: "Track every PyLabs milestone and badge.",
+  description: "Every PyLabs badge and milestone, what each one asks of you and how far you are, for lessons, Labs, quizzes, streaks and finished courses.",
 };
 
 

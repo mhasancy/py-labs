@@ -2,15 +2,15 @@
 
 import { OnIntent } from "@/components/on-intent";
 import { MoreTrigger, ProfileTrigger, type ProfileMenuUser } from "./menu-triggers";
-import { MORE_NAV } from "./nav-items";
+import { GUIDE_NAV, MORE_NAV } from "./nav-items";
 import { useAnyNavActive } from "./nav-link";
 
 const loadMore = () => import("./menu-panels").then((module) => module.MoreMenu);
 const loadProfile = () => import("./menu-panels").then((module) => module.ProfileMenu);
 
-/** The header's "More" menu: Reference, Cheat sheets, Review, Flashcards. */
+/** The header's "More" menu: the MORE_NAV items, then the Guide. */
 export function MoreMenu() {
-  const active = useAnyNavActive(MORE_NAV);
+  const active = useAnyNavActive([...MORE_NAV, GUIDE_NAV]);
   return (
     <OnIntent load={loadMore} props={{}}>
       <MoreTrigger active={active} />

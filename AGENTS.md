@@ -161,6 +161,12 @@ The design and owner decisions are in docs/XP_SEASONS_PLAN.md; the schema, deplo
 - Before starting any work, an agent or AI first writes the list of tasks it will do, in a relevant .md (for example the MVP checklist, the session handoff or docs/AGENT_LOG.md), and updates that list after each task it finishes. Add newly found tasks as they appear.
 - Include this rule in every subagent prompt.
 
+## The guide
+
+- `/guide` is the user documentation: every feature, who can use it, where it is and how, step by step. Its entries live in `src/lib/guide/entries.ts`.
+- A change that adds or changes a page, a feature, a menu link, a limit or a button's name updates the matching entry in the same change. `tests/guide-coverage.test.ts` fails while a page route under `src/app` or a header, menu or profile link has no entry.
+- Write entries in plain words for school students, one action per step, with no em dashes. Server-enforced numbers arrive through `src/lib/guide/limits.ts`; do not type them by hand.
+
 ## Agent change log
 
 - Every agent session that changes files appends one entry to docs/AGENT_LOG.md in the same change, newest first, using its template.

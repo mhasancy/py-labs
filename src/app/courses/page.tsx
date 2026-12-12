@@ -10,8 +10,9 @@ import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 
 export const metadata: Metadata = {
-  title: "Courses",
-  description: "Every PyLabs Python course, what it builds on and how far you are.",
+  title: "Free Python courses: beginner, intermediate and advanced",
+  description:
+    "Three free Python courses in your browser: Python Foundations for beginners, Practical Python and Python in Depth, with Labs, quizzes and certificates.",
 };
 
 /**
@@ -32,7 +33,16 @@ export default async function CoursesPage() {
         ledeSize="lede"
         size="headline"
         title="Choose a course"
-        lede={<p>Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a certificate.</p>}
+        lede={
+          <p>
+            Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a certificate.
+            Want something to build? See the{" "}
+            <Link href="/projects" className="text-link" data-testid="link-courses-projects">
+              Python projects
+            </Link>
+            .
+          </p>
+        }
       />
 
       <div className="band-full sheets sheets-pick">

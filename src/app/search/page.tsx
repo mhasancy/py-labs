@@ -9,6 +9,8 @@ import { searchContent, type SearchResult } from "@/content";
 export const metadata: Metadata = {
   title: "Search",
   description: "Search PyLabs lessons, Labs, quizzes, reference entries and cheat sheets.",
+  // Matches the middleware's X-Robots-Tag (NOINDEX_PATH_PREFIXES), so the two signals agree.
+  robots: { index: false, follow: false },
 };
 
 type SearchParams = Promise<{ q?: string | string[] }>;

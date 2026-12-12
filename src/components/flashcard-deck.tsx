@@ -101,10 +101,25 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
   // Server and the hydration render use the deterministic content order; only
   // once the client is live does the deck shuffle. A random initializer would
   // run Math.random() on both sides and desync the server-rendered HTML.
-  const shuffled = useMemo(
-    () => (isClient ? shuffle(deckQuestions) : deckQuestions),
-    [isClient, deckQuestions],
+  // The shuffle keys on the card ids, not the array: a server action such as
+  // the theme switch refreshes the page and hands over new deck objects with
+  // the same cards, and that must not reshuffle the card on screen.
+  const deckSignature = useMemo(
+    () => deckQuestions.map((question) => question.id).join("\u0000"),
+    [deckQuestions],
   );
+  const shuffledIds = useMemo(
+    () => (isClient && deckSignature ? shuffle(deckSignature.split("\u0000")) : null),
+    [isClient, deckSignature],
+  );
+  const shuffled = useMemo(() => {
+    if (!shuffledIds) return deckQuestions;
+    const byId = new Map(deckQuestions.map((question) => [question.id, question]));
+    return shuffledIds.flatMap((id) => {
+      const question = byId.get(id);
+      return question ? [question] : [];
+    });
+  }, [shuffledIds, deckQuestions]);
 
   // The round (which cards are in play and how each was graded) survives a
   // reload through sessionStorage; it is read only once the client is live.

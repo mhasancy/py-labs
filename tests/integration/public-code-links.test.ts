@@ -116,9 +116,10 @@ describe("public code links", () => {
     expect(html).toContain(`/playground?link=${made.id}`);
     expect(html).toContain("Sign in to report this code");
     expect(page.metadata.robots).toEqual({ index: false, follow: false });
-    const { isNoIndexPath } = await import("@/lib/seo");
+    const { isNoIndexPath, isNoIndexUrl } = await import("@/lib/seo");
     expect(isNoIndexPath(`/p/${made.id}`)).toBe(true);
-    expect(isNoIndexPath("/playground")).toBe(true);
+    // "Open a copy" lands on /playground?link=..., which shows the owner's code.
+    expect(isNoIndexUrl("/playground", `?link=${made.id}`)).toBe(true);
 
     await session.startSession(owner.id);
     expect((await files.revokeOwnPublicLink(file.id)).ok).toBe(true);

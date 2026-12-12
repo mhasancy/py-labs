@@ -11,6 +11,7 @@ import { labTaskProgressId } from "@/lib/lab-tasks";
 import { currentUser } from "@/lib/session";
 import { labsHref, LABS_PATH, lessonLabHref, moduleHref, moduleLabHref } from "@/lib/course-url";
 import { moduleParams, requireModule } from "@/lib/routes";
+import { seoDescription } from "@/lib/lesson-seo";
 import { exerciseProgress } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { clientExercise, clientLab } from "@/lib/exercise-projection";
@@ -29,8 +30,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const courseModule = getModule(moduleId);
   if (!courseModule) return { title: "Lab not found" };
   return {
-    title: `${courseModule.title} Lab`,
-    description: `Write and check every ${courseModule.title} Lab task in PyLabs.`,
+    title: `${courseModule.title}: Python practice exercises`,
+    description: seoDescription(
+      `Practise ${courseModule.title} in Python with hands-on coding tasks that check your code as you run it. ${courseModule.blurb}`,
+    ),
   };
 }
 

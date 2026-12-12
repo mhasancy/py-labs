@@ -11,7 +11,7 @@ import {
 import { PrivacyContact } from "@/components/privacy-contact";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | PyLabs",
+  title: "Terms and Conditions",
   description:
     "PyLabs Terms of Service and Conditions: educational guidelines, code ownership, fair use, and platform safety rules.",
 };

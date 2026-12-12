@@ -2,7 +2,7 @@
 // uses the supported Edge middleware adapter; application routes remain Node runtime.
 import { NextRequest, NextResponse } from "next/server";
 import { contentSecurityPolicy, pageOrigin, webAnalyticsToken } from "@/lib/security-headers";
-import { isNoIndexPath } from "@/lib/seo";
+import { isNoIndexUrl } from "@/lib/seo";
 import { aliasRedirect } from "@/lib/canonical-host";
 import { turnstileSiteKey } from "@/lib/turnstile";
 import { SESSION_COOKIE, SESSION_RENEWED_COOKIE, sessionRenewalCookies } from "@/lib/session-cookie";
@@ -46,7 +46,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   // robots.txt disallows these paths from crawling, but a disallow alone does
   // not remove URLs from the index; an explicit noindex does.
-  if (isNoIndexPath(request.nextUrl.pathname)) {
+  if (isNoIndexUrl(request.nextUrl.pathname, request.nextUrl.search)) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   // Keep an active learner signed in: send the sign-in cookie again with a

@@ -29,10 +29,11 @@ import {
   moduleLabHref,
   quizzesHref,
 } from "@/lib/course-url";
-import { moduleParams, requireModule } from "@/lib/routes";
+import { firstLessonNumber, moduleParams, requireModule } from "@/lib/routes";
 import { passesAt80 } from "@/lib/xp/rules";
 import { NoteScope } from "@/components/note-scope";
 import { moduleNoteKey } from "@/lib/note-context";
+import { seoDescription } from "@/lib/lesson-seo";
 
 export function generateStaticParams() {
   return moduleParams();
@@ -42,7 +43,10 @@ export async function generateMetadata({ params }: { params: Promise<{ module: s
   const { module: moduleId } = await params;
   const courseModule = getModule(moduleId);
   if (!courseModule) return { title: "Module not found" };
-  return { title: courseModule.title, description: courseModule.blurb };
+  return {
+    title: `${courseModule.title}: Python lessons and practice`,
+    description: seoDescription(`${courseModule.blurb} Free lessons with worked examples, Lab tasks and a quiz for each one.`),
+  };
 }
 
 /**
@@ -100,7 +104,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
         : { href: finalExamHref(course.id), label: "Final exam" };
   const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
   // Lessons keep their line number in the whole course.
-  const firstLine = siblings.slice(0, position).reduce((total, unit) => total + unit.lessons.length, 1);
+  const firstLine = firstLessonNumber(course.id, courseModule.id);
   const facts = [
     `Module ${position + 1} of ${siblings.length}: ${lessonCount} lessons`,
     `${minutes} min of reading`,

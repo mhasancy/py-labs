@@ -8,7 +8,7 @@ import { REFERENCE, STATS } from "@/content";
 export const metadata: Metadata = {
   title: "Python reference library",
   description:
-    "A searchable reference for Python built-ins and common methods, with runnable examples.",
+    "A free Python reference: every built-in function and the methods of str, list, dict, set, tuple and files, each with syntax and an example you can run.",
 };
 
 const byLetter = new Map<string, (typeof REFERENCE)[number]["entries"]>();

@@ -162,6 +162,7 @@ Every action request pays the session lookup again (1 q, about 1 R, possibly the
 | `submitQuiz` | Signed in, Submit | account limit, issued attempt 1 R, question snapshot read (one seek per question on this branch, E about 10 to 30 R; P 784 R with the old JOIN), one batch: quiz attempt (P 50 R, 17 W), ledger awards (P 66 R, 14 W each), finalize, missed questions into review; stored result 2 R; lesson completion when a lesson quiz passes; badge check: about 12 to 18 q, 200 to 300 R, 40 to 60 W | Revalidates 8 paths; the current quiz page re-renders |
 | `submitExercise` | Signed in, Lab submit | account limit + practice attempt (P 30 R, 8 W) + exercise record (P 27 R, 4 W) + badge check on first solve + this exercise's record (`progressFor`, 2 q, about 2 R): about 6 q, 65 R, 15 W | - |
 | `checkLabTrace` | Signed in | account limit + exercise record + badge check on first solve: about 4 q, 30 R, 7 W | - |
+| `checkLabTaskAsGuest`, `checkLabTraceAsGuest` | Guest, Lab check | per-connection limit only (about 1 q, 1 R, 3 W); no learning write | - |
 | `revealExerciseHint`, `revealExerciseSolution` | Signed in, click | account limit + record upsert (P 27 R, 2 to 3 W): 2 q, about 28 R, 6 W | - |
 | `revealLessonSecret` | Signed in, click (guests get a message, no request) | account limit: 1 q, 1 R, 3 W | - |
 | `revealFlashcardAnswer` | Guest or signed in, each card flip | Guest: IP limit 1 q (1 R, 3 W). Signed in: IP + account limits, 2 q (2 R, 6 W). | - |

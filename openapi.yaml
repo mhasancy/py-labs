@@ -1899,6 +1899,18 @@ x-next-server-actions:
   inputSchema:
     $ref: '#/components/schemas/TraceSubmission'
 - module: src/app/actions/learn.ts
+  name: checkLabTaskAsGuest
+  arguments: ({lessonId,code,reportedOutput?,prediction?})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: No account; per-connection rate limit; saves nothing. See docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: checkLabTraceAsGuest
+  arguments: ({taskId,cells})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: No account; per-connection rate limit; saves nothing. See docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/TraceSubmission'
+- module: src/app/actions/learn.ts
   name: startLabArrange
   arguments: (taskId)
   transport: Next.js Server Action; no stable REST URL
