@@ -329,8 +329,20 @@ export type LessonActivity =
   | MythActivity
   | DiagramActivity;
 
+/** A reference entry the lesson names, shown as a tappable term (script/content/glossary.mjs). */
+export type GlossaryTerm = {
+  id: string;
+  name: string;
+  /** The entry's one-line summary. */
+  summary: string;
+  href: string;
+  /** True when a term button for it sits in the concept text; false entries are listed after the notes. */
+  inText: boolean;
+};
+
 export type EnrichedContent = {
   concept_html: string;
+  glossary?: GlossaryTerm[];
   activities?: LessonActivity[];
   syntax_reference?: string;
   worked_examples: EnrichedWorkedExample[];
