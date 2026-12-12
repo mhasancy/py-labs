@@ -145,7 +145,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-primary-text">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Python
-            </span>
+            </span>{" "}
             <span className="rounded-sm border border-primary-border bg-card px-1.5 py-0.5 font-mono text-xs text-primary-text">
               {activity.python.split("\n").length} {activity.python.split("\n").length === 1 ? "line" : "lines"}
             </span>

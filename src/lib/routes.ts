@@ -127,6 +127,18 @@ export function requireLesson(
   return { course, courseModule, lesson };
 }
 
+/**
+ * Where a lesson sits in its own course: the module number counts only that
+ * course's modules, the way the course page numbers them, and the lesson
+ * number counts the module's lessons. The first three modules of a course with
+ * no prerequisite read as beginner friendly.
+ */
+export function lessonPosition(course: Course, courseModule: Module, lessonId: string) {
+  const moduleNumber = courseModules(course.id).findIndex((item) => item.id === courseModule.id) + 1;
+  const lessonNumber = courseModule.lessons.findIndex((item) => item.id === lessonId) + 1;
+  return { moduleNumber, lessonNumber, beginner: course.prerequisite === null && moduleNumber <= 3 };
+}
+
 /** Static params for every module, as nested course and module segments. */
 export function moduleParams(filter: (courseModule: Module, course: Course) => boolean = () => true) {
   return COURSES.flatMap((course) =>

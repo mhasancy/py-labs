@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Lesson header and wording fixes (local)
+
+Run on the branch `fix/lesson-ui-wording` in a cloud container (Node 24.24.0, pnpm 12.22.0).
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/lesson-body.test.tsx tests/routes.test.ts` | Pass: 2 files, 49 tests, including the new position and wording tests |
+| `pnpm cf:types:check`, `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | Pass: 145 files, 1,558 tests; statements 83.16%, branches 77.46% |
+| `pnpm test:security` | Pass: 31 files, 547 tests |
+| `pnpm verify` | Pass |
+
+Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests, `pnpm audit:deps` and the pinned secret scanner.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
