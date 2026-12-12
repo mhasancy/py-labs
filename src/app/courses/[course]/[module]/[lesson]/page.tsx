@@ -11,12 +11,12 @@ import { LessonBody } from "@/components/lesson/lesson-body";
 import { LessonOutro } from "@/components/lesson-outro";
 import { Pointer } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
-import { MODULES, getLesson, loadLesson, nextLesson, previousLesson, getCheatSheet } from "@/content";
+import { getLesson, loadLesson, nextLesson, previousLesson, getCheatSheet } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressFor } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { cheatSheetHref, courseHref, finalExamHref, lessonHref, lessonPages, moduleHref } from "@/lib/course-url";
-import { canonicalLessonId, lessonParams, pathForLesson, requireLesson } from "@/lib/routes";
+import { canonicalLessonId, lessonParams, lessonPosition, pathForLesson, requireLesson } from "@/lib/routes";
 import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 
@@ -62,9 +62,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
 
-  const moduleNumber = MODULES.findIndex((m) => m.id === courseModule.id) + 1;
-  const lessonNumber = courseModule.lessons.findIndex((l) => l.id === lesson.id) + 1;
-  const summary = lessonSummary(lesson, { moduleNumber, lessonNumber });
+  const summary = lessonSummary(lesson, lessonPosition(course, courseModule, lesson.id));
   const labTasks = lesson.labIndex && course.released ? lesson.labIndex.length : 0;
   // Where to go next (completion, quiz, Lab), then searches and references.
   const outro = (
