@@ -104,8 +104,8 @@ export default async function LessonLabPage({ params }: { params: Params }) {
         <div className="stack-near field flex flex-wrap items-center justify-between gap-x-column gap-y-3 rounded-lg px-panel py-3" data-testid="lab-signin">
           <StaleSession />
           <p className="text-base font-semibold">
-            Sign in to use this Lab.{" "}
-            <span className="font-normal">You can read every task below; running, checking and saving them needs a free ID.</span>
+            Try every task below without an account.{" "}
+            <span className="font-normal">Your ticks stay in this browser. Sign in to keep your progress, get hints and see answers.</span>
           </p>
           <div className="flex flex-wrap gap-2">
             <ButtonLink href={`/signin?next=${encodeURIComponent(here)}`} size="sm" variant="inverse">

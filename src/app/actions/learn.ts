@@ -11,7 +11,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { recordLessonProgress } from "@/lib/lesson-completion";
-import { AssessmentError, recordPractice, finalizeReview, queueFlashcardReview } from "@/lib/assessment";
+import { AssessmentError, practiceSubmissionSchema, recordPractice, finalizeReview, queueFlashcardReview } from "@/lib/assessment";
 import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
 import type { AssessmentResult, ReviewResult } from "@/lib/assessment-contract";
 import { answerText } from "@/lib/quiz-kinds";
@@ -229,6 +229,37 @@ export async function checkLabTrace(input: unknown): Promise<ActionResult<{ pass
   return { ok: true, data: { passed: wrong.length === 0, wrong, status: practice.status, newAchievements } };
 }
 
+
+/* ------------------------------------------------------ guest Lab checks */
+
+const GUEST_BUSY = "Too many checks from this connection. Please wait a little, or sign in.";
+
+/**
+ * A visitor without an account checks a Lab code task. The verdict is the same
+ * one a signed-in learner gets (output, a refactor rule, a prediction), but
+ * nothing is stored: the browser keeps the visitor's ticks. Never returns the
+ * expected answer.
+ */
+export async function checkLabTaskAsGuest(input: unknown): Promise<ActionResult<{ passed: boolean; verdict?: { ok: boolean; message: string } }>> {
+  if (!await enforceRateLimit("guestPractice")) return { ok: false, message: GUEST_BUSY };
+  const parsed = practiceSubmissionSchema.safeParse(input);
+  const exercise = parsed.success && parseLabTaskId(parsed.data.lessonId) ? await findExercise(parsed.data.lessonId) : undefined;
+  if (!parsed.success || !isLabTask(exercise) || exercise.kind === "trace") return { ok: false, message: "Unknown Lab task." };
+  const passed = practicePassed(exercise, { code: parsed.data.code, reportedOutput: parsed.data.reportedOutput, prediction: parsed.data.prediction });
+  const verdict = passed ? undefined : labVerdict(exercise.kind, exercise.rule);
+  return { ok: true, data: { passed, ...(verdict ? { verdict } : {}) } };
+}
+
+/** A visitor without an account checks a "Trace it" table. Nothing is stored. */
+export async function checkLabTraceAsGuest(input: unknown): Promise<ActionResult<{ passed: boolean; wrong: [number, number][] }>> {
+  if (!await enforceRateLimit("guestPractice")) return { ok: false, message: GUEST_BUSY };
+  const parsed = traceSubmissionSchema.safeParse(input);
+  const ids = parsed.success ? parseLabTaskId(parsed.data.taskId) : undefined;
+  const task = parsed.success && ids ? await findExercise(parsed.data.taskId) : undefined;
+  if (!parsed.success || !ids || !isLabTask(task) || !task.trace) return { ok: false, message: "Unknown trace task." };
+  const wrong = traceMistakes(task.trace.rows, parsed.data.cells);
+  return { ok: true, data: { passed: wrong.length === 0, wrong } };
+}
 
 /* ------------------------------------------------------- stuck help (WI-21) */
 

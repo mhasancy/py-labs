@@ -669,10 +669,10 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       return inspect(await LessonLabPage({ params: Promise.resolve(await lessonSegments(lessonId)) }));
     };
 
-    it("shows a guest the tasks behind a sign-in card, with no answers in the props", async () => {
+    it("lets a guest try the tasks, offers sign-in for progress, and puts no answers in the props", async () => {
       asGuest();
       const tree = await render("lists");
-      expect(tree.text).toContain("Sign in to use this Lab");
+      expect(tree.text).toContain("Try every task below without an account.");
       const lab = find(tree, "tasks", "signedIn") as { tasks: Record<string, unknown>[]; signedIn: boolean };
       expect(lab.signedIn).toBe(false);
       expect(lab.tasks.map((task) => task.kind)).toEqual(["predict", "write", "complete", "fix", "trace", "refactor", "challenge"]);

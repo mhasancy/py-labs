@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences" | "aiHints" | "notesExport" | "publiclinks" | "classes";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences" | "aiHints" | "notesExport" | "publiclinks" | "classes" | "guestPractice";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -38,6 +38,9 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   publiclinks: { ip: 600, account: 600, windowMs: 3_600_000 },
   // Class codes (WI-9b): exact D1 counts, so a learner cannot guess codes in bulk.
   classes: { ip: 120, account: 30, windowMs: 3_600_000 },
+  // Guest Lab checks (no account, nothing saved). Per IP only: enough for a
+  // classroom sharing one address, small enough to bound bulk answer probing.
+  guestPractice: { ip: 1200, account: 1200, windowMs: 3_600_000 },
 };
 function keyFor(identifier: string, prefix: string): string {
   const secret = process.env.RATE_LIMIT_SECRET;
