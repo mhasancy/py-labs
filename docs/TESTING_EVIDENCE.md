@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-16 review count in the header (feat/review-due-link, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/review-due-count.test.ts tests/review-due-link.test.tsx` | 2 files, 9 tests passed (includes the query plan using `review_due_idx`) |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | First run failed `tests/ui-rules.test.ts` (`px-2.5` off the space scale in the new link); 147 files, 1,563 tests passed after the fix |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.38%, functions 90.9%, branches 77.46%, statements 83.2% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed (130 client component graphs) |
+
+Not run here: the new e2e test, axe, `pnpm audit:ui` at 1366x610 and 390x844 (no local browser; CI runs e2e and axe on the PR).
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
