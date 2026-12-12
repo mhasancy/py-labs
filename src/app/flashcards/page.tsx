@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 const KEYS: { keys: string[]; does: string }[] = [
   { keys: ["Space", "Enter"], does: "Flip the focused card" },
   { keys: ["←", "→"], does: "Previous or next card" },
+  { keys: ["1"], does: "Still learning, after flipping" },
+  { keys: ["2"], does: "Know it, after flipping" },
 ];
 
 export default async function FlashcardsPage() {

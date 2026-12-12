@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: WI-15 flashcards that remember
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/flashcards-remember`.
+- **Goal:** Owner asked for the v5 improvement guide items; WI-15 adds Know it and Still learning to flashcards, with still-learning cards queued for spaced review.
+- **Task list:** pure pile helpers (done), grade action and review queue write (done), deck buttons, keys and round summary (done), API catalog entries (done), tests (done), records and PR (done).
+- **Files changed:** `src/lib/flashcard-piles.ts` (new), `src/lib/assessment.ts` (`queueFlashcardReview`), `src/app/actions/learn.ts` (`gradeFlashcard`), `src/components/flashcard-deck.tsx`, `src/app/flashcards/page.tsx` (keys 1 and 2), `openapi.yaml`, `docs/API_REFERENCE.md`, `tests/flashcard-piles.test.ts`, `tests/flashcard-grade-action.test.ts`.
+- **Rationale:** the round lives in `sessionStorage` per deck, so guests keep it for the tab and nothing extra goes to the server; only Still learning writes, one UPSERT on the existing `review_items` key that puts the card back to box 0 and due now. Know it writes nothing, so a learner cannot promote a card without answering it in review. No new table or migration.
+- **Risks:** a learner who presses Still learning on many cards fills their review list; that is the intended effect. A card whose lesson has no quiz revision cannot be queued and reports Unknown card.
+- **Rollback:** revert the PR. Rows already queued stay in `review_items` as ordinary review cards.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-15 addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.
