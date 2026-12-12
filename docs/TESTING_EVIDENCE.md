@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 WI-18 search finds Labs and quizzes (feat/search-labs-quizzes, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | 420 Lab tasks written to `search-labs.json` |
+| `pnpm test tests/security/search-no-answers.test.ts` | First three runs failed while the test was being written (it flagged prompts that quote their own output and identifiers that the public lesson pages also show; the check now exempts only text a learner already sees). Final run: 4 tests passed |
+| `pnpm test tests/search-labs-quizzes.test.ts` | 3 tests passed |
+| `pnpm typecheck` | Passed (app and worker configs) |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,561 tests passed |
+| `pnpm test:security` | 32 files, 549 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.32%, functions 90.84%, branches 77.45%, statements 83.14% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed (129 client component graphs do not bundle the curriculum) |
+
+Not run here: the new e2e test and axe (CI runs them on the PR).
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

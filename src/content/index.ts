@@ -5,7 +5,7 @@
  */
 import bundle from "./bundle.json";
 import { LESSON_LOADERS } from "./lesson-loaders";
-import { cheatSheetHref, lessonHref } from "../lib/course-url";
+import { cheatSheetHref, lessonHref, lessonLabHref, lessonQuizHref } from "../lib/course-url";
 import type {
   CheatSheet,
   Course,
@@ -185,7 +185,7 @@ export function sampleQuestions(pool: QuizQuestion[], count: number): QuizQuesti
 /* ---------------------------------------------------------------- search */
 
 type SearchDoc = {
-  kind: "lesson" | "reference" | "cheatsheet";
+  kind: "lesson" | "lab" | "quiz" | "reference" | "cheatsheet";
   id: string;
   href: string;
   title: string;
@@ -220,11 +220,51 @@ function excerpt(text: string, at: number): string {
 
 let searchDocs: Promise<SearchDoc[]> | undefined;
 
-/** Lesson text comes from a prebuilt index loaded only when someone searches. */
-function getSearchDocs(): Promise<SearchDoc[]> {
+/** A lesson whose course is released, so its Lab and quiz pages exist. */
+function releasedModuleOf(lessonId: string): Module | undefined {
+  const courseModule = moduleOfLesson.get(lessonId);
+  return courseModule && courseById.get(courseModule.course)?.released ? courseModule : undefined;
+}
+
+/**
+ * Lesson text and Lab prompts come from prebuilt indexes loaded only when
+ * someone searches. Lab documents carry a task's title and prompt; quiz
+ * documents carry the lesson's title and summary. Neither carries a question,
+ * an answer, an explanation, a solution, an expected output or a test (WI-18).
+ */
+export function getSearchDocs(): Promise<SearchDoc[]> {
   searchDocs ??= (async () => {
-    const lessons = (await import("./search-lessons.json")).default as unknown as { id: string; title: string; subtitle: string; text: string }[];
+    const [lessons, labs] = await Promise.all([
+      import("./search-lessons.json").then((m) => m.default as unknown as { id: string; title: string; subtitle: string; text: string }[]),
+      import("./search-labs.json").then((m) => m.default as unknown as { lessonId: string; n: number; title: string; text: string }[]),
+    ]);
     return [
+      ...labs.flatMap(({ lessonId, n, title, text }) => {
+        const courseModule = releasedModuleOf(lessonId);
+        const lesson = lessonById.get(lessonId);
+        if (!courseModule || !lesson) return [];
+        return [{
+          kind: "lab" as const,
+          id: `${lessonId}-${n}`,
+          href: `${lessonLabHref(courseModule.course, courseModule.id, lessonId)}#lab-task-${n}`,
+          title,
+          subtitle: `Lab: ${lesson.title}`,
+          ...searchable(title, [text]),
+        }];
+      }),
+      ...LESSONS.flatMap((lesson) => {
+        const courseModule = releasedModuleOf(lesson.id);
+        if (!courseModule || !lesson.quizCount) return [];
+        const title = `Quiz: ${lesson.title}`;
+        return [{
+          kind: "quiz" as const,
+          id: lesson.id,
+          href: lessonQuizHref(courseModule.course, courseModule.id, lesson.id),
+          title,
+          subtitle: `${lesson.quizCount} questions, ${courseModule.title}`,
+          ...searchable(title, [lesson.summary]),
+        }];
+      }),
       ...lessons.map(({ id, title, subtitle, text }) => ({
         kind: "lesson" as const,
         id,
@@ -264,7 +304,7 @@ function getSearchDocs(): Promise<SearchDoc[]> {
 }
 
 /**
- * Lessons, reference entries and cheat sheets containing every query term,
+ * Lessons, Lab tasks, lesson quizzes, reference entries and cheat sheets containing every query term,
  * best first: title and whole-phrase matches outrank scattered term hits.
  */
 export async function searchContent(query: string, limit = 24): Promise<SearchResult[]> {
