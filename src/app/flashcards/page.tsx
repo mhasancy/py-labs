@@ -60,13 +60,13 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
         returns or which word fills a gap. There are {STATS.questions} cards in {MODULES.length} decks, one deck for each course
         module, so you can study the topic you are working on or mix them all.
       </p>
-      <h3 className="text-base font-semibold text-foreground">How to study with them</h3>
+      <h3 className="text-item font-semibold text-foreground">How to study with them</h3>
       <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
         <li>Pick a deck, read the question and answer it in your head before you flip the card.</li>
         <li>After flipping, mark the card as one you know or one you are still learning. At the end of a round you can go through the ones you are still learning again.</li>
         <li>No account is needed. Sign in free and the cards you are still learning go to your review list, which spaces them out over the coming days.</li>
       </ul>
-      <h3 className="text-base font-semibold text-foreground">Decks by course</h3>
+      <h3 className="text-item font-semibold text-foreground">Decks by course</h3>
       {COURSES.filter((course) => course.released).map((course) => (
         <div key={course.id} className="space-y-1">
           <p className="text-base font-medium text-foreground">{course.name}</p>
