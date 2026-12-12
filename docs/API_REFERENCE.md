@@ -125,6 +125,9 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `viewLesson` | `(lessonId)` |
 | `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
 | `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice |
+| `startLabArrange` | `(taskId)`: signed in; for a write, complete, fix, refactor or challenge Lab task whose written hints were all revealed, returns the solution's non-empty lines in a seeded shuffle that is never the solved order, with ids `l0`, `l1`, ..., and `total` lines; `lines` is `null` for a solution under 3 or over 15 lines; saves nothing |
+| `checkLabOrder` | `({taskId,order})`: signed in, hints used up; checks the shown ids in the learner's order (repeated lines are interchangeable) and returns `{correct,firstWrong}`, plus `code` for the editor only when right; saves nothing, no XP |
+| `revealLabSolutionLines` | `({taskId,count})`: signed in; records a solution reveal exactly like `revealExerciseSolution`, then returns the solution up to its `count`th non-empty line with `shown` and `total`; no XP change |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |

@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: When Lab hints run out, arrange the lines, then reveal one line at a time (WI-21)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/arrange-lines` (stacked on `feat/free-ai-hints`, so the AI hint comes before arranging).
+- **Goal:** Guide v6 WI-21: after the last written hint on a write, complete, fix, refactor or challenge Lab task, offer "Arrange the lines" before any solution, then "Show the next line" and "Show all" in place of the whole solution at once.
+- **Task list:** shared line-ordering control moved out of the quiz with quizzes unchanged (done), pure shuffle, check and reveal rules (done), three server actions with the hint gate (done), "Still stuck?" panel in the exercise card (done), unit, action, render and e2e tests (done), API catalog and engine docs (done), record checks (done).
+- **Files changed:** new `src/lib/lab-arrange.ts`, `src/components/order-lines.tsx`, `src/components/lab/stuck-help.tsx`; `src/lib/lab-tasks.ts` (`ARRANGE_KINDS`, `offersArrange`); `src/components/quiz-answer.tsx` (uses the shared control); `src/app/actions/learn.ts` (`startLabArrange`, `checkLabOrder`, `revealLabSolutionLines`); `src/components/code.tsx` (`stuckHelp` prop; whole "Show solution" only after a pass for these kinds); `src/components/lab/lesson-lab.tsx`; `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/CONTENT_AND_LEARNING_ENGINE.md`; new `tests/lab-arrange.test.ts`, `tests/stuck-help-render.test.tsx`; `tests/e2e/practice.spec.ts`; this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** the client never holds the solved order before it is earned: lines arrive shuffled with ids only after the server sees every written hint recorded, and a check returns just the first wrong position, or the code when right. The shuffle is seeded by task id, so it is stable, and it is rotated when repeated lines would make it read like the solution. Arranging is practice and saves nothing; a line reveal is recorded exactly like "Show solution", so a later pass stays "solution revealed". No XP change anywhere. 264 of the 300 eligible tasks arrange; 10 shorter than 3 lines and 26 longer than 15 go straight to the line reveal, as the guide's step 5 says.
+- **Risks:** a learner who arranges the lines and runs them passes as solved practice, since arranging is not counted as a reveal; that matches the guide (only the line reveal counts) and earns no XP. Lesson exercises and module drills keep the plain "Show solution"; the guide limits this step to Lab task kinds.
+- **Rollback:** revert the branch; no migration and no stored data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 arrange the lines entry.
+
 ## 2026-12-12: Free, capped AI hints in the Lab with Workers AI (WI-14)
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/free-ai-hints` (stacked on `feat/error-help`, which supplies the error kind).
