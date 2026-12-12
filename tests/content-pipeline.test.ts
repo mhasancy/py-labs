@@ -114,6 +114,25 @@ describe("content pipeline rules", () => {
     );
   });
 
+  it("lists the lessons whose code uses an entry, links its first mention, and fails on a broken reference link", () => {
+    const lesson = (concept: string) => ({
+      "lessons/intro.json": {
+        id: "intro",
+        title: "Intro",
+        summary: "Start here",
+        minutes: 5,
+        enriched_content: { concept_explanation: concept, worked_examples: [{ title: "One", code: "print(1)" }] },
+      },
+    });
+    const { files } = buildContent(fixture(lesson("Use `print()`, then `print(2)`.")));
+    const bundle = JSON.parse(files.get("bundle.json")!);
+    expect(bundle.reference[0].entries[0].usedIn).toEqual([{ lessonId: "intro", title: "Intro" }]);
+    expect(JSON.parse(files.get("lessons/intro.json")!).enriched.concept_html).toBe(
+      '<p>Use <a href="/reference/builtin/print" class="reference-link"><code>print()</code></a>, then <code>print(2)</code>.</p>\n',
+    );
+    expect(() => buildContent(fixture(lesson('See <a href="/reference/builtin/nope">nope</a>.')))).toThrow("Reference links to no entry");
+  });
+
   it.each([
     ["a duplicate course id", { "courses.json": { courses: [
       { id: "py", prerequisite: null },

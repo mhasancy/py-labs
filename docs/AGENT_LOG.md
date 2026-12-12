@@ -23,6 +23,18 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Connect the reference to lessons and cheat sheets (WI-26)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/reference-links` (stacked on `feat/cheatsheets-complete`).
+- **Goal:** Owner asked to build every item of the improvement guide v6; WI-26 lists the lessons that use each reference entry and links reference names in lesson text and cheat sheet notes.
+- **Task list:** matcher and index (done), lessons that use each entry in the bundle and on the entry page (done), first inline-code mention linked per section in lesson text and cheat sheet notes (done), build fails on a broken reference link (done), unit, pipeline and e2e tests (done), records (done).
+- **Files changed:** `script/content/reference-links.mjs` (new), `script/content/build.mjs`, `src/content/*` (regenerated), `src/content/types.ts` (`usedIn`), `src/app/reference/[category]/[id]/page.tsx`, `docs/CONTENT_AND_LEARNING_ENGINE.md`, tests (`reference-links`, `content-pipeline`, e2e in `learning.spec.ts`).
+- **Rationale:** links are added at build time so pages do no matching. Shared or generic method names (`count`, `pop`, `close`, `get`, `join`) link only with evidence of the type, because a wrong link teaches the wrong method; bare words (`str`, `count`) never link. Cheat sheet notes had no inline code, so plain call forms in a note (`sum()`) become linked code.
+- **Risks:** a method called on a function parameter is not counted when the name needs evidence, so some lessons are missing from `usedIn`; 90 of 171 entries list at least one lesson. The e2e step was not run in a browser here.
+- **Rollback:** revert the PR and rerun `pnpm content`; no migration or stored data is involved.
+- **Follow-up (combined with glossary terms):** with WI-3a's term buttons, `range()` in the for loop lesson became a link inside a term button, whose press opens the term and swallowed the link (invalid HTML too; the e2e test failed on the combined branch). `linkInlineCode` now leaves code inside a term button alone and links the next mention in the section (`tests/reference-links.test.ts`). The pipeline and e2e checks accept any `range(...)` call form, since the linked mention can be `range(stop)`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-26 addendum.
+
 ## 2026-12-12: Finish and upgrade the cheat sheets (WI-17)
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/cheatsheets-complete`.

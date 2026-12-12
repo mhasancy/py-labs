@@ -388,6 +388,21 @@ test("the reference can be browsed from group to entry", async ({ page }) => {
   await expect(page.getByText("abs(num)", { exact: true })).toBeVisible();
 });
 
+test("a lesson links range() to its reference entry, and the entry lists the lesson", async ({ page }) => {
+  await page.goto(pagesOf("for-loop").read);
+  // The concept text sits under Notes when the lesson opens with activities.
+  const notes = page.getByTestId("concept-notes");
+  if (await notes.count()) await notes.locator("summary").click();
+  const link = page.locator('a.reference-link[href="/reference/builtin/builtin-range"]').first();
+  // Any call form: with glossary term buttons the first `range()` is a term, and a later mention links.
+  await expect(link).toHaveText(/^range\(.*\)$/);
+  await link.click();
+  await expect(page).toHaveURL(/\/reference\/builtin\/builtin-range$/);
+  const usedIn = page.getByTestId("reference-used-in");
+  await expect(usedIn.getByRole("heading", { name: "Used in these lessons" })).toBeVisible();
+  await expect(usedIn.getByRole("link", { name: "Definite Iteration & for Loops" })).toHaveAttribute("href", pagesOf("for-loop").read);
+});
+
 test("a module cheat sheet lists its sections", async ({ page }) => {
   await page.goto("/cheatsheets");
   await expect(
