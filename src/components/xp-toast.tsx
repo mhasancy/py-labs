@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "@/components/link";
 import { TrendingUp, X } from "lucide-react";
 import { levelProgress } from "@/lib/xp/levels";
+import { ACHIEVEMENTS } from "@/lib/achievements";
+import { achievementIcon } from "@/components/achievement-icon";
+import { CheckDraw } from "@/components/motion";
 
 /**
  * XP moments (XP_SEASONS_PLAN.md X5, REDESIGN_PLAN XP row): a short "+N XP"
@@ -17,17 +20,24 @@ import { levelProgress } from "@/lib/xp/levels";
  * pill counts each award once). The nav pill detects a level crossing from
  * same-tab awards only and calls `emitLevelUp`; the moment therefore shows in
  * the tab that earned it, never in every open tab.
+ *
+ * Badge moments (improvement guide WI-2a): `emitBadgeEarned` shows a card for
+ * each badge a learning action just inserted (the action returns the codes),
+ * in this tab only. Badges never pay XP; the card is display only.
  */
 
 export type XpToastEvent = { id: string; amount: number; reason: string };
 export type LevelUpEvent = { id: string; level: number; xp: number };
+export type BadgeEvent = { id: string; code: string; title: string; icon: string };
 
 const XP_TOAST_EVENT_NAME = "pylabs_xp_toast_event";
 const LEVEL_UP_EVENT_NAME = "pylabs_level_up_event";
+const BADGE_EVENT_NAME = "pylabs_badge_event";
 export const XP_CHANNEL = "pylabs_xp";
 
 const TOAST_MS = 3000;
 const LEVEL_UP_MS = 6000;
+const BADGE_MS = 6000;
 const MAX_TOASTS = 3;
 
 /** This tab's id on the channel; a module value, so every island in the tab shares it. */
@@ -79,9 +89,25 @@ export function emitLevelUp(level: number, xp: number) {
   window.dispatchEvent(new CustomEvent<LevelUpEvent>(LEVEL_UP_EVENT_NAME, { detail: { id: eventId(), level, xp } }));
 }
 
+/**
+ * Shows the badge-earned moment in this tab for each code a learning action
+ * returned. Unknown codes are ignored, so a stale client never shows a blank card.
+ */
+export function emitBadgeEarned(codes: readonly string[] | undefined) {
+  if (typeof window === "undefined" || !codes?.length) return;
+  for (const code of new Set(codes)) {
+    const badge = ACHIEVEMENTS.find((achievement) => achievement.code === code);
+    if (!badge) continue;
+    window.dispatchEvent(new CustomEvent<BadgeEvent>(BADGE_EVENT_NAME, {
+      detail: { id: eventId(), code: badge.code, title: badge.title, icon: badge.icon },
+    }));
+  }
+}
+
 export function XpToastContainer() {
   const [toasts, setToasts] = useState<XpToastEvent[]>([]);
   const [levelUp, setLevelUp] = useState<LevelUpEvent | null>(null);
+  const [badges, setBadges] = useState<BadgeEvent[]>([]);
 
   useEffect(() => {
     const timers = new Set<number>();
@@ -104,11 +130,19 @@ export function XpToastContainer() {
       setLevelUp(next);
       later(() => setLevelUp((shown) => (shown?.id === next.id ? null : shown)), LEVEL_UP_MS);
     };
+    const onBadge = (event: Event) => {
+      const badge = (event as CustomEvent<BadgeEvent>).detail;
+      if (!badge) return;
+      setBadges((list) => [...list.filter((item) => item.code !== badge.code), badge].slice(-MAX_TOASTS));
+      later(() => setBadges((list) => list.filter((item) => item.id !== badge.id)), BADGE_MS);
+    };
     window.addEventListener(XP_TOAST_EVENT_NAME, onToast);
     window.addEventListener(LEVEL_UP_EVENT_NAME, onLevelUp);
+    window.addEventListener(BADGE_EVENT_NAME, onBadge);
     return () => {
       window.removeEventListener(XP_TOAST_EVENT_NAME, onToast);
       window.removeEventListener(LEVEL_UP_EVENT_NAME, onLevelUp);
+      window.removeEventListener(BADGE_EVENT_NAME, onBadge);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
   }, []);
@@ -117,6 +151,9 @@ export function XpToastContainer() {
   return (
     <div className="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
       {levelUp ? <LevelUpCard event={levelUp} onClose={() => setLevelUp(null)} /> : null}
+      {badges.map((badge) => (
+        <BadgeCard key={badge.id} event={badge} onClose={() => setBadges((list) => list.filter((item) => item.id !== badge.id))} />
+      ))}
       {toasts.map((toast) => (
         <div
           key={toast.id}
@@ -167,6 +204,44 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
           <TrendingUp size={14} aria-hidden="true" /> See your level
         </Link>
       </div>
+    </div>
+  );
+}
+
+function BadgeCard({ event, onClose }: { event: BadgeEvent; onClose: () => void }) {
+  const Icon = achievementIcon(event.icon);
+  // The tick draws once the card is on screen; under reduced motion it lands drawn.
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setDrawn(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div
+      data-testid="badge-earned"
+      data-badge={event.code}
+      className="pop-in field pointer-events-auto flex w-72 max-w-full items-start gap-3 rounded-md px-4 py-3 shadow-card"
+    >
+      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground" aria-hidden="true">
+        <Icon size={19} />
+        <CheckDraw checked={drawn} className="absolute -right-1 -bottom-1 size-4 rounded-full bg-success-subtle text-success-text" />
+      </span>
+      <div className="min-w-0 flex-1 text-base">
+        <p className="text-foreground">
+          Badge earned: <span className="font-semibold">{event.title}</span>.
+        </p>
+        <Link href="/achievements" className="font-medium text-link text-primary-text">
+          See all your badges.
+        </Link>
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        className="press -mr-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
+        aria-label="Dismiss badge"
+      >
+        <X size={15} aria-hidden="true" />
+      </button>
     </div>
   );
 }

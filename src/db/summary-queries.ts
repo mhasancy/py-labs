@@ -1,5 +1,5 @@
 import "server-only";
-import { rawAll, rawGet } from "@/db/client";
+import { rawAll, rawGet, rawReadGet } from "@/db/client";
 
 const DAY_MS = 86_400_000;
 const utcDay = (stamp: number): string => new Date(stamp).toISOString().slice(0, 10);
@@ -40,14 +40,14 @@ export async function getActivityDayCounts(userId: number, days = 119, nowMs = D
     WHERE user_id=? AND day>=? AND day<=? ORDER BY day`, userId, utcDay(nowMs - (bounded - 1) * DAY_MS), utcDay(nowMs));
 }
 
+const DAILY_GOAL_SQL = `SELECT lessons+practice_completions+quizzes AS count
+    FROM user_daily_activity WHERE user_id=? AND day=?`;
+
 export async function getDailyGoalCount(userId: number, nowMs = Date.now()): Promise<number> {
-  return (await rawGet<{ count: number }>(`SELECT lessons+practice_completions+quizzes AS count
-    FROM user_daily_activity WHERE user_id=? AND day=?`, userId, utcDay(nowMs)))?.count ?? 0;
+  return (await rawGet<{ count: number }>(DAILY_GOAL_SQL, userId, utcDay(nowMs)))?.count ?? 0;
 }
 
-/** Walk only the consecutive indexed day chain; never inspect attempt history. */
-export async function getCurrentStreak(userId: number, nowMs = Date.now()): Promise<number> {
-  const result = await rawGet<{ count: number }>(`WITH RECURSIVE consecutive(day,n) AS (
+const STREAK_SQL = `WITH RECURSIVE consecutive(day,n) AS (
     SELECT day,1 FROM user_daily_activity WHERE user_id=? AND day=(
       SELECT MAX(day) FROM user_daily_activity WHERE user_id=? AND day>=? AND day<=?
         AND lesson_views+lessons+exercises+quizzes>0)
@@ -55,9 +55,27 @@ export async function getCurrentStreak(userId: number, nowMs = Date.now()): Prom
     SELECT d.day,c.n+1 FROM consecutive c JOIN user_daily_activity d
       ON d.user_id=? AND d.day=date(c.day,'-1 day')
       WHERE d.lesson_views+d.lessons+d.exercises+d.quizzes>0
-    ) SELECT COALESCE(MAX(n),0) AS count FROM consecutive`,
-  userId, userId, utcDay(nowMs - DAY_MS), utcDay(nowMs), userId);
-  return result?.count ?? 0;
+    ) SELECT COALESCE(MAX(n),0) AS count FROM consecutive`;
+const streakParams = (userId: number, nowMs: number) => [userId, userId, utcDay(nowMs - DAY_MS), utcDay(nowMs), userId] as const;
+
+/** Walk only the consecutive indexed day chain; never inspect attempt history. */
+export async function getCurrentStreak(userId: number, nowMs = Date.now()): Promise<number> {
+  return (await rawGet<{ count: number }>(STREAK_SQL, ...streakParams(userId, nowMs)))?.count ?? 0;
+}
+
+/**
+ * The same streak and daily-goal counts on the request's display session, for
+ * a display-only line (the lesson page's "Day 4 of your streak"). After a
+ * write in the same request the session reads from primary, so the figures
+ * include that write and match the dashboard. The streak query is wrapped in
+ * a plain SELECT because display handles accept SELECT statements only.
+ */
+export async function readStreakAndGoalCount(userId: number, nowMs = Date.now()): Promise<{ streak: number; done: number }> {
+  const [streak, done] = await Promise.all([
+    rawReadGet<{ count: number }>(`SELECT count FROM (${STREAK_SQL})`, ...streakParams(userId, nowMs)),
+    rawReadGet<{ count: number }>(DAILY_GOAL_SQL, userId, utcDay(nowMs)),
+  ]);
+  return { streak: streak?.count ?? 0, done: done?.count ?? 0 };
 }
 
 export type DailyActivityStats = {
