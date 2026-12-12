@@ -81,7 +81,7 @@ function FeatureEntry({ entry }: { entry: GuideEntry }) {
       <p className="text-base text-muted-foreground">{entry.what}</p>
       <div className="space-y-1.5">
         <h4 className="text-item text-foreground">How to use it</h4>
-        <ol className="list-decimal space-y-1 pl-5 text-base text-muted-foreground marker:text-foreground">
+        <ol className="list-decimal space-y-1 pl-4 text-base text-muted-foreground marker:text-foreground">
           {entry.steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
