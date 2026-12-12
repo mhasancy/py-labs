@@ -199,7 +199,7 @@ export default function PrivacyPolicyPage() {
             <p>When a season ends, its final standings are archived with your account ID, rank, and season XP only, never your name. Names come from your current profile, so a rename, an exclusion, or account deletion also applies to past seasons. Deleting your account removes your archived rows; other learners keep their original ranks.</p>
           </LegalBox>
           <LegalBox title="Leaderboard visibility" tag={{ label: "Public boards" }}>
-            <p>Season and all-time leaderboards are public, including to visitors who are not signed in, and show your display name, XP, and rank. Season badges are shown from the archived standings. You can ask the operator (section 8) to exclude your account from every board, current and past.</p>
+            <p>Season and all-time leaderboards are public, including to visitors who are not signed in, and show your @username (never your display name), XP, and rank. Season badges are shown from the archived standings. You can leave every board, current and past, yourself with "Show me on the leaderboard" on your account page, and turn it back on at any time; you can also ask the operator (section 8) to exclude your account.</p>
           </LegalBox>
           <LegalBox title="Backup retention" tag={{ label: "Isolated archive" }}>
             <p>Database recovery snapshots expire under deployment retention policies. When a database restore is rehearsed, user erasure records are reapplied before making any restored database live.</p>

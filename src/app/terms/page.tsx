@@ -80,7 +80,7 @@ export default function TermsPage() {
             <p>We strongly advise setting up at least one recovery channel (security questions or Google OAuth) to avoid losing access to your learning progress. SMS phone recovery is paused.</p>
           </LegalBox>
           <LegalBox title="Profile names and fair play">
-            <p>Your display name appears on your profile, leaderboards and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
+            <p>Your display name appears on your profile and certificates, so choose a name you are happy to share. One account per learner; duplicate accounts or bot automation to manipulate XP are prohibited.</p>
           </LegalBox>
         </div>
       </LegalSection>
@@ -131,7 +131,7 @@ export default function TermsPage() {
             <p>Seasons run January to April, May to August and September to December (UTC). When a season ends, its final standings are archived and do not change afterwards.</p>
           </LegalBox>
           <LegalBox title="Public leaderboards">
-            <p>Season and all-time leaderboards are public and show your display name, XP and rank. You can ask the operator to exclude your account from every board.</p>
+            <p>Season and all-time leaderboards are public and show your @username, XP and rank, never your display name. You can leave every board yourself from your account page, or ask the operator to exclude your account.</p>
           </LegalBox>
           <LegalBox title="No manipulation">
             <p>Duplicate accounts, scripted answers or any other attempt to inflate XP or rank are prohibited. The operator may exclude such accounts from leaderboards or suspend them.</p>

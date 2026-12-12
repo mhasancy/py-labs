@@ -659,3 +659,39 @@ export async function getUserTotalXP(userId: number): Promise<number> { return x
 export async function getUserCompletedLessons(userId: number): Promise<number> {
   return (await learningTotalsFor(userId)).completedLessons;
 }
+
+/**
+ * Leaderboard privacy (improvement guide WI-22, migration 0043). Boards show a
+ * learner's @username, never their full name: the handles of the rows a page
+ * shows are read here at display time, on primary, so an administrator's
+ * username change reaches every board at once. A learner without a username
+ * (legacy accounts) maps to null and is shown without a handle.
+ */
+export async function boardHandles(userIds: readonly number[]): Promise<Map<number, string | null>> {
+  const ids = [...new Set(userIds.filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, 90);
+  if (!ids.length) return new Map();
+  const rows = await rawAll<{ id: number; username: string | null }>(
+    `SELECT id, username FROM users WHERE id IN (${ids.map(() => "?").join(", ")})`,
+    ...ids,
+  );
+  return new Map(rows.map((row) => [row.id, row.username]));
+}
+
+/** Whether the learner chose to leave the leaderboards (an administrator's hide is separate). */
+export async function leaderboardHiddenFor(userId: number): Promise<boolean> {
+  const row = await rawGet<{ hidden: number }>("SELECT hidden FROM leaderboard_preferences WHERE user_id = ?", userId);
+  return row?.hidden === 1;
+}
+
+/**
+ * The learner's own choice. Migration 0043's triggers fold it into
+ * user_learning_stats.included in the same write, so leaving removes them
+ * from every stored board at once; rejoining shows at the next hourly rebuild.
+ */
+export async function setLeaderboardHidden(userId: number, hidden: boolean): Promise<void> {
+  await rawRun(
+    `INSERT INTO leaderboard_preferences (user_id, hidden, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET hidden = excluded.hidden, updated_at = excluded.updated_at`,
+    userId, hidden ? 1 : 0, Date.now(),
+  );
+}
