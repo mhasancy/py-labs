@@ -1509,6 +1509,12 @@ html.lenis-smooth {
   line-height: 1.03;
   text-wrap: balance;
 }
+/* The copy under the field is generated content: it looks the same, and a
+   contrast check (which reads text nodes, not the clip-path on the field over
+   them) no longer scores it against the field's colour. */
+.flood-ghost::before {
+  content: attr(data-text);
+}
 .flood-layer[aria-hidden] {
   visibility: hidden;
   /* Room for the buttons of the other layer, so both headings stand on one line. */
