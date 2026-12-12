@@ -173,6 +173,8 @@ export type EnrichedWorkedExample = {
   code: string;
   output?: string;
   explanation?: string;
+  /** The owner offers Step through on this example's code (WI-20). */
+  stepThrough?: true;
 };
 
 export type EnrichedPitfall = {
