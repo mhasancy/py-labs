@@ -90,6 +90,21 @@ Run on the branch `fix/lesson-ui-wording` in a cloud container (Node 24.24.0, pn
 | `pnpm verify` | Pass |
 
 Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests, `pnpm audit:deps` and the pinned secret scanner.
+## 2026-12-12 AI hints with Workers AI (WI-14, feat/free-ai-hints, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/ai-hint-prompt.test.ts tests/ai-budget.test.ts tests/ai-hint-action.test.ts tests/ai-hint-render.test.tsx` | 4 files, 37 tests passed (real migrated SQLite for the budget, cache and action; the Workers AI binding is a fake) |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm cf:types:check` | Passed |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:coverage:check` | First run failed `tests/api-catalog.test.ts` (the new action was missing from `openapi.yaml`); after adding it and its API reference row, 151 files, 1,618 tests passed; statements 83.46%, branches 77.73% |
+
+Not run: no real Workers AI call, no staging deploy and no migration applied to any D1 database; `pnpm build:cf`, `pnpm test:worker`, e2e, a11y and `pnpm audit:ui` were not run locally.
+
 ## 2026-12-12 error help when code fails (WI-11, feat/error-help, local)
 
 | Command | Result |
