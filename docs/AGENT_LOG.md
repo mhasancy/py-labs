@@ -190,6 +190,16 @@ Template:
 - **Risks:** with reviews due, the warm-up and the existing "Due for review" card say the same thing. A learner with nothing yet sees no warm-up, only the first lesson.
 - **Rollback:** revert the branch. No migration or data.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-12 addendum.
+## 2026-12-12: Copy link on certificates (WI-9a)
+
+- Agent: Claude Code (thread for the PyLabs improvement guide)
+- Goal: let a learner share the public verification address of a certificate.
+- Task list: add a client "Copy link" button; show it on an issued certificate and on a valid verification page; tests.
+- Files changed: `src/components/copy-certificate-link-button.tsx` (new), `src/app/certificates/[course]/page.tsx`, `src/app/certificate/verify/[id]/page.tsx`, `tests/copy-certificate-link.test.tsx` (new), `tests/certificate-share-link.test.tsx` (new), `docs/TESTING_EVIDENCE.md`.
+- Rationale: `/certificate/verify/{id}` already exists and is printed on the certificate, but there was no quick way to share it. The button copies the full address; if the clipboard is blocked it shows the address to copy by hand. Revoked and unknown certificates get no button. No new data, no tracking, hidden when printing (existing print rule hides everything but the certificate).
+- Risks: low. Clipboard permission differs by browser; the fallback covers a refusal.
+- Rollback: revert the PR.
+- Evidence: see the 2026-12-12 feat/certificate-copy-link entry in `docs/TESTING_EVIDENCE.md`.
 
 ## 2026-12-09: Production deploy of main
 
