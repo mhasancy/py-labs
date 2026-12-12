@@ -20,7 +20,7 @@ import { currentUser } from "@/lib/session";
 import { progressFor } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { cheatSheetHref, courseHref, finalExamHref, lessonHref, lessonPages, moduleHref } from "@/lib/course-url";
-import { canonicalLessonId, lessonParams, lessonPosition, pathForLesson, requireLesson } from "@/lib/routes";
+import { canonicalLessonId, firstLessonNumber, lessonParams, lessonPosition, pathForLesson, requireLesson } from "@/lib/routes";
 import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 import { lessonJsonLd, lessonSeoTitle, seoDescription } from "@/lib/lesson-seo";
@@ -69,6 +69,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   const lessonState = progress.lessons[lesson.id];
   const quizBest = progress.quizzes[`lesson:${lesson.id}`] ?? null;
 
+  const firstNumber = firstLessonNumber(course.id, courseModule.id);
   const completed = new Set(courseModule.lessons.filter((item) => progress.lessons[item.id]?.completed).map((item) => item.id));
 
   const prev = previousLesson(lesson.id);
@@ -137,7 +138,7 @@ export default async function LessonPage({ params }: { params: Params }) {
               <List size={16} aria-hidden="true" />
               Lessons in this module
             </summary>
-            <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} testIdPrefix="link-outline-top-" className="mt-2" />
+            <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} firstNumber={firstNumber} testIdPrefix="link-outline-top-" className="mt-2" />
           </details>
         ) : null}
 
@@ -152,7 +153,7 @@ export default async function LessonPage({ params }: { params: Params }) {
               <h2 id="module-outline-title" className="text-title text-foreground">
                 Lessons in {courseModule.title}
               </h2>
-              <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} testIdPrefix="link-outline-lesson-" className="mt-4" />
+              <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} firstNumber={firstNumber} testIdPrefix="link-outline-lesson-" className="mt-4" />
             </nav>
           ) : null}
 

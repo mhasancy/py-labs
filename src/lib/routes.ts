@@ -139,6 +139,13 @@ export function lessonPosition(course: Course, courseModule: Module, lessonId: s
   return { moduleNumber, lessonNumber, beginner: course.prerequisite === null && moduleNumber <= 3 };
 }
 
+/** The course-wide number of a module's first lesson, as the module page numbers its lessons. */
+export function firstLessonNumber(courseId: string, moduleId: string) {
+  const siblings = courseModules(courseId);
+  const position = Math.max(0, siblings.findIndex((item) => item.id === moduleId));
+  return siblings.slice(0, position).reduce((total, unit) => total + unit.lessons.length, 1);
+}
+
 /** Static params for every module, as nested course and module segments. */
 export function moduleParams(filter: (courseModule: Module, course: Course) => boolean = () => true) {
   return COURSES.flatMap((course) =>
