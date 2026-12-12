@@ -329,6 +329,16 @@ Template:
 - **Risks:** the Home statement is a few words longer and could wrap differently on a phone.
 - **Rollback:** revert the commit.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 practice counts addendum.
+## 2026-12-12: Installable on phones, web app manifest (WI-13 step 1)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/installable-app`.
+- **Goal:** Owner approved WI-13 step 1: let PyLabs be added to a phone's home screen. Installable only, no service worker (step 2 is a separate change).
+- **Task list:** read the Next 16.4 manifest docs (done, Context7 and installed docs), `src/app/manifest.ts` (done), let `/manifest.webmanifest` through the scanner list and keep `/sw.js` blocked (done), CSP check (done: `default-src 'self'` already covers `manifest-src`), tests (done), Worker build (done), records (done).
+- **Files changed:** `src/app/manifest.ts` (new), `src/lib/scanner-paths.ts`, `tests/scanner-paths.test.ts`, `tests/web-manifest.test.ts` (new), `tests/theme-tokens.test.ts` (allows the token value in the manifest, as for the theme-color meta tag).
+- **Rationale:** a static metadata route, prerendered. Colours repeat the light `--background` value because a manifest cannot read CSS variables. Icons use the existing `icon.svg`; PNG 192 and 512 wait on the owner's artwork, as the guide asks.
+- **Risks:** some Android browsers want PNG icons before offering Install; if the staging check shows no Install prompt, the owner's PNG icons are the fix. No other probe path changed.
+- **Rollback:** revert the commit; the path goes back to the scanner list.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 installable app addendum.
 
 ## 2026-12-09: Production deploy of main
 

@@ -337,6 +337,7 @@ Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; ax
 Not run here: e2e, axe, browser passes and `pnpm audit:ui` on the dashboard (CI runs the browser jobs). Migration 0044 was applied only to local test databases.
 ## 2026-12-12 guest line on the lesson completion card (WI-2c, branch feat/guest-benefits, local)
 ## 2026-12-12 one wording for the practice counts (C-14, branch fix/practice-counts, local)
+## 2026-12-12 installable app, web app manifest (WI-13 step 1, branch feat/installable-app, local)
 
 | Command | Result |
 | --- | --- |
@@ -354,6 +355,13 @@ Not run here: e2e, axe, browser passes and `pnpm audit:ui` on a lesson page (CI 
 | `pnpm test:coverage:check`, `pnpm docs:validate`, `pnpm verify` | Passed |
 
 Not run here: e2e, axe, browser passes and `pnpm audit:ui /` (CI runs the browser jobs; the owner reviews Home).
+| `pnpm test` | 146 files, 1,559 tests passed |
+| `pnpm test:security` | 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check`, `pnpm docs:validate`, `pnpm verify` | Passed |
+| `pnpm build:cf` | Passed; route list shows `/manifest.webmanifest` as static |
+
+Not run here: `pnpm test:lighthouse` (Installable), the Android install check on staging, e2e and axe. Nothing was deployed.
 
 ## 2026-12-09 production deploy of main ddd7f49
 
