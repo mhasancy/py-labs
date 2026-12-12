@@ -414,7 +414,8 @@ test("a lesson links range() to its reference entry, and the entry lists the les
   const notes = page.getByTestId("concept-notes");
   if (await notes.count()) await notes.locator("summary").click();
   const link = page.locator('a.reference-link[href="/reference/builtin/builtin-range"]').first();
-  await expect(link).toHaveText("range()");
+  // Any call form: with glossary term buttons the first `range()` is a term, and a later mention links.
+  await expect(link).toHaveText(/^range\(.*\)$/);
   await link.click();
   await expect(page).toHaveURL(/\/reference\/builtin\/builtin-range$/);
   const usedIn = page.getByTestId("reference-used-in");
