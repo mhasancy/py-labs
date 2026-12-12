@@ -188,9 +188,11 @@
             "label": "Fix the bug",
             "icon": "bug",
             "about": "This sets the date of a party. Run it and read Python's message.",
-            "code": "from datetime import date\nparty = date(2026, 2, 30)\nprint(party)",
-            "task": "Press Run, read the last line of the red message, then pick a day that exists.",
-            "tip": "February never has 30 days, so `date()` refuses it. Python checks every date you make."
+            "code": "from datetime import date\nparty = date(2026, 2, 30)\nprint(\"Party month:\", party.strftime(\"%B\"))",
+            "task": "Press Run, read the last line of the red message, then pick a day in February that exists.",
+            "tip": "February never has 30 days, so `date()` refuses it. Python checks every date you make.",
+            "expect": "Party month: February",
+            "fixed": "from datetime import date\nparty = date(2026, 2, 28)\nprint(\"Party month:\", party.strftime(\"%B\"))"
           }
         ]
       },

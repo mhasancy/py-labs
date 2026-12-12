@@ -8,7 +8,17 @@ import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { LAB_TASK_KINDS } from "../script/content/lab-tasks.mjs";
 import { QUIZ_KINDS } from "../script/content/quiz-questions.mjs";
-import { DIFFICULTY_MIX, QUIZ_SIZE, conceptPrograms, conceptRunProblem, examplePrograms, lessonProblems, proseWords } from "../script/validate-lessons.mjs";
+import {
+  DIFFICULTY_MIX,
+  QUIZ_SIZE,
+  conceptPrograms,
+  conceptRunProblem,
+  examplePrograms,
+  fixTheBugPrograms,
+  fixTheBugProblem,
+  lessonProblems,
+  proseWords,
+} from "../script/validate-lessons.mjs";
 
 const read = (...parts: string[]) => JSON.parse(readFileSync(join("content", ...parts), "utf8"));
 const plan = read("course-plan.json") as {
@@ -127,6 +137,35 @@ describe("runnable Try it blocks (every Run is a fresh interpreter)", () => {
     expect(conceptRunProblem(marked, "NameError: name 'x' is not defined")).toMatch(/not the ValueError/);
     expect(conceptRunProblem(marked, null)).toMatch(/finishes/);
     expect(conceptRunProblem("print(scores)", "NameError: name 'scores' is not defined")).toMatch(/^fails: NameError/);
+  });
+});
+
+describe("Fix the bug presets (WI-4)", () => {
+  const preset = (extra: object) => ({ type: "playground", presets: [{ label: "Start", code: "print(1)" }, { label: "Fix the bug", code: "print(oops)", ...extra }] });
+
+  it("lists the code and the hidden fix of each Fix the bug preset", () => {
+    const { programs, problems } = fixTheBugPrograms({ activities: [preset({ expect: "1", fixed: "print(1)" })] });
+    expect(problems).toEqual([]);
+    expect(programs).toEqual([{ code: "print(oops)", fixed: "print(1)", expect: "1", label: "try-it preset 2 (Fix the bug)" }]);
+  });
+
+  it("reports a preset without expect or fixed, or with a fix that changes nothing", () => {
+    expect(fixTheBugPrograms({ activities: [preset({})] }).problems).toEqual([
+      'try-it preset 2 (Fix the bug) needs a non-empty "expect"',
+      'try-it preset 2 (Fix the bug) needs a "fixed" program',
+    ]);
+    expect(fixTheBugPrograms({ activities: [preset({ expect: "1", fixed: "print(oops)" })] }).problems).toEqual([
+      'try-it preset 2 (Fix the bug) "fixed" is the same as its code',
+    ]);
+  });
+
+  it("wants the bug to fail and the fix to print expect", () => {
+    expect(fixTheBugProblem("bug", { output: "", error: "NameError: name 'oops' is not defined" }, "1")).toBeNull();
+    expect(fixTheBugProblem("bug", { output: "2\n", error: null }, "1")).toBeNull();
+    expect(fixTheBugProblem("bug", { output: "1\n", error: null }, "1")).toMatch(/no bug to fix/);
+    expect(fixTheBugProblem("fixed", { output: "1\n", error: null }, "1")).toBeNull();
+    expect(fixTheBugProblem("fixed", { output: "2\n", error: null }, "1")).toMatch(/not its "expect"/);
+    expect(fixTheBugProblem("fixed", { output: "", error: "TypeError: x" }, "1")).toMatch(/raises TypeError/);
   });
 });
 

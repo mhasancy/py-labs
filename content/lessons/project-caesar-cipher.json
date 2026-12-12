@@ -227,7 +227,9 @@
             "about": "This should shift z by 3 and print c. Run it and read Python's message.",
             "code": "def shift_letter(ch, shift):\n    pos = ord(ch) - ord(\"a\")\n    return chr((pos + shift) % 26 + \"a\")\n\nprint(shift_letter(\"z\", 3))",
             "task": "Press Run, read the last line of the red message, then fix the last addition.",
-            "tip": "`chr` needs a number, and a number plus a string is an error. Add `ord(\"a\")`, the code of a, not the letter."
+            "tip": "`chr` needs a number, and a number plus a string is an error. Add `ord(\"a\")`, the code of a, not the letter.",
+            "expect": "c",
+            "fixed": "def shift_letter(ch, shift):\n    pos = ord(ch) - ord(\"a\")\n    return chr((pos + shift) % 26 + ord(\"a\"))\n\nprint(shift_letter(\"z\", 3))"
           }
         ]
       },

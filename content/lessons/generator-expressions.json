@@ -210,7 +210,9 @@
             "about": "This should print the first square. Run it and read Python's message.",
             "code": "squares = (n * n for n in range(1, 6))\nprint(\"first square:\", squares[0])",
             "task": "Press Run, read the last line of the red message, then get the first item another way.",
-            "tip": "A generator has no positions, only a next item. Use `next(squares)`, or build a list if you need indexes."
+            "tip": "A generator has no positions, only a next item. Use `next(squares)`, or build a list if you need indexes.",
+            "expect": "first square: 1",
+            "fixed": "squares = (n * n for n in range(1, 6))\nprint(\"first square:\", next(squares))"
           }
         ]
       },

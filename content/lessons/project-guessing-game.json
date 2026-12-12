@@ -196,9 +196,11 @@
             "label": "Fix the bug",
             "icon": "bug",
             "about": "The function name has a wrong capital letter. Run it and read Python's message.",
-            "code": "import random\n\nsecret = random.randInt(1, 10)\nprint(secret)",
+            "code": "import random\n\nsecret = random.randInt(1, 10)\nprint(\"The secret is between 1 and 10:\", 1 <= secret <= 10)",
             "task": "Press Run, read the last line of the red message, then fix the name.",
-            "tip": "Python names are case sensitive. The message suggests the right spelling: `randint`."
+            "tip": "Python names are case sensitive. The message suggests the right spelling: `randint`.",
+            "expect": "The secret is between 1 and 10: True",
+            "fixed": "import random\n\nsecret = random.randint(1, 10)\nprint(\"The secret is between 1 and 10:\", 1 <= secret <= 10)"
           }
         ]
       },

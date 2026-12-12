@@ -186,7 +186,9 @@
             "about": "The bill arrived as text. Run it and read Python's message.",
             "code": "bill = \"48.50\"\nprint(bill * 1.1)",
             "task": "Press Run, read the last line of the red message, then turn the text into a number first.",
-            "tip": "Text can only be repeated a whole number of times. `float(bill)` makes a number you can multiply."
+            "tip": "Text can only be repeated a whole number of times. `float(bill)` makes a number you can multiply.",
+            "expect": "53.35",
+            "fixed": "bill = \"48.50\"\nprint(float(bill) * 1.1)"
           }
         ]
       },

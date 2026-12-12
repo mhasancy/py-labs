@@ -218,7 +218,9 @@
             "about": "This should print the hour. Run it and read Python's message.",
             "code": "import re\n\nm = re.search(r\"(?P<hour>\\d+):(?P<minute>\\d+)\", \"meet at 9:45\")\nprint(m[\"hours\"])",
             "task": "Press Run, read the last line of the red message, then use the group's real name.",
-            "tip": "A named group is read with exactly the name in the pattern: `m[\"hour\"]`."
+            "tip": "A named group is read with exactly the name in the pattern: `m[\"hour\"]`.",
+            "expect": "9",
+            "fixed": "import re\n\nm = re.search(r\"(?P<hour>\\d+):(?P<minute>\\d+)\", \"meet at 9:45\")\nprint(m[\"hour\"])"
           }
         ]
       },

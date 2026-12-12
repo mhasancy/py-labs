@@ -178,7 +178,9 @@
             "about": "The assert caught a real bug. Run it and read Python's message.",
             "code": "def percent_done(done, total):\n    result = total / done * 100\n    assert 0 <= result <= 100, f\"percent out of range: {result}\"\n    return result\n\nprint(percent_done(3, 4))",
             "task": "Press Run, read the last line of the red message, then fix the formula the assert caught.",
-            "tip": "The assert did its job: a percentage done can never be over 100. The division is upside down: use `done / total * 100`."
+            "tip": "The assert did its job: a percentage done can never be over 100. The division is upside down: use `done / total * 100`.",
+            "expect": "75.0",
+            "fixed": "def percent_done(done, total):\n    result = done / total * 100\n    assert 0 <= result <= 100, f\"percent out of range: {result}\"\n    return result\n\nprint(percent_done(3, 4))"
           }
         ]
       },

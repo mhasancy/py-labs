@@ -206,7 +206,9 @@
             "about": "This class should work in a with block. Run it and read Python's message.",
             "code": "class Door:\n    def __exit__(self, exc_type, exc_value, tb):\n        print(\"door closed\")\n\nwith Door():\n    print(\"walking through\")",
             "task": "Press Run, read the last line of the red message, then add the missing method.",
-            "tip": "A with block calls `__enter__` first, then `__exit__`. Add `def __enter__(self): print(\"door open\")` to the class."
+            "tip": "A with block calls `__enter__` first, then `__exit__`. Add `def __enter__(self): print(\"door open\")` to the class.",
+            "expect": "door open\nwalking through\ndoor closed",
+            "fixed": "class Door:\n    def __enter__(self):\n        print(\"door open\")\n\n    def __exit__(self, exc_type, exc_value, tb):\n        print(\"door closed\")\n\nwith Door():\n    print(\"walking through\")"
           }
         ]
       },

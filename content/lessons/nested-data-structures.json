@@ -177,7 +177,9 @@
             "about": "The inner list is shorter than the code expects. Run it and read Python's message.",
             "code": "pupil = {\"name\": \"Ana\", \"scores\": [7, 9]}\nprint(pupil[\"scores\"][2])",
             "task": "Press Run, read the last line of the red message, then print the last score instead.",
-            "tip": "`scores` has two items, at indexes 0 and 1. `[-1]` always reaches the last one."
+            "tip": "`scores` has two items, at indexes 0 and 1. `[-1]` always reaches the last one.",
+            "expect": "9",
+            "fixed": "pupil = {\"name\": \"Ana\", \"scores\": [7, 9]}\nprint(pupil[\"scores\"][-1])"
           }
         ]
       },

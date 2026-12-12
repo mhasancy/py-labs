@@ -223,8 +223,10 @@
             "icon": "bug",
             "about": "This loads dates saved by two different programs. Run it and read Python's message.",
             "code": "from datetime import date\nrows = [{\"on\": \"2026-03-02\", \"amount\": \"12.5\"}, {\"on\": \"14/03/2026\", \"amount\": \"4\"}]\nfor row in rows:\n    print(date.fromisoformat(row[\"on\"]), float(row[\"amount\"]))",
-            "task": "Press Run, read the last line of the red message, then fix the second date.",
-            "tip": "`fromisoformat()` reads only the YYYY-MM-DD form. Save dates with `.isoformat()`, or read this one with `datetime.strptime(text, \"%d/%m/%Y\")`."
+            "task": "Press Run, read the last line of the red message, then rewrite the second date in the YYYY-MM-DD form.",
+            "tip": "`fromisoformat()` reads only the YYYY-MM-DD form, so write the date as `2026-03-14`. A real program can read other forms with `datetime.strptime(text, \"%d/%m/%Y\")`.",
+            "expect": "2026-03-02 12.5\n2026-03-14 4.0",
+            "fixed": "from datetime import date\nrows = [{\"on\": \"2026-03-02\", \"amount\": \"12.5\"}, {\"on\": \"2026-03-14\", \"amount\": \"4\"}]\nfor row in rows:\n    print(date.fromisoformat(row[\"on\"]), float(row[\"amount\"]))"
           }
         ]
       },

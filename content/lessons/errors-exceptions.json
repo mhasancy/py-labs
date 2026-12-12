@@ -192,7 +192,9 @@
             "about": "This should print a name with a capital letter. Run it and read Python's message.",
             "code": "name = \"ana\"\nprint(name.capitalise())",
             "task": "Press Run, read the last line of the red message, then fix the method's name.",
-            "tip": "`AttributeError` means the value has no such method. Strings have `capitalize()`, spelt with a z."
+            "tip": "`AttributeError` means the value has no such method. Strings have `capitalize()`, spelt with a z.",
+            "expect": "Ana",
+            "fixed": "name = \"ana\"\nprint(name.capitalize())"
           }
         ]
       },

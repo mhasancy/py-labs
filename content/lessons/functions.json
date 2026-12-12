@@ -190,7 +190,9 @@
             "about": "The call comes before the function exists. Run it and read Python's message.",
             "code": "say_hi()\n\ndef say_hi():\n    print(\"Hi\")",
             "task": "Press Run, read the last line of the red message, then move the call so it works.",
-            "tip": "Python runs top to bottom. A function can only be called after its `def` line has run."
+            "tip": "Python runs top to bottom. A function can only be called after its `def` line has run.",
+            "expect": "Hi",
+            "fixed": "def say_hi():\n    print(\"Hi\")\n\nsay_hi()"
           }
         ]
       },

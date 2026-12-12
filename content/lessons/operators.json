@@ -194,8 +194,10 @@
             "icon": "bug",
             "about": "This program shares a pizza between friends. Run it and read Python's message.",
             "code": "slices = 8\nfriends = 0\nprint(slices / friends)",
-            "task": "Press Run, read the last line of the red message, then fix the number of friends.",
-            "tip": "Sharing between nobody has no answer, so Python stops with `ZeroDivisionError`. Any number of friends above 0 works."
+            "task": "Press Run, read the last line of the red message, then share the slices between 4 friends.",
+            "tip": "Sharing between nobody has no answer, so Python stops with `ZeroDivisionError`. Any number of friends above 0 works; try 4.",
+            "expect": "2.0",
+            "fixed": "slices = 8\nfriends = 4\nprint(slices / friends)"
           }
         ]
       },

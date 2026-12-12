@@ -189,7 +189,9 @@
             "about": "This makes a lamp and switches it on. Run it and read Python's message.",
             "code": "class Lamp:\n    def __init__(self):\n        self.on = False\n\n    def switch():\n        self.on = not self.on\n\nlamp = Lamp()\nlamp.switch()\nprint(lamp.on)",
             "task": "Press Run, read the last line of the red message, then fix the method's first line.",
-            "tip": "Python passes the object in as the first argument, so every method needs `self`: `def switch(self):`."
+            "tip": "Python passes the object in as the first argument, so every method needs `self`: `def switch(self):`.",
+            "expect": "True",
+            "fixed": "class Lamp:\n    def __init__(self):\n        self.on = False\n\n    def switch(self):\n        self.on = not self.on\n\nlamp = Lamp()\nlamp.switch()\nprint(lamp.on)"
           }
         ]
       },

@@ -179,7 +179,9 @@
             "about": "This method does not exist for lists. Run it and read Python's message.",
             "code": "fruits = [\"apple\", \"pear\"]\nfruits.add(\"kiwi\")\nprint(fruits)",
             "task": "Press Run, read the last line of the red message, then use the list method that adds to the end.",
-            "tip": "Lists have no `add()` method. The one that puts an item on the end is `append()`."
+            "tip": "Lists have no `add()` method. The one that puts an item on the end is `append()`.",
+            "expect": "['apple', 'pear', 'kiwi']",
+            "fixed": "fruits = [\"apple\", \"pear\"]\nfruits.append(\"kiwi\")\nprint(fruits)"
           }
         ]
       },
