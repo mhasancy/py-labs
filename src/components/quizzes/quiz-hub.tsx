@@ -113,8 +113,31 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
         }
       />
 
+      {/* A long page on a phone: three jump links so a learner reaches the part they came for (2026-12-12). */}
+      <nav aria-label="On this page" data-testid="quiz-hub-jump">
+        <ul className="tabs">
+          <li>
+            <a href="#lesson-quizzes" className="tab">
+              Lesson quizzes
+            </a>
+          </li>
+          <li>
+            <a href="#module-exams" className="tab">
+              {examModules.length === 1 ? "Module exam" : "Module exams"}
+            </a>
+          </li>
+          {finals.length ? (
+            <li>
+              <a href="#final-exams" className="tab">
+                {finals.length === 1 ? "Final exam" : "Final exams"}
+              </a>
+            </li>
+          ) : null}
+        </ul>
+      </nav>
+
       {finals.length ? (
-      <div className="grid gap-x-column gap-y-4 lg:grid-cols-3">
+      <div id="final-exams" className="grid scroll-mt-16 gap-x-column gap-y-4 lg:grid-cols-3">
         {finals.map(({ course, best }, index) => (
           <section
             key={course.id}
@@ -219,7 +242,7 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
         )}
       </section>
 
-      <section aria-labelledby="module-exams-title" className="frame gap-y-4 border-t border-border pt-group">
+      <section id="module-exams" aria-labelledby="module-exams-title" className="frame scroll-mt-16 gap-y-4 border-t border-border pt-group">
         <div className="lg:col-span-3">
           <h2 id="module-exams-title" className="text-title">
             Module exams

@@ -1,5 +1,6 @@
 "use client";
 
+import { focusAfter } from "@/lib/focus-after";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -124,7 +125,7 @@ function useEditor({
             lineWrapping: false,
             viewportMargin: 10,
             extraKeys: {
-              Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
+              Esc: () => focusAfter(hostRef.current),
               "Ctrl-Enter": () => runRef.current?.(),
               "Cmd-Enter": () => runRef.current?.(),
               "Shift-Enter": () => runRef.current?.(),
