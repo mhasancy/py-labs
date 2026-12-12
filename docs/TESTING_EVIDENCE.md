@@ -176,6 +176,22 @@ Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only 
 - `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check`, `pnpm verify` exit 0.
 - `pnpm test:coverage:check`: 147 files, 1563 tests passed; statements 83.21%, branches 77.56%. `pnpm test:security`: 31 files, 546 tests passed.
 - Not run here: dashboard e2e (`tests/e2e`), `pnpm test:a11y`, `pnpm audit:ui`.
+## 2026-12-12 WI-24 certificate to LinkedIn and share (feat/certificate-linkedin, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/linkedin-certificate.test.tsx` | First run failed (the certificate page test needed `server-only` mocked); after that, 9 tests passed: link fields, encoding, months 1 to 12, Share hidden without the API, preview only for valid certificates, page link with new tab and `noopener noreferrer` |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 148 files, 1,567 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 14 files, 187 tests passed |
+| `pnpm test:coverage:check` | Passed: lines 86.33%, functions 90.85%, branches 77.47%, statements 83.15% |
+| `pnpm docs:validate` | Passed |
+| `pnpm verify` | Passed |
+
+Not run here: Playwright (no e2e reaches an issued certificate; the page test checks the link instead) and axe (CI).
+
 ## 2026-12-12 feat/certificate-copy-link (local, WI-9a)
 
 - `pnpm exec vp test run tests/copy-certificate-link.test.tsx tests/certificate-share-link.test.tsx tests/page-smoke.test.tsx tests/ui-rules.test.ts`: 4 files, 112 tests passed.
