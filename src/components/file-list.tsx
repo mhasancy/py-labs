@@ -21,7 +21,9 @@ import type { LucideIcon } from "lucide-react";
 import {
   removeFile,
   renameOwnFile,
+  createOwnPublicLink,
   revokeOwnFileShare,
+  revokeOwnPublicLink,
   shareOwnFileWithAdmin,
   shareOwnFileWithUser,
 } from "@/app/actions/files";
@@ -46,6 +48,8 @@ export type FileListItem = {
     shareKey: string;
     recipientUsername: string | null;
   }>;
+  /** The active public read-only link, if the owner made one (WI-19). */
+  publicLinkId?: string | null;
 };
 
 type FileListProps = {
@@ -367,6 +371,12 @@ export function FileList({ files, emptyBody }: FileListProps) {
         }}
         onRevokeShare={(fileId, shareKey) => {
           invoke(() => revokeOwnFileShare(fileId, shareKey));
+        }}
+        onCreatePublicLink={(fileId) => {
+          invoke(() => createOwnPublicLink(fileId));
+        }}
+        onRevokePublicLink={(fileId) => {
+          invoke(() => revokeOwnPublicLink(fileId));
         }}
         pending={pending}
       />

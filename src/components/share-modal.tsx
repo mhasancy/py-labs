@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, ShieldCheck, UserPlus, X } from "lucide-react";
+import { Copy, FileText, Globe, ShieldCheck, UserPlus, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -12,9 +12,10 @@ import {
 import { Button, Input } from "@/components/ui";
 import { NavTooltip } from "@/components/nav-tooltip";
 import type { FileListItem } from "@/components/file-list";
+import { PUBLIC_LINK_MAX_BYTES, isPublishableName, publicLinkPath } from "@/lib/public-links";
 
 export type ShareModalProps = {
-  file: Pick<FileListItem, "id" | "name" | "shares"> | null;
+  file: (Pick<FileListItem, "id" | "name" | "shares"> & { publicLinkId?: string | null }) | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onShareWithAdmin: (fileId: number) => void;
@@ -23,6 +24,9 @@ export type ShareModalProps = {
   pending?: boolean;
   /** The result of the last share or revoke, read out to screen readers. */
   status?: string | null;
+  /** Public read-only link (WI-19 step 2); the section shows only when both are given and the file is Python. */
+  onCreatePublicLink?: (fileId: number) => void;
+  onRevokePublicLink?: (fileId: number) => void;
 };
 
 export function ShareModal({
@@ -34,8 +38,11 @@ export function ShareModal({
   onRevokeShare,
   pending = false,
   status = null,
+  onCreatePublicLink,
+  onRevokePublicLink,
 }: ShareModalProps) {
   const [username, setUsername] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
 
   if (!file) return null;
 
@@ -115,6 +122,74 @@ export function ShareModal({
             </Button>
           </form>
 
+          {onCreatePublicLink && onRevokePublicLink && isPublishableName(file.name) ? (
+            <div className="space-y-2 border-t border-border-subtle pt-4" data-testid={`public-link-${file.id}`}>
+              <p className="text-base font-semibold">Public link</p>
+              {file.publicLinkId ? (
+                <>
+                  <p className="text-base text-muted-foreground">
+                    Anyone with this link can read the code, without an account. Search engines do not list it.
+                  </p>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      readOnly
+                      value={publicLinkUrl(file.publicLinkId)}
+                      onFocus={(event) => event.currentTarget.select()}
+                      aria-label="Public link"
+                      className="min-w-0 flex-1 font-mono"
+                      data-testid={`input-public-link-${file.id}`}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="shrink-0"
+                      onClick={() => {
+                        const url = publicLinkUrl(file.publicLinkId!);
+                        navigator.clipboard?.writeText(url).then(
+                          () => setCopied("Link copied."),
+                          () => setCopied("Copy did not work. Select the link and copy it."),
+                        );
+                      }}
+                      data-testid={`button-copy-public-link-${file.id}`}
+                    >
+                      <Copy size={16} /> Copy link
+                    </Button>
+                  </div>
+                  {copied ? <p role="status" className="text-sm text-muted-foreground">{copied}</p> : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="danger-outline"
+                    disabled={pending}
+                    onClick={() => {
+                      setCopied(null);
+                      onRevokePublicLink(file.id);
+                    }}
+                    data-testid={`button-revoke-public-link-${file.id}`}
+                  >
+                    Turn off public link
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-base text-muted-foreground">
+                    Make a read-only link anyone can open, without an account. Python files up to {PUBLIC_LINK_MAX_BYTES / 1024} KB. Search engines do not list it, and you can turn it off at any time.
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => onCreatePublicLink(file.id)}
+                    data-testid={`button-make-public-link-${file.id}`}
+                  >
+                    <Globe size={16} /> Make a public link
+                  </Button>
+                </>
+              )}
+            </div>
+          ) : null}
+
           {status ? (
             <p role="status" className="text-base text-foreground" data-testid={`text-share-status-${file.id}`}>
               {status}
@@ -164,4 +239,10 @@ export function ShareModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** The full address to copy; the dialog opens only in the browser, after a press. */
+function publicLinkUrl(id: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}${publicLinkPath(id)}`;
 }

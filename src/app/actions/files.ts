@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getUserByUsername } from "@/db/queries/users";
-import { getFile, listSharesForFile, revokeFileShare, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
+import { activePublicLinkCount, activePublicLinkForFile, createPublicCodeLink, getFile, listSharesForFile, revokeFileShare, revokePublicCodeLinks, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
+import { PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES, isPublishableName, newPublicLinkId, publicLinkPath } from "@/lib/public-links";
 import { admitAndSaveFile, deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -163,15 +164,70 @@ export async function shareOwnFileWithUser(
  */
 export async function listOwnFileShares(
   fileId: number,
-): Promise<{ ok: true; shares: { shareKey: string; recipientUsername: string | null }[] } | { ok: false; message: string }> {
+): Promise<{ ok: true; shares: { shareKey: string; recipientUsername: string | null }[]; publicLinkId: string | null } | { ok: false; message: string }> {
   const user = await requireUser();
   if (!Number.isSafeInteger(fileId) || fileId < 1) return { ok: false, message: "That file is not available." };
   const file = await getFile(fileId);
   if (!file || file.userId !== user.id || file.quarantined) {
     return { ok: false, message: "That file is not available." };
   }
-  const shares = await listSharesForFile(file.id);
-  return { ok: true, shares: shares.map(({ shareKey, recipientUsername }) => ({ shareKey, recipientUsername })) };
+  const [shares, link] = await Promise.all([listSharesForFile(file.id), activePublicLinkForFile(file.id)]);
+  return {
+    ok: true,
+    shares: shares.map(({ shareKey, recipientUsername }) => ({ shareKey, recipientUsername })),
+    publicLinkId: link?.id ?? null,
+  };
+}
+
+type PublicLinkResult = { ok: true; message: string; id: string; path: string } | { ok: false; message: string };
+
+/**
+ * Publishes one of the caller's own Python files at a public read-only link
+ * (WI-19 step 2). The link exists only after this press. Python files of at
+ * most 20 KB, at most 20 active links per learner, one per file: pressing
+ * again returns the file's existing link. Charged to the file budget.
+ */
+export async function createOwnPublicLink(fileId: number): Promise<PublicLinkResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (!Number.isSafeInteger(fileId) || fileId < 1) return { ok: false, message: "That file is not available." };
+  const file = await getFile(fileId);
+  if (!file || file.userId !== user.id || file.quarantined) {
+    return { ok: false, message: "That file is not available." };
+  }
+  if (!isPublishableName(file.name)) return { ok: false, message: "Only Python (.py) files can have a public link." };
+  if (file.size > PUBLIC_LINK_MAX_BYTES) {
+    return { ok: false, message: `A public link shows files up to ${PUBLIC_LINK_MAX_BYTES / 1024} KB. This file is larger.` };
+  }
+  const made = "Public link made. Anyone with it can read this code. You can turn it off at any time.";
+  const existing = await activePublicLinkForFile(file.id);
+  if (existing) return { ok: true, message: made, id: existing.id, path: publicLinkPath(existing.id) };
+  const created = await createPublicCodeLink({ id: newPublicLinkId(), fileId: file.id, userId: user.id, maxActive: PUBLIC_LINK_MAX_ACTIVE });
+  if (created) {
+    revalidatePath("/files");
+    return { ok: true, message: made, id: created.id, path: publicLinkPath(created.id) };
+  }
+  // Another press may have made it at the same moment; otherwise the limit stopped it.
+  const raced = await activePublicLinkForFile(file.id);
+  if (raced) return { ok: true, message: made, id: raced.id, path: publicLinkPath(raced.id) };
+  if (await activePublicLinkCount(user.id) >= PUBLIC_LINK_MAX_ACTIVE) {
+    return { ok: false, message: `You have ${PUBLIC_LINK_MAX_ACTIVE} public links. Turn one off to make another.` };
+  }
+  return { ok: false, message: "The link could not be made. Please try again." };
+}
+
+/** Turns off the public link of one of the caller's own files. The page then answers 404. */
+export async function revokeOwnPublicLink(fileId: number): Promise<{ ok: boolean; message: string }> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (!Number.isSafeInteger(fileId) || fileId < 1) return { ok: false, message: "That file is not available." };
+  const file = await getFile(fileId);
+  if (!file || file.userId !== user.id) return { ok: false, message: "That file is not available." };
+  await revokePublicCodeLinks(file.id, user.id);
+  revalidatePath("/files");
+  return { ok: true, message: "Public link turned off. It no longer opens." };
 }
 
 /** Revoke one grant without changing the file or any other recipient. */
@@ -213,6 +269,44 @@ export async function reportFile(fileId: number, reason: string): Promise<Action
     revalidatePath("/admin/reports");
     return {ok:true,message:"Report received. An administrator will review it."};
   } catch { return {ok:false,message:"The report could not be saved. Try again later."}; }
+}
+
+/**
+ * A signed-in reader reports a public link (WI-19 step 2). It joins the same
+ * report queue as file reports; the reader needs no grant because the link is
+ * public. One report per reader per file, like every file report.
+ */
+export async function reportPublicLink(linkId: string, reason: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (typeof reason !== "string" || reason.trim().length < 10 || reason.length > 500) return {ok:false,message:"Describe the concern in 10–500 characters."};
+  const { isPublicLinkId } = await import("@/lib/public-links");
+  if (!isPublicLinkId(linkId)) return {ok:false,message:"That link is not available."};
+  const { getPublicCodeLink, insertFileReport } = await import("@/db/queries/files");
+  const link = await getPublicCodeLink(linkId);
+  if (!link) return {ok:false,message:"That link is not available."};
+  try {
+    await insertFileReport(link.fileId, user.id, reason.trim());
+    revalidatePath("/admin/reports");
+    return {ok:true,message:"Report received. An administrator will review it."};
+  } catch { return {ok:false,message:"The report could not be saved. Try again later."}; }
+}
+
+/** An administrator turns off every public link to a reported file. */
+export async function adminRevokePublicLinks(fileId: number): Promise<ActionResult> {
+  const { requireAdmin, requireRecentAuthentication } = await import("@/lib/session");
+  const admin = await requireAdmin();
+  await requireRecentAuthentication();
+  if (!await enforceRateLimit("admin", String(admin.id))) {
+    return {ok:false,message:"Too many admin updates. Please try again later."};
+  }
+  if (!Number.isSafeInteger(fileId) || fileId < 1) return {ok:false,message:"Invalid file."};
+  const removed = await revokePublicCodeLinks(fileId);
+  const { logActivity } = await import("@/db/queries/learning");
+  await logActivity(admin.id,"file-moderation",`file ${fileId}: public links turned off (${removed})`);
+  revalidatePath("/admin/reports");
+  return {ok:true,message:removed ? "Public link turned off." : "This file has no public link."};
 }
 
 /** Moderation changes access without exposing unshared contents to administrators. */
