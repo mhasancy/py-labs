@@ -919,21 +919,20 @@ input[type="range"] {
 .bottom-tabs[data-typing] {
   display: none;
 }
-body:has(.bottom-tabs) {
-  padding-block-end: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+/* Room at the foot of the page for the bar, so it never covers the footer. */
+.bottom-tabs-space {
+  block-size: calc(3.5rem + env(safe-area-inset-bottom, 0px));
 }
 /* The XP toast sits above the bar, not on it. */
-body:has(.bottom-tabs) .xp-toasts {
+.xp-toasts:has(~ .bottom-tabs) {
   inset-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 @media (width >= 48rem) {
-  .bottom-tabs {
+  .bottom-tabs,
+  .bottom-tabs-space {
     display: none;
   }
-  body:has(.bottom-tabs) {
-    padding-block-end: 0;
-  }
-  body:has(.bottom-tabs) .xp-toasts {
+  .xp-toasts:has(~ .bottom-tabs) {
     inset-block-end: 1rem;
   }
 }
