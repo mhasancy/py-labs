@@ -1,0 +1,8 @@
+-- Rollback companion for 0044.
+--
+-- 0044 is expand only: one table of streak freeze state. Older code ignores
+-- it, so leave it installed during a Worker rollback. Dropping it forgets the
+-- freezes learners hold and the days already covered; streaks then count only
+-- active days again. To remove it after rolling every deployment back:
+--
+-- DROP TABLE IF EXISTS streak_freezes;

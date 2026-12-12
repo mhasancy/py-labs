@@ -32,9 +32,10 @@ describe("self-service account erasure transaction", () => {
     db.prepare("INSERT INTO files(id,user_id,name,mime_type,size,storage_key,kind,created_at) VALUES(1,1,'lesson.py','text/x-python',42,'erase-object','code',?)").run(now);
     db.prepare("INSERT INTO file_shares(file_id,recipient_user_id,share_key,created_at) VALUES(1,2,'user:2',?)").run(now);
     db.prepare("INSERT INTO user_messages(user_id,body,feedback_id,created_at) VALUES(1,'Private reply',(SELECT id FROM feedback WHERE user_id=1),?)").run(now);
+    db.prepare("INSERT INTO streak_freezes(user_id,available,used_dates,checked_day,run_days,updated_at) VALUES(1,1,'[\"2026-12-01\"]','2026-12-02',9,?)").run(now);
     const retainedBefore = db.prepare("SELECT retained_bytes FROM storage_accounts WHERE scope='global'").get();
     expect(await eraseOwnAccount(1, bearer, now)).toBe(true);
-    for (const table of ["sessions", "files", "file_shares", "user_messages"]) {
+    for (const table of ["sessions", "files", "file_shares", "user_messages", "streak_freezes"]) {
       expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()).toEqual({ n: 0 });
     }
     expect(db.prepare("SELECT message FROM feedback").all()).toEqual([{ message: "Anonymous separate feedback" }]);
