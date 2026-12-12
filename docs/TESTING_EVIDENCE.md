@@ -1,5 +1,14 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Share from the Playground (WI-19 step 1, local, branch feat/playground-share)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 146 files, 1,559 tests passed (includes `tests/playground-share.test.tsx`, 5 tests, and the new `listOwnFileShares` checks in `tests/critical-paths.test.ts`).
+- `pnpm test:security`: 31 files, 545 tests passed. `pnpm test:integration`: 14 files, 187 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.17%, branches 77.5%, functions 90.87%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: the new Playwright test in `tests/e2e/playground.spec.ts`, axe and `pnpm audit:ui` (left to CI and the owner).
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

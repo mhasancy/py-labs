@@ -1677,6 +1677,11 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
+  name: listOwnFileShares
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
   name: revokeOwnFileShare
   arguments: (fileId,shareKey:admin|user:<id>)
   transport: Next.js Server Action; no stable REST URL

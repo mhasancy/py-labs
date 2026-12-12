@@ -129,6 +129,20 @@ export async function listFileSharesForOwner(userId: number, options?: FileListO
         LIMIT ? OFFSET ?`, userId, limit, offset) as FileShareView[];
 }
 
+/** The grants on one file, oldest first (a file has at most one per recipient, so this stays small). */
+export async function listSharesForFile(fileId: number): Promise<FileShareView[]> {
+  return await rawAll(`SELECT fs.file_id AS fileId,
+               fs.share_key AS shareKey,
+               fs.recipient_user_id AS recipientUserId,
+               u.username AS recipientUsername,
+               u.name AS recipientName
+         FROM file_shares fs
+         LEFT JOIN users u ON u.id = fs.recipient_user_id
+        WHERE fs.file_id = ?
+        ORDER BY fs.created_at ASC
+        LIMIT ?`, fileId, MAX_LIST_LIMIT) as FileShareView[];
+}
+
 export async function shareFileWithAdmin(fileId: number): Promise<void> {
   await (await getDb()).insert(fileShares)
     .values({
