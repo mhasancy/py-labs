@@ -363,7 +363,14 @@ export type CheatSheet = {
   moduleId: string;
   title: string;
   intro: string;
-  sections: { heading: string; rows: { code: string; note: string }[] }[];
+  sections: { heading: string; rows: CheatSheetRow[] }[];
+};
+
+/** A row. A fragment shows a shape and cannot run on its own. */
+export type CheatSheetRow = {
+  code: string;
+  note: string;
+  fragment?: boolean;
 };
 
 export type ReferenceEntry = {

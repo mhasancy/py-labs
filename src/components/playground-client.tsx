@@ -79,6 +79,8 @@ function formatByteSize(bytes: number): string {
 export type PlaygroundClientProps = {
   user?: { id: number; name: string; email: string } | null;
   initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean } | null;
+  /** A cheat sheet row opened with `?snippet=cs:<module>:<n>`: a new, unsaved file. */
+  initialSnippet?: { name: string; code: string } | null;
 };
 
 /** Marks the line an error names, as lessons do, and takes the last mark off. */
@@ -95,14 +97,15 @@ function markErrorLine(editor: CmEditor | null, mark: { current: CmLineHandle | 
   editor.scrollIntoView?.({ line: line - 1, ch: 0 }, 40);
 }
 
-export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
+export function PlaygroundClient({ user, initialFile, initialSnippet }: PlaygroundClientProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<CmEditor | null>(null);
   const errorMarkRef = useRef<CmLineHandle | null>(null);
-  const initialCode = initialFile?.code ?? START;
+  const initialCode = initialFile?.code ?? initialSnippet?.code ?? START;
+  const initialName = initialFile?.name ?? initialSnippet?.name ?? "main.py";
   const sourceRef = useRef(initialCode);
   const lastSavedCode = useRef(initialCode);
-  const lastSavedName = useRef(initialFile?.name ?? "main.py");
+  const lastSavedName = useRef(initialName);
   const [saveQueue] = useState(() => new DocumentSaveQueue());
   const fileLoadGeneration = useRef(0);
   const promptRef = useRef<HTMLInputElement>(null);
@@ -144,13 +147,13 @@ export function PlaygroundClient({ user, initialFile }: PlaygroundClientProps) {
   const fileIdentity = useRef({
     id: initialFile?.readOnly ? null : initialFile?.id ?? null,
     version: initialFile?.version ?? 1,
-    name: initialFile?.name ?? "main.py",
+    name: initialName,
   });
   const [sharedSource, setSharedSource] = useState(initialFile?.readOnly ?? false);
-  const [filename, setFilename] = useState<string>(initialFile?.name ?? "main.py");
+  const [filename, setFilename] = useState<string>(initialName);
   const [editingFilename, setEditingFilename] = useState(false);
   const [filenameInput, setFilenameInput] = useState<string>(
-    initialFile?.name ?? "main.py",
+    initialName,
   );
   const [saveStatus, setSaveStatus] = useState<
     "saved" | "saving" | "unsaved" | "error"
