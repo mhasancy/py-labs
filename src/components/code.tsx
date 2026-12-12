@@ -36,6 +36,7 @@ import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
 import { AiHint } from "@/components/ai-hint";
+import { StuckHelp } from "@/components/lab/stuck-help";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
 import { explainError, type ErrorHelp } from "@/lib/error-help";
@@ -559,6 +560,11 @@ type ExerciseCardProps = {
   /** Shown next to the title, for example a Lab task kind. */
   badge?: ReactNode;
   /**
+   * A Lab task whose written hints, once used up, lead to "Arrange the lines"
+   * and a line-by-line reveal instead of the whole solution at once (WI-21).
+   */
+  stuckHelp?: boolean;
+  /**
    * Saves the attempt. It may resolve to the server's verdict when the server
    * checks something the browser cannot (a Lab refactor rule or prediction);
    * the card then shows that verdict instead of its own.
@@ -584,6 +590,7 @@ export function ExerciseCard({
   signedIn = true,
   predict = false,
   badge,
+  stuckHelp = false,
   onResult,
 }: ExerciseCardProps) {
   const router = useRouter();
@@ -997,7 +1004,7 @@ export function ExerciseCard({
         >
           <RotateCcw className="h-4 w-4" /> Reset code
         </Button>
-        {(verdict?.ok || hintsShown >= exercise.hintCount) && (
+        {(verdict?.ok || (!stuckHelp && hintsShown >= exercise.hintCount)) && (
           <Button
             type="button"
             variant="ghost"
@@ -1069,6 +1076,30 @@ export function ExerciseCard({
               return next;
             });
             setHintsShown((count) => Math.max(count, index + 1));
+          }}
+        />
+      ) : null}
+
+      {stuckHelp && signedIn && !verdict?.ok && hintsShown >= exercise.hintCount ? (
+        <StuckHelp
+          exerciseId={exerciseId}
+          solutionViewed={solutionEverRevealed}
+          onUseCode={(code) => {
+            setSource(code);
+            setLine(null);
+          }}
+          onRevealed={() => {
+            if (solutionEverRevealed) return;
+            setSolutionEverRevealed(true);
+            if (!passed) {
+              void Promise.resolve().then(() => onResult({
+                passed: false,
+                hintsUsed: hintsShown,
+                code: source,
+                reportedOutput: output ?? "",
+                solutionViewed: true,
+              }));
+            }
           }}
         />
       ) : null}

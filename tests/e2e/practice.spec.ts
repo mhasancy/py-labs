@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { getModule } from "../../src/content";
 import { QUIZ_COMPLETED_LESSONS } from "../../src/lib/lesson-completion-rules";
@@ -160,4 +162,48 @@ test("a module lab pass is saved and shown when the module Lab is opened again",
   await expect(
     page.locator("#exercise-practice-basics-lab-hello"),
   ).toContainText("Practice complete");
+});
+
+test("a Lab task's used-up hints lead to arranging the lines, and the arranged code passes", async ({ page }) => {
+  test.setTimeout(PYTHON_TIMEOUT + 60_000);
+  const solution = (JSON.parse(readFileSync(join(process.cwd(), "src/content/lessons/lists.json"), "utf8")) as {
+    labTasks: { id: string; solution: string }[];
+  }).labTasks.find((task) => task.id === "shopping-list")!.solution;
+  const wanted = solution.split("\n").filter((line) => line.trim() !== "");
+
+  await signUp(page, uniqueUsername("arrange"), GOOD_PASSWORD);
+  await page.goto(pagesOf("lists").lab);
+  const task = page.getByRole("listitem", { name: /Build a shopping list/ });
+  await expect(task.getByTestId("stuck-help")).toHaveCount(0);
+  await task.getByTestId("button-hint").click();
+  await expect(task.getByTestId("button-hint")).toContainText("Next hint (1/2)");
+  await task.getByTestId("button-hint").click();
+  await expect(task.getByTestId("button-hint")).toContainText("No hints left");
+  // The whole solution is no longer one click away.
+  await expect(task.getByTestId("button-toggle-solution")).toHaveCount(0);
+
+  await task.getByTestId("button-arrange").click();
+  const list = task.getByTestId("arrange-lines");
+  await expect(list.locator("li")).toHaveCount(wanted.length);
+  const shown = async () => list.locator("li code").allTextContents();
+  expect(await shown()).not.toEqual(wanted);
+
+  // A wrong order marks only the first line out of place.
+  await task.getByTestId("button-check-order").click();
+  await expect(task.getByTestId("text-arrange-status")).toContainText("first line out of place");
+  await expect(list.locator("li[data-marked]")).toHaveCount(1);
+
+  for (let target = 0; target < wanted.length; target++) {
+    let at = (await shown()).findIndex((text, index) => index >= target && text === wanted[target]);
+    while (at > target) {
+      await list.getByRole("button", { name: `Move line ${at + 1} up` }).click();
+      at -= 1;
+    }
+  }
+  expect(await shown()).toEqual(wanted);
+  await task.getByTestId("button-check-order").click();
+  await expect(task.getByTestId("text-arrange-status")).toContainText("That order is right");
+
+  await task.getByTestId("button-check").click();
+  await expect(task.getByTestId("text-verdict")).toContainText("Browser practice checks passed.", { timeout: PYTHON_TIMEOUT });
 });
