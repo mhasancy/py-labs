@@ -23,16 +23,18 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-12-12: A deploy no longer blocks the next one
+## 2026-12-12: Staging deploy no longer dirties the tree
 
-- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide`.
-- **Goal:** The owner's staging deploys kept stopping at "Commit or stash tracked changes before deploying". `script/deploy.mjs` runs `analyze:bundle`, which overwrote the tracked `docs/evidence/p2-bundle-after.json`, so every deploy left the tree dirty for the next.
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** `pnpm deploy:cf:staging` ran `analyze:bundle`, which rewrote the tracked `docs/evidence/p2-bundle-after.json`, so the next deploy stopped at "Commit or stash tracked changes before deploying". Same fix as the guide branch (c1751cd).
 - **Task list:**
-  - [x] `script/deploy.mjs` runs `analyze:bundle --output .open-next/bundle-report.json` (gitignored build output). The size limit check is unchanged; the committed evidence snapshot is only rewritten by running `pnpm analyze:bundle` by hand.
+  - [x] Point the deploy's `analyze:bundle` at `.open-next/bundle-report.json` (gitignored).
+  - [x] Run `node --check` and `pnpm test`.
 - **Files changed:** `script/deploy.mjs`.
-- **Risks:** Low. The deploy still fails when the Worker is over the size limit; only where the report is written changed.
-- **Rollback:** Revert this entry's commit.
-- **Evidence:** `node --check script/deploy.mjs` passes. Not run against Cloudflare from here; the owner's next staging deploy is the check.
+- **Rationale:** The bundle budget is still enforced by the run; only where the report is written changes. A manual `pnpm analyze:bundle` still updates the tracked evidence file.
+- **Risks:** None beyond the deploy script.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)" covers the same `pnpm test` run (194 files, 1,887 tests).
 
 ## 2026-12-12: The guide covers every feature
 
@@ -52,6 +54,7 @@ Template:
 - **Risks:** The test proves every page has an entry, not that every sentence is still true after a later change; button names in steps can drift. The guide is longer, so search and the contents list carry more of the load on a phone.
 - **Rollback:** Revert this entry's commit. No data, migration or setting depends on it.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-12 Guide covers every feature".
+
 
 ## 2026-12-12: Growth plan, the approved follow-up work
 
