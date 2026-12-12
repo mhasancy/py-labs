@@ -9,7 +9,6 @@ import { CodeCard } from "@/components/code";
 import { PythonCode } from "@/components/python-code";
 import { cn } from "@/lib/utils";
 import type {
-  BanglaNotes,
   EnrichedCaseStudy,
   EnrichedDeepDive,
   EnrichedFaq,
@@ -23,7 +22,6 @@ import { PredictOutput, TakeawayChecklist } from "./interactive";
 import { StepThroughLauncher } from "@/components/step-through-launcher";
 import { Deck } from "./deck";
 import { GlossaryTerms, MoreTerms } from "./glossary-terms";
-import { BanglaTakeaways } from "./bangla";
 import { Paragraphs, TitleWithTier, inlineCode, stripFences } from "./text";
 
 /** Build-time sanitized lesson HTML (concept and deep-dive sections). */
@@ -320,22 +318,10 @@ export function DeepDiveSection({ parts }: { parts: EnrichedDeepDive[] }) {
   );
 }
 
-export function TakeawaysSection({
-  lessonId,
-  points,
-  quizHref,
-  bangla,
-}: {
-  lessonId: string;
-  points: string[];
-  quizHref: string;
-  /** Bangla notes (WI-8), shown under the English takeaways while the toggle is on. */
-  bangla?: BanglaNotes;
-}) {
+export function TakeawaysSection({ lessonId, points, quizHref }: { lessonId: string; points: string[]; quizHref: string }) {
   return (
     <LessonSection id="key-takeaways" title="Key takeaways">
       <TakeawayChecklist lessonId={lessonId} points={points} quizHref={quizHref} />
-      {bangla ? <BanglaTakeaways notes={bangla} /> : null}
     </LessonSection>
   );
 }

@@ -342,17 +342,10 @@ export type GlossaryTerm = {
   inText: boolean;
 };
 
-/**
- * Bangla notes on a lesson (WI-8). `draft` is true for a note the owner has not
- * checked; only a staging build (BANGLA_DRAFTS=true) keeps those.
- */
-export type BanglaNotes = { draft: boolean; why_this_matters?: string; key_takeaways?: string[] };
-
 export type EnrichedContent = {
   concept_html: string;
   glossary?: GlossaryTerm[];
   activities?: LessonActivity[];
-  bangla?: BanglaNotes;
   syntax_reference?: string;
   worked_examples: EnrichedWorkedExample[];
   common_pitfalls: EnrichedPitfall[];

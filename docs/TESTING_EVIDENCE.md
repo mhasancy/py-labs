@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 Bangla removed from the combined branch (local)
+
+Run on `claude/pylabs-v6-integration` after reverting the #108 merge, in a cloud container (Node 24, CPython 3.13). Linux only; the owner's Windows run is separate.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass, no change to the committed bundle |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | Pass: 192 files, 1,874 tests |
+| `pnpm test:coverage:check` | Pass: 84.11% statements, 78.65% branches, 91.8% functions, 87.22% lines |
+| `pnpm verify` | Pass: 420 Lab tasks, 551 quiz programs, 247 examples, 659 Try it blocks, 60 Fix the bug presets, 229 cheat sheet rows |
+
 ## 2026-12-12 Combined branch for staging (local)
 
 Run on the branch `claude/pylabs-v6-integration` (the 33 guide pull requests merged into `main` 4ca16e6, plus the owner's choices) in a cloud container (Node 24.24.0, pnpm 12.22.0, CPython 3.13).
