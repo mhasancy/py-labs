@@ -77,7 +77,7 @@ Local values go in `.env.local` (from `.env.example`). On Workers, non-secret va
 | `PBKDF2_ITERATIONS`, `PBKDF2_VALIDATED_ITERATIONS` | Yes in production | Password work factor, 100,000–600,000 (default target 600,000). Production refuses to hash unless both match; set them from `pnpm password:probe`. |
 | `STORAGE_PAUSED` | Optional | `true` pauses uploads (`PAUSE_STORAGE` and `STORAGE_LOCKED` are accepted aliases). |
 | `ALIAS_HOSTS` | Optional | Comma-separated extra hostnames that redirect to the canonical origin. Every non-canonical route must be listed. |
-| `HOME_WEEKLY_COUNT_MIN` | Optional | Weekly lesson count on Home (WI-9c). Empty (the default) keeps it off and reads nothing; a whole number, such as 500, shows "N lessons completed on PyLabs in the last 7 days" once the count reaches it. The owner approves the Home change on staging first. |
+| `HOME_WEEKLY_COUNT_MIN` | Optional | Weekly lesson count on Home (WI-9c). Empty (the default) keeps it off and reads nothing; a whole number, such as 500, shows "N lessons completed on PyLabs in the last 7 days" once the count reaches it. The owner chose 500 (2026-12-12), set in `wrangler.jsonc` for staging and production. |
 | `PUBLIC_EMBED_ORIGINS` | Optional | Exact HTTPS parent origins allowed to embed `/playground`, `/reference` and `/cheatsheets`; empty means same origin only. |
 | `PRIVACY_CONTACT_EMAIL` | Optional | Privacy contact shown beside the existing support channel; an empty or invalid value is omitted. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (secret), `GOOGLE_REDIRECT_URI` | Optional | Google sign-in, enabled only when the ID and secret are both set. The redirect defaults to `<origin>/api/auth/google/callback`. |

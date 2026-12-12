@@ -422,6 +422,7 @@
     "worked_examples": [
       {
         "title": "A flexible receipt line",
+        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Write a function that formats a receipt line with a default currency and width, then call it in several ways.",
         "solution": "def line(item, price, currency=\"GBP\", width=12):\n    return f\"{item:<{width}}{price:>7.2f} {currency}\"\n\nprint(line(\"Tea\", 2.5))\nprint(line(\"Croissant\", 3.2, width=14))\nprint(line(price=9.99, item=\"Lunch\", currency=\"EUR\"))\n",

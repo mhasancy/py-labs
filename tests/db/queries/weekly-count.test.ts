@@ -66,11 +66,12 @@ describe("weekly lesson count on Home (WI-9c)", () => {
     expect(await analytics.weeklyLessonCompletions(at)).toBe(0);
   });
 
-  it("is off by default in every deployed environment and skips the read while off", () => {
+  it("shows from 500 in every deployed environment (owner, 2026-12-12) and skips the read while off", () => {
     const wrangler = readFileSync("wrangler.jsonc", "utf8");
     const settings = [...wrangler.matchAll(/"HOME_WEEKLY_COUNT_MIN":\s*"([^"]*)"/g)].map((match) => match[1]);
     expect(settings.length).toBeGreaterThanOrEqual(2);
-    for (const value of settings) expect(weeklyCountMinimum(value)).toBeNull();
+    for (const value of settings) expect(weeklyCountMinimum(value)).toBe(500);
+    expect(weeklyCountLine(499, 500)).toBeNull();
     const page = readFileSync("src/app/page.tsx", "utf8");
     expect(page).toMatch(/weeklyMinimum === null \? null : weeklyCountLine\(await weeklyLessonCompletions\(\)/);
   });

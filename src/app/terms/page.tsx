@@ -40,7 +40,7 @@ export default function TermsPage() {
       <LegalHero
         id="terms-title"
         title="Terms and Conditions"
-        updated="November 28, 2026"
+        updated="December 12, 2026"
         lede="Clear, fair, and learner-first rules for using the PyLabs interactive platform."
         sections={SECTIONS}
       />
@@ -120,7 +120,7 @@ export default function TermsPage() {
             <p>You may not store or share malware, pirated code, copyrighted assets without authorization, or unlawful material. Abusive accounts may be throttled or suspended.</p>
           </LegalBox>
           <LegalBox title="Moderation and sharing" tag={{ label: "Report system" }}>
-            <p>Shared files open in read-only mode for named recipients. Recipients can report inappropriate content; administrators may quarantine files or revoke sharing privileges upon review.</p>
+            <p>Shared files open in read-only mode for named recipients. You may also make a public link to one of your own Python files; anyone with that link can read it, so share only code you wrote or may share, with no passwords, keys or other people&apos;s personal details in it. Recipients and readers can report inappropriate content; administrators may quarantine files, turn off public links or revoke sharing privileges upon review.</p>
           </LegalBox>
         </div>
       </LegalSection>
