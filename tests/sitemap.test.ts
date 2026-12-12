@@ -28,6 +28,7 @@ describe("sitemap routes", () => {
     expect(paths).toContain("/playground");
     expect(paths).toContain("/projects");
     expect(paths).toContain("/interview-questions");
+    expect(paths).toContain("/about");
     expect(paths).toContain("/cheatsheets/all");
     expect(paths).not.toContain("/leaderboard");
     expect(paths).not.toContain("/search");
