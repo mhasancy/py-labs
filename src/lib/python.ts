@@ -120,6 +120,10 @@ export type GradeResult = {
   message: string;
   errorLine: number | null;
   cancelled?: boolean;
+  /** The cleaned traceback, only when the learner's own code raised it. */
+  error?: string;
+  timedOut?: boolean;
+  inputUnavailable?: boolean;
 };
 
 /**
@@ -193,6 +197,9 @@ export async function gradeExercise(
       output: result.output,
       message: "Your code raised an error before the checks could run.",
       errorLine: result.errorLine,
+      error: result.error,
+      timedOut: result.timedOut,
+      inputUnavailable: result.inputUnavailable,
     };
   }
 

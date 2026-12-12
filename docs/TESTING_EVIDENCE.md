@@ -90,6 +90,20 @@ Run on the branch `fix/lesson-ui-wording` in a cloud container (Node 24.24.0, pn
 | `pnpm verify` | Pass |
 
 Not run here: `pnpm test:a11y`, `pnpm test:visual`, the Cloudflare build and worker tests, `pnpm audit:deps` and the pinned secret scanner.
+## 2026-12-12 error help when code fails (WI-11, feat/error-help, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/error-help.test.ts tests/error-help-render.test.tsx` | 2 files, 27 tests passed |
+| `pnpm typecheck` | Passed (first run failed on a missing `passed` prop in the new render test; passed after the fix) |
+| `pnpm lint` | Passed |
+| `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | First run failed `tests/ui-rules.test.ts` (`pl-6` is off the spacing scale in the new panel); after the fix 147 files, 1,581 tests passed; statements 83.22%, branches 77.53% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm verify` | Passed (lessons, labs, quiz, course plan, client graphs) |
+| `pnpm docs:validate` | Passed |
+
+Not run here: `pnpm audit:ui` (needs a built server), a11y and visual Playwright passes, `build:cf` and bundle checks, and a real Pyodide run in a browser. CI runs the browser passes.
 
 ## 2026-12-09 production deploy of main ddd7f49
 

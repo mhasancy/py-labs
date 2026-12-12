@@ -117,6 +117,16 @@ Template:
 - **Risks:** Later-course lesson headers now show smaller module numbers, which is the point. Anyone who memorised the old global numbers will see a change.
 - **Rollback:** Revert the commit.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 lesson header and wording fixes](TESTING_EVIDENCE.md).
+## 2026-12-12: Plain-language help when code fails (WI-11)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/error-help`.
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-11: a closed "What does this mean?" panel under a failed Run that explains the error kind in plain words.
+- **Task list:** add the error-kind lookup with the guide's copy (done), show it in the Try it card and the Lab exercise card (done), tests for every kind and the render (done), record checks (done).
+- **Files changed:** new `src/lib/error-help.ts` (pure lookup, copy from the guide's Appendix C.2) and `src/components/error-help.tsx` (the disclosure); `src/components/code.tsx` (CodeCard and ExerciseCard show it when a Run fails); `src/lib/python.ts` (`GradeResult` carries the learner's own error, time-out and input flags on the "raised an error before the checks" path only); new `tests/error-help.test.ts` and `tests/error-help-render.test.tsx`; this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** a fixed table needs no network, no AI and no data leaves the page. The panel is closed by default so Python's own message stays first. The Lab card never showed the traceback, so its panel also quotes Python's last error line. A time-out during Python startup or an input wait gets no help, because the "took too long" copy blames a loop. The Playground was left alone: the guide names the two cards, and it already handles live input in its own way.
+- **Risks:** a later Python version could word an error differently; unknown kinds return no panel, so the card falls back to Python's message alone. Copy is in code, not `content/`, so changing it needs a code change.
+- **Rollback:** revert the branch's commit; no data or migration is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 error help addendum.
 
 ## 2026-12-09: Production deploy of main
 
