@@ -33,6 +33,19 @@ Template:
 - **Rollback:** Revert the commit, or delete the `if (guestCacheEnabled(...))` block in `custom-worker.mjs` and redeploy staging.
 - **Evidence:** CI on the draft PR.
 
+## 2026-12-12: Staging deploy no longer dirties the tree
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** `pnpm deploy:cf:staging` ran `analyze:bundle`, which rewrote the tracked `docs/evidence/p2-bundle-after.json`, so the next deploy stopped at "Commit or stash tracked changes before deploying". Same fix as the guide branch (c1751cd).
+- **Task list:**
+  - [x] Point the deploy's `analyze:bundle` at `.open-next/bundle-report.json` (gitignored).
+  - [x] Run `node --check` and `pnpm test`.
+- **Files changed:** `script/deploy.mjs`.
+- **Rationale:** The bundle budget is still enforced by the run; only where the report is written changes. A manual `pnpm analyze:bundle` still updates the tracked evidence file.
+- **Risks:** None beyond the deploy script.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)" covers the same `pnpm test` run (194 files, 1,887 tests).
+
 ## 2026-12-12: Growth plan, the approved follow-up work
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR #115 against `claude/pylabs-v6-integration`).
