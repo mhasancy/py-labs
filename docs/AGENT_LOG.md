@@ -58,6 +58,16 @@ Template:
 - **Risks:** A student who fixes the bug in a way that prints something else (for example a different spelling of the text) sees no success line. The task wording names the value where that was likely. `expect` is visible in the page data, which only gives away the output, not the fix.
 - **Rollback:** Revert the commit and run `pnpm content`. No data or schema change.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-4 Fix the bug moment](TESTING_EVIDENCE.md).
+## 2026-12-12: Project lessons end with the whole program (WI-7)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/project-full-programs`, stacked on `fix/runnable-lesson-code` (WI-1, PR #81), whose CPython gate runs the new blocks.
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-7: each of the 9 project lessons ends with the finished program in one runnable block, so the learner sees the steps work together.
+- **Task list:** write and run the 9 programs from the lessons' own functions (done), add them as the last concept section with a one-line intro (done), check the five-step counts match the playgrounds (done, all match), add a shape test and a content rule (done), record checks (done).
+- **Files changed:** the 9 `content/lessons/project-*.json` lessons (new `### The whole program` section) and their generated copies; new `tests/project-programs.test.ts`; `content/CONTENT_SPEC.md` (one rule); this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** each program reuses the function and class names the lesson teaches, so it reads as the steps joined up. Programs whose brief needs typing (guessing game, tip splitter, to-do manager) use `input()` and the intro says what to type in the input box; the rest run on sample data and write their own file first, because each Run starts in an empty folder. The heading is "The whole program", not "Put it all together", because two lessons already have a "putting it together" section about structure.
+- **Risks:** the gate accepts an `input()` block that stops at an empty input box, so the three interactive programs were run by hand with sample input (see evidence), not by the gate. The guessing game's secret is random, so its output differs between runs.
+- **Rollback:** revert the branch's commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 whole program addendum.
 
 ## 2026-12-12: Every lesson Run button runs (WI-1)
 
