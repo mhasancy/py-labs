@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
+import { readPublicCode } from "@/lib/public-link-read";
 
 export const metadata: Metadata = {
   title: "Python playground",
@@ -20,7 +21,7 @@ const KEYS: { keys: string[]; does: string }[] = [
 export default async function PlaygroundPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ fileId?: string }>;
+  searchParams?: Promise<{ fileId?: string; link?: string }>;
 }) {
   const user = await currentUser();
   const params = searchParams ? await searchParams : undefined;
@@ -30,6 +31,13 @@ export default async function PlaygroundPage({
   if (user && rawFileId && Number.isSafeInteger(rawFileId)) {
     const result = await loadPlaygroundFile(rawFileId);
     if (result.ok) initialFile = { id: result.fileId, name: result.filename, code: result.code, version: result.version, readOnly: result.readOnly };
+  }
+  // "Open a copy" from a public code link (WI-19): the code arrives as a
+  // read-only original, so Save makes the reader's own copy and never touches
+  // the owner's file. Guests can read and run it; saving needs sign-in.
+  if (!initialFile && params?.link) {
+    const shared = await readPublicCode(params.link);
+    if (shared.status === "ok") initialFile = { id: shared.link.fileId, name: shared.link.fileName, code: shared.code, version: 1, readOnly: true };
   }
 
   return (

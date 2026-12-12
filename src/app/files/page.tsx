@@ -6,7 +6,7 @@ import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
 import { DriveRefresh } from "@/components/drive-refresh";
-import { listFiles, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
+import { listFiles, listActivePublicLinksForOwner, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
 import { currentUser, signInPath } from "@/lib/session";
 import {
   ALLOWED_EXTENSIONS,
@@ -35,14 +35,16 @@ export default async function FilesPage() {
   // page redirects with a useful status rather than throwing.
   const user = await currentUser();
   if (!user) redirect(await signInPath("/files"));
-  const [shares, ownedFiles, sharedFiles, used, globalStatus] = await Promise.all([
+  const [shares, ownedFiles, sharedFiles, used, globalStatus, publicLinks] = await Promise.all([
     listFileSharesForOwner(user.id),
     listFiles(user.id),
     listFilesSharedWithUser(user.id, user.role),
     storageUsed(user.id),
     // One indexed read; the full admin storage status would scan every learner's files.
     uploadAdmissionStatus(),
+    listActivePublicLinksForOwner(user.id),
   ]);
+  const publicLinkByFile = new Map(publicLinks.map((link) => [link.fileId, link.id]));
   const files = ownedFiles.map((file) => ({
     id: file.id,
     name: file.name,
@@ -58,6 +60,7 @@ export default async function FilesPage() {
         shareKey: share.shareKey,
         recipientUsername: share.recipientUsername,
       })),
+    publicLinkId: publicLinkByFile.get(file.id) ?? null,
   }));
   const sharedWithMe = sharedFiles.map((file) => ({
     ...file,

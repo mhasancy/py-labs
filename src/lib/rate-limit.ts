@@ -5,7 +5,7 @@ import { rawGet, rawRun } from "@/db/client";
 
 export type RateLimitConfig = { windowMs: number; maxAttempts: number; keyPrefix: string };
 export type RateLimitResult = { allowed: boolean; remaining: number; resetAt: number };
-export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences";
+export type RateLimitAction = "login" | "signup" | "recovery" | "reset" | "sms" | "oauth" | "feedback" | "credentials" | "telemetry" | "learning" | "playground" | "admin" | "files" | "messages" | "flashcards" | "profile" | "preferences" | "publiclinks";
 const policies: Record<RateLimitAction, { ip: number; account: number; windowMs: number }> = {
   learning: { ip: 6000, account: 600, windowMs: 3_600_000 },
   playground: { ip: 6000, account: 120, windowMs: 3_600_000 },
@@ -28,6 +28,9 @@ const policies: Record<RateLimitAction, { ip: number; account: number; windowMs:
   profile: { ip: 120, account: 30, windowMs: 3_600_000 },
   // Each font-size click saves; over budget only the account copy waits.
   preferences: { ip: 1200, account: 300, windowMs: 3_600_000 },
+  // Opening a public code link (/p/<id>, WI-19), signed in or not. Per IP only;
+  // bounds scraping of student code without bothering a class sharing one link.
+  publiclinks: { ip: 600, account: 600, windowMs: 3_600_000 },
 };
 function keyFor(identifier: string, prefix: string): string {
   const secret = process.env.RATE_LIMIT_SECRET;
@@ -60,7 +63,7 @@ type EdgeLimiter = { limit(options: { key: string }): Promise<{ success: boolean
  * bindings (wrangler.jsonc `ratelimits`) instead of D1, so ordinary learning
  * stops spending D1 row writes (Workers Free allows 100,000 a day) on
  * bookkeeping. The per-IP budget of these actions moves to LEARNER_IP_LIMITER
- * (120 a minute). The per-account budget moves to LEARNER_ACCOUNT_LIMITER
+ * (120 a minute), as do public code link opens (WI-19), which have no account budget. The per-account budget moves to LEARNER_ACCOUNT_LIMITER
  * (10 a minute) for Playground logging, one-time message claims and font
  * preferences only. The learning account budget stays an exact hourly D1
  * count: it bounds an account's learning writes. Sign-in, recovery, SMS,
@@ -68,7 +71,7 @@ type EdgeLimiter = { limit(options: { key: string }): Promise<{ success: boolean
  * (exam answer collection) keep every D1 budget. Without the bindings (local
  * Node, tests) every budget uses D1.
  */
-const EDGE_IP_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["learning", "playground", "messages", "preferences"]);
+const EDGE_IP_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["learning", "playground", "messages", "preferences", "publiclinks"]);
 const EDGE_ACCOUNT_ACTIONS: ReadonlySet<RateLimitAction> = new Set(["playground", "messages", "preferences"]);
 
 async function edgeLimiters(): Promise<{ ip: EdgeLimiter; account: EdgeLimiter } | undefined> {
