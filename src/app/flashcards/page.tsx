@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { FlashcardDeck } from "@/components/flashcard-deck";
-import { MODULES, moduleQuestions } from "@/content";
+import { MODULES, STATS, moduleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { publicQuestion } from "@/lib/assessment-contract";
 
 export const metadata: Metadata = {
-  title: "Flashcards",
-  description: "A self-paced flashcard deck built from PyLabs quiz questions.",
+  title: "Python flashcards",
+  description: `Free Python flashcards built from ${STATS.questions} real quiz questions: flip a card, check the answer and learn syntax, output and common bugs at your own pace.`,
 };
 
 const KEYS: { keys: string[]; does: string }[] = [

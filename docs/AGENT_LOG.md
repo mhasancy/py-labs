@@ -23,6 +23,28 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Search, AI-answer and share fixes (SEO, GEO, AEO)
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR against `claude/pylabs-v6-integration`).
+- **Goal:** The owner asked for competitor and SEO, GEO and AEO research across the whole site, a detailed plan, and then the recommended changes. This entry covers the changes that need no decision from the owner; the rest are questions in the plan.
+- **Task list:**
+  - [x] Lesson search titles (60, unique, short enough for a results page) and descriptions cut at a word.
+  - [x] Lesson structured data: a LearningResource inside its course, and an FAQPage built only from the FAQ the lesson already shows.
+  - [x] Site structured data: the three real courses (the old graph named one course that does not exist), the organization and its founder, escaped with `serializeJsonLd`.
+  - [x] Home description shortened to fit results pages; a 1200 by 630 share image (`public/og-image.png`).
+  - [x] Sitemap: only indexable pages, dated by the newest release instead of every request; quiz and exam pages, search and the leaderboard left out.
+  - [x] Playground indexable when blank, noindex with a saved file, snippet or public link; a short "free online Python compiler" section under the editor.
+  - [x] Leaderboard noindex (it lists learners' names).
+  - [x] New pages: `/projects` (every project lesson) and `/cheatsheets/all` (every sheet on one printable page), linked from Courses and Cheat sheets.
+  - [x] Search titles and descriptions for course, module, Lab, reference, flashcards, terms and privacy pages. Only the titles of terms and privacy changed, not their wording.
+  - [x] `public/llms.txt` rewritten with current facts and URLs.
+  - [x] Tests: `tests/lesson-seo.test.ts`, updated `tests/seo.test.ts`, `tests/sitemap.test.ts`, `tests/integration/public-code-links.test.ts`.
+- **Files changed:** `src/lib/lesson-seo.ts` (new), `src/lib/seo.ts`, `src/middleware.ts`, `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/playground/page.tsx`, `src/app/projects/page.tsx` (new), `src/app/cheatsheets/all/page.tsx` (new), `src/app/cheatsheets/(index)/page.tsx`, the course, module, lesson, Lab, reference, flashcards, terms and privacy pages under `src/app/`, `public/og-image.png` (new), `public/llms.txt`, the tests above.
+- **Rationale:** Research (the growth plan) found PyLabs in no AI answer, an AI Overview on every results page checked, a 192-character home description, mixed index signals on the Playground and search, and generic titles that match no search. Titles name what people search for; structured data repeats only what the page shows, so it stays honest. Left alone on purpose: Home, the header and the footer (owner only), the temporary `/course` redirect (deliberate per its comment), the body of `/flashcards`, quiz indexing, edge caching and anything needing a search console, a paid tool or a Cloudflare setting; those are questions in the plan.
+- **Risks:** Not run locally (no install here); CI is the only check. Search engines may take weeks to pick the new titles up, and old URLs in their index still show old counts until recrawled. The Playground now appears in results as a blank editor; a share link opened there stays noindex through both the header and the page metadata.
+- **Rollback:** Revert this commit. No migration, flag or data change.
+- **Evidence:** CI on the draft pull request.
+
 ## 2026-12-12: Share with a class, and Classes and the leaderboard in More
 
 - **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).

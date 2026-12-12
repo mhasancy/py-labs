@@ -14,7 +14,7 @@ import {
 import { PrivacyContact } from "@/components/privacy-contact";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | PyLabs",
+  title: "Privacy policy",
   description:
     "PyLabs Privacy Policy: transparent data practices, client-side Python execution, zero ad tracking, and user data rights.",
 };

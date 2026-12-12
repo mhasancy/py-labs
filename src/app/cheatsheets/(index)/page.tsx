@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
+import { ButtonLink } from "@/components/ui";
 import { CHEATSHEETS, getModule, STATS } from "@/content";
 import { pathForCheatSheet } from "@/lib/routes";
 
@@ -30,6 +31,11 @@ export default function CheatSheetsPage() {
         id="cheatsheets-title"
         title="Python cheat sheets"
         lede={`One page of syntax per module: ${CHEATSHEET_CARDS.length} sheets, ${STATS.cheatsheetRows} rows. Keep one open while you write code.`}
+        actions={
+          <ButtonLink href="/cheatsheets/all" variant="outline" size="sm" data-testid="link-all-sheets">
+            Every sheet on one printable page
+          </ButtonLink>
+        }
       />
       {/* Sizes and the 40px before the first row as on staging (owner, 2026-12-01). */}
       <ol className="lines lines-apart" aria-label="Cheat sheets">
