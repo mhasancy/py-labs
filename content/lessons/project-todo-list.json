@@ -183,6 +183,89 @@
         ]
       },
       {
+        "type": "robot",
+        "id": "robot",
+        "nav": "Robot game",
+        "title": "Plan the steps first",
+        "intro": "A to-do app keeps tasks in a list and works through them in order. Warm up the same way: plan the robot's moves as a list, then run it top to bottom.",
+        "size": 6,
+        "maxSteps": 18,
+        "levels": [
+          {
+            "title": "First task",
+            "goal": [
+              5,
+              0
+            ],
+            "hint": "The robot faces right. Count the squares to the last column."
+          },
+          {
+            "title": "Two corners",
+            "goal": [
+              5,
+              5
+            ],
+            "walls": [
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ],
+            "hint": "The wall blocks the top row. Go down the left edge to the bottom row, then turn and walk right."
+          },
+          {
+            "title": "The long list",
+            "goal": [
+              5,
+              0
+            ],
+            "walls": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                3,
+                5
+              ]
+            ],
+            "hint": "Go down to row 4, step right twice, climb column 2 to the top, then walk right to the star."
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

@@ -147,6 +147,64 @@
         ]
       },
       {
+        "type": "turtle",
+        "id": "draw",
+        "nav": "Draw",
+        "title": "Arguments change the drawing",
+        "intro": "`t.forward(100)` and `t.right(90)` are function calls, and the numbers in the brackets are their arguments. Pick a shape or slide the numbers: the same calls draw something new.",
+        "shapes": [
+          {
+            "label": "Square",
+            "move": "forward",
+            "repeat": 4,
+            "size": 100,
+            "turn": 90
+          },
+          {
+            "label": "Triangle",
+            "move": "forward",
+            "repeat": 3,
+            "size": 120,
+            "turn": 120
+          },
+          {
+            "label": "Hexagon",
+            "move": "forward",
+            "repeat": 6,
+            "size": 70,
+            "turn": 60
+          },
+          {
+            "label": "Star",
+            "move": "forward",
+            "repeat": 5,
+            "size": 140,
+            "turn": 144
+          },
+          {
+            "label": "Spinner",
+            "move": "square",
+            "repeat": 8,
+            "size": 60,
+            "turn": 45
+          }
+        ],
+        "challenges": [
+          {
+            "text": "Make a pentagon: pass 5 to `range()` and 72 to `t.right()`.",
+            "move": "forward",
+            "repeat": 5,
+            "turn": 72
+          },
+          {
+            "text": "Make a shape with 12 sides by changing the two arguments that count and turn.",
+            "move": "forward",
+            "repeat": 12,
+            "turn": 30
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
