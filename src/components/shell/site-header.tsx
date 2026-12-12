@@ -22,6 +22,7 @@ import { isPlaceholderEmail } from "@/lib/recovery";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { ContinueLink } from "./continue-link";
 import { MobileMenu } from "./mobile-menu";
 import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
@@ -91,6 +92,7 @@ export async function SiteHeader() {
               <Search size={17} aria-hidden="true" />
             </Link>
 
+            <ContinueLink />
             <ThemeToggle initialTheme={theme} />
 
             {user ? (
