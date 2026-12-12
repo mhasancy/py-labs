@@ -329,6 +329,18 @@ Template:
 - **Risks:** the Home statement is a few words longer and could wrap differently on a phone.
 - **Rollback:** revert the commit.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 practice counts addendum.
+## 2026-12-12: Offline reading of lessons already opened (WI-13 step 2)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/offline-reading` (stacked on `feat/installable-app`, PR #107).
+- **Goal:** Owner approved WI-13 step 2: lessons a learner already opened can be read without a connection. Design note first; Python offline out of scope.
+- **Task list:** design note `docs/OFFLINE_READING.md` (done), `public/sw.js` (done), registration on lesson Read pages only (done), CSP `worker-src` for `/sw.js` only (done), let `/sw.js` through the scanner list and update its tests and the free-plan CPU test (done), `public/_headers` for `/sw.js` (done), privacy line as a draft for the owner (done), tests (done), records (done).
+- **Files changed:** `docs/OFFLINE_READING.md` (new), `public/sw.js` (new), `public/_headers`, `src/components/offline-reading.tsx` (new), `src/app/courses/[course]/[module]/[lesson]/page.tsx`, `src/lib/security-headers.ts`, `src/lib/scanner-paths.ts`, `src/app/privacy/page.tsx` (draft line), `docs/ARCHITECTURE.md`, `docs/CACHING_STRATEGY.md`, `docs/INDEX.md`, tests `tests/offline-reading.test.ts` (new), `tests/offline-reading-register.test.tsx` (new), `tests/scanner-paths.test.ts`, `tests/free-plan-cpu.test.ts`, `tests/security/headers.test.ts`, `tests/e2e/security-smoke.spec.ts`.
+- **Rationale:** every page is personalized and `private, no-store`, so the worker never stores the page the learner received. It fetches a second, cookie-less guest copy of the same lesson address and caches only that. Network first online, so nothing a learner sees online changes. Scope `/courses/` and an exact `worker-src {origin}/sw.js` keep Workers out of the app origin otherwise. Rejected: caching the learner's own response (would store names and progress) and a precache of all lessons (extra renders and space for lessons never opened).
+- **Risks:** one extra guest render per lesson opened, at most once a day per device and 10 a minute; real page sizes are estimated until measured on staging; browsers may evict the cache under storage pressure; the saved list shows which lessons were opened on a shared device (privacy line drafted, owner to review). The privacy page's updated date is unchanged until the owner approves the wording.
+- **Rollback:** revert the commit and ship a `sw.js` that deletes caches starting `pylabs-offline-` and calls `self.registration.unregister()`, as `docs/OFFLINE_READING.md` describes; deleting the file alone leaves installed workers running until browsers drop them.
+- **Follow-up:** CI's Lighthouse check found the policy named `localhost` while the page ran on `127.0.0.1` (NextURL renames loopback hosts), so the browser refused the worker. `pageOrigin` in `src/lib/security-headers.ts` now takes the origin from a plain Host header, falling back to NextURL's; `src/middleware.ts` and `tests/security/headers.test.ts` changed.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 offline reading addendum.
+
 ## 2026-12-12: Installable on phones, web app manifest (WI-13 step 1)
 
 - **Agent:** Claude Code (Opus 5.5), branch `feat/installable-app`.
