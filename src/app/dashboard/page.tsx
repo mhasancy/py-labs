@@ -7,7 +7,7 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { pathForLesson, pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Award, NotebookPen, Trophy } from "lucide-react";
+import { Award, NotebookPen, Snowflake, Trophy } from "lucide-react";
 import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
@@ -21,7 +21,9 @@ import {
   boardStanding,
   dailyGoalProgress,
   progressSnapshot,
+  streakDetailsFor,
 } from "@/db/queries/analytics";
+import { freezeReadyText, weekdayName } from "@/lib/streak";
 import { LevelMeter } from "@/components/xp/level-meter";
 import { levelForXp } from "@/lib/xp/levels";
 import { currentSeason } from "@/lib/xp/seasons";
@@ -43,18 +45,35 @@ function targetLabel(scope: string, targetId: string) {
     : (getLesson(targetId)?.title ?? targetId);
 }
 
+/** Streak freezes (WI-23): what one covered, then how many are ready. */
+function StreakHint({ freezes, coveredDay }: { freezes: number; coveredDay: string | null }) {
+  const ready = freezeReadyText(freezes);
+  if (!coveredDay && !ready) return <>Consecutive active days</>;
+  return (
+    <span className="flex flex-col gap-0.5" data-testid="streak-freeze">
+      {coveredDay ? <span>Your streak freeze covered {weekdayName(coveredDay)}.</span> : null}
+      {ready ? (
+        <span className="inline-flex items-center gap-1">
+          <Snowflake aria-hidden="true" className="size-3.5 shrink-0 text-info-text" /> {ready}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/dashboard"));
 
   const season = currentSeason();
-  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions] = await Promise.all([
+  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails] = await Promise.all([
     progressSnapshot(user.id),
     boardStanding(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id, user.dailyGoal),
     reviewStats(user.id),
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
+    streakDetailsFor(user.id),
   ]);
   const noRecoveryYet = !providers.includes("google") && !(PHONE_RECOVERY_ENABLED && user.phoneVerifiedAt) && securityQuestions.length < 2;
   const completedLessons = Object.values(progress.lessons).filter(
@@ -105,7 +124,7 @@ export default async function DashboardPage() {
           ? `${seasonStanding.toTop.toLocaleString()} XP to reach the top ${BOARD_DEPTH}`
           : "Earn XP this season to rank",
     },
-    { label: "Current streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}`, hint: "Consecutive active days" },
+    { label: "Current streak", value: `${progress.streak} ${progress.streak === 1 ? "day" : "days"}`, hint: <StreakHint freezes={streakDetails.freezes} coveredDay={streakDetails.coveredDay} /> },
     { label: "Lessons complete", value: `${completedLessons}/${STATS.lessons}` },
     { label: "Practice completed", value: `${passedExercises}/${STATS.exercises}` },
     { label: "Quiz accuracy", value: `${quizAccuracy}%`, hint: "Best score for each quiz" },

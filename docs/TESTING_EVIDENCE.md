@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 streak freeze (WI-23, branch feat/streak-freeze, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm test` | 147 files, 1,568 tests passed |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm test:integration` | 15 files, 192 tests passed |
+| `pnpm test:coverage:check` | Gate passed (83.3% statements, 77.66% branches, 90.95% functions, 86.49% lines) |
+| `pnpm docs:validate` | Valid, 1 existing warning |
+| `pnpm verify` | Passed |
+
+Not run here: e2e, axe, browser passes and `pnpm audit:ui` on the dashboard (CI runs the browser jobs). Migration 0044 was applied only to local test databases.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).

@@ -1,5 +1,6 @@
 import "server-only";
-import { rawAll, rawGet } from "@/db/client";
+import { rawAll, rawGet, rawRun } from "@/db/client";
+import { REPLAY_WINDOW_DAYS, recentCoveredDay, replayStreak, shiftDay, type FreezeState } from "@/lib/streak";
 
 const DAY_MS = 86_400_000;
 const utcDay = (stamp: number): string => new Date(stamp).toISOString().slice(0, 10);
@@ -45,19 +46,78 @@ export async function getDailyGoalCount(userId: number, nowMs = Date.now()): Pro
     FROM user_daily_activity WHERE user_id=? AND day=?`, userId, utcDay(nowMs)))?.count ?? 0;
 }
 
-/** Walk only the consecutive indexed day chain; never inspect attempt history. */
-export async function getCurrentStreak(userId: number, nowMs = Date.now()): Promise<number> {
+const ACTIVE_DAY = "lesson_views+lessons+exercises+quizzes>0";
+
+/** Run of active days ending exactly on `day` (0 when that day had none); history only. */
+async function historyRunThrough(userId: number, day: string): Promise<number> {
   const result = await rawGet<{ count: number }>(`WITH RECURSIVE consecutive(day,n) AS (
-    SELECT day,1 FROM user_daily_activity WHERE user_id=? AND day=(
-      SELECT MAX(day) FROM user_daily_activity WHERE user_id=? AND day>=? AND day<=?
-        AND lesson_views+lessons+exercises+quizzes>0)
+    SELECT day,1 FROM user_daily_activity WHERE user_id=? AND day=? AND ${ACTIVE_DAY}
     UNION ALL
     SELECT d.day,c.n+1 FROM consecutive c JOIN user_daily_activity d
       ON d.user_id=? AND d.day=date(c.day,'-1 day')
       WHERE d.lesson_views+d.lessons+d.exercises+d.quizzes>0
-    ) SELECT COALESCE(MAX(n),0) AS count FROM consecutive`,
-  userId, userId, utcDay(nowMs - DAY_MS), utcDay(nowMs), userId);
+    ) SELECT COALESCE(MAX(n),0) AS count FROM consecutive`, userId, day, userId);
   return result?.count ?? 0;
+}
+
+function parseUsedDates(raw: string | null | undefined): string[] {
+  try {
+    const value: unknown = JSON.parse(raw ?? "[]");
+    return Array.isArray(value) ? value.filter((day): day is string => typeof day === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export type StreakDetails = {
+  streak: number;
+  /** Streak freezes held now (0 to 2). */
+  freezes: number;
+  /** A day a freeze covered within the last week, or null. */
+  coveredDay: string | null;
+};
+
+/**
+ * The streak with streak freezes (WI-23). Primary: the first read of each UTC day
+ * replays the complete days since the last one (src/lib/streak.ts) and saves the
+ * result with one conditional write; later reads that day only read. Never scans
+ * attempt history: the replay reads at most REPLAY_WINDOW_DAYS indexed day rows,
+ * and a learner seen for the first time walks only their current run.
+ */
+export async function getStreakDetails(userId: number, nowMs = Date.now()): Promise<StreakDetails> {
+  const today = utcDay(nowMs);
+  const yesterday = shiftDay(today, -1);
+  const row = await rawGet<{ available: number; usedDates: string; checkedDay: string; runDays: number }>(
+    `SELECT available,used_dates AS usedDates,checked_day AS checkedDay,run_days AS runDays
+      FROM streak_freezes WHERE user_id=?`, userId);
+  const stale = !row || row.checkedDay < shiftDay(today, -REPLAY_WINDOW_DAYS);
+  const state: FreezeState = stale
+    ? { available: row?.available ?? 0, usedDates: parseUsedDates(row?.usedDates), checkedDay: yesterday, runDays: await historyRunThrough(userId, yesterday) }
+    : { available: row.available, usedDates: parseUsedDates(row.usedDates), checkedDay: row.checkedDay, runDays: row.runDays };
+  const from = state.checkedDay ?? yesterday;
+  const days = await rawAll<{ day: string }>(`SELECT day FROM user_daily_activity
+    WHERE user_id=? AND day>? AND day<=? AND ${ACTIVE_DAY}`, userId, from, today);
+  const result = replayStreak(state, new Set(days.map((item) => item.day)), today);
+  const next = result.state;
+  if (!row) {
+    // Nothing to remember for a learner with no run yet: no row, no write.
+    if (result.streak > 0 || next.runDays > 0) {
+      await rawRun(`INSERT INTO streak_freezes(user_id,available,used_dates,checked_day,run_days,updated_at)
+        VALUES (?,?,?,?,?,?) ON CONFLICT(user_id) DO NOTHING`,
+      userId, next.available, JSON.stringify(next.usedDates), next.checkedDay, next.runDays, nowMs);
+    }
+  } else if (result.changed || stale) {
+    // Another request may have replayed the same days; the result is the same.
+    await rawRun(`UPDATE streak_freezes SET available=?,used_dates=?,checked_day=?,run_days=?,updated_at=?
+      WHERE user_id=? AND checked_day=?`,
+    next.available, JSON.stringify(next.usedDates), next.checkedDay, next.runDays, nowMs, userId, row.checkedDay);
+  }
+  return { streak: result.streak, freezes: next.available, coveredDay: recentCoveredDay(next, today, result.streak) };
+}
+
+/** Consecutive active days ending today or yesterday; a day covered by a streak freeze counts. */
+export async function getCurrentStreak(userId: number, nowMs = Date.now()): Promise<number> {
+  return (await getStreakDetails(userId, nowMs)).streak;
 }
 
 export type DailyActivityStats = {
