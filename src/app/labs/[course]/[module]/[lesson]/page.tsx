@@ -14,6 +14,7 @@ import { clientLabTask } from "@/lib/exercise-projection";
 import { canonicalLessonId, lessonParams, pathForLessonLab, requireLesson } from "@/lib/routes";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { currentUser } from "@/lib/session";
+import { lessonLabDescription } from "@/lib/seo-descriptions";
 import { NoteScope } from "@/components/note-scope";
 
 /** A lesson Lab page exists only for a lesson with Lab tasks in a released course. */
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!found) return { title: "Lab not found" };
   return {
     title: `${found.lesson.title} Lab`,
-    description: `Write, fix, predict and trace Python for the ${found.lesson.title} lesson in the PyLabs Lab.`,
+    description: lessonLabDescription(found.lesson.title),
   };
 }
 
