@@ -296,6 +296,14 @@ Not run here: the e2e test (for loop lesson links `range()`, entry lists the les
 Not run here: e2e (copy shows Copied, Open in Playground loads the row, unknown id opens the blank file), `pnpm audit:ui`, axe, and the `page.pdf()` print check; no browser is installed in this session. CI runs e2e.
 
 Follow-up after CI browser-checks failed on phones (page 447px wide on 412px; axe `scrollable-region-focusable` on two rows): `pnpm test tests/python-code.test.tsx tests/ui-rules.test.ts tests/theme-tokens.test.ts` 57 passed; `pnpm typecheck` and `pnpm lint --max-warnings=0` passed. The phone checks themselves run in CI.
+## 2026-12-12 Share from the Playground (WI-19 step 1, local, branch feat/playground-share)
+
+- `pnpm typecheck`, `pnpm lint --max-warnings=0`: pass.
+- `pnpm test`: 146 files, 1,559 tests passed (includes `tests/playground-share.test.tsx`, 5 tests, and the new `listOwnFileShares` checks in `tests/critical-paths.test.ts`).
+- `pnpm test:security`: 31 files, 545 tests passed. `pnpm test:integration`: 14 files, 187 tests passed.
+- `pnpm test:coverage:check`: pass (statements 83.17%, branches 77.5%, functions 90.87%, lines 86.34%).
+- `pnpm docs:validate`: valid, 1 warning. `pnpm verify`: pass.
+- Not run locally: the new Playwright test in `tests/e2e/playground.spec.ts`, axe and `pnpm audit:ui` (left to CI and the owner).
 
 ## 2026-12-09 production deploy of main ddd7f49
 

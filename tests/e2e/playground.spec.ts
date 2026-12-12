@@ -1,5 +1,5 @@
 import { expect, test, type APIResponse, type Page, type Response } from "@playwright/test";
-import { GOOD_PASSWORD, signUp, uniqueUsername } from "./helpers";
+import { GOOD_PASSWORD, signIn, signOut, signUp, uniqueUsername } from "./helpers";
 
 /**
  * The playground, with fullscreen as the main subject.
@@ -646,3 +646,31 @@ async function paneHeights(page: import("@playwright/test").Page) {
     };
   });
 }
+
+test("shares a new Playground program with another learner, who finds it in Files", async ({ page }) => {
+  const owner = uniqueUsername("pgshare");
+  const recipient = uniqueUsername("pgfriend");
+  await signUp(page, recipient, GOOD_PASSWORD);
+  await signOut(page);
+  await signUp(page, owner, GOOD_PASSWORD);
+  await page.goto("/playground");
+  await replaceSource(page, "print('shared from the Playground')\n");
+
+  await page.getByTestId("button-share-file").click();
+  const name = `share-${owner}.py`;
+  await expect(page.getByTestId("input-share-name")).toHaveValue("playground.py");
+  await page.getByTestId("input-share-name").fill(name);
+  await page.getByTestId("button-share-save").click();
+
+  const panel = page.locator('[data-testid^="share-panel-"]');
+  await expect(panel).toBeVisible();
+  await panel.locator('[data-testid^="input-share-id-"]').fill(recipient);
+  await panel.locator('[data-testid^="button-share-id-"]').click();
+  await expect(panel.locator('[data-testid^="text-share-status-"]')).toContainText("under Shared with you");
+  await expect(page.getByTestId("button-filename")).toHaveText(name);
+
+  await signOut(page);
+  await signIn(page, recipient, GOOD_PASSWORD);
+  await page.goto("/files");
+  await expect(page.locator('[data-testid^="shared-file-"]').filter({ hasText: name })).toContainText(`@${owner}`);
+});

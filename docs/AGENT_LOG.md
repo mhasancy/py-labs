@@ -274,6 +274,14 @@ Template:
 - **Follow-up (CI phone checks):** on a 412px screen a long code row widened the page to 447px and its scrolling `pre` was not focusable. Rows now use a shrinkable single column (`grid-cols-1`, `min-w-0`), and `PythonCode` is given a `label` (the region prop from WI-20 in the combined branch), which makes such a block focusable and named (`src/components/python-code.tsx`, `tests/python-code.test.tsx`).
 - **Rollback:** revert the PR; no migration or stored data is involved.
 - **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-17 addendum.
+## 2026-12-12: Share from the Playground (WI-19 step 1)
+
+- **Goal:** let a signed-in learner share the program in the Playground with another learner in one place, as the improvement guide's WI-19 step 1 asks.
+- **Tasks:** [x] read-only `listOwnFileShares` action and query; [x] Share button and dialogs in the Playground; [x] share dialog status line; [x] integration, render and Playwright tests; [x] API catalog and reference; [x] checks.
+- **Changes:** `src/components/playground-share.tsx` (new), `src/components/playground-client.tsx`, `src/components/share-modal.tsx`, `src/app/actions/files.ts`, `src/db/queries/files.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `tests/playground-share.test.tsx`, `tests/critical-paths.test.ts`, `tests/e2e/playground.spec.ts`.
+- **Rationale:** Share reuses the Playground save (a new program is named, `playground.py` by default; unsaved changes save to the same file) and the Files share dialog and actions, so sharing, revoking, limits and reports keep one server path. The status line names where the other learner looks: the Files section is titled "Shared with you" (the guide says "Shared with me").
+- **Risks:** a save that the save queue coalesces returns no file, so Share asks to be pressed again. Public links are step 2, in a separate PR.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Share from the Playground](TESTING_EVIDENCE.md)
 
 ## 2026-12-09: Production deploy of main
 
