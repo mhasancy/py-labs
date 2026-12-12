@@ -32,9 +32,13 @@ describe("self-service account erasure transaction", () => {
     db.prepare("INSERT INTO files(id,user_id,name,mime_type,size,storage_key,kind,created_at) VALUES(1,1,'lesson.py','text/x-python',42,'erase-object','code',?)").run(now);
     db.prepare("INSERT INTO file_shares(file_id,recipient_user_id,share_key,created_at) VALUES(1,2,'user:2',?)").run(now);
     db.prepare("INSERT INTO user_messages(user_id,body,feedback_id,created_at) VALUES(1,'Private reply',(SELECT id FROM feedback WHERE user_id=1),?)").run(now);
+    db.prepare("INSERT INTO classes(id,teacher_id,name,code,created_at) VALUES(1,1,'Taught class','ABCD2345',?)").run(now);
+    db.prepare("INSERT INTO classes(id,teacher_id,name,code,created_at) VALUES(2,2,'Joined class','EFGH6789',?)").run(now);
+    db.prepare("INSERT INTO class_members(class_id,user_id,joined_at) VALUES(1,2,?),(2,1,?)").run(now, now);
     const retainedBefore = db.prepare("SELECT retained_bytes FROM storage_accounts WHERE scope='global'").get();
     expect(await eraseOwnAccount(1, bearer, now)).toBe(true);
-    for (const table of ["sessions", "files", "file_shares", "user_messages"]) {
+    expect(db.prepare("SELECT id FROM classes").all()).toEqual([{ id: 2 }]);
+    for (const table of ["sessions", "files", "file_shares", "user_messages", "class_members"]) {
       expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()).toEqual({ n: 0 });
     }
     expect(db.prepare("SELECT message FROM feedback").all()).toEqual([{ message: "Anonymous separate feedback" }]);

@@ -78,6 +78,7 @@ export default function PrivacyPolicyPage() {
               <li>Lab practice results you save (self-reported, they earn no XP).</li>
               <li>An XP history: one record per award (lesson, quiz or exam), with the season and course it counted toward.</li>
               <li>Season leaderboard standings: your season XP and, once a season closes, your final rank on each board.</li>
+              <li>Classes you make or join: the class name, its join code, and who is in it.</li>
               <li>Cryptographically verified graduation certificates issued to your name.</li>
             </LegalList>
           </LegalBox>
@@ -200,6 +201,9 @@ export default function PrivacyPolicyPage() {
           </LegalBox>
           <LegalBox title="Leaderboard visibility" tag={{ label: "Public boards" }}>
             <p>Season and all-time leaderboards are public, including to visitors who are not signed in, and show your display name, XP, and rank. Season badges are shown from the archived standings. You can ask the operator (section 8) to exclude your account from every board, current and past.</p>
+          </LegalBox>
+          <LegalBox title="Classes" tag={{ label: "Shared with your teacher" }}>
+            <p>When you join a class with its code, the learner who made the class sees your display name, your username, which lessons you have completed and your best score on each quiz and exam. They never see your code, notes, files, answers or account details. You can leave a class at any time, the teacher can remove you or delete the class, and deleting your account removes your classes and memberships at once.</p>
           </LegalBox>
           <LegalBox title="Backup retention" tag={{ label: "Isolated archive" }}>
             <p>Database recovery snapshots expire under deployment retention policies. When a database restore is rehearsed, user erasure records are reapplied before making any restored database live.</p>
