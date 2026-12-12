@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-12 a turtle or robot activity in every Foundations module (WI-5, feat/visual-activities, local)
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Passed (18 modules, 60 lessons) |
+| `pnpm exec vp test run tests/lesson-body.test.tsx tests/lesson-budget.test.ts` | 122 tests passed before the new describe, including every robot level solvable within `maxSteps`; 114 tests in `lesson-budget` after it |
+| `pnpm validate:lessons` | Passed |
+| `pnpm typecheck`, `pnpm lint`, `pnpm cf:types:check` | Passed |
+| `pnpm test:coverage:check` | 145 files, 1,561 tests passed; statements 83.14%, branches 77.45% |
+| `pnpm test:security` | 31 files, 545 tests passed |
+| `pnpm verify`, `pnpm docs:validate` | Passed |
+
+Not run here: `pnpm test:e2e`, a11y and visual Playwright passes, keyboard-only play in a browser (the activity components are unchanged), `build:cf` and bundle checks. CI runs the browser passes.
+
 ## 2026-12-09 production deploy of main ddd7f49
 
 - Backup before change: `wrangler d1 export DB --remote` to `backups/production-pre-0036-20261208T175953Z.sql` (7,036,781 bytes, SHA-256 starts `112c19041ad675ee`, gitignored). Time Travel bookmark just before migrating: `00001d48-0000000a-0000513b-855ac554d61ac7d0e899b3eafa771e3e`. R2 not backed up (no migration touches objects).
