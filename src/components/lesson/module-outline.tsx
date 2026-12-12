@@ -16,12 +16,15 @@ export function ModuleOutlineList({
   completed,
   testIdPrefix,
   className,
+  firstNumber = 1,
 }: {
   lessons: readonly OutlineLesson[];
   currentId: string;
   completed: ReadonlySet<string>;
   testIdPrefix: string;
   className?: string;
+  /** The course-wide number of the first lesson, so this list matches the module page. */
+  firstNumber?: number;
 }) {
   return (
     <ol className={className ? `lines ${className}` : "lines"}>
@@ -31,7 +34,7 @@ export function ModuleOutlineList({
         return (
           <li key={item.id} className="line" data-state={here ? "now" : done ? "done" : undefined}>
             <span className="line-no pl-3" aria-hidden="true">
-              {index + 1}
+              {firstNumber + index}
             </span>
             <Link
               href={pathForLesson(item.id)}
