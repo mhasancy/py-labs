@@ -1051,6 +1051,13 @@ components:
       - questions
       additionalProperties: false
       properties:
+        newAchievements:
+          type: array
+          items:
+            type: string
+          description: >-
+            Badge codes this submission earned (display only, never XP), for the badge-earned
+            moment. Empty when none; absent from a replayed receipt read elsewhere.
         attemptId:
           type: string
           format: uuid
@@ -1207,6 +1214,41 @@ components:
       required:
       - taskId
       - cells
+      additionalProperties: false
+    LabOrderSubmission:
+      type: object
+      properties:
+        taskId:
+          type: string
+          maxLength: 120
+          description: Progress id of a write, complete, fix, refactor or challenge Lab task, lab:<lessonId>:<taskId>.
+        order:
+          type: array
+          minItems: 3
+          maxItems: 15
+          description: The shown line ids (from startLabArrange) in the learner's order.
+          items:
+            type: string
+            maxLength: 8
+      required:
+      - taskId
+      - order
+      additionalProperties: false
+    LabLineReveal:
+      type: object
+      properties:
+        taskId:
+          type: string
+          maxLength: 120
+          description: Progress id of a write, complete, fix, refactor or challenge Lab task, lab:<lessonId>:<taskId>.
+        count:
+          type: integer
+          minimum: 1
+          maximum: 500
+          description: How many non-empty solution lines to show; more than the solution has shows all of it.
+      required:
+      - taskId
+      - count
       additionalProperties: false
     CertificateVerification:
       type: object
@@ -1540,6 +1582,11 @@ x-next-server-actions:
   arguments: (userId,firstName,lastName)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/ai-hint.ts
+  name: requestAiHint
+  arguments: ({exerciseId,code,error,shown})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/auth.ts
   name: deleteAccount
   arguments: '(_previous, FormData: confirmation=DELETE)'
@@ -1597,6 +1644,11 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/auth.ts
+  name: setMyLeaderboardVisibility
+  arguments: '(show: boolean)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/auth.ts
   name: updateMySecurityQuestions
   arguments: '(_previous, FormData: current, remove?=1 OR question1,question2,answer1,answer2)'
   transport: Next.js Server Action; no stable REST URL
@@ -1641,6 +1693,51 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: createClassAction
+  arguments: '(_previous, FormData: name)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: joinClassAction
+  arguments: '(_previous, FormData: code)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: leaveClassAction
+  arguments: '(FormData: classId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: removeClassMemberAction
+  arguments: '(FormData: classId,memberId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: renewClassCodeAction
+  arguments: '(FormData: classId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: shareNoteWithClassAction
+  arguments: (noteId,classId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: unshareNoteFromClassAction
+  arguments: (noteId,classId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: removeClassShareAction
+  arguments: '(FormData: classId,itemId,kind)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: deleteClassAction
+  arguments: '(FormData: classId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/feedback.ts
   name: submitFeedback
   arguments: (message,screenshot?,clientMeta?)
@@ -1677,6 +1774,26 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
+  name: shareOwnFileWithClass
+  arguments: (fileId,classId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: listOwnFileShares
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: createOwnPublicLink
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: revokeOwnPublicLink
+  arguments: (fileId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
   name: revokeOwnFileShare
   arguments: (fileId,shareKey:admin|user:<id>)
   transport: Next.js Server Action; no stable REST URL
@@ -1684,6 +1801,16 @@ x-next-server-actions:
 - module: src/app/actions/files.ts
   name: reportFile
   arguments: (fileId,reason:10..500characters)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: reportPublicLink
+  arguments: (linkId,reason:10..500characters)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: adminRevokePublicLinks
+  arguments: (fileId)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
@@ -1772,8 +1899,44 @@ x-next-server-actions:
   inputSchema:
     $ref: '#/components/schemas/TraceSubmission'
 - module: src/app/actions/learn.ts
+  name: checkLabTaskAsGuest
+  arguments: ({lessonId,code,reportedOutput?,prediction?})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: No account; per-connection rate limit; saves nothing. See docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: checkLabTraceAsGuest
+  arguments: ({taskId,cells})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: No account; per-connection rate limit; saves nothing. See docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/TraceSubmission'
+- module: src/app/actions/learn.ts
+  name: startLabArrange
+  arguments: (taskId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: checkLabOrder
+  arguments: ({taskId,order})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/LabOrderSubmission'
+- module: src/app/actions/learn.ts
+  name: revealLabSolutionLines
+  arguments: ({taskId,count})
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+  inputSchema:
+    $ref: '#/components/schemas/LabLineReveal'
+- module: src/app/actions/learn.ts
   name: revealFlashcardAnswer
   arguments: (questionId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/learn.ts
+  name: gradeFlashcard
+  arguments: ({questionId,known})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/lesson-reveal.ts

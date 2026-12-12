@@ -38,11 +38,33 @@ export function generateStaticParams() {
   return COURSES.filter((course) => course.released).map((course) => ({ course: courseSlug(course.id) }));
 }
 
+const COURSE_SEO: Record<string, { title: string; description: string }> = {
+  "python-foundations-v1": {
+    title: "Python for beginners: free course with Labs and quizzes",
+    description:
+      "Learn Python from zero, free in your browser: first programs, loops, strings, lists, dictionaries and functions, with a Lab and a quiz in every lesson.",
+  },
+  "practical-python-v1": {
+    title: "Intermediate Python course: files, errors and classes",
+    description:
+      "A free intermediate Python course: modules, files, CSV and JSON, exceptions, classes and the standard library, with hands-on Labs, quizzes and projects.",
+  },
+  "python-in-depth-v1": {
+    title: "Advanced Python course: generators, decorators and more",
+    description:
+      "A free advanced Python course: iterators, generators, decorators, context managers, special methods, type hints, pattern matching and data pipelines.",
+  },
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ course: string }> }): Promise<Metadata> {
   const { course: slug } = await params;
   const course = releasedCourse(courseFromSlug(slug)?.id ?? "");
   if (!course) return { title: "Course not found" };
-  return { title: course.name, description: `Modules, lessons, Labs, exams and the certificate of ${course.name}.` };
+  const seo = COURSE_SEO[course.id];
+  return {
+    title: seo?.title ?? course.name,
+    description: seo?.description ?? `Modules, lessons, Labs, exams and the certificate of ${course.name}.`,
+  };
 }
 
 /**

@@ -1,7 +1,7 @@
 "use server";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { currentUser } from "@/lib/session";
-import { createQuizAttempt, finalizeQuizAttempt, AssessmentError } from "@/lib/assessment";
+import { countDueReviews, createQuizAttempt, finalizeQuizAttempt, AssessmentError } from "@/lib/assessment";
 import type { AssessmentScope, AssessmentResult, IssuedAssessment } from "@/lib/assessment-contract";
 import type { ActionResult } from "@/lib/scoring";
 import { revalidatePath } from "next/cache";
@@ -21,7 +21,7 @@ export async function beginQuiz(scope:AssessmentScope,targetId:string):Promise<A
   try{return {ok:true,data:await createQuizAttempt(user.id,scope,targetId)};}
   catch(error){if(!(error instanceof AssessmentError)) console.error("assessment.issue.failed");return {ok:false,message:error instanceof AssessmentError?error.message:"Could not start the assessment. Please retry."};}
 }
-export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentResult>> {
+export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentResult & { newAchievements: string[]; dueReviews:number|null }>> {
   const user=await currentUser();
   if(!user) return {ok:false,message:"Sign in to save an assessment."};
   if(!await enforceRateLimit("learning", String(user.id))) return {ok:false,message:"Too many learning updates. Please try again later."};
@@ -29,12 +29,16 @@ export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentR
     const result=await finalizeQuizAttempt(user.id,input);
     const courseModule=result.scope==="lesson"&&result.targetId&&QUIZ_COMPLETED_LESSONS.has(result.targetId)?moduleForLesson(result.targetId):undefined;
     // Like achievements, a failed completion cannot roll back the committed attempt; a replayed submit retries it.
-    if(courseModule&&passesLessonQuiz(result.score,result.total)) { try { await recordLessonProgress(user.id,result.targetId!,courseModule.id,true); } catch { console.error("assessment.lesson-complete.failed"); } }
+    const newAchievements:string[]=[];
+    if(courseModule&&passesLessonQuiz(result.score,result.total)) { try { newAchievements.push(...(await recordLessonProgress(user.id,result.targetId!,courseModule.id,true)).newAchievements); } catch { console.error("assessment.lesson-complete.failed"); } }
     invalidateLeaderboardCache();
     // Achievement failure cannot roll back an already committed assessment.
-    try { await syncAchievementsFor(user.id, ["quizzesTaken", "perfectQuizzes", "finalExamPassed", "xp", "streak"]); } catch { console.error("assessment.achievements.failed"); }
+    try { newAchievements.push(...await syncAchievementsFor(user.id, ["quizzesTaken", "perfectQuizzes", "finalExamPassed", "xp", "streak"])); } catch { console.error("assessment.achievements.failed"); }
     for(const path of ["/dashboard","/leaderboard","/review","/achievements","/certificates","/courses","/quizzes"]) revalidatePath(path);
     revalidatePath("/courses/[course]","page");
-    return {ok:true,data:result};
+    // Missed questions were queued for review; the header link shows the new count (WI-16). Display only.
+    let dueReviews:number|null=null;
+    if(result.score<result.total){ try { dueReviews=await countDueReviews(user.id); } catch { /* the header keeps its count */ } }
+    return {ok:true,data:{...result,newAchievements,dueReviews}};
   } catch(error){if(!(error instanceof AssessmentError)) console.error("assessment.finalize.failed");return {ok:false,message:error instanceof AssessmentError?error.message:"Could not save your result. Retrying this attempt is safe."};}
 }

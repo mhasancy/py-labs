@@ -28,10 +28,9 @@ export function AdminLeaderboardToggle({
 
     startTransition(async () => {
       const res = await toggleLeaderboardVisibility(userId, nextState);
-      if (!res.ok) {
-        // Rollback on failure
-        setIncluded(!nextState);
-      }
+      // Rollback on failure; on success follow the server, which keeps a
+      // learner who left the board themselves hidden.
+      setIncluded(res.ok ? res.included : !nextState);
     });
   };
 

@@ -46,10 +46,9 @@ describe("navigation items", () => {
       ["Courses", "/courses"],
       ["Labs", "/labs"],
       ["Quizzes", "/quizzes"],
-      ["Leaderboard", "/leaderboard"],
       ["Playground", "/playground"],
     ]);
-    expect(MORE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Review", "Flashcards"]);
+    expect(MORE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Review", "Flashcards", "Leaderboard", "Classes"]);
     expect(PROFILE_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Dashboard", "/dashboard"],
       ["XP and level", "/xp"],
@@ -88,13 +87,12 @@ describe("navigation items", () => {
     ["/quizzes", "Quizzes"],
     ["/quizzes/python-foundations/basics/first-program", "Quizzes"],
     ["/quizzes/python-foundations/final-exam", "Quizzes"],
-    ["/leaderboard", "Leaderboard"],
     ["/playground", "Playground"],
   ])("marks %s as inside %s", (pathname, label) => {
     expect(PRIMARY_NAV.filter((item) => isNavActive(pathname, item)).map((item) => item.label)).toEqual([label]);
   });
 
-  it.each(["/", "/lab", "/labsx", "/coursework", "/dashboard", "/reference"])("marks no top-level section for %s", (pathname) => {
+  it.each(["/", "/lab", "/labsx", "/coursework", "/dashboard", "/reference", "/leaderboard", "/classes"])("marks no top-level section for %s", (pathname) => {
     expect(PRIMARY_NAV.some((item) => isNavActive(pathname, item))).toBe(false);
   });
 

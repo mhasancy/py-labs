@@ -190,7 +190,9 @@
             "about": "This should print the area. Run it and read Python's message.",
             "code": "class Box:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n\n    @property\n    def area(self):\n        return self.w * self.h\n\nb = Box(2, 3)\nprint(b.area())",
             "task": "Press Run, read the last line of the red message, then read the property the right way.",
-            "tip": "A property is read without brackets. `b.area` already gives 6, and the extra `()` then tries to call the number 6."
+            "tip": "A property is read without brackets. `b.area` already gives 6, and the extra `()` then tries to call the number 6.",
+            "expect": "6",
+            "fixed": "class Box:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n\n    @property\n    def area(self):\n        return self.w * self.h\n\nb = Box(2, 3)\nprint(b.area)"
           }
         ]
       },

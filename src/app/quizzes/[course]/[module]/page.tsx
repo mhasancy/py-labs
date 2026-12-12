@@ -4,6 +4,7 @@ import { QuizHub } from "@/components/quizzes/quiz-hub";
 import { getModule } from "@/content";
 import { quizzesHref } from "@/lib/course-url";
 import { moduleParams, requireModule } from "@/lib/routes";
+import { moduleQuizzesDescription } from "@/lib/seo-descriptions";
 import { NoteScope } from "@/components/note-scope";
 import { moduleNoteKey } from "@/lib/note-context";
 
@@ -16,7 +17,7 @@ type Params = Promise<{ course: string; module: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const courseModule = getModule((await params).module);
   if (!courseModule) return { title: "Quizzes not found" };
-  return { title: `${courseModule.title} quizzes`, description: `The lesson quizzes and the module exam of ${courseModule.title}.` };
+  return { title: `${courseModule.title} quizzes`, description: moduleQuizzesDescription(courseModule.title, courseModule.blurb) };
 }
 
 /** One module's lesson quizzes and its exam. */

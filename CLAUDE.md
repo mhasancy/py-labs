@@ -39,6 +39,7 @@
 | Runner/Python sandbox change | `runner/`, remember it cannot import app code or hold app credentials |
 | Any UI or styling change | Read `docs/DESIGN_SYSTEM.md` § Rules for agents, § Speed and § Definition of done first; colours live in `src/app/globals.css` |
 | Cloudflare env/bindings | `cloudflare-env.d.ts` (regenerate via `pnpm cf:types`, never hand-edit) |
+| New page, feature or menu link | Add or update its entry in `src/lib/guide/entries.ts` (shown on `/guide`) in the same change; `tests/guide-coverage.test.ts` fails while a page route or menu link has no entry |
 
 ## Agent skills
 
@@ -71,6 +72,7 @@ Single-context layout (`GLOSSARY.md` at root, ADRs in `docs/adr/`). See `docs/ag
 - Any UI edit uses the design tokens: read `docs/DESIGN_SYSTEM.md` § Rules for agents first. Colour only from the token families and neutrals defined in `src/app/globals.css`; text and space only from the roles in `src/app/system.css` (no `text-lg`, `leading-*`, `font-bold`, `p-5`, `space-y-8`); no hex values, Tailwind default-palette classes, opacity modifiers on colour tokens, `dark:` colour classes or pixel text sizes. `tests/theme-tokens.test.ts` fails otherwise.
 - Before any work, write the list of tasks you will do in a relevant .md and update it after each finished task (see AGENTS.md "Agent task list"); pass this rule to subagents.
 - Every session that changes files adds an entry to `docs/AGENT_LOG.md` (template inside) in the same change; results still go only to `docs/TESTING_EVIDENCE.md`.
+- The guide (`/guide`) explains every feature: who can use it, where it is and the steps. A new or changed feature, page, limit or button name updates its entry in `src/lib/guide/entries.ts` in the same change. Numbers the server enforces come in through `src/lib/guide/limits.ts`, so never type a limit into an entry by hand.
 
 <!-- rtk-instructions v2 -->
 # RTK (Rust Token Killer) - Token-Optimized Commands

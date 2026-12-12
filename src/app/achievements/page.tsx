@@ -1,29 +1,7 @@
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import {
-  Award,
-  BookOpen,
-  CalendarCheck,
-  Crosshair,
-  Flame,
-  FlaskConical,
-  GraduationCap,
-  Layers,
-  ListChecks,
-  NotebookPen,
-  PackageCheck,
-  Play,
-  RefreshCw,
-  Rocket,
-  Sunrise,
-  Target,
-  Terminal,
-  Trophy,
-  Wrench,
-  Zap,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Award } from "lucide-react";
 import { ButtonLink, Progress } from "@/components/ui";
 import { PageHero, Pointer, SectionHead } from "@/components/run-it";
 import { ACHIEVEMENTS } from "@/lib/achievements";
@@ -32,38 +10,13 @@ import { achievementStats, achievementStatsFor, syncAchievements } from "@/db/qu
 import { formatDateTime } from "@/lib/date";
 import { currentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { achievementIcon } from "@/components/achievement-icon";
 
 export const metadata: Metadata = {
   title: "Achievements",
-  description: "Track every PyLabs milestone and badge.",
+  description: "Every PyLabs badge and milestone, what each one asks of you and how far you are, for lessons, Labs, quizzes, streaks and finished courses.",
 };
 
-// Content stores compact icon names, so this explicit map retains static imports
-// instead of looking up arbitrary exports from lucide-react at runtime.
-const ACHIEVEMENT_ICONS = {
-  Sunrise,
-  Play,
-  BookOpen,
-  GraduationCap,
-  Terminal,
-  Wrench,
-  ListChecks,
-  Target,
-  Crosshair,
-  PackageCheck,
-  Layers,
-  Award,
-  Flame,
-  CalendarCheck,
-  Trophy,
-  RefreshCw,
-  NotebookPen,
-  FlaskConical,
-  Zap,
-  Rocket,
-} satisfies Record<string, LucideIcon>;
-
-type AchievementIconName = keyof typeof ACHIEVEMENT_ICONS;
 
 const formatDate = (stamp: number) => formatDateTime(stamp);
 
@@ -80,8 +33,7 @@ function AchievementCard({
   earnedAt?: number;
   stats?: AchievementStats;
 }) {
-  const Icon =
-    ACHIEVEMENT_ICONS[achievement.icon as AchievementIconName] ?? Award;
+  const Icon = achievementIcon(achievement.icon);
   const progress = stats ? achievement.progress?.(stats) : undefined;
   const earned = earnedAt !== undefined;
 

@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { COURSES, LESSONS, MODULES, courseModules, getLesson, moduleForLesson } from "@/content";
+import { COURSES, LESSONS, MODULES, courseModules, getCourse, getLesson, moduleForLesson } from "@/content";
 import {
   RESERVED_SEGMENTS,
   certificateHref,
@@ -41,6 +41,7 @@ import {
   canonicalLessonId,
   courseFromSlug,
   lessonParams,
+  lessonPosition,
   moduleParams,
   pathForLesson,
   pathForModule,
@@ -204,5 +205,31 @@ describe("old singular addresses", () => {
   it("keeps certificate verification on its old, printed address", async () => {
     const verify = await import("@/app/certificate/verify/[id]/page");
     expect(typeof verify.default).toBe("function");
+  });
+});
+
+describe("lesson position in the header", () => {
+  it("numbers modules within the lesson's own course, the way the course page does", () => {
+    for (const course of COURSES) {
+      courseModules(course.id).forEach((courseModule, index) => {
+        courseModule.lessons.forEach((lesson, lessonIndex) => {
+          const position = lessonPosition(course, courseModule, lesson.id);
+          expect(position.moduleNumber).toBe(index + 1);
+          expect(position.lessonNumber).toBe(lessonIndex + 1);
+        });
+      });
+    }
+  });
+
+  it("calls only the first three modules of the starting course beginner friendly", () => {
+    for (const lesson of LESSONS) {
+      const courseModule = moduleForLesson(lesson.id)!;
+      const course = getCourse(courseModule.course)!;
+      const position = lessonPosition(course, courseModule, lesson.id);
+      expect(position.beginner).toBe(course.prerequisite === null && position.moduleNumber <= 3);
+    }
+    const later = COURSES.find((course) => course.prerequisite !== null)!;
+    const first = courseModules(later.id)[0];
+    expect(lessonPosition(later, first, first.lessons[0].id)).toMatchObject({ moduleNumber: 1, lessonNumber: 1, beginner: false });
   });
 });

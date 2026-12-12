@@ -176,7 +176,7 @@
             "icon": "book",
             "about": "A lambda is a function in one line. Store it under a name and call it like any function.",
             "code": "double = lambda n: n * 2\nshout = lambda word: word.upper() + \"!\"\nprint(double(21))\nprint(shout(\"hello\"))",
-            "task": "Write a lambda `half` that divides a number by 2, then print `half(9)`."
+            "task": "Add a third lambda `half` that divides a number by 2, then print `half(9)`."
           },
           {
             "label": "Sort with key",
@@ -212,7 +212,9 @@
             "about": "This tries to read the first doubled number. Run it and read Python's message.",
             "code": "nums = [1, 2, 3]\ndoubled = map(lambda n: n * 2, nums)\nprint(doubled[0])",
             "task": "Press Run, read the last line of the red message, then turn `doubled` into a list before you index it.",
-            "tip": "`map()` gives a one-use iterator, not a list, so it has no `[0]`. Write `doubled = list(map(...))` first."
+            "tip": "`map()` gives a one-use iterator, not a list, so it has no `[0]`. Write `doubled = list(map(...))` first.",
+            "expect": "2",
+            "fixed": "nums = [1, 2, 3]\ndoubled = list(map(lambda n: n * 2, nums))\nprint(doubled[0])"
           }
         ]
       },

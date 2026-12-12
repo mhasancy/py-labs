@@ -129,6 +129,96 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture names and values",
+        "intro": "A name points to a value. It is a label, not a box.",
+        "alt": "Names point to values. score = 10 makes score point to 10. best = score makes best point to the same 10. Later, score = 25 moves only score, to the value 25, and best still points to 10.",
+        "boxes": [
+          {
+            "id": "best",
+            "label": "best",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "score",
+            "label": "score",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "ten",
+            "label": "10",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "tf",
+            "label": "25",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "score",
+            "to": "ten",
+            "label": "first"
+          },
+          {
+            "from": "best",
+            "to": "ten"
+          },
+          {
+            "from": "score",
+            "to": "tf",
+            "label": "later"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`score = 10` makes the name `score` point to the value 10.",
+            "focus": [
+              "score",
+              "score>ten",
+              "ten"
+            ]
+          },
+          {
+            "note": "`best = score` does not copy anything: `best` now points to the same 10.",
+            "focus": [
+              "best",
+              "best>ten",
+              "ten"
+            ]
+          },
+          {
+            "note": "`score = 25` moves only the name `score`, to a new value.",
+            "focus": [
+              "score",
+              "score>tf",
+              "tf"
+            ]
+          },
+          {
+            "note": "`best` still points to 10. Changing where one name points never moves another name.",
+            "focus": [
+              "best",
+              "best>ten",
+              "ten"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
@@ -176,7 +266,9 @@
             "about": "This program is one letter away from working. Run it and read Python's message.",
             "code": "Score = 10\nprint(score)",
             "task": "Press Run, read the last line of the red message, then make the two names match.",
-            "tip": "Python cares about capital letters: `Score` and `score` are different names, so `score` was never created."
+            "tip": "Python cares about capital letters: `Score` and `score` are different names, so `score` was never created.",
+            "expect": "10",
+            "fixed": "score = 10\nprint(score)"
           }
         ]
       },

@@ -132,6 +132,120 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture list positions",
+        "intro": "Every item has a position, and counting starts at 0.",
+        "alt": "The list fruits holds \"apple\", \"pear\" and \"fig\". fruits[0] is \"apple\", fruits[1] is \"pear\" and fruits[2] is \"fig\". fruits[-1] also points to \"fig\", the last item.",
+        "boxes": [
+          {
+            "id": "i0",
+            "label": "fruits[0]",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "i1",
+            "label": "fruits[1]",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "i2",
+            "label": "fruits[2]",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "neg",
+            "label": "fruits[-1]",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "a",
+            "label": "\"apple\"",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "p",
+            "label": "\"pear\"",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "f",
+            "label": "\"fig\"",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "i0",
+            "to": "a"
+          },
+          {
+            "from": "i1",
+            "to": "p"
+          },
+          {
+            "from": "i2",
+            "to": "f"
+          },
+          {
+            "from": "neg",
+            "to": "f"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Counting starts at 0, so `fruits[0]` is the first item, `\"apple\"`.",
+            "focus": [
+              "i0",
+              "i0>a",
+              "a"
+            ]
+          },
+          {
+            "note": "`fruits[1]` is the second item.",
+            "focus": [
+              "i1",
+              "i1>p",
+              "p"
+            ]
+          },
+          {
+            "note": "The last index is one less than `len(fruits)`, here 2.",
+            "focus": [
+              "i2",
+              "i2>f",
+              "f"
+            ]
+          },
+          {
+            "note": "A negative index counts from the end: `fruits[-1]` is always the last item.",
+            "focus": [
+              "neg",
+              "neg>f",
+              "f"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
@@ -179,7 +293,58 @@
             "about": "This method does not exist for lists. Run it and read Python's message.",
             "code": "fruits = [\"apple\", \"pear\"]\nfruits.add(\"kiwi\")\nprint(fruits)",
             "task": "Press Run, read the last line of the red message, then use the list method that adds to the end.",
-            "tip": "Lists have no `add()` method. The one that puts an item on the end is `append()`."
+            "tip": "Lists have no `add()` method. The one that puts an item on the end is `append()`.",
+            "expect": "['apple', 'pear', 'kiwi']",
+            "fixed": "fruits = [\"apple\", \"pear\"]\nfruits.append(\"kiwi\")\nprint(fruits)"
+          }
+        ]
+      },
+      {
+        "type": "robot",
+        "id": "robot",
+        "nav": "Robot game",
+        "title": "A program is a list of moves",
+        "intro": "The robot's program is a list: each move is one item, and the robot runs them in order, first to last. Add, remove or reorder items until it reaches the star.",
+        "size": 5,
+        "maxSteps": 12,
+        "levels": [
+          {
+            "title": "One item at a time",
+            "goal": [
+              3,
+              0
+            ],
+            "hint": "Each `forward()` is one item in the list. How many items reach column 3?"
+          },
+          {
+            "title": "Order matters",
+            "goal": [
+              0,
+              3
+            ],
+            "hint": "The list runs from the first item. Put `turn_right()` first, then the steps down."
+          },
+          {
+            "title": "Around the block",
+            "goal": [
+              3,
+              2
+            ],
+            "walls": [
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "hint": "Turn to face down, walk two squares, turn back to the right, then walk to the star."
           }
         ]
       },

@@ -10,3 +10,8 @@
 
 /codemirror/5.65.16/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Offline-reading service worker (WI-13 step 2, docs/OFFLINE_READING.md).
+/sw.js
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'

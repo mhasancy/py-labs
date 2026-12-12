@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LabHub } from "@/components/lab/lab-hub";
 
 export const metadata: Metadata = {
-  title: "Labs",
+  title: "Python coding exercises with automatic checks",
   description:
     "Write, complete, fix, predict, trace and refactor Python for every lesson, then combine it in each module's Module Labs. Hints, answers and automatic checks.",
 };

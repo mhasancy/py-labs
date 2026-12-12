@@ -38,7 +38,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | Action | Arguments |
 |---|---|
 | `beginQuiz` | `(scope: lesson / module / final, targetId)` |
-| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
+| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})`: returns the `AssessmentResult` and `newAchievements` |
 
 ### src/app/actions/admin.ts
 
@@ -79,6 +79,7 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `confirmPhoneVerification` | `(_previous, FormData: phone, code)` |
 | `removeMyPhone` | `()` |
 | `updateMyProfile` | `(_previous, FormData: name, school?)` |
+| `setMyLeaderboardVisibility` | `(show: boolean)` |
 | `updateMySecurityQuestions` | `(_previous, FormData: current, remove?=1 OR question1,question2,answer1,answer2)` |
 | `startRecovery` | `(_previous, FormData: identity)` |
 | `sendRecoveryPhoneCode` | `(_previous, FormData: identity)` |
@@ -88,6 +89,22 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `confirmAdminRecovery` | `(_previous, FormData: identity,next,confirm)` |
 | `signOutAllDevices` | `()` |
 | `signOutOtherDevices` | `()`: signed in; deletes every session of the learner except the current bearer and keeps this browser signed in. `{ok,count?,message?}` |
+
+### src/app/actions/classes.ts
+
+Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per address, 30 per account) before any write. The account always comes from the session; a class or member id from the form only names the row, and every teacher write is conditional on `teacher_id`. Class codes are 8 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, normalized before lookup.
+
+| Action | Arguments |
+|---|---|
+| `createClassAction` | `(_previous, FormData: name)`: 1 to 80 characters; at most 10 classes per teacher. `{ok,message}` with the new code |
+| `joinClassAction` | `(_previous, FormData: code)`: at most 60 learners per class and 10 classes per learner; never your own class. `{ok,message}` |
+| `leaveClassAction` | `(FormData: classId)`: the signed-in learner leaves |
+| `removeClassMemberAction` | `(FormData: classId,memberId)`: the teacher of that class only |
+| `renewClassCodeAction` | `(FormData: classId)`: the teacher only; the old code stops working |
+| `deleteClassAction` | `(FormData: classId)`: the teacher only; memberships and class shares go with it |
+| `shareNoteWithClassAction` | `(noteId,classId)`: the note's owner, who teaches or is in the class (migration 0046) |
+| `unshareNoteFromClassAction` | `(noteId,classId)`: the person who shared it or the teacher |
+| `removeClassShareAction` | `(FormData: classId,itemId,kind)`: removes a shared file or note; the person who shared it or the teacher |
 
 ### src/app/actions/feedback.ts
 
@@ -105,8 +122,14 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 | `renameOwnFile` | `(fileId,rawName)` |
 | `shareOwnFileWithAdmin` | `(fileId)` |
 | `shareOwnFileWithUser` | `(fileId,rawUsername)` |
+| `shareOwnFileWithClass` | `(fileId,classId)`: the owner, who teaches or is in the class; at most 200 files a class (migration 0046) |
+| `listOwnFileShares` | `(fileId)` |
+| `createOwnPublicLink` | `(fileId)` |
+| `revokeOwnPublicLink` | `(fileId)` |
 | `revokeOwnFileShare` | `(fileId,shareKey:admin / user:<id>)` |
 | `reportFile` | `(fileId,reason:10..500characters)` |
+| `reportPublicLink` | `(linkId,reason:10..500characters)` |
+| `adminRevokePublicLinks` | `(fileId)` |
 | `setFileQuarantine` | `(fileId,quarantined:boolean)` |
 
 ### src/app/actions/font-size.ts
@@ -121,18 +144,30 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 
 | Action | Arguments |
 |---|---|
-| `touchLesson` | `(lessonId, completed?)`: returns `xpAwarded` and the lesson states of the lesson's module |
+| `touchLesson` | `(lessonId, completed?)`: returns `xpAwarded`, `newAchievements` (badge codes this call earned) and the lesson states of the lesson's module; a completion also returns `momentum` (`streak`, `goal`, `done`, `met`, `pct`), read on the display session for the lesson page |
 | `viewLesson` | `(lessonId)` |
-| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
-| `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice |
+| `submitExercise` | `({lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,prediction?})`: `lessonId` may be a lesson, `practice:<labId>` or a Lab task `lab:<lessonId>:<taskId>`; returns `passed`, `newAchievements`, the submitted exercise's record and, for a Lab task the server did not pass, a `verdict` |
+| `checkLabTrace` | `({taskId,cells})`: signed in; compares a "Trace it" table with the authored trace on the server and returns only the wrong cell coordinates; a right table is saved as practice; returns `newAchievements` |
+| `checkLabTaskAsGuest` | `({lessonId,code,reportedOutput?,prediction?})`: no account needed; for a lesson Lab task `lab:<lessonId>:<taskId>` that is not a trace task, applies the same pass rule as `submitExercise` and returns `passed` and, when it fails a predict or refactor rule, a `verdict`; saves nothing, no XP; limited per connection (`guestPractice`, 1,200 an hour) |
+| `checkLabTraceAsGuest` | `({taskId,cells})`: no account needed; compares a "Trace it" table with the authored trace and returns `passed` and only the wrong cell coordinates; saves nothing; limited per connection (`guestPractice`) |
+| `startLabArrange` | `(taskId)`: signed in; for a write, complete, fix, refactor or challenge Lab task whose written hints were all revealed, returns the solution's non-empty lines in a seeded shuffle that is never the solved order, with ids `l0`, `l1`, ..., and `total` lines; `lines` is `null` for a solution under 3 or over 15 lines; saves nothing |
+| `checkLabOrder` | `({taskId,order})`: signed in, hints used up; checks the shown ids in the learner's order (repeated lines are interchangeable) and returns `{correct,firstWrong}`, plus `code` for the editor only when right; saves nothing, no XP |
+| `revealLabSolutionLines` | `({taskId,count})`: signed in; records a solution reveal exactly like `revealExerciseSolution`, then returns the solution up to its `count`th non-empty line with `shown` and `total`; no XP change |
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
-| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})` |
-| `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question}`, the graded answer and the keyed question with its explanation |
+| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})`: returns the `AssessmentResult` and `newAchievements` |
+| `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question,newAchievements}`, the graded answer, the keyed question with its explanation and the badge codes the review earned |
+| `gradeFlashcard` | `({questionId,known})`: guests allowed and get `saved:false`; `learning` rate budget; `known:false` puts the question in `review_items` at box 0, due now (a second press resets it, never a second row); `known:true` writes nothing; no XP |
 | `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
-| `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone |
+| `updateNote` | `(key,body)`: same keys; at most 8,000 characters; an empty body deletes the note, also one whose page is gone; returns `newAchievements` |
 | `updateDailyGoal` | `(goal:integer1..10)` |
+
+### src/app/actions/ai-hint.ts
+
+| Action | Arguments |
+|---|---|
+| `requestAiHint` | `({exerciseId,code,error,shown})`: signed in, learning rate limit; code at most 4,000 characters. Returns a Workers AI hint (`source: "ai"`, with the learner's AI hints left today), a cached AI hint (`"cache"`, free) or the next written hint (`"written"`, with its index) when AI hints are switched off, the learner's daily allowance or the day's neuron budget is used, or the model fails. Records the hint as used; never awards XP; sends no learner field to the model |
 
 ### src/app/actions/lesson-reveal.ts
 
@@ -173,7 +208,7 @@ Authentication creates learners only. Usernames are normalized lowercase, 4–15
 
 `submitExercise` strictly accepts lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,difficulty?,prediction?; a Lab task passes only on the server's rules (output, plus the typed prediction for `predict` and the source rule for `refactor`; `trace` tasks pass only through `checkLabTrace`, at most 40 rows of 6 cells of 80 characters); code/output each <=20,000 characters and hints 0–10. Practice receives zero verified XP. `submitReview` requires the current card ID, stable question ID, choice, schedule revision and curriculum revision; due-time/ownership/revision CAS prevents replayed schedule advancement. Notes are <=8,000 characters; daily goals 1–10; ordinary lesson views cannot undo completion.
 
-The raw upload route accepts up to 25 MiB per file. The legacy `uploadFile` Server Action and Playground save share the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
+The raw upload route accepts up to 25 MiB per file. The legacy `uploadFile` Server Action and Playground save share the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. The Playground's Share button (WI-19) saves the program to Drive first (a new program is named, `playground.py` by default) and then opens the same share dialog, using `listOwnFileShares`, `shareOwnFileWithUser`, `shareOwnFileWithAdmin` and `revokeOwnFileShare`; it adds no new grant path. The same dialog shares a file with a class the owner teaches or is in (`shareOwnFileWithClass`, migration 0046); `listOwnFileShares` then lists it as `class:<id>` with the class name, and `revokeOwnFileShare` removes it. Everyone in that class and its teacher can download it through `canDownloadFile`. A public read-only link (WI-19 step 2, migration 0042) exists only after the owner presses Make a public link (`createOwnPublicLink`): Python files of at most 20 KB, at most 20 active links per learner, one per file, a 22-character random id. `/p/{id}` shows the file as it is now, read-only, to anyone, with noindex, private no-store and a per-IP open budget; a turned-off, quarantined, deactivated, renamed-away or oversized link answers 404. The owner turns it off with `revokeOwnPublicLink`, an administrator with `adminRevokePublicLinks` on the reports page, and a signed-in reader reports it with `reportPublicLink` into the file report queue. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
 
 One-time messages replaced notifications (migration 0037). `adminReplyToFeedback(FormData: feedbackId,body)` in `src/app/actions/admin.ts` requires the current exact administrator with fresh authentication and the admin rate budget; the feedback must exist and still belong to a learner, and the body is 1 to 2,000 plain-text characters. It sends the message and marks the feedback resolved, returning `{ok,error?}`. A message is shown once: `claimMyMessages` marks it shown as it returns it, so a retry after a lost response does not show it again. Only the current exact administrator identity with fresh authentication can invoke admin actions; user role changes cannot create an arbitrary second administrator.
 

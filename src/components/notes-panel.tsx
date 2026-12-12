@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "@/components/link";
 import { getMyNote, updateNote } from "@/app/actions/learn";
+import { emitBadgeEarned } from "@/components/xp-toast";
 import { Button } from "@/components/ui";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { NotesTrigger } from "@/components/dock-triggers";
@@ -78,6 +79,7 @@ function NoteForm({ owner, noteKey, initial, onSaved, textarea }: NoteFormProps)
         if (drafts.get(draft) === sent) drafts.delete(draft);
         setSaved(sent);
         setNotice(sent.trim() ? "Saved" : "Note deleted");
+        emitBadgeEarned(result.data.newAchievements);
         onSaved?.(noteKey, sent.trim());
       } catch {
         setFailed("Your note could not be saved. It is still here; try again.");

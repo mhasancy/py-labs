@@ -13,6 +13,8 @@ import { lessonPages, lessonQuizHref, quizzesHref, QUIZZES_PATH } from "@/lib/co
 import { canonicalLessonId, lessonParams, pathForLesson, pathForLessonQuiz, requireLesson } from "@/lib/routes";
 import { quizBestFor } from "@/db/queries/analytics";
 import { NoteScope } from "@/components/note-scope";
+import { PromptText } from "@/components/python-code";
+import { seoDescription } from "@/lib/lesson-seo";
 
 export function generateStaticParams() {
   return lessonParams();
@@ -25,8 +27,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const lesson = getLesson(canonicalLessonId(segment));
   return lesson
     ? {
-        title: `${lesson.title} quiz`,
-        description: `Practice quiz for ${lesson.title}.`,
+        title: `Python quiz: ${lesson.title} (${lesson.quizCount} questions)`,
+        description: seoDescription(
+          `${lesson.quizCount} free Python practice questions on ${lesson.title}, with explanations when you finish. Runs in your browser, linked to the lesson.`,
+        ),
       }
     : { title: "Quiz not found" };
 }
@@ -90,6 +94,22 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
           miss: { href: pages.read, label: "Read the lesson again" },
         }}
       />
+      {user ? null : (
+        // Guests see what the quiz asks, never the answers: the same browser copy
+        // QuizRunner already receives (publicQuestion), prompts only.
+        <section aria-labelledby="quiz-preview-title" className="space-y-3" data-testid="quiz-preview">
+          <h2 id="quiz-preview-title" className="text-subtitle">
+            What this quiz asks
+          </h2>
+          <ol className="measure list-decimal space-y-2 pl-4 text-base">
+            {lesson.quiz.map((question) => (
+              <li key={question.id} className="quiz-prompt min-w-0">
+                <PromptText html={publicQuestion(question).q} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <nav aria-label="Quiz navigation" className="quiz-foot space-y-3">
         <div className="grid border-y border-border sm:grid-cols-2">
           {prev ? (

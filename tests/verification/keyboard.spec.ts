@@ -159,7 +159,7 @@ test.describe("shell", () => {
       const stop = await focusStop(page);
       if (stop?.testId) order.push(stop.testId);
     }
-    const expected = ["link-courses", "link-lab", "link-quizzes", "link-leaderboard", "link-playground", "button-more-menu"];
+    const expected = ["link-courses", "link-lab", "link-quizzes", "link-playground", "button-more-menu"];
     expect(order.filter(id => expected.includes(id))).toEqual(expected);
   });
 

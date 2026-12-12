@@ -9,12 +9,15 @@
  * or the card would hand out a scored key.
  */
 
-export const ACTIVITY_TYPES = ["cards", "anatomy", "playground", "robot", "tour", "turtle", "compare", "guess", "myths"];
+export const ACTIVITY_TYPES = ["cards", "anatomy", "playground", "robot", "tour", "turtle", "compare", "guess", "myths", "diagram"];
 /** Icon names an activity may use (rendered from lucide-react; no sparkle glyphs). */
 export const ACTIVITY_ICONS = [
   "book", "brain", "bug", "cpu", "gamepad", "globe", "heart", "repeat", "rocket", "terminal", "zap", "star", "lightbulb", "music", "palette",
 ];
 const TURTLE_MOVES = ["forward", "circle", "square"];
+const DIAGRAM_SHAPES = ["box", "decision", "pill", "value"];
+/** Grid limits so a diagram stays readable at 390px wide. */
+export const DIAGRAM_LIMITS = { cols: 3, rows: 8, boxes: 12, label: 18, arrowLabel: 14, steps: 8 };
 const PART_KINDS = ["builtin", "keyword", "string", "number", "operator", "punctuation", "name", "comment"];
 
 const isText = (value) => typeof value === "string" && value.trim().length > 0;
@@ -75,6 +78,8 @@ export function checkedActivities(activities, lessonId, scoredTexts = new Set())
         for (const preset of activity.presets) {
           need(isText(preset.label) && isText(preset.about) && isText(preset.code) && isText(preset.task), "preset needs label, about, code and task");
           need(icon(preset.icon), `preset icon ${preset.icon} is unknown`);
+          need(preset.expect === undefined || isText(preset.expect), "preset expect must be text");
+          need(preset.fixed === undefined || isText(preset.fixed), "preset fixed must be code");
         }
         break;
       case "robot": {
@@ -138,6 +143,39 @@ export function checkedActivities(activities, lessonId, scoredTexts = new Set())
         need(Array.isArray(activity.myths) && activity.myths.length >= 1 && activity.myths.length <= 6, "needs 1 to 6 myths");
         for (const myth of activity.myths) need(isText(myth.myth) && isText(myth.truth), "myth needs myth and truth");
         break;
+      case "diagram": {
+        const L = DIAGRAM_LIMITS;
+        need(isText(activity.alt) && activity.alt.trim().length >= 40, "needs an alt text of at least 40 characters");
+        need(Array.isArray(activity.boxes) && activity.boxes.length >= 2 && activity.boxes.length <= L.boxes, `needs 2 to ${L.boxes} boxes`);
+        const boxIds = new Set();
+        const cells = new Set();
+        for (const box of activity.boxes) {
+          need(/^[a-z][a-z0-9-]*$/.test(box?.id ?? "") && !boxIds.has(box.id), `box id ${box?.id} must be kebab-case and unique`);
+          boxIds.add(box.id);
+          need(isText(box.label) && box.label.length <= L.label, `box ${box.id} needs a label of at most ${L.label} characters`);
+          need(inRange(box.col, 0, L.cols - 1) && inRange(box.row, 0, L.rows - 1), `box ${box.id} must sit in columns 0 to ${L.cols - 1} and rows 0 to ${L.rows - 1}`);
+          need(!cells.has(`${box.col},${box.row}`), `box ${box.id} shares a cell with another box`);
+          cells.add(`${box.col},${box.row}`);
+          need(box.shape === undefined || DIAGRAM_SHAPES.includes(box.shape), `box ${box.id} shape must be one of ${DIAGRAM_SHAPES.join(", ")}`);
+          need(box.code === undefined || typeof box.code === "boolean", `box ${box.id} code must be true or false`);
+        }
+        need(Array.isArray(activity.arrows) && activity.arrows.length >= 1, "needs at least 1 arrow");
+        const arrowIds = new Set();
+        for (const arrow of activity.arrows) {
+          need(boxIds.has(arrow?.from) && boxIds.has(arrow?.to) && arrow.from !== arrow.to, `arrow ${arrow?.from}>${arrow?.to} must join two different boxes`);
+          need(!arrowIds.has(`${arrow.from}>${arrow.to}`), `arrow ${arrow.from}>${arrow.to} is repeated`);
+          arrowIds.add(`${arrow.from}>${arrow.to}`);
+          need(arrow.label === undefined || (isText(arrow.label) && arrow.label.length <= L.arrowLabel), `arrow ${arrow.from}>${arrow.to} label is at most ${L.arrowLabel} characters`);
+          need(arrow.side === undefined || arrow.side === "left" || arrow.side === "right", `arrow ${arrow.from}>${arrow.to} side must be left or right`);
+        }
+        need(Array.isArray(activity.steps) && activity.steps.length >= 1 && activity.steps.length <= L.steps, `needs 1 to ${L.steps} steps`);
+        activity.steps.forEach((step, at) => {
+          need(isText(step?.note), `step ${at + 1} needs a note`);
+          need(Array.isArray(step.focus) && step.focus.length >= 1, `step ${at + 1} needs at least one box or arrow in focus`);
+          for (const name of step.focus) need(boxIds.has(name) || arrowIds.has(name), `step ${at + 1} focus ${name} is not a box or an arrow ("from>to")`);
+        });
+        break;
+      }
     }
   }
   return activities;

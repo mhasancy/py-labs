@@ -229,7 +229,7 @@ test("the burger drawer carries the learning links at this width", async ({
   // It replaces the whole top level and the More menu at this width, since
   // those inline links are hidden below lg.
   const panel = page.getByRole("group");
-  for (const label of ["Courses", "Labs", "Quizzes", "Leaderboard", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards"]) {
+  for (const label of ["Courses", "Labs", "Quizzes", "Playground", "Reference", "Cheat sheets", "Review", "Flashcards", "Leaderboard", "Classes"]) {
     await expect(panel.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.getByTestId("link-lab")).toBeHidden();
@@ -243,6 +243,30 @@ test("the burger drawer carries the learning links at this width", async ({
 
   await panel.getByRole("link", { name: "Cheat sheets", exact: true }).click();
   await expect(page).toHaveURL(/\/cheatsheets$/);
+});
+
+test("a cheat sheet row copies, opens in the Playground and the sheet links to its Lab", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/cheatsheets/python-in-depth/robust-code");
+  await expect(page.getByTestId("link-sheet-lab")).toHaveAttribute("href", "/labs/python-in-depth/robust-code");
+  await expect(page.getByTestId("button-print-sheet")).toBeVisible();
+
+  const first = page.getByTestId("sheet-row").first();
+  await first.getByTestId("button-copy-row").click();
+  await expect(first.getByTestId("button-copy-row")).toContainText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("def greet(name: str, times: int = 1) -> str:");
+
+  // The address names the row; the code comes from the server, never the URL.
+  await first.getByTestId("link-row-playground").click();
+  await expect(page).toHaveURL(/\/playground\?snippet=cs%3Arobust-code%3A1$/);
+  await expect(page.getByText("robust-code-1.py").first()).toBeVisible();
+  await expect(page.locator("[data-testid=playground-workspace]")).toContainText("def greet", { timeout: 60_000 });
+});
+
+test("an unknown cheat sheet snippet opens the usual blank Playground file", async ({ page }) => {
+  await page.goto("/playground?snippet=cs:robust-code:999");
+  await expect(page.locator("[data-testid=playground-workspace]")).toContainText("Hello, PyLabs!", { timeout: 60_000 });
 });
 
 test("lesson code samples become editors on the client", async ({ page }) => {
@@ -270,4 +294,10 @@ test("Pause motion in the footer rests the page and survives a reload", async ({
   await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
   await page.getByTestId("button-pause-motion").click();
   await expect(page.locator("html")).not.toHaveAttribute("data-motion", "off");
+});
+
+test("search finds a Lab task by its title and groups it under Labs (WI-18)", async ({ page }) => {
+  await page.goto("/search?q=Make%20a%20pet%20card");
+  await expect(page.getByRole("heading", { name: /^Labs/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Make a pet card/ }).first()).toHaveAttribute("href", /#lab-task-2$/);
 });

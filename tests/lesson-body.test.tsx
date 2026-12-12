@@ -13,7 +13,8 @@ vi.mock("server-only", () => ({}));
 const reveal = vi.hoisted(() => vi.fn());
 vi.mock("@/app/actions/lesson-reveal", () => ({ revealLessonSecret: reveal }));
 
-const { LESSONS, MODULES, loadLesson, moduleForLesson } = await import("@/content");
+const { LESSONS, getCourse, loadLesson, moduleForLesson } = await import("@/content");
+const { lessonPosition } = await import("@/lib/routes");
 const { lessonSummary } = await import("@/lib/assessment-contract");
 const { LessonBody, lessonSections } = await import("@/components/lesson/lesson-body");
 const { splitLesson } = await import("../script/lesson-public.mjs");
@@ -64,10 +65,9 @@ async function renderLesson(id: string, signedIn = false) {
   const lesson = await loadLesson(id);
   const courseModule = moduleForLesson(id);
   if (!lesson?.enriched || !courseModule) throw new Error(`no content for ${id}`);
-  const summary = lessonSummary(lesson, {
-    moduleNumber: MODULES.findIndex((m) => m.id === courseModule.id) + 1,
-    lessonNumber: courseModule.lessons.findIndex((l) => l.id === id) + 1,
-  });
+  const course = getCourse(courseModule.course);
+  if (!course) throw new Error(`no course for ${id}`);
+  const summary = lessonSummary(lesson, lessonPosition(course, courseModule, id));
   return { enriched: lesson.enriched, html: renderToStaticMarkup(<LessonBody lesson={summary} enriched={lesson.enriched} signedIn={signedIn} />) };
 }
 
@@ -136,6 +136,24 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
     expect(questions).toBe(0);
   });
 
+  it("shows the syntax reference as static code with no editor and no Run button", async () => {
+    let checked = 0;
+    for (const { id } of LESSONS) {
+      const { enriched, html } = await renderLesson(id);
+      if (!enriched.syntax_reference?.trim()) continue;
+      checked += 1;
+      const start = html.indexOf('<section id="syntax-reference"');
+      expect(start, `${id} syntax section`).toBeGreaterThan(-1);
+      const section = html.slice(start, html.indexOf("</section>", start));
+      expect(section, id).not.toContain("data-python-editor");
+      expect(section, id).not.toContain('data-testid="button-run"');
+      expect(section, id).toContain("cm-s-PyLabs");
+      // Wide patterns scroll sideways on a phone, so the block is a focusable region.
+      expect(section, id).toMatch(/<pre[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="Syntax pattern"/);
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it("makes concept code runnable and asks for a prediction on every worked example", async () => {
     const { conceptSegments } = await import("@/components/lesson/reading");
     for (const { id } of LESSONS) {
@@ -147,6 +165,19 @@ describe("lesson renderer", { timeout: 120_000 }, () => {
       const buggy = enriched.common_pitfalls.filter((pitfall) => pitfall.buggy_code?.trim()).length;
       expect((html.match(/>Buggy code: run it</g) ?? []).length, `${id} pitfalls`).toBe(buggy);
     }
+  });
+
+  it("offers Step through only on worked examples that opt in (WI-20)", async () => {
+    let offered = 0;
+    for (const { id } of LESSONS) {
+      const { enriched, html } = await renderLesson(id);
+      const flagged = enriched.worked_examples.filter((example) => example.stepThrough).length;
+      const buttons = (html.match(/data-testid="button-lesson-step-through"/g) ?? []).length;
+      expect(buttons, `${id} step through`).toBe(flagged);
+      offered += buttons;
+    }
+    // The owner picked the loop and function lessons of Foundations: one example each.
+    expect(offered).toBe(5);
   });
 });
 
@@ -162,6 +193,23 @@ describe("lesson activities", () => {
     expect(html).toContain('data-testid="concept-notes"');
     const { lessonNav } = await import("@/components/lesson/lesson-body");
     expect(lessonNav(enriched).map((section) => section.id)).toEqual([...activities.map((activity) => activity.id), "foundations", "key-takeaways"]);
+  });
+
+  it("renders each diagram with its picture, steps and text view, and lists it in the jump bar", async () => {
+    const { lessonNav } = await import("@/components/lesson/lesson-body");
+    const withDiagram: { id: string }[] = [];
+    for (const lesson of LESSONS) if ((await loadLesson(lesson.id))?.enriched?.activities?.some((activity) => activity.type === "diagram")) withDiagram.push(lesson);
+    expect(withDiagram.length).toBeGreaterThanOrEqual(12);
+    for (const { id } of withDiagram) {
+      const { enriched, html } = await renderLesson(id);
+      const diagrams = (enriched.activities ?? []).filter((activity) => activity.type === "diagram");
+      for (const diagram of diagrams) {
+        expect(html, id).toContain(`data-testid="diagram-${diagram.id}"`);
+        expect(lessonNav(enriched).map((section) => section.id), id).toContain(diagram.id);
+      }
+      expect((html.match(/role="img"/g) ?? []).length, id).toBeGreaterThanOrEqual(diagrams.length);
+      expect(html, id).toContain("Read as text");
+    }
   });
 
   it("leaves deep-dive parts out when an activity lesson already says them elsewhere", async () => {
@@ -285,5 +333,21 @@ describe("prediction checks", () => {
       { kind: "code", code: 'print("a < b")' },
       { kind: "html", html: '<p>After</p><pre><code class="language-text">x</code></pre>' },
     ]);
+  });
+});
+
+describe("activity wording", { timeout: 120_000 }, () => {
+  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it("keeps a space between the Python label and its line count", async () => {
+    const { html } = await renderLesson("variables-constants");
+    expect(text(html)).toContain("Python 2 lines");
+    expect(text(html)).not.toContain("Python2 lines");
+  });
+
+  it("explains the turtle window without naming another site", async () => {
+    const { html } = await renderLesson("what-is-python");
+    expect(text(html)).toContain("On your own computer, Python opens the turtle in its own window");
+    expect(text(html)).not.toContain("Real Python");
   });
 });

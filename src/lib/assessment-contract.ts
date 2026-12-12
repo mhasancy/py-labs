@@ -80,8 +80,13 @@ export type LessonSummary = Pick<Lesson, "id" | "title" | "summary" | "minutes">
   /** 1-based position in the course, for the header's module and lesson label. */
   moduleNumber?: number;
   lessonNumber?: number;
+  /** True for the first modules of the course with no prerequisite. */
+  beginner?: boolean;
 };
-export function lessonSummary(lesson: Lesson, position?: { moduleNumber: number; lessonNumber: number }): LessonSummary {
+export function lessonSummary(
+  lesson: Lesson,
+  position?: { moduleNumber: number; lessonNumber: number; beginner?: boolean },
+): LessonSummary {
   const { id, title, summary, minutes } = lesson;
   return { id, title, summary, minutes, quizCount: lesson.quiz.length, learn: lesson.extras?.learn, ...position };
 }

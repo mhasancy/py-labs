@@ -656,6 +656,29 @@ html[data-motion="off"] *::after {
     border-top: 1px solid var(--border);
     margin-block: var(--spacing-group);
   }
+  /* A glossary term (script/content/glossary.mjs): inline code that opens a
+     short definition. Reads as the code it wraps, with a dotted underline. */
+  .term {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 0.3rem;
+    text-decoration: underline dotted var(--primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .term:hover code,
+  .term[aria-expanded="true"] code {
+    border-color: var(--primary-border);
+  }
+  .term:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 /* =========================================================================
@@ -1189,6 +1212,44 @@ body {
   white-space: pre;
 }
 
+/* A static code block (NumberedPre in components/python-code.tsx): the
+   gutter of .code-still above, so every code block on the site is numbered
+   like the editors (owner, 2026-12-12). The gutter stays put when a long line
+   scrolls sideways. `pre.` outranks `.quiz-prompt pre/code` and the padding
+   utilities a caller passes. */
+pre.code-numbered {
+  display: flex;
+  padding: 0;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre.code-numbered > .code-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-sizing: content-box;
+  flex: none;
+  min-width: 20px;
+  padding: 0.75rem 8px;
+  border-right: 1px solid var(--border);
+  background-color: var(--code-ground);
+  color: var(--syn-line-number);
+  font-weight: var(--code-weight);
+  text-align: right;
+  white-space: pre;
+  user-select: none;
+}
+pre.code-numbered > code {
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 0.75rem 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  white-space: pre;
+}
+
 /* A phone: 13px code, and the shade of `scroll-cue` on an editor whose lines go
    on. CodeMirror hides its scroller's last 50px, so the shade stands before them. */
 @media (width < 40rem) {
@@ -1278,6 +1339,60 @@ body {
     box-shadow: none !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+}
+
+/* A cheat sheet prints as a reference page: the title, the site, the rows.
+   Code is ink on white whatever theme is on screen, and no row breaks across
+   pages. The light theme's values are restated here for that reason. */
+.sheet-print-only {
+  display: none;
+}
+@media print {
+  .cheatsheet-page {
+    --background: #ffffff;
+    --card: #ffffff;
+    --popover: #ffffff;
+    --border: #0f1f101f;
+    --foreground: #0f1f10;
+    --muted-foreground: #4c574c;
+    --code-ground: #ffffff;
+    --syn-fg: #0f1a10;
+    --syn-keyword: #0a4dff;
+    --syn-string: #0a7d1f;
+    --syn-number: #cf3600;
+    --syn-comment: #666d66;
+    --syn-operator: #00788c;
+    --syn-def: #c8007a;
+    --syn-builtin: #c8007a;
+    --syn-meta: #c8007a;
+    --syn-line-number: #5f6b5d;
+    color: var(--foreground);
+    background: var(--background);
+  }
+  .cheatsheet-page .sheet-print-only {
+    display: block;
+  }
+  .cheatsheet-page .sheet-no-print,
+  .cheatsheet-page nav,
+  .cheatsheet-page button,
+  .cheatsheet-page [data-sheet-actions] {
+    display: none !important;
+  }
+  .cheatsheet-page .sheet-entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .cheatsheet-page section > h2 {
+    break-after: avoid;
+  }
+  .cheatsheet-page pre,
+  .cheatsheet-page pre.code-numbered > code {
+    white-space: pre-wrap;
+    overflow: visible !important;
+  }
+  .cheatsheet-page pre.code-numbered > .code-gutter {
+    position: static;
   }
 }
 

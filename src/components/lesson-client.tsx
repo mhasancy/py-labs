@@ -15,8 +15,12 @@ import { Circle, CircleCheck } from "lucide-react";
 import { Button, ButtonLink, Progress } from "@/components/ui";
 import { prewarmPython } from "@/lib/python";
 import { touchLesson, viewLesson } from "@/app/actions/learn";
-import { emitXpToast } from "@/components/xp-toast";
+import { emitBadgeEarned, emitXpToast } from "@/components/xp-toast";
 import { XP_RULES } from "@/lib/xp/rules";
+import type { LessonMomentum } from "@/db/queries/analytics";
+
+/** What a free account adds, shown to guests on the completion card (WI-2c). */
+const GUEST_BENEFITS = "Free account: save your progress, keep a daily streak, earn badges and a certificate.";
 
 type Props = {
   lessonId: string;
@@ -36,6 +40,7 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
   const [locallyCompletedCount, setModuleCompleted] = useState(initialModuleCompleted);
   const moduleCompleted = Math.max(initialModuleCompleted, locallyCompletedCount);
   const lessonXp = XP_RULES.lessonComplete;
+  const [momentum, setMomentum] = useState<LessonMomentum | null>(null);
 
   const markComplete = useCallback(async () => {
     setSaving(true);
@@ -52,6 +57,8 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
           // slow response): sync the UI without claiming fresh XP.
           setNote("Already recorded as complete, no additional XP.");
         }
+        emitBadgeEarned(res.data.newAchievements);
+        setMomentum(res.data.momentum ?? null);
         setModuleCompleted(moduleLessonIds.filter((id) => res.data.lessons[id]?.completed).length);
       } else setNote(res?.message ?? "The lesson could not be marked complete. Try again in a moment.");
     } catch {
@@ -94,6 +101,11 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
                   ? "Mark it complete to save your progress."
                   : "Create an ID or sign in to save your progress across devices."}
             </p>
+            {done || signedIn ? null : (
+              <p className="mt-1 text-sm text-muted-foreground" data-testid="text-guest-benefits">
+                {GUEST_BENEFITS}
+              </p>
+            )}
           </div>
         </div>
         {done ? null : signedIn ? (
@@ -107,6 +119,7 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
           </ButtonLink>
         )}
       </div>
+      {momentum ? <MomentumLine momentum={momentum} /> : null}
       <div className="mt-4">
         <div className="mb-1.5 flex items-center justify-between text-sm text-muted-foreground">
           <span>Lessons done in this module</span>
@@ -129,6 +142,35 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
           ) : null}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** The streak sentence for the lesson page. No guilt: a new or one-day streak is a start. */
+export function streakSentence(streak: number): string {
+  return streak <= 1
+    ? "You started a streak today. Come back tomorrow to keep it going."
+    : `Day ${streak} of your streak.`;
+}
+
+/** The daily goal sentence, in the dashboard's terms ("activities completed today"). */
+export function goalSentence({ goal, done, met }: Pick<LessonMomentum, "goal" | "done" | "met">): string {
+  return met
+    ? `Today: ${done} of ${goal} ${goal === 1 ? "activity" : "activities"}, goal reached.`
+    : `Today: ${done} of ${goal} ${goal === 1 ? "activity" : "activities"}.`;
+}
+
+/**
+ * Display only (improvement guide WI-2b): the streak and today's goal after a
+ * completion, the same figures the dashboard shows. Nothing here pays XP.
+ */
+function MomentumLine({ momentum }: { momentum: LessonMomentum }) {
+  return (
+    <div className="mt-4" data-testid="lesson-momentum">
+      <p className="mb-1.5 text-base text-foreground">
+        {streakSentence(momentum.streak)} {goalSentence(momentum)}
+      </p>
+      <Progress value={momentum.pct} label="Daily goal progress" />
     </div>
   );
 }

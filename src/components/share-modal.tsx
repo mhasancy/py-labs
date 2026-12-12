@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, ShieldCheck, UserPlus, X } from "lucide-react";
+import { Copy, FileText, Globe, ShieldCheck, UserPlus, Users, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,18 +10,35 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button, Input } from "@/components/ui";
+import { Select } from "@/components/ui-select";
 import { NavTooltip } from "@/components/nav-tooltip";
 import type { FileListItem } from "@/components/file-list";
+import { PUBLIC_LINK_MAX_BYTES, isPublishableName, publicLinkPath } from "@/lib/public-links";
 
 export type ShareModalProps = {
-  file: FileListItem | null;
+  file: (Pick<FileListItem, "id" | "name" | "shares"> & { publicLinkId?: string | null }) | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onShareWithAdmin: (fileId: number) => void;
   onShareWithUser: (fileId: number, username: string) => void;
   onRevokeShare: (fileId: number, shareKey: string) => void;
   pending?: boolean;
+  /** The result of the last share or revoke, read out to screen readers. */
+  status?: string | null;
+  /** Public read-only link (WI-19 step 2); the section shows only when both are given and the file is Python. */
+  onCreatePublicLink?: (fileId: number) => void;
+  onRevokePublicLink?: (fileId: number) => void;
+  /** Classes the owner teaches or is in (migration 0046); the section shows when there is at least one. */
+  classes?: { id: number; name: string }[];
+  onShareWithClass?: (fileId: number, classId: number) => void;
 };
+
+/** How a grant reads in a list: administrators, a learner's ID or a class. */
+export function shareLabel(share: { shareKey: string; recipientUsername: string | null; className?: string }): string {
+  if (share.shareKey === "admin") return "Administrators";
+  if (share.shareKey.startsWith("class:")) return `Class: ${share.className ?? "a class"}`;
+  return `@${share.recipientUsername ?? "learner"}`;
+}
 
 export function ShareModal({
   file,
@@ -31,8 +48,15 @@ export function ShareModal({
   onShareWithUser,
   onRevokeShare,
   pending = false,
+  status = null,
+  onCreatePublicLink,
+  onRevokePublicLink,
+  classes = [],
+  onShareWithClass,
 }: ShareModalProps) {
   const [username, setUsername] = useState("");
+  const [classChoice, setClassChoice] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
 
   if (!file) return null;
 
@@ -58,7 +82,7 @@ export function ShareModal({
             Share this file
           </DialogTitle>
           <DialogDescription>
-            Administrators need no ID. For another learner, enter their PyLabs ID exactly.
+            Administrators need no ID. For another learner, enter their PyLabs ID exactly. A class shares it with everyone in the class and its teacher.
           </DialogDescription>
           <div className="mt-1 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-foreground">
             <FileText size={13} className="text-primary-text shrink-0" />
@@ -112,6 +136,111 @@ export function ShareModal({
             </Button>
           </form>
 
+          {onShareWithClass && classes.length ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const chosen = Number(classChoice || classes[0].id);
+                if (chosen) onShareWithClass(file.id, chosen);
+              }}
+              className="flex flex-col gap-2 sm:flex-row"
+              data-testid={`share-class-${file.id}`}
+            >
+              <div className="min-w-0 flex-1">
+                <Select
+                  aria-label="Class"
+                  value={classChoice || String(classes[0].id)}
+                  onValueChange={setClassChoice}
+                  options={classes.map((item) => ({ value: String(item.id), label: item.name }))}
+                  data-testid={`select-share-class-${file.id}`}
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="outline"
+                className="shrink-0"
+                disabled={pending}
+                data-testid={`button-share-class-${file.id}`}
+              >
+                <Users size={16} /> Share with class
+              </Button>
+            </form>
+          ) : null}
+
+          {onCreatePublicLink && onRevokePublicLink && isPublishableName(file.name) ? (
+            <div className="space-y-2 border-t border-border-subtle pt-4" data-testid={`public-link-${file.id}`}>
+              <p className="text-base font-semibold">Public link</p>
+              {file.publicLinkId ? (
+                <>
+                  <p className="text-base text-muted-foreground">
+                    Anyone with this link can read the code, without an account. Search engines do not list it.
+                  </p>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      readOnly
+                      value={publicLinkUrl(file.publicLinkId)}
+                      onFocus={(event) => event.currentTarget.select()}
+                      aria-label="Public link"
+                      className="min-w-0 flex-1 font-mono"
+                      data-testid={`input-public-link-${file.id}`}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="shrink-0"
+                      onClick={() => {
+                        const url = publicLinkUrl(file.publicLinkId!);
+                        navigator.clipboard?.writeText(url).then(
+                          () => setCopied("Link copied."),
+                          () => setCopied("Copy did not work. Select the link and copy it."),
+                        );
+                      }}
+                      data-testid={`button-copy-public-link-${file.id}`}
+                    >
+                      <Copy size={16} /> Copy link
+                    </Button>
+                  </div>
+                  {copied ? <p role="status" className="text-sm text-muted-foreground">{copied}</p> : null}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="danger-outline"
+                    disabled={pending}
+                    onClick={() => {
+                      setCopied(null);
+                      onRevokePublicLink(file.id);
+                    }}
+                    data-testid={`button-revoke-public-link-${file.id}`}
+                  >
+                    Turn off public link
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="text-base text-muted-foreground">
+                    Make a read-only link anyone can open, without an account. Python files up to {PUBLIC_LINK_MAX_BYTES / 1024} KB. Search engines do not list it, and you can turn it off at any time.
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => onCreatePublicLink(file.id)}
+                    data-testid={`button-make-public-link-${file.id}`}
+                  >
+                    <Globe size={16} /> Make a public link
+                  </Button>
+                </>
+              )}
+            </div>
+          ) : null}
+
+          {status ? (
+            <p role="status" className="text-base text-foreground" data-testid={`text-share-status-${file.id}`}>
+              {status}
+            </p>
+          ) : null}
+
           <div className="border-t border-border-subtle pt-4">
             <p className="text-base font-semibold">
               Who can access it
@@ -119,10 +248,7 @@ export function ShareModal({
             {file.shares.length ? (
               <ul className="mt-2 flex flex-wrap gap-2">
                 {file.shares.map((share) => {
-                  const label =
-                    share.shareKey === "admin"
-                      ? "Administrators"
-                      : `@${share.recipientUsername ?? "learner"}`;
+                  const label = shareLabel(share);
                   return (
                     <li
                       key={share.shareKey}
@@ -155,4 +281,10 @@ export function ShareModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** The full address to copy; the dialog opens only in the browser, after a press. */
+function publicLinkUrl(id: string): string {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}${publicLinkPath(id)}`;
 }

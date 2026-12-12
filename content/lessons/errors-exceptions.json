@@ -145,6 +145,112 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture try and except",
+        "intro": "Two paths: the line works, or it raises an error that except catches.",
+        "alt": "A try statement: x = int(text) runs first. If it works, print(x * 2) runs. If it raises ValueError, the matching except ValueError block runs print(\"Oops\") instead. Both paths lead on to the rest of the program.",
+        "boxes": [
+          {
+            "id": "try",
+            "label": "x = int(text)",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "ok",
+            "label": "print(x * 2)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "exc",
+            "label": "except ValueError",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "msg",
+            "label": "print(\"Oops\")",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "after",
+            "label": "Program goes on",
+            "col": 0,
+            "row": 3,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "try",
+            "to": "ok",
+            "label": "works"
+          },
+          {
+            "from": "try",
+            "to": "exc",
+            "label": "ValueError"
+          },
+          {
+            "from": "exc",
+            "to": "msg"
+          },
+          {
+            "from": "ok",
+            "to": "after"
+          },
+          {
+            "from": "msg",
+            "to": "after"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Python tries the line in the `try` block. With `text = \"21\"`, it works.",
+            "focus": [
+              "try"
+            ]
+          },
+          {
+            "note": "No error, so the rest of the `try` block runs and the `except` block is skipped.",
+            "focus": [
+              "try>ok",
+              "ok"
+            ]
+          },
+          {
+            "note": "With `text = \"hi\"`, `int()` raises `ValueError`. Python stops the `try` block at that line and looks for a matching `except`.",
+            "focus": [
+              "try>exc",
+              "exc"
+            ]
+          },
+          {
+            "note": "The matching `except` block runs instead of the program crashing.",
+            "focus": [
+              "exc>msg",
+              "msg"
+            ]
+          },
+          {
+            "note": "Either way, the program carries on after the whole `try` statement.",
+            "focus": [
+              "ok>after",
+              "msg>after",
+              "after"
+            ]
+          }
+        ]
+      },
+      {
         "type": "playground",
         "id": "try-it",
         "nav": "Try it",
@@ -192,7 +298,9 @@
             "about": "This should print a name with a capital letter. Run it and read Python's message.",
             "code": "name = \"ana\"\nprint(name.capitalise())",
             "task": "Press Run, read the last line of the red message, then fix the method's name.",
-            "tip": "`AttributeError` means the value has no such method. Strings have `capitalize()`, spelt with a z."
+            "tip": "`AttributeError` means the value has no such method. Strings have `capitalize()`, spelt with a z.",
+            "expect": "Ana",
+            "fixed": "name = \"ana\"\nprint(name.capitalize())"
           }
         ]
       },
@@ -412,7 +520,7 @@
         ]
       }
     ],
-    "concept_explanation": "## Two kinds of error\n\nPython reports problems at two different moments.\n\nA **syntax error** means the code is not valid Python at all: a missing colon, an unclosed bracket, a misspelled keyword. Python checks the whole file before running anything, so a syntax error stops the program before its first line runs.\n\n```python\nif score > 50\n    print(\"pass\")\n# SyntaxError: expected ':'\n```\n\nAn **exception** happens while the program is running, on code that is valid Python but cannot do what it was asked in this situation. Everything before the failing line has already run.\n\n```python\nprint(\"Starting\")\nprint(10 / 0)\nprint(\"Never reached\")\n# Starting\n# ZeroDivisionError: division by zero\n```\n\nThe distinction matters when you hunt for the cause. A syntax error points at a line that is badly written. An exception points at a line that is well written but met values it could not handle, so the real cause is often a few lines earlier, where those values came from.\n\n### Reading a traceback\n\nWhen an exception is not handled, Python prints a **traceback** and stops:\n\n```text\nTraceback (most recent call last):\n  File \"shop.py\", line 7, in <module>\n    total = add_tax(price)\n  File \"shop.py\", line 3, in add_tax\n    return price * 1.2\n           ~~~~~~^~~~~\nTypeError: can't multiply sequence by non-int of type 'float'\n```\n\nRead it **from the bottom up**:\n\n1. The last line is the most important. Before the colon is the **exception type**, `TypeError`. After it is the **message**, which explains what went wrong.\n2. Just above are the file, the line number and the code that failed, `return price * 1.2` on line 3, often with markers pointing at the exact part.\n3. Further up is how the program got there: line 7 called `add_tax`. \"Most recent call last\" means the deepest call is at the bottom.\n\nHere the message says a sequence was multiplied by a float. A sequence is a string or list, so `price` must be a string, perhaps because it came from `input()` and was never converted. The fix belongs on line 7 or earlier, not on line 3.\n\n### The exceptions you will meet most\n\n| Exception | Typical cause | Example |\n|---|---|---|\n| `NameError` | a name that does not exist: a typo, or a variable used before it is assigned | `pritn(\"hi\")` |\n| `TypeError` | an operation on the wrong type, or a wrong number of arguments | `\"age: \" + 30` |\n| `ValueError` | the right type with an unusable value | `int(\"twelve\")` |\n| `IndexError` | a list position that does not exist | `[1, 2][5]` |\n| `KeyError` | a dictionary key that does not exist | `{\"a\": 1}[\"b\"]` |\n| `ZeroDivisionError` | dividing by zero | `total / 0` |\n| `AttributeError` | a method or attribute the object does not have | `[1, 2].push(3)` |\n| `FileNotFoundError` | opening a file that is not there for reading | `open(\"nope.txt\")` |\n\nThe type alone narrows the search a lot. A `KeyError` sends you to a dictionary lookup, an `IndexError` to a list position, a `ValueError` to a conversion. The message adds the details: `KeyError: 'emial'` shows the misspelled key, and recent Python versions even add hints such as `Did you mean: 'email'?`.\n\n### A debugging routine\n\nWhen a program fails, work through the same steps every time:\n\n1. Read the last line: which exception, and what does the message say?\n2. Find the failing line in your own code. Ignore lines inside Python's own modules at first; look for the lowest line that is in a file you wrote.\n3. Ask what values the variables on that line had. If you are not sure, add a `print()` just before it, such as `print(repr(price), type(price))`. `repr` shows quotes around strings, so a string that looks like a number is easy to spot.\n4. Work backwards to where the wrong value came from, and fix it there.\n5. Run again. One fix sometimes reveals the next error further on, which is progress.\n\n### Preventing exceptions\n\nMany exceptions can be avoided by checking first: use `key in dictionary` or `dictionary.get(key)` before a lookup, check `len(items)` before indexing, check that a divisor is not zero, or use `text.isdigit()` before calling `int`. Python calls this style \"look before you leap\". The next lesson shows the other style, \"easier to ask forgiveness than permission\": try the operation and handle the exception if it happens. Both have their place.\n\n### Exceptions are objects\n\nAn exception is not just a message; it is an object of a class such as `ValueError`. Those classes form a family tree. For example, `FileNotFoundError` is a kind of `OSError`, and both `IndexError` and `KeyError` are kinds of `LookupError`. That tree is what lets you handle a whole group of related errors at once, which the next two lessons put to use.",
+    "concept_explanation": "## Two kinds of error\n\nPython reports problems at two different moments.\n\nA **syntax error** means the code is not valid Python at all: a missing colon, an unclosed bracket, a misspelled keyword. Python checks the whole file before running anything, so a syntax error stops the program before its first line runs.\n\n```python\n# This raises SyntaxError on purpose.\nif score > 50\n    print(\"pass\")\n# SyntaxError: expected ':'\n```\n\nAn **exception** happens while the program is running, on code that is valid Python but cannot do what it was asked in this situation. Everything before the failing line has already run.\n\n```python\n# This raises ZeroDivisionError on purpose.\nprint(\"Starting\")\nprint(10 / 0)\nprint(\"Never reached\")\n# Starting\n# ZeroDivisionError: division by zero\n```\n\nThe distinction matters when you hunt for the cause. A syntax error points at a line that is badly written. An exception points at a line that is well written but met values it could not handle, so the real cause is often a few lines earlier, where those values came from.\n\n### Reading a traceback\n\nWhen an exception is not handled, Python prints a **traceback** and stops:\n\n```text\nTraceback (most recent call last):\n  File \"shop.py\", line 7, in <module>\n    total = add_tax(price)\n  File \"shop.py\", line 3, in add_tax\n    return price * 1.2\n           ~~~~~~^~~~~\nTypeError: can't multiply sequence by non-int of type 'float'\n```\n\nRead it **from the bottom up**:\n\n1. The last line is the most important. Before the colon is the **exception type**, `TypeError`. After it is the **message**, which explains what went wrong.\n2. Just above are the file, the line number and the code that failed, `return price * 1.2` on line 3, often with markers pointing at the exact part.\n3. Further up is how the program got there: line 7 called `add_tax`. \"Most recent call last\" means the deepest call is at the bottom.\n\nHere the message says a sequence was multiplied by a float. A sequence is a string or list, so `price` must be a string, perhaps because it came from `input()` and was never converted. The fix belongs on line 7 or earlier, not on line 3.\n\n### The exceptions you will meet most\n\n| Exception | Typical cause | Example |\n|---|---|---|\n| `NameError` | a name that does not exist: a typo, or a variable used before it is assigned | `pritn(\"hi\")` |\n| `TypeError` | an operation on the wrong type, or a wrong number of arguments | `\"age: \" + 30` |\n| `ValueError` | the right type with an unusable value | `int(\"twelve\")` |\n| `IndexError` | a list position that does not exist | `[1, 2][5]` |\n| `KeyError` | a dictionary key that does not exist | `{\"a\": 1}[\"b\"]` |\n| `ZeroDivisionError` | dividing by zero | `total / 0` |\n| `AttributeError` | a method or attribute the object does not have | `[1, 2].push(3)` |\n| `FileNotFoundError` | opening a file that is not there for reading | `open(\"nope.txt\")` |\n\nThe type alone narrows the search a lot. A `KeyError` sends you to a dictionary lookup, an `IndexError` to a list position, a `ValueError` to a conversion. The message adds the details: `KeyError: 'emial'` shows the misspelled key, and recent Python versions even add hints such as `Did you mean: 'email'?`.\n\n### A debugging routine\n\nWhen a program fails, work through the same steps every time:\n\n1. Read the last line: which exception, and what does the message say?\n2. Find the failing line in your own code. Ignore lines inside Python's own modules at first; look for the lowest line that is in a file you wrote.\n3. Ask what values the variables on that line had. If you are not sure, add a `print()` just before it, such as `print(repr(price), type(price))`. `repr` shows quotes around strings, so a string that looks like a number is easy to spot.\n4. Work backwards to where the wrong value came from, and fix it there.\n5. Run again. One fix sometimes reveals the next error further on, which is progress.\n\n### Preventing exceptions\n\nMany exceptions can be avoided by checking first: use `key in dictionary` or `dictionary.get(key)` before a lookup, check `len(items)` before indexing, check that a divisor is not zero, or use `text.isdigit()` before calling `int`. Python calls this style \"look before you leap\". The next lesson shows the other style, \"easier to ask forgiveness than permission\": try the operation and handle the exception if it happens. Both have their place.\n\n### Exceptions are objects\n\nAn exception is not just a message; it is an object of a class such as `ValueError`. Those classes form a family tree. For example, `FileNotFoundError` is a kind of `OSError`, and both `IndexError` and `KeyError` are kinds of `LookupError`. That tree is what lets you handle a whole group of related errors at once, which the next two lessons put to use.",
     "syntax_reference": "SyntaxError         # invalid code, found before running\nNameError           # unknown name\nTypeError           # wrong type or argument count\nValueError          # right type, bad value: int(\"x\")\nIndexError          # list position out of range\nKeyError            # missing dictionary key\nZeroDivisionError   # x / 0\nAttributeError      # object has no such attribute\nFileNotFoundError   # file missing when reading\nprint(repr(value), type(value))   # inspect before the failing line\n",
     "worked_examples": [
       {

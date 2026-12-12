@@ -1,0 +1,389 @@
+/**
+ * Server-only class codes for teachers (WI-9b, migration 0045). Any signed-in
+ * learner can create a class; others join it with its code, and the teacher
+ * sees each member's name, username, completed lessons and quiz bests.
+ * Primary only: membership decides who may see a learner's progress, so it is
+ * never read from a replica.
+ */
+import "server-only";
+import { rawAll, rawGet, rawRun } from "@/db/client";
+import { now } from "./shared";
+
+/** Classes one teacher may own at a time. */
+export const MAX_TEACHER_CLASSES = 10;
+/** Members one class may hold; also bounds the rows a roster reads. */
+export const MAX_CLASS_MEMBERS = 60;
+/** Classes one learner may be a member of at a time. */
+export const MAX_LEARNER_CLASSES = 10;
+export const CLASS_NAME_MAX = 80;
+export const CLASS_CODE_LENGTH = 8;
+/** No 0/O, 1/I/L: a code read aloud or copied from a board stays unambiguous. */
+export const CLASS_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+/** A random class code, uniform over the alphabet (rejection sampling). */
+export function newClassCode(): string {
+  const limit = 256 - (256 % CLASS_CODE_ALPHABET.length);
+  let code = "";
+  while (code.length < CLASS_CODE_LENGTH) {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    for (const byte of bytes) {
+      if (byte < limit && code.length < CLASS_CODE_LENGTH) code += CLASS_CODE_ALPHABET[byte % CLASS_CODE_ALPHABET.length];
+    }
+  }
+  return code;
+}
+
+/** Upper-cases a typed code and drops spaces and dashes; null when it cannot be a code. */
+export function normalizeClassCode(input: string): string | null {
+  const code = input.toUpperCase().replace(/[\s-]/g, "");
+  if (code.length !== CLASS_CODE_LENGTH) return null;
+  for (const char of code) if (!CLASS_CODE_ALPHABET.includes(char)) return null;
+  return code;
+}
+
+/** Trims and collapses spaces; null when empty or too long. */
+export function normalizeClassName(input: string): string | null {
+  const name = input.replace(/\s+/g, " ").trim();
+  return name && name.length <= CLASS_NAME_MAX ? name : null;
+}
+
+const isCodeClash = (error: unknown) => String((error as Error)?.message ?? error).includes("UNIQUE");
+
+export type CreateClassResult = { ok: true; id: number; code: string } | { ok: false; error: "limit" };
+
+/** Creates a class with a fresh code, unless the teacher already owns the most allowed. */
+export async function createClass(teacherId: number, name: string): Promise<CreateClassResult> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = newClassCode();
+    try {
+      const row = await rawGet<{ id: number }>(
+        `INSERT INTO classes (teacher_id, name, code, created_at)
+         SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM classes WHERE teacher_id = ?) < ?
+         RETURNING id`,
+        teacherId, name, code, now(), teacherId, MAX_TEACHER_CLASSES,
+      );
+      if (!row) return { ok: false, error: "limit" };
+      return { ok: true, id: row.id, code };
+    } catch (error) {
+      if (!isCodeClash(error)) throw error;
+    }
+  }
+  throw new Error("class code clash");
+}
+
+/** Gives a class a new code so the old one stops working; members stay. */
+export async function renewClassCode(teacherId: number, classId: number): Promise<string | null> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = newClassCode();
+    try {
+      const changed = await rawRun("UPDATE classes SET code = ? WHERE id = ? AND teacher_id = ?", code, classId, teacherId);
+      return changed === 1 ? code : null;
+    } catch (error) {
+      if (!isCodeClash(error)) throw error;
+    }
+  }
+  throw new Error("class code clash");
+}
+
+/** Deletes a teacher's class; its memberships go with it. */
+export async function deleteClass(teacherId: number, classId: number): Promise<boolean> {
+  return (await rawRun("DELETE FROM classes WHERE id = ? AND teacher_id = ?", classId, teacherId)) === 1;
+}
+
+export type TeacherClass = { id: number; name: string; code: string; createdAt: number; members: number };
+
+export async function listTeacherClasses(teacherId: number): Promise<TeacherClass[]> {
+  return rawAll<TeacherClass>(
+    `SELECT c.id, c.name, c.code, c.created_at AS createdAt,
+       (SELECT COUNT(*) FROM class_members m WHERE m.class_id = c.id) AS members
+     FROM classes c WHERE c.teacher_id = ? ORDER BY c.created_at DESC, c.id DESC`,
+    teacherId,
+  );
+}
+
+export type JoinClassResult =
+  | { ok: true; name: string; already: boolean }
+  | { ok: false; error: "not_found" | "own" | "class_full" | "learner_limit" };
+
+/** Joins the class with this code (already normalized), within the member and class limits. */
+export async function joinClass(userId: number, code: string): Promise<JoinClassResult> {
+  const found = await rawGet<{ id: number; name: string; teacherId: number }>(
+    "SELECT id, name, teacher_id AS teacherId FROM classes WHERE code = ?",
+    code,
+  );
+  if (!found) return { ok: false, error: "not_found" };
+  if (found.teacherId === userId) return { ok: false, error: "own" };
+  const counts = await rawGet<{ member: number; classSize: number; learnerClasses: number }>(
+    `SELECT
+       EXISTS (SELECT 1 FROM class_members WHERE class_id = ? AND user_id = ?) AS member,
+       (SELECT COUNT(*) FROM class_members WHERE class_id = ?) AS classSize,
+       (SELECT COUNT(*) FROM class_members WHERE user_id = ?) AS learnerClasses`,
+    found.id, userId, found.id, userId,
+  );
+  if (counts?.member) return { ok: true, name: found.name, already: true };
+  if ((counts?.learnerClasses ?? 0) >= MAX_LEARNER_CLASSES) return { ok: false, error: "learner_limit" };
+  // The counts are checked again in the insert, so two joins at once cannot pass a limit.
+  const joined = await rawGet<{ classId: number }>(
+    `INSERT INTO class_members (class_id, user_id, joined_at)
+     SELECT ?, ?, ? WHERE (SELECT COUNT(*) FROM class_members WHERE class_id = ?) < ?
+       AND (SELECT COUNT(*) FROM class_members WHERE user_id = ?) < ?
+       AND NOT EXISTS (SELECT 1 FROM class_members WHERE class_id = ? AND user_id = ?)
+     RETURNING class_id AS classId`,
+    found.id, userId, now(), found.id, MAX_CLASS_MEMBERS, userId, MAX_LEARNER_CLASSES, found.id, userId,
+  );
+  if (joined) return { ok: true, name: found.name, already: false };
+  // Another request changed a count between the two reads: say which limit stopped this one.
+  const after = await rawGet<{ member: number; learnerClasses: number }>(
+    `SELECT EXISTS (SELECT 1 FROM class_members WHERE class_id = ? AND user_id = ?) AS member,
+       (SELECT COUNT(*) FROM class_members WHERE user_id = ?) AS learnerClasses`,
+    found.id, userId, userId,
+  );
+  if (after?.member) return { ok: true, name: found.name, already: true };
+  if ((after?.learnerClasses ?? 0) >= MAX_LEARNER_CLASSES) return { ok: false, error: "learner_limit" };
+  return { ok: false, error: "class_full" };
+}
+
+/** A learner leaves a class. */
+export async function leaveClass(userId: number, classId: number): Promise<boolean> {
+  return (await rawRun("DELETE FROM class_members WHERE class_id = ? AND user_id = ?", classId, userId)) === 1;
+}
+
+/** A teacher removes a member from one of their classes. */
+export async function removeClassMember(teacherId: number, classId: number, memberId: number): Promise<boolean> {
+  const removed = await rawRun(
+    `DELETE FROM class_members WHERE class_id = ? AND user_id = ?
+       AND EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)`,
+    classId, memberId, classId, teacherId,
+  );
+  return removed === 1;
+}
+
+export type LearnerClass = { id: number; name: string; teacherName: string; joinedAt: number };
+
+export async function listLearnerClasses(userId: number): Promise<LearnerClass[]> {
+  return rawAll<LearnerClass>(
+    `SELECT c.id, c.name, u.name AS teacherName, m.joined_at AS joinedAt
+     FROM class_members m JOIN classes c ON c.id = m.class_id JOIN users u ON u.id = c.teacher_id
+     WHERE m.user_id = ? ORDER BY m.joined_at DESC`,
+    userId,
+  );
+}
+
+export type RosterMember = {
+  id: number;
+  name: string;
+  username: string | null;
+  joinedAt: number;
+  lessons: string[];
+  quizzes: { scope: string; targetId: string; best: number; total: number }[];
+};
+export type ClassRoster = { id: number; name: string; code: string; members: RosterMember[] };
+
+/**
+ * One class with its members' progress, for its teacher only (null for anyone
+ * else). Reads at most MAX_CLASS_MEMBERS learners' completed lessons and quiz
+ * bests. Deactivated accounts are left out.
+ */
+export async function classRoster(teacherId: number, classId: number): Promise<ClassRoster | null> {
+  const found = await rawGet<{ id: number; name: string; code: string }>(
+    "SELECT id, name, code FROM classes WHERE id = ? AND teacher_id = ?",
+    classId, teacherId,
+  );
+  if (!found) return null;
+  const members = await rawAll<{ id: number; name: string; username: string | null; joinedAt: number }>(
+    `SELECT u.id, u.name, u.username, m.joined_at AS joinedAt
+     FROM class_members m JOIN users u ON u.id = m.user_id
+     WHERE m.class_id = ? AND u.active = 1 ORDER BY lower(u.name), u.id`,
+    classId,
+  );
+  const lessons = await rawAll<{ userId: number; lessonId: string }>(
+    `SELECT p.user_id AS userId, p.lesson_id AS lessonId
+     FROM class_members m JOIN lesson_progress p ON p.user_id = m.user_id
+     WHERE m.class_id = ? AND p.completed = 1`,
+    classId,
+  );
+  const quizzes = await rawAll<{ userId: number; scope: string; targetId: string; best: number; total: number }>(
+    `SELECT q.user_id AS userId, q.scope, q.target_id AS targetId, q.best_score AS best, q.total
+     FROM class_members m JOIN learning_quiz_best q ON q.user_id = m.user_id
+     WHERE m.class_id = ?`,
+    classId,
+  );
+  const byId = new Map<number, RosterMember>(members.map((member) => [member.id, { ...member, lessons: [], quizzes: [] }]));
+  for (const row of lessons) byId.get(row.userId)?.lessons.push(row.lessonId);
+  for (const row of quizzes) byId.get(row.userId)?.quizzes.push({ scope: row.scope, targetId: row.targetId, best: row.best, total: row.total });
+  return { ...found, members: [...byId.values()] };
+}
+
+/* -------------------------------------------------------- class shares */
+// Migration 0046 (owner request 2026-12-12). The teacher, or a learner in the
+// class, shares one of their own Drive files or notes with the whole class.
+// Who may see a share is decided by membership, so every read is on primary.
+
+/** Files one class may hold shares of; also bounds the rows the class page reads. */
+export const MAX_CLASS_FILE_SHARES = 200;
+/** Notes one class may hold shares of. */
+export const MAX_CLASS_NOTE_SHARES = 200;
+
+/** SQL that is true when user `?` teaches class `?` or is a member of it (two parameters each). */
+const IN_CLASS = `(EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)
+  OR EXISTS (SELECT 1 FROM class_members WHERE class_id = ? AND user_id = ?))`;
+const inClassArgs = (classId: number, userId: number) => [classId, userId, classId, userId];
+
+/** A class someone can share into: one they teach or one they are in. */
+export type ShareTarget = { id: number; name: string; teaching: boolean };
+
+/** Every class this person may share into, the ones they teach first. At most 20 rows (10 + 10). */
+export async function listShareTargets(userId: number): Promise<ShareTarget[]> {
+  const rows = await rawAll<{ id: number; name: string; teaching: number }>(
+    `SELECT id, name, 1 AS teaching FROM classes WHERE teacher_id = ?
+     UNION ALL
+     SELECT c.id, c.name, 0 AS teaching FROM class_members m JOIN classes c ON c.id = m.class_id WHERE m.user_id = ?
+     ORDER BY teaching DESC, name COLLATE NOCASE, id`,
+    userId, userId,
+  );
+  return rows.map((row) => ({ id: row.id, name: row.name, teaching: row.teaching === 1 }));
+}
+
+/** True when this person teaches the class or is in it. */
+export async function isInClass(userId: number, classId: number): Promise<boolean> {
+  const row = await rawGet<{ ok: number }>(`SELECT ${IN_CLASS} AS ok`, ...inClassArgs(classId, userId));
+  return row?.ok === 1;
+}
+
+export type ClassShareResult = { ok: true; already: boolean } | { ok: false; error: "not_allowed" | "full" };
+
+async function shareWithClass(kind: "file" | "note", userId: number, itemId: number, classId: number): Promise<ClassShareResult> {
+  const table = kind === "file" ? "class_file_shares" : "class_note_shares";
+  const column = kind === "file" ? "file_id" : "note_id";
+  const owned = kind === "file"
+    ? "EXISTS (SELECT 1 FROM files WHERE id = ? AND user_id = ? AND quarantined = 0)"
+    : "EXISTS (SELECT 1 FROM notes WHERE id = ? AND user_id = ?)";
+  const limit = kind === "file" ? MAX_CLASS_FILE_SHARES : MAX_CLASS_NOTE_SHARES;
+  const existing = await rawGet<{ one: number }>(
+    `SELECT 1 AS one FROM ${table} WHERE class_id = ? AND ${column} = ? AND shared_by = ?`,
+    classId, itemId, userId,
+  );
+  if (existing) return { ok: true, already: true };
+  // Ownership, membership and the class limit are checked in the insert itself.
+  const inserted = await rawGet<{ id: number }>(
+    `INSERT INTO ${table} (class_id, ${column}, shared_by, created_at)
+     SELECT ?, ?, ?, ? WHERE ${owned} AND ${IN_CLASS}
+       AND (SELECT COUNT(*) FROM ${table} WHERE class_id = ?) < ?
+     ON CONFLICT DO NOTHING
+     RETURNING ${column} AS id`,
+    classId, itemId, userId, now(), itemId, userId, ...inClassArgs(classId, userId), classId, limit,
+  );
+  if (inserted) return { ok: true, already: false };
+  const after = await rawGet<{ shared: number; allowed: number }>(
+    `SELECT EXISTS (SELECT 1 FROM ${table} WHERE class_id = ? AND ${column} = ? AND shared_by = ?) AS shared,
+       (${owned} AND ${IN_CLASS}) AS allowed`,
+    classId, itemId, userId, itemId, userId, ...inClassArgs(classId, userId),
+  );
+  if (after?.shared) return { ok: true, already: true };
+  return { ok: false, error: after?.allowed ? "full" : "not_allowed" };
+}
+
+/** Shares one of the person's own files with a class they teach or are in. */
+export function shareFileWithClass(userId: number, fileId: number, classId: number): Promise<ClassShareResult> {
+  return shareWithClass("file", userId, fileId, classId);
+}
+
+/** Shares one of the person's own notes with a class they teach or are in. */
+export function shareNoteWithClass(userId: number, noteId: number, classId: number): Promise<ClassShareResult> {
+  return shareWithClass("note", userId, noteId, classId);
+}
+
+/** Stops a share. The person who shared it, or the class's teacher, may do this. */
+export async function unshareFromClass(kind: "file" | "note", userId: number, itemId: number, classId: number): Promise<boolean> {
+  const table = kind === "file" ? "class_file_shares" : "class_note_shares";
+  const column = kind === "file" ? "file_id" : "note_id";
+  const removed = await rawRun(
+    `DELETE FROM ${table} WHERE class_id = ? AND ${column} = ?
+       AND (shared_by = ? OR EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?))`,
+    classId, itemId, userId, classId, userId,
+  );
+  return removed === 1;
+}
+
+/** One person's own items shared into classes: which item, which class. */
+export type OwnClassShare = { itemId: number; classId: number; className: string };
+
+/** The classes each of this person's files is shared with. */
+export async function listOwnClassFileShares(userId: number): Promise<OwnClassShare[]> {
+  return rawAll<OwnClassShare>(
+    `SELECT s.file_id AS itemId, s.class_id AS classId, c.name AS className
+     FROM class_file_shares s JOIN classes c ON c.id = s.class_id
+     WHERE s.shared_by = ? ORDER BY s.created_at LIMIT 1000`,
+    userId,
+  );
+}
+
+/** The classes each of this person's notes is shared with. */
+export async function listOwnClassNoteShares(userId: number): Promise<OwnClassShare[]> {
+  return rawAll<OwnClassShare>(
+    `SELECT s.note_id AS itemId, s.class_id AS classId, c.name AS className
+     FROM class_note_shares s JOIN classes c ON c.id = s.class_id
+     WHERE s.shared_by = ? ORDER BY s.created_at LIMIT 1000`,
+    userId,
+  );
+}
+
+/** True when the file is shared with a class this person teaches or is in. */
+export async function fileSharedWithClassOf(fileId: number, userId: number): Promise<boolean> {
+  const row = await rawGet<{ one: number }>(
+    `SELECT 1 AS one FROM class_file_shares s JOIN classes c ON c.id = s.class_id
+     WHERE s.file_id = ? AND (c.teacher_id = ?
+       OR EXISTS (SELECT 1 FROM class_members m WHERE m.class_id = s.class_id AND m.user_id = ?))
+     LIMIT 1`,
+    fileId, userId, userId,
+  );
+  return Boolean(row);
+}
+
+export type ClassSharedFile = {
+  id: number; name: string; size: number; createdAt: number;
+  sharedAt: number; sharedBy: number; ownerName: string; ownerUsername: string | null;
+};
+export type ClassSharedNote = {
+  id: number; noteKey: string; body: string; updatedAt: number;
+  sharedAt: number; sharedBy: number; ownerName: string; ownerUsername: string | null;
+};
+export type ClassSpace = {
+  id: number; name: string; teacherId: number; teacherName: string; teaching: boolean;
+  files: ClassSharedFile[]; notes: ClassSharedNote[];
+};
+
+/**
+ * One class's shared files and notes, for its teacher and its members only
+ * (null for anyone else). Quarantined files and deactivated sharers are left
+ * out. Bounded by the per-class share limits.
+ */
+export async function classSpace(userId: number, classId: number): Promise<ClassSpace | null> {
+  const found = await rawGet<{ id: number; name: string; teacherId: number; teacherName: string; member: number }>(
+    `SELECT c.id, c.name, c.teacher_id AS teacherId, u.name AS teacherName,
+       EXISTS (SELECT 1 FROM class_members WHERE class_id = c.id AND user_id = ?) AS member
+     FROM classes c JOIN users u ON u.id = c.teacher_id WHERE c.id = ?`,
+    userId, classId,
+  );
+  if (!found || (found.teacherId !== userId && !found.member)) return null;
+  const files = await rawAll<ClassSharedFile>(
+    `SELECT f.id, f.name, f.size, f.created_at AS createdAt, s.created_at AS sharedAt, s.shared_by AS sharedBy,
+       u.name AS ownerName, u.username AS ownerUsername
+     FROM class_file_shares s JOIN files f ON f.id = s.file_id JOIN users u ON u.id = s.shared_by
+     WHERE s.class_id = ? AND f.quarantined = 0 AND u.active = 1
+     ORDER BY s.created_at DESC LIMIT ?`,
+    classId, MAX_CLASS_FILE_SHARES,
+  );
+  const notes = await rawAll<ClassSharedNote>(
+    `SELECT n.id, n.lesson_id AS noteKey, n.body, n.updated_at AS updatedAt, s.created_at AS sharedAt, s.shared_by AS sharedBy,
+       u.name AS ownerName, u.username AS ownerUsername
+     FROM class_note_shares s JOIN notes n ON n.id = s.note_id JOIN users u ON u.id = s.shared_by
+     WHERE s.class_id = ? AND u.active = 1
+     ORDER BY s.created_at DESC LIMIT ?`,
+    classId, MAX_CLASS_NOTE_SHARES,
+  );
+  return {
+    id: found.id, name: found.name, teacherId: found.teacherId, teacherName: found.teacherName,
+    teaching: found.teacherId === userId, files, notes,
+  };
+}

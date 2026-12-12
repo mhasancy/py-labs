@@ -153,6 +153,103 @@
         ]
       },
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a for loop",
+        "intro": "One trip round the loop for every item.",
+        "alt": "A loop diagram for: for item in [\"tea\", \"jam\"]: print(item). The list leads to the question \"Another item?\". Yes leads to the body, print(item), and an arrow goes back up to the question. No leads to \"Loop ends\".",
+        "boxes": [
+          {
+            "id": "items",
+            "label": "[\"tea\", \"jam\"]",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "next",
+            "label": "Another item?",
+            "col": 0,
+            "row": 1,
+            "shape": "decision"
+          },
+          {
+            "id": "body",
+            "label": "print(item)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "done",
+            "label": "Loop ends",
+            "col": 1,
+            "row": 1,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "items",
+            "to": "next"
+          },
+          {
+            "from": "next",
+            "to": "body",
+            "label": "Yes: next item"
+          },
+          {
+            "from": "body",
+            "to": "next",
+            "side": "left"
+          },
+          {
+            "from": "next",
+            "to": "done",
+            "label": "No"
+          }
+        ],
+        "steps": [
+          {
+            "note": "The loop takes its items from the list, one at a time, in order.",
+            "focus": [
+              "items"
+            ]
+          },
+          {
+            "note": "Python asks: is there another item? The first time, yes, and `item` now names `\"tea\"`.",
+            "focus": [
+              "items>next",
+              "next"
+            ]
+          },
+          {
+            "note": "The body runs with that value and prints `tea`.",
+            "focus": [
+              "next>body",
+              "body"
+            ]
+          },
+          {
+            "note": "Back at the top, the next item is `\"jam\"`. The body runs again and prints `jam`.",
+            "focus": [
+              "body>next",
+              "next",
+              "next>body"
+            ]
+          },
+          {
+            "note": "No items are left, so the loop ends and the program goes on after it.",
+            "focus": [
+              "next>done",
+              "done"
+            ]
+          }
+        ]
+      },
+      {
         "type": "turtle",
         "id": "draw",
         "nav": "Draw",
@@ -264,7 +361,9 @@
             "about": "The loop name and the name inside the loop do not match. Run it and read the message.",
             "code": "colours = [\"red\", \"blue\"]\nfor c in colours:\n    print(colour)",
             "task": "Press Run, read the last line of the red message, then make the names agree.",
-            "tip": "The loop gives each item the name `c`. `colour` was never created, so Python reports a `NameError`."
+            "tip": "The loop gives each item the name `c`. `colour` was never created, so Python reports a `NameError`.",
+            "expect": "red\nblue",
+            "fixed": "colours = [\"red\", \"blue\"]\nfor c in colours:\n    print(c)"
           }
         ]
       },
@@ -479,6 +578,7 @@
     "worked_examples": [
       {
         "title": "A shopping receipt",
+        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Print each item of a basket with its number, and the total at the end, using enumerate() and an accumulator.",
         "solution": "items = [\"bread\", \"milk\", \"eggs\"]\nprices = [1.2, 0.95, 2.1]\ntotal = 0\nfor number, (item, price) in enumerate(zip(items, prices), start=1):\n    print(f\"{number}. {item:<6} {price:.2f}\")\n    total += price\nprint(f\"Total: {total:.2f}\")\n",

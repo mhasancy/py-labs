@@ -173,6 +173,8 @@ export type EnrichedWorkedExample = {
   code: string;
   output?: string;
   explanation?: string;
+  /** The owner offers Step through on this example's code (WI-20). */
+  stepThrough?: true;
 };
 
 export type EnrichedPitfall = {
@@ -272,7 +274,18 @@ export type CardsActivity = ActivityBase & {
 
 export type AnatomyActivity = ActivityBase & { type: "anatomy"; code: string; output?: string; parts: CodeAnatomyPart[] };
 
-export type PlaygroundPreset = { label: string; icon?: string; about: string; code: string; task: string; tip?: string };
+export type PlaygroundPreset = {
+  label: string;
+  icon?: string;
+  about: string;
+  code: string;
+  task: string;
+  tip?: string;
+  /** "Fix the bug" only: what the fixed program prints. A Run that prints it shows the success line. */
+  expect?: string;
+  /** "Fix the bug" only: the fixed program. Server-only: the public lesson copy drops it. */
+  fixed?: string;
+};
 export type PlaygroundActivity = ActivityBase & { type: "playground"; tip?: string; presets: PlaygroundPreset[] };
 
 /** Grid squares are `[column, row]` from the top left; the robot starts at [0, 0] facing right. */
@@ -294,6 +307,18 @@ export type GuessActivity = ActivityBase & { type: "guess"; questions: GuessQues
 
 export type MythActivity = ActivityBase & { type: "myths"; myths: { myth: string; truth: string }[] };
 
+/**
+ * A small diagram drawn from data (WI-6). Boxes sit on a grid of at most 3
+ * columns and 8 rows; arrows join two boxes; steps light up a few boxes and
+ * arrows (an arrow is named "from>to") with a note. `alt` is the text
+ * alternative, read by screen readers and shown under "Read as text".
+ */
+export type DiagramBox = { id: string; label: string; col: number; row: number; shape?: "box" | "decision" | "pill" | "value"; code?: boolean };
+/** `side` routes an arrow round the outside of the boxes, for a loop back or a jump past a box. */
+export type DiagramArrow = { from: string; to: string; label?: string; side?: "left" | "right" };
+export type DiagramStep = { note: string; focus: string[] };
+export type DiagramActivity = ActivityBase & { type: "diagram"; alt: string; boxes: DiagramBox[]; arrows: DiagramArrow[]; steps: DiagramStep[] };
+
 export type LessonActivity =
   | CardsActivity
   | AnatomyActivity
@@ -303,10 +328,23 @@ export type LessonActivity =
   | TurtleActivity
   | CompareActivity
   | GuessActivity
-  | MythActivity;
+  | MythActivity
+  | DiagramActivity;
+
+/** A reference entry the lesson names, shown as a tappable term (script/content/glossary.mjs). */
+export type GlossaryTerm = {
+  id: string;
+  name: string;
+  /** The entry's one-line summary. */
+  summary: string;
+  href: string;
+  /** True when a term button for it sits in the concept text; false entries are listed after the notes. */
+  inText: boolean;
+};
 
 export type EnrichedContent = {
   concept_html: string;
+  glossary?: GlossaryTerm[];
   activities?: LessonActivity[];
   syntax_reference?: string;
   worked_examples: EnrichedWorkedExample[];
@@ -327,7 +365,14 @@ export type CheatSheet = {
   moduleId: string;
   title: string;
   intro: string;
-  sections: { heading: string; rows: { code: string; note: string }[] }[];
+  sections: { heading: string; rows: CheatSheetRow[] }[];
+};
+
+/** A row. A fragment shows a shape and cannot run on its own. */
+export type CheatSheetRow = {
+  code: string;
+  note: string;
+  fragment?: boolean;
 };
 
 export type ReferenceEntry = {
@@ -344,6 +389,8 @@ export type ReferenceEntry = {
   output2?: string;
   notes?: string[];
   related?: string[];
+  /** Up to six lessons whose code uses this entry, in course order (built by the content pipeline). */
+  usedIn?: { lessonId: string; title: string }[];
 };
 
 export type ReferenceGroup = {

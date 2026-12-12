@@ -23,6 +23,586 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-12: Cached guest pages go live on production
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-guest-cache` (PR 117)
+- **Goal:** The owner measured staging (repeat loads 20 to 60 ms, live 120 to 360 ms), did his signed-in checks and said "Checks pass, go live".
+- **Files changed:** `src/lib/guest-html-cache.ts` (switch also on for `pylabs.mahadi.net`), `tests/guest-html-cache.test.ts`, `docs/PUBLIC_PAGE_CACHING.md` (Going live).
+- **Rationale:** An explicit production host keeps local development and any other host off. The memory store is what was measured, so production uses it as is.
+- **Risks:** Each Cloudflare location and isolate keeps its own copy, so the hit rate on production may be lower than on staging. A page edited without a deploy can be up to 5 minutes old for guests.
+- **Rollback:** Remove `pylabs.mahadi.net` from `PRODUCTION_HOSTS` and deploy, or revert this commit.
+- **Evidence:** CI on PR 117; owner's staging timings in the project chat.
+
+## 2026-12-12: Lesson list numbers and leaderboard tabs on phones
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
+- **Goal:** Two small things from the staging check: the end-of-lesson list numbered lessons 1 to 4 while the module page numbers them across the course (10 to 13), and at phone width the four leaderboard course tabs wrapped onto a second line.
+- **Files changed:** `src/lib/routes.ts` (new `firstLessonNumber`), `src/components/lesson/module-outline.tsx` (`firstNumber` prop), the lesson and module pages (both use the helper), `src/lib/leaderboard-view.ts` (new `shortBoardName`), `src/app/leaderboard/page.tsx` (short tab names under the `sm` breakpoint, full name kept as the link's accessible name), tests in `tests/page-smoke.test.tsx` and `tests/leaderboard-short-names.test.ts`. Commit 5b927a7.
+- **Rationale:** One helper gives both pages the same numbers. The shared `tabs` style wraps on purpose below 64rem rather than hiding tabs past the edge, so the leaderboard keeps that rule and uses shorter labels ("All", "Foundations", "Practical", "In Depth") instead of changing tabs everywhere.
+- **Risks:** A future course whose name is only the word Python keeps its full name on the tab.
+- **Rollback:** `git revert 5b927a7`.
+- **Evidence:** CI on PR 115.
+
+## 2026-12-12: Flashcards keep their card when the theme changes
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs growth thread, branch `claude/pylabs-seo-geo` (PR 115)
+- **Goal:** A staging check found that switching the theme on /flashcards showed a different card while the counter stayed at 1. Keep the card in place.
+- **Files changed:** `src/components/flashcard-deck.tsx` (the shuffle now keys on the card ids, not on the deck array), `tests/flashcard-stable-shuffle.test.tsx` (new).
+- **Rationale:** The theme switch is a server action, so Next refreshes the page and passes new deck objects with the same cards. The old `useMemo` keyed on the array and reshuffled. Keying on a string of ids keeps one order for as long as the cards are the same. Previous on card 1 still wraps to the last card on purpose.
+- **Risks:** A deck whose cards really change (a new deploy while the page is open) reshuffles, as before.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** CI on PR 115.
+
+
+## 2026-12-12: Staging trial of cached guest pages
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guest-cache` (from `claude/pylabs-seo-geo`, draft PR against it).
+- **Goal:** The owner asked to try caching signed-out visitors' public pages on staging only, to cut the time before a page starts to load. Nothing goes live.
+- **Files changed:** `src/lib/guest-html-cache.ts` (new), `custom-worker.mjs`, `tests/guest-html-cache.test.ts` (new), `docs/PUBLIC_PAGE_CACHING.md`.
+- **Rationale:** A kept page has its CSP nonce replaced on every hit, so the nonce protection stays per visitor and no experimental Next feature or script hashes are needed. Kept in Worker memory because the Cache API does nothing on `workers.dev`; switched on by the app URL's host so `wrangler.jsonc` and the generated env types stay untouched and production cannot turn it on.
+- **Risks:** A page that someday renders per visitor without a cookie (a random pick, a header read) would be shown to other guests for up to 5 minutes; the path list keeps out search, quizzes, flashcards, sign-in and account pages for that reason. Hit rate is lower than an edge cache because each isolate keeps its own copy.
+- **Rollback:** Revert the commit, or delete the `if (guestCacheEnabled(...))` block in `custom-worker.mjs` and redeploy staging.
+- **Evidence:** CI on the draft PR.
+
+## 2026-12-12: Staging deploy no longer dirties the tree
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** `pnpm deploy:cf:staging` ran `analyze:bundle`, which rewrote the tracked `docs/evidence/p2-bundle-after.json`, so the next deploy stopped at "Commit or stash tracked changes before deploying". Same fix as the guide branch (c1751cd).
+- **Task list:**
+  - [x] Point the deploy's `analyze:bundle` at `.open-next/bundle-report.json` (gitignored).
+  - [x] Run `node --check` and `pnpm test`.
+- **Files changed:** `script/deploy.mjs`.
+- **Rationale:** The bundle budget is still enforced by the run; only where the report is written changes. A manual `pnpm analyze:bundle` still updates the tracked evidence file.
+- **Risks:** None beyond the deploy script.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)" covers the same `pnpm test` run (194 files, 1,887 tests).
+
+## 2026-12-12: The guide covers every feature
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-guide` from `claude/pylabs-seo-geo`.
+- **Goal:** The owner asked for a guide page that tells completely what PyLabs can do and how, misses nothing and stays up to date as features are added, like a docs site.
+- **Task list:**
+  - [x] List every page route under `src/app`, every menu link and the features inside pages (lesson activities, Lab hints, playground tools, classes, account, dock buttons).
+  - [x] `src/lib/guide/entries.ts`: one entry per feature (who can use it, what it does, numbered steps, keys, a tip, links, the routes it covers), in 11 areas, client-safe. Server-enforced limits (storage, classes, shares) come from `src/lib/guide/limits.ts`, so the guide follows the code.
+  - [x] `/guide`: the 12 overview sections stay; a second contents group "Every feature" lists the areas, and each feature is an anchored card (`#f-<id>`). Search now matches section keywords and every word of every feature, and says how many sections and features match.
+  - [x] `tests/guide-coverage.test.ts`: fails while a page route or a header, More, profile or admin menu link has no entry, when an entry names a route that no longer exists, and on missing steps, links or duplicate ids. `tests/guide-page.test.tsx` checks every area and feature renders.
+  - [x] CLAUDE.md and AGENTS.md: a new feature updates its guide entry in the same change.
+  - [x] Merged the newer `claude/pylabs-seo-geo` and brought the guide up to it: the Continue link, the phone tab bar, guest Lab practice (ticks kept in this browser only) and leaderboard short names.
+  - [x] Owner said yes (2026-12-12) to a Guide link in the desktop More menu: added after the More items in `menu-panels.tsx`, with its own test id `link-more-guide`; the More button shows as current on `/guide`. `MORE_NAV` is unchanged, so the footer and phone drawer do not list it twice.
+  - [ ] CI on the draft PR.
+- **Files changed:** new `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `tests/guide-coverage.test.ts`; `src/components/guide-client.tsx`, `src/app/guide/page.tsx`, `tests/guide-page.test.tsx`, `src/components/shell/menu-panels.tsx`, `src/components/shell/menus.tsx`, `CLAUDE.md`, `AGENTS.md`, this file, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** A data file plus a test is the only way the guide stays complete without someone remembering: the test walks the real routes and menus. The existing overview sections and their tested wording (quiz economy, FAQ data) are kept so nothing they prove is lost. Features that the build thread has made but not mounted yet (the header Continue link, the phone tab bar) are left out until they are live; their thread adds the entries.
+- **Risks:** The test proves every page has an entry, not that every sentence is still true after a later change; button names in steps can drift. The guide is longer, so search and the contents list carry more of the load on a phone.
+- **Rollback:** Revert this entry's commit. No data, migration or setting depends on it.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), addendum "2026-12-12 Guide covers every feature".
+
+
+## 2026-12-12: Growth plan, the approved follow-up work
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR #115 against `claude/pylabs-v6-integration`).
+- **Goal:** The owner approved every open question in the growth plan with the recommended answers and asked for the rest of the plan to be built on this branch. Merging, deploying, search consoles, outside posts and paid tools stay with him.
+- **Task list:**
+  - [x] Home: the closing line's decorative copy is drawn from `data-text` by CSS, so a contrast check no longer scores hidden text against the layer that covers it. Nothing on screen changes.
+  - [x] Quiz pages in search: course, module and lesson quiz pages are indexable and in the sitemap; module exams, finals and the placement exam stay noindex. A guest sees the quiz's question prompts (the answer-free copy the runner already gets) under the sign-in box, so the page says what it asks. Lesson quiz titles name the topic and the question count.
+  - [x] `/interview-questions`: every lesson's "Common questions" with short answers, grouped by course and linked to the lesson, with FAQPage data; linked from the quiz hub, in the sitemap and `llms.txt`. Built from lesson FAQs, not the quiz bank, so no graded answer appears.
+  - [x] `/about` (draft for the owner to check): who makes PyLabs, what is free, how content is checked, how to get in touch; AboutPage and Person data; linked from the footer's About column, the sitemap and `llms.txt`. Only facts the owner stated or the site already shows; the school is not named.
+  - [x] Home "try Python now": the "An example you can change" step shows the lessons' real editor (`CodeCard`) instead of a picture of one, so a visitor can edit and run Python on Home. Python loads only when Run is pressed.
+  - [x] Playground turtle drawing: a program that imports `turtle` runs with a small stand-in module (sent inside the code, the isolated runner is unchanged) that records moves, fills, dots and text and prints one marked line of JSON at the end. The Playground takes that line out of the output and draws it as SVG under the output, fitted to view, y up. Colours are limited to names, hex and rgb(); a drawing keeps at most 3,000 points. Errors show only the learner's frames.
+  - [x] UI and accessibility pass (owner asked 2026-12-12; lesson, Playground and quiz hub checked on staging at phone and desktop width, Programiz's lesson page compared): pressing Escape in a lesson's code card now moves focus to the next control after the card (`src/lib/focus-after.ts`) instead of back to the card's own header, which made a keyboard loop; the Playground keeps Escape-to-Run, which its test expects. The quiz hub, a long page on a phone, gets three jump links (lesson quizzes, module exams, final exams). Left as suggestions for the owner: the header search's spoken name ("Search the course") differs from its visible hint ("Search lessons"), and the green band above the first course on `/courses` at desktop width pushes the courses down.
+  - [x] The three suggestions, after the owner's yes on 2026-12-12: the header search box's spoken name is now "Search lessons", the words it shows (`src/components/search-typewriter.tsx` only; the header file, edited on PR #114, is untouched); on `/courses` at desktop width the first course starts just under the header instead of in the middle of a full screen of its tone (`src/app/flow.css`); the quiz hub puts lesson quizzes first and final exams last, after the module exams, in the order of its jump links.
+  - [x] Navigation, after the owner asked for design and navigation ideas from the competitor research (2026-12-12): every lesson ends with its module's lessons as numbered lines, the current one marked `aria-current="page"` and finished ones ticked for a signed-in learner, as W3Schools and Programiz keep a lesson list beside each lesson (it uses the progress the page already reads, so no new query); the 404 page gets a labelled search box that goes to `/search`, as W3Schools and MDN give a lost reader. Left for the owner because they change the header or the overall look: a "Continue" link in the header back to the last lesson, an outline button at the top of a lesson on phones, and a bottom tab bar on phones.
+  - [x] The owner said yes to all three (2026-12-12): a "Continue" link back to the last lesson opened in this browser (`src/lib/last-lesson.ts` keeps `{href, title}` in localStorage under `pylabs_last_lesson`, accepted only when it is a `/courses/<c>/<m>/<l>` address; `RememberLesson` writes it on every lesson; `components/shell/continue-link.tsx` shows it); the module's lessons behind a "Lessons in this module" button at the top of a lesson below `md` (`components/lesson/module-outline.tsx`, shared with the list at the end); and a bottom tab bar on phones (`components/shell/bottom-tabs.tsx`, the four `PRIMARY_NAV` sections, hidden from 48rem, while a field or editor has focus and on admin pages; the page gets matching room at its foot and the XP toast sits above it). The build thread (PR #114) confirmed it has no pending edits to the header or layout, so `<ContinueLink />` now sits in the header's right cluster before the theme switch and `<BottomTabs />` is mounted once in `src/app/layout.tsx`; `tests/navigation-additions.test.ts` checks both mounts.
+  - [x] Live-site OpenSEO audit (owner ran it 2026-12-12, 50 of 532 URLs): this branch already fixed the home description (192 to 133 characters), the short course, module and Lab hub descriptions, and the Playground's X-Robots-Tag (the blank Playground is indexable; only `?fileId`, `?snippet` and `?link` carry noindex). New here: `src/lib/seo-descriptions.ts` builds the cheat sheet, course quiz, module quiz and lesson Lab descriptions so `tests/seo-descriptions.test.ts` can check every one is 100 to 155 characters, adding an extra sentence only when it fits so none is cut mid-thought; longer descriptions for `/courses` (was 165), the quiz hub, the reference index and achievements; `/search` now says noindex in its own metadata to match the header; `/flashcards` (flagged thin at 118 words) gets a server-rendered section on what the cards are, how to study with them and a deck list by course linking each module.
+  - [x] Guests practise lesson Labs (plan item, approved 2026-12-12): a visitor without an account can now run and check every lesson Lab task. Code tasks are graded in the browser as before and then confirmed by `checkLabTaskAsGuest` in `src/app/actions/learn.ts`, which gives the same pass or verdict as the signed-in check but writes nothing; trace tables go to `checkLabTraceAsGuest`, which returns only the wrong cells. Both are limited per connection by a new `guestPractice` rate limit (1,200 an hour). Passes are kept only in this browser under `pylabs_guest_practice` (`src/lib/guest-practice.ts`) and are not copied into an account on sign-in, because a browser's word is not proof. Hints, the trace hint and showing the answer still need sign-in; module Labs keep their sign-in gate. `CodeCard` gets a `guestRuns` prop so only the lesson Lab lets guests run. The privacy page names the two browser-only keys (`pylabs_guest_practice` and the Continue link's `pylabs_last_lesson`). Tests: `tests/guest-practice.test.ts` (new) and the lesson Lab guest case in `tests/page-smoke.test.tsx`.
+  - [ ] Caching public pages for guests: not built. `docs/PUBLIC_PAGE_CACHING.md` explains why (the per-response CSP nonce keeps every page dynamic and uncacheable) and the options; trying a hash-based CSP on staging waits on the owner's yes because it changes the security policy. The Search Console and Bing steps and draft posts are in the plan doc for the owner to do himself; no code was needed, since verification is by DNS record.
+  - [x] CI fixes for this branch: the phone tab bar no longer uses `body:has(.bottom-tabs)` (the UI rules forbid body as the subject of `:has()`); `BottomTabs` renders a spacer before the bar for the room at the foot of the page, and the XP toast moves up with `.xp-toasts:has(~ .bottom-tabs)`. The flashcards page's two h3s use `text-item` (h3 may be subtitle or item). `tests/navigation-additions.test.ts` mocks `server-only`, which `@/lib/routes` imports. A type narrowing in `trace-task.tsx` is spelled out for the build's type check.
+- **Files changed:** `src/app/page.tsx`, `src/app/flow.css`; `src/lib/seo.ts`, `src/app/sitemap.ts`, `src/app/quizzes/[course]/[module]/[lesson]/page.tsx`, `tests/seo.test.ts`, `tests/sitemap.test.ts`, `tests/e2e/quiz-feedback.spec.ts`; `src/app/interview-questions/page.tsx` (new), `src/components/quizzes/quiz-hub.tsx`, `public/llms.txt`, `tests/interview-questions.test.ts` (new); `src/app/about/page.tsx` (new), `src/components/shell/site-footer.tsx` (one link, no restyle); `src/app/page.tsx` again for the editor; `src/lib/turtle.ts` (new), `src/components/turtle-canvas.tsx` (new), `src/components/playground-client.tsx`, `tests/turtle.test.ts` (new); `src/lib/focus-after.ts` (new), `src/components/code.tsx`, `docs/ACCESSIBILITY_REPORT.md`, `src/components/quizzes/quiz-hub.tsx` again, `tests/page-smoke.test.tsx`; `src/components/search-typewriter.tsx`, `src/app/flow.css` again, `src/components/quizzes/quiz-hub.tsx` again, `tests/page-smoke.test.tsx` again; `src/app/courses/[course]/[module]/[lesson]/page.tsx`, `src/app/not-found.tsx`, `tests/page-smoke.test.tsx` again; `src/lib/last-lesson.ts`, `src/components/remember-lesson.tsx`, `src/components/shell/continue-link.tsx`, `src/components/shell/bottom-tabs.tsx`, `src/components/lesson/module-outline.tsx` (all new), `src/app/trace.css`, `src/components/xp-toast.tsx` (one class name), `tests/navigation-additions.test.ts` (new); `src/lib/guest-practice.ts` (new), `src/lib/rate-limit.ts`, `src/app/actions/learn.ts`, `src/components/code.tsx`, `src/components/lab/lesson-lab.tsx`, `src/components/lab/trace-task.tsx`, `src/app/labs/[course]/[module]/[lesson]/page.tsx`, `src/app/privacy/page.tsx`, `tests/guest-practice.test.ts` (new), `tests/page-smoke.test.tsx` again; `docs/PUBLIC_PAGE_CACHING.md` (new).
+- **Rationale:** Lighthouse flagged color-contrast on `#begin .flood-layer p.text-close`, the aria-hidden copy of the closing line under the moving field. With motion on the check reads it against the covering layer; with reduced motion it is hidden, which is why the repo's axe spec passes. Generated content is not text to a contrast check, and it looks the same.
+- **Risks:** The Home editor sits on the pinned "How a lesson runs" stage on wide screens; a long output could crowd it, so check it on staging. Turtle drawing is drawn at once, not animated, and click or key handlers never fire; the step-through view does not know the stand-in. A browser that does not support `attr()` in `content` would show the layer empty; every supported browser does. Quiz prompts are now readable without signing in; options, attempts and the answer key are still issued only to a signed-in attempt (`tests/security/answer-key-boundary.test.tsx` renders this page as a guest).
+- **Rollback:** Revert the commits listed here. No migration, flag or data change.
+- **Evidence:** CI on PR #115.
+
+## 2026-12-12: Search, AI-answer and share fixes (SEO, GEO, AEO)
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-seo-geo` (draft PR against `claude/pylabs-v6-integration`).
+- **Goal:** The owner asked for competitor and SEO, GEO and AEO research across the whole site, a detailed plan, and then the recommended changes. This entry covers the changes that need no decision from the owner; the rest are questions in the plan.
+- **Task list:**
+  - [x] Lesson search titles (60, unique, short enough for a results page) and descriptions cut at a word.
+  - [x] Lesson structured data: a LearningResource inside its course, and an FAQPage built only from the FAQ the lesson already shows.
+  - [x] Site structured data: the three real courses (the old graph named one course that does not exist), the organization and its founder, escaped with `serializeJsonLd`.
+  - [x] Home description shortened to fit results pages; a 1200 by 630 share image (`public/og-image.png`).
+  - [x] Sitemap: only indexable pages, dated by the newest release instead of every request; quiz and exam pages, search and the leaderboard left out.
+  - [x] Playground indexable when blank, noindex with a saved file, snippet or public link; a short "free online Python compiler" section under the editor.
+  - [x] Leaderboard noindex (it lists learners' names).
+  - [x] New pages: `/projects` (every project lesson) and `/cheatsheets/all` (every sheet on one printable page), linked from Courses and Cheat sheets.
+  - [x] Search titles and descriptions for course, module, Lab, reference, flashcards, terms and privacy pages. Only the titles of terms and privacy changed, not their wording.
+  - [x] `public/llms.txt` rewritten with current facts and URLs.
+  - [x] Tests: `tests/lesson-seo.test.ts`, updated `tests/seo.test.ts`, `tests/sitemap.test.ts`, `tests/integration/public-code-links.test.ts`.
+- **Files changed:** `src/lib/lesson-seo.ts` (new), `src/components/json-ld.tsx` (new), `src/lib/seo.ts`, `src/middleware.ts`, `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/playground/page.tsx`, `src/app/projects/page.tsx` (new), `src/app/cheatsheets/all/page.tsx` (new), `src/app/cheatsheets/(index)/page.tsx`, the course, module, lesson, Lab, reference, flashcards, terms and privacy pages under `src/app/`, `public/og-image.png` (new), `public/llms.txt`, the tests above.
+- **Rationale:** Research (the growth plan) found PyLabs in no AI answer, an AI Overview on every results page checked, a 192-character home description, mixed index signals on the Playground and search, and generic titles that match no search. Titles name what people search for; structured data repeats only what the page shows, so it stays honest. Left alone on purpose: Home, the header and the footer (owner only), the temporary `/course` redirect (deliberate per its comment), the body of `/flashcards`, quiz indexing, edge caching and anything needing a search console, a paid tool or a Cloudflare setting; those are questions in the plan.
+- **Risks:** Not run locally (no install here); CI is the only check. Search engines may take weeks to pick the new titles up, and old URLs in their index still show old counts until recrawled. The Playground now appears in results as a blank editor; a share link opened there stays noindex through both the header and the page metadata.
+- **Rollback:** Revert this commit. No migration, flag or data change.
+- **Evidence:** CI on the draft pull request.
+
+## 2026-12-12: Leaderboard and public links show names, not usernames
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** The owner pointed out that showing @usernames on the leaderboard lets anyone share files with those learners, and asked for names instead. Boards and public code links now show the first name and last initial of the display name ("Amina K."), never the username or the full name.
+- **Task list:**
+  - [x] Find every public page that shows a username: the leaderboard (public to visitors) and the `/p/{id}` public code link.
+  - [x] Add `src/lib/public-name.ts` and replace `boardHandles` with `boardNames`; public links read `u.name` and show `publicName()`.
+  - [x] Update account, profile, privacy and terms wording, comments and `docs/DATABASE_AND_MIGRATIONS.md`.
+  - [x] Update the integration, form and e2e tests; add `tests/public-name.test.ts`.
+  - [x] Run the checks; record results in TESTING_EVIDENCE.md.
+- **Files changed:** `src/lib/public-name.ts`, `src/db/queries/analytics.ts`, `src/db/queries/files.ts`, `src/app/leaderboard/page.tsx`, `src/app/p/[id]/page.tsx`, `src/app/account/page.tsx`, `src/components/profile-form.tsx`, `src/components/leaderboard-visibility-form.tsx`, `src/app/actions/auth.ts`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `docs/DATABASE_AND_MIGRATIONS.md`, tests.
+- **Rationale:** Sharing works by username, so a public username invites unwanted shares. Full names were rejected for a public board of school learners; first name and last initial still read as a name. Class pages keep "Name (@username)" because only class members see them and they can already share there. No schema change.
+- **Risks:** Two learners can show the same public name; ranks and the "You" badge still tell the viewer which row is theirs. The e2e change is not run here.
+- **Rollback:** Revert this commit.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-12 Leaderboard names instead of usernames (local)".
+
+## 2026-12-12: Share with a class, and Classes and the leaderboard in More
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** The owner asked that Playground code, Drive files and notes can be shared with a whole class, by the teacher and by the learners in it, that notes become shareable, and that Classes and the leaderboard move into the header's More menu.
+- **Task list:**
+  - [x] Migration 0046: `class_file_shares` and `class_note_shares`, with a trigger that removes a learner's shares when they leave or are removed.
+  - [x] Queries: share, stop sharing, list a class's shared items, and let class members download a shared file or open shared Python read-only.
+  - [x] Share dialog (Drive and Playground): a "Share with a class" choice and the classes in "Who can access it".
+  - [x] Notes page: share a note with a class.
+  - [x] Class page: a "Shared with the class" list for the teacher and every member; learners can open their classes.
+  - [x] Header: Classes and Leaderboard in More.
+  - [x] Privacy, terms, AGENTS.md, API and database docs; tests; local checks; push.
+  - [x] Follow-up: the class picker in the share dialog uses the kit's themed Select, not the browser's plain select (owner screenshot).
+- **Files changed:** `migrations/0046_class_shares.sql` and its rollback note; `src/db/queries/classes.ts` (class shares, `classSpace`), `src/db/queries/files.ts` (`canDownloadFile` admits class members); `src/app/actions/classes.ts`, `src/app/actions/files.ts`; `src/components/share-modal.tsx`, `file-list.tsx`, `playground-share.tsx`, `notes-list.tsx`; `src/app/files/page.tsx`, `src/app/notes/page.tsx`, `src/app/classes/page.tsx`, `src/app/classes/[id]/page.tsx`; `src/components/shell/nav-items.ts`, `nav-icon.tsx`; privacy and terms pages; `AGENTS.md`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_AND_MIGRATIONS.md`; tests (`tests/integration/class-shares.test.ts`, erasure, critical paths, shell and browser nav specs).
+- **Rationale:** new tables rather than a `class:` key in `file_shares`, whose CHECK allows only `admin` and `user:<id>`; changing it would rebuild an applied table. A class share follows membership: anyone in the class, teacher included, may share their own item, everyone in it sees it, and the sharer or the teacher may remove it. Notes are shared live (the class sees the latest text) and go when the note is deleted. Default chosen without asking: a learner's shares leave with them.
+- **Risks:** a class of up to 60 learners plus the teacher can read a shared note or download a shared file, so a mistaken share reaches them all until it is removed. The class page reads up to 200 files and 200 notes per visit. Browser checks of the new dialog and page were not run here.
+- **Rollback:** revert this commit. Keep migration 0046 applied (expand only); a Worker without the feature never reads the tables. Dropping them stops every class share (`migrations/rollback/0046_class_shares.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Class sharing](TESTING_EVIDENCE.md#2026-12-12-class-sharing-and-more-menu-local).
+
+## 2026-12-12: Line numbers on every static code block
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration` (PR #114).
+- **Goal:** The owner asked that every place code is shown has line numbers, like the editors already do. Their screenshots showed the Quick guesses code and the lesson Syntax block without them.
+- **Task list:**
+  - [x] Find every static code block: `PythonCode` (Syntax, pitfall fixes, Quick guesses, cheat sheets and their dialog, shared `/p/` pages), quiz prompts and answers (`PromptText`, fill-blank, match-output snippets, code options, the answer key), the Compare tabs, the turtle code and the Lab "Still stuck?" lines.
+  - [x] Add `NumberedPre` and `.code-numbered`: the same gutter as `.code-still`, sticky when a line scrolls sideways, hidden from screen readers and from a copy.
+  - [x] Tests, local checks and push.
+- **Files changed:** `src/components/python-code.tsx`, `src/components/quiz-answer.tsx`, `src/components/lesson/activities/play.tsx`, `src/components/lesson/activities/turtle-draw.tsx`, `src/components/lab/stuck-help.tsx`, `src/app/globals.css`, `tests/python-code.test.tsx`, `tests/stuck-help-render.test.tsx`.
+- **Rationale:** One component and one CSS rule, copied from the editor's own gutter, so every block matches. Printed output (what a program prints, terminals, step-through output) stays unnumbered because it is not code. `CodeWindow` and the editors were already numbered and are left alone.
+- **Risks:** Not checked in a browser here. A cheat sheet printed with a line long enough to wrap shows its numbers one line off from that point.
+- **Rollback:** Revert this commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Line numbers on static code blocks](TESTING_EVIDENCE.md).
+
+## 2026-12-12: Remove Bangla notes (WI-8) from the combined branch
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration`.
+- **Goal:** The owner asked to remove Bangla now and to make sure every suggestion from guide versions 3 to 6 is on this one branch.
+- **Task list:**
+  - [x] Revert the #108 merge: the `BANGLA_DRAFTS` build setting, the Bangla toggle, the two draft notes (`first-program`, `what-is-python`), their tests and the spec and deployment lines.
+  - [x] Put the content drift test back to the plain build, since there is no draft setting left.
+  - [x] Check every work item of guide versions 3 to 6 against the branch: WI-1 to WI-26 and Appendix B are all present, except WI-8 (removed by the owner) and WI-3b (the lesson header already shows "What you will learn", so the guide's own condition for it is not met). Nothing was missing.
+  - [x] Local checks and push.
+- **Files changed:** `script/content/lesson-body.mjs`, `script/validate-lessons.mjs`, `src/components/lesson/lesson-body.tsx`, `src/components/lesson/reading.tsx`, `src/content/types.ts`, `content/lessons/first-program.json`, `content/lessons/what-is-python.json`, `content/CONTENT_SPEC.md`, `docs/DEPLOYMENT_CHECKLIST.md`, `tests/content-pipeline.test.ts`; removed `script/content/bangla.mjs`, `src/components/lesson/bangla.tsx`, `tests/bangla-notes.test.ts`, `tests/bangla-toggle.test.tsx`.
+- **Rationale:** A revert of the one merge commit removes exactly the Bangla work and nothing else. The earlier log entries for WI-8 stay as history. The committed content bundle never held the drafts, so it does not change.
+- **Risks:** Low. A staging shell that still has `BANGLA_DRAFTS` set now has no effect, because nothing reads it.
+- **Rollback:** Revert this commit, which brings the Bangla drafts back.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Bangla removed from the combined branch](TESTING_EVIDENCE.md).
+
+## 2026-12-12: Combine the v6 guide work into one branch for staging
+
+- **Agent:** Claude Code (Opus 5.5), branch `claude/pylabs-v6-integration`, built from `main` by merging the 33 guide pull requests (#81 to #113) in the owner's merge order.
+- **Goal:** The owner accepted every recommendation on the four review points and asked for one combined branch with everything except the deploy, which they run themselves from VS Code.
+- **Task list:**
+  - [x] Merge #81, #83, #85, #88, #82, #84, #86, #92, #99, #87, #111, #89, #90, #91, #97, #93, #94, #95, #96, #98, #100, #101, #102, #103, #104, #105, #106, #107, #113, #108, #109, #110, #112, resolving conflicts so every branch's lines stay.
+  - [x] Privacy and terms wording for public code links (#102), with the leaderboard (#103), classes (#109), offline reading (#113) and AI hints (#92) wording the branches already carry; both pages dated December 12, 2026.
+  - [x] Home weekly count shown from 500 (`HOME_WEEKLY_COUNT_MIN` in production and staging).
+  - [x] AI hints on for staging only (`AI_HINTS_ENABLED` true in `env.staging`, false in production).
+  - [x] Step through on the loop and function lessons of Foundations: `function-arguments` and `recursion` join `for-loop`, `while-break-continue` and `functions`.
+  - [x] App icons: 192 and 512 PNGs rendered from `public/icon.svg` and listed in the manifest.
+  - [x] Bangla notes kept as unchecked drafts (`bn_checked: false`), system Bangla font, no web font.
+  - [x] Local checks, push and one draft pull request to `main`.
+  - [x] Follow-up (CI e2e): glossary terms (#92) and reference links (#100) both wrapped the first `range()` of the for loop lesson, so its link sat inside the term button, whose press swallowed the click. Fixed on `feat/reference-links` (no link inside a term button) and merged in; content regenerated.
+  - [x] Follow-up (owner's staging run): the deploy's test gate failed because `BANGLA_DRAFTS=true` made the content drift test build the drafts and compare them with the committed production build. `tests/content-pipeline.test.ts` now builds with the drafts off.
+  - [x] Follow-up (CI axe on phones): a flashcard's code block scrolled sideways on a phone and could not be reached by keyboard (`scrollable-region-focusable` on `/flashcards`). `QuizCodeBlock` in `src/components/python-code.tsx` is now a focusable region named Code, as `PythonCode` already is with a label (`tests/python-code.test.tsx`).
+  - [x] Follow-up (owner's Windows staging run): `validate-lessons` failed because the `pathlib-files` Fix the bug fix printed a `Path`, which CPython on Windows shows with backslashes. Merged `feat/fix-the-bug-moment`, where the fix now prints `path.as_posix()`. The run stopped in the gates, before migrations, so staging D1 was not changed.
+- **Files changed:** every file of the 33 pull requests; on top of them `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `tests/legal-pages.test.tsx`, `wrangler.jsonc`, `cloudflare-env.d.ts` (regenerated), `content/lessons/{function-arguments,recursion}.json` and regenerated `src/content/`, `content/CONTENT_SPEC.md`, `tests/{step-through,lesson-body,web-manifest}.test.ts*`, `src/app/manifest.ts`, `public/icon-{192,512}.png`, and the combined weekly count and streak reads in `src/db/summary-queries.ts` and `src/db/queries/analytics.ts`.
+- **Rationale:** one branch lets the owner deploy everything to staging in one run with the repository's own deploy route, which applies migrations 0041 to 0045 to the staging database in order. Conflicts were joined rather than picked, so no branch loses behavior; `readStreakAndGoalCount` now reads the streak through the streak-freeze rules. The PNG icons were made with the image library already in the dependency tree, nothing new installed.
+- **Risks:** the merges were checked locally, not in a browser here; the Bangla notes are unchecked drafts and show on staging only when it is built with `BANGLA_DRAFTS=true`; AI hints on staging use the Workers AI free allowance and stop at the daily neuron cap. The individual pull requests stay open and would conflict with this branch once it merges.
+- **Rollback:** do not merge this branch, or revert its merge commit. Staging data written by migrations 0041 to 0045 stays (migrations are forward only); turn AI hints off with `AI_HINTS_ENABLED` false in `env.staging`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 combined branch addendum.
+
+## 2026-12-12: Content fixes from Appendix B (WI-10)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/content-appendix-b`, stacked on `fix/runnable-lesson-code` (WI-1) because both change the `file-handling` concept text.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide. WI-10 fixes the small content errors listed in its Appendix B.
+- **Task list:**
+  - [x] C-3 `while-break-continue`: the Count down task now matches its starter code.
+  - [x] C-4 `datetime-dates`: the Make a date starter holds `birthday = date(2010, 5, 17)  # change to your birthday`, and the task says to change it.
+  - [x] C-5 `lambda-builtins`: the task says to add a third lambda `half` next to `double` and `shout`.
+  - [x] C-6 `file-handling`: the Appending example appends three times in one program and prints the file, since every Run starts with an empty folder.
+  - [x] C-8 `sets`: the Watch title says sets, not lists.
+  - [x] C-12 `first-program`: "an `IndentationError`".
+  - [x] C-7, C-9, C-10, C-11 checked against the content and left alone (see Rationale).
+  - [ ] C-13, C-15, C-16 are component text, so they go in a separate UI pull request.
+  - [ ] C-14 is an owner decision (home page wording) and is not touched.
+- **Files changed:** `content/lessons/{while-break-continue,datetime-dates,lambda-builtins,file-handling,sets,first-program}.json` and the files `pnpm content` regenerates under `src/content/`.
+- **Rationale:** Each change follows the fix the appendix names. The appendix marks C-7, C-9, C-10 and C-11 as "likely" or "not found", and the content today does not show them: the `errors-exceptions` quick guess on `int(" 42 ")` already answers 42; the guessing game really has a 12-question quiz at the end and six quick guesses; the to-do list says "five steps" for five numbered steps plus a separate Fix the bug tab, and its third quick guess has the correct option `1. Read`; the tip calculator's "four parts" has four cards. Changing them would only move wording around.
+- **Risks:** Low. The new Appending block is a runnable Try it, and the C-4 starter changes the date the student sees first (May 17, 2010 is a Monday).
+- **Rollback:** Revert the commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-10 content fixes](TESTING_EVIDENCE.md).
+## 2026-12-12: Fix the bug presets get a success moment (WI-4)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/fix-the-bug-moment`, stacked on `fix/runnable-lesson-code` (WI-1) because both change `script/validate-lessons.mjs`.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide. WI-4 turns each lesson's "Fix the bug" preset into a small challenge: a Run that prints what the fixed program prints shows "Fixed it! That is exactly what Python wanted." and a "Try the Lab" button. No XP.
+- **Task list:**
+  - [x] `expect` and `fixed` on all 60 "Fix the bug" presets; `fixed` is the fix the preset's tip describes.
+  - [x] Where a fix could print different things, the preset prints something that does not change (a length, a month name, a yes or no), or the task names the value: `csv-processing`, `custom-exceptions`, `datetime-dates`, `file-handling`, `init-self-attributes`, `operators`, `project-expense-tracker`, `project-guessing-game`, `project-password-generator`, `random-module`, `tuples`. Two tips follow their task (`operators`, `project-expense-tracker`).
+  - [x] `pnpm validate:lessons` checks each preset: the code fails as written, `fixed` runs and prints `expect`.
+  - [x] `script/lesson-public.mjs` keeps `fixed` out of the public lesson copy; `expect` ships, since the page compares against it.
+  - [x] `CodeCard` reports each finished Run through an optional `onResult`; `PlaygroundPresets` shows the success line with `CheckDraw` and links to the lesson's Lab when it has one.
+  - [x] `script/content/activities.mjs`, `src/content/types.ts` and `content/CONTENT_SPEC.md` describe the two fields.
+  - [x] Follow-up: the `pathlib-files` preset's fix prints `path.as_posix()`, so CPython on Windows (backslashes) and Pyodide print the same `reports/june.txt`; its tip says so. Found by the owner's staging run on Windows.
+- **Files changed:** 60 `content/lessons/*.json` and their generated copies; `script/{validate-lessons,lesson-public}.mjs`, `script/content/activities.mjs`; `src/content/types.ts`; `src/components/code.tsx`; `src/components/lesson/{lesson-body.tsx,activities/index.tsx,activities/play.tsx}`; the lesson page; `content/CONTENT_SPEC.md`; tests `tests/fix-the-bug.test.tsx` (new) and `tests/lesson-budget.test.ts`.
+- **Rationale:** The comparison runs in the browser, like the worked-example check that `CodeCard` already does, so no server call and no record. `fixed` is treated like a solution and stays server-side. The guide named `interactive.tsx`; the playground now lives in `activities/play.tsx`, so the change is there.
+- **Risks:** A student who fixes the bug in a way that prints something else (for example a different spelling of the text) sees no success line. The task wording names the value where that was likely. `expect` is visible in the page data, which only gives away the output, not the fix.
+- **Rollback:** Revert the commit and run `pnpm content`. No data or schema change.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-4 Fix the bug moment](TESTING_EVIDENCE.md).
+## 2026-12-12: Project lessons end with the whole program (WI-7)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/project-full-programs`, stacked on `fix/runnable-lesson-code` (WI-1, PR #81), whose CPython gate runs the new blocks.
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-7: each of the 9 project lessons ends with the finished program in one runnable block, so the learner sees the steps work together.
+- **Task list:** write and run the 9 programs from the lessons' own functions (done), add them as the last concept section with a one-line intro (done), check the five-step counts match the playgrounds (done, all match), add a shape test and a content rule (done), record checks (done).
+- **Files changed:** the 9 `content/lessons/project-*.json` lessons (new `### The whole program` section) and their generated copies; new `tests/project-programs.test.ts`; `content/CONTENT_SPEC.md` (one rule); this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** each program reuses the function and class names the lesson teaches, so it reads as the steps joined up. Programs whose brief needs typing (guessing game, tip splitter, to-do manager) use `input()` and the intro says what to type in the input box; the rest run on sample data and write their own file first, because each Run starts in an empty folder. The heading is "The whole program", not "Put it all together", because two lessons already have a "putting it together" section about structure.
+- **Risks:** the gate accepts an `input()` block that stops at an empty input box, so the three interactive programs were run by hand with sample input (see evidence), not by the gate. The guessing game's secret is random, so its output differs between runs.
+- **Rollback:** revert the branch's commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 whole program addendum.
+
+## 2026-12-12: Every lesson Run button runs (WI-1)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/runnable-lesson-code`.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide, one pull request each, starting with WI-1: every "Try it" Run in a lesson must work in a fresh interpreter, and the Syntax reference must not offer a Run button.
+- **Task list:**
+  - [x] Render the Syntax reference as static code (no editor, no Run).
+  - [x] Make every runnable concept block and Playground preset (except "Fix the bug") run on its own: add the imports, values, classes and sample files it needs.
+  - [x] Mark blocks that raise on purpose with `# This raises <Name> on purpose.`; turn non-programs (a second file, an endless loop, project fragments) into ```text.
+  - [x] Teach `validate:lessons` to run every runnable block and fail on an unexpected error; tests for the new rules.
+  - [x] Update `content/CONTENT_SPEC.md`; run `pnpm content`.
+  - [x] Run the local checks; commit, push, open a draft PR.
+  - [x] Fix the CI axe failure: the static Syntax block scrolls sideways on a phone, so make it a named, focusable region.
+  - [ ] Later items (WI-2 onward) go in their own entries and PRs.
+- **Files changed:** `src/components/lesson/reading.tsx`, `src/components/python-code.tsx`, `script/validate-lessons.mjs`, `content/CONTENT_SPEC.md`, 41 files in `content/lessons/` and their generated copies in `src/content/`, `tests/lesson-body.test.tsx`, `tests/lesson-budget.test.ts`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Each Run is a fresh interpreter with an empty namespace, folder and stdin, so a block that leans on an earlier block fails for the learner. Fixing the content and checking it in `validate:lessons` keeps new lessons honest. Blocks that wait on `input()` are allowed to end in EOFError in the check, since a learner types into the box. Project fragments that only make sense as a whole program became static text; WI-7 adds the full programs. The guide's `content/validate_content.py` does not exist in this repo, so `pnpm content` and `validate:lessons` stand in for it.
+- **Risks:** The check runs local CPython 3.13, not Pyodide 3.14; a block could still differ in the browser. The case-study section still has a Run button, but no lesson uses it.
+- **Rollback:** Revert the merge commit; then `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-1 runnable lesson code](TESTING_EVIDENCE.md#2026-12-12-wi-1-runnable-lesson-code-local).
+## 2026-12-12: Badge moment and streak on the lesson page (WI-2a, WI-2b)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/badge-and-streak-moments`.
+- **Goal:** Owner asked to build the improvement guide's work items; WI-2 shows the motivation PyLabs already has where learners work: a moment when a badge is earned, and the streak and daily goal on the lesson page.
+- **Task list:**
+  - [x] Return the badge codes each learning action earns (`newAchievements`): lesson completion, practice, trace tasks, review, notes, quizzes.
+  - [x] Badge-earned card beside the XP toast (`emitBadgeEarned`), with the badge icon, title and a link to `/achievements`.
+  - [x] Streak and daily goal line after "Lesson complete", from `touchLesson`, read on the display session.
+  - [x] Share the badge icon map between the achievements page and the card.
+  - [x] Tests, API docs, `openapi.yaml`.
+  - [ ] WI-2c guest line: waits on the owner's answer (lesson card or home page only), not built.
+- **Files changed:** `src/lib/lesson-completion.ts`, `src/app/actions/learn.ts`, `src/actions/quiz-submit.ts`, `src/db/summary-queries.ts`, `src/db/queries/analytics.ts`, `src/components/xp-toast.tsx`, new `src/components/achievement-icon.ts`, `src/app/achievements/page.tsx`, `src/components/lesson-client.tsx`, the Lab, trace, module Labs, review, notes and quiz clients, new `tests/badge-moment.test.tsx` and `tests/badge-streak-moments.test.ts` (added to `test:integration`), `tests/notes.test.tsx`, `package.json`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** `syncAchievementsFor` already returned the codes it inserted, so the actions pass them on and no new query decides a badge. The streak and goal are display only, so they are read through `rawReadGet` on the request's display session; after the completion write that session reads from primary, so the figures match the dashboard. The streak query is wrapped in a plain SELECT because display handles accept SELECT only. Nothing pays XP.
+- **Risks:** A completion now runs two more small reads. The card only shows in the tab that made the request. Not checked in a browser.
+- **Rollback:** Revert the merge commit. No migration.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 WI-2 badge and streak moments](TESTING_EVIDENCE.md#2026-12-12-wi-2-badge-and-streak-moments-local).
+## 2026-12-12: Lesson header numbering and two wording fixes (C-13, C-15, C-16)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/lesson-ui-wording`.
+- **Goal:** Owner asked to build the work items of the PyLabs improvement guide. These are the three Appendix B items that live in components rather than lesson content.
+- **Task list:**
+  - [x] C-15: the lesson header numbers the module within its own course ("Module 5, lesson 3"), the way the course page does, not across all courses.
+  - [x] C-15: "Beginner friendly" still shows on the first three modules of Python Foundations only, now worked out from the course instead of the global module index.
+  - [x] C-13: the Compare activity's Python label and line count read "Python 2 lines" to screen readers and copied text, not "Python2 lines".
+  - [x] C-16: the turtle note says "On your own computer, Python opens the turtle in its own window" instead of "Real Python", which reads like the name of another website.
+- **Files changed:** `src/lib/routes.ts` (new `lessonPosition`), `src/lib/assessment-contract.ts` (`beginner` on `LessonSummary`), the lesson page, `src/components/lesson/lesson-header.tsx`, `src/components/lesson/activities/{play,turtle-draw}.tsx`, `tests/routes.test.ts`, `tests/lesson-body.test.tsx`.
+- **Rationale:** The `LessonSummary` comment already said the number is the position in the course; the page counted across `MODULES` instead. One helper in `routes.ts` keeps the page and the tests on the same rule. The Compare fix is a single space between two flex items, so nothing moves on screen.
+- **Risks:** Later-course lesson headers now show smaller module numbers, which is the point. Anyone who memorised the old global numbers will see a change.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 lesson header and wording fixes](TESTING_EVIDENCE.md).
+## 2026-12-12: When Lab hints run out, arrange the lines, then reveal one line at a time (WI-21)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/arrange-lines` (stacked on `feat/free-ai-hints`, so the AI hint comes before arranging).
+- **Goal:** Guide v6 WI-21: after the last written hint on a write, complete, fix, refactor or challenge Lab task, offer "Arrange the lines" before any solution, then "Show the next line" and "Show all" in place of the whole solution at once.
+- **Task list:** shared line-ordering control moved out of the quiz with quizzes unchanged (done), pure shuffle, check and reveal rules (done), three server actions with the hint gate (done), "Still stuck?" panel in the exercise card (done), unit, action, render and e2e tests (done), API catalog and engine docs (done), record checks (done).
+- **Files changed:** new `src/lib/lab-arrange.ts`, `src/components/order-lines.tsx`, `src/components/lab/stuck-help.tsx`; `src/lib/lab-tasks.ts` (`ARRANGE_KINDS`, `offersArrange`); `src/components/quiz-answer.tsx` (uses the shared control); `src/app/actions/learn.ts` (`startLabArrange`, `checkLabOrder`, `revealLabSolutionLines`); `src/components/code.tsx` (`stuckHelp` prop; whole "Show solution" only after a pass for these kinds); `src/components/lab/lesson-lab.tsx`; `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/CONTENT_AND_LEARNING_ENGINE.md`; new `tests/lab-arrange.test.ts`, `tests/stuck-help-render.test.tsx`; `tests/e2e/practice.spec.ts`; this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** the client never holds the solved order before it is earned: lines arrive shuffled with ids only after the server sees every written hint recorded, and a check returns just the first wrong position, or the code when right. The shuffle is seeded by task id, so it is stable, and it is rotated when repeated lines would make it read like the solution. Arranging is practice and saves nothing; a line reveal is recorded exactly like "Show solution", so a later pass stays "solution revealed". No XP change anywhere. 264 of the 300 eligible tasks arrange; 10 shorter than 3 lines and 26 longer than 15 go straight to the line reveal, as the guide's step 5 says.
+- **Risks:** a learner who arranges the lines and runs them passes as solved practice, since arranging is not counted as a reveal; that matches the guide (only the line reveal counts) and earns no XP. Lesson exercises and module drills keep the plain "Show solution"; the guide limits this step to Lab task kinds.
+- **Rollback:** revert the branch; no migration and no stored data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 arrange the lines entry.
+
+## 2026-12-12: Free, capped AI hints in the Lab with Workers AI (WI-14)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/free-ai-hints` (stacked on `feat/error-help`, which supplies the error kind).
+- **Goal:** Owner approved WI-14: AI hints on Cloudflare Workers AI inside the free daily allowance only, never paid. "Ask AI for a hint" under a failed Lab or practice check; written hints whenever AI is off, used up or failing.
+- **Task list:** wrangler vars and the `AI` binding with both switches off (done), migration 0041 for the daily budget and the hint cache (done), pure settings, cost, prompt and cleaning helpers (done), budget reservation, cache and pruning (done), per-learner daily allowance in `rate-limit.ts` (done), the server action with written-hint fallbacks (done), the button in the exercise card (done), tests (done), privacy, terms, retention, runbook, migration, API docs (done), record checks (done).
+- **Files changed:** `wrangler.jsonc` and regenerated `cloudflare-env.d.ts`; new `migrations/0041_ai_hints.sql` and its comment-only rollback; new `src/lib/ai-hint-prompt.ts`, `src/lib/ai-budget.ts`, `src/app/actions/ai-hint.ts`, `src/components/ai-hint.tsx`; `src/lib/rate-limit.ts` (`aiHints` policy and `takeAiHint`); `src/app/api/internal/maintenance/route.ts` (prunes the cache and old budget days); `src/components/code.tsx` (ExerciseCard shows the button after a failed check, signed in only); `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`; `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATA_RETENTION.md`, `docs/OBSERVABILITY_RUNBOOK.md`, `docs/DATABASE_AND_MIGRATIONS.md`; new `tests/ai-hint-prompt.test.ts`, `tests/ai-budget.test.ts`, `tests/ai-hint-action.test.ts`, `tests/ai-hint-render.test.tsx`; this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** every model call first reserves its worst-case neuron cost (two characters a token plus the full 250-token output) with one conditional UPSERT that refuses to pass `AI_DAILY_NEURON_CAP`, and reservations are never refunded, so concurrent calls cannot overspend. A cap above 9,000, a missing price or a malformed model switches the feature off. Production 7,000 plus staging 1,000 stays under the shared 10,000 free neurons a day. Cached hints (keyed by model, exercise, normalized code and error kind, no user id) cost nothing. A hint that contains the solution's main line is dropped. Trace and predict tasks get written hints only, because their answer is a table or a typed output, not code.
+- **Risks:** the model and its prices in `wrangler.jsonc` are a placeholder until the staging measurement in the guide's step 9; a price change on Cloudflare's side makes the reservation too small or too large (the runbook row covers this). The per-learner allowance is a rolling 24 hours, not a UTC day. A model can still give a weak or wrong hint; the card says so and written hints stay one tap away.
+- **Rollback:** set `AI_HINTS_ENABLED` to `"false"` and deploy; learners get written hints. Reverting the code leaves 0041's two tables unused; they hold no user data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 AI hints entry.
+
+## 2026-12-12: Plain-language help when code fails (WI-11)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/error-help`.
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-11: a closed "What does this mean?" panel under a failed Run that explains the error kind in plain words.
+- **Task list:** add the error-kind lookup with the guide's copy (done), show it in the Try it card and the Lab exercise card (done), tests for every kind and the render (done), record checks (done).
+- **Files changed:** new `src/lib/error-help.ts` (pure lookup, copy from the guide's Appendix C.2) and `src/components/error-help.tsx` (the disclosure); `src/components/code.tsx` (CodeCard and ExerciseCard show it when a Run fails); `src/lib/python.ts` (`GradeResult` carries the learner's own error, time-out and input flags on the "raised an error before the checks" path only); new `tests/error-help.test.ts` and `tests/error-help-render.test.tsx`; this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** a fixed table needs no network, no AI and no data leaves the page. The panel is closed by default so Python's own message stays first. The Lab card never showed the traceback, so its panel also quotes Python's last error line. A time-out during Python startup or an input wait gets no help, because the "took too long" copy blames a loop. The Playground was left alone: the guide names the two cards, and it already handles live input in its own way.
+- **Risks:** a later Python version could word an error differently; unknown kinds return no panel, so the card falls back to Python's message alone. Copy is in code, not `content/`, so changing it needs a code change.
+- **Rollback:** revert the branch's commit; no data or migration is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 error help addendum.
+## 2026-12-12: Diagrams for hard ideas (WI-6)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/diagrams` (stacked on `feat/visual-activities`, which also edits `lists.json`).
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-6: a `diagram` activity type (boxes, arrows, labels, steps) drawn as inline SVG in the design tokens, and one diagram in each of the guide's twelve candidate lessons.
+- **Task list:** types, validator and renderer (done); twelve diagrams (done: if-else, for-loop, while-break-continue, functions, recursion, variables-constants, lists, dictionaries, nested-data-structures, errors-exceptions, iterators-generators, oop-classes); geometry, validator and stepper tests (done); `CONTENT_SPEC.md` (done); record checks (done).
+- **Files changed:** `src/content/types.ts` (`DiagramActivity`), `script/content/activities.mjs` (`diagram` type and `DIAGRAM_LIMITS`), `src/components/lesson/activities/diagram.tsx` (new renderer), `src/components/lesson/activities/index.tsx` (wiring; the guide's `interactive.tsx` is this file in the repo), the twelve `content/lessons/*.json` (a "Picture it" activity after each anatomy), `content/CONTENT_SPEC.md`, `tests/diagram-activity.test.tsx` (new), `tests/lesson-body.test.tsx` (new test); this log and `TESTING_EVIDENCE.md`. Generated `src/content/` is rebuilt by `pnpm content`.
+- **Rationale:** boxes sit on a grid of at most three columns (most diagrams use two, so a 390px phone shows the labels near full size); arrows are straight from edge to edge, or routed along a side lane for loops back. Labels of arrows inside one row sit just under the gap, which is too narrow for text. Back, Next and the arrow keys light the parts each step names, and a status line reads each step aloud. The SVG has a title and the authored description, and "Read as text" shows the description and every arrow as a sentence. A test checks every authored diagram for labels on boxes, lines or other labels and lines through boxes they do not join.
+- **Risks:** the twelve pictures are my choices and wait on the owner's review; text width in the overlap test is an estimate (8.5 units a character), and the real look at 390px in both themes needs a browser pass.
+- **Rollback:** revert the branch's commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 diagrams addendum.
+
+## 2026-12-12: A turtle or robot activity in every Foundations module (WI-5)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/visual-activities`.
+- **Goal:** Owner asked to build the improvement guide's work items; this is WI-5: one playful visual activity in each Foundations module that had none, using the existing `turtle` and `robot` types only.
+- **Task list:** find the modules without one (done: Lists, Tuples and Strings; Dictionaries and Sets; Functions; Foundations Projects), add one activity each (done), add a test that every Foundations module keeps one (done), record checks (done).
+- **Files changed:** `content/lessons/lists.json` (robot: a program is a list of moves), `content/lessons/sets.json` (robot: the walls are a set of squares), `content/lessons/function-arguments.json` (turtle: the numbers in `t.forward()` and `t.right()` are arguments), `content/lessons/project-todo-list.json` (robot: plan the steps as a list); `tests/lesson-budget.test.ts` (new describe); this log and `TESTING_EVIDENCE.md`. Generated `src/content/` is rebuilt by `pnpm content`.
+- **Rationale:** the robot game already builds a list of moves and checks each next square against the walls, so it teaches lists and set membership honestly; the turtle shows `t.forward(size)` and `t.right(turn)`, so its sliders are arguments. The guide's ideas that need conditions or a loop inside the robot (walk until a wall, turn at a wall) or a `def` in the turtle code cannot be shown by the existing types, so they were left out rather than adding a new activity type. Robots sit after the Try it presets and the turtle after the anatomy, as in the lessons that already have them.
+- **Risks:** a learner may expect the robot program to accept loops; the intros describe it as a list of moves only. Activity text is not counted as prose, so the lesson budget is unchanged.
+- **Rollback:** revert the branch's commit and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 visual activities addendum.
+## 2026-12-12: WI-3a tappable reference terms in lesson notes
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/glossary-terms`.
+- **Goal:** Implementation guide WI-3a: make the reference entries a lesson lists tappable, with a one-line definition and a link to the full reference page.
+- **Task list:** check the data (done: every entry already has a `summary` of 15 words at most, so no `short` field), mark the first inline-code use at build time (done), open a popover on intent (done), list entries the text never names (done), tests and checks (done). WI-3b left out: the lesson header already shows "What you will learn".
+- **Files changed:** new `script/content/glossary.mjs`; `script/content/build.mjs`, `lesson-body.mjs`, `html.mjs` (sanitizer allows `button` with `type`, `data-term`, `aria-haspopup`); generated `src/content/lessons/*.json`; `src/content/types.ts` (`GlossaryTerm`); new `src/components/lesson/glossary-terms.tsx` and `glossary-popover.tsx`; `reading.tsx`, `lesson-body.tsx`; `src/app/globals.css` (`.term`); new `tests/glossary-terms.test.ts`, `tests/glossary-terms-render.test.tsx`.
+- **Rationale:** the terms come from `content/related-references.json` (55 lessons), the same list the Lab's related reading uses. Marking happens in the build, so the browser parses nothing. The popover and Radix positioning load only when a term is reached for, as `OnIntent` does; `OnIntent` itself wraps a React trigger and the terms are in build-time HTML, so one listener around the notes does the same job. Entries the prose never names (Variables, Strings) are listed after the notes so every listed term is still tappable once.
+- **Risks:** a name that is also a common word in code (for example `get`) is marked where the text first writes it, which may be an earlier, unrelated use. The popover focuses its link on open (Radix default).
+- **Rollback:** revert the branch and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-3a addendum.
+## 2026-12-12: WI-12 Today's warm-up card on the dashboard
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/daily-warm-up`.
+- **Goal:** Implementation guide WI-12: one obvious "do this today" entry point on the dashboard.
+- **Task list:** read what counts toward the daily goal (done: lessons, practice completions and quizzes; a review session does not, and that rule is unchanged), chooser and copy (done), dashboard card (done), flashcards `?deck=` (done), tests and checks (done).
+- **Files changed:** new `src/lib/warm-up.ts`; `src/app/dashboard/page.tsx`; `src/app/flashcards/page.tsx` and `src/components/flashcard-deck.tsx` (`initialDeckId`); new `tests/warm-up.test.ts`, `tests/flashcard-initial-deck.test.tsx`; `tests/page-smoke.test.tsx`.
+- **Rationale:** due reviews first (count from `reviewStats`, the number `/review` shows as Due now; minutes counted only for the 20 cards one session reads), then the unfinished lesson read last that the "Continue learning" block does not already offer, then flashcards from the module read last. The streak line uses the existing streak; WI-2b's streak message is a toast on another branch, so it is not reused here, and the line names what counts toward the streak because a review does not.
+- **Risks:** with reviews due, the warm-up and the existing "Due for review" card say the same thing. A learner with nothing yet sees no warm-up, only the first lesson.
+- **Rollback:** revert the branch. No migration or data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-12 addendum.
+## 2026-12-12: WI-24 add the certificate to LinkedIn and share it
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/certificate-linkedin` (stacked on `feat/certificate-copy-link`, PR #91).
+- **Goal:** Owner asked for the v6 improvement guide items; WI-24 adds Add to LinkedIn, native Share and a link preview for the public verify page.
+- **Task list:** LinkedIn link builder (done), Add to LinkedIn and Share on the certificate page (done), Open Graph and Twitter metadata on the verify page (done), tests (done), records and PR (done).
+- **Files changed:** `src/lib/linkedin.ts` (new, URLSearchParams), `src/components/share-certificate-button.tsx` (new, Web Share API, hidden without it), `src/app/certificates/[course]/page.tsx`, `src/app/certificate/verify/[id]/page.tsx` (`generateMetadata`, the row read once per request through React `cache`), `tests/linkedin-certificate.test.tsx`.
+- **Rationale:** the LinkedIn button is a plain link to LinkedIn's own form, new tab, `noopener noreferrer`; no LinkedIn script, pixel or SDK. Uses `organizationName=PyLabs` because PyLabs has no LinkedIn page id yet. The preview repeats only the course, the recipient name as issued and the date, which the page already shows for a valid certificate; revoked and unknown ids get no preview text. The page stays noindex.
+- **Risks:** LinkedIn may change its Add to profile parameters; the link then opens LinkedIn's empty form.
+- **Rollback:** revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-24 addendum.
+
+## 2026-12-12: Copy link on certificates (WI-9a)
+
+- Agent: Claude Code (thread for the PyLabs improvement guide)
+- Goal: let a learner share the public verification address of a certificate.
+- Task list: add a client "Copy link" button; show it on an issued certificate and on a valid verification page; tests.
+- Files changed: `src/components/copy-certificate-link-button.tsx` (new), `src/app/certificates/[course]/page.tsx`, `src/app/certificate/verify/[id]/page.tsx`, `tests/copy-certificate-link.test.tsx` (new), `tests/certificate-share-link.test.tsx` (new), `docs/TESTING_EVIDENCE.md`.
+- Rationale: `/certificate/verify/{id}` already exists and is printed on the certificate, but there was no quick way to share it. The button copies the full address; if the clipboard is blocked it shows the address to copy by hand. Revoked and unknown certificates get no button. No new data, no tracking, hidden when printing (existing print rule hides everything but the certificate).
+- Risks: low. Clipboard permission differs by browser; the fallback covers a refusal.
+- Rollback: revert the PR.
+- Evidence: see the 2026-12-12 feat/certificate-copy-link entry in `docs/TESTING_EVIDENCE.md`.
+## 2026-12-12: WI-15 flashcards that remember
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/flashcards-remember`.
+- **Goal:** Owner asked for the v5 improvement guide items; WI-15 adds Know it and Still learning to flashcards, with still-learning cards queued for spaced review.
+- **Task list:** pure pile helpers (done), grade action and review queue write (done), deck buttons, keys and round summary (done), API catalog entries (done), tests (done), records and PR (done).
+- **Files changed:** `src/lib/flashcard-piles.ts` (new), `src/lib/assessment.ts` (`queueFlashcardReview`), `src/app/actions/learn.ts` (`gradeFlashcard`), `src/components/flashcard-deck.tsx`, `src/app/flashcards/page.tsx` (keys 1 and 2), `openapi.yaml`, `docs/API_REFERENCE.md`, `tests/flashcard-piles.test.ts`, `tests/flashcard-grade-action.test.ts`.
+- **Rationale:** the round lives in `sessionStorage` per deck, so guests keep it for the tab and nothing extra goes to the server; only Still learning writes, one UPSERT on the existing `review_items` key that puts the card back to box 0 and due now. Know it writes nothing, so a learner cannot promote a card without answering it in review. No new table or migration.
+- **Risks:** a learner who presses Still learning on many cards fills their review list; that is the intended effect. A card whose lesson has no quiz revision cannot be queued and reports Unknown card.
+- **Rollback:** revert the PR. Rows already queued stay in `review_items` as ordinary review cards.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-15 addendum.
+## 2026-12-12: WI-16 review count in the header
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/review-due-link`.
+- **Goal:** Owner asked for the v6 improvement guide items; WI-16 shows due reviews in the header and links quiz mistakes to review.
+- **Task list:** `countDueReviews` (done), header link (done), same-tab updates from review and quiz results (done), "Practise these in review" on quiz results (done), unit, component and e2e tests (done), records and PR (done).
+- **Files changed:** `src/lib/assessment.ts` (`countDueReviews`, React `cache`), `src/lib/review-events.ts` (new), `src/components/review-due-link.tsx` (new), `src/components/shell/site-header.tsx`, `src/components/review-session.tsx`, `src/components/quiz-runner.tsx`, `src/actions/quiz-submit.ts` (returns `dueReviews` after a quiz with mistakes), `tests/review-due-count.test.ts`, `tests/review-due-link.test.tsx`, `tests/e2e/quiz-feedback.spec.ts`.
+- **Rationale:** the count uses the same filter as the "Due now" figure on /review, so the two agree. The header lives in the root layout, which a soft navigation does not render again, so the review session and the quiz result update the link in the tab instead of a refresh or polling. The header is server rendered per request already, so no route handler was added.
+- **Risks:** one more indexed D1 read on every signed-in page; a count changed in another tab shows on the next full page load.
+- **Rollback:** revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-16 addendum.
+## 2026-12-12: WI-18 search finds Labs and quizzes without answers
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/search-labs-quizzes`.
+- **Goal:** Owner asked for the v6 improvement guide items; WI-18 adds Lab tasks and lesson quizzes to search without indexing any answer.
+- **Task list:** Lab index from `pnpm content` (done), lab and quiz documents (done), page labels and description (done), security, unit and e2e tests (done), records and PR (done).
+- **Files changed:** `script/content/build.mjs` and the generated `src/content/search-labs.json` (task title and prompt only), `src/content/index.ts` (`lab` and `quiz` kinds, released courses only, `getSearchDocs` exported for the test), `src/app/search/page.tsx`, `docs/ARCHITECTURE.md`, `tests/security/search-no-answers.test.ts`, `tests/search-labs-quizzes.test.ts`, `tests/e2e/public.spec.ts`.
+- **Rationale:** one document per Lab task (title and prompt) and one per lesson quiz (title and lesson summary), never per question, because quiz questions are shared with module and final exams. The Lab index is a separate JSON loaded only when someone searches, like the lesson index.
+- **Risks:** Lab prompts become visible in search results to guests, who otherwise see a sign-in prompt on Lab pages; the guide asks for this. A prompt that quotes its own expected output (as many write tasks do) is searchable, which the Lab already shows.
+- **Rollback:** revert the PR and run `pnpm content`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-18 addendum.
+## 2026-12-12: WI-25 download my notes as Markdown
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/notes-export`.
+- **Goal:** Owner asked for the v6 improvement guide items; WI-25 lets a learner download all their notes as one Markdown file.
+- **Task list:** formatter (done), signed-in route with its own rate budget (done), button on /notes (done), unit, integration and e2e tests (done), records and PR (done).
+- **Files changed:** `src/lib/notes-markdown.ts` (new, pure), `src/app/notes/export/route.ts` (new GET), `src/lib/rate-limit.ts` (`notesExport` budget, 10 an hour per account, 60 per address), `src/app/notes/page.tsx`, `tests/notes-markdown.test.ts`, `tests/integration/notes-export.test.ts`, `tests/e2e/learning.spec.ts`.
+- **Rationale:** reads through `listNotes` (primary, caller's rows only), like the notes page. Answers are `private, no-store` with `nosniff`. The route sits under /notes, not /api, as the guide asks, so it is not an OpenAPI path. Control characters are stripped; titles stay on one heading line.
+- **Risks:** the budget is a D1 count, one row write per download.
+- **Rollback:** revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-25 addendum.
+## 2026-12-12: Connect the reference to lessons and cheat sheets (WI-26)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/reference-links` (stacked on `feat/cheatsheets-complete`).
+- **Goal:** Owner asked to build every item of the improvement guide v6; WI-26 lists the lessons that use each reference entry and links reference names in lesson text and cheat sheet notes.
+- **Task list:** matcher and index (done), lessons that use each entry in the bundle and on the entry page (done), first inline-code mention linked per section in lesson text and cheat sheet notes (done), build fails on a broken reference link (done), unit, pipeline and e2e tests (done), records (done).
+- **Files changed:** `script/content/reference-links.mjs` (new), `script/content/build.mjs`, `src/content/*` (regenerated), `src/content/types.ts` (`usedIn`), `src/app/reference/[category]/[id]/page.tsx`, `docs/CONTENT_AND_LEARNING_ENGINE.md`, tests (`reference-links`, `content-pipeline`, e2e in `learning.spec.ts`).
+- **Rationale:** links are added at build time so pages do no matching. Shared or generic method names (`count`, `pop`, `close`, `get`, `join`) link only with evidence of the type, because a wrong link teaches the wrong method; bare words (`str`, `count`) never link. Cheat sheet notes had no inline code, so plain call forms in a note (`sum()`) become linked code.
+- **Risks:** a method called on a function parameter is not counted when the name needs evidence, so some lessons are missing from `usedIn`; 90 of 171 entries list at least one lesson. The e2e step was not run in a browser here.
+- **Rollback:** revert the PR and rerun `pnpm content`; no migration or stored data is involved.
+- **Follow-up (combined with glossary terms):** with WI-3a's term buttons, `range()` in the for loop lesson became a link inside a term button, whose press opens the term and swallowed the link (invalid HTML too; the e2e test failed on the combined branch). `linkInlineCode` now leaves code inside a term button alone and links the next mention in the section (`tests/reference-links.test.ts`). The pipeline and e2e checks accept any `range(...)` call form, since the linked mention can be `range(stop)`.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-26 addendum.
+
+## 2026-12-12: Finish and upgrade the cheat sheets (WI-17)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/cheatsheets-complete`.
+- **Goal:** Owner asked to build every item of the improvement guide v6; WI-17 adds the six missing module sheets, makes every row run on its own, and gives each row Copy and Open in Playground, plus print and a Lab link.
+- **Task list:** write the six sheets (done), validator and make existing rows run alone (done), Copy and Open in Playground with a server snippet lookup (done), print rules and Print button (done), Lab link (done), counts in the content doc and index description (done), tests and records (done).
+- **Files changed:** `content/cheatsheets.json` (six new sheets; 44 existing rows given the setup line they lacked, one marked a fragment), `src/content/*` (regenerated), `src/content/types.ts`, `script/validate-cheatsheets.mjs`, `package.json` (`validate:cheatsheets`, in `verify`), `src/lib/cheatsheet-snippet.ts`, `src/app/playground/page.tsx`, `src/components/playground-client.tsx` (`initialSnippet`), `src/components/copy-code-button.tsx`, `src/components/print-page-button.tsx`, `src/app/cheatsheets/[course]/[module]/page.tsx`, `src/app/cheatsheets/(index)/page.tsx`, `src/app/globals.css` (cheat sheet print rules), `docs/CONTENT_AND_LEARNING_ENGINE.md`, tests (`cheatsheet-snippet`, `cheatsheet-validator`, `copy-code-button`, e2e in `public.spec.ts`).
+- **Rationale:** the validator runs from `pnpm verify` rather than `pnpm content` because `content` also runs before `dev` and `build`, where Python may be missing; CI runs `verify`. The Playground reads a row id, never code, from the address. Print restates the light theme's values inside `.cheatsheet-page` so a sheet prints ink on white from the dark theme too.
+- **Risks:** the print layout and the e2e copy and Playground steps were not run in a browser here; a fragment row opens in the Playground as text that does not run alone (it is labelled on the sheet).
+- **Follow-up (CI axe):** the row's Playground link label now starts with its visible text ("Open in Playground, row N"), fixing axe `label-content-name-mismatch` on cheat sheet pages.
+- **Follow-up (CI phone checks):** on a 412px screen a long code row widened the page to 447px and its scrolling `pre` was not focusable. Rows now use a shrinkable single column (`grid-cols-1`, `min-w-0`), and `PythonCode` is given a `label` (the region prop from WI-1 in the combined branch), which makes such a block focusable and named (`src/components/python-code.tsx`, `tests/python-code.test.tsx`).
+- **Follow-up (CI phone checks):** on a 412px screen a long code row widened the page to 447px and its scrolling `pre` was not focusable. Rows now use a shrinkable single column (`grid-cols-1`, `min-w-0`), and `PythonCode` takes an optional `scrollLabel` that makes such a block focusable and named (`src/components/python-code.tsx`, `tests/python-code.test.tsx`).
+- **Follow-up 2 (CI phone checks):** the page still measured 447px. The real cause: the rows used the class `sheet-row`, which `src/app/flow.css` already gives Home's row links as a two-column grid with a 5.5rem second column, so on a phone the note and its buttons sat in a 5.5rem column. The rows now use `sheet-entry` (page and print rule in `src/app/globals.css`), and `tests/cheatsheet-snippet.test.ts` keeps the class from coming back.
+- **Rollback:** revert the PR; no migration or stored data is involved.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-17 addendum.
+## 2026-12-12: Public read-only code links (WI-19 step 2)
+
+- **Goal:** let a learner make an unlisted, read-only public link to one of their own Python files, as the improvement guide's WI-19 step 2 asks (owner approved building it on 2026-12-12; the privacy wording waits on the owner).
+- **Tasks:** [x] migration 0042 and rollback note; [x] link queries and owner, report and admin actions; [x] `/p/[id]` page and Playground copy; [x] Files, Playground share and admin reports controls; [x] rate limit and noindex; [x] integration tests; [x] API catalog, reference and database docs; [x] checks. [ ] Privacy notice wording (owner).
+- **Changes:** `migrations/0042_public_code_links.sql`, `migrations/rollback/0042_public_code_links.sql`, `src/lib/public-links.ts`, `src/lib/public-link-read.ts`, `src/app/p/[id]/page.tsx`, `src/components/public-link-report.tsx`, `src/components/share-modal.tsx`, `src/components/file-list.tsx`, `src/components/playground-share.tsx`, `src/components/file-report-control.tsx`, `src/app/files/page.tsx`, `src/app/playground/page.tsx`, `src/app/admin/reports/page.tsx`, `src/app/actions/files.ts`, `src/db/queries/files.ts`, `src/lib/rate-limit.ts`, `src/lib/seo.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, `docs/ARCHITECTURE.md`, `tests/integration/public-code-links.test.ts`, `tests/integration/account-erasure.test.ts`, `tests/critical-paths.test.ts`.
+- **Rationale:** a link exists only after the owner presses Make a public link, one per file, at most 20 per learner, Python files up to 20 KB. The page shows the file as it is now, so a rename, growth past 20 KB, quarantine, a deactivated owner or a turned-off link makes it 404. Opens are rate limited per IP (the learner edge limiter in production) and counted as R2 reads; the page carries `noindex` in its metadata and in `X-Robots-Tag`. Reports go to the existing file report queue and need a signed-in reader, because `file_reports` names its reporter.
+- **Risks:** public pages add unauthenticated R2 reads; the edge limiter is approximate per location. Code shown is learner-written and not checked; the page says so. Privacy and terms text does not mention public links yet.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Public read-only code links](TESTING_EVIDENCE.md)
+
+## 2026-12-12: Share from the Playground (WI-19 step 1)
+
+- **Goal:** let a signed-in learner share the program in the Playground with another learner in one place, as the improvement guide's WI-19 step 1 asks.
+- **Tasks:** [x] read-only `listOwnFileShares` action and query; [x] Share button and dialogs in the Playground; [x] share dialog status line; [x] integration, render and Playwright tests; [x] API catalog and reference; [x] checks.
+- **Changes:** `src/components/playground-share.tsx` (new), `src/components/playground-client.tsx`, `src/components/share-modal.tsx`, `src/app/actions/files.ts`, `src/db/queries/files.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `tests/playground-share.test.tsx`, `tests/critical-paths.test.ts`, `tests/e2e/playground.spec.ts`.
+- **Rationale:** Share reuses the Playground save (a new program is named, `playground.py` by default; unsaved changes save to the same file) and the Files share dialog and actions, so sharing, revoking, limits and reports keep one server path. The status line names where the other learner looks: the Files section is titled "Shared with you" (the guide says "Shared with me").
+- **Risks:** a save that the save queue coalesces returns no file, so Share asks to be pressed again. Public links are step 2, in a separate PR.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Share from the Playground](TESTING_EVIDENCE.md)
+## 2026-12-12: Leaderboard privacy, @username and "Show me on the leaderboard" (WI-22)
+
+- **Goal:** boards show learners by @username, never their full name, and any learner can leave or rejoin every board in one press (improvement guide WI-22, approved by the owner on 2026-12-12).
+- **Tasks:** [x] migration 0043 and rollback note; [x] preference queries and `boardHandles`; [x] `setMyLeaderboardVisibility` action; [x] account page switch; [x] leaderboard table and podium show handles; [x] administrator toggle follows the learner's choice; [x] draft privacy, terms and profile hint wording; [x] integration, render and Playwright tests; [x] API catalog and database docs; [x] checks. [ ] Privacy and terms wording approved by the owner.
+- **Changes:** `migrations/0043_leaderboard_preferences.sql`, `migrations/rollback/0043_leaderboard_preferences.sql`, `src/db/queries/analytics.ts`, `src/app/actions/auth.ts`, `src/app/actions/admin.ts`, `src/components/leaderboard-visibility-form.tsx`, `src/components/admin-leaderboard-toggle.tsx`, `src/components/profile-form.tsx`, `src/app/account/page.tsx`, `src/app/leaderboard/page.tsx`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, `tests/integration/leaderboard-privacy.test.ts`, `tests/leaderboard-visibility-form.test.tsx`, `tests/e2e/learning.spec.ts`.
+- **Rationale:** the learner's choice folds into the one column the boards already read (`user_learning_stats.included`), so the 0040 snapshot trigger removes a leaving learner from every stored board in the same write and no board query changes. The administrator's hide always wins. Handles are read at display time for the rows a page shows (one primary query of at most a page of ids), so stored snapshots and archives keep no handles and a username change shows at once. Season archives hold no names, so past seasons follow the same rule.
+- **Risks:** a learner who rejoins appears at the next hourly rebuild, which the status line says. Stored snapshots still carry full names for the all-time tie-break, never shown. Privacy and terms text changed as a draft for the owner.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-12 Leaderboard privacy](TESTING_EVIDENCE.md)
+## 2026-12-12: Streak freeze, earned by learning (WI-23)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/streak-freeze`.
+- **Goal:** Owner approved WI-23 of the improvement guide: one freeze per 7 days in a row, at most 2, used by itself on one missed day, never bought, no XP; covered days count toward the streak badges.
+- **Task list:** pure replay with unit tests (done), migration 0044 and rollback note (done), streak read through the stored state (done), dashboard streak card (done), integration and erasure tests (done), docs and records (done).
+- **Files changed:** `src/lib/streak.ts` (new, pure), `src/db/summary-queries.ts` (`getStreakDetails`, `getCurrentStreak` now reads through it), `src/db/queries/analytics.ts` (`streakDetailsFor`), `src/app/dashboard/page.tsx` (snowflake line and covered day), `migrations/0044_streak_freezes.sql` and its rollback note, `tests/streak-freeze.test.ts`, `tests/integration/streak-freeze.test.ts`, `tests/integration/account-erasure.test.ts`, `docs/DATABASE_AND_MIGRATIONS.md`, `docs/DATABASE_PERFORMANCE.md`, `docs/ARCHITECTURE.md`.
+- **Rationale:** a freeze held on a day depends on when it was earned, so the guide's table gains two columns (`checked_day`, `run_days`) and the first read of each UTC day replays only the days since then. The result is the same whoever reads and when, so a second request or an admin view cannot change it. A freeze spent on the first of two missed days is given back. Streaks running at the switch earn from their next multiple of 7; nothing is granted for the past.
+- **Risks:** the first streak read of a day is now a write on page loads that show the streak (at most one row a learner a day). A learner away for more than 62 days restarts from history, keeping held freezes.
+- **Rollback:** revert the branch; leave table 0044 in place (older code ignores it), or drop it as `migrations/rollback/0044_streak_freezes.sql` describes.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 streak freeze addendum.
+## 2026-12-12: Guest line on the lesson completion card (WI-2c)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/guest-benefits`.
+- **Goal:** Owner approved WI-2c: tell guests what a free account adds, on each lesson's Mark complete card, not on Home.
+- **Task list:** add the line (done), component test (done), records (done).
+- **Files changed:** `src/components/lesson-client.tsx`, `tests/lesson-client-guest.test.tsx`.
+- **Rationale:** one muted line under the existing guest sentence; the Create a free ID link stays as it was, with no pop-up and no blocking. Home is not touched (owner restyles Home).
+- **Risks:** none beyond one more line of text on the guest card.
+- **Rollback:** revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 guest line addendum.
+## 2026-12-12: One wording for the practice counts (C-14)
+
+- **Agent:** Claude Code (Opus 5.5), branch `fix/practice-counts`.
+- **Goal:** Owner approved C-14: the site description said "167 graded coding exercises" and Home said "420 Lab tasks"; use the same words in both, "420 Lab tasks and 167 Module Lab exercises", from `STATS`.
+- **Task list:** shared wording (done), site description and Home statement (done), test (done), records (done).
+- **Files changed:** `src/content/stats.ts` (`PRACTICE_COUNTS`), `src/app/layout.tsx`, `src/app/page.tsx` (the closing statement line only), `tests/practice-counts.test.ts`.
+- **Rationale:** one constant built from `STATS` keeps both places in step when the content changes. The Home edit changes words only, no layout or style; it waits on the owner's review because Home is owner-only.
+- **Risks:** the Home statement is a few words longer and could wrap differently on a phone.
+- **Rollback:** revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 practice counts addendum.
+## 2026-12-12: Offline reading of lessons already opened (WI-13 step 2)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/offline-reading` (stacked on `feat/installable-app`, PR #107).
+- **Goal:** Owner approved WI-13 step 2: lessons a learner already opened can be read without a connection. Design note first; Python offline out of scope.
+- **Task list:** design note `docs/OFFLINE_READING.md` (done), `public/sw.js` (done), registration on lesson Read pages only (done), CSP `worker-src` for `/sw.js` only (done), let `/sw.js` through the scanner list and update its tests and the free-plan CPU test (done), `public/_headers` for `/sw.js` (done), privacy line as a draft for the owner (done), tests (done), records (done).
+- **Files changed:** `docs/OFFLINE_READING.md` (new), `public/sw.js` (new), `public/_headers`, `src/components/offline-reading.tsx` (new), `src/app/courses/[course]/[module]/[lesson]/page.tsx`, `src/lib/security-headers.ts`, `src/lib/scanner-paths.ts`, `src/app/privacy/page.tsx` (draft line), `docs/ARCHITECTURE.md`, `docs/CACHING_STRATEGY.md`, `docs/INDEX.md`, tests `tests/offline-reading.test.ts` (new), `tests/offline-reading-register.test.tsx` (new), `tests/scanner-paths.test.ts`, `tests/free-plan-cpu.test.ts`, `tests/security/headers.test.ts`, `tests/e2e/security-smoke.spec.ts`.
+- **Rationale:** every page is personalized and `private, no-store`, so the worker never stores the page the learner received. It fetches a second, cookie-less guest copy of the same lesson address and caches only that. Network first online, so nothing a learner sees online changes. Scope `/courses/` and an exact `worker-src {origin}/sw.js` keep Workers out of the app origin otherwise. Rejected: caching the learner's own response (would store names and progress) and a precache of all lessons (extra renders and space for lessons never opened).
+- **Risks:** one extra guest render per lesson opened, at most once a day per device and 10 a minute; real page sizes are estimated until measured on staging; browsers may evict the cache under storage pressure; the saved list shows which lessons were opened on a shared device (privacy line drafted, owner to review). The privacy page's updated date is unchanged until the owner approves the wording.
+- **Rollback:** revert the commit and ship a `sw.js` that deletes caches starting `pylabs-offline-` and calls `self.registration.unregister()`, as `docs/OFFLINE_READING.md` describes; deleting the file alone leaves installed workers running until browsers drop them.
+- **Follow-up:** CI's Lighthouse check found the policy named `localhost` while the page ran on `127.0.0.1` (NextURL renames loopback hosts), so the browser refused the worker. `pageOrigin` in `src/lib/security-headers.ts` now takes the origin from a plain Host header, falling back to NextURL's; `src/middleware.ts` and `tests/security/headers.test.ts` changed.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 offline reading addendum.
+
+## 2026-12-12: Installable on phones, web app manifest (WI-13 step 1)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/installable-app`.
+- **Goal:** Owner approved WI-13 step 1: let PyLabs be added to a phone's home screen. Installable only, no service worker (step 2 is a separate change).
+- **Task list:** read the Next 16.4 manifest docs (done, Context7 and installed docs), `src/app/manifest.ts` (done), let `/manifest.webmanifest` through the scanner list and keep `/sw.js` blocked (done), CSP check (done: `default-src 'self'` already covers `manifest-src`), tests (done), Worker build (done), records (done).
+- **Files changed:** `src/app/manifest.ts` (new), `src/lib/scanner-paths.ts`, `tests/scanner-paths.test.ts`, `tests/web-manifest.test.ts` (new), `tests/theme-tokens.test.ts` (allows the token value in the manifest, as for the theme-color meta tag).
+- **Rationale:** a static metadata route, prerendered. Colours repeat the light `--background` value because a manifest cannot read CSS variables. Icons use the existing `icon.svg`; PNG 192 and 512 wait on the owner's artwork, as the guide asks.
+- **Risks:** some Android browsers want PNG icons before offering Install; if the staging check shows no Install prompt, the owner's PNG icons are the fix. No other probe path changed.
+- **Rollback:** revert the commit; the path goes back to the scanner list.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 installable app addendum.
+## 2026-12-12: Bangla notes on lessons (WI-8)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/bangla-notes`.
+- **Goal:** Guide v6 WI-8: optional Bangla notes validated by `pnpm content`, a "বাংলা" toggle in the lesson head kept in localStorage, and draft notes on two Foundations lessons for the owner to check.
+- **Task list:** content fields and checks (done), toggle and notes UI (done), drafts for `what-is-python` and `first-program` marked unchecked (done), tests (done), docs and records (done), draft PR (done).
+- **Files changed:** `script/content/bangla.mjs` (new), `script/content/lesson-body.mjs`, `script/validate-lessons.mjs`, `content/lessons/what-is-python.json`, `content/lessons/first-program.json`, `src/content/types.ts`, `src/components/lesson/bangla.tsx` (new), `src/components/lesson/lesson-body.tsx`, `src/components/lesson/reading.tsx`, `tests/bangla-notes.test.ts`, `tests/bangla-toggle.test.tsx`, `content/CONTENT_SPEC.md`, `docs/DEPLOYMENT_CHECKLIST.md`, this log, `TESTING_EVIDENCE.md`.
+- **Rationale:** the owner checks every note, so each lesson carries `bn_checked`; a production build drops unchecked notes and the source fields, and only a staging build with `BANGLA_DRAFTS=true` shows drafts, labelled as drafts. The toggle reads localStorage through `useSyncExternalStore` with a closed server snapshot, so hydration always matches and no request is sent. No font added: the fonts are latin subsets, so Bangla uses the system font, and a web font is the owner's choice.
+- **Risks:** the two drafts are agent-written and wait on the owner's check; system Bangla fonts differ by device; generated lesson JSON committed without drafts must be rebuilt without `BANGLA_DRAFTS`.
+- **Rollback:** revert the commit; no migration, no stored data (the toggle key `pylabs:bangla` in a browser is harmless if left).
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 Bangla notes addendum.
+## 2026-12-12: Class codes for teachers (WI-9b)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/class-codes`.
+- **Goal:** Owner asked for every item of guide v6; WI-9b lets a teacher make a class code, learners join, and the teacher sees completed lessons and quiz bests.
+- **Task list:** migration 0045 and rollback note (done), `src/db/queries/classes.ts` (done), `classes` rate budget (done), server actions (done), `/classes` and `/classes/[id]` pages and dashboard link (done), integration, security and erasure tests (done), API catalog, migration, architecture docs (done), privacy and terms drafts for owner review (done), checks and draft PR (done).
+- **Files changed:** `migrations/0045_classes.sql`, `migrations/rollback/0045_classes.sql`, `src/db/queries/classes.ts`, `src/app/actions/classes.ts`, `src/app/classes/`, `src/components/class-forms.tsx`, `src/app/dashboard/page.tsx`, `src/lib/rate-limit.ts`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `tests/integration/classes.test.ts`, `tests/integration/account-erasure.test.ts`, `tests/security/class-access.test.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, `docs/ARCHITECTURE.md`, this log, `TESTING_EVIDENCE.md`.
+- **Rationale:** limits (10 classes per teacher, 60 learners per class, 10 classes per learner) are in conditional INSERTs so two requests at once cannot pass them; every read and write is on primary because membership decides who sees a learner's progress; the teacher sees no code, notes, files or answers. Any signed-in learner can make a class: no teacher role exists, and inventing one was left to the owner.
+- **Risks:** a teacher sees a member's progress for as long as the member stays; privacy and terms wording is a draft and the privacy page date is unchanged until the owner approves it; the migration must be applied before the Worker that reads it.
+- **Rollback:** revert the PR; the tables can stay (nothing else reads them). Dropping them deletes every class (`migrations/rollback/0045_classes.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 class codes addendum.
+## 2026-12-12: Step through a program line by line (WI-20)
+
+- **Agent:** Claude Code (Claude Opus), Claude Duet thread, branch `feat/step-through`
+- **Goal:** Guide v6 WI-20: a Step through view for short programs in the Playground and, behind `stepThrough: true` on a worked example, in lessons.
+- **Files changed:** `src/lib/step-through.ts` (tracer program, limits, strict result parser), `src/components/step-through.tsx` (view), `src/components/step-through-launcher.tsx` (lesson button, loads the view on press), `src/components/playground-client.tsx` (toolbar button; the terminal stays mounted under the view), `src/components/lesson/reading.tsx`, `script/content/lesson-body.mjs`, `script/validate-lessons.mjs`, `src/content/types.ts`, three lesson files and their generated copies, `content/CONTENT_SPEC.md`, `tests/step-through.test.tsx`, `tests/lesson-body.test.tsx`, `tests/e2e/step-through.spec.ts` (@python, local only).
+- **Rationale:** The tracer is written from scratch (no Python Tutor or futurecoder code) and runs as an ordinary program through `runPython`, so the runner protocol, its watchdogs and its origin checks are unchanged and nothing runs on the server. Steps carry only changed variables, values cut to 80 characters, at most 300 steps and 20 variables, so the result stays under the runner's output cap. The printed result is untrusted: it needs a random per-run marker and every field is checked. `input()` is replaced by a stop, also when built at run time. No new library API (React state and a dynamic import already used in the repo), so no Context7 lookup.
+- **Risks:** Pyodide 3.14 and CI's CPython 3.12 run the same `sys.settrace` line events, but the jsdom and CPython tests are not the runner: the @python Playwright spec must be run locally. The owner picks which lesson examples get the flag; three are set as a start.
+- **Rollback:** Revert the PR. No migration, no stored data.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 WI-20 addendum.
+## 2026-12-12: Weekly lesson count on Home, off by default (WI-9c)
+
+- **Agent:** Claude Code (Opus 5.5), branch `feat/weekly-count`.
+- **Goal:** Owner approved the guide's WI-9c: show how many lessons learners completed in the last 7 days on Home, behind a setting that is off by default, only once the count reaches a minimum the owner picks (suggested 500).
+- **Task list:** pure rule for the setting and sentence (done), bounded query with a short isolate cache (done), one line on Home under the counts statement (done), setting in `wrangler.jsonc`, generated types, `.env.example` and README (done), tests (done), record checks (done).
+- **Files changed:** `src/lib/weekly-count.ts` (new), `src/db/queries/analytics.ts` (`weeklyLessonCompletions`, `resetWeeklyCountCache`), `src/app/page.tsx` (one paragraph in the numbers section), `wrangler.jsonc` and `cloudflare-env.d.ts` (`HOME_WEEKLY_COUNT_MIN`, empty in both environments), `.env.example`, `README.md`, `tests/db/queries/weekly-count.test.ts` (new); this log and `TESTING_EVIDENCE.md`.
+- **Rationale:** the count is the sum of `daily_activity_stats.lessons` over the last seven UTC days, today included: at most seven summary rows, read through the display read session (never a decision), and reused by one isolate for ten minutes. While the setting is empty Home makes no extra read at all.
+- **Risks:** Home is the owner's to restyle; the line uses the muted body text under the statement and waits on the owner's review on staging. Today's row is only as fresh as the hourly summary job.
+- **Rollback:** revert the commit and run `pnpm cf:types`, or leave `HOME_WEEKLY_COUNT_MIN` empty. No migration.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md), 2026-12-12 weekly count addendum.
+
 ## 2026-12-09: Production deploy of main
 
 - **Agent:** Claude Code (Sonnet 5.5), branch `docs/production-deploy-de8d659f`.

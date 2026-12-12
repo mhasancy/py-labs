@@ -65,6 +65,8 @@ import {
   deleteSessionsForUser,
 } from "@/db/queries/auth";
 import { deleteOtherSessionsForUser } from "@/db/queries/sessions";
+import { setLeaderboardHidden } from "@/db/queries/analytics";
+import { getLeaderboardOverride } from "@/db/queries/admin";
 import {
   logActivity,
 } from "@/db/queries/activity";
@@ -469,6 +471,30 @@ export async function updateMyProfile(
   revalidatePath("/dashboard");
   revalidatePath("/", "layout");
   return { ok: true, message: "Profile updated." };
+}
+
+/**
+ * The learner's own leaderboard choice (improvement guide WI-22). Boards show
+ * the first name, last initial and XP; turning this off removes the learner from every board
+ * at once. An administrator's hide always wins, so a learner the administrator
+ * hid stays off the board whatever they choose here.
+ */
+export async function setMyLeaderboardVisibility(
+  show: boolean,
+): Promise<{ ok: boolean; message: string; shown: boolean }> {
+  const me = await requireUser();
+  if (typeof show !== "boolean") return { ok: false, message: "Choose show or hide.", shown: false };
+  if (!await enforceRateLimit("profile", String(me.id))) return { ok: false, message: "Please wait before trying again.", shown: !show };
+  await setLeaderboardHidden(me.id, !show);
+  await logActivity(me.id, "leaderboard-preference", show ? "shown" : "hidden");
+  revalidatePath("/account");
+  revalidatePath("/leaderboard");
+  if (!show) return { ok: true, message: "You have left the leaderboard. Others no longer see you there.", shown: false };
+  if (me.role === "admin") return { ok: true, message: "Saved. Administrators are not shown on the leaderboard.", shown: true };
+  if (await getLeaderboardOverride(me.id) === 0) {
+    return { ok: true, message: "Saved, but an administrator has hidden you from the leaderboard, so you stay off it.", shown: true };
+  }
+  return { ok: true, message: "You are back on the leaderboard. You appear at the next hourly refresh.", shown: true };
 }
 
 /** Sets or removes two hashed security-question answers. */

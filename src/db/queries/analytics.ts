@@ -2,7 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { getDb, rawAll, rawGet, rawReadAll, rawReadGet, rawRun } from "@/db/client";
-import { getUserLearningTotals, getPracticeProgress, getCurrentStreak, getDailyGoalCount, getActivityDayCounts, getPlaygroundRunCount } from "@/db/summary-queries";
+import { getUserLearningTotals, getPracticeProgress, getStreakDetails, getDailyGoalCount, type StreakDetails, getActivityDayCounts, getPlaygroundRunCount, readStreakAndGoalCount } from "@/db/summary-queries";
 import { lessonProgress } from "@/db/schema";
 import type { ProgressSnapshot, LeaderboardRow } from "@/lib/scoring";
 import { LESSON_ALIASES, aliasesOf, getCourse } from "@/content";
@@ -11,6 +11,7 @@ import { seasonBadgeTier, type SeasonBadgeTier } from "@/lib/xp/badges";
 import { eq } from "drizzle-orm";
 import { DAY } from "./shared";
 import { getUserById } from "./users";
+import { publicName } from "@/lib/public-name";
 
 /**
  * The learner's lifetime totals row, read once per request: the header's XP
@@ -236,11 +237,20 @@ export async function playgroundRunsCount(userId: number): Promise<number> {
   return await getPlaygroundRunCount(userId);
 }
 
-const streakForUserCached = cache(async (userId: number): Promise<number> => getCurrentStreak(userId));
+const streakDetailsCached = cache(async (userId: number): Promise<StreakDetails> => getStreakDetails(userId));
 
-/** Consecutive days (ending today or yesterday) with any recorded activity (cached per request). */
+/**
+ * Consecutive days (ending today or yesterday) with recorded activity, a day
+ * covered by a streak freeze included (cached per request). Primary: the first
+ * read of a day may save the learner's streak freeze state.
+ */
 export async function streakForUser(userId: number): Promise<number> {
-  return streakForUserCached(userId);
+  return (await streakDetailsCached(userId)).streak;
+}
+
+/** The streak with the learner's streak freezes, from the same per-request read. */
+export async function streakDetailsFor(userId: number): Promise<StreakDetails> {
+  return streakDetailsCached(userId);
 }
 
 /** Transactionally maintained summaries remove request-time history scans. */
@@ -633,6 +643,18 @@ export async function dailyGoalProgress(userId: number, knownGoal?: number) {
   return { goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
 }
 
+/** The streak and today's goal, as the lesson page shows them after a completion. */
+export type LessonMomentum = { streak: number; goal: number; done: number; met: boolean; pct: number };
+
+/**
+ * Display only: the dashboard's streak and daily-goal figures, read on the
+ * request's display session (never a primary read of its own).
+ */
+export async function lessonMomentum(userId: number, goal: number): Promise<LessonMomentum> {
+  const { streak, done } = await readStreakAndGoalCount(userId);
+  return { streak, goal, done, met: done >= goal, pct: Math.min(100, (done / goal) * 100) };
+}
+
 /**
  * Day-by-day activity counts for the heatmap. By default the window ends today
  * and reaches back `days`; pass `startMs` (a UTC day start) to anchor the window
@@ -658,4 +680,66 @@ export async function activityHeatmap(userId: number, days = 119, startMs?: numb
 export async function getUserTotalXP(userId: number): Promise<number> { return xpForUser(userId); }
 export async function getUserCompletedLessons(userId: number): Promise<number> {
   return (await learningTotalsFor(userId)).completedLessons;
+}
+
+/**
+ * Leaderboard privacy (improvement guide WI-22, migration 0043; owner change
+ * 2026-12-12). Boards show a learner's public name (first name and last
+ * initial, src/lib/public-name.ts), never their username, since a username is
+ * enough to share files with someone, and never their full name. The names of
+ * the rows a page shows are read here at display time, on primary, so a rename
+ * reaches every board at once.
+ */
+export async function boardNames(userIds: readonly number[]): Promise<Map<number, string>> {
+  const ids = [...new Set(userIds.filter((id) => Number.isSafeInteger(id) && id > 0))].slice(0, 90);
+  if (!ids.length) return new Map();
+  const rows = await rawAll<{ id: number; name: string | null }>(
+    `SELECT id, name FROM users WHERE id IN (${ids.map(() => "?").join(", ")})`,
+    ...ids,
+  );
+  return new Map(rows.map((row) => [row.id, publicName(row.name)]));
+}
+
+/** Whether the learner chose to leave the leaderboards (an administrator's hide is separate). */
+export async function leaderboardHiddenFor(userId: number): Promise<boolean> {
+  const row = await rawGet<{ hidden: number }>("SELECT hidden FROM leaderboard_preferences WHERE user_id = ?", userId);
+  return row?.hidden === 1;
+}
+
+/**
+ * The learner's own choice. Migration 0043's triggers fold it into
+ * user_learning_stats.included in the same write, so leaving removes them
+ * from every stored board at once; rejoining shows at the next hourly rebuild.
+ */
+export async function setLeaderboardHidden(userId: number, hidden: boolean): Promise<void> {
+  await rawRun(
+    `INSERT INTO leaderboard_preferences (user_id, hidden, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET hidden = excluded.hidden, updated_at = excluded.updated_at`,
+    userId, hidden ? 1 : 0, Date.now(),
+  );
+}
+
+/** How long one Worker isolate reuses the weekly lesson count before reading it again. */
+export const WEEKLY_COUNT_TTL = 10 * 60_000;
+let weeklyCount: { value: number; at: number } | null = null;
+
+/**
+ * Lessons completed by all learners in the last seven UTC days, today included,
+ * from the hourly summary rows (at most seven rows read). A display number for
+ * Home only (WI-9c): it reads through the request's read session, and one
+ * isolate reuses it for ten minutes, so it may trail the summary job a little.
+ */
+export async function weeklyLessonCompletions(at = Date.now()): Promise<number> {
+  if (weeklyCount && at - weeklyCount.at < WEEKLY_COUNT_TTL) return weeklyCount.value;
+  const row = await rawReadGet<{ n: number | null }>(
+    `SELECT SUM(lessons) AS n FROM daily_activity_stats WHERE date>=date(?/1000,'unixepoch')`,
+    at - 6 * DAY,
+  );
+  weeklyCount = { value: Number(row?.n ?? 0), at };
+  return weeklyCount.value;
+}
+
+/** Test seam: forget the cached weekly count. */
+export function resetWeeklyCountCache(): void {
+  weeklyCount = null;
 }

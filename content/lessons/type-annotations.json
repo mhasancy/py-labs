@@ -228,7 +228,9 @@
             "about": "This should start an empty list of scores. Run it and read Python's message.",
             "code": "scores: list[int]\nscores.append(5)\nprint(scores)",
             "task": "Press Run, read the last line of the red message, then give `scores` a value.",
-            "tip": "An annotation on its own only describes the name; it creates nothing. Write `scores: list[int] = []`."
+            "tip": "An annotation on its own only describes the name; it creates nothing. Write `scores: list[int] = []`.",
+            "expect": "[5]",
+            "fixed": "scores: list[int] = []\nscores.append(5)\nprint(scores)"
           }
         ]
       },

@@ -7,15 +7,19 @@ import { courseFromSlug, pathForLesson } from "@/lib/routes";
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { Check } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
+import { CopyCertificateLinkButton } from "@/components/copy-certificate-link-button";
 import { Crumbs } from "@/components/crumbs";
 import { Logo } from "@/components/logo";
 import { PrintCertificateButton } from "@/components/print-certificate-button";
-import { ButtonLink, Progress } from "@/components/ui";
+import { ShareCertificateButton } from "@/components/share-certificate-button";
+import { Button, ButtonLink, Progress } from "@/components/ui";
 import { Minimap, PageHero, Pointer } from "@/components/run-it";
 import { courseModules } from "@/content";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { formatDateTime } from "@/lib/date";
+import { linkedInAddCertificationUrl } from "@/lib/linkedin";
+import { canonicalUrl } from "@/lib/seo";
 import { currentUser, signInPath } from "@/lib/session";
 
 type Params = { params: Promise<{ course: string }> };
@@ -152,8 +156,32 @@ export default async function CertificatePage({ params }: Params) {
       <PageHero
         id="certificate-title"
         title="Your certificate is ready"
-        lede="Print it now or save it as a PDF for your records."
-        actions={<PrintCertificateButton />}
+        lede="Print it now, save it as a PDF, add it to LinkedIn, or copy a link anyone can use to check it."
+        actions={
+          <>
+            <PrintCertificateButton />
+            {/* A plain link to LinkedIn's own form: no LinkedIn script, pixel or SDK is loaded. */}
+            <Button asChild variant="outline">
+              <a
+                href={linkedInAddCertificationUrl({
+                  courseName: course.name,
+                  issuedAt: completionAt,
+                  verifyUrl: canonicalUrl(certificateVerifyHref(verificationId)),
+                  certId: verificationId,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="link-add-to-linkedin"
+              >
+                <ExternalLink aria-hidden="true" />
+                Add to LinkedIn
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </Button>
+            <CopyCertificateLinkButton path={certificateVerifyHref(verificationId)} />
+            <ShareCertificateButton path={certificateVerifyHref(verificationId)} courseName={course.name} />
+          </>
+        }
       />
       <section
         id="certificate"

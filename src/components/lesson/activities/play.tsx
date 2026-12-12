@@ -6,19 +6,70 @@
  * answers are public practice, checked at build time never to repeat a
  * scored quiz question.
  */
-import { useState } from "react";
-import { CheckCircle2, Lightbulb, RefreshCw, Target, XCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, FlaskConical, Lightbulb, RefreshCw, Target, XCircle } from "lucide-react";
 import { CodeCard } from "@/components/code";
-import { PythonCode } from "@/components/python-code";
+import { CheckDraw } from "@/components/motion";
+import { ButtonLink } from "@/components/ui";
+import { normalizeOutput } from "@/lib/lab-tasks";
+import { NumberedPre, PythonCode } from "@/components/python-code";
 import { inlineCode } from "../text";
 import { ActivityIcon } from "./icons";
 import { Deck, Stepper } from "../deck";
 import { useMarkWhen } from "./progress";
 import type { CompareActivity, GuessActivity, MythActivity, PlaygroundActivity } from "@/content";
 
-export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }) {
+/** The preset that is meant to fail until the reader fixes it. */
+const FIX_THE_BUG = "Fix the bug";
+
+/** True when a finished Run printed exactly what the fixed program prints. */
+export function fixedTheBug(result: { ok: boolean; output: string }, expect: string) {
+  return result.ok && normalizeOutput(result.output) === normalizeOutput(expect);
+}
+
+/**
+ * The success line under a solved "Fix the bug" preset. No XP: the Lab is
+ * where practice counts, so the button points there.
+ */
+function FixedIt({ labHref }: { labHref?: string }) {
+  const [drawn, setDrawn] = useState(false);
+  // Draw the tick after the first paint, so it animates in instead of landing drawn.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div
+      role="status"
+      data-testid="fix-the-bug-solved"
+      className="flex flex-wrap items-center gap-3 rounded-md border border-success-border bg-success-subtle p-3 text-base text-foreground"
+    >
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="shrink-0 text-success-text">
+          <CheckDraw checked={drawn} className="size-4" />
+        </span>
+        <strong>Fixed it! That is exactly what Python wanted.</strong>
+      </span>
+      {labHref ? (
+        <ButtonLink href={labHref} size="sm" variant="outline">
+          <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> Try the Lab
+        </ButtonLink>
+      ) : null}
+    </div>
+  );
+}
+
+export function PlaygroundPresets({ activity, labHref }: { activity: PlaygroundActivity; labHref?: string }) {
   const [active, setActive] = useState(0);
+  const [solved, setSolved] = useState<string | null>(null);
   const preset = activity.presets[active];
+  const expect = preset.label === FIX_THE_BUG ? preset.expect : undefined;
+  const onResult = useCallback(
+    (result: { ok: boolean; output: string }) => {
+      if (expect !== undefined && fixedTheBug(result, expect)) setSolved(preset.label);
+    },
+    [expect, preset.label],
+  );
   return (
     <div className="space-y-4 rounded-lg border border-border p-panel">
       {activity.tip ? (
@@ -50,7 +101,8 @@ export function PlaygroundPresets({ activity }: { activity: PlaygroundActivity }
       </p>
       {/* Keyed so switching examples gives a fresh editor with that example's code. */}
       {/* No caption: the stepper already names the example, so the editor header keeps its default "Python". */}
-      <CodeCard key={preset.label} code={preset.code} flush />
+      <CodeCard key={preset.label} code={preset.code} flush onResult={expect !== undefined ? onResult : undefined} />
+      {expect !== undefined && solved === preset.label ? <FixedIt labHref={labHref} /> : null}
       {preset.tip ? (
         <p className="flex items-start gap-2 text-base text-muted-foreground">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
@@ -145,7 +197,7 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-primary-text">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Python
-            </span>
+            </span>{" "}
             <span className="rounded-sm border border-primary-border bg-card px-1.5 py-0.5 font-mono text-xs text-primary-text">
               {activity.python.split("\n").length} {activity.python.split("\n").length === 1 ? "line" : "lines"}
             </span>
@@ -158,9 +210,9 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
             <span className="text-sm font-semibold text-foreground">{tab.name}</span>
             <span className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{tab.badge}</span>
           </div>
-          <pre role="region" tabIndex={0} aria-label={`${tab.name} code`} className="overflow-x-auto rounded-lg border border-border bg-code-ground p-3 font-mono text-code text-syn-fg">
+          <NumberedPre role="region" tabIndex={0} aria-label={`${tab.name} code`} code={tab.code} className="rounded-lg border border-border bg-code-ground font-mono text-code text-syn-fg">
             {tab.code}
-          </pre>
+          </NumberedPre>
           <p className="text-base text-foreground">{inlineCode(tab.note)}</p>
         </div>
       </div>

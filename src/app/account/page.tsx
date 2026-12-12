@@ -15,7 +15,8 @@ import { GoogleMark } from "@/components/google-mark";
 import { UserHandle } from "@/components/user-handle";
 import { SecurityQuestionsForm } from "@/components/security-questions-form";
 import { fileStorageSummary } from "@/db/queries/files";
-import { learningTotalsFor, streakForUser } from "@/db/queries/analytics";
+import { leaderboardHiddenFor, learningTotalsFor, streakForUser } from "@/db/queries/analytics";
+import { LeaderboardVisibilityForm } from "@/components/leaderboard-visibility-form";
 import { hasPassword, linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { ActiveSessionsCard } from "@/components/active-sessions-card";
 import { getActiveSessionsForUser } from "@/db/queries/sessions";
@@ -44,7 +45,7 @@ export default async function AccountPage({
   const currentToken = await currentSessionToken();
   // XP and completed lessons come from the totals row the header already read;
   // the full progress snapshot would add five reads for three figures.
-  const [passwordEnabled, providers, securityQuestions, activeSessions, totals, streak, storage, { link }] = await Promise.all([
+  const [passwordEnabled, providers, securityQuestions, activeSessions, totals, streak, storage, leaderboardHidden, { link }] = await Promise.all([
     hasPassword(user.id),
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
@@ -52,6 +53,7 @@ export default async function AccountPage({
     learningTotalsFor(user.id),
     streakForUser(user.id),
     fileStorageSummary(user.id),
+    leaderboardHiddenFor(user.id),
     searchParams,
   ]);
   const googleLinked = providers.includes("google");
@@ -174,6 +176,10 @@ export default async function AccountPage({
       <div>
         <SettingsRow id="account-profile" title="Profile" lede="Your name and institute, as other learners see them.">
           <ProfileNameForm currentName={user.name} currentSchool={user.school} username={user.username ?? ""} />
+        </SettingsRow>
+
+        <SettingsRow id="account-leaderboard" title="Leaderboard" lede="Boards show your first name and last initial, never your username.">
+          <LeaderboardVisibilityForm initialShown={!leaderboardHidden} />
         </SettingsRow>
 
         <SettingsRow id="account-password" title="Password" lede="A new password signs out your other devices.">

@@ -1,5 +1,6 @@
 "use client";
 
+import { focusAfter } from "@/lib/focus-after";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -35,8 +36,12 @@ import { Button, Badge } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
+import { AiHint } from "@/components/ai-hint";
+import { StuckHelp } from "@/components/lab/stuck-help";
 import { parseTierHeading } from "@/lib/level-tiers";
 import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
+import { explainError, type ErrorHelp } from "@/lib/error-help";
+import { ErrorHelpDetails } from "@/components/error-help";
 
 /* --------------------------------------------------------------- editor */
 
@@ -120,7 +125,7 @@ function useEditor({
             lineWrapping: false,
             viewportMargin: 10,
             extraKeys: {
-              Esc: () => hostRef.current?.closest('[data-python-editor]')?.querySelector<HTMLButtonElement>('button')?.focus(),
+              Esc: () => focusAfter(hostRef.current),
               "Ctrl-Enter": () => runRef.current?.(),
               "Cmd-Enter": () => runRef.current?.(),
               "Shift-Enter": () => runRef.current?.(),
@@ -204,6 +209,8 @@ type CodeCardProps = {
   runnable?: boolean;
   /** Drops the outer vertical margin, for cards placed inside a spaced panel rather than in prose. */
   flush?: boolean;
+  /** Called after each Run that finishes (not a stopped one), with what it printed. */
+  onResult?: (result: { ok: boolean; output: string }) => void;
 };
 
 /** Trailing spaces and a trailing newline are not a difference worth flagging. */
@@ -222,6 +229,7 @@ export function CodeCard({
   expectedOutput,
   runnable = true,
   flush = false,
+  onResult,
 }: CodeCardProps) {
   // Content often ends with a newline, which the editor shows as an empty numbered last line.
   const code = rawCode.replace(/\s+$/, "");
@@ -230,6 +238,7 @@ export function CodeCard({
   const [previousOutput, setPreviousOutput] = useState(false);
   const [concluded, setConcluded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [help, setHelp] = useState<ErrorHelp | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [line, setLine] = useState<number | null>(null);
@@ -316,6 +325,7 @@ export function CodeCard({
       setPreviousOutput(false);
       setStopped(result.cancelled === true);
       setFailed(!result.ok && !result.cancelled);
+      setHelp(result.ok || result.cancelled ? null : explainError(result.error, result));
       setOutput(
         result.ok
           ? result.output || "(no output)"
@@ -324,12 +334,14 @@ export function CodeCard({
       setLine(result.errorLine);
       setConcluded(!result.cancelled);
       settled = !result.cancelled;
+      if (!result.cancelled) onResult?.({ ok: result.ok, output: result.output });
 
     } catch {
       if (!isCurrent()) return;
       stream.dispose();
       setPreviousOutput(false);
       setFailed(true);
+      setHelp(null);
       setOutput("Python could not start. Check your connection and try again.");
       setConcluded(true);
       settled = true;
@@ -348,7 +360,7 @@ export function CodeCard({
         setBusy(false);
       }
     }
-  }, [source, stdin]);
+  }, [source, stdin, onResult]);
 
   const { hostRef, ready, failedToLoad } = useEditor({
     value: source,
@@ -512,6 +524,9 @@ export function CodeCard({
               <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
             )}
           </pre>
+          {help && failed && !busy && output !== null ? (
+            <ErrorHelpDetails help={help} className="px-4 pb-2" />
+          ) : null}
           {comparable ? (
             <p
               className={`px-4 pb-2 text-xs ${
@@ -539,12 +554,23 @@ type ExerciseCardProps = {
   initialStatus?: string;
   signedIn?: boolean;
   /**
+   * A visitor without an account may still write and check the task (the Lab).
+   * Hints and the solution keep asking them to sign in; `onResult` decides
+   * what, if anything, is kept.
+   */
+  guestRuns?: boolean;
+  /**
    * "Predict, then run": the program is read-only, the learner types what it
    * will print, and a run compares the prediction with the real output.
    */
   predict?: boolean;
   /** Shown next to the title, for example a Lab task kind. */
   badge?: ReactNode;
+  /**
+   * A Lab task whose written hints, once used up, lead to "Arrange the lines"
+   * and a line-by-line reveal instead of the whole solution at once (WI-21).
+   */
+  stuckHelp?: boolean;
   /**
    * Saves the attempt. It may resolve to the server's verdict when the server
    * checks something the browser cannot (a Lab refactor rule or prediction);
@@ -569,8 +595,10 @@ export function ExerciseCard({
   passed,
   initialStatus,
   signedIn = true,
+  guestRuns = false,
   predict = false,
   badge,
+  stuckHelp = false,
   onResult,
 }: ExerciseCardProps) {
   const router = useRouter();
@@ -590,6 +618,12 @@ export function ExerciseCard({
     ok: boolean;
     message: string;
     output: string;
+    help?: ErrorHelp | null;
+    said?: string;
+    /** The checked code and its Python error, for an AI hint. */
+    code?: string;
+    error?: string;
+    checkedAt?: number;
   } | null>(null);
   const [line, setLine] = useState<number | null>(null);
   const [showSolution, setShowSolution] = useState(false);
@@ -752,6 +786,11 @@ export function ExerciseCard({
             : "Your prediction does not match the output. Compare the two and try again."
           : result.message,
         output: result.output,
+        help: result.error === undefined ? null : explainError(result.error, result),
+        said: result.error?.split("\n").filter(Boolean).at(-1),
+        code: source,
+        error: result.error ?? "",
+        checkedAt: dispatchedAt,
       });
       setLine(result.errorLine);
       // Browser execution has finished. A server save must not hold the Run
@@ -812,7 +851,7 @@ export function ExerciseCard({
     onPasteBlocked: handlePasteBlocked,
   });
 
-  if (!signedIn) {
+  if (!signedIn && !guestRuns) {
     const nextUrl = encodeURIComponent(pathname || "/courses");
     return (
       <section
@@ -973,7 +1012,7 @@ export function ExerciseCard({
         >
           <RotateCcw className="h-4 w-4" /> Reset code
         </Button>
-        {(verdict?.ok || hintsShown >= exercise.hintCount) && (
+        {(verdict?.ok || (!stuckHelp && hintsShown >= exercise.hintCount)) && (
           <Button
             type="button"
             variant="ghost"
@@ -1031,6 +1070,48 @@ export function ExerciseCard({
         </div>
       )}
 
+      {signedIn && verdict && !verdict.ok && !busy && verdict.code !== undefined ? (
+        <AiHint
+          key={verdict.checkedAt}
+          exerciseId={exerciseId}
+          code={verdict.code}
+          error={verdict.error ?? ""}
+          shown={hintsShown}
+          onWrittenHint={(index, hint) => {
+            setHints((current) => {
+              const next = [...current];
+              next[index] = hint;
+              return next;
+            });
+            setHintsShown((count) => Math.max(count, index + 1));
+          }}
+        />
+      ) : null}
+
+      {stuckHelp && signedIn && !verdict?.ok && hintsShown >= exercise.hintCount ? (
+        <StuckHelp
+          exerciseId={exerciseId}
+          solutionViewed={solutionEverRevealed}
+          onUseCode={(code) => {
+            setSource(code);
+            setLine(null);
+          }}
+          onRevealed={() => {
+            if (solutionEverRevealed) return;
+            setSolutionEverRevealed(true);
+            if (!passed) {
+              void Promise.resolve().then(() => onResult({
+                passed: false,
+                hintsUsed: hintsShown,
+                code: source,
+                reportedOutput: output ?? "",
+                solutionViewed: true,
+              }));
+            }
+          }}
+        />
+      ) : null}
+
       {(output !== null || busy) && (
         <div className="mt-3 overflow-hidden rounded-md border border-border bg-background" role="region" aria-label="Practice execution output">
           <div className="flex h-9 items-center gap-1.5 px-3 text-sm font-semibold text-muted-foreground">
@@ -1079,6 +1160,9 @@ export function ExerciseCard({
           {!verdict.ok && (
             <p className="mt-1 mb-0 text-muted-foreground">{verdict.message}</p>
           )}
+          {!verdict.ok && verdict.help ? (
+            <ErrorHelpDetails help={verdict.help} said={verdict.said} className="mt-2" />
+          ) : null}
         </div>
       )}
 

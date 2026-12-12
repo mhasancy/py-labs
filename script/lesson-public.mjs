@@ -21,6 +21,9 @@ const QUIZ_SECRET_FIELDS = new Set(["answer", "explain"]);
  */
 const LAB_KEYS = new Set(["labTasks"]);
 const LAB_SECRET_FIELDS = new Set([...EXERCISE_SECRET_FIELDS, "trace", "requires", "forbids"]);
+/** Playground presets: the fixed program of a "Fix the bug" preset is the answer, so it stays server-side. */
+const PRESET_KEYS = new Set(["presets"]);
+const PRESET_SECRET_FIELDS = new Set(["fixed"]);
 
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -53,6 +56,7 @@ function walk(value, path, secrets, mode) {
     if (EXERCISE_KEYS.has(key)) childMode = EXERCISE_SECRET_FIELDS;
     else if (LAB_KEYS.has(key)) childMode = LAB_SECRET_FIELDS;
     else if (QUIZ_KEYS.has(key)) childMode = QUIZ_SECRET_FIELDS;
+    else if (PRESET_KEYS.has(key)) childMode = PRESET_SECRET_FIELDS;
     if (childMode && isObject(child)) {
       out[key] = walk(strip(child, childMode, childPath, secrets), childPath, secrets, null);
     } else {

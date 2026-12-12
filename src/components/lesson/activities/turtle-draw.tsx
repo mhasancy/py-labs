@@ -9,7 +9,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Circle, RotateCcw, Target } from "lucide-react";
 import { Button } from "@/components/ui";
-import { highlightPython } from "@/components/python-code";
+import { NumberedPre, highlightPython } from "@/components/python-code";
 import { motionPaused } from "@/components/motion/preferences";
 import type { TurtleActivity, TurtleShape } from "@/content";
 import { useMarkWhen } from "./progress";
@@ -181,7 +181,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Draw again
           </Button>
           <p className="text-base text-muted-foreground">
-            Real Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
+            On your own computer, Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
           </p>
         </div>
 
@@ -193,9 +193,9 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
             <Slider label={shape.move === "circle" ? "Circle size" : "Line length"} value={shape.size} min={10} max={160} onChange={(size) => update({ size })} />
             <Slider label="Turn (degrees)" value={shape.turn} min={0} max={180} onChange={(turn) => update({ turn })} />
           </div>
-          <pre role="region" aria-label="Turtle code" tabIndex={0} className="cm-s-PyLabs h-full overflow-x-auto rounded-md border border-border bg-code-ground p-4 font-mono text-code text-syn-fg">
+          <NumberedPre role="region" aria-label="Turtle code" tabIndex={0} code={code} className="cm-s-PyLabs h-full rounded-md border border-border bg-code-ground font-mono text-code text-syn-fg">
             {highlightPython(code)}
-          </pre>
+          </NumberedPre>
           {activity.challenges?.length ? (
             <div className="space-y-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 lg:col-span-2">
               <p className="flex items-center justify-between gap-2 text-sm font-semibold text-highlight-text">

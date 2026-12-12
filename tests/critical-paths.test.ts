@@ -139,7 +139,11 @@ describe("complete critical application paths", () => {
     const file = (await queries.findUserFileByName(owner.id, "flow.py"))!;
     const params = { params: Promise.resolve({ id: String(file.id) }) };
     expect((await files.shareOwnFileWithUser(file.id, "flowfriend")).ok).toBe(true);
+    // The Playground's Share dialog lists the grants on the owner's file (WI-19).
+    expect(await files.listOwnFileShares(file.id)).toEqual({ ok: true, shares: [{ shareKey: `user:${recipient.id}`, recipientUsername: "flowfriend" }], publicLinkId: null, classes: [] });
+    expect((await files.listOwnFileShares(0)).ok).toBe(false);
     await session.startSession(recipient.id);
+    expect((await files.listOwnFileShares(file.id)).ok).toBe(false);
     const response = await download.GET(new Request(`https://app.example.test/api/files/${file.id}`), params);
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("print('shared')\n");

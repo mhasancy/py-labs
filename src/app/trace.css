@@ -881,6 +881,62 @@ input[type="range"] {
     padding: 0;
   }
 }
+/* ---- Bottom tabs (phones) ----------------------------------------------------
+   The four sections at the foot of a phone screen (owner's yes, 2026-12-12).
+   From 48rem the header carries them. The page gets room at its foot so the
+   last line and the tool dock are never under the bar. */
+.bottom-tabs {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 45;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+.bottom-tabs > ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.bottom-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 3.5rem;
+  font-size: var(--text-xs);
+  color: var(--muted-foreground);
+  transition: color var(--motion-quick) var(--ease-crisp);
+  &:hover {
+    color: var(--foreground);
+  }
+  &[aria-current="page"] {
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+}
+.bottom-tabs[data-typing] {
+  display: none;
+}
+/* Room at the foot of the page for the bar, so it never covers the footer. */
+.bottom-tabs-space {
+  block-size: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+/* The XP toast sits above the bar, not on it. */
+.xp-toasts:has(~ .bottom-tabs) {
+  inset-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+@media (width >= 48rem) {
+  .bottom-tabs,
+  .bottom-tabs-space {
+    display: none;
+  }
+  .xp-toasts:has(~ .bottom-tabs) {
+    inset-block-end: 1rem;
+  }
+}
+
 @utility dock-button {
   display: inline-flex;
   align-items: center;

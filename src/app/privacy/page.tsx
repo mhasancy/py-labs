@@ -14,7 +14,7 @@ import {
 import { PrivacyContact } from "@/components/privacy-contact";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | PyLabs",
+  title: "Privacy policy",
   description:
     "PyLabs Privacy Policy: transparent data practices, client-side Python execution, zero ad tracking, and user data rights.",
 };
@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
       <LegalHero
         id="privacy-title"
         title="Privacy policy"
-        updated="November 28, 2026"
+        updated="December 12, 2026"
         lede="A clear, transparent breakdown of how your learning data is handled, protected, and removed."
         sections={SECTIONS}
       />
@@ -78,6 +78,7 @@ export default function PrivacyPolicyPage() {
               <li>Lab practice results you save (self-reported, they earn no XP).</li>
               <li>An XP history: one record per award (lesson, quiz or exam), with the season and course it counted toward.</li>
               <li>Season leaderboard standings: your season XP and, once a season closes, your final rank on each board.</li>
+              <li>Classes you make or join: the class name, its join code, and who is in it. When you share one of your own files, Playground programs or notes with a class, we record that share, and everyone in the class and its teacher can open that item until you stop sharing it, leave the class, or the class is deleted. A teacher can also remove it from the class.</li>
               <li>Cryptographically verified graduation certificates issued to your name.</li>
             </LegalList>
           </LegalBox>
@@ -115,7 +116,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li className="space-y-1 border-t border-border-subtle pt-4">
               <span className="block font-semibold text-foreground">3. Explicit saving</span>
-              <p>Running code alone does not transmit it. Code is only uploaded when you explicitly click Save or submit a practice challenge.</p>
+              <p>Running code alone does not transmit it. Code is only uploaded when you explicitly click Save, submit a practice challenge, or ask for an AI hint.</p>
             </li>
           </ol>
         </LegalBox>
@@ -150,6 +151,9 @@ export default function PrivacyPolicyPage() {
               <li><strong>Pause motion:</strong> A cookie that remembers when you pause page animations.</li>
               <li><strong>Accessibility and font size:</strong> Stores your text zoom scaling factor in a cookie and <LegalCode>localStorage</LegalCode> and syncs it to your account so pages render at your preferred reading size.</li>
               <li><strong>Lesson activity ticks:</strong> Which lesson activities you finished, kept only in this browser&apos;s <LegalCode>localStorage</LegalCode>; never sent to our servers.</li>
+              <li><strong>Last lesson opened:</strong> The address and title of the last lesson you opened, kept only in this browser&apos;s <LegalCode>localStorage</LegalCode> so the Continue link can take you back to it; never sent to our servers.</li>
+              <li><strong>Lab tasks tried without an account:</strong> Which Lab tasks you passed while signed out, kept only in this browser&apos;s <LegalCode>localStorage</LegalCode>. When you check a task, your code and output are sent once to be checked and are not stored; signing in does not copy these ticks into your account.</li>
+              <li><strong>Lessons for reading offline:</strong> A copy of each lesson page you open is kept in this browser&apos;s cache so you can read it without a connection. It is the public version of the page, with no account details, progress or code of yours in it. The list of saved lessons shows which lessons were opened on this device; clearing this site&apos;s data in your browser removes it.</li>
               <li><strong>Sign-Out invalidation:</strong> Signing out revokes tokens immediately; &quot;Sign out all devices&quot; revokes all bearer sessions.</li>
               <li><strong>Device labels:</strong> Each sign-in stores a short device name, device type, operating system and browser (for example &quot;iPhone, Mobile, iOS 17.4, Safari&quot;) so you can recognise it under Active Logins &amp; Sessions. The full browser identification string is not stored, and the labels are deleted with the session.</li>
             </LegalList>
@@ -199,7 +203,16 @@ export default function PrivacyPolicyPage() {
             <p>When a season ends, its final standings are archived with your account ID, rank, and season XP only, never your name. Names come from your current profile, so a rename, an exclusion, or account deletion also applies to past seasons. Deleting your account removes your archived rows; other learners keep their original ranks.</p>
           </LegalBox>
           <LegalBox title="Leaderboard visibility" tag={{ label: "Public boards" }}>
-            <p>Season and all-time leaderboards are public, including to visitors who are not signed in, and show your display name, XP, and rank. Season badges are shown from the archived standings. You can ask the operator (section 8) to exclude your account from every board, current and past.</p>
+            <p>Season and all-time leaderboards are public, including to visitors who are not signed in, and show your first name and the initial of your last name (taken from your display name), XP, and rank, never your username or full name. Season badges are shown from the archived standings. You can leave every board, current and past, yourself with "Show me on the leaderboard" on your account page, and turn it back on at any time; you can also ask the operator (section 8) to exclude your account.</p>
+          </LegalBox>
+          <LegalBox title="AI hint cache" tag={{ label: "30 days" }}>
+            <p>An AI hint is stored for 30 days with the task and a fingerprint of the code it answered, never your account, so the same mistake gets the same hint. Old hints are deleted by the hourly sweeper.</p>
+          </LegalBox>
+          <LegalBox title="Public code links" tag={{ label: "Until you turn it off" }}>
+            <p>When you make a public link to one of your Python files, anyone with the link can read that file, including visitors who are not signed in. The page shows the file name, the code as it is now and your first name and last initial, never your username, full name or email. Search engines are asked not to list it. The link works until you turn it off, delete or rename the file, or an administrator turns it off after a report; deleting your account removes your links at once.</p>
+          </LegalBox>
+          <LegalBox title="Classes" tag={{ label: "Shared with your teacher" }}>
+            <p>When you join a class with its code, the learner who made the class sees your display name, your username, which lessons you have completed and your best score on each quiz and exam. They never see your code, notes, files, answers or account details. You can leave a class at any time, the teacher can remove you or delete the class, and deleting your account removes your classes and memberships at once.</p>
           </LegalBox>
           <LegalBox title="Backup retention" tag={{ label: "Isolated archive" }}>
             <p>Database recovery snapshots expire under deployment retention policies. When a database restore is rehearsed, user erasure records are reapplied before making any restored database live.</p>
@@ -215,6 +228,7 @@ export default function PrivacyPolicyPage() {
           <LegalBox title="Infrastructure providers">
             <LegalList>
               <li><strong>Cloudflare:</strong> Edge Workers, D1 database, R2 file storage, static assets, and optional cookieless Web Analytics (performance beacon only, no advertising identifiers).</li>
+              <li><strong>Cloudflare Workers AI (when AI hints are on):</strong> When you press Ask AI for a hint, the task, your code and its error are sent to an AI model that Cloudflare runs. Your name, email and account are not sent.</li>
               <li><strong>Google OAuth (Optional):</strong> Only when you choose to connect Google sign-in.</li>
               <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs. Phone recovery is paused, so no numbers are sent to it now.</li>
               <li><strong>WhatsApp support:</strong> Directly handles learner inquiries when initiated.</li>

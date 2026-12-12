@@ -7,7 +7,7 @@ test("production HTML uses unique CSP nonces with hydration and safe framing", a
   const policy = first.headers()["content-security-policy"];
   expect(policy).toContain("strict-dynamic");
   expect(policy).toContain("frame-ancestors 'self'");
-  expect(policy).toContain("worker-src 'none'");
+  expect(policy).toMatch(/worker-src https?:\/\/[^ ;]+\/sw\.js;/);
   expect(policy).not.toContain("'unsafe-eval'");
   expect(second.headers()["content-security-policy"]).not.toBe(policy);
   expect(first.headers()["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
