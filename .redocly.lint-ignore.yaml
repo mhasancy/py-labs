@@ -1,0 +1,7 @@
+# This file instructs Redocly's linter to ignore the rules contained for specific parts of your API.
+# See https://redocly.com/docs/cli/ for more information.
+# GET /api/auth/google only ever answers 303 (an old link is sent to /signin or
+# /account); it has no 4XX case, and the contract does not invent one.
+openapi.yaml:
+  operation-4xx-response:
+    - '#/paths/~1api~1auth~1google/get/responses'

@@ -62,9 +62,12 @@ const nextConfig: NextConfig = {
         // on the page reacts to a click, including the playground's Run and
         // Fullscreen buttons. Everything under /_next/static is public,
         // immutable and fetched without credentials, so "*" is the right scope.
+        // No Cache-Control here: Next sets "public, max-age=31536000, immutable"
+        // on these files itself and warns when a config tries to, and on
+        // Cloudflare the asset server applies public/_headers, which keeps the
+        // same one-year cache.
         source: "/_next/static/:path*",
         headers: [
-          ...(process.env.NODE_ENV === "production" ? [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] : []),
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Timing-Allow-Origin", value: "*" },
         ],
