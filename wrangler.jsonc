@@ -37,7 +37,8 @@
     "AI_MODEL_OUTPUT_NEURONS_PER_M": "10158"
   },
   "ai": {
-    "binding": "AI"
+    "binding": "AI",
+    "remote": true
   },
   "version_metadata": {
     "binding": "CF_VERSION_METADATA"
@@ -106,7 +107,8 @@
         "AI_MODEL_OUTPUT_NEURONS_PER_M": "10158"
       },
       "ai": {
-        "binding": "AI"
+        "binding": "AI",
+        "remote": true
       },
       "version_metadata": {
         "binding": "CF_VERSION_METADATA"
