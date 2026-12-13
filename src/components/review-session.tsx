@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import { emitReviewAnswered } from "@/lib/review-events";
 import { submitReview } from "@/app/actions/learn";
 import { markLearningDirty } from "@/lib/learning-refresh";
@@ -23,6 +24,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [result, setResult] = useState<ReviewResult | null>(null);
+  const router = useRouter();
   const promptId = useId();
   const card = deck[index];
 
@@ -56,6 +58,9 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
   }
 
   function next() {
+    // Saves no longer re-render the page, so the statistics beside the deck
+    // are refreshed once, when the learner finishes, instead of on every card.
+    if (index + 1 === deck.length) router.refresh();
     setIndex((value) => value + 1);
     setDraft(undefined);
     setResult(null);
