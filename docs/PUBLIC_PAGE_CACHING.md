@@ -43,3 +43,25 @@ The owner chose to try caching on staging. The trial takes a fourth route that k
 Done with the owner's yes on 2026-12-12, after his staging numbers: first load 263 ms, repeat loads 20 to 60 ms on staging, against 387 ms and 120 to 360 ms on the live site. `guestCacheEnabled` is now on for `https://pylabs.mahadi.net` as well as `*.workers.dev`; local development (http) stays off. Production uses the same memory store as the trial; the Cache API layer was not added, since the measured gain came from memory alone.
 
 To turn it off again, take `pylabs.mahadi.net` out of `PRODUCTION_HOSTS` in `src/lib/guest-html-cache.ts` and deploy.
+
+## The shared tier (built 2026-12-13, branch `claude/pylabs-edge-page-cache`)
+
+Why: production still failed about 5% of requests with Cloudflare's CPU limit error (Error 1102, outcome `exceededCpu`) in the five days to 2026-12-13. The Workers Free plan allows 10 ms of CPU per request; a signed-out page render takes 40 to 300 ms, and signed-out page loads used 95% of the Worker's CPU. Production runs many short-lived isolates in many locations, so the memory store above misses most of the time and the page is rendered again.
+
+What it adds:
+
+- **Shared cache after memory.** On a memory miss the Worker looks in Cloudflare's shared cache (the Workers Cache API, `caches.default`) for the same key before it renders. A page rendered once in a Cloudflare location now serves every isolate there. A shared hit is copied into memory and answered with a fresh nonce, exactly as a memory hit.
+- **Keyed on the Worker version.** The shared key holds the id of the running Worker version, from the `CF_VERSION_METADATA` binding (`version_metadata` in `wrangler.jsonc`, a free built-in binding). A deploy changes the id, so a page that points at an older build's scripts is never served. Without the binding the shared tier stays off.
+- **Kept 30 minutes** (`GUEST_EDGE_TTL_SECONDS`). The pages are the same for every guest until a deploy; the only data-driven text is the home page's weekly lesson count, which can be up to 30 minutes old for guests.
+- **Never sent to a browser as is.** The shared copy lives under `/__guest-page-cache/<version>?k=<key>` on the site's own host, a path the app never serves, and the Worker runs before the cache on this route. Visitors still get `Cache-Control: private, no-store` and their own nonce.
+- **More pages.** `/quizzes`, `/flashcards`, `/search`, `/signin` and `/signup` join the list. `/leaderboard` stays out: a board must never outlive a rename, an exclusion or an erasure (AGENTS.md).
+- **Allowed query keys.** A query string no longer always means a render. Each path may vary on named keys only (`GUEST_CACHE_QUERY_KEYS`): `kind` under `/labs` and `/quizzes`, `deck` under `/flashcards`, `q` under `/search`, `next` under `/signin` and `/signup`. Any other key (such as `error` or `reason` on the sign-in page, or tracking tags), a repeated key or a value over 120 characters still renders normally. The allowed keys, sorted, are part of the key.
+- **The header `x-guest-cache`** gains `edge`: served from the shared cache.
+
+Limits to know:
+
+- The Cache API does nothing on `*.workers.dev`, so staging on `pylabs-staging.mhasancy.workers.dev` runs on memory alone and cannot show the shared tier. Staging still checks the new pages and query keys. The shared tier is only measurable on a custom domain, which today is production.
+- The shared cache is per Cloudflare location, so the first guest in each location still pays one render per page per version. A miss can still hit the CPU limit; the gain is that it happens once per page per location instead of once per isolate.
+
+To turn the shared tier off without touching the memory store, remove `version_metadata` from `wrangler.jsonc` (both environments) and deploy.
+

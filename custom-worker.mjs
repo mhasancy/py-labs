@@ -63,7 +63,10 @@ const worker = {
     }
     syncProcessEnv(env);
     if (guestCacheEnabled(env.NEXT_PUBLIC_APP_URL)) {
-      return await serveGuestPage(request, guestPages, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise));
+      // Shared tier only with a Worker version id to key it on, so a deploy never serves an older build's page.
+      const version = env.CF_VERSION_METADATA?.id;
+      const shared = version && typeof caches !== "undefined" ? { cache: caches.default, version } : undefined;
+      return await serveGuestPage(request, guestPages, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise), Date.now(), shared);
     }
     return await renderApp(request, env, ctx);
   },
