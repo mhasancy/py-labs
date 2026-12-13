@@ -6,6 +6,8 @@ import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
 import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
 import { readPublicCode } from "@/lib/public-link-read";
+import { JsonLd } from "@/components/json-ld";
+import { canonicalUrl } from "@/lib/seo";
 
 type PlaygroundSearch = { fileId?: string; snippet?: string | string[]; link?: string };
 
@@ -26,6 +28,30 @@ export async function generateMetadata({ searchParams }: { searchParams?: Promis
     description: DESCRIPTION,
     openGraph: { title: TITLE, description: DESCRIPTION, url: "/playground" },
     ...(opened ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+
+/**
+ * The blank Playground described as a free web app, so search and AI answers
+ * for "online Python compiler" can name it. Matches the page's title and
+ * description; the page itself is the app.
+ */
+function playgroundJsonLd() {
+  const url = canonicalUrl("/playground");
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": `${url}#app`,
+    url,
+    name: TITLE,
+    description: DESCRIPTION,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any web browser",
+    browserRequirements: "Requires JavaScript and WebAssembly",
+    isAccessibleForFree: true,
+    inLanguage: "en",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    provider: { "@id": "https://pylabs.mahadi.net/#organization" },
   };
 }
 
@@ -63,8 +89,9 @@ export default async function PlaygroundPage({
 
   return (
     <div className="bench-wide">
+      <JsonLd data={playgroundJsonLd()} />
       <h1 id="playground-title" className="sr-only">
-        Python playground
+        {TITLE}
       </h1>
       <PlaygroundClient
         user={user ? { id: user.id, name: user.name, email: user.email } : null}

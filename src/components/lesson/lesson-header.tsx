@@ -1,5 +1,10 @@
 import { PageHero, Pointer } from "@/components/run-it";
 import type { LessonSummary } from "@/lib/assessment-contract";
+import { lessonSeoTitle } from "@/lib/lesson-seo";
+import { CONTENT_UPDATED } from "@/lib/version";
+
+/** "28 November 2026": the date the lesson's structured data gives as dateModified. */
+const UPDATED_LABEL = CONTENT_UPDATED.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /**
  * The head of a lesson: its title and summary, the facts in one line, and what
@@ -13,7 +18,7 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
       id="lesson-title"
       className="head-foot"
       ledeSize="lede"
-      title={`Lesson: ${lesson.title}`}
+      title={lessonSeoTitle(lesson.id, lesson.title)}
       lede={lesson.summary}
       facts={
         <ul className="flex flex-wrap gap-x-block gap-y-1" aria-label="About this lesson">
@@ -25,6 +30,9 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
           <li>About {lesson.minutes} minutes</li>
           <li>{(lesson.beginner ?? (lesson.moduleNumber ?? 1) <= 3) ? "Beginner friendly" : "Builds on earlier lessons"}</li>
           <li>{lesson.quizCount}-question quiz at the end</li>
+          <li>
+            Updated <time dateTime={CONTENT_UPDATED.toISOString().slice(0, 10)}>{UPDATED_LABEL}</time>
+          </li>
         </ul>
       }
       panel={

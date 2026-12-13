@@ -14,6 +14,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = changelogData as ChangelogEntry[];
 
+/**
+ * The date of the newest release note. The sitemap's lastmod and a lesson's
+ * "Updated" date both use it, so they move only when content ships and never
+ * disagree with each other.
+ */
+export const CONTENT_UPDATED = new Date(Math.max(...CHANGELOG.map((entry) => entry.date)));
+
 /** Current active application version string (e.g. 'v2.0.0') */
 export const APP_VERSION = CHANGELOG[0]?.version ?? "v2.0.0";
 
