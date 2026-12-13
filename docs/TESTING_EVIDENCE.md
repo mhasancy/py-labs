@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-13 Lesson reload loop and static manifest (local)
+
+Run on `claude/fix-lesson-reload-loop` (from `main` after PR 122) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. Before the change, production Workers logs for 16:58 to 17:03 UTC showed `first-program` rendered in full several times within seconds for one visitor, with `manifest.webmanifest` fetched on each load, and an `exceededCpu` 503 on that lesson.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | 204 files, 1927 tests pass; coverage gate passed |
+| `pnpm test:security` | 33 files, 517 tests pass |
+| `pnpm test:integration` | 21 files, 228 tests pass |
+| `pnpm build:cf`, `pnpm test:worker`, `pnpm verify:bundle` | Pass |
+| New smoke test with the lesson page fix undone | Fails, as expected; passes with the fix |
+| Miniflare on the built Worker | `first-program` page has `<link rel="manifest" href="/manifest.webmanifest">`; `/manifest.webmanifest` 200 `application/manifest+json`, `public, max-age=3600` |
+
 ## 2026-12-13 Unused calls and code removed (local)
 
 Run on `claude/remove-unused-calls` (on top of `claude/pylabs-prerender-guest-pages`) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. The test counts are lower than the entry below because `tests/cache-strategy.test.ts` and `tests/curriculum-route.test.ts` were deleted with the code they covered.
