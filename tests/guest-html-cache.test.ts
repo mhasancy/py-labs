@@ -16,7 +16,12 @@ import {
   prerenderAssetPath,
   prerenderPathForKey,
   responseFromStored,
+  SHELL_COOKIE,
+  SIGNED_IN_SHELL_PREFIXES,
+  isSignedInShellPath,
   serveGuestPage,
+  shellResponse,
+  signedInShellKey,
   sharedCacheRequest,
   toSharedResponse,
   toStoredPage,
@@ -320,7 +325,8 @@ describe("pages built at deploy", () => {
     const built = builtFrom({ "/guide": file() });
     const light = await serveGuestPage(page("/guide", { cookie: "MahadiLabs_theme=light" }), new GuestPageStore(), render, () => undefined, 5000, undefined, built);
     expect(light.headers.get("x-guest-cache")).toBe("miss");
-    const signedIn = await serveGuestPage(page("/guide", { cookie: "__Host-MahadiLabs_session=abc" }), new GuestPageStore(), render, () => undefined, 5000, undefined, built);
+    // Labs are not a signed-in shell path, so a signed-in learner there always gets a full render.
+    const signedIn = await serveGuestPage(page("/labs", { cookie: "__Host-MahadiLabs_session=abc" }), new GuestPageStore(), render, () => undefined, 5000, undefined, builtFrom({ "/labs": file() }));
     expect(signedIn.headers.get("x-guest-cache")).toBeNull();
     expect(built.calls).toEqual([]);
   });
@@ -353,5 +359,71 @@ describe("pages built at deploy", () => {
     expect(homeNeedsLiveRender({})).toBe(false);
     const xml = `<urlset><url><loc>${ORIGIN}/</loc></url><url><loc> ${ORIGIN}/guide </loc></url><url><loc>${ORIGIN}/guide</loc></url><url><loc>${ORIGIN}/search?q=a</loc></url><url><loc>https://elsewhere.example/x</loc></url></urlset>`;
     expect(sitemapPaths(xml, ORIGIN)).toEqual(["/", "/guide"]);
+  });
+});
+
+describe("signed-in shell for reading pages", () => {
+  const year = new Date(5000).getUTCFullYear();
+  const SESSION = "__Host-MahadiLabs_session=abc";
+  const file = () => pageFile({ nonce: NONCE, year, headers: [["content-type", "text/html; charset=utf-8"], ["content-security-policy", POLICY]] }, `<html><script nonce="${NONCE}">a</script></html>`);
+  const builtFrom = (files: Record<string, string>): BuiltTier & { calls: string[] } => {
+    const calls: string[] = [];
+    return { appOrigin: ORIGIN, calls, load: async path => { calls.push(path); return files[path] ?? null; } };
+  };
+
+  it("covers reading pages only, never home, labs, quizzes, the playground or account pages", () => {
+    for (const path of ["/courses/python-foundations/basics/variables-constants", "/reference/list/list-append", "/cheatsheets", "/guide", "/about"]) expect(isSignedInShellPath(path)).toBe(true);
+    for (const path of ["/", "/labs/python-foundations/basics/x", "/quizzes/a/b/c", "/playground", "/dashboard", "/signin", "/courses-old"]) expect(isSignedInShellPath(path)).toBe(false);
+    for (const prefix of SIGNED_IN_SHELL_PREFIXES) expect(isGuestCachePath(prefix)).toBe(true);
+  });
+
+  it("keys a signed-in request on the signed-out page, and refuses unknown cookies, client navigations and other paths", () => {
+    const signedOut = guestCacheKey(page("/guide", { cookie: "MahadiLabs_theme=light" }));
+    expect(signedInShellKey(page("/guide", { cookie: `${SESSION}; pylabs_session_renewed=1; ${SHELL_COOKIE}=1; MahadiLabs_theme=light` }))).toBe(signedOut);
+    expect(signedInShellKey(page("/guide"))).toBeNull();
+    expect(signedInShellKey(page("/guide", { cookie: `${SESSION}; tracker=1` }))).toBeNull();
+    // The browser's way out of a run of failing refreshes: one full render.
+    expect(signedInShellKey(page("/guide", { cookie: `${SESSION}; pylabs_noshell=1` }))).toBeNull();
+    expect(signedInShellKey(page("/guide", { cookie: SESSION, headers: { rsc: "1" } }))).toBeNull();
+    expect(signedInShellKey(page("/guide", { cookie: SESSION, method: "POST" }))).toBeNull();
+    expect(signedInShellKey(page("/labs", { cookie: SESSION }))).toBeNull();
+    expect(signedInShellKey(page("/guide", { cookie: "__Host-MahadiLabs_session=" }))).toBeNull();
+    expect(guestCacheKey(page("/guide", { cookie: SESSION }))).toBeNull();
+  });
+
+  it("serves a signed-in learner the built signed-out copy with a fresh nonce and the shell cookie, without rendering", async () => {
+    const render = vi.fn(async () => rendered());
+    const built = builtFrom({ "/guide": file() });
+    const response = await serveGuestPage(page("/guide", { cookie: SESSION }), new GuestPageStore(), render, () => undefined, 5000, undefined, built);
+    expect(render).not.toHaveBeenCalled();
+    expect(response.headers.get("x-guest-cache")).toBe("shell");
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(response.headers.get("set-cookie")).toMatch(new RegExp(`^${SHELL_COOKIE}=1; Path=/; Max-Age=60; Secure; SameSite=Lax$`));
+    const nonce = nonceFromPolicy(response.headers.get("content-security-policy"));
+    expect(nonce).not.toBe(NONCE);
+    expect(await response.text()).toContain(`nonce="${nonce}"`);
+  });
+
+  it("uses a page a signed-out visitor already stored, and renders in full (storing nothing) when there is none", async () => {
+    const store = new GuestPageStore();
+    const render = vi.fn(async () => rendered());
+    await serveGuestPage(page("/courses"), store, render, () => undefined, 1000);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const shell = await serveGuestPage(page("/courses", { cookie: SESSION }), store, render, () => undefined, 2000);
+    expect(shell.headers.get("x-guest-cache")).toBe("shell");
+    expect(render).toHaveBeenCalledTimes(1);
+    const fresh = new GuestPageStore();
+    const full = await serveGuestPage(page("/reference", { cookie: SESSION }), fresh, render, () => undefined, 2000, undefined, builtFrom({}));
+    expect(full.headers.get("x-guest-cache")).toBeNull();
+    expect(full.headers.get("set-cookie")).toBeNull();
+    expect(render).toHaveBeenCalledTimes(2);
+    expect(fresh.size).toBe(0);
+  });
+
+  it("marks a stored page as a shell without changing the stored copy", () => {
+    const stored = toStoredPage(`<html><script nonce="${NONCE}"></script></html>`, rendered().headers, 0)!;
+    const response = shellResponse(stored, "RlJFU0hOT05DRUZSRVNITk9OQ0U=", "req");
+    expect(response.headers.get("x-request-id")).toBe("req");
+    expect(stored.body).toContain(NONCE);
   });
 });

@@ -6,8 +6,11 @@ import { legacyAuthRedirect } from "./src/lib/legacy-auth-paths.ts";
 import { GUEST_PRERENDER_PREFIX, GuestPageStore, assetBuiltTier, guestCacheEnabled, serveGuestPage } from "./src/lib/guest-html-cache.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
+// The env object is the same for every request in an isolate, so copy its strings once (CPU limit work, 2026-12-13).
+const syncedEnvs = new WeakSet();
 function syncProcessEnv(env) {
-  if (!env) return;
+  if (!env || syncedEnvs.has(env)) return;
+  syncedEnvs.add(env);
   for (const [key, value] of Object.entries(env)) {
     if (typeof value === "string") {
       process.env[key] = value;

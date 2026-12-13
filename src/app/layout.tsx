@@ -11,6 +11,7 @@ import { BackToTop } from "@/components/back-to-top";
 import { CanonicalUrl } from "@/components/canonical-url";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LearningRefresh } from "@/components/learning-refresh";
+import { SignedInShell } from "@/components/signed-in-shell";
 import { FeedbackButton } from "@/components/feedback-button";
 import { NotesButton } from "@/components/notes-button";
 import { XpToastContainer } from "@/components/xp-toast";
@@ -221,6 +222,8 @@ export default async function RootLayout({
           nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
+  if(document.cookie.split(';').some(function(c){return c.trim()==='pylabs_shell=1';}))document.documentElement.setAttribute('data-shell','');
+}catch(e){}try{
   var p=window.location.pathname;
   var raw=localStorage.getItem('pylabs_font_preferences');
   if(raw){
@@ -254,6 +257,7 @@ export default async function RootLayout({
           <NavigationProgress />
           <CanonicalUrl />
           <LearningRefresh />
+          <SignedInShell />
           <SmoothScroll />
           <SiteHeader />
           <main
