@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { CHEATSHEETS, COURSES, LESSONS, MODULES, REFERENCE, getCourse, moduleForLesson } from "@/content";
 import { courseHref, GUIDE_PATH, LABS_PATH, quizzesHref } from "@/lib/course-url";
-import { CHANGELOG } from "@/lib/version";
+import { CONTENT_UPDATED } from "@/lib/version";
 import {
   pathForCheatSheet,
   pathForLesson,
@@ -11,12 +11,9 @@ import {
   pathForModuleLab,
 } from "@/lib/routes";
 
-/**
- * The date of the newest release note. A sitemap that says every page changed
- * today, on every request, teaches search engines to ignore its dates; this
- * one moves only when content ships.
- */
-const CONTENT_UPDATED = new Date(Math.max(...CHANGELOG.map((entry) => entry.date)));
+// CONTENT_UPDATED is the newest release note's date. A sitemap that says
+// every page changed today, on every request, teaches search engines to ignore
+// its dates; this one moves only when content ships.
 
 /**
  * Only indexable pages belong here. Exams under /quizzes, the leaderboard and

@@ -24,6 +24,7 @@ import { canonicalLessonId, firstLessonNumber, lessonParams, lessonPosition, pat
 import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
 import { lessonJsonLd, lessonSeoTitle, seoDescription } from "@/lib/lesson-seo";
+import { CONTENT_UPDATED } from "@/lib/version";
 import { JsonLd } from "@/components/json-ld";
 
 /**
@@ -116,6 +117,7 @@ export default async function LessonPage({ params }: { params: Params }) {
       coursePath: courseHref(course.id),
       moduleTitle: courseModule.title,
       faq: lesson.enriched.faq,
+      dateModified: CONTENT_UPDATED.toISOString(),
     });
     return (
       <article>

@@ -90,6 +90,28 @@ describe("lesson structured data", () => {
     expect(faq.mainEntity).toHaveLength(1);
     expect(faq.mainEntity[0].name).toBe("Does range(5) include 5?");
   });
+  it("adds dateModified only when the page gives one", () => {
+    const [withDate] = lessonJsonLd({ ...base, dateModified: "2026-11-28T00:00:00.000Z" })["@graph"];
+    expect(withDate.dateModified).toBe("2026-11-28T00:00:00.000Z");
+    const [withoutDate] = lessonJsonLd(base)["@graph"];
+    expect(withoutDate).not.toHaveProperty("dateModified");
+  });
+  it("heads the lesson with its search title and shows the same updated date", () => {
+    const header = readFileSync(new URL("../src/components/lesson/lesson-header.tsx", import.meta.url), "utf8");
+    expect(header).toContain("title={lessonSeoTitle(lesson.id, lesson.title)}");
+    expect(header).not.toContain("Lesson: ${");
+    expect(header).toContain("CONTENT_UPDATED");
+    const page = readFileSync(new URL("../src/app/courses/[course]/[module]/[lesson]/page.tsx", import.meta.url), "utf8");
+    expect(page).toContain("dateModified: CONTENT_UPDATED.toISOString()");
+  });
+  it("describes the Playground as a free web app and Projects as an ordered list", () => {
+    const playground = readFileSync(new URL("../src/app/playground/page.tsx", import.meta.url), "utf8");
+    expect(playground).toContain('"@type": "WebApplication"');
+    expect(playground).toContain("<JsonLd data={playgroundJsonLd()} />");
+    const projects = readFileSync(new URL("../src/app/projects/page.tsx", import.meta.url), "utf8");
+    expect(projects).toContain('"@type": "ItemList"');
+    expect(projects).toContain("<JsonLd data={projectsJsonLd(groups)} />");
+  });
   it("is rendered by the lesson page through JsonLd, which escapes it", () => {
     const page = readFileSync(new URL("../src/app/courses/[course]/[module]/[lesson]/page.tsx", import.meta.url), "utf8");
     expect(page).toContain("lessonJsonLd(");

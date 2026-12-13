@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
+import { JsonLd } from "@/components/json-ld";
+import { canonicalUrl } from "@/lib/seo";
+import { lessonSeoTitle } from "@/lib/lesson-seo";
 import { COURSES, LESSONS, getCourse, moduleForLesson } from "@/content";
 import { pathForLesson, pathForLessonLab } from "@/lib/routes";
 
@@ -34,11 +37,32 @@ function projectsByCourse() {
     .map(([id, group]) => ({ id, ...group }));
 }
 
+/** The projects as an ordered list of lessons, in the order the page shows them. */
+function projectsJsonLd(groups: ReturnType<typeof projectsByCourse>) {
+  const url = canonicalUrl("/projects");
+  const items = groups.flatMap((group) => group.items);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${url}#projects`,
+    url,
+    name: TITLE,
+    numberOfItems: items.length,
+    itemListElement: items.map((lesson, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: canonicalUrl(pathForLesson(lesson.id)),
+      name: lessonSeoTitle(lesson.id, lesson.title),
+    })),
+  };
+}
+
 export default function ProjectsPage() {
   const groups = projectsByCourse();
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
   return (
     <div className="page-stack">
+      <JsonLd data={projectsJsonLd(groups)} />
       <PageHero
         id="projects-title"
         title="Python projects"
