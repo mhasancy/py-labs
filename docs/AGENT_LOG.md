@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-13: Shared edge cache for signed-out pages
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/pylabs-edge-page-cache`
+- **Goal:** The owner asked for free ways to stop the Cloudflare CPU limit errors. Research showed the errors come from signed-out page renders (40 to 300 ms of CPU against the free 10 ms), so he said to build a shared page cache and try it on staging.
+- **Task list:** (1) add a shared Cache API tier behind the memory store, keyed on the Worker version: done. (2) cover `/quizzes`, `/flashcards`, `/search`, `/signin`, `/signup` and allow named query keys: done. (3) tests: done. (4) docs and decision D-20: done. (5) owner deploys staging and checks: open. (6) production only on the owner's yes: open.
+- **Files changed:** `src/lib/guest-html-cache.ts` (shared tier, query allowlist, more paths), `custom-worker.mjs` (passes `caches.default` and the version id), `wrangler.jsonc` (`version_metadata` binding in both environments), `cloudflare-env.d.ts` (regenerated with `pnpm cf:types`), `tests/guest-html-cache.test.ts`, `docs/PUBLIC_PAGE_CACHING.md`, `docs/decision-log.md`.
+- **Rationale:** No free host or database gives more CPU than caching saves, and the D1 database is well inside its free limits. The shared cache serves every isolate in a location, where the memory store only serves the isolate that rendered. Keying on the version id avoids old pages after a deploy without a purge step. Prerendering public pages to static assets would remove the Worker from those requests entirely but needs a hash-based CSP, so it is left for later.
+- **Risks:** Staging on `workers.dev` cannot exercise the shared tier, so it is first seen working on production. A first visit per page per location still renders and can still hit the limit. Guests can see the home page's weekly count up to 30 minutes old. A new page added under a cached prefix that renders differently per guest would be shared; the prefixes and query keys are a reviewed list for that reason.
+- **Rollback:** Remove `version_metadata` from both environments in `wrangler.jsonc` and deploy (memory store only, as before), or revert the branch's commit.
+- **Evidence:** `pnpm test tests/guest-html-cache.test.ts` and the full local checks, listed in the pull request; CI on the pull request.
+
 ## 2026-12-13: Clear the warnings in the staging deploy output
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs thread, branch `claude/pylabs-deploy-warnings` (from main)

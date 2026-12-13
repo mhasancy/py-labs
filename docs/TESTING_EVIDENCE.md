@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-13 Shared edge cache for signed-out pages (local)
+
+Run on `claude/pylabs-edge-page-cache` in a cloud container (Node 22). Nothing was deployed. Miniflare's Cache API is a local stand-in for Cloudflare's, so these results show the code path, not hosted CPU time or hit rates.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | 204 files, 1974 tests pass; coverage gate passes |
+| `pnpm test:security` | 33 files, 572 tests pass |
+| `pnpm verify` | Pass |
+| `pnpm build:cf`, then `pnpm test:worker` | Pass |
+| Built Worker in Miniflare, two instances sharing one persisted cache, `NEXT_PUBLIC_APP_URL=https://pylabs.mahadi.net` | First instance: `miss` then `hit` for `/guide`, `/search?q=dictionary`, `/signin?next=%2Fcourses`, `/flashcards`. Second instance with empty memory: `edge` for all four, served before Next started. `/signin?error=1` and a session cookie: no header (rendered). New version id: `miss`. Every response carried its nonce in the body and `private, no-store`. |
+
 ## 2026-12-13 Deploy warnings cleared (local)
 
 Run on `claude/pylabs-deploy-warnings` in a Linux cloud container with Node 24.22.3 and pnpm 12.29.0 (via corepack). These are the checks `pnpm deploy:cf:staging` runs before it deploys, with `CLOUDFLARE_ENV=staging` for the build. Nothing was deployed. Windows was not available, so the Windows branch of `script/run-tool.mjs` is covered by `tests/run-tool.test.ts` only.
