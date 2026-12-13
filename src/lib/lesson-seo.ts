@@ -112,6 +112,8 @@ export function lessonJsonLd(input: {
   coursePath: string;
   moduleTitle: string;
   faq?: FaqItem[];
+  /** ISO date the lesson content last changed; the page shows the same date. */
+  dateModified?: string;
 }) {
   const url = canonicalUrl(input.path);
   const graph: Record<string, unknown>[] = [
@@ -126,6 +128,7 @@ export function lessonJsonLd(input: {
       inLanguage: "en",
       isAccessibleForFree: true,
       timeRequired: `PT${Math.max(1, Math.round(input.minutes))}M`,
+      ...(input.dateModified ? { dateModified: input.dateModified } : {}),
       about: { "@type": "Thing", name: "Python (programming language)" },
       isPartOf: {
         "@type": "Course",
