@@ -80,6 +80,14 @@ describe("navigation-only learning refresh", () => {
     },
   );
 
+  it.each(["/quizzes", "/review", "/certificates", "/notes"])("refreshes %s after a quiz, review or note marks progress dirty", (path) => {
+    const visit = learning.createLearningNavigationRefresh();
+    const refresh = vi.fn();
+    learning.markLearningDirty();
+    expect(visit(path, path, refresh)).toBe(true);
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
   it("keeps failed refreshes pending for a later navigation and coalesces all prior saves", () => {
     const visit = learning.createLearningNavigationRefresh();
     learning.markLearningDirty(); learning.markLearningDirty(); learning.markLearningDirty();

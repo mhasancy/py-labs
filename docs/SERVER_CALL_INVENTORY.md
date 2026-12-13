@@ -159,24 +159,23 @@ Every action request pays the session lookup again (1 q, about 1 R, possibly the
 | `viewLesson` | Signed in, once per lesson page load | learning account limit (D1, 1 R, 3 W) + lesson view upsert that sets only `viewed_at` (E about 2 R, 3 W; P 12 R, 12 W with the old upsert): 2 q, about 3 R, 6 W | - |
 | `touchLesson(id, true)` (Mark complete) | Signed in, click | account limit + completion upsert + XP ledger insert (P 56 R, 14 W) + activity row (P 6 R, 5 W) + badge check (1 q, more only for open badges) + the module's lesson states (`progressFor`, 1 q, about 5 R): about 8 q, 100 R, 35 W | Revalidates the lesson page: its render runs again |
 | `beginQuiz` | Signed in, Start | account limit + question snapshot write once per curriculum revision per isolate (P 98 R, 2 W) + issued attempt insert (P 8 R, 5 W): 2 to 3 q, about 10 to 110 R, 8 W | - |
-| `submitQuiz` | Signed in, Submit | account limit, issued attempt 1 R, question snapshot read (one seek per question on this branch, E about 10 to 30 R; P 784 R with the old JOIN), one batch: quiz attempt (P 50 R, 17 W), ledger awards (P 66 R, 14 W each), finalize, missed questions into review; stored result 2 R; lesson completion when a lesson quiz passes; badge check: about 12 to 18 q, 200 to 300 R, 40 to 60 W | Revalidates 8 paths; the current quiz page re-renders |
+| `submitQuiz` | Signed in, Submit | account limit, issued attempt 1 R, question snapshot read (one seek per question on this branch, E about 10 to 30 R; P 784 R with the old JOIN), one batch: quiz attempt (P 50 R, 17 W), ledger awards (P 66 R, 14 W each), finalize, missed questions into review; stored result 2 R; lesson completion when a lesson quiz passes; badge check: about 12 to 18 q, 200 to 300 R, 40 to 60 W | No revalidation; the quiz page marks progress views to refresh on the next visit |
 | `submitExercise` | Signed in, Lab submit | account limit + practice attempt (P 30 R, 8 W) + exercise record (P 27 R, 4 W) + badge check on first solve + this exercise's record (`progressFor`, 2 q, about 2 R): about 6 q, 65 R, 15 W | - |
 | `checkLabTrace` | Signed in | account limit + exercise record + badge check on first solve: about 4 q, 30 R, 7 W | - |
 | `checkLabTaskAsGuest`, `checkLabTraceAsGuest` | Guest, Lab check | per-connection limit only (about 1 q, 1 R, 3 W); no learning write | - |
 | `revealExerciseHint`, `revealExerciseSolution` | Signed in, click | account limit + record upsert (P 27 R, 2 to 3 W): 2 q, about 28 R, 6 W | - |
 | `revealLessonSecret` | Signed in, click (guests get a message, no request) | account limit: 1 q, 1 R, 3 W | - |
 | `revealFlashcardAnswer` | Guest or signed in, each card flip | Guest: IP limit 1 q (1 R, 3 W). Signed in: IP + account limits, 2 q (2 R, 6 W). | - |
-| `submitReview` | Signed in, each review answer | account limit + card read 1 R + card update (E 1 R, 3 W) + badge check (adds `reviewStats`, 1 R per card, while a review badge is open) | Revalidates `/review` and `/dashboard`: the `/review` render runs `reviewStats` and the due list again |
+| `submitReview` | Signed in, each review answer | account limit + card read 1 R + card update (E 1 R, 3 W) + badge check (adds `reviewStats`, 1 R per card, while a review badge is open) | No revalidation; the review session keeps its own deck and marks progress views to refresh on the next visit |
 | `getMyNote` | Signed in, opening the notes dock | 1 q, at most 1 R (P). No rate limit. | - |
-| `updateNote` | Signed in, Save in the dock | account limit + insert (S 8 R, 3 W) or update (E 1 R, 2 W); a new note adds the note-badge check (2 q) | Revalidates `/notes` |
-| `updateDailyGoal` | Signed in | account limit + users UPDATE (E 1 R, 3 W) | Revalidates `/dashboard`, `/account` |
+| `updateNote` | Signed in, Save in the dock | account limit + insert (S 8 R, 3 W) or update (E 1 R, 2 W); a new note adds the note-badge check (2 q) | No revalidation; the notes dock and list mark progress views to refresh on the next visit |
+| `updateDailyGoal` | Signed in | account limit + users UPDATE (E 1 R, 3 W) | No revalidation; the goal form refreshes its own page |
 | Playground Run | Nobody (removed 2026-12-09) | 0: a Run sends no request to the app. Production `main` still posts `logPlaygroundRun` (activity insert P 6 R, 5 W, plus run count 1 R) for every Run. | Runner Worker only |
 | `savePlaygroundFile` | Signed in, Save or Ctrl+S (no autosave) | name lookup or file row, reservation (P 38 R, 18 W), finalize (P 19 R, 11 W) and ledger rows: about 6 to 8 q, 70 R, 35 W | 1 R2 PUT (Class A); old version queued for cleanup |
 | `loadPlaygroundFile` | Signed in, Open a file | as `/playground?file=` above | 1 R2 GET (Class B) |
 | `listPlaygroundFiles` | Signed in, Open dialog | 1 q, 1 R per own file | - |
 | `claimMyMessages` | Signed in, only when a message waits | claim UPDATE with RETURNING + pending count UPDATE (E about 4 R, 4 W per message). Limits on the edge. | - |
-| `saveFontPreferencesAction` | Anyone, font-size click | Guest: cookie only. Signed in: upsert (P 1 R, 1 W); limits on the edge. | - |
-| `setThemeCookieAction` | Anyone | cookie only, 0 | - |
+| `saveFontPreferencesAction` | Signed in, font-size click (guests send nothing; the browser writes the cookie) | upsert (P 1 R, 1 W); limits on the edge. | - |
 | `signOut` | Signed in | session delete (P 1 R, 1 W) | Revalidates the whole layout |
 | `submitFeedback` | Guest or signed in | feedback limits (D1, 1 or 2 UPSERTs) + daily budget + insert (E about 4 q, 5 R, 10 W) | - |
 | `signIn` | Guest | login IP + account limits (2 q, 2 R, 6 W), identity lookup 1 to 2 q, password check (PBKDF2, CPU heavy), session insert (P 2 R, 5 W) + user read, activity row (6 R, 5 W): about 7 q, 12 R, 16 W | Turnstile Siteverify (outbound) |
@@ -195,7 +194,6 @@ Every action request pays the session lookup again (1 q, about 1 R, possibly the
 | `POST /api/telemetry` | telemetry IP limit + global limit (2 UPSERTs) + metrics upsert (P 1 R, 1 W): 3 q, 3 R, 7 W | + account limit | 215 in 7 days |
 | `GET /api/health` | liveness: 0 | - | `?ready=1` (operator bearer): 14 one-row probes plus metrics and storage reads |
 | `GET /api/certificate/verify/[id]` | 1 q, at most 1 R | same | - |
-| `GET /api/curriculum/latest`, `/api/curriculum/[version]` | 0 (bundled, publicly cached) | 0 | - |
 | `/robots.txt` | static asset on this branch, no Worker | - | was a Worker route with the Cache API on production |
 | `/sitemap.xml` | Worker, bundled curriculum, 0 D1 | - | 80 in 7 days |
 | Scanner paths, auth aliases, favicon | Worker fast paths before Next, 0 D1 | - | - |

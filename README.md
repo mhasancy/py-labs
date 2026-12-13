@@ -87,7 +87,6 @@ Local values go in `.env.local` (from `.env.example`). On Workers, non-secret va
 | `ALLOW_LOCAL_DATABASE`, `ALLOW_LOCAL_STORAGE`, `PYLABS_DB`, `STORAGE_DIR` | Local only | SQLite/filesystem fallback for standalone Node. The preflight refuses the flags in Workers configuration. |
 | `ADMIN_USERNAME`, `ADMIN_NAME`, `ADMIN_PASSWORD`, `SEED_UPDATE_EXISTING_ADMIN`, `CLOUDFLARE_D1_DATABASE_NAME` | Seed only | Operator provisioning with `pnpm seed` / `pnpm seed:d1`. Clear `ADMIN_PASSWORD` afterwards. |
 | `SEED_ALLOW_SYNTHETIC`, `SEED_LEARNER_PASSWORD` | Seed only | Disposable local sample learners ([synthetic seeding](docs/SYNTHETIC_SEEDING.md)); refused in production. |
-| `CLOUDFLARE_CACHE_ZONE_ID`, `CLOUDFLARE_CACHE_PURGE_TOKEN` | Operator only | `pnpm cache:purge:curriculum`; not read by the app. |
 | `MONITOR_URL` (with `HEALTH_CHECK_TOKEN`) | Operator only | `pnpm monitor`, a manual readiness probe of a deployed HTTPS origin. |
 
 ## P2 behavior

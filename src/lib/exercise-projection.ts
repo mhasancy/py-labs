@@ -4,7 +4,7 @@ import "server-only";
  * reference solution or hints; those are revealed through actions that record
  * the reveal first, so a viewed solution cannot later count as solved practice.
  */
-import { getLesson, loadLesson, moduleForLesson, MODULES, type CodingLab, type Exercise, type LabTask, type LabTaskKind } from "@/content";
+import { getLesson, loadLesson, MODULES, type CodingLab, type Exercise, type LabTask, type LabTaskKind } from "@/content";
 import { labTaskProgressId, parseLabTaskId, refactorRuleMet, sameOutput } from "@/lib/lab-tasks";
 
 /** What an exercise editor may know before any reveal. */
@@ -39,15 +39,6 @@ export function labModule(exerciseId: string) {
   if (!exerciseId.startsWith(PRACTICE_PREFIX)) return undefined;
   const labId = exerciseId.slice(PRACTICE_PREFIX.length);
   return MODULES.find((courseModule) => courseModule.practice?.labs.some((lab) => lab.id === labId));
-}
-
-/**
- * The module whose course gates an exercise id: the lab's module, the owning
- * lesson's module for a Lab task, or the lesson's module for a lesson exercise.
- */
-export function moduleForExercise(exerciseId: string) {
-  const labTask = parseLabTaskId(exerciseId);
-  return labModule(exerciseId) ?? moduleForLesson(labTask ? labTask.lessonId : exerciseId);
 }
 
 /**

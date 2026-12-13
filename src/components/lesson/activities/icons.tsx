@@ -36,8 +36,6 @@ const ICONS: Record<string, LucideIcon> = {
   zap: Zap,
 };
 
-export const ACTIVITY_ICON_NAMES = Object.keys(ICONS);
-
 export function ActivityIcon({ name, className }: { name?: string; className?: string }) {
   const Icon = name ? ICONS[name] : undefined;
   return Icon ? <Icon className={className} aria-hidden="true" /> : null;

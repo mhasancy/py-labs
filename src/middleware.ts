@@ -11,15 +11,8 @@ export function middleware(request: NextRequest) {
   const canonical = aliasRedirect(request.nextUrl, process.env.NEXT_PUBLIC_APP_URL, process.env.ALIAS_HOSTS);
   if (canonical) return NextResponse.redirect(canonical, 308);
   const pathname = request.nextUrl.pathname;
-  if (pathname === "/login" || pathname === "/sign-in") {
-    return NextResponse.redirect(new URL("/signin", request.nextUrl.origin), 308);
-  }
-  if (pathname === "/register") {
-    return NextResponse.redirect(new URL("/signup", request.nextUrl.origin), 308);
-  }
-  if (pathname === "/forgot-password" || pathname === "/reset-password") {
-    return NextResponse.redirect(new URL("/forgot", request.nextUrl.origin), 308);
-  }
+  // Legacy auth aliases (/login, /register, ...) are answered by the Worker before
+  // Next loads (src/lib/legacy-auth-paths.ts), so they never reach this function.
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const policy = contentSecurityPolicy(nonce, {
     development: process.env.NODE_ENV !== "production",
@@ -66,6 +59,6 @@ export function middleware(request: NextRequest) {
 // middleware and silently cuts it at 10 MB (proxyClientMaxBodySize). The route
 // checks origin, session and limits itself and sets its own cache headers.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/curriculum/|api/files/upload|favicon.ico|favicon.svg|icon.svg|apple-icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/files/upload|favicon.ico|favicon.svg|icon.svg|apple-icon.svg).*)"],
 };
 

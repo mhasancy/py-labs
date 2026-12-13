@@ -2,8 +2,12 @@
 let revision = 0;
 const refreshedRoutes = new Map<string, number>();
 const MAX_REMEMBERED_ROUTES = 64;
+// Quiz results, reviews and notes also change /quizzes, /review, /certificates
+// and /notes: their clients mark progress dirty instead of the Server Action
+// calling revalidatePath, which would re-render the open page in the response.
 const progressPages = new Set([
   "/", "/dashboard", "/courses", "/labs", "/achievements", "/leaderboard",
+  "/quizzes", "/review", "/certificates", "/notes",
 ]);
 
 export function markLearningDirty(): void {

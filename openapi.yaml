@@ -23,8 +23,6 @@ tags:
   description: Authenticated raw streaming file transport.
 - name: Operations
   description: Public liveness, protected maintenance/readiness and minimized telemetry.
-- name: Curriculum
-  description: Public projected curriculum metadata without assessment keys.
 security: []
 paths:
   /api/auth/google:
@@ -653,103 +651,6 @@ paths:
         '429':
           description: Distributed report limit exceeded.
           headers: *id001
-  /api/curriculum/latest:
-    get:
-      operationId: getLatestCurriculumVersion
-      summary: Discover the current public curriculum metadata version
-      description: No query parameters allowed. No answers, exercise solutions, user data or D1 access. Public responses
-        do not carry session cookies, request IDs or D1 bookmarks.
-      tags:
-      - Curriculum
-      security: []
-      responses:
-        '200':
-          description: Current content-addressed metadata URL.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  version:
-                    type: string
-                    pattern: ^sha256-[a-f0-9]{64}$
-                  url:
-                    type: string
-                required:
-                - version
-                - url
-                additionalProperties: false
-          headers: *id001
-        '400':
-          description: Query parameters are not accepted.
-          content:
-            application/json:
-              schema: *id004
-          headers: *id001
-        '503':
-          description: Curriculum metadata unavailable.
-          content:
-            application/json:
-              schema: *id004
-          headers: *id001
-  /api/curriculum/{version}:
-    get:
-      operationId: getPublicCurriculumVersion
-      summary: Read immutable public curriculum metadata
-      description: The version is SHA-256-addressed. Only the current shipped version is served; discover it through
-        /api/curriculum/latest. No query parameters. Successful payload is public for one year with immutable and stale-while-revalidate86400;
-        errors are private,no-store,max-age0. Server keys/questions/solutions are not included.
-      tags:
-      - Curriculum
-      security: []
-      parameters:
-      - name: version
-        in: path
-        required: true
-        description: Current content-addressed version.
-        schema:
-          type: string
-          pattern: ^sha256-[a-f0-9]{64}$
-      - name: If-None-Match
-        in: header
-        required: false
-        description: Exact quoted version ETag yields304.
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Projected public curriculum metadata.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Curriculum'
-          headers:
-            Cache-Control: *id002
-            ETag:
-              schema:
-                type: string
-              description: Quoted version string.
-        '304':
-          description: Exact ETag match.
-          headers: *id001
-        '400':
-          description: Malformed version or forbidden query parameters.
-          content:
-            application/json:
-              schema: *id004
-          headers: *id001
-        '404':
-          description: Unknown or stale version; discover latest.
-          content:
-            application/json:
-              schema: *id004
-          headers: *id001
-        '503':
-          description: Metadata unavailable.
-          content:
-            application/json:
-              schema: *id004
-          headers: *id001
 components:
   securitySchemes:
     sessionCookie:
@@ -1362,53 +1263,6 @@ components:
       - event
       - release
       additionalProperties: false
-    Curriculum:
-      type: object
-      properties:
-        schemaVersion:
-          type: integer
-          enum:
-          - 1
-        modules:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: string
-              title:
-                type: string
-              blurb:
-                type: string
-              lessons:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                    title:
-                      type: string
-                    summary:
-                      type: string
-                    minutes:
-                      type: integer
-                  required:
-                  - id
-                  - title
-                  - summary
-                  - minutes
-                  additionalProperties: false
-            required:
-            - id
-            - title
-            - blurb
-            - lessons
-            additionalProperties: false
-      required:
-      - schemaVersion
-      - modules
-      additionalProperties: false
     SignUpForm:
       type: object
       properties:
@@ -1515,11 +1369,6 @@ x-next-server-actions:
 - module: src/app/actions/admin.ts
   name: adminSendMessage
   arguments: '(FormData: audience,username,body)'
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/admin.ts
-  name: updateRole
-  arguments: (userId,role)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/admin.ts
@@ -1749,11 +1598,6 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
-  name: uploadFile
-  arguments: '(_previous, FormData: file); legacy compatibility path has1MiB parser cap'
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/files.ts
   name: removeFile
   arguments: (fileId)
   transport: Next.js Server Action; no stable REST URL
@@ -1820,17 +1664,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/font-size.ts
   name: saveFontPreferencesAction
-  arguments: (params:{globalScale,localScales,activeScale})
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/font-size.ts
-  name: getServerFontScale
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/font-size.ts
-  name: getAccountFontPreferences
-  arguments: ()
+  arguments: (params:{globalScale,localScales}); signed in only
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts
@@ -1850,15 +1684,6 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
     $ref: '#/components/schemas/PracticeSubmission'
-- module: src/app/actions/learn.ts
-  name: submitQuiz
-  arguments: ({attemptId,selections:[{questionId,...QuizResponse}]})
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-  inputSchema:
-    $ref: '#/components/schemas/QuizSubmission'
-  successDataSchema:
-    $ref: '#/components/schemas/AssessmentResult'
 - module: src/app/actions/learn.ts
   name: submitReview
   arguments: ({id,questionId,revision,curriculumRevision,...QuizResponse})
@@ -1966,21 +1791,10 @@ x-next-server-actions:
   arguments: ()
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/theme.ts
-  name: toggleTheme
-  arguments: ()
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
-- module: src/app/actions/theme.ts
-  name: setThemeCookieAction
-  arguments: (next:light|dark)
-  transport: Next.js Server Action; no stable REST URL
-  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 x-user-schema:
   $ref: '#/components/schemas/User'
 x-global-response-contract:
   privateRoutes: Server-generated X-Request-ID; X-D1-Bookmark may appear on successful responses when the request session
     touched D1. x-d1-bookmark input is a bounded opaque consistency hint, not authentication. Errors use private/no-store.
-  publicCurriculum: No cookies, request IDs, bookmarks or user-dependent responses.
   serverActions: Deploy clients and action builds together. Framework redirects/errors are not a uniform JSON envelope.
     See per-action contracts.
