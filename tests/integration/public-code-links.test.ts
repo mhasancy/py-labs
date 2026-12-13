@@ -12,6 +12,7 @@ import Database from "better-sqlite3";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../../script/migrations";
+import { uploadThroughRoute } from "../helpers/upload";
 
 const boundary = vi.hoisted(() => ({
   values: new Map<string, string>(),
@@ -59,9 +60,7 @@ async function signup(username: string) {
   return await session.requireUser();
 }
 async function upload(ownerId: number, name: string, body: string) {
-  const data = new FormData();
-  data.set("file", new File([body], name, { type: "text/plain" }));
-  expect((await files.uploadFile(null, data)).ok).toBe(true);
+  expect((await uploadThroughRoute(new File([body], name, { type: "text/plain" }))).ok).toBe(true);
   return (await (await import("@/lib/queries")).findUserFileByName(ownerId, name))!;
 }
 function signOut() { boundary.values.clear(); }

@@ -25,7 +25,6 @@ EXCLUDED = (
 # Exact known-invalid URI fixtures used to assert that credential-bearing URLs are rejected.
 # Path + detector + SHA-256 must all match; another credential in the same file still fails.
 SYNTHETIC_URI_FIXTURES = {
-    "tests/cache-strategy.test.ts": "537802637de3c7c55aa4980a695c469845cfb12a5c0707615fcffdd5b048b1e3",
     "tests/python-isolation.test.ts": "d3954db20ddc54bf4053ea3e9ef5bbe0964f8e00543d40055ab257514bca78b8",
     "tests/security/privacy.test.ts": "1340e191f197d87f9a6b772ca28aab13ba201dcff4036b49b531df0945c3a66a",
 }

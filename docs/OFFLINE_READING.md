@@ -36,7 +36,7 @@ Browsers can evict Cache Storage under storage pressure. The learner then sees t
 ## Cost on the free plan
 
 - `/sw.js` is a static file in `public/`. Workers static assets serve it before the Worker runs, so it uses no Worker CPU and no D1 reads.
-- Each saved lesson costs one extra guest render of a lesson page. A lesson is saved again at most once a day per device, and at most 10 saves a minute run in one service worker. Lesson pages for guests read no learner data, so a guest render reads nothing from D1.
+- Each saved lesson costs one extra guest request for a lesson page. The request asks for `text/html`, so the Worker can answer it from its guest page cache; it renders the lesson again only when no cached copy is at hand. A lesson is saved again at most once a day per device, and at most 10 saves a minute run in one service worker. Lesson pages for guests read no learner data, so a guest render reads nothing from D1.
 - Online navigations go to the network first and use navigation preload, so the service worker does not slow page loads or change what the server sends.
 - The scanner list (`src/lib/scanner-paths.ts`) no longer blocks `/sw.js`. `/service-worker.js` and `/ngsw.json` stay blocked, since PyLabs serves neither. `tests/scanner-paths.test.ts` and `tests/free-plan-cpu.test.ts` cover both.
 

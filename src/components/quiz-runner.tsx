@@ -15,6 +15,7 @@ import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
 import { emitBadgeEarned, emitXpToast } from "@/components/xp-toast";
 import { emitReviewCount } from "@/lib/review-events";
+import { markLearningDirty } from "@/lib/learning-refresh";
 import { assessmentXpRule } from "@/lib/xp/rules";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion, QuizResponse } from "@/lib/assessment-contract";
 
@@ -105,6 +106,7 @@ export function QuizRunner({
       }));
       if (response.ok) {
         setResult(response.data);
+        markLearningDirty();
         if (response.data.dueReviews !== null) emitReviewCount(response.data.dueReviews);
         if (response.data.xpEarned !== null && response.data.xpEarned !== 0) {
           emitXpToast(response.data.xpEarned, mode === "exam" ? "Exam completed" : "Quiz completed");

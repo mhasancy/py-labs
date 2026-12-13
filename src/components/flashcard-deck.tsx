@@ -11,6 +11,7 @@ import { QuestionExtras } from "@/components/quiz-answer";
 import { cn } from "@/lib/utils";
 import type { PublicQuestion } from "@/lib/assessment-contract";
 import { gradeFlashcard, revealFlashcardAnswer } from "@/app/actions/learn";
+import { markLearningDirty } from "@/lib/learning-refresh";
 import { EMPTY_ROUND, nextUngraded, parseRound, restartRound, roundCards, roundKey, roundSummary, type Round } from "@/lib/flashcard-piles";
 
 type Deck = {
@@ -189,6 +190,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
     void gradeFlashcard({ questionId: currentCard.id, known }).then(
       (result) => {
         if (!result.ok) setSaveError(result.message);
+        else if (result.data.saved) markLearningDirty();
       },
       () => setSaveError("The card could not be added to review. Check your connection."),
     );

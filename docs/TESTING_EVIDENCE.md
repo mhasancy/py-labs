@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## 2026-12-13 Unused calls and code removed (local)
+
+Run on `claude/remove-unused-calls` (on top of `claude/pylabs-prerender-guest-pages`) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. The test counts are lower than the entry below because `tests/cache-strategy.test.ts` and `tests/curriculum-route.test.ts` were deleted with the code they covered.
+
+| Command | Result |
+| --- | --- |
+| `pnpm cf:types:check` | Pass |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | 203 files, 1918 tests pass; coverage gate passed |
+| `pnpm test:security` | 33 files, 516 tests pass |
+| `pnpm test:integration` | 21 files, 227 tests pass |
+| `pnpm docs:validate` | Valid |
+| `pnpm verify` | Pass |
+| `pnpm build:cf`, `pnpm test:worker`, `pnpm verify:bundle` | Pass |
+
 ## 2026-12-13 Public pages built at deploy (local)
 
 Run on `claude/pylabs-prerender-guest-pages` (with `main` after PR 119) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. Miniflare times include starting the Worker, so they show the code path, not hosted CPU time.

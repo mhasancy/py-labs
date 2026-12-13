@@ -5,7 +5,7 @@ import { getUserByUsername } from "@/db/queries/users";
 import { activePublicLinkCount, activePublicLinkForFile, createPublicCodeLink, getFile, listSharesForFile, revokeFileShare, revokePublicCodeLinks, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
 import { MAX_CLASS_FILE_SHARES, listOwnClassFileShares, listShareTargets, shareFileWithClass, unshareFromClass } from "@/db/queries/classes";
 import { PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES, isPublishableName, newPublicLinkId, publicLinkPath } from "@/lib/public-links";
-import { admitAndSaveFile, deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
+import { deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
@@ -20,42 +20,6 @@ import { normalizeUsername, USERNAME_PATTERN } from "@/lib/scoring";
 import { describeExtension, sanitizeName } from "@/lib/storage";
 
 type ActionResult = { ok: boolean; message?: string };
-
-/**
- * Accepts one upload.
- *
- * Validation order matters and is deliberate: identity, then rate limit,
- * then the unified Storage Admission boundary (sanitizing, extension allowlist,
- * size check, stream bounding, and atomic reservation).
- */
-export async function uploadFile(
-  _prev: unknown,
-  formData: FormData,
-): Promise<ActionResult> {
-  const user = await requireUser();
-  const entry = formData.get("file");
-
-  if (!(entry instanceof File) || entry.size === 0) {
-    return { ok: false, message: "Choose a file to upload." };
-  }
-
-  const uploadLimited = await filesBudget(user.id);
-  if (uploadLimited) return uploadLimited;
-
-  const admission = await admitAndSaveFile({
-    userId: user.id,
-    rawName: entry.name,
-    size: entry.size,
-    body: () => entry.stream(),
-  });
-
-  if (!admission.ok) {
-    return { ok: false, message: admission.message };
-  }
-
-  revalidatePath("/files");
-  return { ok: true, message: `${admission.name} uploaded.` };
-}
 
 /** Atomically remove access and queue physical deletion; retain capacity until confirmed cleanup. */
 export async function removeFile(fileId: number): Promise<ActionResult> {

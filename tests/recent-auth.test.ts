@@ -8,7 +8,6 @@ const feedback = readFileSync(new URL("../src/app/actions/feedback.ts", import.m
 
 /** Every destructive or admin write mutation must be preceded by a fresh-login gate. */
 const adminWrites = [
-  "updateRole",
   "updateActive",
   "removeUser",
   "adminDeleteFile",

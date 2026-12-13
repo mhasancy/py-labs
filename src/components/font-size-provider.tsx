@@ -42,6 +42,8 @@ const FontSizeContext = createContext<FontSizeContextType | null>(null);
 interface FontSizeProviderProps {
   children: React.ReactNode;
   initialScale?: number;
+  /** Only signed-in learners keep an account copy; guests rely on the cookie and localStorage. */
+  signedIn?: boolean;
   accountPreferences?: {
     globalScale: number;
     localScales: Record<string, number>;
@@ -51,6 +53,7 @@ interface FontSizeProviderProps {
 export function FontSizeProvider({
   children,
   initialScale = DEFAULT_FONT_SCALE,
+  signedIn = false,
   accountPreferences,
 }: FontSizeProviderProps) {
   const pathname = usePathname() || "/";
@@ -121,7 +124,6 @@ export function FontSizeProvider({
   // 3. Persist to localStorage and server account
   const persist = useCallback(
     (newGlobal: number, newLocals: Record<string, number>, newScope: "global" | "local") => {
-      const active = newLocals[pathname] ?? newGlobal;
       try {
         localStorage.setItem(
           FONT_SCALE_STORAGE_KEY,
@@ -135,15 +137,17 @@ export function FontSizeProvider({
         // localStorage not available
       }
 
+      // The scale cookie is written by the effect above, so a guest's click
+      // needs no request at all.
+      if (!signedIn) return;
       startTransition(async () => {
         await saveFontPreferencesAction({
           globalScale: newGlobal,
           localScales: newLocals,
-          activeScale: active,
         });
       });
     },
-    [pathname],
+    [signedIn],
   );
 
   // In "All Pages" mode: increase global AND remove the current page's local override
