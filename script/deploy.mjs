@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { parsePendingMigrations, planMigrations } from "./deploy-migrations.mjs";
+import { runTool } from "./run-tool.mjs";
 const target = process.argv[2] ?? "staging";
 if (!["staging", "production"].includes(target)) throw new Error("Use staging or production");
 const root = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
@@ -11,23 +11,20 @@ const deployEnv = {
   CLOUDFLARE_ENV: target === "production" ? "" : target,
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? config.vars.NEXT_PUBLIC_APP_URL,
   NEXT_PUBLIC_PYTHON_RUNNER_URL: process.env.NEXT_PUBLIC_PYTHON_RUNNER_URL ?? config.vars.NEXT_PUBLIC_PYTHON_RUNNER_URL,
+  // Redocly CLI ships weekly; its "new version" box in docs:validate is not a deploy result.
+  REDOCLY_SUPPRESS_UPDATE_NOTICE: "true",
 };
-function attempt(command, args) {
-  const result = process.platform === "win32"
-    ? spawnSync(`${command} ${args.map((a) => (a.includes(" ") || a === "" ? `"${a}"` : a)).join(" ")}`, {
-        stdio: "inherit",
-        env: deployEnv,
-        shell: true,
-      })
-    : spawnSync(command, args, { stdio: "inherit", env: deployEnv });
-  return result.status ?? 1;
+// runTool starts pnpm and git without `shell: true` on Windows too, so Node
+// prints no DEP0190 warning and arguments such as `--env ""` reach the tool intact.
+function attempt(command, args, env = deployEnv) {
+  return runTool(command, args, { stdio: "inherit", env }).status ?? 1;
 }
-function run(command, args) {
-  const status = attempt(command, args);
+function run(command, args, env) {
+  const status = attempt(command, args, env);
   if (status !== 0) process.exit(status);
 }
 function output(command, args) {
-  const result = spawnSync(command, args, { encoding: "utf8", env: deployEnv, shell: process.platform === "win32" });
+  const result = runTool(command, args, { encoding: "utf8", env: deployEnv });
   if (result.status !== 0) { process.stderr.write(result.stderr ?? ""); process.exit(result.status ?? 1); }
   return `${result.stdout ?? ""}${result.stderr ?? ""}`;
 }
@@ -70,7 +67,11 @@ for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check"
   run("pnpm", Array.isArray(task) ? task : [task]);
 }
 if (plan.phase === "before-deploy") applyMigrations();
-run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", "--env", target === "production" ? "" : target]);
+// OpenNext starts wrangler with `shell: true` and an argument list (it escapes
+// the arguments itself), which makes Node print DEP0190 on every deploy. Hide
+// only that warning, only for this step; our own scripts no longer trigger it.
+const openNextEnv = { ...deployEnv, NODE_OPTIONS: [deployEnv.NODE_OPTIONS, "--disable-warning=DEP0190"].filter(Boolean).join(" ") };
+run("pnpm", ["exec", "opennextjs-cloudflare", "deploy", "--env", target === "production" ? "" : target], openNextEnv);
 if (plan.phase === "after-deploy") {
   // The drop is irreversible: archive the tables as they are now, then apply.
   // backups/ is gitignored; move the file to access-controlled storage.

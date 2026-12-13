@@ -14,6 +14,26 @@ Run on `claude/pylabs-edge-page-cache` in a cloud container (Node 22). Nothing w
 | `pnpm build:cf`, then `pnpm test:worker` | Pass |
 | Built Worker in Miniflare, two instances sharing one persisted cache, `NEXT_PUBLIC_APP_URL=https://pylabs.mahadi.net` | First instance: `miss` then `hit` for `/guide`, `/search?q=dictionary`, `/signin?next=%2Fcourses`, `/flashcards`. Second instance with empty memory: `edge` for all four, served before Next started. `/signin?error=1` and a session cookie: no header (rendered). New version id: `miss`. Every response carried its nonce in the body and `private, no-store`. |
 
+## 2026-12-13 Deploy warnings cleared (local)
+
+Run on `claude/pylabs-deploy-warnings` in a Linux cloud container with Node 24.22.3 and pnpm 12.29.0 (via corepack). These are the checks `pnpm deploy:cf:staging` runs before it deploys, with `CLOUDFLARE_ENV=staging` for the build. Nothing was deployed. Windows was not available, so the Windows branch of `script/run-tool.mjs` is covered by `tests/run-tool.test.ts` only.
+
+| Command | Result |
+| --- | --- |
+| `pnpm cf:types:check` (after `pnpm cf:types` for wrangler 4.173.1) | Pass |
+| `pnpm typecheck` | Pass |
+| `pnpm lint` | Pass, 0 warnings |
+| `pnpm test:coverage:check` | 205 files, 1972 tests pass; coverage gate passed |
+| `pnpm docs:validate` | Valid, 0 warnings, 1 problem explicitly ignored (`.redocly.lint-ignore.yaml`) |
+| `pnpm audit` (all severities) and `pnpm audit:deps` | No known vulnerabilities |
+| `pnpm verify` | Pass |
+| `pnpm build:cf` | Pass; no Cache-Control warning; the middleware deprecation notice remains by design |
+| `.open-next/assets/_headers` | `/_next/static/*` still sends `Cache-Control: public, max-age=31536000, immutable` |
+| `pnpm verify:bundle`, `pnpm analyze:bundle`, `pnpm test:worker` | Pass |
+| `pnpm test:security` | 33 files, 572 tests pass |
+| `pnpm test:integration` | 21 files, 227 tests pass |
+| `pnpm scan:secrets` | Not run: the pinned scanner is not installed in this container |
+
 ## 2026-12-12 Guide covers every feature (local, partial)
 
 Run on `claude/pylabs-guide` in a cloud container without the project's packages installed, so the Vitest suite, lint and the full typecheck were not run here; they run in CI on the pull request. No browser was run, so the guide is not checked in either theme or on a phone by this run.
