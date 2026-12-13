@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vite-plus/test";
 import {
   GUEST_EDGE_TTL_SECONDS,
+  GUEST_PRERENDER_FORMAT,
   GuestPageStore,
+  assetBuiltTier,
   fromSharedResponse,
   guestCacheEnabled,
   guestCacheKey,
@@ -10,13 +12,18 @@ import {
   isGuestCachePath,
   isStorableResponse,
   nonceFromPolicy,
+  parsePrerendered,
+  prerenderAssetPath,
+  prerenderPathForKey,
   responseFromStored,
   serveGuestPage,
   sharedCacheRequest,
   toSharedResponse,
   toStoredPage,
+  type BuiltTier,
   type SharedPageCache,
 } from "@/lib/guest-html-cache";
+import { homeNeedsLiveRender, pageFile, prerenderFileName, sitemapPaths } from "../script/prerender-guest-pages.mjs";
 
 const ORIGIN = "https://pylabs-staging.example.workers.dev";
 const NONCE = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldY";
@@ -249,5 +256,102 @@ describe("the shared cache tier", () => {
     await serveGuestPage(page("/courses", { cookie: "__Host-MahadiLabs_session=abc" }), new GuestPageStore(), render, p => pending.push(p), 0, { cache, version: "v1" });
     await Promise.all(pending);
     expect(cache.entries.size).toBe(0);
+  });
+});
+
+describe("pages built at deploy", () => {
+  const year = new Date(5000).getUTCFullYear();
+  const file = (body = `<html><script nonce="${NONCE}">a</script></html>`, meta: Partial<{ nonce: string; year: number; headers: Array<[string, string]> }> = {}) =>
+    pageFile({ nonce: NONCE, year, headers: [["content-type", "text/html; charset=utf-8"], ["content-security-policy", POLICY], ["x-request-id", "built"]], ...meta }, body);
+  const builtFrom = (files: Record<string, string>, origin = ORIGIN): BuiltTier & { calls: string[] } => {
+    const calls: string[] = [];
+    return { appOrigin: origin, calls, load: async path => { calls.push(path); return files[path] ?? null; } };
+  };
+
+  it("names a page's file the same way in the deploy script and the Worker, inside one folder", async () => {
+    for (const path of ["/guide", "/courses/python-basics", "/../secrets", "/"]) {
+      const assetPath = await prerenderAssetPath(path);
+      expect(assetPath).toBe(`/__guest-prerender/${prerenderFileName(path)}`);
+      expect(assetPath).toMatch(/^\/__guest-prerender\/[0-9a-f]{40}\.page\.gz$/);
+    }
+  });
+  it("only answers the app's own origin, with no query and the default look", () => {
+    const suffix = "|t=dark|m=on|s=1.00";
+    expect(prerenderPathForKey(`${ORIGIN}/guide${suffix}`, ORIGIN)).toBe("/guide");
+    expect(prerenderPathForKey(`${ORIGIN}/guide|t=light|m=on|s=1.00`, ORIGIN)).toBeNull();
+    expect(prerenderPathForKey(`${ORIGIN}/guide|t=dark|m=on|s=1.10`, ORIGIN)).toBeNull();
+    expect(prerenderPathForKey(`${ORIGIN}/search?q=list${suffix}`, ORIGIN)).toBeNull();
+    expect(prerenderPathForKey(`https://mahadi.net/guide${suffix}`, ORIGIN)).toBeNull();
+  });
+  it("reads back only a file in this format, from this year, whose nonce matches its policy and body", () => {
+    const stored = parsePrerendered(file(), 5000);
+    expect(stored?.nonce).toBe(NONCE);
+    expect(stored?.headers.map(([name]) => name)).not.toContain("x-request-id");
+    expect(parsePrerendered(file(undefined, { year: year - 1 }), 5000)).toBeNull();
+    expect(parsePrerendered(file("<html>no nonce here</html>"), 5000)).toBeNull();
+    expect(parsePrerendered(file(undefined, { nonce: "T1RIRVJOT05DRU9USEVSTk9OQ0U=" }), 5000)).toBeNull();
+    expect(parsePrerendered(file().replace(`"format":${GUEST_PRERENDER_FORMAT}`, `"format":99`), 5000)).toBeNull();
+    expect(parsePrerendered("not json\n<html></html>", 5000)).toBeNull();
+    expect(parsePrerendered("", 5000)).toBeNull();
+  });
+  it("serves a built page with a fresh nonce and no render, then from memory", async () => {
+    const built = builtFrom({ "/guide": file() });
+    const render = vi.fn(async () => rendered());
+    const store = new GuestPageStore();
+    const first = await serveGuestPage(page("/guide"), store, render, () => undefined, 5000, undefined, built);
+    expect(first.headers.get("x-guest-cache")).toBe("build");
+    expect(first.headers.get("cache-control")).toContain("no-store");
+    const body = await first.text();
+    const nonce = nonceFromPolicy(first.headers.get("content-security-policy"));
+    expect(nonce).not.toBe(NONCE);
+    expect(body).toContain(`nonce="${nonce}"`);
+    const second = await serveGuestPage(page("/guide"), store, render, () => undefined, 6000, undefined, built);
+    expect(second.headers.get("x-guest-cache")).toBe("hit");
+    expect(render).not.toHaveBeenCalled();
+    expect(built.calls).toEqual(["/guide"]);
+  });
+  it("renders as before when there is no built copy, it fails, or the visitor's request is not the default page", async () => {
+    const render = vi.fn(async () => rendered());
+    const broken: BuiltTier = { appOrigin: ORIGIN, load: async () => { throw new Error("assets down"); } };
+    const missing = await serveGuestPage(page("/courses"), new GuestPageStore(), render, () => undefined, 5000, undefined, builtFrom({}));
+    expect(missing.headers.get("x-guest-cache")).toBe("miss");
+    const failed = await serveGuestPage(page("/courses"), new GuestPageStore(), render, () => undefined, 5000, undefined, broken);
+    expect(failed.headers.get("x-guest-cache")).toBe("miss");
+    const built = builtFrom({ "/guide": file() });
+    const light = await serveGuestPage(page("/guide", { cookie: "MahadiLabs_theme=light" }), new GuestPageStore(), render, () => undefined, 5000, undefined, built);
+    expect(light.headers.get("x-guest-cache")).toBe("miss");
+    const signedIn = await serveGuestPage(page("/guide", { cookie: "__Host-MahadiLabs_session=abc" }), new GuestPageStore(), render, () => undefined, 5000, undefined, built);
+    expect(signedIn.headers.get("x-guest-cache")).toBeNull();
+    expect(built.calls).toEqual([]);
+  });
+  it("unzips a file from the static assets and treats a missing one as none", async () => {
+    const { gzipSync } = await import("node:zlib");
+    const assets = { fetch: vi.fn(async (request: Request) => {
+      const name = new URL(request.url).pathname;
+      return name === (await prerenderAssetPath("/guide")) ? new Response(gzipSync(file())) : new Response("Not found", { status: 404 });
+    }) };
+    const tier = assetBuiltTier(assets, `${ORIGIN}/`);
+    expect(tier.appOrigin).toBe(ORIGIN);
+    expect(await tier.load("/guide")).toBe(file());
+    expect(await tier.load("/other")).toBeNull();
+  });
+  it("is built by every deploy and hidden from direct requests", () => {
+    const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
+    expect(config.assets.run_worker_first).toEqual(["/__guest-prerender/*"]);
+    expect(config.assets.html_handling).toBe("none");
+    expect(config.env.staging.assets).toBeUndefined();
+    const worker = readFileSync("custom-worker.mjs", "utf8");
+    expect(worker).toContain("startsWith(GUEST_PRERENDER_PREFIX)");
+    expect(worker).toContain("assetBuiltTier(env.ASSETS, env.NEXT_PUBLIC_APP_URL)");
+    const deploy = readFileSync("script/deploy.mjs", "utf8");
+    expect(deploy.indexOf("script/prerender-guest-pages.mjs")).toBeGreaterThan(deploy.indexOf('"test:worker"'));
+    expect(deploy.indexOf("script/prerender-guest-pages.mjs")).toBeLessThan(deploy.indexOf("applyMigrations();\n"));
+  });
+  it("keeps the home page live while its weekly count reads the database, and builds only the app's own sitemap paths", () => {
+    expect(homeNeedsLiveRender({ HOME_WEEKLY_COUNT_MIN: "500" })).toBe(true);
+    expect(homeNeedsLiveRender({ HOME_WEEKLY_COUNT_MIN: "" })).toBe(false);
+    expect(homeNeedsLiveRender({})).toBe(false);
+    const xml = `<urlset><url><loc>${ORIGIN}/</loc></url><url><loc> ${ORIGIN}/guide </loc></url><url><loc>${ORIGIN}/guide</loc></url><url><loc>${ORIGIN}/search?q=a</loc></url><url><loc>https://elsewhere.example/x</loc></url></urlset>`;
+    expect(sitemapPaths(xml, ORIGIN)).toEqual(["/", "/guide"]);
   });
 });

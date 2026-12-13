@@ -17,6 +17,14 @@
  * points at an older build's scripts. The Cache API does nothing on
  * *.workers.dev, so staging there still runs on memory alone.
  *
+ * A third tier, built pages (added 2026-12-13): the deploy renders every
+ * public page in the sitemap once on the deploying computer and ships each
+ * one as a static asset under /__guest-prerender/. A signed-out visitor with
+ * default settings then gets that copy with a fresh nonce, so even the first
+ * visit after a deploy, in any data centre, skips the Next render. The copy
+ * belongs to the same deploy as the code, so it never points at another
+ * build's scripts. Visitors cannot fetch the files themselves.
+ *
  * Import-safe from custom-worker.mjs: no "server-only", no Next imports.
  */
 import { clampFontScale, DEFAULT_FONT_SCALE } from "./font-size";
@@ -181,7 +189,7 @@ export function freshNonce(): string {
 }
 
 /** A response built from a stored copy, with a new nonce everywhere the old one stood. */
-export function responseFromStored(page: StoredPage, nonce = freshNonce(), requestId = crypto.randomUUID(), tier: "hit" | "edge" = "hit"): Response {
+export function responseFromStored(page: StoredPage, nonce = freshNonce(), requestId = crypto.randomUUID(), tier: "hit" | "edge" | "build" = "hit"): Response {
   const headers = new Headers();
   for (const [name, value] of page.headers) headers.set(name, value.split(page.nonce).join(nonce));
   headers.set("cache-control", "private, no-store");
@@ -267,8 +275,100 @@ async function readShared(shared: SharedTier, key: string, now: number): Promise
   }
 }
 
+/** Where the built pages live among the static assets. The Worker runs first on this path and answers 404 to visitors. */
+export const GUEST_PRERENDER_PREFIX = "/__guest-prerender/";
+/** Format of a built page file: gzip of one JSON line of metadata, then the HTML. */
+export const GUEST_PRERENDER_FORMAT = 1;
+
+/** The asset path of a page's built copy: a hash of the path, so no path can reach outside the folder. Same as script/prerender-guest-pages.mjs. */
+export async function prerenderAssetPath(pathname: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pathname)));
+  const hex = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+  return `${GUEST_PRERENDER_PREFIX}${hex.slice(0, 40)}.page.gz`;
+}
+
 /**
- * Serve from memory, then from the shared cache, or render and keep the result
+ * The path whose built copy may answer this key, or null. Only the app's own
+ * origin, no query string, and the default theme, motion and text size: a
+ * built page is rendered once, with no cookies.
+ */
+export function prerenderPathForKey(key: string, appOrigin: string): string | null {
+  const suffix = `|t=dark|m=on|s=${DEFAULT_FONT_SCALE.toFixed(2)}`;
+  if (!key.startsWith(appOrigin) || !key.endsWith(suffix)) return null;
+  const pathname = key.slice(appOrigin.length, key.length - suffix.length);
+  if (!pathname.startsWith("/") || pathname.includes("?") || pathname.includes("|")) return null;
+  return pathname;
+}
+
+/**
+ * A built page file read back, or null unless it is in this format, from this
+ * UTC year (the footer prints the year), and carries its nonce in the body and
+ * in its own policy.
+ */
+export function parsePrerendered(text: string, now: number, ttlMs = GUEST_CACHE_TTL_MS): StoredPage | null {
+  const end = text.indexOf("\n");
+  if (end < 1) return null;
+  let meta: { format?: unknown; nonce?: unknown; year?: unknown; headers?: unknown };
+  try {
+    meta = JSON.parse(text.slice(0, end));
+  } catch {
+    return null;
+  }
+  if (meta.format !== GUEST_PRERENDER_FORMAT || typeof meta.nonce !== "string" || meta.nonce.length < 16) return null;
+  if (meta.year !== new Date(now).getUTCFullYear() || !Array.isArray(meta.headers)) return null;
+  const headers = new Headers();
+  for (const pair of meta.headers) {
+    if (!Array.isArray(pair) || typeof pair[0] !== "string" || typeof pair[1] !== "string") return null;
+    if (KEPT_HEADERS.has(pair[0].toLowerCase())) headers.append(pair[0], pair[1]);
+  }
+  if (nonceFromPolicy(headers.get("content-security-policy")) !== meta.nonce) return null;
+  const body = text.slice(end + 1);
+  if (!body.includes(meta.nonce)) return null;
+  const kept: Array<[string, string]> = [];
+  headers.forEach((value, name) => kept.push([name, value]));
+  return { body, headers: kept, nonce: meta.nonce, expires: now + ttlMs };
+}
+
+/** The part of the static assets binding this module uses (env.ASSETS in the Worker). */
+export interface AssetFetcher {
+  fetch(request: Request): Promise<Response>;
+}
+
+/** The built-pages tier: the app's own origin and a way to read a built page's file. */
+export interface BuiltTier {
+  appOrigin: string;
+  load(pathname: string): Promise<string | null>;
+}
+
+/** Reads and unzips a built page's file from the static assets, or null when the deploy has none for it. */
+export function assetBuiltTier(assets: AssetFetcher, appUrl: string): BuiltTier {
+  const appOrigin = new URL(appUrl).origin;
+  return {
+    appOrigin,
+    async load(pathname) {
+      const response = await assets.fetch(new Request(new URL(await prerenderAssetPath(pathname), appOrigin)));
+      if (!response.ok || !response.body) {
+        await response.body?.cancel();
+        return null;
+      }
+      return await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text();
+    },
+  };
+}
+
+async function readBuilt(built: BuiltTier, key: string, now: number): Promise<StoredPage | null> {
+  const pathname = prerenderPathForKey(key, built.appOrigin);
+  if (!pathname) return null;
+  try {
+    const text = await built.load(pathname);
+    return text ? parsePrerendered(text, now) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Serve from memory, then from the built pages, then from the shared cache, or render and keep the result
  * in both in the background. The visitor on a miss gets the render as it
  * streams; a second branch of the body is read for the stores, so the miss is
  * not slowed. Without a shared tier (local runs, a missing version id) this is
@@ -281,11 +381,19 @@ export async function serveGuestPage(
   waitUntil: (promise: Promise<unknown>) => void,
   now = Date.now(),
   shared?: SharedTier,
+  built?: BuiltTier,
 ): Promise<Response> {
   const key = guestCacheKey(request);
   if (!key) return await render();
   const stored = store.get(key, now);
   if (stored) return responseFromStored(stored);
+  if (built) {
+    const fromBuild = await readBuilt(built, key, now);
+    if (fromBuild) {
+      if (fromBuild.body.length <= GUEST_CACHE_MAX_BYTES) store.set(key, fromBuild);
+      return responseFromStored(fromBuild, undefined, undefined, "build");
+    }
+  }
   if (shared) {
     const fromEdge = await readShared(shared, key, now);
     if (fromEdge) {
