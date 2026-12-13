@@ -123,7 +123,8 @@ export default async function LessonPage({ params }: { params: Params }) {
       <article>
         <JsonLd data={structured} />
         <NoteScope noteKey={lesson.id} label={lesson.title} />
-        {user ? null : <StaleSession />}
+        {/* A content-only lesson never reads the session, so a missing user there says nothing about the header. */}
+        {user || contentOnly ? null : <StaleSession />}
         <OfflineReading />
         <Crumbs
           items={[

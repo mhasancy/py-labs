@@ -4,7 +4,7 @@
  * free-plan 10 ms budget. Real surfaces (/api/{auth/google,certificate/verify,
  * curriculum,files,health,internal/maintenance,telemetry}, /.well-known/security.txt,
  * /files, etc.) are never matched. /manifest.webmanifest is the web app
- * manifest (WI-13 step 1) and passes. /sw.js is the offline-reading service worker
+ * manifest (WI-13 step 1, a static file in public/) and passes. /sw.js is the offline-reading service worker
  * (WI-13 step 2), served from static assets before the Worker runs, and passes;
  * /service-worker.js and /ngsw.json stay blocked because PyLabs serves neither.
  */

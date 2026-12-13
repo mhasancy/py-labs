@@ -50,6 +50,8 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: "PyLabs",
+  // A static file in public/ (WI-13 step 1), served without running the Worker.
+  manifest: "/manifest.webmanifest",
   keywords: [
     "Python",
     "Learn Python",

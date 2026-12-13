@@ -137,6 +137,33 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "noteKey", "label")).toMatchObject({ noteKey: "variables-constants" });
     });
 
+    it("never asks a signed-in learner's browser to reload on a content-only lesson", async () => {
+      const { StaleSession } = await import("@/components/stale-session");
+      const { QUIZ_COMPLETED_LESSONS } = await import("@/lib/lesson-completion");
+      const { default: LessonPage } = await import("@/app/courses/[course]/[module]/[lesson]/page");
+      const hasStaleSession = (node: unknown, seen = new Set<unknown>()): boolean => {
+        if (node === null || typeof node !== "object" || seen.has(node)) return false;
+        seen.add(node);
+        if (Array.isArray(node)) return node.some((item) => hasStaleSession(item, seen));
+        const record = node as { type?: unknown; props?: Record<string, unknown> };
+        if (record.type === StaleSession) return true;
+        return Object.values(record.props ?? {}).some((value) => hasStaleSession(value, seen));
+      };
+      const page = async (id: string) => LessonPage({ params: Promise.resolve(await lessonSegments(id)) });
+      expect(QUIZ_COMPLETED_LESSONS.size).toBeGreaterThan(0);
+      for (const id of QUIZ_COMPLETED_LESSONS) {
+        await asUser(1);
+        expect(hasStaleSession(await page(id))).toBe(false);
+        asGuest();
+        expect(hasStaleSession(await page(id))).toBe(false);
+      }
+      // An ordinary lesson still renders it for a guest, and not for a learner.
+      asGuest();
+      expect(hasStaleSession(await page("variables-constants"))).toBe(true);
+      await asUser(1);
+      expect(hasStaleSession(await page("variables-constants"))).toBe(false);
+    });
+
     it("lists the module's lessons at the end and, on phones, behind a button at the top", async () => {
       const { getLesson } = await import("@/content");
       const { pathForLesson } = await import("@/lib/routes");
