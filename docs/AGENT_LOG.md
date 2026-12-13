@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-13: Stop the lesson page reload loop and serve the manifest as a file
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/fix-lesson-reload-loop`
+- **Goal:** After the production deploy the owner saw error 1102 and pages reloading by themselves while signed in, mostly on "Your First Python Program". He asked for the cause and a fix.
+- **Task list:** (1) find the cause in Workers logs and code: done, the content-only lesson renders `StaleSession` for signed-in learners, which reloads forever. (2) skip `StaleSession` on content-only lessons: done. (3) let `StaleSession` reload the same page at most once a minute, so no page can loop: done. (4) serve `/manifest.webmanifest` from `public/` so every full page load stops running Worker code for it (15 ms CPU p50 in the logs): done. (5) tests and checks: done.
+- **Files changed:** `src/app/courses/[course]/[module]/[lesson]/page.tsx`, `src/components/stale-session.tsx`, `public/manifest.webmanifest` (new), `src/app/manifest.ts` (removed), `src/app/layout.tsx` (`metadata.manifest`), `public/_headers`, `src/lib/scanner-paths.ts` (comment), `tests/stale-session.test.tsx` (new), `tests/page-smoke.test.tsx`, `tests/web-manifest.test.ts`, `tests/theme-tokens.test.ts`.
+- **Rationale:** Content-only lessons (`QUIZ_COMPLETED_LESSONS`, today only `first-program`) skip `currentUser()` on purpose, so `user` is always null there; the page then rendered `StaleSession`, which saw the signed-in header and reloaded, and the reloaded page did the same. Each reload is a full render of about 100 ms CPU, which trips error 1102 on the Free plan. The guard in `StaleSession` keeps its one useful reload for a really expired session and makes any future disagreement harmless. A static manifest is served by the assets layer without the Worker.
+- **Risks:** With session storage blocked, `StaleSession` no longer reloads, so a learner whose session expired mid-visit may see a signed-in header on one page until the next full load. The manifest no longer comes from Next metadata routes, so a change to it is a JSON edit in `public/`.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-13 Lesson reload loop](TESTING_EVIDENCE.md#2026-12-13-lesson-reload-loop-and-static-manifest-local).
+
 ## 2026-12-13: Search and AI answer fixes (SEO, AEO, GEO, AIO)
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs SEO/AEO/GEO/AIO check thread, branch `claude/seo-aeo-geo-aio-fixes`

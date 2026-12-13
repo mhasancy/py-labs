@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import { existsSync, readFileSync } from "node:fs";
-import manifest from "@/app/manifest";
+
+type Manifest = { name: string; short_name: string; start_url: string; scope: string; display: string; background_color: string; theme_color: string; icons?: { src: string; sizes: string; type: string }[] };
 
 describe("web app manifest (WI-13 step 1)", () => {
-  const value = manifest();
+  const value = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8")) as Manifest;
+  it("is a static file the Worker never renders, linked from the root layout", () => {
+    expect(existsSync("src/app/manifest.ts")).toBe(false);
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toContain('manifest: "/manifest.webmanifest"');
+  });
   it("installs as PyLabs, full screen at the home page", () => {
     expect(value).toMatchObject({ name: "PyLabs", short_name: "PyLabs", start_url: "/", scope: "/", display: "standalone" });
     expect(value.icons?.[0]).toMatchObject({ src: "/icon.svg", type: "image/svg+xml" });
