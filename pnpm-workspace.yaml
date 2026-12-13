@@ -4,7 +4,6 @@ allowBuilds:
   # without a C++ toolchain and the prebuild is authoritative.
   better-sqlite3: false
   esbuild: true
-  unrs-resolver: true
   workerd: true
 
 minimumReleaseAgeExclude:
@@ -26,8 +25,6 @@ overrides:
   sharp@<0.35.5: "0.35.5"
   proxy-addr@<2.0.8: "2.0.8"
   source-map-js@<1.2.2: "1.2.2"
-  brace-expansion@<1.1.20: "1.1.21"
-  brace-expansion@>=2.0.0 <2.1.6: "2.1.7"
   brace-expansion@>=4.0.0 <5.0.11: "5.0.12"
   # Audit 2026-11-06 (high): fixed releases exist; force them for transitive consumers.
   body-parser@>=2.0.0 <2.4.0: "2.4.0"
@@ -44,13 +41,26 @@ overrides:
   # path confusion GHSA-hrr3-gc8f-f4qj, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr,
   # GHSA-xhq7-xmqj-769h, GHSA-333x-w4r6-6crp (via @cyclonedx/cyclonedx-library > ajv).
   fast-uri@>=3.0.0 <3.1.9: "3.1.9"
+  # Audit 2026-12-13 (moderate/low, build tooling only): glob GHSA-3g3m-2fjr-6pw4,
+  # GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g and minimatch GHSA-g3hv-75wg-m249,
+  # GHSA-c859-jr93-m5j4 (via @opennextjs/cloudflare, whose 1.21.0 moved to glob 14 too);
+  # minimatch GHSA-3924-r96c-gp9w (via lighthouse > @sentry, and shadcn > ts-morph, whose
+  # newest @ts-morph/common uses minimatch 11 too); terser
+  # GHSA-6jpm-p5cq-9q44 (via @opennextjs/aws > @node-minify/terser).
+  glob@>=13.0.0 <14.0.6: "14.0.9"
+  minimatch@>=10.0.0 <11.0.10: "11.0.12"
+  terser@>=5.0.0 <5.51.3: "5.51.4"
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
+  # Vite+ ships its own vite/vitest builds; let every plugin accept them as peers
+  # (replaces the deprecated peerDependencyRules allowAny/allowedVersions).
+  'vite:peer': '*'
+  'vitest:peer': '*'
 
 patchedDependencies:
   '@opennextjs/cloudflare@1.20.17': patches/@opennextjs__cloudflare@1.20.17.patch
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     # braces <=3.0.3 ReDoS-style stack exhaustion: no patched release exists. Reached only via
     # eslint-config-next > fast-glob > micromatch (lint-time), never bundled into the Worker.
     # Accepted by owner 2026-10-03; remove when braces publishes a fix.
@@ -62,10 +72,3 @@ catalog:
   vitest: 5.1.0
   vite-plus: 1.7.0
   '@vitest/coverage-v8': 5.1.0
-peerDependencyRules:
-  allowAny:
-    - vite
-    - vitest
-  allowedVersions:
-    vite: '*'
-    vitest: '*'
