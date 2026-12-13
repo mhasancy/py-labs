@@ -130,6 +130,54 @@ export function parseCookieHeader(header: string | null): Array<[string, string]
  * cookie above all) all return null.
  */
 export function guestCacheKey(request: Request): string | null {
+  const found = cacheKeyFor(request, false);
+  return found && !found.signedIn ? found.key : null;
+}
+
+/**
+ * Signed-in shell (added 2026-12-13 after the CPU limit errors, see
+ * docs/PUBLIC_PAGE_CACHING.md): reading pages whose text is the same for
+ * everyone. A signed-in learner gets the stored signed-out copy of the page
+ * at once, with a short-lived pylabs_shell cookie, and the browser then asks
+ * Next for the page's signed-in data with one client refresh (src/components/
+ * signed-in-shell.tsx). That refresh renders no HTML, so the CPU of a signed-in
+ * visit drops to the cheap client-navigation cost. Only these paths: their
+ * signed-in parts are the header, progress ticks and the completion button.
+ * Home, labs, quizzes, the playground and every account page keep rendering
+ * in full, because their signed-in content differs more.
+ */
+export const SIGNED_IN_SHELL_PREFIXES = [
+  "/about",
+  "/courses",
+  "/cheatsheets",
+  "/reference",
+  "/guide",
+  "/privacy",
+  "/terms",
+  "/interview-questions",
+] as const;
+
+/** The production and development names of the sign-in cookie (src/lib/session-cookie.ts). */
+const SESSION_COOKIES = new Set(["__Host-MahadiLabs_session", "MahadiLabs_session"]);
+/** Set by the Worker on a shell response; the browser deletes it when it starts the refresh. */
+export const SHELL_COOKIE = "pylabs_shell";
+/** Cookies that ride along with a session and say nothing about the page. */
+const SESSION_SIDE_COOKIES = new Set(["pylabs_session_renewed", SHELL_COOKIE]);
+/** How long the shell cookie lives: long enough for a slow page to start its scripts. */
+export const SHELL_COOKIE_MAX_AGE_SECONDS = 60;
+
+export function isSignedInShellPath(pathname: string): boolean {
+  return SIGNED_IN_SHELL_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+/** The signed-out page's key for a signed-in request to a shell path, or null. */
+export function signedInShellKey(request: Request): string | null {
+  const found = cacheKeyFor(request, true);
+  if (!found?.signedIn) return null;
+  return isSignedInShellPath(new URL(request.url).pathname) ? found.key : null;
+}
+
+function cacheKeyFor(request: Request, allowSession: boolean): { key: string; signedIn: boolean } | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
   if (!isGuestCachePath(url.pathname)) return null;
@@ -142,14 +190,20 @@ export function guestCacheKey(request: Request): string | null {
   let theme = "dark";
   let motion = "on";
   let scale = DEFAULT_FONT_SCALE;
+  let signedIn = false;
   for (const [name, value] of parseCookieHeader(request.headers.get("cookie"))) {
     if (IGNORED_COOKIES.has(name)) continue;
+    if (allowSession && SESSION_COOKIES.has(name) && value) {
+      signedIn = true;
+      continue;
+    }
+    if (allowSession && SESSION_SIDE_COOKIES.has(name)) continue;
     if (!RENDER_COOKIES.has(name)) return null;
     if (name === "MahadiLabs_theme") theme = value === "light" ? "light" : "dark";
     else if (name === "pylabs_motion") motion = value === "off" ? "off" : "on";
     else scale = clampFontScale(Number.parseFloat(value));
   }
-  return `${url.origin}${url.pathname}${query}|t=${theme}|m=${motion}|s=${scale.toFixed(2)}`;
+  return { key: `${url.origin}${url.pathname}${query}|t=${theme}|m=${motion}|s=${scale.toFixed(2)}`, signedIn };
 }
 
 export interface StoredPage {
@@ -189,7 +243,7 @@ export function freshNonce(): string {
 }
 
 /** A response built from a stored copy, with a new nonce everywhere the old one stood. */
-export function responseFromStored(page: StoredPage, nonce = freshNonce(), requestId = crypto.randomUUID(), tier: "hit" | "edge" | "build" = "hit"): Response {
+export function responseFromStored(page: StoredPage, nonce = freshNonce(), requestId = crypto.randomUUID(), tier: "hit" | "edge" | "build" | "shell" = "hit"): Response {
   const headers = new Headers();
   for (const [name, value] of page.headers) headers.set(name, value.split(page.nonce).join(nonce));
   headers.set("cache-control", "private, no-store");
@@ -384,7 +438,13 @@ export async function serveGuestPage(
   built?: BuiltTier,
 ): Promise<Response> {
   const key = guestCacheKey(request);
-  if (!key) return await render();
+  if (!key) {
+    const shellKey = signedInShellKey(request);
+    if (!shellKey) return await render();
+    // Only an already stored signed-out copy: a miss renders the signed-in page in full and keeps nothing.
+    const page = await storedPage(store, shellKey, now, shared, built);
+    return page ? shellResponse(page) : await render();
+  }
   const stored = store.get(key, now);
   if (stored) return responseFromStored(stored);
   if (built) {
@@ -414,4 +474,32 @@ export async function serveGuestPage(
   const out = new Response(forVisitor, { status: response.status, statusText: response.statusText, headers });
   out.headers.set("x-guest-cache", "miss");
   return out;
+}
+
+/** The stored signed-out copy of a page from memory, the build or the shared cache, without rendering. */
+async function storedPage(store: GuestPageStore, key: string, now: number, shared?: SharedTier, built?: BuiltTier): Promise<StoredPage | null> {
+  const stored = store.get(key, now);
+  if (stored) return stored;
+  if (built) {
+    const fromBuild = await readBuilt(built, key, now);
+    if (fromBuild) {
+      if (fromBuild.body.length <= GUEST_CACHE_MAX_BYTES) store.set(key, fromBuild);
+      return fromBuild;
+    }
+  }
+  if (shared) {
+    const fromEdge = await readShared(shared, key, now);
+    if (fromEdge) {
+      store.set(key, fromEdge);
+      return fromEdge;
+    }
+  }
+  return null;
+}
+
+/** A signed-out copy for a signed-in learner, marked so the browser fetches the signed-in parts once. */
+export function shellResponse(page: StoredPage, nonce?: string, requestId?: string): Response {
+  const response = responseFromStored(page, nonce, requestId, "shell");
+  response.headers.append("set-cookie", `${SHELL_COOKIE}=1; Path=/; Max-Age=${SHELL_COOKIE_MAX_AGE_SECONDS}; Secure; SameSite=Lax`);
+  return response;
 }

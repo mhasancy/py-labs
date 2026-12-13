@@ -235,6 +235,12 @@
   }
 }
 
+/* Signed-in shell (src/components/signed-in-shell.tsx): a signed-in learner served the
+   signed-out copy of a reading page never sees Sign in flash while the header refreshes. */
+html[data-shell] [data-guest-auth] {
+  visibility: hidden;
+}
+
 html[data-motion="off"] {
   scroll-behavior: auto;
   --motion-press: 0ms;

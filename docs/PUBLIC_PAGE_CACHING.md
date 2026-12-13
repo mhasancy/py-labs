@@ -84,3 +84,22 @@ Limits to know:
 - A page whose content should change without a deploy must not be on the sitemap, or must read the database (which skips it). Check this when adding a public page that shows live data.
 
 To turn the built pages off, remove the prerender step from `script/deploy.mjs` and deploy: with no files, every lookup finds nothing and the other tiers work as before.
+
+## Signed-in shell (built 2026-12-13, branch `claude/signed-in-page-shell`)
+
+Why: after the tiers above, signed-out pages cost almost no CPU, but every full page load by a signed-in learner still rendered in full: about 45 to 50 ms of CPU locally for a lesson (110 ms p50 in production logs), the same as an uncached signed-out render. Profiling showed that the learner's own data (header, progress ticks, completion button) is a small part of that cost; the page's text is most of it. A client navigation (`?_rsc`) of the same page costs 7 to 20 ms, because it renders no HTML.
+
+What it adds:
+
+- **Reading pages only.** `SIGNED_IN_SHELL_PREFIXES` in `src/lib/guest-html-cache.ts`: `/courses`, `/reference`, `/cheatsheets`, `/guide`, `/interview-questions`, `/about`, `/privacy`, `/terms`. Home, labs, quizzes, the playground, flashcards, search, sign-in pages and every account page keep rendering in full, because their signed-in content differs more.
+- **The signed-out copy, then one refresh.** A plain GET for HTML with a sign-in cookie, and otherwise only the cookies the guest key knows, looks for the stored signed-out copy (memory, built pages, shared cache, never a render). On a hit the Worker answers with a fresh nonce, `x-guest-cache: shell` and a 60-second `pylabs_shell=1` cookie. On a miss it renders the signed-in page in full as before and stores nothing.
+- **The browser fills in the learner's parts.** `src/components/signed-in-shell.tsx` (in the root layout) sees the cookie, deletes it and calls `router.refresh()`, which fetches the page's signed-in data as a client navigation and keeps scroll position and anything typed. The middleware renews the sign-in cookie on that request, as on any page request.
+- **No Sign in flash.** The layout's first inline script sets `html[data-shell]` when the cookie is there, and `globals.css` hides the header's Sign in and Create ID buttons (`[data-guest-auth]`) until the refresh lands, or 5 seconds at most.
+- **No loop.** If a refresh fails, Next loads the page again. After two shell loads of one page within 10 seconds, the browser sets `pylabs_noshell=1` for 60 seconds and reloads once; the Worker does not know that cookie, so it renders that load in full and sets no shell cookie. Without session storage the browser takes the same way out at once.
+
+Limits to know:
+
+- For a moment after the page appears, a signed-in learner sees the signed-out version of progress ticks and the lesson's completion button; they update when the refresh lands.
+- A learner whose session expired still gets the shell and one refresh, which then shows the signed-out page with the Sign in buttons.
+
+To turn it off, empty `SIGNED_IN_SHELL_PREFIXES` and deploy.
