@@ -65,3 +65,22 @@ Limits to know:
 
 To turn the shared tier off without touching the memory store, remove `version_metadata` from `wrangler.jsonc` (both environments) and deploy.
 
+
+## Built pages (built 2026-12-13, branch `claude/pylabs-prerender-guest-pages`)
+
+Why: the shared tier still renders each page once per Cloudflare location and version, and on `workers.dev` staging it does nothing, so the first guest in each place can still hit the 10 ms CPU limit. Every public page is the same for every signed-out guest with the default look until the next deploy, so the deploy can render them once instead.
+
+What it adds:
+
+- **A render at deploy time.** `script/prerender-guest-pages.mjs` runs inside `pnpm deploy:cf` (and `deploy:cf:staging`), after `pnpm test:worker` has built the Worker. It starts that Worker in Miniflare on the deploying computer with the target's own settings, an empty database and throwaway secrets, asks for every path in `/sitemap.xml` as a signed-out visitor, and keeps only clean `200` HTML pages that carry their nonce (the same rule as the live store). Each page goes to `.open-next/assets/__guest-prerender/<first 40 hex of sha256(path)>.page.gz`: gzip of one JSON line (`format`, `nonce`, `year`, `headers`) and the HTML. About 450 pages, 12.6 MB gzipped, about 16 seconds. Run it alone with `pnpm prerender:guest production` after a build.
+- **A third tier.** On a memory miss the Worker reads the page's file through the `ASSETS` binding, unzips it, swaps in a fresh nonce and answers with `x-guest-cache: build`, then keeps it in memory. Order: memory, built pages, shared cache, render. Reading a static asset costs a fraction of a millisecond of CPU, against 40 to 300 ms for a render.
+- **Default look only.** A built page answers only the app's own host (`NEXT_PUBLIC_APP_URL`), no query string, and the default theme, motion and text size. Any other cookie variant, an allowed query key, or `mahadi.net` falls through to the shared cache and render as before.
+- **Never served as a file.** `/__guest-prerender/*` runs the Worker first (`run_worker_first` in `wrangler.jsonc`), which answers `404`, so a stored page never reaches a browser without its fresh nonce. `run_worker_first` needs `html_handling: "none"`; `public/` has no HTML files, so nothing else changes.
+- **Stale-proof by deploy.** Files are rebuilt from an empty folder on every deploy and ship with that version. A file from another UTC year is ignored, since the footer prints the year; the page renders live until the next deploy.
+
+Limits to know:
+
+- **Home stays live** while `HOME_WEEKLY_COUNT_MIN` is set (production: `500`), because its weekly lesson count reads the database. Clear that setting and the home page is built too. No other built page reads the database: the 2026-12-13 run logged no database query.
+- A page whose content should change without a deploy must not be on the sitemap, or must read the database (which skips it). Check this when adding a public page that shows live data.
+
+To turn the built pages off, remove the prerender step from `script/deploy.mjs` and deploy: with no files, every lookup finds nothing and the other tiers work as before.

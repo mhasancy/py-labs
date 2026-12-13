@@ -66,6 +66,9 @@ function applyMigrations() {
 for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check", "docs:validate", "audit:deps", "verify", "build:cf", "verify:bundle", ["analyze:bundle", "--output", ".open-next/bundle-report.json"], "test:worker"]) {
   run("pnpm", Array.isArray(task) ? task : [task]);
 }
+// Public pages built once here and shipped as static assets, so visitors skip the
+// render (docs/PUBLIC_PAGE_CACHING.md, "Built pages"). Uses the bundle test:worker just made.
+run("node", ["script/prerender-guest-pages.mjs", target]);
 if (plan.phase === "before-deploy") applyMigrations();
 // OpenNext starts wrangler with `shell: true` and an argument list (it escapes
 // the arguments itself), which makes Node print DEP0190 on every deploy. Hide
