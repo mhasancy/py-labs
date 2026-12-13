@@ -16,6 +16,9 @@ Run on `claude/pylabs-deploy-warnings` in a Linux cloud container with Node 24.2
 | `pnpm build:cf` | Pass; no Cache-Control warning; the middleware deprecation notice remains by design |
 | `.open-next/assets/_headers` | `/_next/static/*` still sends `Cache-Control: public, max-age=31536000, immutable` |
 | `pnpm verify:bundle`, `pnpm analyze:bundle`, `pnpm test:worker` | Pass |
+| `pnpm test:security` | 33 files, 572 tests pass |
+| `pnpm test:integration` | 21 files, 227 tests pass |
+| `pnpm scan:secrets` | Not run: the pinned scanner is not installed in this container |
 
 ## 2026-12-12 Guide covers every feature (local, partial)
 
