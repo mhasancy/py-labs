@@ -184,9 +184,6 @@ export function QuestionPrompt({ question, id, className = "text-subtitle" }: { 
   );
 }
 
-/** Whether a question stands beside its answers on a wide screen: it shows a program, so together they are taller than a screen. */
-export const hasProgram = (question: PublicQuestion) => question.kind === "fill-blank" || question.q.includes("<pre>") || question.q.includes("\n");
-
 /** Which face a question's options take. What a program prints and lines of code are always code. */
 const codeOptions = (question: { kind: string; options: readonly string[] }) =>
   ["predict-output", "syntax", "spot-the-bug"].includes(question.kind) || optionsAreCode(question.options);

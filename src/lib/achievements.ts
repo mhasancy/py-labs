@@ -214,16 +214,6 @@ export const RETIRED_ACHIEVEMENTS: Achievement[] = [
   },
 ];
 
-/**
- * The targets of every count badge on one counter. A write that only moves
- * this counter can earn a badge only when the new value equals one of them,
- * so it can skip the full badge sync at every other value. A missed sync is
- * repaired by the next sync from any other progress write.
- */
-export function badgeTargets(key: keyof AchievementStats): number[] {
-  return ACHIEVEMENTS.flatMap((achievement) => (achievement.counter?.key === key ? [achievement.counter.target] : []));
-}
-
 export const ACHIEVEMENT_STATS: readonly (keyof AchievementStats)[] = [
   "lessonsCompleted", "exercisesPassed", "quizzesTaken", "perfectQuizzes", "modulesCompleted", "finalExamPassed",
   "streak", "xp", "reviewsCleared", "notesWritten",

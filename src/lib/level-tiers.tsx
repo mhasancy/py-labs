@@ -103,13 +103,3 @@ export function parseTierHeading(raw: string): {
   return { tier: null, cleanTitle };
 }
 
-/**
- * Strips raw emoji dots (🟢, 🟡, 🔴) from captions or code labels.
- */
-export function stripEmojiDots(text: string): string {
-  if (!text) return "";
-  return text
-    .replace(/[🟢🟡🔴\u{1F7E2}\u{1F7E1}\u{1F534}]/gu, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-}

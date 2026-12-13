@@ -46,9 +46,9 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Versioned public curriculum owns its cache contract. Authenticated
-        // HTML has per-response nonces and must never enter a shared cache.
-        source: "/:path((?!api/curriculum/|_next/static/).*)",
+        // Authenticated HTML has per-response nonces and must never enter a
+        // shared cache. Hashed build files under _next/static set their own.
+        source: "/:path((?!_next/static/).*)",
         headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
       },
       {

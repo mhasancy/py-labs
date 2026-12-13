@@ -20,7 +20,7 @@ import { MessageLoader } from "@/components/message-loader";
 import { currentUser } from "@/lib/session";
 import { FontSizeProvider } from "@/components/font-size-provider";
 import { FontSizeControl } from "@/components/font-size-control";
-import { getServerFontScale, getAccountFontPreferences } from "@/app/actions/font-size";
+import { getServerFontScale, getAccountFontPreferences } from "@/lib/font-preferences";
 import { getTheme } from "@/lib/theme";
 import { recursiveSans, jetbrainsMono, recursiveCasual, firaCode } from "./fonts";
 import { WEB_ANALYTICS_BEACON, webAnalyticsToken } from "@/lib/security-headers";
@@ -234,6 +234,7 @@ export default async function RootLayout({
         />
         <FontSizeProvider
           initialScale={initialScale}
+          signedIn={Boolean(user)}
           accountPreferences={accountPreferences}
         >
           <a

@@ -1,10 +1,9 @@
 "use client";
 
-import { useTransition, useState } from "react";
+import { useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui";
 import { NavTooltip } from "@/components/nav-tooltip";
-import { setThemeCookieAction } from "@/app/actions/theme";
 import type { Theme } from "@/lib/theme";
 
 interface ThemeToggleProps {
@@ -13,7 +12,6 @@ interface ThemeToggleProps {
 
 export function ThemeToggle({ initialTheme = "dark" }: ThemeToggleProps) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
-  const [, startTransition] = useTransition();
 
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -26,17 +24,13 @@ export function ThemeToggle({ initialTheme = "dark" }: ThemeToggleProps) {
       document.documentElement.classList.remove("dark");
     }
 
-    // Direct browser cookie sync for instantaneous navigation persistence
+    // The browser keeps the choice in a cookie the server reads on the next
+    // page; no server request is needed to store it.
     try {
       document.cookie = `MahadiLabs_theme=${next}; path=/; max-age=31536000; SameSite=Lax`;
     } catch {
       // Ignore in restricted environments
     }
-
-    // Asynchronous background persistence to server cookies
-    startTransition(async () => {
-      await setThemeCookieAction(next);
-    });
   };
 
   return (

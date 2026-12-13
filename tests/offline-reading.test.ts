@@ -140,6 +140,7 @@ describe("offline reading service worker", () => {
     const first = fetch.mock.calls[0];
     expect(first[0]).toBe(`${ORIGIN}${LESSON}`);
     expect(first[1]).toMatchObject({ credentials: "omit", cache: "no-store", redirect: "error" });
+    expect(first[1]).toMatchObject({ headers: { Accept: "text/html" } });
     for (const call of fetch.mock.calls.slice(1)) expect(call[1]).toMatchObject({ credentials: "omit" });
     const pages = await caches.open(constants.PAGES);
     const saved = (await pages.match(`${ORIGIN}${LESSON}`))!;

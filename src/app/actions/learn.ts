@@ -7,13 +7,11 @@
  * returns its saved record directly: revalidating from that background save would
  * refresh an active editor in the installed Next Server Action implementation.
  */
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { recordLessonProgress } from "@/lib/lesson-completion";
 import { AssessmentError, practiceSubmissionSchema, recordPractice, finalizeReview, queueFlashcardReview } from "@/lib/assessment";
-import { submitQuiz as submitIssuedQuiz } from "@/actions/quiz-submit";
-import type { AssessmentResult, ReviewResult } from "@/lib/assessment-contract";
+import type { ReviewResult } from "@/lib/assessment-contract";
 import { answerText } from "@/lib/quiz-kinds";
 import {
   progressSchema,
@@ -388,14 +386,8 @@ export async function gradeFlashcard(input: unknown): Promise<ActionResult<{ sav
     console.error("flashcard.review.failed");
     return { ok: false, message: "The card could not be added to review. Please retry." };
   }
-  revalidatePath("/review");
-  revalidatePath("/dashboard");
+  // No revalidatePath (see submitReview): the deck keeps its own cards.
   return { ok: true, data: { saved: true } };
-}
-
-/** Compatibility action name; the old client-score payload is rejected. */
-export async function submitQuiz(input: unknown): Promise<ActionResult<AssessmentResult>> {
-  return submitIssuedQuiz(input);
 }
 
 /* ------------------------------------------------------ review, notes, saves */
@@ -409,8 +401,9 @@ export async function submitReview(input: unknown): Promise<ActionResult<ReviewR
     const result = await finalizeReview(me.id, input);
     let newAchievements: string[] = [];
     try { newAchievements = await syncAchievementsFor(me.id, ["reviewsCleared", "streak"]); } catch { console.error("review.achievements.failed"); }
-    revalidatePath("/review");
-    revalidatePath("/dashboard");
+    // No revalidatePath: every page renders per request, so it would only
+    // re-render the open page inside this response, and the review session
+    // keeps its own deck. The client marks progress views dirty instead.
     return { ok: true, data: { ...result, newAchievements } };
   } catch (error) {
     if (!(error instanceof AssessmentError)) console.error("review.save.failed");
@@ -440,7 +433,8 @@ export async function updateNote(
 
   // Only a new note can move the notes badge.
   const newAchievements = await saveNote(me.id, key, body) === "created" ? await syncAchievementsFor(me.id, ["notesWritten"]) : [];
-  revalidatePath("/notes");
+  // No revalidatePath: the dock and the notes list update their own copy, and
+  // the client marks /notes dirty so it refreshes when it is opened next.
   return { ok: true, data: { newAchievements } };
 }
 
@@ -451,7 +445,6 @@ export async function updateDailyGoal(goal: number): Promise<ActionResult> {
 
   if (!Number.isInteger(goal) || goal < 1 || goal > 10) return { ok: false, message: "Choose a daily goal from 1 to 10." };
   await setDailyGoal(me.id, goal);
-  revalidatePath("/dashboard");
-  revalidatePath("/account");
+  // No revalidatePath: the goal form already refreshes its own page.
   return { ok: true };
 }

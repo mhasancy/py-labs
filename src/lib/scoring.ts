@@ -72,12 +72,6 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password.").max(1024),
 });
 
-/** Optional recovery phone number, validated loosely (see lib/recovery.ts). */
-export const phoneSchema = z
-  .string()
-  .trim()
-  .regex(/^[+0-9 ()\-.]+$/, "Enter a valid phone number.");
-
 /** Step two of SMS recovery: the one-time code plus a matched password pair. */
 export const otpResetSchema = z
   .object({
@@ -137,14 +131,6 @@ export const progressSchema = z.object({
   completed: z.boolean().optional(),
 });
 
-/** Practice payloads are bounded, but browser execution can never certify mastery. */
-export const exerciseSchema = z.strictObject({
-  lessonId: z.string().min(1).max(100),
-  hintsUsed: z.number().int().min(0).max(10).default(0),
-  code: z.string().min(1).max(20000),
-  reportedOutput: z.string().max(20000).default(""),
-});
-export { quizSubmissionSchema as quizSubmitSchema } from "@/lib/assessment-contract";
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;

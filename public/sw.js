@@ -184,7 +184,15 @@ async function saveLesson(path, now = Date.now()) {
   if (!takeSaveSlot(now)) return "busy";
   let response;
   try {
-    response = await fetch(key, { credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" });
+    // Accept text/html like a browser page load, so the Worker can answer from its
+    // guest page cache instead of rendering the lesson a second time.
+    response = await fetch(key, {
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+      headers: { Accept: "text/html" },
+    });
   } catch {
     return "failed";
   }
