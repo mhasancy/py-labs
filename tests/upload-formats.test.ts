@@ -45,7 +45,6 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 
 import { POST } from "@/app/api/files/upload/route";
-import { uploadFile } from "@/app/actions/files";
 import { config as middlewareConfig } from "@/middleware";
 import { ALLOWED_EXTENSIONS, MAX_FILE_BYTES, uploadPolicy } from "@/lib/storage";
 
@@ -98,12 +97,6 @@ function request(filename: string, bytes: Uint8Array, headers: Record<string, st
   });
 }
 
-function form(filename: string, bytes: Uint8Array): FormData {
-  const data = new FormData();
-  data.set("file", new File([Uint8Array.from(bytes).buffer], filename, { type: "application/x-client-invented" }));
-  return data;
-}
-
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_APP_URL", ORIGIN);
   boundary.signedIn = true;
@@ -144,32 +137,19 @@ describe("all operator-requested upload formats", () => {
     expect(boundary.writes[0].input.mimeType).not.toBe("application/x-client-invented");
   });
 
-  it.each(REQUESTED_EXTENSIONS)("streams %s through the compatibility Server Action", async (extension) => {
-    const bytes = fixture(extension);
-    const filename = `example${extension.toUpperCase()}`;
-    expect(await uploadFile(null, form(filename, bytes))).toEqual({ ok: true, message: `${filename} uploaded.` });
-    expect(boundary.writes).toHaveLength(1);
-    expect(boundary.writes[0].bytes).toEqual(bytes);
-    expect(boundary.writes[0].input).toMatchObject({ userId: 7, name: filename, size: bytes.byteLength });
-    expect(boundary.writes[0].input.mimeType).not.toBe("application/x-client-invented");
-    expect(boundary.revalidate).toHaveBeenCalledWith("/files");
-  });
-
-  it.each(["setup.exe", "README", "notes.pdf.exe", "script.js"])("refuses unsupported final extension %s in both entry points", async (filename) => {
+  it.each(["setup.exe", "README", "notes.pdf.exe", "script.js"])("refuses unsupported final extension %s at the upload route", async (filename) => {
     const bytes = encode("harmless test bytes");
     expect((await POST(request(filename, bytes))).status).toBe(415);
-    expect((await uploadFile(null, form(filename, bytes))).ok).toBe(false);
     expect(boundary.write).not.toHaveBeenCalled();
   });
 
   it.each([
     { name: "PE", bytes: Uint8Array.from([0x4d, 0x5a, 0x90, 0, 3, 0]) },
     { name: "ELF", bytes: Uint8Array.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0]) },
-  ])("rejects renamed $name executables in both entry points", async ({ bytes }) => {
+  ])("rejects renamed $name executables at the upload route", async ({ bytes }) => {
     const result = await POST(request("installer.exe.pdf", bytes));
     expect(result.status).toBe(409);
     expect(await result.json()).toMatchObject({ ok: false, message: expect.stringMatching(/executable/i) });
-    expect(await uploadFile(null, form("installer.exe.pdf", bytes))).toMatchObject({ ok: false, message: expect.stringMatching(/executable/i) });
     expect(boundary.writes).toHaveLength(0);
     expect(boundary.revalidate).not.toHaveBeenCalled();
   });
@@ -188,7 +168,6 @@ describe("all operator-requested upload formats", () => {
     const result = await POST(request("renamed.zip", bytes));
     expect(result.status).toBe(409);
     expect(await result.json()).toEqual({ ok: false, message: executable });
-    expect(await uploadFile(null, form("renamed.zip", bytes))).toEqual({ ok: false, message: executable });
 
     const png = fixture(".png");
     expect(await (await POST(request("image.png", png, { "content-length": String(png.length - 1) }))).json())
@@ -217,8 +196,6 @@ describe("all operator-requested upload formats", () => {
     for (const length of ["0", String(MAX_FILE_BYTES + 1)]) {
       expect((await POST(request("archive.zip", bytes, { "content-length": length }))).status).toBe(413);
     }
-    expect((await uploadFile(null, form("archive.zip", new Uint8Array()))).ok).toBe(false);
-    expect((await uploadFile(null, form("archive.zip", new Uint8Array(MAX_FILE_BYTES + 1)))).ok).toBe(false);
     expect(boundary.write).not.toHaveBeenCalled();
   });
 
@@ -227,7 +204,6 @@ describe("all operator-requested upload formats", () => {
     expect((await POST(request("essay.docx", bytes, { origin: "https://untrusted.example.invalid" }))).status).toBe(403);
     boundary.signedIn = false;
     expect((await POST(request("essay.docx", bytes))).status).toBe(401);
-    await expect(uploadFile(null, form("essay.docx", bytes))).rejects.toThrow("Sign in required");
     expect(boundary.write).not.toHaveBeenCalled();
   });
 });

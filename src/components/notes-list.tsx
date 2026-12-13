@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "@/components/link";
 import { updateNote } from "@/app/actions/learn";
+import { markLearningDirty } from "@/lib/learning-refresh";
 import { shareNoteWithClassAction, unshareNoteFromClassAction } from "@/app/actions/classes";
 import { Button, ButtonLink, EmptyState, Input } from "@/components/ui";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -69,6 +70,7 @@ export function NotesList({ owner, notes, classes = [] }: { owner: number; notes
           return;
         }
         saved(note.noteKey, "");
+        markLearningDirty();
         setRemoving(null);
       } catch {
         setError("The note could not be deleted. Try again.");

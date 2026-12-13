@@ -8,28 +8,6 @@ import Link from "@/components/link";
 import type { LessonReference, PracticeSet } from "@/content";
 import { CodeCard } from "@/components/code";
 
-export function PracticeSection({
-  practice,
-  showReferences = true,
-}: {
-  practice: PracticeSet;
-  lessonId?: string;
-  showReferences?: boolean;
-}) {
-  if (!practice.example && (!practice.references?.length || !showReferences)) return null;
-
-  return (
-    <section className="my-section space-y-group" data-testid="practice-section">
-      {practice.example ? (
-        <WorkedExampleCard example={practice.example} />
-      ) : null}
-      {showReferences ? (
-        <FurtherReading references={practice.references ?? []} />
-      ) : null}
-    </section>
-  );
-}
-
 export function FurtherReading({
   references,
 }: {

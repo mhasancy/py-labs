@@ -83,13 +83,6 @@ export function pagesForLesson(lessonId: string): LessonPages | undefined {
 
 /* ----------------------------------------------------------- resolvers */
 
-/** The course for a URL slug, or a 404. Release checks stay with each page. */
-export function requireCourse(slug: string): Course {
-  const course = courseFromSlug(slug);
-  if (!course) notFound();
-  return course;
-}
-
 /**
  * The module for URL segments. A module that exists under another course is
  * sent to its canonical path with a 308; an unknown module is a 404.

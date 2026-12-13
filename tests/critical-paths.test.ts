@@ -11,6 +11,7 @@ import { applyLocalMigrations } from "../script/migrations";
 import { MODULES, exerciseIdsForModule, type QuizQuestion } from "@/content";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import { selectionFor } from "./helpers/quiz";
+import { uploadThroughRoute } from "./helpers/upload";
 
 const boundary = vi.hoisted(() => ({
   values: new Map<string, string>(),
@@ -102,10 +103,10 @@ describe("complete critical application paths", () => {
     expect(first.ok).toBe(true);
     if (!first.ok || !first.data) throw new Error("Expected issued final attempt");
     const submission = { attemptId: first.data.attemptId, selections: correctSelections(first.data.attemptId) };
-    const completed = await learn.submitQuiz(submission);
+    const completed = await quizzes.submitQuiz(submission);
     expect(completed.ok).toBe(true);
     const beforeReplay = await queries.progressSnapshot(user.id);
-    expect((await learn.submitQuiz(submission)).ok).toBe(true);
+    expect((await quizzes.submitQuiz(submission)).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).xp).toBe(beforeReplay.xp);
     const certificates = await import("@/lib/certificates");
     const issued = await certificates.issueCertificate(user.id, "python-foundations-v1");
@@ -123,19 +124,18 @@ describe("complete critical application paths", () => {
     const failing = await quizzes.beginQuiz("lesson", "first-program");
     if (!failing.ok || !failing.data) throw new Error("Expected issued lesson attempt");
     const wrong = correctSelections(failing.data.attemptId, false);
-    expect((await learn.submitQuiz({ attemptId: failing.data.attemptId, selections: wrong })).ok).toBe(true);
+    expect((await quizzes.submitQuiz({ attemptId: failing.data.attemptId, selections: wrong })).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBeFalsy();
     const passing = await quizzes.beginQuiz("lesson", "first-program");
     if (!passing.ok || !passing.data) throw new Error("Expected issued lesson attempt");
-    expect((await learn.submitQuiz({ attemptId: passing.data.attemptId, selections: correctSelections(passing.data.attemptId) })).ok).toBe(true);
+    expect((await quizzes.submitQuiz({ attemptId: passing.data.attemptId, selections: correctSelections(passing.data.attemptId) })).ok).toBe(true);
     expect((await queries.progressSnapshot(user.id)).lessons["first-program"]?.completed).toBe(true);
   }, 30_000);
 
   it("uploads bytes, grants a recipient, downloads with authorization, and immediately revokes access", async () => {
     const recipient = await signup("flowfriend");
     const owner = await signup("flowowner");
-    const data = new FormData(); data.set("file", new File(["print('shared')\n"], "flow.py", { type: "text/x-python" }));
-    expect((await files.uploadFile(null, data)).ok).toBe(true);
+    expect((await uploadThroughRoute(new File(["print('shared')\n"], "flow.py", { type: "text/x-python" }))).ok).toBe(true);
     const file = (await queries.findUserFileByName(owner.id, "flow.py"))!;
     const params = { params: Promise.resolve({ id: String(file.id) }) };
     expect((await files.shareOwnFileWithUser(file.id, "flowfriend")).ok).toBe(true);
@@ -164,8 +164,7 @@ describe("complete critical application paths", () => {
   it("serves active document types as opaque bytes with an ETag that does not expose the storage key (F017)", async () => {
     const owner = await signup("flowactive");
     for (const [name, type] of [["page.html", "text/html"], ["image.svg", "image/svg+xml"], ["notes.py", "text/x-python"]] as const) {
-      const data = new FormData(); data.set("file", new File(["<svg onload=alert(1)>\n"], name, { type }));
-      expect((await files.uploadFile(null, data)).ok).toBe(true);
+      expect((await uploadThroughRoute(new File(["<svg onload=alert(1)>\n"], name, { type }))).ok).toBe(true);
       const file = (await queries.findUserFileByName(owner.id, name))!;
       const response = await download.GET(new Request(`https://app.example.test/api/files/${file.id}`), { params: Promise.resolve({ id: String(file.id) }) });
       expect(response.status).toBe(200);
@@ -219,7 +218,7 @@ describe("complete critical application paths", () => {
     expect((await learn.touchLesson("invented", true)).ok).toBe(false);
     // Bookmarks were removed (2026-11-27): no save action remains.
     expect("toggleSaved" in learn).toBe(false);
-    expect((await learn.submitQuiz({ score: 999, correct: true })).ok).toBe(false);
+    expect((await quizzes.submitQuiz({ score: 999, correct: true })).ok).toBe(false);
     vi.mocked(revalidatePath).mockClear();
     const result = await learn.submitExercise({ lessonId: lesson.id, code: "print('practice')", reportedOutput: lesson.exercise!.expectedOutput });
     expect(result).toMatchObject({ ok: true, data: { xpAwarded: 0 } });

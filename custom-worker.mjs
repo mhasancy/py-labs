@@ -2,6 +2,7 @@
 import handler from "./.open-next/worker.js";
 import { runInDatabaseRequest } from "./src/lib/database-request-context.ts";
 import { isScannerPath } from "./src/lib/scanner-paths.ts";
+import { legacyAuthRedirect } from "./src/lib/legacy-auth-paths.ts";
 import { GUEST_PRERENDER_PREFIX, GuestPageStore, assetBuiltTier, guestCacheEnabled, serveGuestPage } from "./src/lib/guest-html-cache.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -28,41 +29,18 @@ function renderApp(request, env, ctx) {
 
 const worker = {
   async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
     // Scanner probes never reach Next: a cold Next start alone can exceed the free-plan CPU limit.
     if (isScannerPath(pathname)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
     // Built page files carry the nonce they were rendered with; only the Worker reads them, through env.ASSETS.
     if (pathname.startsWith(GUEST_PRERENDER_PREFIX)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
-    // Fast-path legacy auth aliases and password recovery at the edge before OpenNext loads
-    if (pathname === "/login" || pathname === "/sign-in") {
-      const dest = new URL("/signin", request.url);
-      dest.search = new URL(request.url).search;
-      return Response.redirect(dest.toString(), 308);
-    }
-    if (pathname === "/register") {
-      const dest = new URL("/signup", request.url);
-      dest.search = new URL(request.url).search;
-      return Response.redirect(dest.toString(), 308);
-    }
-    if (pathname === "/forgot-password" || pathname === "/reset-password") {
-      const dest = new URL("/forgot", request.url);
-      dest.search = new URL(request.url).search;
-      return Response.redirect(dest.toString(), 308);
-    }
+    // Legacy auth aliases and password recovery answer at the edge before OpenNext loads.
+    const legacy = legacyAuthRedirect(url);
+    if (legacy) return Response.redirect(legacy.toString(), 308);
     // Fast-path favicon.ico so it never triggers full Next SSR on cold instances
     if (pathname === "/favicon.ico" && request.method === "GET") {
       return new Response(null, { status: 204, headers: { "cache-control": "public, max-age=86400" } });
-    }
-    // robots.txt is identical for everyone; serve it from the edge cache instead of rendering it.
-    if (pathname === "/robots.txt" && request.method === "GET" && !request.headers.has("x-robots-internal")) {
-      const cached = await caches.default.match(request);
-      if (cached) return cached;
-      const fresh = await worker.fetch(new Request(request.url, { headers: { "x-robots-internal": "1" } }), env, ctx);
-      if (!fresh.ok) return fresh;
-      // Public response: only content-type, no request ID, CSP nonce or cookies.
-      const response = new Response(fresh.body, { headers: { "content-type": fresh.headers.get("content-type") ?? "text/plain", "cache-control": "public, max-age=3600" } });
-      ctx.waitUntil(caches.default.put(request, response.clone()));
-      return response;
     }
     syncProcessEnv(env);
     if (guestCacheEnabled(env.NEXT_PUBLIC_APP_URL)) {

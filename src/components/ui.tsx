@@ -21,7 +21,6 @@ import { Card as ShadCard } from "@/components/ui/card";
 import { Input as ShadInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 import Link from "@/components/link";
 import { Children, cloneElement, isValidElement, useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
@@ -259,30 +258,6 @@ export function Input({
 }
 
 /* --------------------------------------------------------------- layout */
-
-export function Stat({
-  label,
-  value,
-  hint,
-  icon: Icon,
-}: {
-  label: string;
-  value: ReactNode;
-  hint?: string;
-  /** Optional leading icon, for scannable stat rows. */
-  icon?: LucideIcon;
-}) {
-  return (
-    <div className="space-y-0.5 border-t border-border py-4">
-      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        {Icon ? <Icon size={14} className="shrink-0" aria-hidden="true" /> : null}
-        {label}
-      </p>
-      <p className="text-figure tabular-nums text-foreground">{value}</p>
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
 
 export function EmptyState({
   title,

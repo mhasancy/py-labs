@@ -244,8 +244,8 @@ test("a review session shows every card it opened with", async ({
 
   expect(shown).toBe(due);
 
-  // Answering the last card revalidates the page, the server finds nothing due
-  // and swaps the session for the statistics panel, so the client's own
+  // Finishing the last card refreshes the page once, the server finds nothing
+  // due and swaps the session for the statistics panel, so the client's own
   // "finished" card is not what ends up on screen. What matters is the count:
   // every card that was due has been answered and none were passed over.
   const stats = page.getByLabel("Review statistics");

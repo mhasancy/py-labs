@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "@/components/link";
 import { getMyNote, updateNote } from "@/app/actions/learn";
+import { markLearningDirty } from "@/lib/learning-refresh";
 import { emitBadgeEarned } from "@/components/xp-toast";
 import { Button } from "@/components/ui";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -75,6 +76,7 @@ function NoteForm({ owner, noteKey, initial, onSaved, textarea }: NoteFormProps)
           setFailed(result.message);
           return;
         }
+        markLearningDirty();
         // Text typed while this save ran stays a draft.
         if (drafts.get(draft) === sent) drafts.delete(draft);
         setSaved(sent);

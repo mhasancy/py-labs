@@ -111,29 +111,21 @@ describe("Free Plan CPU Budget & Route Protection (10ms limit)", () => {
       expect(headers).toMatch(/\/sw\.js\n  Cache-Control: no-cache\n  Content-Security-Policy: default-src 'self'/);
     });
 
-    it("redirects legacy auth aliases (/login, /sign-in, /register, /forgot-password, /reset-password) at the edge in <0.5ms", async () => {
-      const { middleware } = await import("@/middleware");
-      const { NextRequest } = await import("next/server");
-
-      const reqLogin = new NextRequest("https://pylabs.mahadi.net/login");
-      const resLogin = middleware(reqLogin);
-      expect(resLogin.status).toBe(308);
-      expect(resLogin.headers.get("location")).toBe("https://pylabs.mahadi.net/signin");
-
-      const reqRegister = new NextRequest("https://pylabs.mahadi.net/register");
-      const resRegister = middleware(reqRegister);
-      expect(resRegister.status).toBe(308);
-      expect(resRegister.headers.get("location")).toBe("https://pylabs.mahadi.net/signup");
-
-      const reqForgot = new NextRequest("https://pylabs.mahadi.net/forgot-password");
-      const resForgot = middleware(reqForgot);
-      expect(resForgot.status).toBe(308);
-      expect(resForgot.headers.get("location")).toBe("https://pylabs.mahadi.net/forgot");
-
-      const reqReset = new NextRequest("https://pylabs.mahadi.net/reset-password");
-      const resReset = middleware(reqReset);
-      expect(resReset.status).toBe(308);
-      expect(resReset.headers.get("location")).toBe("https://pylabs.mahadi.net/forgot");
+    it("redirects legacy auth aliases (/login, /sign-in, /register, /forgot-password, /reset-password) at the edge, keeping the query", async () => {
+      const { legacyAuthRedirect } = await import("@/lib/legacy-auth-paths");
+      const at = (path: string) => legacyAuthRedirect(new URL(`https://pylabs.mahadi.net${path}`))?.toString() ?? null;
+      expect(at("/login?next=%2Fdashboard")).toBe("https://pylabs.mahadi.net/signin?next=%2Fdashboard");
+      expect(at("/sign-in")).toBe("https://pylabs.mahadi.net/signin");
+      expect(at("/register")).toBe("https://pylabs.mahadi.net/signup");
+      expect(at("/forgot-password")).toBe("https://pylabs.mahadi.net/forgot");
+      expect(at("/reset-password")).toBe("https://pylabs.mahadi.net/forgot");
+      expect(at("/signin")).toBeNull();
+      expect(at("/toString")).toBeNull();
+      const { readFileSync } = await import("node:fs");
+      const worker = readFileSync(new URL("../custom-worker.mjs", import.meta.url), "utf8");
+      // The Worker answers them before OpenNext and its middleware load.
+      expect(worker.indexOf("legacyAuthRedirect(url)")).toBeGreaterThan(-1);
+      expect(worker.indexOf("legacyAuthRedirect(url)")).toBeLessThan(worker.indexOf("syncProcessEnv(env);\n    if (guestCacheEnabled"));
     });
 
     it("performs 100 curriculum and reference metadata lookups in <5ms CPU", async () => {

@@ -105,7 +105,7 @@ No R2 or provider operation participates in an interactive SQL transaction. Dura
 
 ## P2 public metadata and correlation
 
-`GET /api/curriculum/latest` returns the current `{version,url}` with a 60-second public lifetime. `GET /api/curriculum/{version}` returns only module/lesson metadata, with a SHA-256-addressed version, one-year immutable policy and quoted ETag. Neither returns answers, questions, exercise solutions, account data, cookies, request IDs or D1 bookmarks. Query parameters are rejected. Malformed version 400; unknown/stale version 404; unavailable 503. Errors are private,no-store,max-age0. Exact `If-None-Match` returns 304. Only the current shipped version is served; callers discover latest after a 404.
+The public curriculum API (`/api/curriculum/*`) was removed on 2026-12-13; nothing called it.
 
 Other wrapped API routes receive a server-generated `X-Request-ID` and, when applicable on success, an opaque `X-D1-Bookmark`. A bounded printable `x-d1-bookmark` request hint guides the request-scoped database session, never authorization. Protected data, files and nonces remain private/no-store; post-write and security reads retain primary consistency.
 

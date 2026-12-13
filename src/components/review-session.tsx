@@ -1,7 +1,9 @@
 "use client";
 import { useId, useState } from "react";
+import { useRouter } from "next/navigation";
 import { emitReviewAnswered } from "@/lib/review-events";
 import { submitReview } from "@/app/actions/learn";
+import { markLearningDirty } from "@/lib/learning-refresh";
 import { emitBadgeEarned } from "@/components/xp-toast";
 import { renderInlineCode } from "@/components/python-code";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
@@ -22,6 +24,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [result, setResult] = useState<ReviewResult | null>(null);
+  const router = useRouter();
   const promptId = useId();
   const card = deck[index];
 
@@ -40,6 +43,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
       });
       if (saved.ok) {
         setResult(saved.data);
+        markLearningDirty();
         emitReviewAnswered();
         if (saved.data.correct) setCorrectCount((count) => count + 1);
         emitBadgeEarned(saved.data.newAchievements);
@@ -54,6 +58,9 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
   }
 
   function next() {
+    // Saves no longer re-render the page, so the statistics beside the deck
+    // are refreshed once, when the learner finishes, instead of on every card.
+    if (index + 1 === deck.length) router.refresh();
     setIndex((value) => value + 1);
     setDraft(undefined);
     setResult(null);

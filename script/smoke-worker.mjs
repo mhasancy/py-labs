@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -22,31 +22,6 @@ const requestId = response => {
  assert.match(id??"",/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i,"Private responses need a generated UUID");
  return id;
 };
-function publicHeaders(response){
- assert.equal(response.headers.get("x-request-id"),null,"Public cache entries cannot contain request IDs");
- assert.equal(response.headers.get("x-d1-bookmark"),null,"Public cache entries cannot contain database bookmarks");
- assert.equal(response.headers.get("set-cookie"),null,"Public catalog must never set cookies");
- assert.ok(!/cookie|authorization/i.test(response.headers.get("vary")??""),"Catalog cannot vary by identity");
-}
-function assertCatalog(body){
- const data=JSON.parse(body);
- assert.deepEqual(Object.keys(data).sort(),["modules","schemaVersion"]);
- assert.equal(data.schemaVersion,1);
- assert.ok(Array.isArray(data.modules)&&data.modules.length>0&&data.modules.length<=128);
- let lessons=0;
- for(const curriculumModule of data.modules){
-  assert.deepEqual(Object.keys(curriculumModule).sort(),["blurb","id","lessons","title"]);
-  for(const name of ["blurb","id","title"])assert.equal(typeof curriculumModule[name],"string");
-  assert.ok(Array.isArray(curriculumModule.lessons));
-  for(const lesson of curriculumModule.lessons){
-   assert.deepEqual(Object.keys(lesson).sort(),["id","minutes","summary","title"]);
-   for(const name of ["id","summary","title"])assert.equal(typeof lesson[name],"string");
-   assert.ok(Number.isFinite(lesson.minutes)&&lesson.minutes>0);lessons++;
-  }
- }
- assert.ok(lessons>0&&lessons<=2000);
- return {modules:data.modules.length,lessons};
-}
 try {
  const started=performance.now();
  runtime=new Miniflare(convertV4MiniflareOptions({
@@ -74,34 +49,6 @@ try {
  const health=await runtime.dispatchFetch("https://mahadi.net/api/health");
  assert.equal(health.status,200,await health.clone().text());assert.deepEqual(await health.json(),{status:"ok"});
  passed("built Worker starts and liveness responds",{startupAndFirstRequestMs:Math.round(performance.now()-started)});
- // Deliberately before migrations: this public catalog must have no schema or
- // authorization dependency, including on a cold Worker cache miss.
- const manifest=await runtime.dispatchFetch("https://mahadi.net/api/curriculum/latest",{headers:{cookie:"untrusted=one","x-request-id":"caller-controlled","x-d1-bookmark":"invalid-untrusted-bookmark"}});
- assert.equal(manifest.status,200,await manifest.clone().text());publicHeaders(manifest);
- assert.match(manifest.headers.get("cache-control")??"",/^public, max-age=60(?:,|$)/);
- const manifestBody=await manifest.json();assert.deepEqual(Object.keys(manifestBody).sort(),["url","version"]);
- assert.match(manifestBody.version,/^sha256-[a-f0-9]{64}$/);assert.equal(manifestBody.url,`/api/curriculum/${manifestBody.version}`);
- const catalogUrl=new URL(manifestBody.url,"https://mahadi.net").href;
- const catalog=await runtime.dispatchFetch(catalogUrl);
- assert.equal(catalog.status,200,await catalog.clone().text());publicHeaders(catalog);
- assert.match(catalog.headers.get("cache-control")??"",/^public, max-age=31536000, immutable, stale-while-revalidate=86400$/);
- assert.equal(catalog.headers.get("etag"),`"${manifestBody.version}"`);
- assert.equal(catalog.headers.get("x-content-type-options"),"nosniff");
- const catalogBody=await catalog.text();assert.ok(Buffer.byteLength(catalogBody)<=1_048_576,"Public metadata response must stay bounded");
- assert.equal(manifestBody.version,`sha256-${createHash("sha256").update(catalogBody).digest("hex")}`);
- const catalogCounts=assertCatalog(catalogBody);
- passed("cold public curriculum works before migrations with sanitized content-addressed metadata",catalogCounts);
- const repeatedCatalog=await runtime.dispatchFetch(catalogUrl,{headers:{cookie:"untrusted=two","x-request-id":"another-caller","x-d1-bookmark":"another-invalid-bookmark"}});
- assert.equal(repeatedCatalog.status,200);publicHeaders(repeatedCatalog);assert.equal(await repeatedCatalog.text(),catalogBody);
- const conditionalCatalog=await runtime.dispatchFetch(catalogUrl,{headers:{"if-none-match":`"${manifestBody.version}"`}});
- assert.equal(conditionalCatalog.status,304);publicHeaders(conditionalCatalog);assert.equal(await conditionalCatalog.text(),"");
- assert.ok(conditionalCatalog.headers.get("cache-control")?.includes("immutable"));
- passed("public curriculum responses ignore identity headers and preserve immutable conditional caching");
- const unavailableCatalog=await runtime.dispatchFetch(`https://mahadi.net/api/curriculum/sha256-${"0".repeat(64)}`);
- assert.equal(unavailableCatalog.status,404);assert.ok(unavailableCatalog.headers.get("cache-control")?.includes("no-store"));await unavailableCatalog.text();
- const queriedManifest=await runtime.dispatchFetch("https://mahadi.net/api/curriculum/latest?private=one");
- assert.equal(queriedManifest.status,400);assert.ok(queriedManifest.headers.get("cache-control")?.includes("no-store"));await queriedManifest.text();
- passed("unavailable or parameterized curriculum requests cannot create public cache entries");
  const unauthorizedReady=await runtime.dispatchFetch("https://mahadi.net/api/health?ready=1");
  assert.equal(unauthorizedReady.status,401);passed("readiness rejects missing credentials");
  const missingSchema=await runtime.dispatchFetch("https://mahadi.net/api/health?ready=1",{headers:{authorization:`Bearer ${secret}`}});

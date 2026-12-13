@@ -20,11 +20,6 @@ export const APP_VERSION = CHANGELOG[0]?.version ?? "v2.0.0";
 /** Publicly displayed active version in footer */
 export const DISPLAY_VERSION = "v2.0";
 
-/** Gets the full release details for a specific version */
-export function getVersionDetails(version: string): ChangelogEntry | undefined {
-  return CHANGELOG.find((entry) => entry.version.toLowerCase() === version.toLowerCase());
-}
-
 /** Returns the latest release details */
 export function getLatestRelease(): ChangelogEntry {
   return CHANGELOG[0];

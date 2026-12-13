@@ -4,7 +4,6 @@ import { currentUser } from "@/lib/session";
 import { countDueReviews, createQuizAttempt, finalizeQuizAttempt, AssessmentError } from "@/lib/assessment";
 import type { AssessmentScope, AssessmentResult, IssuedAssessment } from "@/lib/assessment-contract";
 import type { ActionResult } from "@/lib/scoring";
-import { revalidatePath } from "next/cache";
 import { invalidateLeaderboardCache } from "@/db/queries/analytics";
 import { syncAchievementsFor } from "@/db/queries/learning";
 import { getModule, moduleForLesson } from "@/content";
@@ -34,8 +33,9 @@ export async function submitQuiz(input:unknown):Promise<ActionResult<AssessmentR
     invalidateLeaderboardCache();
     // Achievement failure cannot roll back an already committed assessment.
     try { newAchievements.push(...await syncAchievementsFor(user.id, ["quizzesTaken", "perfectQuizzes", "finalExamPassed", "xp", "streak"])); } catch { console.error("assessment.achievements.failed"); }
-    for(const path of ["/dashboard","/leaderboard","/review","/achievements","/certificates","/courses","/quizzes"]) revalidatePath(path);
-    revalidatePath("/courses/[course]","page");
+    // No revalidatePath: every page is rendered per request, so it would only
+    // re-render the quiz page inside this response. The runner marks progress
+    // views dirty and LearningRefresh refreshes them when the learner opens one.
     // Missed questions were queued for review; the header link shows the new count (WI-16). Display only.
     let dueReviews:number|null=null;
     if(result.score<result.total){ try { dueReviews=await countDueReviews(user.id); } catch { /* the header keeps its count */ } }

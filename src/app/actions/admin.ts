@@ -8,7 +8,7 @@
 import { leaderboardHiddenFor } from "@/db/queries/analytics";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/scoring";
-import { setUserRole, setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
+import { setUserActive, deleteUser, getUserById, getUserByUsername, getUserByIdentity, setUserUsername, setUserName } from "@/db/queries/users";
 import { deleteFileRow, getFile, fileIsSharedWithAdmin, listFiles, liftFileQuarantine } from "@/db/queries/files";
 import { deleteFileWithReconciliation } from "@/lib/storage-accounting";
 import { deleteSessionsForUser } from "@/db/queries/auth";
@@ -43,25 +43,6 @@ function guardSelf(
   verb: string,
 ): string | null {
   return meId === targetId ? `You cannot ${verb} your own account.` : null;
-}
-
-export async function updateRole(
-  userId: number,
-  role: "learner" | "admin",
-): Promise<ActionResult> {
-  const me = await requireAdmin();
-  await requireRecentAuthentication();
-  const limited = await adminBudget(me.id);
-  if (limited) return limited;
-  const blocked = guardSelf(me.id, userId, "change the role of");
-  if (blocked) return { ok: false, message: blocked };
-  if (!await getUserById(userId))
-    return { ok: false, message: "That user no longer exists." };
-
-  await setUserRole(userId, role);
-  await logActivity(me.id, "admin-role", `${userId} → ${role}`);
-  revalidatePath("/admin");
-  return { ok: true };
 }
 
 export async function updateActive(

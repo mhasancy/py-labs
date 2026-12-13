@@ -19,8 +19,6 @@ Wrapped nonpublic API responses carry a server-generated `X-Request-ID`; a succe
 | `GET /api/certificate/verify/{id}` | Public | 200 `{valid,courseName,recipientName,issuedAt,revoked}`; timestamp is Unix milliseconds | 404 `{valid:false}` for unknown/deleted/inconsistent issuance;503 generic error. Always no-store. |
 | `POST /api/files/upload` | Cookie and exact application `Origin` | Raw bytes, explicit `Content-Length`, URL-encoded `X-File-Name`;201 `{ok:true,message}` | 400/401/403/409/411/413/415 with `{ok:false,message}`. Reserve before body consumption;1byte..10MiB. Private/no-store. |
 | `GET /api/files/{id}` | Owner or explicit current recipient | Attachment; 200 full or 206 single byte range; optional `Range`, `If-Range`, `If-None-Match` | Authorization precedes 304. 401/404/410/416/503 as detailed in OpenAPI. Private/no-store; no public CORS. |
-| `GET /api/curriculum/latest` | Public | `{version,url}` for current SHA-256-addressed metadata | No query parameters;400 for any query,503 unavailable. Public max-age60/SWR60. |
-| `GET /api/curriculum/{version}` | Public | `{schemaVersion:1,modules:[{id,title,blurb,lessons:[{id,title,summary,minutes}]}]}`; quoted version ETag | Only current `sha256-`+64 lowercase hexadecimal characters version; 400 malformed/query, 404 stale, 503 unavailable. Exact matching ETag returns 304. Success public one year/immutable/SWR86400; errors private/no-store. No assessment keys or user data. |
 | `GET /api/health` | Public | 200 `{status:"ok"}` liveness only; no D1 or object probe | No-store. Use protected readiness for dependencies. |
 | `GET /api/health?ready=1` | Independent `HEALTH_CHECK_TOKEN` bearer | 200 `{status:"ok",ready:true,checks,metrics,storage,cleanup,seasons}` | 401 `{status:"error"}` unauthorized;503 degraded/error. R2 check establishes binding presence only. All no-store. |
 | `POST /api/internal/maintenance` | Independent `CRON_SECRET` bearer | No body. Hourly jobs; the first run after midnight UTC finalizes yesterday through catch-up | 401 unauthorized;503 partial-step failure.200 can include failed object deletions; inspect individual jobs. No-store. |
@@ -46,7 +44,6 @@ Automatic framework HEAD/OPTIONS behavior is not a separate mutation contract. T
 |---|---|
 | `adminReplyToFeedback` | `(FormData: feedbackId,body)`: sends the feedback's author a one-time message and marks the feedback resolved |
 | `adminSendMessage` | `(FormData: audience,username,body)`: sends a one-time message to every active learner (`audience=all`) or to one learner by username (`audience=one`) |
-| `updateRole` | `(userId,role)` |
 | `updateActive` | `(userId,active)` |
 | `removeUser` | `(userId)` |
 | `adminDeleteFile` | `(fileId)` |
@@ -117,7 +114,6 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 
 | Action | Arguments |
 |---|---|
-| `uploadFile` | `(_previous, FormData: file); legacy compatibility path has1MiB parser cap` |
 | `removeFile` | `(fileId)` |
 | `renameOwnFile` | `(fileId,rawName)` |
 | `shareOwnFileWithAdmin` | `(fileId)` |
@@ -136,9 +132,7 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 
 | Action | Arguments |
 |---|---|
-| `saveFontPreferencesAction` | `({globalScale,localScales,activeScale})`: guests allowed; sets the one-year `pylabs_font_scale` cookie to `activeScale` clamped to 0.85–1.30 in 0.05 steps, and for a signed-in learner also stores `globalScale` (same clamp) and `localScales`. `{ok}` |
-| `getServerFontScale` | `()`: reads that cookie; returns the clamped scale or 1.0 |
-| `getAccountFontPreferences` | `()`: `{globalScale,localScales}` stored for the signed-in learner, or `null` for guests, no stored row or a read failure |
+| `saveFontPreferencesAction` | `({globalScale,localScales})`: signed-in learners only (a guest gets `{ok:false}` and the browser never calls it); stores `globalScale` clamped to 0.85–1.30 in 0.05 steps and `localScales` on the account. The browser writes the one-year `pylabs_font_scale` cookie itself. The root layout reads the cookie and the account copy through `src/lib/font-preferences.ts`, which is server-only and not an action. `{ok}` |
 
 ### src/app/actions/learn.ts
 
@@ -156,7 +150,6 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 | `revealExerciseHint` | `(exerciseId, index)`: signed in; records `index + 1` hints used before returning the hint text |
 | `revealExerciseSolution` | `(exerciseId)`: signed in; records the solution reveal before returning the solution (a `predict` Lab task returns its output, a `trace` task also returns `rows`) |
 | `revealFlashcardAnswer` | `(questionId)`: guests allowed; `flashcards` rate budget; returns one card's answer and explanation |
-| `submitQuiz` | `({attemptId,selections:[{questionId,...QuizResponse}]})`: returns the `AssessmentResult` and `newAchievements` |
 | `submitReview` | `({id,questionId,revision,curriculumRevision,...QuizResponse})`: returns `{correct,answer,question,newAchievements}`, the graded answer, the keyed question with its explanation and the badge codes the review earned |
 | `gradeFlashcard` | `({questionId,known})`: guests allowed and get `saved:false`; `learning` rate budget; `known:false` puts the question in `review_items` at box 0, due now (a second press resets it, never a second row); `known:true` writes nothing; no XP |
 | `getMyNote` | `(key)`: signed in; returns the learner's own note for a lesson id, `module:<id>`, `course:<id>` or `general` |
@@ -189,13 +182,6 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 | `loadPlaygroundFile` | `(fileId)` |
 | `listPlaygroundFiles` | `()` |
 
-### src/app/actions/theme.ts
-
-| Action | Arguments |
-|---|---|
-| `toggleTheme` | `()` |
-| `setThemeCookieAction` | `(next:light / dark)` |
-
 ## Validation, results and safe retries
 
 Authentication creates learners only. Usernames are normalized lowercase, 4–15 letters/digits/dot/hyphen/underscore beginning with a letter; display names are 4–30 characters. New passwords are 8–64 characters and require lower/uppercase, digit and symbol. Legacy sign-in permits existing hashes and upgrades them with credential CAS. Successful `signIn`/`signUp` return `{ok:true,data:{redirectTo}}`; callers perform a fresh document navigation after the cookie is written. Recovery method discovery uses a `stage` union; it is rate limited but does not promise perfect account-existence indistinguishability. Password-reset proofs are one-use, expiry-bound and atomically consumed with credential change and competing session/proof revocation.
@@ -208,13 +194,13 @@ Authentication creates learners only. Usernames are normalized lowercase, 4–15
 
 `submitExercise` strictly accepts lessonId,code,reportedOutput?,hintsUsed?,solutionViewed?,difficulty?,prediction?; a Lab task passes only on the server's rules (output, plus the typed prediction for `predict` and the source rule for `refactor`; `trace` tasks pass only through `checkLabTrace`, at most 40 rows of 6 cells of 80 characters); code/output each <=20,000 characters and hints 0–10. Practice receives zero verified XP. `submitReview` requires the current card ID, stable question ID, choice, schedule revision and curriculum revision; due-time/ownership/revision CAS prevents replayed schedule advancement. Notes are <=8,000 characters; daily goals 1–10; ordinary lesson views cannot undo completion.
 
-The raw upload route accepts up to 25 MiB per file. The legacy `uploadFile` Server Action and Playground save share the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. The Playground's Share button (WI-19) saves the program to Drive first (a new program is named, `playground.py` by default) and then opens the same share dialog, using `listOwnFileShares`, `shareOwnFileWithUser`, `shareOwnFileWithAdmin` and `revokeOwnFileShare`; it adds no new grant path. The same dialog shares a file with a class the owner teaches or is in (`shareOwnFileWithClass`, migration 0046); `listOwnFileShares` then lists it as `class:<id>` with the class name, and `revokeOwnFileShare` removes it. Everyone in that class and its teacher can download it through `canDownloadFile`. A public read-only link (WI-19 step 2, migration 0042) exists only after the owner presses Make a public link (`createOwnPublicLink`): Python files of at most 20 KB, at most 20 active links per learner, one per file, a 22-character random id. `/p/{id}` shows the file as it is now, read-only, to anyone, with noindex, private no-store and a per-IP open budget; a turned-off, quarantined, deactivated, renamed-away or oversized link answers 404. The owner turns it off with `revokeOwnPublicLink`, an administrator with `adminRevokePublicLinks` on the reports page, and a signed-in reader reports it with `reportPublicLink` into the file report queue. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
+The raw upload route accepts up to 25 MiB per file. Playground save is limited by the framework's 1 MiB request parser ceiling, including transport overhead; use raw upload for larger accepted files. File admission validates the actual UTF-8/streamed byte count and content allowlist. Overwrite requires an owned file and expectedVersion at reservation and finalization. Shared Python opens read-only; Save a copy creates a new owned object. The Playground's Share button (WI-19) saves the program to Drive first (a new program is named, `playground.py` by default) and then opens the same share dialog, using `listOwnFileShares`, `shareOwnFileWithUser`, `shareOwnFileWithAdmin` and `revokeOwnFileShare`; it adds no new grant path. The same dialog shares a file with a class the owner teaches or is in (`shareOwnFileWithClass`, migration 0046); `listOwnFileShares` then lists it as `class:<id>` with the class name, and `revokeOwnFileShare` removes it. Everyone in that class and its teacher can download it through `canDownloadFile`. A public read-only link (WI-19 step 2, migration 0042) exists only after the owner presses Make a public link (`createOwnPublicLink`): Python files of at most 20 KB, at most 20 active links per learner, one per file, a 22-character random id. `/p/{id}` shows the file as it is now, read-only, to anyone, with noindex, private no-store and a per-IP open budget; a turned-off, quarantined, deactivated, renamed-away or oversized link answers 404. The owner turns it off with `revokeOwnPublicLink`, an administrator with `adminRevokePublicLinks` on the reports page, and a signed-in reader reports it with `reportPublicLink` into the file report queue. Success, duplicate-name and version-conflict action unions are documented in [API_CONTRACTS.md](API_CONTRACTS.md). A failed response after an uncertain upload requires refreshing state before retrying: external PUT operations are not automatically free or idempotent.
 
 One-time messages replaced notifications (migration 0037). `adminReplyToFeedback(FormData: feedbackId,body)` in `src/app/actions/admin.ts` requires the current exact administrator with fresh authentication and the admin rate budget; the feedback must exist and still belong to a learner, and the body is 1 to 2,000 plain-text characters. It sends the message and marks the feedback resolved, returning `{ok,error?}`. A message is shown once: `claimMyMessages` marks it shown as it returns it, so a retry after a lost response does not show it again. Only the current exact administrator identity with fresh authentication can invoke admin actions; user role changes cannot create an arbitrary second administrator.
 
 Feedback returns `{ok:true}` or `{ok:false,error}`. Message 1–2,000 characters; optional JPEG <=384 KiB decoded and <=1,600×1,600 pixels, with server-stripped image metadata. The 30-day policy is not anonymization. Anonymous and signed-in feedback share a durable 500-submission/32 MiB daily budget, independently of distributed request limits.
 
-The theme actions set only the theme preference cookie and accept the application's `light`/`dark` theme values. They do not alter account permissions.
+The theme button writes the `MahadiLabs_theme` cookie in the browser (`light` or `dark`); it calls no Server Action.
 
 ## Rate limits and consistency
 

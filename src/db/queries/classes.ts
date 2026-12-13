@@ -244,12 +244,6 @@ export async function listShareTargets(userId: number): Promise<ShareTarget[]> {
   return rows.map((row) => ({ id: row.id, name: row.name, teaching: row.teaching === 1 }));
 }
 
-/** True when this person teaches the class or is in it. */
-export async function isInClass(userId: number, classId: number): Promise<boolean> {
-  const row = await rawGet<{ ok: number }>(`SELECT ${IN_CLASS} AS ok`, ...inClassArgs(classId, userId));
-  return row?.ok === 1;
-}
-
 export type ClassShareResult = { ok: true; already: boolean } | { ok: false; error: "not_allowed" | "full" };
 
 async function shareWithClass(kind: "file" | "note", userId: number, itemId: number, classId: number): Promise<ClassShareResult> {
