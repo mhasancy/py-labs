@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## 2026-12-13 Public pages built at deploy (local)
+
+Run on `claude/pylabs-prerender-guest-pages` (with `main` after PR 119) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. Miniflare times include starting the Worker, so they show the code path, not hosted CPU time.
+
+| Command | Result |
+| --- | --- |
+| `pnpm cf:types:check` | Pass |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | 205 files, 1987 tests pass; coverage gate passed |
+| `pnpm test:security` | 33 files, 572 tests pass |
+| `pnpm docs:validate` | Valid |
+| `pnpm verify` | Pass |
+| `pnpm build:cf`, `pnpm test:worker`, `pnpm verify:bundle` | Pass |
+| `pnpm prerender:guest production` | 450 pages built, 12.6 MB gzipped; `/` skipped (weekly count on); no database query logged |
+| Built Worker in Miniflare with the built pages and `NEXT_PUBLIC_APP_URL=https://pylabs.mahadi.net` | `/guide`, `/courses`, `/reference`: `build` (12 to 17 ms after start-up), then `hit`; a fresh nonce each time, same page otherwise. Light-theme cookie and `/search?q=list`: `miss`. `mahadi.net/guide`: 308 as before. Session cookie: no header. `/__guest-prerender/<file>` directly: 404. New instance and version id: `build` for `/labs` and `/cheatsheets`. |
+
 ## 2026-12-13 Shared edge cache for signed-out pages (local)
 
 Run on `claude/pylabs-edge-page-cache` in a cloud container (Node 22). Nothing was deployed. Miniflare's Cache API is a local stand-in for Cloudflare's, so these results show the code path, not hosted CPU time or hit rates.

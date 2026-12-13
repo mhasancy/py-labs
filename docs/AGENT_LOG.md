@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-13: Public pages built at deploy
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/pylabs-prerender-guest-pages` (on top of `claude/pylabs-edge-page-cache`)
+- **Goal:** The shared page cache worked on staging and the owner asked for the next improvements before production. The remaining CPU risk is the first signed-out render of each page in each Cloudflare location.
+- **Task list:** (1) render every sitemap page once at deploy and ship them as gzipped static assets: done. (2) serve them from the Worker with a fresh nonce, hidden from direct requests: done. (3) tests: done. (4) docs and decision D-21: done. (5) a lighter hourly cron: skipped, it runs in 140 to 350 ms of CPU, never fails and does not affect visitors. (6) owner deploys staging and checks: open. (7) production only on the owner's yes: open.
+- **Files changed:** `script/prerender-guest-pages.mjs` (new), `script/deploy.mjs` (runs it after `test:worker`), `package.json` (`prerender:guest`), `src/lib/guest-html-cache.ts` (built tier), `custom-worker.mjs` (passes `ASSETS`, 404 for `/__guest-prerender/*`), `wrangler.jsonc` (`run_worker_first`, `html_handling: "none"`, `not_found_handling: "none"`), `tests/guest-html-cache.test.ts`, `docs/PUBLIC_PAGE_CACHING.md`, `docs/decision-log.md`.
+- **Rationale:** A signed-out page with the default look is the same for every guest until a deploy, so it can be rendered once on the deploying computer instead of once per location. Reading a static asset costs well under a millisecond of CPU. The nonce swap already used by the other tiers keeps the CSP as it is.
+- **Risks:** Deploys upload about 12.6 MB of pages each time and take about 16 seconds longer. A future public page that shows live data without reading the database would be frozen until the next deploy. Home stays live while `HOME_WEEKLY_COUNT_MIN` is set.
+- **Rollback:** Remove the prerender line from `script/deploy.mjs` and deploy, or revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-13 Public pages built at deploy](TESTING_EVIDENCE.md#2026-12-13-public-pages-built-at-deploy-local).
+
 ## 2026-12-13: Shared edge cache for signed-out pages
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/pylabs-edge-page-cache`

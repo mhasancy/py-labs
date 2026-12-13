@@ -43,6 +43,7 @@
     "audit:dependencies": "pnpm audit --prod --audit-level=high",
     "db:migrate:d1:staging": "wrangler d1 migrations apply DB --remote --env staging",
     "deploy:cf:staging": "node script/deploy.mjs staging",
+    "prerender:guest": "node script/prerender-guest-pages.mjs",
     "monitor": "node script/monitor.mjs",
     "password:probe": "node script/validate-password-runtime.mjs",
     "runner:assets": "node runner/script/install-assets.mjs",

@@ -2,7 +2,7 @@
 import handler from "./.open-next/worker.js";
 import { runInDatabaseRequest } from "./src/lib/database-request-context.ts";
 import { isScannerPath } from "./src/lib/scanner-paths.ts";
-import { GuestPageStore, guestCacheEnabled, serveGuestPage } from "./src/lib/guest-html-cache.ts";
+import { GUEST_PRERENDER_PREFIX, GuestPageStore, assetBuiltTier, guestCacheEnabled, serveGuestPage } from "./src/lib/guest-html-cache.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 function syncProcessEnv(env) {
@@ -14,8 +14,9 @@ function syncProcessEnv(env) {
   }
 }
 
-// Staging-only trial (docs/PUBLIC_PAGE_CACHING.md): signed-out visitors' public pages,
-// kept per isolate with a fresh CSP nonce on every hit. Off unless the app URL is a workers.dev host.
+// Signed-out visitors' public pages (docs/PUBLIC_PAGE_CACHING.md), served with a fresh CSP
+// nonce on every hit: memory, then the pages built at deploy, then Cloudflare's shared cache.
+// On for production's host and workers.dev staging; off for local http runs.
 const guestPages = new GuestPageStore();
 
 function renderApp(request, env, ctx) {
@@ -30,6 +31,8 @@ const worker = {
     const { pathname } = new URL(request.url);
     // Scanner probes never reach Next: a cold Next start alone can exceed the free-plan CPU limit.
     if (isScannerPath(pathname)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
+    // Built page files carry the nonce they were rendered with; only the Worker reads them, through env.ASSETS.
+    if (pathname.startsWith(GUEST_PRERENDER_PREFIX)) return new Response("Not found", { status: 404, headers: { "cache-control": "private, no-store" } });
     // Fast-path legacy auth aliases and password recovery at the edge before OpenNext loads
     if (pathname === "/login" || pathname === "/sign-in") {
       const dest = new URL("/signin", request.url);
@@ -66,7 +69,8 @@ const worker = {
       // Shared tier only with a Worker version id to key it on, so a deploy never serves an older build's page.
       const version = env.CF_VERSION_METADATA?.id;
       const shared = version && typeof caches !== "undefined" ? { cache: caches.default, version } : undefined;
-      return await serveGuestPage(request, guestPages, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise), Date.now(), shared);
+      const built = env.ASSETS ? assetBuiltTier(env.ASSETS, env.NEXT_PUBLIC_APP_URL) : undefined;
+      return await serveGuestPage(request, guestPages, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise), Date.now(), shared, built);
     }
     return await renderApp(request, env, ctx);
   },
