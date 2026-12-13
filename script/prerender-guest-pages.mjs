@@ -1,0 +1,138 @@
+/**
+ * Renders every public page in the sitemap once, as a signed-out visitor with
+ * default settings sees it, and writes each one into the static assets under
+ * /__guest-prerender/, gzipped, for the deploy to upload (docs/PUBLIC_PAGE_CACHING.md,
+ * "Built pages"). The Worker serves these with a fresh CSP nonce, so a visitor
+ * never waits on a Next render for them and the free 10 ms CPU limit is never
+ * at stake. Runs on the deploying computer, after `pnpm test:worker` has built
+ * .wrangler/security-smoke/custom-worker.js, with only disposable local state.
+ *
+ * Usage: node script/prerender-guest-pages.mjs <production|staging>
+ */
+import { createHash, randomBytes } from "node:crypto";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
+
+export const PRERENDER_DIR = ".open-next/assets/__guest-prerender";
+export const FORMAT = 1;
+/** Headers that differ per request or never belong in a stored copy. */
+const DROPPED_HEADERS = new Set(["set-cookie", "x-request-id", "content-length", "date", "x-guest-cache", "cache-control", "x-d1-bookmark"]);
+const CONCURRENCY = 4;
+
+/** Same as prerenderAssetPath in src/lib/guest-html-cache.ts, minus the leading folder. */
+export function prerenderFileName(pathname) {
+  return `${createHash("sha256").update(pathname).digest("hex").slice(0, 40)}.page.gz`;
+}
+
+/** One built page file, before gzip: a JSON line of metadata, then the HTML. */
+export function pageFile({ nonce, headers, year }, body) {
+  return `${JSON.stringify({ format: FORMAT, nonce, year, headers })}\n${body}`;
+}
+
+/** Whether the home page must stay live: its weekly lesson count reads the database. */
+export function homeNeedsLiveRender(vars) {
+  return String(vars?.HOME_WEEKLY_COUNT_MIN ?? "").trim() !== "";
+}
+
+/** The sitemap's paths on the app's own origin, with no query string, each once. */
+export function sitemapPaths(xml, appOrigin) {
+  const seen = new Set();
+  for (const [, loc] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    let url;
+    try { url = new URL(loc.trim()); } catch { continue; }
+    if (url.origin !== appOrigin || url.search || url.hash) continue;
+    seen.add(url.pathname);
+  }
+  return [...seen];
+}
+
+async function main() {
+  const target = process.argv[2] ?? "production";
+  if (!["staging", "production"].includes(target)) throw new Error("Use staging or production");
+  const root = JSON.parse(await readFile("wrangler.jsonc", "utf8"));
+  const vars = target === "production" ? root.vars : { ...root.vars, ...root.env[target].vars };
+  const appOrigin = new URL(vars.NEXT_PUBLIC_APP_URL).origin;
+  const bundle = resolve(".wrangler/security-smoke/custom-worker.js");
+  await readFile(bundle); // A missing build fails here, before anything starts.
+
+  // Never serve last deploy's pages: start from an empty folder.
+  await rm(PRERENDER_DIR, { recursive: true, force: true });
+
+  const require = createRequire(import.meta.url);
+  const fromWrangler = createRequire(require.resolve("wrangler/package.json"));
+  const { Miniflare, convertV4MiniflareOptions } = fromWrangler("miniflare");
+  const temporary = await mkdtemp(join(tmpdir(), "pylabs-prerender-"));
+  const secret = randomBytes(32).toString("hex");
+  const runtime = new Miniflare(convertV4MiniflareOptions({
+    cf: false, resourcePersistencePath: temporary, logRequests: false,
+    workers: [{
+      name: "pylabs-prerender", modules: true, scriptPath: bundle,
+      compatibilityDate: root.compatibility_date ?? "2026-09-02",
+      compatibilityFlags: root.compatibility_flags ?? ["nodejs_compat", "global_fetch_strictly_public"],
+      unsafeRegisterWorker: false, d1Databases: { DB: "pylabs-prerender-db" }, r2Buckets: { BUCKET: "pylabs-prerender-bucket" },
+      assets: { directory: resolve(".open-next/assets"), binding: "ASSETS", routerConfig: { has_user_worker: true } },
+      // The target's own settings, so the pages match what it renders. Secrets are throwaway: no public page shows one.
+      bindings: {
+        ...vars, NODE_ENV: "production", DB_LOG_SAMPLE_RATE: "0",
+        ADMIN_EMAIL: "operator@example.invalid", CRON_SECRET: secret, HEALTH_CHECK_TOKEN: secret, RATE_LIMIT_SECRET: secret, RECOVERY_PEPPER: secret,
+      },
+    }],
+  }));
+
+  const year = new Date().getUTCFullYear();
+  const skipped = [];
+  let written = 0;
+  let bytes = 0;
+  try {
+    const sitemap = await runtime.dispatchFetch(`${appOrigin}/sitemap.xml`);
+    if (!sitemap.ok) throw new Error(`sitemap.xml answered ${sitemap.status}`);
+    let paths = sitemapPaths(await sitemap.text(), appOrigin);
+    if (homeNeedsLiveRender(vars)) {
+      paths = paths.filter(path => path !== "/");
+      skipped.push("/ (weekly lesson count is on)");
+    }
+    await mkdir(PRERENDER_DIR, { recursive: true });
+    const queue = [...paths];
+    const work = async () => {
+      for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+        const response = await runtime.dispatchFetch(`${appOrigin}${path}`, { headers: { accept: "text/html" } });
+        const body = await response.text();
+        const policy = response.headers.get("content-security-policy") ?? "";
+        const nonce = policy.match(/'nonce-([A-Za-z0-9+/=]{16,})'/)?.[1];
+        // Only what the live guest cache would keep: a public page path, a clean 200 HTML page, its nonce in the body.
+        const reason = response.status !== 200 ? `status ${response.status}`
+          : !(response.headers.get("content-type") ?? "").startsWith("text/html") ? "not HTML"
+          : response.headers.has("set-cookie") ? "sets a cookie"
+          : !response.headers.has("x-guest-cache") ? "not a public page path"
+          : !nonce || !body.includes(nonce) ? "no nonce in body"
+          : null;
+        if (reason) { skipped.push(`${path} (${reason})`); continue; }
+        const headers = [];
+        response.headers.forEach((value, name) => { if (!DROPPED_HEADERS.has(name.toLowerCase())) headers.push([name, value]); });
+        // Gzipped: about a tenth of the upload, and the Worker unpacks it natively.
+        const file = gzipSync(pageFile({ nonce, headers, year }, body), { level: 9 });
+        await writeFile(join(PRERENDER_DIR, prerenderFileName(path)), file);
+        written += 1;
+        bytes += file.length;
+      }
+    };
+    await Promise.all(Array.from({ length: CONCURRENCY }, work));
+  } finally {
+    await runtime.dispose();
+    await rm(temporary, { recursive: true, force: true });
+  }
+  console.log(`[prerender] ${target}: ${written} public pages built (${(bytes / 1e6).toFixed(1)} MB gzipped)`);
+  for (const line of skipped) console.log(`[prerender] skipped ${line}`);
+  if (written === 0) throw new Error("No public page was built; check the sitemap and the bundle.");
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch(error => {
+    console.error(`[prerender] ${error.message}`);
+    process.exit(1);
+  });
+}
