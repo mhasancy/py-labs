@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-13: Search and AI answer fixes (SEO, AEO, GEO, AIO)
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs SEO/AEO/GEO/AIO check thread, branch `claude/seo-aeo-geo-aio-fixes`
+- **Goal:** The owner asked whether the site covers SEO, AEO, GEO and AIO. After the check he chose to fix the code gaps on a draft pull request.
+- **Task list:** (1) lesson pages lead with the words people search for: the heading uses the lesson's search title instead of "Lesson: <title>": done. (2) lessons show and declare when they were last updated (`dateModified`, same date as the sitemap): done. (3) structured data for the Playground (`WebApplication`) and Projects (`ItemList`), and the Playground's hidden heading matches its title: done. (4) the teacher's `Person` data links his GitHub profile (`sameAs`) on every page and on About: done. (5) tests and this log: done. (6) draft pull request: open.
+- **Files changed:** `src/lib/version.ts` (`CONTENT_UPDATED` moved here from the sitemap), `src/app/sitemap.ts`, `src/lib/lesson-seo.ts`, `src/app/courses/[course]/[module]/[lesson]/page.tsx`, `src/components/lesson/lesson-header.tsx`, `src/app/playground/page.tsx`, `src/app/projects/page.tsx`, `src/app/layout.tsx`, `src/app/about/page.tsx`, `tests/lesson-seo.test.ts`, this log.
+- **Rationale:** AI answers and Google summaries quote pages whose heading matches the question and that show a recent date; the search titles already existed in `LESSON_SEO_TITLES`, so the heading reuses them. One content date serves the sitemap, the visible "Updated" line and `dateModified`, so they cannot disagree. `HowTo` was not used for Projects because Google no longer shows it. Left on purpose: other profile links (YouTube, LinkedIn, X) until the owner gives them; the `twitter:creator` handle, which the owner has to confirm; server response time, which needs its own measurement; the PyLadder rename.
+- **Risks:** The lesson heading text changed, so a learner who knew a lesson by its course title sees the search title on the page (the breadcrumb and course outline keep the course title). The "Updated" date is the newest release date for every lesson, not a per-lesson edit date.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** No local run (dependencies not installed in this session); the pull request's CI run.
+
 ## 2026-12-13: Remove unused calls and code
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs unused-calls thread, branch `claude/remove-unused-calls` (on top of `claude/pylabs-prerender-guest-pages`)

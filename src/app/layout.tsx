@@ -155,7 +155,7 @@ const jsonLd = {
       name: "PyLabs",
       url: SITE,
       logo: `${SITE}/icon-512.png`,
-      founder: { "@type": "Person", name: "Mahadi Hasan", url: "https://mahadi.net" },
+      founder: { "@type": "Person", name: "Mahadi Hasan", url: "https://mahadi.net", sameAs: ["https://github.com/mhasancy"] },
     },
     ...COURSE_DATA.map((course) => ({
       "@type": "Course",

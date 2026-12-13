@@ -37,6 +37,7 @@ export default function AboutPage() {
       jobTitle: "Computing teacher",
       knowsAbout: ["Python", "Computer science", "IGCSE ICT", "IGCSE Computer Science"],
       url: "https://mahadi.net",
+      sameAs: ["https://github.com/mhasancy"],
     },
   };
 
