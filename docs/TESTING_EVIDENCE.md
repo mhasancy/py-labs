@@ -1,5 +1,25 @@
 # v1.9.0 verification evidence
 
+## 2026-12-13 Signed-in shell (local)
+
+Run on `claude/signed-in-page-shell` (from `main` after PR 123) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. Times are wall milliseconds per request in Miniflare on the built Worker, with a seeded learner and session, after two warm-up requests; they track CPU but are not production CPU figures.
+
+| Command | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test:coverage:check` | 205 files, 1937 tests pass; coverage gate passed |
+| `pnpm test:security` | 33 files, 517 tests pass |
+| `pnpm test:integration` | 21 files, 228 tests pass |
+| `pnpm build:cf`, `pnpm test:worker`, `pnpm verify:bundle` | Pass |
+| `pnpm docs:validate`, `pnpm verify` | Pass |
+| Miniflare, signed-in `first-program` lesson | Before a signed-out copy is stored: full render, 40 to 53 ms. After: `x-guest-cache: shell`, `Set-Cookie: pylabs_shell=1`, 10 to 15 ms |
+| Miniflare, signed-in `variables-constants` lesson | Full render about 41 ms; shell 8 to 9 ms |
+| Miniflare, signed-in `/reference` | Full render about 30 ms; shell 6 to 7 ms |
+| Miniflare, signed-in `/dashboard` (not covered) | Full render, 29 to 34 ms, no shell cookie |
+| Miniflare, signed-in lesson with `pylabs_noshell=1` | Full render, no shell cookie |
+| Miniflare, the refresh that follows (`?_rsc`, `rsc: 1`, no router state) | `first-program` 18 to 27 ms, `variables-constants` 15 to 19 ms, `/reference` 12 to 15 ms |
+
 ## 2026-12-13 Lesson reload loop and static manifest (local)
 
 Run on `claude/fix-lesson-reload-loop` (from `main` after PR 122) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. Before the change, production Workers logs for 16:58 to 17:03 UTC showed `first-program` rendered in full several times within seconds for one visitor, with `manifest.webmanifest` fetched on each load, and an `exceededCpu` 503 on that lesson.

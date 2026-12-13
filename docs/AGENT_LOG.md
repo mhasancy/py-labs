@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-13: Lighter signed-in reading pages (signed-in shell)
+
+- **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/signed-in-page-shell` (from `main` after PR 123)
+- **Goal:** The owner asked to make the signed-in pages that can still go over the 10 ms CPU limit lighter, with free options only.
+- **Task list:** (1) measure what a signed-in lesson costs: done, the page text costs about as much as an uncached signed-out render; the learner's own data is a small part. (2) serve reading pages to signed-in learners from the stored signed-out copy, then fill in their parts with one client refresh: done. (3) hide the header's Sign in buttons until the refresh lands: done. (4) guard against refresh loops (two shell loads of one page in 10 s, then one full render): done. (5) copy the Worker's environment strings once per isolate instead of on every request: done. (6) tests, docs and checks: done. (7) draft pull request: open.
+- **Files changed:** `src/lib/guest-html-cache.ts` (shell paths, `signedInShellKey`, `shellResponse`), `src/components/signed-in-shell.tsx` (new), `src/app/layout.tsx`, `src/components/shell/site-header.tsx`, `src/app/globals.css`, `custom-worker.mjs` (`syncProcessEnv` once per env), `tests/guest-html-cache.test.ts`, `tests/signed-in-shell.test.tsx` (new), `docs/PUBLIC_PAGE_CACHING.md`, this log.
+- **Rationale:** A full signed-in page load renders all the page's HTML and its RSC data in one request. A client refresh renders only the RSC data, and the stored copy costs almost nothing, so one heavy request becomes two light ones, each further under the limit. Rejected: caching signed-in HTML per learner (stores private pages, memory heavy); trimming lesson content (changes what learners see); a paid plan (not free). Only reading pages are covered; home, labs, quizzes, playground and account pages keep full renders because more of them is personal.
+- **Risks:** For a moment after load, progress ticks and the completion button show their signed-out state. Two requests per signed-in page load instead of one, so total requests go up. If a future page puts private data in the signed-out copy of a covered path, signed-in learners would see that copy first; covered paths must stay public.
+- **Rollback:** Empty `SIGNED_IN_SHELL_PREFIXES` in `src/lib/guest-html-cache.ts`, or `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-13 Signed-in shell](TESTING_EVIDENCE.md#2026-12-13-signed-in-shell-local).
+
 ## 2026-12-13: Stop the lesson page reload loop and serve the manifest as a file
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/fix-lesson-reload-loop`

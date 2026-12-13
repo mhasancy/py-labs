@@ -102,14 +102,15 @@ export async function SiteHeader() {
                 <ProfileMenu user={{ name: user.name, role: user.role, handle }} />
               </>
             ) : (
-              <>
+              // Hidden while a signed-in learner's shell page fetches the signed-in header (html[data-shell], globals.css).
+              <span data-guest-auth="" className="contents">
                 <ButtonLink href="/signin" variant="outline" size="sm" className="hidden sm:inline-flex">
                   Sign in
                 </ButtonLink>
                 <ButtonLink href="/signup" size="sm" data-testid="link-signup">
                   Create<span className="max-xl:hidden"> a free</span> ID
                 </ButtonLink>
-              </>
+              </span>
             )}
 
             <MobileMenu className="group lg:hidden">
