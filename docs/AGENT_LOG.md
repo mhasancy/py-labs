@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Exam skills module (plan T15)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/exam-skills-module`, stacked on `claude/practice-and-content` (PR 128).
+- **Goal:** The owner approved the content plan as proposed (E1 module 7 of Foundations, E2 outside the Foundations final and certificate, E3 Cambridge 0478/2210 style pseudocode); write the module.
+- **Task list:**
+  - [x] Record E1 to E3 in the content plan.
+  - [x] E2: `certificateModules(courseId)` in `src/content/index.ts` drops modules marked `inCertificate: false`; the final exam pool (`courseQuestions`), `issueCertificate` and the certificate and final exam pages use it.
+  - [x] Lessons `standard-algorithms`, `validation-checks`, `test-data`, `two-d-lists`, `pseudocode-to-python`: each with 2 worked examples, 3 pitfalls, 1 real-world example, one lesson exercise, 8 Lab tasks (two traces each) and 12 quiz questions; every output, expected output and trace row comes from CPython.
+  - [x] `content/m19.json` (module `exam-skills`), the Foundations plan, a cheat sheet, three module Labs in `content/coding-practice.json`, related references, search titles in `src/lib/lesson-seo.ts`, the counts in `public/llms.txt`.
+  - [x] Tests: `tests/certificate-modules.test.ts`; Foundations lesson count 28 in `lesson-budget`; 6 certificate modules and 7 Foundations modules in `course-unlock`.
+- **Files changed:** the files above, the generated `src/content/*`, both plans.
+- **Rationale:** A module flag rather than a second course keeps the lessons beside the Foundations work they use, and keeping it out of the final means certificates already earned and the 80% rule mean the same thing (owner, E2). Lab inputs are lists of attempts, never `input()`.
+- **Risks:** Foundations course progress now counts 28 lessons, so a learner who had finished the course sees it as not complete until they do module 7; the certificate and final are unaffected. Revisit E2 at the next season boundary.
+- **Rollback:** Revert the commits; nothing in the database changed.
+- **Evidence:** `pnpm content`, `pnpm validate:lessons`, `pnpm validate:labs`, scoped Vitest (23 content, page and routing files plus the certificate query test), `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual and `pnpm audit:ui`.
+
 ## 2026-12-14: Daily challenge, Python words deck, runner spike and exam skills plan (plan T13 to T16, Phase 4)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/practice-and-content`, stacked on `claude/sharing-reach` (PR 127).

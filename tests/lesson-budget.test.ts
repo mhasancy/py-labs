@@ -172,8 +172,8 @@ describe("Fix the bug presets (WI-4)", () => {
 describe("Foundations content (P8)", () => {
   const ids = [...foundations.lessons, ...foundations.projects];
 
-  it("plans about 24 lessons, and merges only into planned lessons", () => {
-    expect(ids).toHaveLength(23);
+  it("plans 28 lessons (with the 5 exam skills lessons), and merges only into planned lessons", () => {
+    expect(ids).toHaveLength(28);
     for (const survivor of Object.keys(foundations.merges)) expect(foundations.lessons).toContain(survivor);
     // Since the 2.0 restructure an absorbed lesson is deleted; its id only aliases the survivor.
     for (const absorbed of Object.values(foundations.merges).flat()) expect(() => read("lessons", `${absorbed}.json`)).toThrow();

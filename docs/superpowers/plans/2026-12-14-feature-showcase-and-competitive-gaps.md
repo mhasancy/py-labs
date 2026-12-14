@@ -418,10 +418,10 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 - Run: `pnpm content` (regenerates `src/content/*`; never hand-edit generated JSON)
 - Test: the existing content validation tests (`pnpm test tests/content` or the files `grep -rl CONTENT_SPEC tests` finds)
 
-- [ ] **Step 1:** Write a content plan for the five lessons (objectives, sections, 12 quiz questions each, 7 Lab tasks each with at least 2 trace tasks) in `docs/superpowers/plans/` and get the owner's yes on it.
-- [ ] **Step 2:** Write the lessons and questions to `CONTENT_SPEC.md`. Plain words for school students; no em dashes.
-- [ ] **Step 3:** Run `pnpm content`, then the content tests (expected PASS); confirm `src/content/stats.json` counts went up and that Home and `llms.txt` numbers come from `STATS` (update `public/llms.txt` by hand only where it states numbers).
-- [ ] **Step 4: Commit** "Add an exam skills module".
+- [x] **Step 1:** Write a content plan for the five lessons (objectives, sections, 12 quiz questions each, 7 Lab tasks each with at least 2 trace tasks) in `docs/superpowers/plans/` and get the owner's yes on it.
+- [x] **Step 2:** Write the lessons and questions to `CONTENT_SPEC.md`. Plain words for school students; no em dashes.
+- [x] **Step 3:** Run `pnpm content`, then the content tests (expected PASS); confirm `src/content/stats.json` counts went up and that Home and `llms.txt` numbers come from `STATS` (update `public/llms.txt` by hand only where it states numbers).
+- [x] **Step 4: Commit** "Add an exam skills module".
 
 ### Task T16: Spike: NumPy and Matplotlib in the runner
 
