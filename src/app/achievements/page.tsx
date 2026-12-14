@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -139,7 +140,9 @@ export default async function AchievementsPage() {
               </ButtonLink>
             </>
           }
-        />
+        >
+          <GuideLink id="achievements" label="How badges work" />
+        </PageHero>
         <section aria-labelledby="achievements-catalogue" className="space-y-4">
           <SectionHead id="achievements-catalogue" title="Every badge" />
           <ul className="grid gap-x-column border-b border-border sm:grid-cols-2 lg:grid-cols-3">
@@ -220,7 +223,9 @@ export default async function AchievementsPage() {
             <Progress value={percentage(earnedCount, all.length)} label="Achievements earned" className="mt-3" />
           </div>
         }
-      />
+      >
+        <GuideLink id="achievements" label="How badges work" />
+      </PageHero>
 
       {/* 1. Unlocked Milestones (Top tier) */}
       {earnedList.length > 0 && (

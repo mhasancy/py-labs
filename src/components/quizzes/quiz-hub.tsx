@@ -3,6 +3,7 @@
  * and `/quizzes/{course}/{module}`: finals, lesson quizzes grouped by course
  * and module, and module exams. Optional filter by question kind.
  */
+import { GuideLink } from "@/components/guide-link";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { ButtonLink, Badge, EmptyState } from "@/components/ui";
@@ -111,7 +112,9 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
             }
           />
         }
-      />
+      >
+        <GuideLink id="lesson-quizzes" label="How quizzes work" />
+      </PageHero>
 
       {/* A long page on a phone: three jump links so a learner reaches the part they came for (2026-12-12). */}
       <nav aria-label="On this page" data-testid="quiz-hub-jump">

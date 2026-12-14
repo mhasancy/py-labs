@@ -150,11 +150,11 @@ it("links to the entry's main page, else its guide anchor", () => {
 **Interfaces:**
 - Produces: `export function GuideLink({ id, label }: { id: string; label: string }): JSX.Element` rendering `<Link href={\`/guide#f-${id}\`} className="text-link text-sm">{label}</Link>`. Labels: "How the Lab works", "How quizzes work", "How flashcards work", "How review works", "How the playground works", "How your Drive works", "How notes work", "How classes work", "How teaching a class works", "How sharing with a class works", "How the leaderboard works", "How certificates work", "How the dashboard works", "How XP works", "How badges work".
 
-- [ ] **Step 1: Write the failing test** `tests/guide-link-ids.test.ts`: read every file under `src/` for `<GuideLink id="([a-z-]+)"`; assert each id is in `guideEntries(guideLimits()).map((e) => e.id)` and none has `who === "admin"`; assert each of the 14 files listed above contains `<GuideLink`.
-- [ ] **Step 2: Run** `pnpm test tests/guide-link-ids.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Create the component and add one link per page.** `lab-hub.tsx` is shared with the Labs page; if it is a client component, the import of `GuideLink` is still allowed (it imports only `@/components/link`).
-- [ ] **Step 4: Run** `pnpm test tests/guide-link-ids.test.ts tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Link each feature page to its guide entry"`.
+- [x] **Step 1: Write the failing test** `tests/guide-link-ids.test.ts`: read every file under `src/` for `<GuideLink id="([a-z-]+)"`; assert each id is in `guideEntries(guideLimits()).map((e) => e.id)` and none has `who === "admin"`; assert each of the 14 files listed above contains `<GuideLink`.
+- [x] **Step 2: Run** `pnpm test tests/guide-link-ids.test.ts`. Expected: FAIL.
+- [x] **Step 3: Create the component and add one link per page.** `lab-hub.tsx` is shared with the Labs page; if it is a client component, the import of `GuideLink` is still allowed (it imports only `@/components/link`).
+- [x] **Step 4: Run** `pnpm test tests/guide-link-ids.test.ts tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Link each feature page to its guide entry"`.
 
 ### Task V3: Plain-words guide and "What's new" (report 5.4)
 

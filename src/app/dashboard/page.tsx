@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import { Suspense } from "react";
 import { ActivityHeatmap } from "@/components/dashboard/activity-heatmap";
 import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
@@ -206,6 +207,7 @@ export default async function DashboardPage() {
             <h1 id="dashboard-title" className="text-page">
               {isNew ? `Welcome, ${user.name}` : `Welcome back, ${user.name}`}
             </h1>
+            <GuideLink id="dashboard" label="How the dashboard works" />
             <div className="mt-2 -ml-3 flex flex-wrap">
               <ButtonLink href="/notes" variant="ghost" size="sm" data-testid="link-header-notes">
                 <NotebookPen aria-hidden="true" /> Your notes

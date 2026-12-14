@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "@/components/link";
@@ -25,7 +26,9 @@ export default async function ClassesPage() {
         id="classes-title"
         title="Classes"
         lede={<p>Join your teacher&apos;s class with its code, or make a class and share its code with your learners. Open a class to see the files, code and notes shared with it.</p>}
-      />
+      >
+        <GuideLink id="join-class" label="How classes work" />
+      </PageHero>
 
       <ClassSection id="classes-joined" title="Classes you are in">
         {joined.length ? (
@@ -90,7 +93,9 @@ function GuestClasses({ signIn }: { signIn: string }) {
         id="classes-title"
         title="Classes"
         lede={<p>Join your teacher&apos;s class with its code, or run your own class for free. Sign in first: a free ID needs no email address.</p>}
-      />
+      >
+        <GuideLink id="join-class" label="How classes work" />
+      </PageHero>
       <div className="flex flex-wrap items-center gap-3">
         <ButtonLink href={signIn} size="lg" data-testid="button-classes-signin">
           Sign in to join or make a class

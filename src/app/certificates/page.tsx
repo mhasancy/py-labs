@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { redirect } from "next/navigation";
@@ -55,7 +56,9 @@ export default async function CertificatesPage() {
         id="certificates-title"
         title="One certificate per course"
         lede={`Complete every lesson of a course, then score ${passPercent}% or more on its final exam. Each certificate has its own verification code.`}
-      />
+      >
+        <GuideLink id="certificates" label="How certificates work" />
+      </PageHero>
       {rows.length === 0 ? (
         <p className="py-1 text-base text-muted-foreground">No course is open yet.</p>
       ) : (
