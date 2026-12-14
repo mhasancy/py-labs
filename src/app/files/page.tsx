@@ -47,7 +47,7 @@ export default async function FilesPage() {
     listOwnClassFileShares(user.id),
     listShareTargets(user.id),
   ]);
-  const publicLinkByFile = new Map(publicLinks.map((link) => [link.fileId, link.id]));
+  const publicLinkByFile = new Map(publicLinks.map((link) => [link.fileId, link]));
   const files = ownedFiles.map((file) => ({
     id: file.id,
     name: file.name,
@@ -68,7 +68,8 @@ export default async function FilesPage() {
           .filter((share) => share.itemId === file.id)
           .map((share) => ({ shareKey: `class:${share.classId}`, recipientUsername: null, className: share.className })),
       ),
-    publicLinkId: publicLinkByFile.get(file.id) ?? null,
+    publicLinkId: publicLinkByFile.get(file.id)?.id ?? null,
+    publicLinkGallery: publicLinkByFile.get(file.id)?.gallery ?? null,
   }));
   const sharedWithMe = sharedFiles.map((file) => ({
     ...file,

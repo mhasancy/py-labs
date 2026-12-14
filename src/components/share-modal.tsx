@@ -13,10 +13,11 @@ import { Button, Input } from "@/components/ui";
 import { Select } from "@/components/ui-select";
 import { NavTooltip } from "@/components/nav-tooltip";
 import type { FileListItem } from "@/components/file-list";
-import { PUBLIC_LINK_MAX_BYTES, isPublishableName, publicLinkPath } from "@/lib/public-links";
+import { PUBLIC_LINK_MAX_BYTES, isPublishableName, publicLinkPath, type GalleryInfo } from "@/lib/public-links";
+import { GalleryRequest } from "@/components/gallery-request";
 
 export type ShareModalProps = {
-  file: (Pick<FileListItem, "id" | "name" | "shares"> & { publicLinkId?: string | null }) | null;
+  file: (Pick<FileListItem, "id" | "name" | "shares"> & { publicLinkId?: string | null; publicLinkGallery?: GalleryInfo | null }) | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onShareWithAdmin: (fileId: number) => void;
@@ -225,6 +226,7 @@ export function ShareModal({
                     </Button>
                   </div>
                   {copied ? <p role="status" className="text-sm text-muted-foreground">{copied}</p> : null}
+                  <GalleryRequest key={file.publicLinkId} linkId={file.publicLinkId} initial={file.publicLinkGallery ?? null} />
                   <Button
                     type="button"
                     size="sm"

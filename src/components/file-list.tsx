@@ -31,6 +31,7 @@ import {
 import { Button, EmptyState, Input } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareModal, shareLabel } from "@/components/share-modal";
+import type { GalleryInfo } from "@/lib/public-links";
 import { NavTooltip } from "@/components/nav-tooltip";
 import { ClientDate } from "@/components/client-date";
 import { FileReportControl } from "@/components/file-report-control";
@@ -53,6 +54,8 @@ export type FileListItem = {
   }>;
   /** The active public read-only link, if the owner made one (WI-19). */
   publicLinkId?: string | null;
+  /** Where the public link stands with the gallery (plan T12). */
+  publicLinkGallery?: GalleryInfo | null;
 };
 
 type FileListProps = {

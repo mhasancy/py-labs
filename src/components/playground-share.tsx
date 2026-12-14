@@ -58,7 +58,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
       setStep("error");
       return;
     }
-    setFile({ id: saved.id, name: saved.name, shares: res.shares, publicLinkId: res.publicLinkId });
+    setFile({ id: saved.id, name: saved.name, shares: res.shares, publicLinkId: res.publicLinkId, publicLinkGallery: res.publicLinkGallery });
     setClasses(res.classes);
     setStatus(null);
     setStep("share");
@@ -109,7 +109,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
       const message = res.message ?? (res.ok ? "Done." : "That did not work. Please try again.");
       setStatus(res.ok && after ? after(message) : message);
       const refreshed = await listOwnFileShares(file.id);
-      if (refreshed.ok) setFile({ ...file, shares: refreshed.shares, publicLinkId: refreshed.publicLinkId });
+      if (refreshed.ok) setFile({ ...file, shares: refreshed.shares, publicLinkId: refreshed.publicLinkId, publicLinkGallery: refreshed.publicLinkGallery });
     } catch {
       setStatus("The server was busy. Please try again.");
     } finally {

@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { getUserByUsername } from "@/db/queries/users";
-import { activePublicLinkCount, activePublicLinkForFile, createPublicCodeLink, getFile, listSharesForFile, revokeFileShare, revokePublicCodeLinks, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
+import { activePublicLinkCount, activePublicLinkForFile, createPublicCodeLink, requestGallery, setGalleryState, withdrawGallery, getFile, listSharesForFile, revokeFileShare, revokePublicCodeLinks, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
 import { MAX_CLASS_FILE_SHARES, listOwnClassFileShares, listShareTargets, shareFileWithClass, unshareFromClass } from "@/db/queries/classes";
-import { PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES, isPublishableName, newPublicLinkId, publicLinkPath } from "@/lib/public-links";
+import { GALLERY_TITLE_MAX, PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES, cleanGalleryTitle, isPublicLinkId, isPublishableName, newPublicLinkId, publicLinkPath, type GalleryInfo } from "@/lib/public-links";
 import { deleteFileWithReconciliation, storageErrorMessage } from "@/lib/storage-accounting";
 import { requireUser } from "@/lib/session";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -133,6 +133,7 @@ export async function listOwnFileShares(
   ok: true;
   shares: { shareKey: string; recipientUsername: string | null; className?: string }[];
   publicLinkId: string | null;
+  publicLinkGallery: GalleryInfo | null;
   classes: { id: number; name: string }[];
 } | { ok: false; message: string }> {
   const user = await requireUser();
@@ -156,6 +157,7 @@ export async function listOwnFileShares(
         .map((share) => ({ shareKey: `class:${share.classId}`, recipientUsername: null, className: share.className })),
     ],
     publicLinkId: link?.id ?? null,
+    publicLinkGallery: link?.gallery ?? null,
     classes: classes.map(({ id, name }) => ({ id, name })),
   };
 }
@@ -238,6 +240,62 @@ export async function revokeOwnPublicLink(fileId: number): Promise<{ ok: boolean
   return { ok: true, message: "Public link turned off. It no longer opens." };
 }
 
+type GalleryResult = { ok: true; message: string; gallery: GalleryInfo } | { ok: false; message: string };
+
+/**
+ * The owner asks for one of their public links to be shown in the "Made by
+ * learners" gallery (plan T12, migration 0050). Nothing is listed until the
+ * administrator approves it; the gallery shows the title and never a name.
+ * Charged to the file budget.
+ */
+export async function requestGalleryAction(linkId: string, title: string): Promise<GalleryResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (!isPublicLinkId(linkId)) return { ok: false, message: "That link is not available." };
+  const clean = cleanGalleryTitle(title);
+  if (!clean) return { ok: false, message: `Give it a title of 1 to ${GALLERY_TITLE_MAX} characters.` };
+  const gallery = await requestGallery(user.id, linkId, clean);
+  if (!gallery) return { ok: false, message: "That link is not available." };
+  revalidatePath("/admin/files");
+  return { ok: true, message: "Sent for review. An administrator checks it before it appears in the gallery.", gallery };
+}
+
+/** The owner takes their program out of the gallery or out of the review queue. */
+export async function withdrawGalleryAction(linkId: string): Promise<GalleryResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (!isPublicLinkId(linkId) || !await withdrawGallery(user.id, linkId)) return { ok: false, message: "That link is not available." };
+  revalidatePath("/admin/files");
+  revalidatePath("/playground");
+  return { ok: true, message: "Taken out of the gallery. The public link still works.", gallery: { state: null, title: null, current: false } };
+}
+
+/**
+ * The exact administrator approves or rejects a gallery request. Approval
+ * names the file version the administrator read, so an edit made during the
+ * review is never approved unseen.
+ */
+export async function adminSetGalleryState(linkId: string, state: "approved" | "rejected", fileVersion: number): Promise<ActionResult> {
+  const { requireAdmin, requireRecentAuthentication } = await import("@/lib/session");
+  const admin = await requireAdmin();
+  await requireRecentAuthentication();
+  if (!await enforceRateLimit("admin", String(admin.id))) {
+    return { ok: false, message: "Too many admin updates. Please try again later." };
+  }
+  if (!isPublicLinkId(linkId) || (state !== "approved" && state !== "rejected") || !Number.isSafeInteger(fileVersion) || fileVersion < 1) {
+    return { ok: false, message: "Invalid request." };
+  }
+  const changed = await setGalleryState(linkId, state, fileVersion);
+  if (!changed) return { ok: false, message: "This request changed or the file was edited. Reload the page and read it again." };
+  const { logActivity } = await import("@/db/queries/learning");
+  await logActivity(admin.id, "file-moderation", `public link gallery: ${state}`);
+  revalidatePath("/admin/files");
+  revalidatePath("/playground");
+  return { ok: true, message: state === "approved" ? "Approved. It now shows in the gallery." : "Not added to the gallery." };
+}
+
 /** Revoke one grant without changing the file or any other recipient. */
 export async function revokeOwnFileShare(
   fileId: number,
@@ -297,7 +355,6 @@ export async function reportPublicLink(linkId: string, reason: string): Promise<
   const limited = await filesBudget(user.id);
   if (limited) return limited;
   if (typeof reason !== "string" || reason.trim().length < 10 || reason.length > 500) return {ok:false,message:"Describe the concern in 10–500 characters."};
-  const { isPublicLinkId } = await import("@/lib/public-links");
   if (!isPublicLinkId(linkId)) return {ok:false,message:"That link is not available."};
   const { getPublicCodeLink, insertFileReport } = await import("@/db/queries/files");
   const link = await getPublicCodeLink(linkId);

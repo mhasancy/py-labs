@@ -207,4 +207,23 @@ describe("public code links", () => {
     expect((await files.removeFile(file.id)).ok).toBe(true);
     expect(sqlite.prepare("SELECT COUNT(*) AS n FROM public_code_links WHERE file_id = ?").get(file.id)).toEqual({ n: 0 });
   });
+
+  it("lets only the owner ask for the gallery and only the administrator approve (plan T12)", async () => {
+    const owner = await signup("linkgallery");
+    const file = await upload(owner.id, "gallery.py", "print('gallery')\n");
+    const made = await files.createOwnPublicLink(file.id);
+    if (!made.ok) throw new Error(made.message);
+    expect((await files.requestGalleryAction(made.id, "   ")).ok).toBe(false);
+    expect(await files.requestGalleryAction(made.id, "My first game")).toMatchObject({ ok: true, gallery: { state: "requested", title: "My first game" } });
+    const shares = await files.listOwnFileShares(file.id);
+    expect(shares.ok && shares.publicLinkGallery?.state).toBe("requested");
+
+    await signup("linksnoop");
+    expect((await files.requestGalleryAction(made.id, "Taken over")).ok).toBe(false);
+    expect((await files.withdrawGalleryAction(made.id)).ok).toBe(false);
+    const denied = await files.adminSetGalleryState(made.id, "approved", 1).catch((error: Error) => ({ ok: false, message: error.message }));
+    expect(denied.ok).toBe(false);
+    expect(await queries.listGallery(60)).toEqual([]);
+    expect(sqlite.prepare("SELECT gallery_title AS title FROM public_code_links WHERE id = ?").get(made.id)).toEqual({ title: "My first game" });
+  });
 });

@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Embed a shared program and an admin-approved gallery (plan T11, T12, Phase 3)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/sharing-reach`, stacked on `claude/class-assignments` (PR 126).
+- **Goal:** The owner approved Q4 (embed) and Q5 (gallery); build Phase 3 of the feature showcase plan.
+- **Task list:**
+  - [x] Record Q4 and Q5 in the plan.
+  - [x] T11: `/p/<id>/embed` route (standalone HTML, no script, escaped code, 404 with no code when the link is off), `frame-ancestors *` for that path only, no session-renewal cookie there, Copy embed code in the share dialog, guide step, security note.
+  - [x] T12: migration 0050 (gallery columns, partial index, plus `gallery_file_version`), queries `requestGallery`, `withdrawGallery`, `setGalleryState`, `listGallery`, `listGalleryQueue`, actions `requestGalleryAction`, `withdrawGalleryAction`, `adminSetGalleryState`, the owner's gallery control in the share dialog, the admin queue on `/admin/files`, Made by learners on `/playground`.
+  - [x] Guide entries `share-link` and `admin-files`; OpenAPI catalog, API reference, architecture, security and migration docs; rollback note.
+  - [x] Tests, typecheck, lint, docs validation.
+- **Files changed:** `src/app/p/[id]/embed/route.ts`, `src/lib/security-headers.ts`, `src/middleware.ts`, `src/components/share-modal.tsx`, `src/components/gallery-request.tsx`, `src/components/admin-gallery-actions.tsx`, `src/components/file-list.tsx`, `src/components/playground-share.tsx`, `src/app/files/page.tsx`, `src/app/admin/files/page.tsx`, `src/app/playground/page.tsx`, `src/app/actions/files.ts`, `src/db/queries/files.ts`, `src/lib/public-links.ts`, `migrations/0050_public_link_gallery.sql` and its rollback note, `src/lib/guide/entries.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/AUTHENTICATION_AND_SECURITY.md`, `docs/DATABASE_AND_MIGRATIONS.md`, the plan, tests (`security/embed-headers`, `integration/public-link-gallery`, a gallery case in `integration/public-code-links`, the stylesheet-free exemption in `ui-rules`).
+- **Rationale:** The runner Worker allows only PyLabs as a frame ancestor and browsers check every ancestor, so an embed on another site cannot run code; it shows the code read-only and links to PyLabs, with no script, form or cookie, which leaves nothing to clickjack. Allowing Run inside the embed is a runner boundary change left for a separate owner decision. The gallery stores the approved file version so an edit after approval is never shown unreviewed (an addition to the plan's schema). Rejected: a gallery on its own page (one more indexed read on the Playground instead).
+- **Risks:** Every Playground visit now runs one more indexed primary read (streamed after the editor). The embed is the only route other sites may frame; `tests/ui-rules.test.ts` now exempts it from the stylesheet font rule because it renders without the stylesheet. Learners may write a title that needs moderation; the administrator reads it before approval.
+- **Rollback:** Revert the commits; leave 0050 in place (expand only). Reverting removes `frame-ancestors *` and the embed answers 404.
+- **Evidence:** Scoped Vitest files (embed headers, security headers, session renewal, gallery and public-link integration, guide, API catalog, theme tokens, UI rules, page smoke, migrations), `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm docs:validate` passed locally on 2026-12-14. Not run: full `pnpm test`, `pnpm test:security` as a whole, e2e, a11y, visual, `pnpm audit:ui` on `/playground`, `/admin/files` and `/p/[id]/embed`, and migration 0050 on a D1 copy.
+
 ## 2026-12-14: Teacher comments on shared files and an optional class board (plan T9, T10)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/class-assignments` (PR 126, stacked on PR 125).
