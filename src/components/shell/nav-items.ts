@@ -52,7 +52,7 @@ export const MORE_NAV: readonly NavItem[] = [
   { href: "/review", label: "Review", icon: "review", description: "Spaced review of questions you missed", match: ["/review"], testId: "link-more-review" },
   { href: "/flashcards", label: "Flashcards", icon: "flashcards", description: "Short cards for syntax you keep forgetting", match: ["/flashcards"], testId: "link-more-flashcards" },
   { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", description: "Season and all-time XP rankings", match: ["/leaderboard"], testId: "link-more-leaderboard" },
-  { href: "/classes", label: "Classes", icon: "classes", description: "Join a class and share files, code and notes with it", match: ["/classes"], testId: "link-more-classes" },
+  { href: "/classes", label: "Classes", icon: "classes", description: "Join or run a free class", match: ["/classes"], testId: "link-more-classes" },
 ];
 
 /** The profile menu, for a signed-in learner (owner decision 2026-11-07). */
