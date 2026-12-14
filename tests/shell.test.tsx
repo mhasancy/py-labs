@@ -164,6 +164,7 @@ describe("Pause motion", () => {
     expect(layout).toContain("cookies()).get(MOTION_COOKIE)");
     expect(layout).toContain("<SiteFooter motionPaused={motionPaused} />");
     expect(read("src/components/shell/site-footer.tsx")).toContain("<PauseMotionButton initialPaused={motionPaused} />");
+    expect(read("src/components/shell/site-footer.tsx")).toContain('href="/teachers"');
   });
 
   it("rests the hide-on-scroll header and smooth scrolling while paused", () => {

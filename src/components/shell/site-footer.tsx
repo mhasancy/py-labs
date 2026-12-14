@@ -58,6 +58,11 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
               </Link>
             </li>
             <li>
+              <Link href="/teachers" className={FOOT_LINK} data-testid="link-footer-teachers">
+                For teachers
+              </Link>
+            </li>
+            <li>
               <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
                 Verify a certificate
               </Link>

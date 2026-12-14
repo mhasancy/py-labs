@@ -59,6 +59,13 @@ describe("signup benefits copy", () => {
     expect(PROSE).not.toMatch(/land(s)? (straight )?on your dashboard/i);
   });
 
+  it("names classes and public links, in an even count for the two-column ledger", () => {
+    const titles = ACCOUNT_BENEFITS.map((item) => item.title);
+    expect(titles).toContain("Classes with your teacher");
+    expect(titles).toContain("Share a program with a link");
+    expect(ACCOUNT_BENEFITS.length % 2).toBe(0);
+  });
+
   it("says nothing that reads like a paid tier", () => {
     expect(PROSE).not.toMatch(/upgrade|premium|pro plan|subscription|per month/i);
   });
