@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Progress } from "@/components/ui";
@@ -110,7 +111,9 @@ export default async function FilesPage() {
             </dl>
           </div>
         }
-      />
+      >
+        <GuideLink id="drive" label="How your Drive works" />
+      </PageHero>
 
       {/* One column, as on the live Drive: add a file, then your files, then what is shared with you. */}
       <section aria-labelledby="files-upload" className="space-y-4">

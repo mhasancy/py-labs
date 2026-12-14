@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { pathForLesson } from "@/lib/routes";
@@ -102,7 +103,7 @@ export default async function PlaygroundPage({
       />
       <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <p className="text-sm text-muted-foreground">
-          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane.
+          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane. <GuideLink id="playground" label="How the playground works" />
         </p>
         <ul className="flex flex-wrap gap-x-block gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
           {KEYS.map((item) => (

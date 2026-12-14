@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Badge, EmptyState } from "@/components/ui";
@@ -227,7 +228,9 @@ export default async function LeaderboardPage({
             />
           ) : undefined
         }
-      />
+      >
+        <GuideLink id="leaderboard" label="How the leaderboard works" />
+      </PageHero>
 
       <section aria-label="Choose a board" className="grid gap-x-column gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         {view.kind === "all-time" ? (

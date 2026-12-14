@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ReviewSession } from "@/components/review-session";
@@ -43,7 +44,9 @@ export default async function ReviewPage() {
           id="review-title"
           title="Spaced memory review"
           lede="Questions you missed in a quiz or an exam come back here, just before you would forget them."
-        />
+        >
+          <GuideLink id="review" label="How review works" />
+        </PageHero>
         {cards.length ? (
           <section id="review-session" aria-label="Review session" className="max-w-4xl scroll-mt-20">
             <ReviewSession cards={cards} />

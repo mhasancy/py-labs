@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { FlashcardDeck } from "@/components/flashcard-deck";
 import Link from "@/components/link";
@@ -67,6 +68,7 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
         returns or which word fills a gap. There are {STATS.questions} cards in {MODULES.length} decks, one deck for each course
         module, so you can study the topic you are working on or mix them all.
       </p>
+      <GuideLink id="flashcards" label="How flashcards work" />
       <h3 className="text-item font-semibold text-foreground">How to study with them</h3>
       <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
         <li>Pick a deck, read the question and answer it in your head before you flip the card.</li>
