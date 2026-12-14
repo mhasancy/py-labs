@@ -39,7 +39,6 @@
     "worked_examples": [
       {
         "title": "Class test summary in one loop",
-        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "A teacher has a list of test marks out of 100. Write a program that, using a single loop, works out the total, how many marks are 50 or more, the highest and lowest mark, and the average to one decimal place.",
         "solution": "marks = [67, 45, 88, 52, 39, 74]\ntotal = 0\npassed = 0\nhighest = marks[0]\nlowest = marks[0]\nfor mark in marks:\n    total = total + mark\n    if mark >= 50:\n        passed = passed + 1\n    if mark > highest:\n        highest = mark\n    if mark < lowest:\n        lowest = mark\naverage = total / len(marks)\nprint(\"Total:\", total)\nprint(\"Passed:\", passed)\nprint(\"Highest:\", highest)\nprint(\"Lowest:\", lowest)\nprint(\"Average:\", round(average, 1))\n",
@@ -48,7 +47,6 @@
       },
       {
         "title": "Watching a bubble sort pass by pass",
-        "stepThrough": true,
         "difficulty": "Intermediate",
         "problem": "Sort the list [7, 3, 9, 1, 5] into ascending order with a bubble sort, printing the list after each pass so you can see the largest remaining value move to the end.",
         "solution": "numbers = [7, 3, 9, 1, 5]\nn = len(numbers)\nfor pass_number in range(1, n):\n    swapped = False\n    for i in range(n - pass_number):\n        if numbers[i] > numbers[i + 1]:\n            temp = numbers[i]\n            numbers[i] = numbers[i + 1]\n            numbers[i + 1] = temp\n            swapped = True\n    print(\"After pass\", pass_number, numbers)\n    if not swapped:\n        break\n",

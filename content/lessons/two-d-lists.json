@@ -38,7 +38,6 @@
     "worked_examples": [
       {
         "title": "Student totals and test averages",
-        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Three students each sat three tests. Store the marks as a 2D list with one row per student, then print each student's total and each test's average to one decimal place.",
         "solution": "names = [\"Ana\", \"Ben\", \"Chen\"]\nmarks = [\n    [65, 72, 58],\n    [80, 91, 77],\n    [45, 52, 60],\n]\nfor i in range(len(marks)):\n    total = 0\n    for mark in marks[i]:\n        total = total + mark\n    print(names[i], \"total:\", total)\n\nfor test in range(len(marks[0])):\n    total = 0\n    for row in marks:\n        total = total + row[test]\n    print(\"Test\", test + 1, \"average:\", round(total / len(marks), 1))\n",
@@ -47,7 +46,6 @@
       },
       {
         "title": "Placing a move on a noughts and crosses board",
-        "stepThrough": true,
         "difficulty": "Intermediate",
         "problem": "Build an empty 3 by 3 board without the shared-row trap, place an X in the middle and an O in the top right, then print the board with the cells separated by bars.",
         "solution": "board = []\nfor _ in range(3):\n    board.append([\" \"] * 3)\n\nboard[1][1] = \"X\"\nboard[0][2] = \"O\"\n\nfor row in board:\n    print(\"|\".join(row))\n",
@@ -124,15 +122,15 @@
       "id": "grid-printer",
       "kind": "write",
       "title": "Print a grid",
-      "prompt": "<p>Print the 2D list <code>grid</code> one row per line, with the numbers separated by single spaces, using nested loops (not <code>join</code>):</p><pre>1 2 3\n4 5 6\n7 8 9</pre>",
-      "starter": "grid = [\n    [1, 2, 3],\n    [4, 5, 6],\n    [7, 8, 9],\n]\n# Print each row on its own line\n",
-      "solution": "grid = [\n    [1, 2, 3],\n    [4, 5, 6],\n    [7, 8, 9],\n]\nfor row in grid:\n    line = \"\"\n    for value in row:\n        line = line + str(value) + \" \"\n    print(line.strip())\n",
+      "prompt": "<p>Print the 2D list <code>grid</code> one row per line, with the numbers separated by single spaces, using nested loops (not <code>join</code>):</p><pre>9 8 7\n6 5 4\n3 2 1</pre>",
+      "starter": "grid = [\n    [9, 8, 7],\n    [6, 5, 4],\n    [3, 2, 1],\n]\n# Print each row on its own line\n",
+      "solution": "grid = [\n    [9, 8, 7],\n    [6, 5, 4],\n    [3, 2, 1],\n]\nfor row in grid:\n    line = \"\"\n    for value in row:\n        line = line + str(value) + \" \"\n    print(line.strip())\n",
       "hints": [
         "The outer loop gives one row at a time.",
         "Build each line as a string, then print it once per row.",
         "strip() removes the space at the end of the line."
       ],
-      "expectedOutput": "1 2 3\n4 5 6\n7 8 9"
+      "expectedOutput": "9 8 7\n6 5 4\n3 2 1"
     },
     {
       "id": "complete-column",

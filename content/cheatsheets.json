@@ -703,19 +703,23 @@
           "rows": [
             {
               "code": "total = 0\nfor x in items:\n    total = total + x",
-              "note": "A total starts at 0 and adds each value."
+              "note": "A total starts at 0 and adds each value.",
+              "fragment": true
             },
             {
               "code": "count = 0\nfor x in items:\n    if x >= 50:\n        count = count + 1",
-              "note": "A count adds 1 only when a condition is true."
+              "note": "A count adds 1 only when a condition is true.",
+              "fragment": true
             },
             {
               "code": "biggest = items[0]\nfor x in items:\n    if x > biggest:\n        biggest = x",
-              "note": "Start a maximum or minimum at the first item, never at 0."
+              "note": "Start a maximum or minimum at the first item, never at 0.",
+              "fragment": true
             },
             {
               "code": "items[i], items[i + 1] = items[i + 1], items[i]",
-              "note": "A bubble sort swaps neighbours that are out of order."
+              "note": "A bubble sort swaps neighbours that are out of order.",
+              "fragment": true
             }
           ]
         },
@@ -724,19 +728,23 @@
           "rows": [
             {
               "code": "0 <= mark <= 100",
-              "note": "Range check: both limits included."
+              "note": "Range check: both limits included.",
+              "fragment": true
             },
             {
               "code": "8 <= len(password) <= 20",
-              "note": "Length check on text."
+              "note": "Length check on text.",
+              "fragment": true
             },
             {
               "code": "text.strip() == \"\"",
-              "note": "Presence check: spaces alone count as missing."
+              "note": "Presence check: spaces alone count as missing.",
+              "fragment": true
             },
             {
               "code": "text.isdigit() and 11 <= int(text) <= 18",
-              "note": "Check the type before converting, so int never crashes."
+              "note": "Check the type before converting, so int never crashes.",
+              "fragment": true
             }
           ]
         },
@@ -753,11 +761,13 @@
             },
             {
               "code": "for value, expected in tests:\n    print(value, f(value) == expected)",
-              "note": "A test table as a list of tuples and a loop."
+              "note": "A test table as a list of tuples and a loop.",
+              "fragment": true
             },
             {
               "code": "assert f(0) == True, \"0 is allowed\"",
-              "note": "assert stops the program when a test fails."
+              "note": "assert stops the program when a test fails.",
+              "fragment": true
             }
           ]
         },
@@ -770,11 +780,13 @@
             },
             {
               "code": "rows = len(grid)\ncols = len(grid[0])",
-              "note": "Number of rows and number of columns."
+              "note": "Number of rows and number of columns.",
+              "fragment": true
             },
             {
               "code": "for row in grid:\n    for value in row:\n        print(value)",
-              "note": "Nested loops visit every cell, row by row."
+              "note": "Nested loops visit every cell, row by row.",
+              "fragment": true
             },
             {
               "code": "grid = [[0] * 3 for _ in range(3)]",
@@ -787,7 +799,8 @@
           "rows": [
             {
               "code": "# Total <- Total + 1\ntotal = total + 1",
-              "note": "The assignment arrow is =, and OUTPUT is print."
+              "note": "The assignment arrow is =, and OUTPUT is print.",
+              "fragment": true
             },
             {
               "code": "# FOR I <- 1 TO 5\nfor i in range(1, 6):\n    print(i)",

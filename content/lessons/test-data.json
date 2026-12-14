@@ -37,7 +37,6 @@
     "worked_examples": [
       {
         "title": "A test table for accepting marks 0 to 100",
-        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "A function accepts a mark if it is from 0 to 100. Build a test table with normal, extreme, boundary and abnormal data, run every test in a loop, and count how many pass.",
         "solution": "def accept(mark):\n    return 0 <= mark <= 100\n\ntable = [\n    (55, \"normal\", True),\n    (0, \"extreme\", True),\n    (100, \"extreme\", True),\n    (-1, \"boundary\", False),\n    (101, \"boundary\", False),\n    (-40, \"abnormal\", False),\n]\npassed = 0\nfor value, kind, expected in table:\n    actual = accept(value)\n    if actual == expected:\n        passed = passed + 1\n    print(f\"{value:>4} {kind:<9} expected {expected!s:<5} got {actual!s:<5}\")\nprint(passed, \"of\", len(table), \"tests passed\")\n",
@@ -46,7 +45,6 @@
       },
       {
         "title": "Catching a grading bug with a boundary test",
-        "stepThrough": true,
         "difficulty": "Intermediate",
         "problem": "A grading function should give \"Pass\" for 40 or more and \"Fail\" below 40. Test it with normal and boundary data, find the failing test, and fix the function.",
         "solution": "def grade(mark):\n    if mark > 40:\n        return \"Pass\"\n    return \"Fail\"\n\ndef fixed_grade(mark):\n    if mark >= 40:\n        return \"Pass\"\n    return \"Fail\"\n\ntests = [(75, \"Pass\"), (10, \"Fail\"), (40, \"Pass\"), (39, \"Fail\")]\nfor function in [grade, fixed_grade]:\n    failures = [mark for mark, expected in tests if function(mark) != expected]\n    print(function.__name__, \"fails on\", failures if failures else \"nothing\")\n",
