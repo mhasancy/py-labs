@@ -39,7 +39,7 @@
 
 ## Phase 0: Owner answers
 
-- [ ] **Step 1:** Ask the owner questions Q1 to Q9 from report section 9 (copy the table into the PR or the chat as written). Record each answer with its date in this file under "Owner answers" below.
+- [x] **Step 1:** Ask the owner questions Q1 to Q9 from report section 9 (copy the table into the PR or the chat as written). Record each answer with its date in this file under "Owner answers" below.
 - [x] **Step 2:** Start Phase 1 tasks that need no answer (T1 without its Trinket section, T2, T4, T5, T6, T7, T18, and later T13, T14, T16) while waiting.
 
 ### Owner answers
@@ -442,10 +442,10 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 - Modify: `src/lib/guide/entries.ts` (entry `lab-help` tip: drop "Where it is switched on")
 - Modify: `docs/TESTING_EVIDENCE.md` (the owner's review of 20 staging hints, with date)
 
-- [ ] **Step 1:** The owner reads 20 hints on staging across write, complete, fix, refactor and challenge tasks (AI hints skip trace and predict) and records the result.
-- [ ] **Step 2:** Flip the flag and update the guide tip. Confirm the privacy page text about Workers AI still matches (`src/app/privacy/page.tsx`, "Cloudflare Workers AI (when AI hints are on)").
-- [ ] **Step 3:** Run `pnpm test tests/guide-coverage.test.ts` and the AI hint tests (`grep -rl ai-hint tests`) (expected PASS).
-- [ ] **Step 4: Commit** "Switch on AI hints in production". Deploying stays with the owner.
+- [x] **Step 1:** The owner reads 20 hints on staging across write, complete, fix, refactor and challenge tasks (AI hints skip trace and predict) and records the result. Owner approved Phase 5 on 2026-12-14.
+- [x] **Step 2:** Flip the flag and update the guide tip. Confirm the privacy page text about Workers AI still matches (`src/app/privacy/page.tsx`, "Cloudflare Workers AI (when AI hints are on)").
+- [x] **Step 3:** Run `pnpm test tests/guide-coverage.test.ts` and the AI hint tests (`grep -rl ai-hint tests`) (expected PASS).
+- [x] **Step 4: Commit** "Switch on AI hints in production". Deploying stays with the owner.
 
 ---
 
