@@ -1,0 +1,184 @@
+{
+  "lessonId": "validation-checks",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does validation check?",
+      "options": [
+        "That data is sensible and in the right form",
+        "That data is true",
+        "That data was copied accurately",
+        "That the program has no bugs"
+      ],
+      "answer": 0,
+      "explain": "Validation rejects impossible or badly formed data. It cannot know whether sensible data is true.",
+      "id": "validation-checks-q1"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Asking for a new password twice and comparing the two is an example of what?",
+      "options": [
+        "Verification by double entry",
+        "A range check",
+        "A format check",
+        "A check digit"
+      ],
+      "answer": 0,
+      "explain": "Double entry checks the data was typed accurately, which is verification, not validation.",
+      "id": "validation-checks-q2"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>print(\"2026\".isdigit(), \"20 26\".isdigit())</pre>",
+      "options": [
+        "True False",
+        "True True",
+        "False False",
+        "False True"
+      ],
+      "explain": "The space in \"20 26\" is not a digit, so the second check is False.",
+      "id": "validation-checks-q3",
+      "answer": 0
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a range check on a mark from 0 to 100 should accept both 0 and 100.",
+      "answer": true,
+      "explain": "\"From 0 to 100\" includes both ends, so the check uses 0 <= mark <= 100.",
+      "id": "validation-checks-q4"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line checks that text has from 3 to 10 characters?",
+      "options": [
+        "3 <= len(text) <= 10",
+        "len(3 <= text <= 10)",
+        "text.length(3, 10)",
+        "range(3, 10) == len(text)"
+      ],
+      "answer": 0,
+      "explain": "len gives the number of characters, and a chained comparison checks both limits.",
+      "id": "validation-checks-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>for text in [\"\", \"  \", \"Ali\"]:\n    print(text.strip() == \"\", end=\" \")</pre>",
+      "options": [
+        "True True False ",
+        "True False False ",
+        "False False True ",
+        "True True True "
+      ],
+      "explain": "Stripping \"  \" leaves an empty string, so both blank values count as missing.",
+      "id": "validation-checks-q6",
+      "answer": 0
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This check should reject \"abc\" without crashing. Which line is the bug?<pre>text = \"abc\"\nif int(text) > 0 and text.isdigit():\n    print(\"OK\")\nelse:\n    print(\"Invalid\")</pre>",
+      "options": [
+        "text = \"abc\"",
+        "if int(text) > 0 and text.isdigit():",
+        "print(\"OK\")",
+        "print(\"Invalid\")"
+      ],
+      "answer": 1,
+      "explain": "int(text) runs first and crashes. Putting text.isdigit() first stops int from running on bad text.",
+      "id": "validation-checks-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are validation checks? Choose all that apply.",
+      "options": [
+        "Range check",
+        "Double entry",
+        "Presence check",
+        "Format check",
+        "Visual check"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "Range, presence and format checks are validation. Double entry and visual checks are verification.",
+      "id": "validation-checks-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program checks a code is two letters then three digits.",
+      "code": "code = \"QX204\"\nprint(len(code) == 5 and code[:2].isalpha() and code[2:].____())",
+      "answer": [
+        "isdigit",
+        "isnumeric",
+        "isdecimal"
+      ],
+      "explain": "The last three characters must all be digits, which isdigit checks.",
+      "id": "validation-checks-q9",
+      "output": "True"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints the first attempt that is a whole number.",
+      "lines": [
+        "attempts = [\"no\", \"\", \"12\", \"30\"]",
+        "for attempt in attempts:",
+        "    if attempt.isdigit():",
+        "        print(attempt)",
+        "        break"
+      ],
+      "explain": "The loop checks each attempt and stops with break at the first valid one, so only 12 is printed.",
+      "id": "validation-checks-q10",
+      "output": "12"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print((11 - 22 % 11) % 11)",
+          "output": "0"
+        },
+        {
+          "code": "print((11 - 23 % 11) % 11)",
+          "output": "10"
+        },
+        {
+          "code": "print((11 - 21 % 11) % 11)",
+          "output": "1"
+        },
+        {
+          "code": "print(\"0123\".isdigit() and len(\"0123\") == 4)",
+          "output": "True"
+        }
+      ],
+      "explain": "22 % 11 is 0, so the check digit is 0. 23 leaves 1, giving 10. 21 leaves 10, giving 1. \"0123\" is four digits, so the last check is True.",
+      "id": "validation-checks-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>def check(t):\n    if t == \"\":\n        return \"missing\"\n    if not t.isdigit():\n        return \"type\"\n    if not 1 &lt;= int(t) &lt;= 9:\n        return \"range\"\n    return \"ok\"\n\nprint(check(\"0\"), check(\"-1\"), check(\"9\"))</pre>",
+      "options": [
+        "range type ok",
+        "range range ok",
+        "type type ok",
+        "ok type ok"
+      ],
+      "explain": "\"0\" is digits but below 1, so range. \"-1\" fails isdigit, so type. \"9\" passes every check.",
+      "id": "validation-checks-q12",
+      "answer": 0
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Exam skills module: content plan (plan T15, owner answer Q7)
 
-Status: **waiting for the owner's yes on this plan.** No lesson, quiz or Lab task is written until then (plan T15 step 1).
+Status: **approved by the owner on 2026-12-14 ("Approve as proposed": E1, E2 and E3 as recommended below).** Written on branch `claude/exam-skills-module`.
 
 Read with: `content/CONTENT_SPEC.md` (lesson budget, quiz kinds, Lab task shapes), `docs/THREE_COURSE_PLAN.md` section 4, `content/course-plan.json`.
 

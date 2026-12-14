@@ -1,0 +1,304 @@
+{
+  "id": "pseudocode-to-python",
+  "title": "From Pseudocode to Python",
+  "summary": "Read exam-style pseudocode and turn it into Python, and back again: assignment, INPUT and OUTPUT, IF and CASE, FOR, WHILE and REPEAT loops, arrays from 1, procedures, functions, DIV and MOD.",
+  "minutes": 8,
+  "exercise": {
+    "prompt": "<p>Translate this pseudocode function into Python as <code>count_above(values, limit)</code>, then print <code>count_above([3, 8, 5, 12, 7], 5)</code>. Your list starts at 0.</p><pre>FUNCTION CountAbove(Values : ARRAY, Size : INTEGER, Limit : INTEGER) RETURNS INTEGER\n    Count ← 0\n    FOR I ← 1 TO Size\n        IF Values[I] &gt; Limit THEN Count ← Count + 1 ENDIF\n    NEXT I\n    RETURN Count\nENDFUNCTION</pre>",
+    "starter": "# Write count_above(values, limit)\n# Print count_above([3, 8, 5, 12, 7], 5)\n",
+    "solution": "def count_above(values, limit):\n    count = 0\n    for i in range(len(values)):\n        if values[i] > limit:\n            count = count + 1\n    return count\n\nprint(count_above([3, 8, 5, 12, 7], 5))\n",
+    "hints": [
+      "Python knows the list's length, so Size is not needed: use len(values).",
+      "Loop over indexes 0 to len(values) - 1.",
+      "> Limit means values equal to the limit are not counted."
+    ],
+    "tests": "assert count_above([3, 8, 5, 12, 7], 5) == 3\nassert count_above([], 1) == 0\nassert count_above([5, 5], 5) == 0, 'Values equal to the limit are not above it.'\nassert count_above([9], 0) == 1, 'Remember the first item.'\nassert OUTPUT.strip() == '3', 'Output must match exactly.'",
+    "expectedOutput": "3"
+  },
+  "lesson_id": "pseudocode-to-python",
+  "module_id": "exam-skills",
+  "module": "exam-skills",
+  "readingTime": 8,
+  "enriched_content": {
+    "title": "From Pseudocode to Python: Assignment, Selection, Loops, Arrays, Procedures and Functions",
+    "prerequisites": [
+      "standard-algorithms",
+      "two-d-lists",
+      "functions"
+    ],
+    "learning_objectives": [
+      "Read exam-style pseudocode and translate each statement into Python.",
+      "Translate FOR, WHILE and REPEAT ... UNTIL loops correctly, including their limits.",
+      "Adjust arrays that start at 1 into Python lists that start at 0.",
+      "Turn PROCEDURE, FUNCTION, DIV and MOD into Python, and Python back into pseudocode."
+    ],
+    "why_this_matters": "A large share of the marks in a computing exam come from questions written in pseudocode: completing it, tracing it, finding its errors or rewriting it. If you can move between pseudocode and Python without thinking, you can test exam algorithms by running them, and you will spot the off-by-one and loop errors that cost the most marks.",
+    "concept_explanation": "## From pseudocode to Python\n\nExam papers cannot assume every school uses the same programming language, so they write algorithms in **pseudocode**: a precise, language-neutral way of writing steps. You are asked to read it, trace it, complete it and turn it into real code. This lesson uses the style of the Cambridge IGCSE and O Level Computer Science papers (0478 and 2210). Boards differ in small details, and PyLabs is not linked to any exam board, so always check your own board's pseudocode guide; the words are similar enough that the same skills transfer.\n\nThe good news: almost every pseudocode line has a direct Python partner. The marks are lost in a few places where the two differ, and this lesson points each one out.\n\n### Assignment, INPUT and OUTPUT\n\nPseudocode assigns with an arrow, `←`, where Python uses `=`. `OUTPUT` becomes `print`, and `INPUT` becomes `input`. In a Lab, a fixed value stands in for what someone would type.\n\n```text\nDECLARE Price : REAL\nPrice ← 4.50\nQuantity ← 3\nOUTPUT \"Total: \", Price * Quantity\n```\n\n```python\nprice = 4.50\nquantity = 3\nprint(\"Total:\", price * quantity)\n```\n\n`DECLARE` lines tell you the type a variable will hold. Python works out types by itself, so you can leave them out, but they are a useful hint: an `INTEGER` read with `INPUT` needs `int(input())` in Python, because `input` always gives a string.\n\n### IF and CASE\n\n`IF ... THEN ... ELSE ... ENDIF` becomes `if`, `else` and indentation. Python has no `ENDIF`: the block ends where the indentation ends. `CASE OF` picks one branch by value, and in Python it becomes an `if` and `elif` chain, with `OTHERWISE` as the final `else`. Python also has a `match` statement that looks closer to `CASE`, which a later course covers.\n\n```text\nCASE OF Grade\n    \"A\" : OUTPUT \"Excellent\"\n    \"B\" : OUTPUT \"Good\"\n    OTHERWISE OUTPUT \"Keep going\"\nENDCASE\n```\n\n```python\ngrade = \"B\"\nif grade == \"A\":\n    print(\"Excellent\")\nelif grade == \"B\":\n    print(\"Good\")\nelse:\n    print(\"Keep going\")\n```\n\n### FOR, WHILE and REPEAT\n\n`FOR Count ← 1 TO 5 ... NEXT Count` **includes** both 1 and 5. Python's `range` stops one before its end, so the same loop is `range(1, 6)`. A `STEP` becomes the third value of `range`.\n\n`WHILE condition DO ... ENDWHILE` becomes `while condition:`, and it checks the condition before each pass, so it may never run.\n\n`REPEAT ... UNTIL condition` is different: it runs the body **first** and checks afterwards, so it always runs at least once, and it stops when the condition becomes *true*. Python has no `REPEAT`, so write `while True:` with a `break` at the end of the body.\n\n```text\nTotal ← 0\nREPEAT\n    Total ← Total + 7\nUNTIL Total > 20\nOUTPUT Total\n```\n\n```python\ntotal = 0\nwhile True:\n    total = total + 7\n    if total > 20:\n        break\nprint(total)\n```\n\n### Arrays from 1 and lists from 0\n\nExam arrays are usually declared with their bounds, such as `ARRAY[1:5]`, so the first item is `Marks[1]`. A Python list always starts at index 0. The simplest safe translation is to keep Python's 0-based list and change the loop to `range(len(marks))` or loop over the items directly. If you copy `FOR I ← 1 TO 5` as `range(1, 6)` and index with `I`, you skip the first item and run off the end.\n\n```python\nmarks = [12, 15, 9, 18, 14]\ntotal = 0\nfor i in range(len(marks)):\n    total = total + marks[i]\nprint(total)\n```\n\n### PROCEDURE and FUNCTION\n\nA `PROCEDURE` does a job and returns nothing; a `FUNCTION` gives back a value, and its header says the type with `RETURNS`. Both become `def` in Python. `CALL` is just the procedure's name followed by brackets.\n\n```text\nFUNCTION Square(Number : INTEGER) RETURNS INTEGER\n    RETURN Number * Number\nENDFUNCTION\n\nPROCEDURE ShowLine(Size : INTEGER)\n    OUTPUT \"Square is \", Square(Size)\nENDPROCEDURE\n\nCALL ShowLine(6)\n```\n\n```python\ndef square(number):\n    return number * number\n\ndef show_line(size):\n    print(\"Square is\", square(size))\n\nshow_line(6)\n```\n\n### DIV and MOD\n\n`DIV(17, 5)` is whole-number division and `MOD(17, 5)` is the remainder. In Python they are `17 // 5` and `17 % 5`. Using `/` instead of `//` gives `3.4`, a float, which is a different answer.\n\n```python\nprint(17 // 5, 17 % 5, 17 / 5)\n```\n\n### Python back to pseudocode\n\nQuestions also ask you to go the other way. Work line by line: `=` becomes `←`, `print` becomes `OUTPUT`, each indented block gets its closing word (`ENDIF`, `ENDWHILE`, `NEXT`), and `range(1, 6)` becomes `1 TO 5`. Keep the names readable and the indentation tidy; examiners mark the logic, not the spelling of keywords.\n",
+    "syntax_reference": "X ← 5                 x = 5\nOUTPUT X              print(x)\nIF ... THEN ... ENDIF  if ...:\nFOR I ← 1 TO 5        for i in range(1, 6):\nWHILE C DO            while c:\nREPEAT ... UNTIL C    while True: ... if c: break\nDIV(a, b) / MOD(a, b) a // b / a % b\nFUNCTION F(...) RETURNS T  def f(...): return ...",
+    "worked_examples": [
+      {
+        "title": "Totalling an array of marks, line by line",
+        "stepThrough": true,
+        "difficulty": "Beginner",
+        "problem": "Translate this pseudocode into Python, keeping the same steps:\n\nDECLARE Marks : ARRAY[1:10] OF INTEGER\nTotal ← 0\nFOR Index ← 1 TO 10\n    Total ← Total + Marks[Index]\nNEXT Index\nOUTPUT \"Total: \", Total\nOUTPUT \"Average: \", Total / 10\n\nUse these ten marks: 12, 15, 9, 18, 14, 11, 20, 7, 16, 13.",
+        "solution": "marks = [12, 15, 9, 18, 14, 11, 20, 7, 16, 13]\ntotal = 0\nfor index in range(len(marks)):\n    total = total + marks[index]\nprint(\"Total:\", total)\nprint(\"Average:\", total / 10)\n",
+        "explanation": "The DECLARE line becomes a list holding the ten marks. The array runs from 1 to 10, but the list runs from 0 to 9, so the loop uses range(len(marks)), which gives exactly the indexes 0 to 9. Each line inside the loop translates directly: the arrow becomes =, and Marks[Index] becomes marks[index]. The two OUTPUT lines become print calls, and the pseudocode's / is ordinary division, so Python's / is correct here.",
+        "output": "Total: 135\nAverage: 13.5"
+      },
+      {
+        "title": "A REPEAT ... UNTIL validation loop",
+        "stepThrough": true,
+        "difficulty": "Intermediate",
+        "problem": "Translate this validation loop. Instead of INPUT, take each attempt from a list in order:\n\nREPEAT\n    OUTPUT \"Enter a score from 1 to 10\"\n    INPUT Score\nUNTIL Score >= 1 AND Score <= 10\nOUTPUT \"Accepted \", Score\n\nUse the attempts 0, 14 and 7.",
+        "solution": "attempts = [0, 14, 7]\nnext_attempt = 0\nwhile True:\n    print(\"Enter a score from 1 to 10\")\n    score = attempts[next_attempt]\n    next_attempt = next_attempt + 1\n    print(\"  typed\", score)\n    if score >= 1 and score <= 10:\n        break\nprint(\"Accepted\", score)\n",
+        "explanation": "REPEAT runs its body before checking, so the Python version is while True with the check at the end of the body. UNTIL stops when its condition is true, so the if uses the same condition and breaks. Pseudocode AND becomes Python and. The list of attempts and a counter stand in for INPUT, so the loop shows the message three times and accepts 7.",
+        "output": "Enter a score from 1 to 10\n  typed 0\nEnter a score from 1 to 10\n  typed 14\nEnter a score from 1 to 10\n  typed 7\nAccepted 7"
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "Copying an array that starts at 1",
+        "buggy_code": "names = [\"Ali\", \"Bea\", \"Cal\"]\n# FOR I <- 1 TO 3: OUTPUT Names[I]\nfor i in range(1, 4):\n    print(names[i])",
+        "error_behavior": "Prints Bea and Cal, then IndexError: list index out of range",
+        "why_it_happens": "The pseudocode array counts from 1, but the list counts from 0, so every index is one too high.",
+        "how_to_fix": "names = [\"Ali\", \"Bea\", \"Cal\"]\nfor i in range(len(names)):\n    print(names[i])"
+      },
+      {
+        "name": "Turning REPEAT ... UNTIL into a WHILE that never runs",
+        "buggy_code": "count = 10\n# REPEAT count <- count + 1 UNTIL count > 5\nwhile count < 5:\n    count = count + 1\nprint(count)",
+        "error_behavior": "Prints 10: the loop body never ran, but REPEAT always runs at least once, so the answer should be 11.",
+        "why_it_happens": "A while loop checks first. REPEAT checks after the body, so it always does one pass.",
+        "how_to_fix": "count = 10\nwhile True:\n    count = count + 1\n    if count > 5:\n        break\nprint(count)"
+      },
+      {
+        "name": "Using / where the pseudocode means DIV",
+        "buggy_code": "minutes = 135\n# Hours <- DIV(Minutes, 60)\nhours = minutes / 60\nprint(hours, \"hours\")",
+        "error_behavior": "Prints 2.25 hours instead of 2 hours.",
+        "why_it_happens": "/ always gives a float with the fraction. DIV keeps only the whole number.",
+        "how_to_fix": "minutes = 135\nhours = minutes // 60\nleft = minutes % 60\nprint(hours, \"hours\", left, \"minutes\")"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "Cooking from someone else's recipe",
+        "industry": "Food",
+        "company_context": "A recipe written for a large kitchen gives steps for 10 servings, and you are cooking for 4. Translating it means keeping every step but changing what does not fit your kitchen, just as pseudocode keeps its logic when it becomes Python. Here a scaling routine, first planned in pseudocode, is written in Python.",
+        "code": "# FOR Item <- 1 TO 3\n#     OUTPUT Name[Item], Amount[Item] * Serves / 10\n# NEXT Item\nnames = [\"flour (g)\", \"milk (ml)\", \"eggs\"]\namounts = [500, 800, 5]\nserves = 4\nfor item in range(len(names)):\n    print(names[item], round(amounts[item] * serves / 10, 1))\n",
+        "output": "flour (g) 200.0\nmilk (ml) 320.0\neggs 2.0"
+      }
+    ],
+    "key_takeaways": [
+      "← becomes =, OUTPUT becomes print, and indentation replaces ENDIF, ENDWHILE and NEXT.",
+      "FOR I ← 1 TO N includes N, so it becomes range(1, N + 1).",
+      "REPEAT ... UNTIL always runs once: translate it as while True with a break at the end.",
+      "Exam arrays often start at 1; Python lists always start at 0.",
+      "DIV is //, MOD is %, and FUNCTION and PROCEDURE both become def."
+    ],
+    "faq": [
+      {
+        "question": "Do I have to write pseudocode keywords exactly right in the exam?",
+        "answer": "Examiners mark the logic. Use the keywords from your board's guide where you can, keep the indentation clear and make sure every block is closed."
+      },
+      {
+        "question": "Can I answer a pseudocode question in Python instead?",
+        "answer": "Many papers accept a high-level language or pseudocode, but check the question: some ask for pseudocode by name. Practise both."
+      },
+      {
+        "question": "Why does Python have no REPEAT or CASE?",
+        "answer": "Python keeps a small set of statements. while True with break covers REPEAT, and if with elif covers CASE; newer versions also have match, covered in a later course."
+      }
+    ],
+    "summary_next_steps": "You now have every exam skill in this module: standard algorithms, validation, test data, 2D lists and pseudocode. Try the module Lab to join them together, and use the Labs here to practise before a mock exam.",
+    "cheat_sheet_reference": [
+      "← is =",
+      "FOR I ← 1 TO N is range(1, N + 1)",
+      "REPEAT ... UNTIL is while True with break",
+      "DIV is //, MOD is %",
+      "arrays from 1, lists from 0"
+    ],
+    "related_reference_entries": [],
+    "time_estimate_minutes": 8
+  },
+  "labTasks": [
+    {
+      "id": "write-from-pseudocode",
+      "kind": "write",
+      "title": "Write Python for a pseudocode block",
+      "prompt": "<p>Write this pseudocode in Python. It should print <code>Even 8</code>.</p><pre>Number ← 8\nIF MOD(Number, 2) = 0\n  THEN\n    OUTPUT \"Even \", Number\n  ELSE\n    OUTPUT \"Odd \", Number\nENDIF</pre>",
+      "starter": "# Translate the pseudocode\n",
+      "solution": "number = 8\nif number % 2 == 0:\n    print(\"Even\", number)\nelse:\n    print(\"Odd\", number)\n",
+      "hints": [
+        "← becomes =, and MOD(Number, 2) becomes number % 2.",
+        "Pseudocode = in a condition is Python ==.",
+        "OUTPUT becomes print."
+      ],
+      "tests": "assert number % 2 == 0\n",
+      "expectedOutput": "Even 8"
+    },
+    {
+      "id": "complete-translation",
+      "kind": "complete",
+      "title": "Complete the translation",
+      "prompt": "<p>Replace each <code>___</code> so the Python matches the pseudocode and prints <code>15</code>.</p><pre>Total ← 0\nFOR Count ← 1 TO 5\n    Total ← Total + Count\nNEXT Count\nOUTPUT Total</pre>",
+      "starter": "total = 0\nfor count in range(___, ___):\n    total = total + count\nprint(total)\n",
+      "solution": "total = 0\nfor count in range(1, 6):\n    total = total + count\nprint(total)\n",
+      "hints": [
+        "FOR Count ← 1 TO 5 includes 5.",
+        "range stops one before its second value."
+      ],
+      "expectedOutput": "15"
+    },
+    {
+      "id": "fix-off-by-one",
+      "kind": "fix",
+      "title": "Fix the off-by-one translation",
+      "prompt": "<p>This Python was translated from the pseudocode below but skips the first temperature and then crashes. Fix it so it prints <code>Highest 31</code>.</p><pre>DECLARE Temp : ARRAY[1:4] OF INTEGER\nHighest ← Temp[1]\nFOR Day ← 2 TO 4\n    IF Temp[Day] &gt; Highest THEN Highest ← Temp[Day] ENDIF\nNEXT Day\nOUTPUT \"Highest \", Highest</pre>",
+      "starter": "temp = [31, 24, 28, 19]\nhighest = temp[1]\nfor day in range(2, 5):\n    if temp[day] > highest:\n        highest = temp[day]\nprint(\"Highest\", highest)\n",
+      "solution": "temp = [31, 24, 28, 19]\nhighest = temp[0]\nfor day in range(1, 4):\n    if temp[day] > highest:\n        highest = temp[day]\nprint(\"Highest\", highest)\n",
+      "hints": [
+        "Temp[1] in the pseudocode is the first item, which is temp[0] in Python.",
+        "Days 2 to 4 in the array are indexes 1 to 3 in the list."
+      ],
+      "tests": "assert highest == 31\n",
+      "expectedOutput": "Highest 31"
+    },
+    {
+      "id": "predict-pseudocode",
+      "kind": "predict",
+      "title": "Predict a pseudocode algorithm",
+      "prompt": "<p>This pseudocode has been written as Python below it. Type exactly what it prints.</p><pre>X ← 1\nWHILE X &lt; 30 DO\n    X ← X * 3\nENDWHILE\nOUTPUT X, \" \", DIV(X, 4), \" \", MOD(X, 4)</pre>",
+      "starter": "x = 1\nwhile x < 30:\n    x = x * 3\nprint(x, x // 4, x % 4)\n",
+      "hints": [
+        "x goes 1, 3, 9, 27 and then once more.",
+        "DIV is whole-number division and MOD is the remainder."
+      ],
+      "expectedOutput": "81 20 1"
+    },
+    {
+      "id": "trace-repeat",
+      "kind": "trace",
+      "title": "Trace a REPEAT loop",
+      "prompt": "<p>The pseudocode below has been translated into Python. Fill in the table for <code>n</code> and <code>steps</code>. Add a row each time either changes, once both exist.</p><pre>N ← 20\nSteps ← 0\nREPEAT\n    N ← DIV(N, 2)\n    Steps ← Steps + 1\nUNTIL N &lt; 3</pre>",
+      "starter": "n = 20\nsteps = 0\nwhile True:\n    n = n // 2\n    steps = steps + 1\n    if n < 3:\n        break\n",
+      "hints": [
+        "The first row is 20 and 0.",
+        "Each pass halves n with whole-number division, then adds 1 to steps."
+      ],
+      "trace": {
+        "columns": [
+          "n",
+          "steps"
+        ],
+        "rows": [
+          [
+            "20",
+            "0"
+          ],
+          [
+            "10",
+            "0"
+          ],
+          [
+            "10",
+            "1"
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "5",
+            "2"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "2",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trace-function-call",
+      "kind": "trace",
+      "title": "Trace a FUNCTION call",
+      "prompt": "<p>Fill in the table for <code>result</code> and <code>i</code> inside the function. Add a row each time either changes, once both exist.</p><pre>FUNCTION Power(Base : INTEGER, Times : INTEGER) RETURNS INTEGER\n    Result ← 1\n    FOR I ← 1 TO Times\n        Result ← Result * Base\n    NEXT I\n    RETURN Result\nENDFUNCTION\nOUTPUT Power(2, 3)</pre>",
+      "starter": "def power(base, times):\n    result = 1\n    for i in range(1, times + 1):\n        result = result * base\n    return result\n\nprint(power(2, 3))\n",
+      "hints": [
+        "The loop runs for i = 1, 2 and 3.",
+        "result doubles each time."
+      ],
+      "trace": {
+        "columns": [
+          "result",
+          "i"
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "4",
+            "2"
+          ],
+          [
+            "4",
+            "3"
+          ],
+          [
+            "8",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "while-to-for",
+      "kind": "refactor",
+      "title": "Turn a counter loop into FOR",
+      "prompt": "<p>This Python was translated from a <code>WHILE</code> loop that counts from 1 to 6. A <code>FOR</code> loop says it more simply. Rewrite it with a <code>for</code> loop and no <code>while</code>. The output must stay the same.</p>",
+      "starter": "count = 1\nwhile count <= 6:\n    print(count * count, end=\" \")\n    count = count + 1\nprint()\n",
+      "solution": "for count in range(1, 7):\n    print(count * count, end=\" \")\nprint()\n",
+      "hints": [
+        "The loop runs for count = 1 to 6 inclusive.",
+        "range(1, 7) gives 1 to 6."
+      ],
+      "rule": "Use a for loop with range, and no while.",
+      "requires": [
+        "\\bfor\\b",
+        "range\\("
+      ],
+      "forbids": [
+        "\\bwhile\\b"
+      ],
+      "expectedOutput": "1 4 9 16 25 36 "
+    },
+    {
+      "id": "translate-bubble-sort",
+      "kind": "challenge",
+      "title": "Translate a pseudocode bubble sort",
+      "prompt": "<p>Translate this bubble sort into Python as a function <code>bubble_sort(items)</code> that sorts the list in place and returns the number of passes it made. The array starts at 1 in the pseudocode; your list starts at 0. Then sort <code>[5, 2, 9, 1, 6]</code> and print the list and the passes:</p><pre>PROCEDURE BubbleSort(Items : ARRAY, Length : INTEGER)\n    Last ← Length - 1\n    Passes ← 0\n    REPEAT\n        Swapped ← FALSE\n        FOR Index ← 1 TO Last\n            IF Items[Index] &gt; Items[Index + 1]\n              THEN\n                Temp ← Items[Index]\n                Items[Index] ← Items[Index + 1]\n                Items[Index + 1] ← Temp\n                Swapped ← TRUE\n            ENDIF\n        NEXT Index\n        Last ← Last - 1\n        Passes ← Passes + 1\n    UNTIL NOT Swapped OR Last = 0\nENDPROCEDURE</pre><pre>[1, 2, 5, 6, 9]\n4</pre>",
+      "starter": "# Define bubble_sort(items) and return the number of passes\nnumbers = [5, 2, 9, 1, 6]\n",
+      "solution": "def bubble_sort(items):\n    last = len(items) - 1\n    passes = 0\n    while True:\n        swapped = False\n        for index in range(last):\n            if items[index] > items[index + 1]:\n                temp = items[index]\n                items[index] = items[index + 1]\n                items[index + 1] = temp\n                swapped = True\n        last = last - 1\n        passes = passes + 1\n        if not swapped or last == 0:\n            break\n    return passes\n\nnumbers = [5, 2, 9, 1, 6]\npasses = bubble_sort(numbers)\nprint(numbers)\nprint(passes)\n",
+      "hints": [
+        "REPEAT ... UNTIL becomes while True with the UNTIL test and break at the end.",
+        "FOR Index ← 1 TO Last compares Last pairs; with a 0-based list that is range(last).",
+        "Swap with a temporary variable, as the pseudocode does."
+      ],
+      "tests": "data = [3, 2, 1]\nbubble_sort(data)\nassert data == [1, 2, 3]\nsorted_data = [1, 2, 3, 4]\nassert bubble_sort(sorted_data) == 1, \"A sorted list needs one pass with no swaps.\"\nassert bubble_sort([7]) == 1\n",
+      "expectedOutput": "[1, 2, 5, 6, 9]\n4"
+    }
+  ]
+}

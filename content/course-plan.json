@@ -22,7 +22,12 @@
         "specialized-collections",
         "functions",
         "function-arguments",
-        "recursion"
+        "recursion",
+        "standard-algorithms",
+        "validation-checks",
+        "test-data",
+        "two-d-lists",
+        "pseudocode-to-python"
       ],
       "projects": [
         "project-guessing-game",

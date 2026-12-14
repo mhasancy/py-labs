@@ -72,6 +72,11 @@ export const LESSON_SEO_TITLES: Readonly<Record<string, string>> = {
   "project-password-generator": "Python project: secure password generator",
   "project-tip-calculator": "Python project: tip calculator and bill splitter",
   "project-todo-list": "Python project: to-do list manager",
+  "standard-algorithms": "Linear search, bubble sort and totals in Python",
+  "validation-checks": "Validation checks in Python: range, type, format",
+  "test-data": "Normal, extreme and boundary test data in Python",
+  "two-d-lists": "Python 2D lists: rows, columns and nested loops",
+  "pseudocode-to-python": "Exam pseudocode to Python, step by step",
   "project-word-stats": "Python project: word counter and text statistics",
 };
 
