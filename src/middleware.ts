@@ -13,6 +13,8 @@ export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   // Legacy auth aliases (/login, /register, ...) are answered by the Worker before
   // Next loads (src/lib/legacy-auth-paths.ts), so they never reach this function.
+  // The public code embed (plan T11) is the one route other websites may frame.
+  const embed = /^\/p\/[A-Za-z0-9_-]+\/embed$/.test(pathname);
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   const policy = contentSecurityPolicy(nonce, {
     development: process.env.NODE_ENV !== "production",
@@ -21,6 +23,7 @@ export function middleware(request: NextRequest) {
     appOrigin: pageOrigin(request.nextUrl.protocol, request.headers.get("host"), request.nextUrl.origin),
     embedOrigins: ["/playground", "/reference", "/cheatsheets"].some(path => request.nextUrl.pathname === path || request.nextUrl.pathname.startsWith(`${path}/`))
       ? process.env.PUBLIC_EMBED_ORIGINS : undefined,
+    frameAnyone: embed,
     webAnalytics: Boolean(webAnalyticsToken(process.env.CF_WEB_ANALYTICS_TOKEN)),
     // A document keeps the CSP it was first loaded with, and Next navigates client-side. Opening
     // /signin from any other page therefore runs under THAT page's policy, so the challenge origin
@@ -44,7 +47,8 @@ export function middleware(request: NextRequest) {
   }
   // Keep an active learner signed in: send the sign-in cookie again with a
   // fresh 30-day lifetime, at most once a day per browser (session-cookie.ts).
-  const renewal = sessionRenewalCookies({
+  // The embed sets no cookie, even for a reader who is signed in.
+  const renewal = embed ? [] : sessionRenewalCookies({
     method: request.method,
     pathname,
     token: request.cookies.get(SESSION_COOKIE)?.value,
