@@ -115,7 +115,8 @@
         "data-pipeline",
         "big-o-plain-words",
         "binary-search",
-        "insertion-sort"
+        "insertion-sort",
+        "merge-sort"
       ],
       "projects": [
         "project-log-analyzer",
