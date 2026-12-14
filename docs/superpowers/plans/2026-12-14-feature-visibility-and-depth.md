@@ -7,7 +7,10 @@
 | R1 Home text (third hero link, two ID items) | Yes | 2026-12-14 |
 | R2 Projects in the More menu | Yes | 2026-12-14 |
 | R5 Announce each batch (at most once a fortnight) | Yes | 2026-12-14 |
-| R3, R4, R6, R7 | Not recorded yet | - |
+| R3 Guest practice on lesson quizzes | Yes | 2026-12-14 |
+| R4 Quiz pools of 18, 12 drawn | Yes, after V14 ships | 2026-12-14 |
+| R6 Replace Google links with PyLabs links | Yes | 2026-12-14 |
+| R7 First new module | Data structures and algorithms | 2026-12-14 |
 
 V0 closed 2026-12-14: PR 132 merged, deployed, live `data-dgst` count is 0 (see `docs/TESTING_EVIDENCE.md`).
 
