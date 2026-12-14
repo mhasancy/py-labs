@@ -10,6 +10,7 @@
     "big-o-plain-words",
     "binary-search",
     "insertion-sort",
-    "merge-sort"
+    "merge-sort",
+    "stacks"
   ]
 }
