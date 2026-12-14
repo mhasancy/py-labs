@@ -8,7 +8,7 @@ import { ExamBrief } from "@/components/run-it";
 import { XP_RULES } from "@/lib/xp/rules";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
-import { FINAL_EXAM_SIZE, courseModules, courseQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
+import { FINAL_EXAM_SIZE, certificateModules, courseQuestions, exerciseIdsForModule, sampleQuestions } from "@/content";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { releasedCourse } from "@/lib/course-catalog";
@@ -36,7 +36,7 @@ export default async function FinalExamPage({ params }: Params) {
   const { course: slug } = await params;
   const course = releasedCourse(courseFromSlug(slug)?.id ?? "");
   if (!course) notFound();
-  const MODULES = courseModules(course.id);
+  const MODULES = certificateModules(course.id);
   const targetId = finalTargetId(course);
   const examHref = finalExamHref(course.id);
 

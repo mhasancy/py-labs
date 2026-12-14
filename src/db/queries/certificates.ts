@@ -1,6 +1,6 @@
 import "server-only";
 import { rawGet, rawRun } from "@/db/client";
-import { aliasesOf, courseModules, getCourse } from "@/content";
+import { aliasesOf, certificateModules, getCourse } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { sha256 } from "@/lib/assessment";
 import { finalTargetId } from "@/lib/courses";
@@ -14,7 +14,7 @@ export async function certificateForUser(userId:number,courseId:string):Promise<
 /** Idempotent issuance. SQL rechecks all prerequisites at commit, including account status. */
 export async function issueCertificate(userId:number,courseId:string):Promise<CertificateRecord|undefined> {
   const course=getCourse(courseId);
-  const lessonIds=courseModules(courseId).flatMap(courseModule=>courseModule.lessons.map(lesson=>lesson.id));
+  const lessonIds=certificateModules(courseId).flatMap(courseModule=>courseModule.lessons.map(lesson=>lesson.id));
   // Each required lesson as the ids whose completion counts for it: itself and any lesson merged into it.
   const required=lessonIds.map(id=>[id,...aliasesOf(id)]);
   // An unreleased or empty course never issues, so a certificate always covers real lessons.

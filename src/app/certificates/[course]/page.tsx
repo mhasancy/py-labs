@@ -15,7 +15,7 @@ import { PrintCertificateButton } from "@/components/print-certificate-button";
 import { ShareCertificateButton } from "@/components/share-certificate-button";
 import { Button, ButtonLink, Progress } from "@/components/ui";
 import { Minimap, PageHero, Pointer } from "@/components/run-it";
-import { courseModules } from "@/content";
+import { certificateModules } from "@/content";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { formatDateTime } from "@/lib/date";
 import { linkedInAddCertificationUrl } from "@/lib/linkedin";
@@ -45,7 +45,7 @@ export default async function CertificatePage({ params }: Params) {
   const user = await currentUser();
   if (!user) redirect(await signInPath(certificateHref(course.id)));
 
-  const modules = courseModules(course.id);
+  const modules = certificateModules(course.id);
   const LESSONS = modules.flatMap((courseModule) => courseModule.lessons);
   const snapshot = await progressSnapshot(user.id);
   const lessonsCompleted = LESSONS.filter((lesson) => snapshot.lessons[lesson.id]?.completed).length;

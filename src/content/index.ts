@@ -67,6 +67,8 @@ export const getCourse = (id: string): Course | undefined => courseById.get(id);
 /** The first course in catalog order, the one with no prerequisite; `/course` lands here. */
 export const FIRST_COURSE: Course = COURSES.find((course) => course.prerequisite === null) ?? COURSES[0];
 export const courseModules = (courseId: string): Module[] => MODULES.filter((courseModule) => courseModule.course === courseId);
+/** The modules a course's final exam draws from and its certificate requires: every module except those marked `inCertificate: false`. */
+export const certificateModules = (courseId: string): Module[] => courseModules(courseId).filter((courseModule) => courseModule.inCertificate !== false);
 
 export const getModule = (id: string) => moduleById.get(id);
 
@@ -155,9 +157,9 @@ async function quizzesOf(lessons: LessonMeta[]): Promise<QuizQuestion[]> {
 export const moduleQuestions = async (moduleId: string): Promise<QuizQuestion[]> => quizzesOf(getModule(moduleId)?.lessons ?? []);
 /** Every quiz question in the curriculum (loads all lesson bodies; exam and finalization paths only). */
 export const allQuestions = async (): Promise<QuizQuestion[]> => quizzesOf(LESSONS);
-/** Every quiz question in one course's modules (final and placement exams). */
+/** Every quiz question in one course's certificate modules (final and placement exams). */
 export const courseQuestions = async (courseId: string): Promise<QuizQuestion[]> =>
-  quizzesOf(courseModules(courseId).flatMap((courseModule) => courseModule.lessons));
+  quizzesOf(certificateModules(courseId).flatMap((courseModule) => courseModule.lessons));
 
 /**
  * One quiz question by id. Question ids start with their lesson id, so only
