@@ -8,6 +8,7 @@
   },
   "lessons": [
     "big-o-plain-words",
-    "binary-search"
+    "binary-search",
+    "insertion-sort"
   ]
 }

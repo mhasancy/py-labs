@@ -66,6 +66,7 @@ export const LESSON_LOADERS: Record<string, () => Promise<LessonBody>> = {
   "pseudocode-to-python": () => import("./lessons/pseudocode-to-python.json").then((m) => m.default as unknown as LessonBody),
   "big-o-plain-words": () => import("./lessons/big-o-plain-words.json").then((m) => m.default as unknown as LessonBody),
   "binary-search": () => import("./lessons/binary-search.json").then((m) => m.default as unknown as LessonBody),
+  "insertion-sort": () => import("./lessons/insertion-sort.json").then((m) => m.default as unknown as LessonBody),
   "project-log-analyzer": () => import("./lessons/project-log-analyzer.json").then((m) => m.default as unknown as LessonBody),
   "project-caesar-cipher": () => import("./lessons/project-caesar-cipher.json").then((m) => m.default as unknown as LessonBody),
   "project-password-generator": () => import("./lessons/project-password-generator.json").then((m) => m.default as unknown as LessonBody),

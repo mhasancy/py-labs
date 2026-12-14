@@ -114,7 +114,8 @@
         "encodings-binary",
         "data-pipeline",
         "big-o-plain-words",
-        "binary-search"
+        "binary-search",
+        "insertion-sort"
       ],
       "projects": [
         "project-log-analyzer",
