@@ -1,0 +1,182 @@
+{
+  "lessonId": "merge-sort",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the idea behind merge sort?",
+      "options": [
+        "Split the list in half, sort each half the same way, then merge the sorted halves",
+        "Swap neighbouring items until nothing moves",
+        "Insert each item into the sorted front of the list",
+        "Look through the list for the smallest item each time"
+      ],
+      "answer": 0,
+      "explain": "This is divide and conquer: solve smaller copies of the same problem and join the answers.",
+      "id": "merge-sort-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>items = [8, 3, 5, 1]\nmiddle = len(items) // 2\nprint(items[:middle])</pre>",
+      "options": [
+        "[8]",
+        "[8, 3]",
+        "[5, 1]",
+        "[8, 3, 5]"
+      ],
+      "answer": 1,
+      "explain": "The middle is 2, so the first half is the first two items.",
+      "id": "merge-sort-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: merging two lists gives a sorted list even when the two lists are not sorted themselves.",
+      "answer": false,
+      "explain": "Merging only compares the fronts, so it relies on each list already being in order.",
+      "id": "merge-sort-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which expression gives the first half of items, where middle is the halfway position?",
+      "options": [
+        "items[middle]",
+        "items[middle:]",
+        "items[::middle]",
+        "items[:middle]"
+      ],
+      "answer": 3,
+      "explain": "A slice that stops at middle keeps the items before it. items[middle:] is the second half.",
+      "id": "merge-sort-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the base case of merge sort?",
+      "options": [
+        "A list with exactly two items",
+        "A list that is already merged",
+        "A list of zero or one items, which is already sorted",
+        "A list of any length that contains a 0"
+      ],
+      "answer": 2,
+      "explain": "A list this short needs no work, so the function returns it without calling itself again.",
+      "id": "merge-sort-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    result.extend(left[i:])\n    result.extend(right[j:])\n    return result\n\nprint(merge([2, 6, 9], [1, 6]))</pre>",
+      "options": [
+        "[1, 6, 2, 6, 9]",
+        "[1, 2, 6, 6, 9]",
+        "[2, 6, 9, 1, 6]",
+        "[1, 2, 6, 9]"
+      ],
+      "answer": 1,
+      "explain": "The 1 goes first, then 2, then both 6s, and the leftover 9 is added at the end.",
+      "id": "merge-sort-q6"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This merge loses items when one list is longer. Which line is missing or wrong?<pre>def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    return result</pre>",
+      "options": [
+        "return result",
+        "result = []",
+        "while i < len(left) and j < len(right):",
+        "i = i + 1"
+      ],
+      "answer": 0,
+      "explain": "The loop ends when one list is used up, so the leftovers of the other must be added before returning. The return is where they are missing.",
+      "id": "merge-sort-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are true about merge sort? Choose all that apply.",
+      "options": [
+        "It needs a base case",
+        "It uses extra memory for new lists",
+        "It takes about n log n steps",
+        "It sorts in place without extra lists",
+        "It splits the list until single items remain"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "The version in this lesson builds new lists, so it is not in place.",
+      "id": "merge-sort-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the second half of the list.",
+      "code": "items = [4, 2, 7, 1, 9, 3]\nmiddle = len(items) // ____\nprint(items[middle:])",
+      "answer": [
+        "2"
+      ],
+      "explain": "Half of six is three, and the slice from there keeps the last three items.",
+      "output": "[1, 9, 3]",
+      "id": "merge-sort-q9"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints the two halves of the list.",
+      "lines": [
+        "items = [4, 2, 7]",
+        "left = items[:len(items) // 2]",
+        "right = items[len(left):]",
+        "print(left, right)"
+      ],
+      "explain": "The left half is made first, because the right half starts where the left half ends.",
+      "output": "[4] [2, 7]",
+      "id": "merge-sort-q10"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "items = [9, 8, 7, 6, 5]\nprint(items[:len(items) // 2])",
+          "output": "[9, 8]"
+        },
+        {
+          "code": "items = [9, 8, 7, 6, 5]\nprint(items[len(items) // 2:])",
+          "output": "[7, 6, 5]"
+        },
+        {
+          "code": "print(len([9, 8, 7, 6, 5][2:]))",
+          "output": "3"
+        },
+        {
+          "code": "import math\nprint(int(math.log2(1024)))",
+          "output": "10"
+        }
+      ],
+      "explain": "Five items split into the first two and the last three. The slice from position 2 holds three items, and 1024 can be halved ten times.",
+      "id": "merge-sort-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>def merge_count(left, right):\n    i = 0\n    j = 0\n    comparisons = 0\n    while i < len(left) and j < len(right):\n        comparisons = comparisons + 1\n        if left[i] <= right[j]:\n            i = i + 1\n        else:\n            j = j + 1\n    return comparisons\n\nprint(merge_count([1, 3, 5, 7], [2, 4, 6, 8]))</pre>",
+      "options": [
+        "4",
+        "8",
+        "3",
+        "7"
+      ],
+      "answer": 3,
+      "explain": "The fronts alternate between the lists, so the loop compares until the last item of one list is used, which is seven comparisons.",
+      "id": "merge-sort-q12"
+    }
+  ]
+}
