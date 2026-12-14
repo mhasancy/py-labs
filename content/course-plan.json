@@ -117,7 +117,8 @@
         "binary-search",
         "insertion-sort",
         "merge-sort",
-        "stacks"
+        "stacks",
+        "queues"
       ],
       "projects": [
         "project-log-analyzer",
