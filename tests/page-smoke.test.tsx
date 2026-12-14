@@ -462,7 +462,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("flashcards-keys");
       const deck = find(tree, "decks", "signedIn") as { decks: { id: string; questions: Record<string, unknown>[] }[]; signedIn: boolean };
       expect(deck.signedIn).toBe(false);
-      expect(deck.decks.map((item) => item.id)).toEqual(MODULES.map((item) => item.id));
+      // One deck per module, then the Python words deck (plan T14).
+      expect(deck.decks.map((item) => item.id)).toEqual([...MODULES.map((item) => item.id), "words"]);
       for (const question of deck.decks.flatMap((item) => item.questions)) expect(question).not.toHaveProperty("answer");
     });
 
