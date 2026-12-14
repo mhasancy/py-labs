@@ -112,7 +112,8 @@
         "assert-defensive",
         "regex-advanced",
         "encodings-binary",
-        "data-pipeline"
+        "data-pipeline",
+        "big-o-plain-words"
       ],
       "projects": [
         "project-log-analyzer",
