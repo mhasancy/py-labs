@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Daily challenge, Python words deck, runner spike and exam skills plan (plan T13 to T16, Phase 4)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/practice-and-content`, stacked on `claude/sharing-reach` (PR 127).
+- **Goal:** The owner approved Q3 and Q7 and every remaining phase; build Phase 4.
+- **Task list:**
+  - [x] Record Q3 and Q7 in the plan.
+  - [x] T13: `src/lib/daily-challenge.ts` (FNV-1a over the UTC date into sorted task ids), `src/lib/daily-challenge-target.ts` (released lesson Lab tasks of kinds write, complete, fix and predict, with a link to the task), a Today's challenge card on Labs and one line in the dashboard warm-up; guide entry `lab`.
+  - [x] T14: `src/lib/glossary-cards.ts` from the reference entries the lessons use (the source of lesson glossaries), a Python words deck on `/flashcards`, word cards with their own back that never call the review writer or the answer action and stay out of All modules; guide entry `flashcards`.
+  - [x] T16: `docs/superpowers/specs/2026-12-numpy-matplotlib-spike.md` (no code change).
+  - [ ] T15: content plan written (`docs/superpowers/plans/2026-12-14-exam-skills-module-content-plan.md`); lessons wait for the owner's yes and decisions E1 to E3.
+  - [ ] T17: waits for the owner's review of 20 staging hints (plan T17 step 1); the production flag is not changed.
+- **Files changed:** the files above, `src/components/lab/lab-hub.tsx`, `src/app/dashboard/page.tsx`, `src/app/flashcards/page.tsx`, `src/components/flashcard-deck.tsx`, `src/lib/guide/entries.ts`, the plan, tests (`daily-challenge`, `flashcards-words`, the deck list in `page-smoke`).
+- **Rationale:** The challenge needs no storage: the date picks it, so every learner sees the same task and nothing is written. Word cards come from reference list metadata, so the flashcards page loads no lesson body. Rejected: sending word cards to review (review holds verified quiz questions).
+- **Risks:** The challenge link points at a task by its position (`#lab-task-N`); reordering a lesson's tasks moves it for that day only. A reference entry with a weak one-line summary makes a weak card.
+- **Rollback:** Revert the commits; nothing in the database changed.
+- **Evidence:** Scoped Vitest files (daily challenge, Python words, page smoke, flashcards, guide, theme tokens, UI rules), `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual and `pnpm audit:ui` on `/labs`, `/dashboard` and `/flashcards`.
+
 ## 2026-12-14: Embed a shared program and an admin-approved gallery (plan T11, T12, Phase 3)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/sharing-reach`, stacked on `claude/class-assignments` (PR 126).
