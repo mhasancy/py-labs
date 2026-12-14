@@ -3,6 +3,7 @@
 - **Date:** 2026-12-14
 - **Written by:** Claude Code (Claude Opus 5.5), research only. No product code changed in this pass.
 - **Execution plan:** [docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md](superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md). The plan argues from this report. Read both before you start any task in it.
+- **Second pass (current):** every task of the plan above shipped in PRs 125 to 131. Start new roadmap work from [docs/FEATURE_VISIBILITY_REVIEW_2026-12-14.md](FEATURE_VISIBILITY_REVIEW_2026-12-14.md) and its plan.
 - **Owner question:** How can PyLabs show its features (classes, public code sharing and the rest) better, how does it compare with competitors on content, lessons, quizzes, flashcards, files and everything else, what is missing, what is best, and what can be better?
 
 ---
