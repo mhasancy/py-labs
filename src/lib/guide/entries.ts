@@ -63,6 +63,8 @@ export type GuideLimits = {
   classNameMax: number;
   classFileShares: number;
   classNoteShares: number;
+  classAssignments: number;
+  assignmentNoteMax: number;
 };
 
 export const GUIDE_AREAS: GuideArea[] = [
@@ -610,6 +612,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Not signed in? Open Classes and press Sign in to join or make a class.",
         "Open Classes, type the code and press Join.",
         "Open the class to see Shared with the class: files you can open in the playground and notes you can read.",
+        "See Work set for the class for what your teacher set. Each item says Done or To do, and work due soon also shows on your Dashboard under From your classes.",
         "Press Leave to leave a class.",
       ],
       links: [{ href: "/classes", label: "Classes" }],
@@ -636,6 +639,23 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       ],
       routes: ["/teachers"],
       tip: "You see a learner's code, notes or files only when they share them with the class.",
+    },
+    {
+      id: "class-assignments",
+      area: "area-classes",
+      title: "Set work for a class",
+      who: "teacher",
+      what: `Point your class at a lesson, a lesson quiz, a module exam, a final exam or a lesson Lab, with an optional due date and note. A class holds up to ${limits.classAssignments} items. Learners see Done or To do from their own progress.`,
+      steps: [
+        "Open the class you teach.",
+        "Under Work set for the class, choose the type of work, then which one.",
+        `Pick a due date and add a note of up to ${limits.assignmentNoteMax} characters if you want, then press Set work.`,
+        "Each item shows how many learners have done it. An exam counts as done at the pass mark.",
+        "Press Remove to take an item off the list.",
+      ],
+      links: [{ href: "/classes", label: "Classes" }],
+      routes: [],
+      tip: "Learners see work due in the next two weeks, and anything overdue, on their Dashboard.",
     },
     {
       id: "share-with-class",

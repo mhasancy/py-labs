@@ -23,6 +23,8 @@ vi.mock("@/app/actions/classes", () => ({
   removeClassMemberAction: vi.fn(),
   removeClassShareAction: vi.fn(),
   renewClassCodeAction: vi.fn(),
+  addClassAssignmentAction: vi.fn(),
+  removeClassAssignmentAction: vi.fn(),
 }));
 vi.mock("@/db/queries/classes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/db/queries/classes")>()),

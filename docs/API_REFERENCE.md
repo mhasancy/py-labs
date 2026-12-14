@@ -103,6 +103,8 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 | `shareNoteWithClassAction` | `(noteId,classId)`: the note's owner, who teaches or is in the class (migration 0046) |
 | `unshareNoteFromClassAction` | `(noteId,classId)`: the person who shared it or the teacher |
 | `removeClassShareAction` | `(FormData: classId,itemId,kind)`: removes a shared file or note; the person who shared it or the teacher |
+| `addClassAssignmentAction` | `(previousState,FormData: classId,kind,targetId,note?,dueOn?)`: the teacher only; the target must be in a released course, the note at most 280 characters, the due date YYYY-MM-DD; at most 100 per class (migration 0047) |
+| `removeClassAssignmentAction` | `(FormData: classId,assignmentId)`: the teacher only |
 
 ### src/app/actions/feedback.ts
 

@@ -399,3 +399,135 @@ export async function classSpace(userId: number, classId: number): Promise<Class
     teaching: found.teacherId === userId, files, notes,
   };
 }
+
+/* --------------------------------------------------- class assignments */
+// Migration 0047 (feature showcase plan T8, 2026-12-14). A teacher points the
+// class at a lesson, quiz, exam or Lab with an optional note and due date.
+// Whether a learner has done it is worked out from their own progress when a
+// page is shown (src/lib/class-assignment-status.ts); nothing per learner is
+// stored here. Who may see a class's assignments is decided by membership, so
+// every read is on primary.
+
+/** Assignments one class may hold; also bounds the rows the class page reads. */
+export const MAX_CLASS_ASSIGNMENTS = 100;
+/** Longest note a teacher can add to an assignment. */
+export const ASSIGNMENT_NOTE_MAX = 280;
+/** How far ahead a learner's list looks for due work. */
+export const ASSIGNMENT_LOOKAHEAD_DAYS = 14;
+/** Most assignments one learner's list shows. */
+export const LEARNER_ASSIGNMENTS_SHOWN = 20;
+
+export const ASSIGNMENT_KINDS = ["lesson", "lesson_quiz", "module_exam", "final_exam", "lab"] as const;
+export type AssignmentKind = (typeof ASSIGNMENT_KINDS)[number];
+export const isAssignmentKind = (value: unknown): value is AssignmentKind =>
+  typeof value === "string" && (ASSIGNMENT_KINDS as readonly string[]).includes(value);
+
+export type ClassAssignment = {
+  id: number;
+  kind: AssignmentKind;
+  targetId: string;
+  note: string | null;
+  dueOn: string | null;
+  createdAt: number;
+};
+
+const ASSIGNMENT_COLUMNS = "a.id, a.kind, a.target_id AS targetId, a.note, a.due_on AS dueOn, a.created_at AS createdAt";
+
+export type AddAssignmentResult = { ok: true; id: number } | { ok: false; reason: "not-teacher" | "full" | "duplicate" };
+
+/**
+ * Adds an assignment to a class the teacher owns, within MAX_CLASS_ASSIGNMENTS.
+ * One conditional INSERT decides; when it adds nothing, one read says why.
+ * The caller has already checked that the target exists in the curriculum.
+ */
+export async function addClassAssignment(
+  teacherId: number,
+  classId: number,
+  input: { kind: AssignmentKind; targetId: string; note: string | null; dueOn: string | null },
+): Promise<AddAssignmentResult> {
+  const row = await rawGet<{ id: number }>(
+    `INSERT INTO class_assignments (class_id, kind, target_id, note, due_on, created_at)
+     SELECT ?, ?, ?, ?, ?, ?
+     WHERE EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)
+       AND (SELECT COUNT(*) FROM class_assignments WHERE class_id = ?) < ?
+     ON CONFLICT (class_id, kind, target_id) DO NOTHING
+     RETURNING id`,
+    classId, input.kind, input.targetId, input.note, input.dueOn, now(),
+    classId, teacherId, classId, MAX_CLASS_ASSIGNMENTS,
+  );
+  if (row) return { ok: true, id: row.id };
+  const why = await rawGet<{ teaching: number; duplicate: number }>(
+    `SELECT EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?) AS teaching,
+       EXISTS (SELECT 1 FROM class_assignments WHERE class_id = ? AND kind = ? AND target_id = ?) AS duplicate`,
+    classId, teacherId, classId, input.kind, input.targetId,
+  );
+  if (!why?.teaching) return { ok: false, reason: "not-teacher" };
+  return { ok: false, reason: why.duplicate ? "duplicate" : "full" };
+}
+
+/** Removes an assignment from a class; only that class's teacher can. */
+export async function removeClassAssignment(teacherId: number, classId: number, assignmentId: number): Promise<boolean> {
+  const removed = await rawRun(
+    `DELETE FROM class_assignments WHERE id = ? AND class_id = ?
+       AND EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)`,
+    assignmentId, classId, classId, teacherId,
+  );
+  return removed === 1;
+}
+
+/** A class's assignments, soonest due first (undated last), for its teacher or a member; null for anyone else. */
+export async function listClassAssignments(userId: number, classId: number): Promise<ClassAssignment[] | null> {
+  const allowed = await rawGet<{ ok: number }>(`SELECT ${IN_CLASS} AS ok`, ...inClassArgs(classId, userId));
+  if (!allowed?.ok) return null;
+  return rawAll<ClassAssignment>(
+    `SELECT ${ASSIGNMENT_COLUMNS} FROM class_assignments a WHERE a.class_id = ?
+     ORDER BY a.due_on IS NULL, a.due_on, a.id LIMIT ?`,
+    classId, MAX_CLASS_ASSIGNMENTS,
+  );
+}
+
+export type LearnerAssignment = ClassAssignment & { classId: number; className: string };
+
+/**
+ * Assignments from the classes a learner is in that are overdue or due within
+ * ASSIGNMENT_LOOKAHEAD_DAYS of `todayUtc` (YYYY-MM-DD), latest due first, at
+ * most LEARNER_ASSIGNMENTS_SHOWN. Undated assignments are left out here; the
+ * class page lists them.
+ */
+export async function assignmentsForLearner(userId: number, todayUtc: string): Promise<LearnerAssignment[]> {
+  const until = new Date(Date.parse(`${todayUtc}T00:00:00Z`) + ASSIGNMENT_LOOKAHEAD_DAYS * 86_400_000).toISOString().slice(0, 10);
+  return rawAll<LearnerAssignment>(
+    `SELECT ${ASSIGNMENT_COLUMNS}, c.id AS classId, c.name AS className
+     FROM class_members m JOIN classes c ON c.id = m.class_id JOIN class_assignments a ON a.class_id = c.id
+     WHERE m.user_id = ? AND a.due_on IS NOT NULL AND a.due_on <= ?
+     ORDER BY a.due_on DESC, a.id DESC LIMIT ?`,
+    userId, until, LEARNER_ASSIGNMENTS_SHOWN,
+  );
+}
+
+/**
+ * For the class teacher only (null otherwise): the solved Lab task ids of each
+ * active member, limited to `taskIds`. Used for Lab assignments in the teacher
+ * table. IN lists are split so no statement binds more than 100 parameters.
+ */
+export async function solvedLabTasks(teacherId: number, classId: number, taskIds: readonly string[]): Promise<Map<number, Set<string>> | null> {
+  const owns = await rawGet<{ id: number }>("SELECT id FROM classes WHERE id = ? AND teacher_id = ?", classId, teacherId);
+  if (!owns) return null;
+  const solved = new Map<number, Set<string>>();
+  const unique = [...new Set(taskIds)];
+  for (let start = 0; start < unique.length; start += 90) {
+    const chunk = unique.slice(start, start + 90);
+    const rows = await rawAll<{ userId: number; exerciseId: string }>(
+      `SELECT r.user_id AS userId, r.exercise_id AS exerciseId
+       FROM class_members m JOIN user_exercise_records r ON r.user_id = m.user_id
+       WHERE m.class_id = ? AND r.status = 'solved' AND r.exercise_id IN (${chunk.map(() => "?").join(",")})`,
+      classId, ...chunk,
+    );
+    for (const row of rows) {
+      const set = solved.get(row.userId) ?? new Set<string>();
+      set.add(row.exerciseId);
+      solved.set(row.userId, set);
+    }
+  }
+  return solved;
+}

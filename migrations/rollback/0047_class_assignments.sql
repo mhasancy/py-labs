@@ -1,0 +1,8 @@
+-- Rollback companion for 0047.
+--
+-- 0047 is expand only: one new table that older code never reads, so leave it
+-- installed during a Worker rollback. Dropping it removes every class
+-- assignment, which teachers would have to set again; learner progress is not
+-- touched. To remove it after rolling every deployment back:
+--
+-- DROP TABLE IF EXISTS class_assignments;

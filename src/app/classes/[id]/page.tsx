@@ -4,7 +4,19 @@ import Link from "@/components/link";
 import { ClassJoinCard, PrintJoinCardButton } from "@/components/class-join-card";
 import { PageHero } from "@/components/run-it";
 import { Button } from "@/components/ui";
-import { deleteClassAction, removeClassMemberAction, removeClassShareAction, renewClassCodeAction } from "@/app/actions/classes";
+import { ClassAssignmentForm } from "@/components/class-assignment-form";
+import { deleteClassAction, removeClassAssignmentAction, removeClassMemberAction, removeClassShareAction, renewClassCodeAction } from "@/app/actions/classes";
+import { progressFor } from "@/db/queries/analytics";
+import {
+  ASSIGNMENT_KINDS,
+  ASSIGNMENT_NOTE_MAX,
+  listClassAssignments,
+  solvedLabTasks,
+  type ClassAssignment,
+} from "@/db/queries/classes";
+import { utcDay } from "@/lib/ai-budget";
+import { assignmentDone, formatDueDate, isOverdue, type AssignmentProgress } from "@/lib/class-assignment-status";
+import { ASSIGNMENT_KIND_LABELS, assignmentOptions, assignmentProgressWant, assignmentTarget, labTaskIds } from "@/lib/class-assignment-targets";
 import { classRoster, classSpace, type ClassRoster, type ClassSharedFile, type ClassSharedNote, type RosterMember } from "@/db/queries/classes";
 import { LESSONS, getCourse, getLesson, getModule } from "@/content";
 import { classSummary, WEAK_QUIZ_MIN_TAKERS } from "@/lib/class-summary";
@@ -199,6 +211,126 @@ function ClassOverview({ roster }: { roster: ClassRoster }) {
   );
 }
 
+type AssignmentRow = { assignment: ClassAssignment; done: boolean; doneBy: number };
+
+/** The progress shape assignmentDone reads, from what the page already has. */
+function memberProgress(member: RosterMember, labSolved: Set<string> | undefined): AssignmentProgress {
+  return {
+    lessons: new Set(member.lessons),
+    quizzes: new Map(member.quizzes.map((quiz) => [`${quiz.scope}:${quiz.targetId}`, { best: quiz.best, total: quiz.total }])),
+    labSolved: labSolved ?? new Set(),
+  };
+}
+
+/**
+ * Each assignment with the viewer's done state (a learner) or how many learners
+ * have done it (the teacher). The teacher's counts come from the roster plus one
+ * chunked read of solved Lab tasks; a learner's state from one progressFor read.
+ */
+async function assignmentRows(userId: number, classId: number, assignments: ClassAssignment[], roster: ClassRoster | null): Promise<AssignmentRow[]> {
+  if (!assignments.length) return [];
+  if (roster) {
+    const labIds = assignments.filter((a) => a.kind === "lab").flatMap((a) => labTaskIds(a.targetId));
+    const solved = labIds.length ? await solvedLabTasks(userId, classId, labIds) : null;
+    const progress = roster.members.map((member) => memberProgress(member, solved?.get(member.id)));
+    return assignments.map((assignment) => ({
+      assignment,
+      done: false,
+      doneBy: progress.filter((one) => assignmentDone(assignment, one, labTaskIds)).length,
+    }));
+  }
+  const read = await progressFor(userId, assignmentProgressWant(assignments));
+  const mine: AssignmentProgress = {
+    lessons: new Set(Object.entries(read.lessons).filter(([, state]) => state.completed).map(([id]) => id)),
+    quizzes: new Map(Object.entries(read.quizzes).map(([key, best]) => [key, { best: best.best, total: best.total }])),
+    labSolved: new Set(Object.entries(read.exercises).filter(([, state]) => state.passed).map(([id]) => id)),
+  };
+  return assignments.map((assignment) => ({ assignment, done: assignmentDone(assignment, mine, labTaskIds), doneBy: 0 }));
+}
+
+function AssignmentItem({ row, classId, members, teaching, today }: { row: AssignmentRow; classId: number; members: number; teaching: boolean; today: string }) {
+  const { assignment } = row;
+  const target = assignmentTarget(assignment.kind, assignment.targetId);
+  const overdue = isOverdue(assignment.dueOn, today);
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3" data-testid={`row-class-assignment-${assignment.id}`}>
+      <div className="min-w-0 space-y-1">
+        <p className="text-item">
+          {!teaching ? (
+            <span className={row.done ? "text-success-text" : "text-muted-foreground"} data-testid={`text-assignment-done-${assignment.id}`}>
+              {row.done ? "Done: " : "To do: "}
+            </span>
+          ) : null}
+          {target ? (
+            <Link href={target.href} className="text-link">
+              {target.title}
+            </Link>
+          ) : (
+            <span className="text-muted-foreground">This item is no longer in the course</span>
+          )}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {ASSIGNMENT_KIND_LABELS[assignment.kind]}
+          {target ? `, ${target.courseName}` : ""}
+          {assignment.dueOn ? (
+            <span className={overdue && !row.done ? "text-danger-text" : undefined}>
+              {`, due ${formatDueDate(assignment.dueOn)}`}
+              {overdue && !row.done ? " (overdue)" : ""}
+            </span>
+          ) : null}
+        </p>
+        {assignment.note ? <p className="text-base">{assignment.note}</p> : null}
+      </div>
+      {teaching ? (
+        <div className="flex items-center gap-2">
+          <span className="text-sm tabular-nums text-muted-foreground" data-testid={`text-assignment-done-by-${assignment.id}`}>
+            Done by {row.doneBy} of {members}
+          </span>
+          <form action={removeClassAssignmentAction}>
+            <input type="hidden" name="classId" value={classId} />
+            <input type="hidden" name="assignmentId" value={assignment.id} />
+            <Button type="submit" size="sm" variant="ghost" data-testid={`button-remove-assignment-${assignment.id}`}>
+              Remove
+            </Button>
+          </form>
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+function ClassAssignments({ rows, classId, roster }: { rows: AssignmentRow[]; classId: number; roster: ClassRoster | null }) {
+  const today = utcDay();
+  const teaching = Boolean(roster);
+  const options = teaching ? assignmentOptions() : null;
+  return (
+    <section aria-labelledby="class-assignments" className="space-y-block">
+      <h2 id="class-assignments" className="text-title">
+        Work set for the class
+      </h2>
+      {options ? (
+        <ClassAssignmentForm
+          classId={classId}
+          kinds={ASSIGNMENT_KINDS.map((kind) => ({ value: kind, label: ASSIGNMENT_KIND_LABELS[kind] }))}
+          targets={options}
+          noteMax={ASSIGNMENT_NOTE_MAX}
+        />
+      ) : null}
+      {rows.length ? (
+        <ul className="divide-y divide-border-subtle" data-testid="list-class-assignments">
+          {rows.map((row) => (
+            <AssignmentItem key={row.assignment.id} row={row} classId={classId} members={roster?.members.length ?? 0} teaching={teaching} today={today} />
+          ))}
+        </ul>
+      ) : (
+        <p className="text-base text-muted-foreground">
+          {teaching ? "Nothing set yet. Pick a lesson, quiz, exam or Lab above." : "Your teacher has not set any work yet."}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default async function ClassPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await currentUser();
@@ -210,6 +342,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   // Only the teacher sees the code and the roster.
   const roster = space.teaching ? await classRoster(user.id, classId) : null;
   const canRemove = (sharedBy: number) => space.teaching || sharedBy === user.id;
+  const assignments = (await listClassAssignments(user.id, classId)) ?? [];
+  const rows = await assignmentRows(user.id, classId, assignments, roster);
 
   return (
     <div className={roster ? "page-stack class-page" : "page-stack"}>
@@ -241,6 +375,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           ) : null
         }
       />
+
+      <ClassAssignments rows={rows} classId={space.id} roster={roster} />
 
       <section aria-labelledby="class-shared" className="space-y-block">
         <h2 id="class-shared" className="text-title">
