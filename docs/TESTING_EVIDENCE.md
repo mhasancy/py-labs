@@ -1,5 +1,32 @@
 # v1.9.0 verification evidence
 
+## 2026-12-14 Editor indent after mismatched quotes (local)
+
+Live before the fix (`/playground?fresh=1`, CodeMirror `newlineAndIndent` after the owner's program ending `else :`): 10 spaces with `print("Comes later')`, 4 spaces with matching quotes. Local, same branch as the V0 fix, Windows 11:
+
+| Command | Result |
+| --- | --- |
+| `pnpm test tests/editor-python-indent.test.ts` before the fix | Fails, as expected |
+| `pnpm test tests/editor-python-indent.test.ts tests/editor-loader.test.ts` | 2 files, 10 tests pass |
+| `pnpm test` on the code card and playground test files | 3 files, 15 tests pass |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` on the changed files | Pass |
+
+Not yet proven on production: needs the deploy.
+
+## 2026-12-14 Guest Playground prerender fault (local, plan V0)
+
+Run on `claude/fix-guest-playground-prerender` (from `main` after PR 131) on Windows 11, before deploy. The fault was seen live on production the same day: `/playground` for a signed-out visitor returned a stored copy holding `<template data-dgst="1217652408">` after the "New to Python?" paragraph, and the browser showed "This page could not load" (React error 441). `/playground?fresh=1` rendered without it.
+
+| Command | Result |
+| --- | --- |
+| New tests before the fix (`tests/guest-html-cache.test.ts` `failedBoundary` cases, `tests/playground-gallery.test.tsx`) | Fail, as expected |
+| `pnpm test tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx tests/playground-share.test.tsx tests/playground-save.test.ts tests/guide-coverage.test.ts tests/theme-tokens.test.ts tests/ui-rules.test.ts` | 7 files, 90 tests pass |
+| `pnpm test tests/lesson-seo.test.ts tests/page-smoke.test.tsx` | 2 files, 105 tests pass |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` on the changed files | Pass |
+
+Not run (owner rule): the full suite, coverage gate, security and integration lists, e2e, a11y, visual, `pnpm build:cf` and the prerender itself. Not yet proven: the deployed `/playground` is clean; check after deploy with `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground | grep -c data-dgst` (expect `0`).
+
 ## 2026-12-13 Signed-in shell (local)
 
 Run on `claude/signed-in-page-shell` (from `main` after PR 123) in a Linux cloud container, Node 22 and pnpm 12.29.0. Nothing was deployed. Times are wall milliseconds per request in Miniflare on the built Worker, with a seeded learner and session, after two warm-up requests; they track CPU but are not production CPU figures.
