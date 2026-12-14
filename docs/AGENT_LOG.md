@@ -23,6 +23,26 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Feature showcase plan, Phase 1 (classes and sharing)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/showcase-classes-sharing`.
+- **Goal:** The owner said "start Phase 1" of `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md`: T1, T2, T4, T5, T6, T7 and T18. T3 waits for owner answer Q1 and the Trinket part of T1 waits for Q2.
+- **Task list:**
+  - [x] Commit the report and plan (9277917).
+  - [x] T1 public `/teachers` page, sitemap, guest cache prefixes, `llms.txt`, guide (95a2e95).
+  - [x] T2 guests see an explainer on `/classes` instead of a redirect (629398e).
+  - [x] T5 class roster shows Lab tasks solved and answers shown per learner (0fe348f).
+  - [x] T6 class summary ("How the class is doing", weak quizzes, lessons finished) and teacher-only CSV export `GET /api/classes/{id}/export` with formula-cell neutralization, OpenAPI and API docs (2c592f4).
+  - [x] T7 printable join card on the class page (49f051b).
+  - [x] T4 one-step Share already existed (WI-19); added a guest invitation on `/p/[id]` (a9523ac).
+  - [x] T18 "free certificate" on course pages and Flashcards and Review links at the bottom of Labs (16f4bb4).
+  - [x] Typecheck and lint, plan boxes ticked, this entry.
+- **Files changed:** `src/app/teachers/page.tsx`, `src/app/classes/page.tsx`, `src/app/classes/[id]/page.tsx`, `src/app/api/classes/[id]/export/route.ts`, `src/app/p/[id]/page.tsx`, `src/app/courses/[course]/page.tsx`, `src/components/lab/lab-hub.tsx`, `src/components/class-join-card.tsx`, `src/components/print-join-card-button.tsx`, `src/db/queries/classes.ts` (`classRoster` adds one grouped read over `user_exercise_records`), `src/lib/csv.ts`, `src/lib/class-summary.ts`, `src/lib/guest-html-cache.ts`, `src/app/sitemap.ts`, `src/app/globals.css` (join card print rule), `src/components/shell/nav-items.ts`, `src/lib/guide/entries.ts`, `public/llms.txt`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, the plan, and tests (`teachers-page`, `classes-guest`, `csv`, `class-summary`, `security/class-export`, `class-join-card`, `public-link-page`, `integration/classes`, `page-smoke`, `sitemap`). No migration.
+- **Rationale:** Every change shows a feature that already exists to the people who need it (teachers, guests, learners) without new tables. The CSV export holds names, join dates and progress only, never usernames, and answers 404 to anyone but the teacher so a class id reveals nothing. Rejected: Home, header and footer changes (owner only, Q1).
+- **Risks:** The roster's Lab read grows with class size times records; classes are capped by `MAX_CLASS_MEMBERS`. A spreadsheet may still interpret cells unusually despite the apostrophe prefix. Print layout is checked only by test, not on paper.
+- **Rollback:** Revert the branch commits listed above; nothing to undo in the database.
+- **Evidence:** Scoped Vitest files, `tests/guide-coverage.test.ts`, `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts`, `tests/api-catalog.test.ts`, `pnpm docs:validate`, `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run (owner rule on long runs): e2e, a11y, visual, full `pnpm test`, and `pnpm audit:ui` on `/teachers`, `/classes`, `/classes/[id]`, `/p/[id]`, a course page and `/labs` in both themes at 1366x610 and 390x844.
+
 ## 2026-12-14: Competitor review and feature showcase plan (research only)
 
 - **Agent:** Claude Code (Claude Opus 5.5), competitor review thread, working tree on `main`, not committed.
