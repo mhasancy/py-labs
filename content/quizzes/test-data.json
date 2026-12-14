@@ -40,7 +40,7 @@
     {
       "kind": "predict-output",
       "difficulty": "easy",
-      "q": "What does this print?<pre>def ok(n):\n    return 0 &lt;= n &lt;= 9\n\nprint(ok(0), ok(9), ok(10))</pre>",
+      "q": "What does this print?<pre>def ok(n):\n    return 0 <= n <= 9\n\nprint(ok(0), ok(9), ok(10))</pre>",
       "options": [
         "True True False",
         "False True False",
@@ -102,7 +102,7 @@
     {
       "kind": "predict-output",
       "difficulty": "medium",
-      "q": "What does this print?<pre>def big(n):\n    return n &gt; 100\n\ntests = [(150, True), (100, True), (50, False)]\nprint(sum(1 for n, e in tests if big(n) == e))</pre>",
+      "q": "What does this print?<pre>def big(n):\n    return n > 100\n\ntests = [(150, True), (100, True), (50, False)]\nprint(sum(1 for n, e in tests if big(n) == e))</pre>",
       "options": [
         "2",
         "3",

@@ -68,7 +68,7 @@
     {
       "kind": "predict-output",
       "difficulty": "medium",
-      "q": "This translates REPEAT X ← X + 4 UNTIL X > 10, starting from X ← 3. What does it print?<pre>x = 3\nwhile True:\n    x = x + 4\n    if x &gt; 10:\n        break\nprint(x)</pre>",
+      "q": "This translates REPEAT X ← X + 4 UNTIL X > 10, starting from X ← 3. What does it print?<pre>x = 3\nwhile True:\n    x = x + 4\n    if x > 10:\n        break\nprint(x)</pre>",
       "options": [
         "11",
         "10",
