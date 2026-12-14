@@ -265,11 +265,11 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 - Modify: `src/app/courses/page.tsx` (the sentence about the final exam)
 - Test: `tests/feature-copy.test.tsx`
 
-- [ ] **Step 1: Write the failing test.** Render each piece (mock data access as the existing page tests do) and assert text: the Playground list contains "turtle", "step through", "share" and "embed"; the Lab hub intro contains "ask AI for a hint"; the Courses page contains "free certificate".
-- [ ] **Step 2: Run** `pnpm test tests/feature-copy.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Edit copy.** Playground, three new list items: "Draw with turtle: import turtle and the drawing appears beside the output." "Step through a program one line at a time and watch each name change." "Share a read-only link, or embed the program on your own web page." Lab hub, one sentence: "Signed in, you can also ask AI for a hint after a check fails." (no number: the daily limit is an environment value; the guide's `lab-help` entry already explains it). Courses: "each course ends with a final exam and a free certificate".
-- [ ] **Step 4: Run** the test plus `tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Say what the Playground, Lab and courses can do"`.
+- [x] **Step 1: Write the failing test.** Render each piece (mock data access as the existing page tests do) and assert text: the Playground list contains "turtle", "step through", "share" and "embed"; the Lab hub intro contains "ask AI for a hint"; the Courses page contains "free certificate".
+- [x] **Step 2: Run** `pnpm test tests/feature-copy.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Edit copy.** Playground, three new list items: "Draw with turtle: import turtle and the drawing appears beside the output." "Step through a program one line at a time and watch each name change." "Share a read-only link, or embed the program on your own web page." Lab hub, one sentence: "Signed in, you can also ask AI for a hint after a check fails." (no number: the daily limit is an environment value; the guide's `lab-help` entry already explains it). Courses: "each course ends with a final exam and a free certificate".
+- [x] **Step 4: Run** the test plus `tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Say what the Playground, Lab and courses can do"`.
 
 ### Phase B close
 

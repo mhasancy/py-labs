@@ -16,5 +16,5 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
   { date: "2026-12-14", entryId: "flashcards", text: "A Python words deck for quick revision." },
   { date: "2026-12-14", entryId: "courses", text: "A new Exam Skills module: standard algorithms, validation, test data, 2D lists and pseudocode." },
   { date: "2026-12-14", entryId: "lab-help", text: "Signed in, ask AI for a hint after a Lab check fails." },
-  { date: "2026-12-14", entryId: "search", text: "Search also finds parts of PyLabs, like flashcards, your Drive or certificates." },
+  { date: "2026-12-14", entryId: "search", text: "Search finds parts of PyLabs, and each page links to its help." },
 ];

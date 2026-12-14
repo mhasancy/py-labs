@@ -132,7 +132,10 @@ export default async function PlaygroundPage({
         <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
           <li>Type on the left and press Run. Output, error messages and input() questions appear on the right.</li>
           <li>The standard library is there, including math, random, datetime, json, re and collections.</li>
+          <li>Draw with turtle: import turtle and the drawing appears beside the output.</li>
+          <li>Step through a program one line at a time and watch each name change.</li>
           <li>Running code needs no account. Sign in free to save programs to your Drive and share them with a link or a class.</li>
+          <li>Share a read-only link, or embed the program on your own web page.</li>
         </ul>
         <p className="text-base text-muted-foreground">
           New to Python?{" "}
