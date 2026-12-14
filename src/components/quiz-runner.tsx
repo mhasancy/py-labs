@@ -1,5 +1,6 @@
 "use client";
 
+import { drawLessonQuestions } from "@/lib/quiz-draw";
 import Link from "@/components/link";
 import { StaleSession } from "@/components/stale-session";
 import { useEffect, useId, useRef, useState } from "react";
@@ -87,7 +88,8 @@ export function QuizRunner({
     setMessage(null);
     if (guestPractice) {
       // No server call: the questions are already the public copy. Marking happens on Finish.
-      setAttempt({ attemptId: "guest-practice", expiresAt: 0, questions });
+      // The same draw the server makes: a bank larger than one attempt gives a different set each time.
+      setAttempt({ attemptId: "guest-practice", expiresAt: 0, questions: drawLessonQuestions(questions) });
       setPicked({});
       setIndex(0);
       setResult(null);
@@ -121,6 +123,7 @@ export function QuizRunner({
         const response = await withTimeout(markGuestPractice({
           scope,
           targetId,
+          questionIds: attempt.questions.map((question) => question.id),
           selections: Object.entries(picked).map(([questionId, response]) => ({ questionId, ...response })),
         }));
         if (response.ok) {

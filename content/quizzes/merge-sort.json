@@ -177,6 +177,88 @@
       "answer": 3,
       "explain": "The fronts alternate between the lists, so the loop compares until the last item of one list is used, which is seven comparisons.",
       "id": "merge-sort-q12"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does merge sort do with a list of one item?",
+      "options": [
+        "Returns it as it is, because it is already sorted",
+        "Splits it in half again",
+        "Raises an error",
+        "Sorts it with insertion sort"
+      ],
+      "answer": 0,
+      "explain": "A list of 0 or 1 items is sorted, which stops the splitting.",
+      "id": "merge-sort-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: merge sort splits the list until each piece has one item, then merges the pieces back together.",
+      "answer": true,
+      "explain": "The work is in the merging, which keeps each piece sorted.",
+      "id": "merge-sort-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i = i + 1\n        else:\n            result.append(right[j])\n            j = j + 1\n    result = result + left[i:]\n    result = result + right[j:]\n    return result\nprint(merge([1, 4], [2, 3]))</pre>",
+      "options": [
+        "[1, 4, 2, 3]",
+        "[1, 2, 4, 3]",
+        "[1, 2, 3, 4]",
+        "[4, 3, 2, 1]"
+      ],
+      "answer": 2,
+      "explain": "At each step the smaller front item goes first: 1, 2, 3 and then 4.",
+      "id": "merge-sort-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with RecursionError. Which is the bug?<pre>def merge_sort(items):\n    middle = len(items) // 2\n    left = merge_sort(items[:middle])\n    right = merge_sort(items[middle:])\n    return merge(left, right)\nprint(merge_sort([2, 1]))</pre>",
+      "options": [
+        "middle = len(items) // 2",
+        "left = merge_sort(items[:middle])",
+        "return merge(left, right)",
+        "There is no base case for a list of 0 or 1 items"
+      ],
+      "answer": 3,
+      "explain": "Without a base case the function keeps splitting a one-item list for ever.",
+      "id": "merge-sort-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the leftover items of left are added and the program prints [1, 2, 3].",
+      "code": "left = [1, 3]\nresult = [1, 2]\ni = 1\nresult = result + left[____:]\nprint(result)",
+      "answer": [
+        "i",
+        "1"
+      ],
+      "explain": "left[i:] holds the items not yet used.",
+      "output": "[1, 2, 3]",
+      "id": "merge-sort-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Merge sort runs on a list of 8 items. Which statements are true? Choose all that apply.",
+      "options": [
+        "The list is halved 3 times before single items remain",
+        "Each level of merging looks at about 8 items in total",
+        "There are 3 levels of merging",
+        "The list is sorted in a single pass",
+        "It needs no extra space"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "8 halves to 4, 2, 1. Merging back takes 3 levels of about 8 items each.",
+      "id": "merge-sort-q18"
     }
   ]
 }

@@ -178,6 +178,87 @@
       "explain": "A true assert does nothing; an empty list is falsy so the assert fails; the guard returns early; the comma makes float() raise ValueError.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "When is assert the right tool?",
+      "options": [
+        "Checking an assumption your own code should always meet",
+        "Checking what a user typed",
+        "Showing an error message to the user",
+        "Making a program run faster"
+      ],
+      "answer": 0,
+      "explain": "Use real exceptions for outside input. An assert is a check on your own logic.",
+      "id": "assert-defensive-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: running python -O removes assert statements.",
+      "answer": true,
+      "explain": "That is why a check you rely on must never be an assert.",
+      "id": "assert-defensive-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def safe_div(a, b):\n    if b == 0:\n        raise ValueError(\"b is zero\")\n    return a / b\ntry:\n    safe_div(1, 0)\nexcept ValueError as e:\n    print(e)</pre>",
+      "options": [
+        "b is zero",
+        "0",
+        "None",
+        "ZeroDivisionError"
+      ],
+      "answer": 0,
+      "explain": "The guard raises ValueError first, and the message is printed.",
+      "id": "assert-defensive-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should tell the user the number is invalid, but it fails later with NameError. Which line hides the error?<pre>try:\n    value = int(\"abc\")\nexcept ValueError:\n    pass\nprint(value)</pre>",
+      "options": [
+        "pass",
+        "value = int(\"abc\")",
+        "except ValueError:",
+        "print(value)"
+      ],
+      "answer": 0,
+      "explain": "The error was swallowed silently. Handle it or let the user know.",
+      "id": "assert-defensive-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the assert passes and the program prints fine.",
+      "code": "x = 4\nassert x % 2 == ____, \"x must be even\"\nprint(\"fine\")",
+      "answer": [
+        "0"
+      ],
+      "explain": "An even number leaves remainder 0 when divided by 2.",
+      "output": "fine",
+      "id": "assert-defensive-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these are good uses of a guard clause? Choose all that apply.",
+      "options": [
+        "Return or raise at the top for a bad input",
+        "Keep the main work free of extra indentation",
+        "Fail fast with a clear message",
+        "Hide the error and carry on",
+        "Check the input only after the work is done"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A guard clause rejects bad input early, so the rest of the function can trust it.",
+      "id": "assert-defensive-q18"
     }
   ]
 }

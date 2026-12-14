@@ -24,6 +24,8 @@ const BUSY = "Too many checks from this connection. Please wait a little, or sig
 const guestPracticeSchema = z.strictObject({
   scope: z.literal("lesson"),
   targetId: z.string().min(1).max(100),
+  /** The questions the browser drew from the bank (plan V13); only these are marked. */
+  questionIds: z.array(z.string().min(1).max(100)).min(1).max(100),
   selections: z.array(selectionSchema).max(100),
 });
 
@@ -41,8 +43,10 @@ export async function markGuestPractice(input: unknown): Promise<ActionResult<Gu
   if (!await enforceRateLimit("guestPractice")) return { ok: false, message: BUSY };
   const parsed = guestPracticeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "This quiz cannot be practised here." };
-  const questions = (await loadLesson(parsed.data.targetId))?.quiz;
-  if (!questions || questions.length === 0 || parsed.data.selections.length > questions.length) {
+  const bank = (await loadLesson(parsed.data.targetId))?.quiz;
+  const wanted = new Set(parsed.data.questionIds);
+  const questions = bank?.filter((question) => wanted.has(question.id));
+  if (!bank || !questions || questions.length === 0 || wanted.size !== parsed.data.questionIds.length || questions.length !== wanted.size || parsed.data.selections.length > questions.length) {
     return { ok: false, message: "This quiz cannot be practised here." };
   }
   try {

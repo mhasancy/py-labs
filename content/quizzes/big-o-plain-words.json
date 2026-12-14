@@ -176,6 +176,88 @@
       "answer": 3,
       "explain": "The inner loop runs 1, 2, 3 and 4 times before it breaks or ends, so 1 + 2 + 3 + 4 = 10.",
       "id": "big-o-plain-words-q12"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "A loop's steps double when the list doubles. Which description fits?",
+      "options": [
+        "It grows in proportion to n",
+        "It stays the same however long the list is",
+        "It grows like n squared",
+        "It grows by one step"
+      ],
+      "answer": 0,
+      "explain": "Twice the items means twice the steps: that is growth in proportion to n.",
+      "id": "big-o-plain-words-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: halving the list on every step, as binary search does, needs far fewer steps than looking at every item.",
+      "answer": true,
+      "explain": "Halving a million items takes only about twenty steps.",
+      "id": "big-o-plain-words-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>steps = 0\nfor i in range(5):\n    steps = steps + 1\nfor j in range(5):\n    steps = steps + 1\nprint(steps)</pre>",
+      "options": [
+        "5",
+        "25",
+        "2",
+        "10"
+      ],
+      "answer": 3,
+      "explain": "Two loops one after the other add up: 5 plus 5.",
+      "id": "big-o-plain-words-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should count every pair, 9 for three items, but prints 1. Which line is the bug?<pre>def count_pairs(items):\n    steps = 0\n    for a in items:\n        for b in items:\n            steps = 1\n    return steps\nprint(count_pairs([1, 2, 3]))</pre>",
+      "options": [
+        "steps = 1",
+        "steps = 0",
+        "for a in items:",
+        "for b in items:"
+      ],
+      "answer": 0,
+      "explain": "steps = 1 resets the counter each time. Use steps = steps + 1.",
+      "id": "big-o-plain-words-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program counts one step for each of the 8 items and prints 8.",
+      "code": "n = 8\nsteps = 0\nfor i in range(____):\n    steps = steps + 1\nprint(steps)",
+      "answer": [
+        "n",
+        "8"
+      ],
+      "explain": "One step per item gives n steps.",
+      "output": "8",
+      "id": "big-o-plain-words-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these take about the same number of steps however long the list is? Choose all that apply.",
+      "options": [
+        "Reading items[0]",
+        "Reading items[-1]",
+        "Adding up every item",
+        "Asking for len(items)",
+        "Looking for a missing value one item at a time"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Reading by position and asking for the length are single steps. The others look at every item.",
+      "id": "big-o-plain-words-q18"
     }
   ]
 }

@@ -177,6 +177,88 @@
       "answer": 0,
       "explain": "Counting every shift on the way: 1 for the first 1, 2 for the second 1, 4 for the 2, and 1 for the 6, which is 8 in all.",
       "id": "insertion-sort-q12"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "In insertion sort, what is the key?",
+      "options": [
+        "The item being slotted into the sorted part at the front",
+        "The smallest item in the list",
+        "The index of the last item",
+        "The number of passes made"
+      ],
+      "answer": 0,
+      "explain": "Each pass lifts out one key and slides it back to the right place.",
+      "id": "insertion-sort-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: insertion sort on a list that is already sorted needs no shifts.",
+      "answer": true,
+      "explain": "Every key is already bigger than the item before it, so nothing moves.",
+      "id": "insertion-sort-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>items = [2, 1]\nkey = items[1]\nitems[1] = items[0]\nitems[0] = key\nprint(items)</pre>",
+      "options": [
+        "[2, 1]",
+        "[1, 2]",
+        "[1, 1]",
+        "[2, 2]"
+      ],
+      "answer": 1,
+      "explain": "The key 1 is saved, 2 shifts right, and the key goes in the gap at position 0.",
+      "id": "insertion-sort-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print [1, 2, 3] but prints [3, 3, 1]. Which line is the bug?<pre>def insertion_sort(items):\n    for i in range(1, len(items)):\n        key = items[i]\n        j = i - 1\n        while j >= 0 and items[j] > key:\n            items[j + 1] = items[j]\n            j = j - 1\n        items[j] = key\n    return items\nprint(insertion_sort([3, 1, 2]))</pre>",
+      "options": [
+        "key = items[i]",
+        "j = i - 1",
+        "items[j] = key",
+        "items[j + 1] = items[j]"
+      ],
+      "answer": 2,
+      "explain": "After the shifting loop j is one place before the gap, so the key belongs at j + 1.",
+      "id": "insertion-sort-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the key goes into the gap and the program prints [3, 5].",
+      "code": "items = [5, 3]\nkey = items[1]\nj = 0\nitems[j + 1] = items[j]\nitems[____] = key\nprint(items)",
+      "answer": [
+        "0",
+        "j"
+      ],
+      "explain": "After one shift, the gap is at position 0.",
+      "output": "[3, 5]",
+      "id": "insertion-sort-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Insertion sort runs on [4, 3, 2, 1]. Which statements are true? Choose all that apply.",
+      "options": [
+        "This is the worst case: the most shifts",
+        "It needs 6 shifts in total",
+        "It needs no shifts",
+        "Every pass makes exactly one shift",
+        "A list that is already sorted would need 0 shifts"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explain": "Pass i has to shift i items here: 1 plus 2 plus 3 is 6.",
+      "id": "insertion-sort-q18"
     }
   ]
 }

@@ -176,6 +176,87 @@
       "explain": "strip cleans each value; float turns text into a number; sorted items give key and value pairs in key order; split breaks a CSV line into strings.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "In a data pipeline, what is a reject?",
+      "options": [
+        "A row that failed a check, kept with its line number and reason",
+        "A row that was loaded twice",
+        "A row that was too short to read",
+        "A stage that raised an exception"
+      ],
+      "answer": 0,
+      "explain": "Rejects are collected so nothing disappears silently.",
+      "id": "data-pipeline-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: rows loaded plus rows rejected should equal rows read.",
+      "answer": true,
+      "explain": "If the numbers do not reconcile, some rows went missing.",
+      "id": "data-pipeline-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def double(items):\n    for i in items:\n        yield i * 2\ndef small(items):\n    for i in items:\n        if i < 6:\n            yield i\nprint(list(small(double([1, 2, 3, 4]))))</pre>",
+      "options": [
+        "[1, 2]",
+        "[2, 4, 6]",
+        "[2, 4, 6, 8]",
+        "[2, 4]"
+      ],
+      "answer": 3,
+      "explain": "The doubles are 2, 4, 6, 8, and only those under 6 pass the second stage.",
+      "id": "data-pipeline-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 13 but fails with TypeError. Which line is the bug?<pre>import csv\nlines = [\"name,age\", \"Ana,12\"]\nrows = list(csv.DictReader(lines))\nprint(rows[0][\"age\"] + 1)</pre>",
+      "options": [
+        "import csv",
+        "lines = [\"name,age\", \"Ana,12\"]",
+        "rows = list(csv.DictReader(lines))",
+        "print(rows[0][\"age\"] + 1)"
+      ],
+      "answer": 3,
+      "explain": "Every CSV value is text. Convert it with int() before adding.",
+      "id": "data-pipeline-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints Ana.",
+      "code": "import csv\nlines = [\"name,age\", \"Ana,12\"]\nfor row in csv.____(lines):\n    print(row[\"name\"])",
+      "answer": [
+        "DictReader"
+      ],
+      "explain": "DictReader gives each row as a dictionary keyed by the header names.",
+      "output": "Ana",
+      "id": "data-pipeline-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these help make a pipeline safe to run twice? Choose all that apply.",
+      "options": [
+        "Skipping rows that were already loaded",
+        "Writing to a temporary file and then renaming it",
+        "Appending the same rows again on every run",
+        "Using a key so that a repeated row is ignored",
+        "Deleting the reasons for rejected rows"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "A rerun should leave the result the same as one clean run.",
+      "id": "data-pipeline-q18"
     }
   ]
 }

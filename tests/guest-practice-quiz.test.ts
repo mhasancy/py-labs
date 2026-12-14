@@ -38,7 +38,7 @@ async function answers() {
     if ("options" in question && question.kind !== "multi-select") return [{ questionId: question.id, chosenOptionId: optionId(question.id, 0) }];
     return [];
   });
-  return { lesson, selections };
+  return { lesson, selections, questionIds: lesson.quiz.map((question) => question.id) };
 }
 
 beforeEach(() => {
@@ -49,10 +49,10 @@ beforeEach(() => {
 
 describe("markGuestPractice", () => {
   it("marks a lesson quiz exactly as the signed-in marker does, and limits by connection only", async () => {
-    const { lesson, selections } = await answers();
+    const { lesson, selections, questionIds } = await answers();
     expect(selections.length).toBeGreaterThan(0);
     const expected = scoreSelections(lesson.quiz, selections);
-    const result = await markGuestPractice({ scope: "lesson", targetId: LESSON, selections });
+    const result = await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.data.correct).toBe(expected.score);
@@ -64,33 +64,48 @@ describe("markGuestPractice", () => {
   });
 
   it("refuses a module exam, a final and a placement target", async () => {
-    const { selections } = await answers();
+    const { selections, questionIds } = await answers();
     for (const scope of ["module", "final"]) {
-      const result = await markGuestPractice({ scope, targetId: LESSON, selections });
+      const result = await markGuestPractice({ scope, targetId: LESSON, questionIds, selections });
       expect(result.ok).toBe(false);
     }
   });
 
   it("refuses an unknown lesson, an unknown question id, a repeat and a malformed body", async () => {
-    const { selections } = await answers();
-    expect((await markGuestPractice({ scope: "lesson", targetId: "no-such-lesson", selections })).ok).toBe(false);
-    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, selections: [{ questionId: "nope", truth: true }] })).ok).toBe(false);
-    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, selections: [selections[0], selections[0]] })).ok).toBe(false);
-    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, selections: [], extra: 1 })).ok).toBe(false);
+    const { selections, questionIds } = await answers();
+    expect((await markGuestPractice({ scope: "lesson", targetId: "no-such-lesson", questionIds, selections })).ok).toBe(false);
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections: [{ questionId: "nope", truth: true }] })).ok).toBe(false);
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections: [selections[0], selections[0]] })).ok).toBe(false);
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections: [], extra: 1 })).ok).toBe(false);
     expect((await markGuestPractice("not an object")).ok).toBe(false);
-    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, selections: Array.from({ length: 101 }, () => selections[0]) })).ok).toBe(false);
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections: Array.from({ length: 101 }, () => selections[0]) })).ok).toBe(false);
+  });
+
+  it("marks only the questions the browser drew from the bank, and refuses an unknown or repeated id", async () => {
+    const { lesson, selections, questionIds } = await answers();
+    const drawn = questionIds.slice(0, 4);
+    const chosen = selections.filter((selection) => drawn.includes(selection.questionId));
+    const result = await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds: drawn, selections: chosen });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.total).toBe(4);
+      expect(result.data.questions.map((question) => question.id)).toEqual(lesson.quiz.slice(0, 4).map((question) => question.id));
+    }
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds: [...drawn, "nope"], selections: chosen })).ok).toBe(false);
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds: [drawn[0], drawn[0]], selections: [] })).ok).toBe(false);
+    expect((await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds: [], selections: [] })).ok).toBe(false);
   });
 
   it("writes no row", async () => {
-    const { selections } = await answers();
-    await markGuestPractice({ scope: "lesson", targetId: LESSON, selections });
+    const { selections, questionIds } = await answers();
+    await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections });
     expect(writes).not.toHaveBeenCalled();
   });
 
   it("returns a plain message when the budget is spent, before any marking", async () => {
     rateLimit.mockImplementation(async () => false);
-    const { selections } = await answers();
-    const result = await markGuestPractice({ scope: "lesson", targetId: LESSON, selections });
+    const { selections, questionIds } = await answers();
+    const result = await markGuestPractice({ scope: "lesson", targetId: LESSON, questionIds, selections });
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.message).toMatch(/too many/i);

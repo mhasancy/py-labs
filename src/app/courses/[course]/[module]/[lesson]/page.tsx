@@ -1,3 +1,4 @@
+import { QUIZ_ATTEMPT_SIZE } from "@/lib/quiz-draw";
 import { flashcardModuleIds } from "@/lib/flashcard-cards";
 import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
@@ -87,7 +88,7 @@ export default async function LessonPage({ params }: { params: Params }) {
       labHref={pages.lab}
       cheatSheetHref={sheet}
       flashcardsHref={hasDeck ? flashcardsDeckHref(courseModule.id) : undefined}
-      quizCount={lesson.quiz.length}
+      quizCount={Math.min(lesson.quiz.length, QUIZ_ATTEMPT_SIZE)}
       quizBest={quizBest ? { best: quizBest.best, total: quizBest.total } : null}
       labTasks={labTasks}
       cheatRows={lessonCheatRows(lesson.enriched?.syntax_reference)}

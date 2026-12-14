@@ -1751,7 +1751,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/guest-practice-quiz.ts
   name: markGuestPractice
-  arguments: ({scope:"lesson",targetId,selections}); no account needed, writes nothing
+  arguments: ({scope:"lesson",targetId,questionIds,selections}); no account needed, writes nothing
   transport: Next.js Server Action; no stable REST URL
   authorization: Public by design (owner decision R3); lesson quizzes only, limited per connection; see docs/API_REFERENCE.md.
 - module: src/app/actions/learn.ts

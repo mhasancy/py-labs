@@ -1,4 +1,5 @@
 /** Shared wire types contain no answer keys until a result is finalized. */
+import { QUIZ_ATTEMPT_SIZE } from "@/lib/quiz-draw";
 import { z } from "zod";
 import type { Lesson } from "@/content";
 import { MAX_BLANK_LENGTH, optionId, publicQuestion } from "@/lib/quiz-kinds";
@@ -88,5 +89,5 @@ export function lessonSummary(
   position?: { moduleNumber: number; lessonNumber: number; beginner?: boolean },
 ): LessonSummary {
   const { id, title, summary, minutes } = lesson;
-  return { id, title, summary, minutes, quizCount: lesson.quiz.length, learn: lesson.extras?.learn, ...position };
+  return { id, title, summary, minutes, quizCount: Math.min(lesson.quiz.length, QUIZ_ATTEMPT_SIZE), learn: lesson.extras?.learn, ...position };
 }
