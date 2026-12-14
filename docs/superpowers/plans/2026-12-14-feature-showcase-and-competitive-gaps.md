@@ -40,7 +40,7 @@
 ## Phase 0: Owner answers
 
 - [ ] **Step 1:** Ask the owner questions Q1 to Q9 from report section 9 (copy the table into the PR or the chat as written). Record each answer with its date in this file under "Owner answers" below.
-- [ ] **Step 2:** Start Phase 1 tasks that need no answer (T1 without its Trinket section, T2, T4, T5, T6, T7, T18, and later T13, T14, T16) while waiting.
+- [x] **Step 2:** Start Phase 1 tasks that need no answer (T1 without its Trinket section, T2, T4, T5, T6, T7, T18, and later T13, T14, T16) while waiting.
 
 ### Owner answers
 
@@ -85,11 +85,11 @@
 7. Two buttons: "Create a free ID" (`/signup`) and "Open Classes" (`/classes`).
 - Metadata: title "Free Python classes for teachers", description 100 to 155 characters. The page reads no database and no session.
 
-- [ ] **Step 1: Write the failing test** `tests/teachers-page.test.tsx`: render the page; assert the h1 text; assert the text contains `String(MAX_CLASS_MEMBERS)` and `String(MAX_TEACHER_CLASSES)`; assert links with `href="/classes"` and `href="/signup"`; assert the rendered HTML contains no em dash (build it in the test as `String.fromCharCode(0x2014)`); assert `metadata.description.length` is between 100 and 155.
-- [ ] **Step 2: Run it to see it fail:** `pnpm test tests/teachers-page.test.tsx` (expected FAIL: module not found).
-- [ ] **Step 3: Create `src/app/teachers/page.tsx`** as a server component with the sections above, and make the other file changes listed.
-- [ ] **Step 4: Run** `pnpm test tests/teachers-page.test.tsx tests/sitemap.test.ts tests/guide-coverage.test.ts` (expected PASS), then `pnpm typecheck` and `pnpm lint --max-warnings=0`.
-- [ ] **Step 5: Commit** `git add src/app/teachers src/lib/guide/entries.ts src/app/sitemap.ts public/llms.txt src/components/shell/nav-items.ts src/lib/guest-html-cache.ts tests/teachers-page.test.tsx` then `git commit -m "Add a public page that explains free classes for teachers"`.
+- [x] **Step 1: Write the failing test** `tests/teachers-page.test.tsx`: render the page; assert the h1 text; assert the text contains `String(MAX_CLASS_MEMBERS)` and `String(MAX_TEACHER_CLASSES)`; assert links with `href="/classes"` and `href="/signup"`; assert the rendered HTML contains no em dash (build it in the test as `String.fromCharCode(0x2014)`); assert `metadata.description.length` is between 100 and 155.
+- [x] **Step 2: Run it to see it fail:** `pnpm test tests/teachers-page.test.tsx` (expected FAIL: module not found).
+- [x] **Step 3: Create `src/app/teachers/page.tsx`** as a server component with the sections above, and make the other file changes listed.
+- [x] **Step 4: Run** `pnpm test tests/teachers-page.test.tsx tests/sitemap.test.ts tests/guide-coverage.test.ts` (expected PASS), then `pnpm typecheck` and `pnpm lint --max-warnings=0`.
+- [x] **Step 5: Commit** `git add src/app/teachers src/lib/guide/entries.ts src/app/sitemap.ts public/llms.txt src/components/shell/nav-items.ts src/lib/guest-html-cache.ts tests/teachers-page.test.tsx` then `git commit -m "Add a public page that explains free classes for teachers"`.
 
 ### Task T2: Guests see an explainer on `/classes` instead of a redirect
 
@@ -103,11 +103,11 @@
 
 **Behaviour:** when `currentUser()` is null, render `PageHero` ("Classes") with a two-sentence lede (join your teacher's class with a code, or run your own class for free), a `ButtonLink` "Sign in to join or make a class" to `await signInPath("/classes")`, and a link "How classes work" to `/teachers`. Do not call any class query for a guest. Signed-in behaviour is unchanged. `/classes/[id]` keeps its redirect.
 
-- [ ] **Step 1: Write the failing test:** mock `currentUser` to return null; render `ClassesPage()`; assert no redirect was thrown, the sign-in link's `href` starts with `/signin`, a link to `/teachers` exists, and `listLearnerClasses` and `listTeacherClasses` were not called.
-- [ ] **Step 2: Run** `pnpm test tests/classes-guest.test.tsx` (expected FAIL: redirect thrown).
-- [ ] **Step 3: Implement** the guest branch in `src/app/classes/page.tsx`. Update guide entry `join-class` steps: "Not signed in? Open Classes and press Sign in to join or make a class."
-- [ ] **Step 4: Run** `pnpm test tests/classes-guest.test.tsx tests/guide-coverage.test.ts tests/security/class-access.test.ts` (expected PASS).
-- [ ] **Step 5: Commit** with message "Show guests what classes are instead of redirecting".
+- [x] **Step 1: Write the failing test:** mock `currentUser` to return null; render `ClassesPage()`; assert no redirect was thrown, the sign-in link's `href` starts with `/signin`, a link to `/teachers` exists, and `listLearnerClasses` and `listTeacherClasses` were not called.
+- [x] **Step 2: Run** `pnpm test tests/classes-guest.test.tsx` (expected FAIL: redirect thrown).
+- [x] **Step 3: Implement** the guest branch in `src/app/classes/page.tsx`. Update guide entry `join-class` steps: "Not signed in? Open Classes and press Sign in to join or make a class."
+- [x] **Step 4: Run** `pnpm test tests/classes-guest.test.tsx tests/guide-coverage.test.ts tests/security/class-access.test.ts` (expected PASS).
+- [x] **Step 5: Commit** with message "Show guests what classes are instead of redirecting".
 
 ### Task T3: Name classes and sharing in the sign-up benefits and footer (needs Q1)
 
@@ -145,11 +145,11 @@
 - Saved and clean program: Share works as today.
 - `/p/[id]` for a guest: under the code, a box "Made on PyLabs. Learn Python free, with nothing to install." with links to the first lesson (build the href with `src/lib/routes.ts` on the server) and to `/playground`. Signed-in viewers do not see the box.
 
-- [ ] **Step 1: Write the failing tests:** (a) with a dirty program, pressing Share then "Save and share" calls save once and then `createOwnPublicLink` with the returned id; (b) when save rejects, `createOwnPublicLink` is not called and the error text is shown; (c) rendering `/p/[id]` with no user shows the invitation text and a link to `/playground`; with a user it does not.
-- [ ] **Step 2: Run** `pnpm test tests/playground-share.test.tsx tests/public-link-page.test.tsx` (expected FAIL).
-- [ ] **Step 3: Implement.** Keep the editor and terminal mounted during the dialog (AGENTS.md, Playground rules). Do not add autosave.
-- [ ] **Step 4: Run** the same tests plus `tests/playground-save.test.ts` (expected PASS).
-- [ ] **Step 5: Commit** "Share a Playground program in one step and invite guests from shared links".
+- [x] **Step 1: Write the failing tests:** (a) with a dirty program, pressing Share then "Save and share" calls save once and then `createOwnPublicLink` with the returned id; (b) when save rejects, `createOwnPublicLink` is not called and the error text is shown; (c) rendering `/p/[id]` with no user shows the invitation text and a link to `/playground`; with a user it does not.
+- [x] **Step 2: Run** `pnpm test tests/playground-share.test.tsx tests/public-link-page.test.tsx` (expected FAIL).
+- [x] **Step 3: Implement.** Keep the editor and terminal mounted during the dialog (AGENTS.md, Playground rules). Do not add autosave.
+- [x] **Step 4: Run** the same tests plus `tests/playground-save.test.ts` (expected PASS).
+- [x] **Step 5: Commit** "Share a Playground program in one step and invite guests from shared links".
 
 ### Task T5: Teachers see Lab practice per learner
 
@@ -174,11 +174,11 @@ GROUP BY r.user_id
 ```
 It uses `exercise_records_user_idx`; it returns at most `MAX_CLASS_MEMBERS` rows. Members with no rows get `{ solved: 0, revealed: 0 }`.
 
-- [ ] **Step 1: Write the failing tests:** in `tests/integration/classes.test.ts`, seed a class with two members, insert `user_exercise_records` rows (2 solved and 1 solution_revealed for member A, none for B); assert `classRoster(teacherId, classId)` gives A `{ solved: 2, revealed: 1 }` and B `{ solved: 0, revealed: 0 }`; remove A with `removeClassMember` and assert A is gone. In `tests/security/class-access.test.ts`, assert `classRoster(otherTeacherId, classId)` is `null`.
-- [ ] **Step 2: Run** `pnpm test tests/integration/classes.test.ts tests/security/class-access.test.ts` (expected FAIL: `lab` undefined).
-- [ ] **Step 3: Implement** the query and the "Lab tasks" column ("12 solved, 3 answers shown"; use `text-sm text-muted-foreground` for the second part).
-- [ ] **Step 4: Run** the same tests (expected PASS), `pnpm typecheck`.
-- [ ] **Step 5: Commit** "Show each learner's Lab practice to the class teacher".
+- [x] **Step 1: Write the failing tests:** in `tests/integration/classes.test.ts`, seed a class with two members, insert `user_exercise_records` rows (2 solved and 1 solution_revealed for member A, none for B); assert `classRoster(teacherId, classId)` gives A `{ solved: 2, revealed: 1 }` and B `{ solved: 0, revealed: 0 }`; remove A with `removeClassMember` and assert A is gone. In `tests/security/class-access.test.ts`, assert `classRoster(otherTeacherId, classId)` is `null`.
+- [x] **Step 2: Run** `pnpm test tests/integration/classes.test.ts tests/security/class-access.test.ts` (expected FAIL: `lab` undefined).
+- [x] **Step 3: Implement** the query and the "Lab tasks" column ("12 solved, 3 answers shown"; use `text-sm text-muted-foreground` for the second part).
+- [x] **Step 4: Run** the same tests (expected PASS), `pnpm typecheck`.
+- [x] **Step 5: Commit** "Show each learner's Lab practice to the class teacher".
 
 ### Task T6: Class summary and CSV export
 
@@ -200,11 +200,11 @@ It uses `exercise_records_user_idx`; it returns at most `MAX_CLASS_MEMBERS` rows
 
 **Export rules:** teacher only (`classRoster(user.id, id)` not null, else 404); `enforceRateLimit("classes", String(user.id))`; headers `Cache-Control: private, no-store`, `Content-Disposition: attachment; filename="class-<id>-progress.csv"`, `X-Content-Type-Options: nosniff`. Columns: name, joined (YYYY-MM-DD UTC), lessons completed, Lab tasks solved, answers shown, then one column per lesson quiz a learner in the class has taken (best/total). Never include usernames.
 
-- [ ] **Step 1: Write the failing tests:** `csvCell("=SUM(A1)")` is `"'=SUM(A1)"` quoted as needed; `csvCell('a,"b"\nc')` is `"a,""b""\nc"` in quotes; cells starting with `+`, `-`, `@`, tab and carriage return are prefixed with `'`. `classSummary` with three learners returns the right `done` counts and the lowest-average quizzes, and ignores quizzes taken by fewer than 3 learners. The route returns 404 for a guest, a member who is not the teacher and another teacher, and 200 with the headers above for the teacher.
-- [ ] **Step 2: Run** `pnpm test tests/csv.test.ts tests/class-summary.test.ts tests/security/class-export.test.ts` (expected FAIL).
-- [ ] **Step 3: Implement** the two pure modules, the route and the page section ("How the class is doing": lessons done by how many learners, and "Needs another look": the weak quizzes with links built on the server).
-- [ ] **Step 4: Run** the tests (expected PASS), `pnpm typecheck`, `pnpm docs:validate`.
-- [ ] **Step 5: Commit** "Add a class summary and a CSV download for teachers".
+- [x] **Step 1: Write the failing tests:** `csvCell("=SUM(A1)")` is `"'=SUM(A1)"` quoted as needed; `csvCell('a,"b"\nc')` is `"a,""b""\nc"` in quotes; cells starting with `+`, `-`, `@`, tab and carriage return are prefixed with `'`. `classSummary` with three learners returns the right `done` counts and the lowest-average quizzes, and ignores quizzes taken by fewer than 3 learners. The route returns 404 for a guest, a member who is not the teacher and another teacher, and 200 with the headers above for the teacher.
+- [x] **Step 2: Run** `pnpm test tests/csv.test.ts tests/class-summary.test.ts tests/security/class-export.test.ts` (expected FAIL).
+- [x] **Step 3: Implement** the two pure modules, the route and the page section ("How the class is doing": lessons done by how many learners, and "Needs another look": the weak quizzes with links built on the server).
+- [x] **Step 4: Run** the tests (expected PASS), `pnpm typecheck`, `pnpm docs:validate`.
+- [x] **Step 5: Commit** "Add a class summary and a CSV download for teachers".
 
 ### Task T7: Printable join card
 
@@ -216,11 +216,11 @@ It uses `exercise_records_user_idx`; it returns at most `MAX_CLASS_MEMBERS` rows
 
 **Card content:** class name (`text-headline`), the code in `font-mono` (`text-page` size), three steps: "Open pylabs.mahadi.net/classes", "Sign in or create a free ID", "Type the code and press Join". Build the address from the canonical host helper in `src/lib/canonical-host.ts`, not a typed string.
 
-- [ ] **Step 1: Write the failing test:** render the teacher's card; assert the code and the three steps are present; assert a learner view does not render it.
-- [ ] **Step 2: Run** `pnpm test tests/class-join-card.test.tsx` (expected FAIL).
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the test, `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts` (expected PASS).
-- [ ] **Step 5: Commit** "Let teachers print a join card for their class".
+- [x] **Step 1: Write the failing test:** render the teacher's card; assert the code and the three steps are present; assert a learner view does not render it.
+- [x] **Step 2: Run** `pnpm test tests/class-join-card.test.tsx` (expected FAIL).
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run** the test, `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts` (expected PASS).
+- [x] **Step 5: Commit** "Let teachers print a join card for their class".
 
 ### Task T18: Say "free certificate" on course pages and link the other practice tools from Labs
 
@@ -230,11 +230,11 @@ It uses `exercise_records_user_idx`; it returns at most `MAX_CLASS_MEMBERS` rows
 - Modify: `src/lib/guide/entries.ts` (entries `courses` and `lab`, one step each)
 - Test: `tests/page-smoke.test.tsx` (assert both texts render)
 
-- [ ] **Step 1: Write the failing assertions** in `tests/page-smoke.test.tsx`: the course page contains "free certificate" and "80%"; the Labs hub has links to `/flashcards` and `/review`.
-- [ ] **Step 2: Run** `pnpm test tests/page-smoke.test.tsx` (expected FAIL).
-- [ ] **Step 3: Implement** with `text-base text-muted-foreground` for the course line and `row-link` items for the list.
-- [ ] **Step 4: Run** the same test plus `tests/guide-coverage.test.ts` (expected PASS).
-- [ ] **Step 5: Commit** "Say free certificate on course pages and link practice tools from Labs".
+- [x] **Step 1: Write the failing assertions** in `tests/page-smoke.test.tsx`: the course page contains "free certificate" and "80%"; the Labs hub has links to `/flashcards` and `/review`.
+- [x] **Step 2: Run** `pnpm test tests/page-smoke.test.tsx` (expected FAIL).
+- [x] **Step 3: Implement** with `text-base text-muted-foreground` for the course line and `row-link` items for the list.
+- [x] **Step 4: Run** the same test plus `tests/guide-coverage.test.ts` (expected PASS).
+- [x] **Step 5: Commit** "Say free certificate on course pages and link practice tools from Labs".
 
 **Phase 1 close:** add one `docs/AGENT_LOG.md` entry for the branch, open the PR, list the gates not run locally (e2e, a11y, visual, `pnpm audit:ui` on `/teachers`, `/classes`, `/classes/[id]`, `/p/[id]`, both themes at 1366x610 and 390x844).
 
