@@ -462,7 +462,8 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("flashcards-keys");
       const deck = find(tree, "decks", "signedIn") as { decks: { id: string; questions: Record<string, unknown>[] }[]; signedIn: boolean };
       expect(deck.signedIn).toBe(false);
-      expect(deck.decks.map((item) => item.id)).toEqual(MODULES.map((item) => item.id));
+      // One deck per module, then the Python words deck (plan T14).
+      expect(deck.decks.map((item) => item.id)).toEqual([...MODULES.map((item) => item.id), "words"]);
       for (const question of deck.decks.flatMap((item) => item.questions)) expect(question).not.toHaveProperty("answer");
     });
 
@@ -619,6 +620,14 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("earns no XP");
       expect(find(tree, "href")).toBeDefined();
       expect(tree.elements.some((props) => props.href === "/signup?next=%2Flabs")).toBe(true);
+    });
+
+    it("links other practice tools at the bottom of the hub", async () => {
+      asGuest();
+      const tree = await render();
+      expect(tree.text).toContain("Other ways to practise");
+      expect(tree.elements.some((props) => props.href === "/flashcards")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/review")).toBe(true);
     });
 
     it("shows personal pass counts and module Lab links to a signed-in learner", async () => {
@@ -811,6 +820,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const tree = await render(courseId);
       expect(tree.text).toContain(getCourse(courseId)!.name);
       expect(tree.text).toContain("Sign in to track");
+      expect(tree.text).toContain("free certificate");
       const slug = courseSlug(courseId);
       for (const courseModule of courseModules(courseId)) {
         expect(tree.elements.some((props) => props.href === `/courses/${slug}/${courseModule.id}`)).toBe(true);

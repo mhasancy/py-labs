@@ -176,13 +176,16 @@ export type RosterMember = {
   joinedAt: number;
   lessons: string[];
   quizzes: { scope: string; targetId: string; best: number; total: number }[];
+  /** Lab tasks this learner solved, and tasks whose answer they chose to show. */
+  lab: { solved: number; revealed: number };
 };
 export type ClassRoster = { id: number; name: string; code: string; members: RosterMember[] };
 
 /**
  * One class with its members' progress, for its teacher only (null for anyone
- * else). Reads at most MAX_CLASS_MEMBERS learners' completed lessons and quiz
- * bests. Deactivated accounts are left out.
+ * else). Reads at most MAX_CLASS_MEMBERS learners' completed lessons, quiz
+ * bests and Lab practice totals (one grouped row per learner, on the
+ * exercise_records_user_idx index). Deactivated accounts are left out.
  */
 export async function classRoster(teacherId: number, classId: number): Promise<ClassRoster | null> {
   const found = await rawGet<{ id: number; name: string; code: string }>(
@@ -208,9 +211,24 @@ export async function classRoster(teacherId: number, classId: number): Promise<C
      WHERE m.class_id = ?`,
     classId,
   );
-  const byId = new Map<number, RosterMember>(members.map((member) => [member.id, { ...member, lessons: [], quizzes: [] }]));
+  const labs = await rawAll<{ userId: number; solved: number; revealed: number }>(
+    `SELECT r.user_id AS userId,
+            SUM(CASE WHEN r.status = 'solved' THEN 1 ELSE 0 END) AS solved,
+            SUM(CASE WHEN r.status = 'solution_revealed' THEN 1 ELSE 0 END) AS revealed
+     FROM class_members m JOIN user_exercise_records r ON r.user_id = m.user_id
+     WHERE m.class_id = ?
+     GROUP BY r.user_id`,
+    classId,
+  );
+  const byId = new Map<number, RosterMember>(
+    members.map((member) => [member.id, { ...member, lessons: [], quizzes: [], lab: { solved: 0, revealed: 0 } }]),
+  );
   for (const row of lessons) byId.get(row.userId)?.lessons.push(row.lessonId);
   for (const row of quizzes) byId.get(row.userId)?.quizzes.push({ scope: row.scope, targetId: row.targetId, best: row.best, total: row.total });
+  for (const row of labs) {
+    const member = byId.get(row.userId);
+    if (member) member.lab = { solved: Number(row.solved), revealed: Number(row.revealed) };
+  }
   return { ...found, members: [...byId.values()] };
 }
 
@@ -381,3 +399,221 @@ export async function classSpace(userId: number, classId: number): Promise<Class
     teaching: found.teacherId === userId, files, notes,
   };
 }
+
+/* --------------------------------------------------- class assignments */
+// Migration 0047 (feature showcase plan T8, 2026-12-14). A teacher points the
+// class at a lesson, quiz, exam or Lab with an optional note and due date.
+// Whether a learner has done it is worked out from their own progress when a
+// page is shown (src/lib/class-assignment-status.ts); nothing per learner is
+// stored here. Who may see a class's assignments is decided by membership, so
+// every read is on primary.
+
+/** Assignments one class may hold; also bounds the rows the class page reads. */
+export const MAX_CLASS_ASSIGNMENTS = 100;
+/** Longest note a teacher can add to an assignment. */
+export const ASSIGNMENT_NOTE_MAX = 280;
+/** How far ahead a learner's list looks for due work. */
+export const ASSIGNMENT_LOOKAHEAD_DAYS = 14;
+/** Most assignments one learner's list shows. */
+export const LEARNER_ASSIGNMENTS_SHOWN = 20;
+
+export const ASSIGNMENT_KINDS = ["lesson", "lesson_quiz", "module_exam", "final_exam", "lab"] as const;
+export type AssignmentKind = (typeof ASSIGNMENT_KINDS)[number];
+export const isAssignmentKind = (value: unknown): value is AssignmentKind =>
+  typeof value === "string" && (ASSIGNMENT_KINDS as readonly string[]).includes(value);
+
+export type ClassAssignment = {
+  id: number;
+  kind: AssignmentKind;
+  targetId: string;
+  note: string | null;
+  dueOn: string | null;
+  createdAt: number;
+};
+
+const ASSIGNMENT_COLUMNS = "a.id, a.kind, a.target_id AS targetId, a.note, a.due_on AS dueOn, a.created_at AS createdAt";
+
+export type AddAssignmentResult = { ok: true; id: number } | { ok: false; reason: "not-teacher" | "full" | "duplicate" };
+
+/**
+ * Adds an assignment to a class the teacher owns, within MAX_CLASS_ASSIGNMENTS.
+ * One conditional INSERT decides; when it adds nothing, one read says why.
+ * The caller has already checked that the target exists in the curriculum.
+ */
+export async function addClassAssignment(
+  teacherId: number,
+  classId: number,
+  input: { kind: AssignmentKind; targetId: string; note: string | null; dueOn: string | null },
+): Promise<AddAssignmentResult> {
+  const row = await rawGet<{ id: number }>(
+    `INSERT INTO class_assignments (class_id, kind, target_id, note, due_on, created_at)
+     SELECT ?, ?, ?, ?, ?, ?
+     WHERE EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)
+       AND (SELECT COUNT(*) FROM class_assignments WHERE class_id = ?) < ?
+     ON CONFLICT (class_id, kind, target_id) DO NOTHING
+     RETURNING id`,
+    classId, input.kind, input.targetId, input.note, input.dueOn, now(),
+    classId, teacherId, classId, MAX_CLASS_ASSIGNMENTS,
+  );
+  if (row) return { ok: true, id: row.id };
+  const why = await rawGet<{ teaching: number; duplicate: number }>(
+    `SELECT EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?) AS teaching,
+       EXISTS (SELECT 1 FROM class_assignments WHERE class_id = ? AND kind = ? AND target_id = ?) AS duplicate`,
+    classId, teacherId, classId, input.kind, input.targetId,
+  );
+  if (!why?.teaching) return { ok: false, reason: "not-teacher" };
+  return { ok: false, reason: why.duplicate ? "duplicate" : "full" };
+}
+
+/** Removes an assignment from a class; only that class's teacher can. */
+export async function removeClassAssignment(teacherId: number, classId: number, assignmentId: number): Promise<boolean> {
+  const removed = await rawRun(
+    `DELETE FROM class_assignments WHERE id = ? AND class_id = ?
+       AND EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)`,
+    assignmentId, classId, classId, teacherId,
+  );
+  return removed === 1;
+}
+
+/** A class's assignments, soonest due first (undated last), for its teacher or a member; null for anyone else. */
+export async function listClassAssignments(userId: number, classId: number): Promise<ClassAssignment[] | null> {
+  const allowed = await rawGet<{ ok: number }>(`SELECT ${IN_CLASS} AS ok`, ...inClassArgs(classId, userId));
+  if (!allowed?.ok) return null;
+  return rawAll<ClassAssignment>(
+    `SELECT ${ASSIGNMENT_COLUMNS} FROM class_assignments a WHERE a.class_id = ?
+     ORDER BY a.due_on IS NULL, a.due_on, a.id LIMIT ?`,
+    classId, MAX_CLASS_ASSIGNMENTS,
+  );
+}
+
+export type LearnerAssignment = ClassAssignment & { classId: number; className: string };
+
+/**
+ * Assignments from the classes a learner is in that are overdue or due within
+ * ASSIGNMENT_LOOKAHEAD_DAYS of `todayUtc` (YYYY-MM-DD), latest due first, at
+ * most LEARNER_ASSIGNMENTS_SHOWN. Undated assignments are left out here; the
+ * class page lists them.
+ */
+export async function assignmentsForLearner(userId: number, todayUtc: string): Promise<LearnerAssignment[]> {
+  const until = new Date(Date.parse(`${todayUtc}T00:00:00Z`) + ASSIGNMENT_LOOKAHEAD_DAYS * 86_400_000).toISOString().slice(0, 10);
+  return rawAll<LearnerAssignment>(
+    `SELECT ${ASSIGNMENT_COLUMNS}, c.id AS classId, c.name AS className
+     FROM class_members m JOIN classes c ON c.id = m.class_id JOIN class_assignments a ON a.class_id = c.id
+     WHERE m.user_id = ? AND a.due_on IS NOT NULL AND a.due_on <= ?
+     ORDER BY a.due_on DESC, a.id DESC LIMIT ?`,
+    userId, until, LEARNER_ASSIGNMENTS_SHOWN,
+  );
+}
+
+/**
+ * For the class teacher only (null otherwise): the solved Lab task ids of each
+ * active member, limited to `taskIds`. Used for Lab assignments in the teacher
+ * table. IN lists are split so no statement binds more than 100 parameters.
+ */
+export async function solvedLabTasks(teacherId: number, classId: number, taskIds: readonly string[]): Promise<Map<number, Set<string>> | null> {
+  const owns = await rawGet<{ id: number }>("SELECT id FROM classes WHERE id = ? AND teacher_id = ?", classId, teacherId);
+  if (!owns) return null;
+  const solved = new Map<number, Set<string>>();
+  const unique = [...new Set(taskIds)];
+  for (let start = 0; start < unique.length; start += 90) {
+    const chunk = unique.slice(start, start + 90);
+    const rows = await rawAll<{ userId: number; exerciseId: string }>(
+      `SELECT r.user_id AS userId, r.exercise_id AS exerciseId
+       FROM class_members m JOIN user_exercise_records r ON r.user_id = m.user_id
+       WHERE m.class_id = ? AND r.status = 'solved' AND r.exercise_id IN (${chunk.map(() => "?").join(",")})`,
+      classId, ...chunk,
+    );
+    for (const row of rows) {
+      const set = solved.get(row.userId) ?? new Set<string>();
+      set.add(row.exerciseId);
+      solved.set(row.userId, set);
+    }
+  }
+  return solved;
+}
+
+/* ------------------------------------------ teacher comments on shares */
+// Migration 0048 (plan T9, owner answer Q8). One private comment per shared
+// file, written by the class teacher on a file a learner shared. Only the
+// teacher and that learner can read it; it goes with the share.
+
+/** Longest teacher comment on a shared file. */
+export const SHARE_COMMENT_MAX = 1000;
+
+/**
+ * Sets (or, with null, deletes) the teacher's comment on a file a learner
+ * shared with the class. Only the class teacher can, and never on their own
+ * share. True when a row was written or removed.
+ */
+export async function setShareComment(teacherId: number, classId: number, fileId: number, body: string | null): Promise<boolean> {
+  if (body === null) {
+    const removed = await rawRun(
+      `DELETE FROM class_share_comments WHERE class_id = ? AND file_id = ?
+         AND EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)`,
+      classId, fileId, classId, teacherId,
+    );
+    return removed === 1;
+  }
+  const written = await rawGet<{ fileId: number }>(
+    `INSERT INTO class_share_comments (class_id, file_id, body, updated_at)
+     SELECT ?, ?, ?, ?
+     WHERE EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)
+       AND EXISTS (SELECT 1 FROM class_file_shares WHERE class_id = ? AND file_id = ? AND shared_by <> ?)
+     ON CONFLICT (class_id, file_id) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at
+     RETURNING file_id AS fileId`,
+    classId, fileId, body, now(), classId, teacherId, classId, fileId, teacherId,
+  );
+  return Boolean(written);
+}
+
+/**
+ * Teacher comments in a class, by file id: every comment for the teacher, and
+ * for a learner only the comments on files they shared. Empty for anyone else.
+ */
+export async function shareCommentsFor(userId: number, classId: number): Promise<Map<number, string>> {
+  const rows = await rawAll<{ fileId: number; body: string }>(
+    `SELECT k.file_id AS fileId, k.body
+     FROM class_share_comments k JOIN class_file_shares s ON s.class_id = k.class_id AND s.file_id = k.file_id
+     JOIN classes c ON c.id = k.class_id
+     WHERE k.class_id = ? AND (c.teacher_id = ? OR s.shared_by = ?)
+     LIMIT ?`,
+    classId, userId, userId, MAX_CLASS_FILE_SHARES,
+  );
+  return new Map(rows.map((row) => [row.fileId, row.body]));
+}
+
+/* ------------------------------------------------------ class board */
+// Migration 0049 (plan T10, owner answer Q6). Off by default. Season XP of the
+// class's eligible members (active and on the leaderboards), with short names,
+// shown only inside the class. Read on primary, never stored, no rank kept.
+
+export type ClassBoardRow = { userId: number; name: string; xp: number };
+
+/** Switches a class's board on or off; only the class teacher can. */
+export async function setClassBoard(teacherId: number, classId: number, enabled: boolean): Promise<boolean> {
+  return (await rawRun("UPDATE classes SET board_enabled = ? WHERE id = ? AND teacher_id = ?", enabled ? 1 : 0, classId, teacherId)) === 1;
+}
+
+/**
+ * The class board for one season, for the teacher or a member while it is on
+ * (null otherwise). Eligible members only, ordered like the season boards: XP,
+ * then lessons completed, then earliest to reach it, then user id. Names are
+ * the full stored names; the page shortens them with publicName.
+ */
+export async function classBoard(userId: number, classId: number, seasonId: string): Promise<ClassBoardRow[] | null> {
+  const on = await rawGet<{ ok: number }>(
+    `SELECT (EXISTS (SELECT 1 FROM classes WHERE id = ? AND board_enabled = 1) AND ${IN_CLASS}) AS ok`,
+    classId, ...inClassArgs(classId, userId),
+  );
+  if (!on?.ok) return null;
+  return rawAll<ClassBoardRow>(
+    `SELECT u.user_id AS userId, u.name, COALESCE(s.xp, 0) AS xp
+     FROM class_members m JOIN user_learning_stats u ON u.user_id = m.user_id
+     LEFT JOIN user_season_xp s ON s.user_id = m.user_id AND s.season_id = ?
+     WHERE m.class_id = ? AND u.eligible = 1
+     ORDER BY COALESCE(s.xp, 0) DESC, COALESCE(s.lessons_completed, 0) DESC, COALESCE(s.reached_at, 9e18), u.user_id
+     LIMIT ?`,
+    seasonId, classId, MAX_CLASS_MEMBERS,
+  );
+}
+

@@ -28,7 +28,7 @@ export function JoinClassForm() {
     <form action={submit} className="space-y-3">
       <Field
         label="Class code"
-        hint="Your teacher will see your name, username, the lessons you complete and your best quiz scores. You can leave a class at any time."
+        hint="Your teacher will see your name, username, the lessons you complete, your best quiz scores and your Lab tasks solved. If the teacher turns on the class board, classmates see your short name and season XP unless you turn off Show me on the leaderboard. You can leave a class at any time."
       >
         <Input
           name="code"

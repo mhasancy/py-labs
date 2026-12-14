@@ -694,6 +694,131 @@
       ]
     },
     {
+      "moduleId": "exam-skills",
+      "title": "Exam Skills, cheat sheet",
+      "intro": "The algorithms, checks, test data, tables and pseudocode that school computing exams ask for, in Python.",
+      "sections": [
+        {
+          "heading": "Standard algorithms",
+          "rows": [
+            {
+              "code": "total = 0\nfor x in items:\n    total = total + x",
+              "note": "A total starts at 0 and adds each value.",
+              "fragment": true
+            },
+            {
+              "code": "count = 0\nfor x in items:\n    if x >= 50:\n        count = count + 1",
+              "note": "A count adds 1 only when a condition is true.",
+              "fragment": true
+            },
+            {
+              "code": "biggest = items[0]\nfor x in items:\n    if x > biggest:\n        biggest = x",
+              "note": "Start a maximum or minimum at the first item, never at 0.",
+              "fragment": true
+            },
+            {
+              "code": "items[i], items[i + 1] = items[i + 1], items[i]",
+              "note": "A bubble sort swaps neighbours that are out of order.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Validation checks",
+          "rows": [
+            {
+              "code": "0 <= mark <= 100",
+              "note": "Range check: both limits included.",
+              "fragment": true
+            },
+            {
+              "code": "8 <= len(password) <= 20",
+              "note": "Length check on text.",
+              "fragment": true
+            },
+            {
+              "code": "text.strip() == \"\"",
+              "note": "Presence check: spaces alone count as missing.",
+              "fragment": true
+            },
+            {
+              "code": "text.isdigit() and 11 <= int(text) <= 18",
+              "note": "Check the type before converting, so int never crashes.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Test data",
+          "rows": [
+            {
+              "code": "# rule 0 to 100\nnormal = [45, 72]\nextreme = [0, 100]",
+              "note": "Normal data is accepted; extreme data is the allowed edges."
+            },
+            {
+              "code": "boundary = [-1, 0, 100, 101]\nabnormal = [-40, 150]",
+              "note": "Boundary pairs each edge with its rejected neighbour."
+            },
+            {
+              "code": "for value, expected in tests:\n    print(value, f(value) == expected)",
+              "note": "A test table as a list of tuples and a loop.",
+              "fragment": true
+            },
+            {
+              "code": "assert f(0) == True, \"0 is allowed\"",
+              "note": "assert stops the program when a test fails.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "2D lists",
+          "rows": [
+            {
+              "code": "grid = [[1, 2, 3], [4, 5, 6]]\nprint(grid[1][2])",
+              "note": "grid[row][col]: row first, both from 0."
+            },
+            {
+              "code": "rows = len(grid)\ncols = len(grid[0])",
+              "note": "Number of rows and number of columns.",
+              "fragment": true
+            },
+            {
+              "code": "for row in grid:\n    for value in row:\n        print(value)",
+              "note": "Nested loops visit every cell, row by row.",
+              "fragment": true
+            },
+            {
+              "code": "grid = [[0] * 3 for _ in range(3)]",
+              "note": "Build a new row each time; never [[0] * 3] * 3."
+            }
+          ]
+        },
+        {
+          "heading": "Pseudocode to Python",
+          "rows": [
+            {
+              "code": "# Total <- Total + 1\ntotal = total + 1",
+              "note": "The assignment arrow is =, and OUTPUT is print.",
+              "fragment": true
+            },
+            {
+              "code": "# FOR I <- 1 TO 5\nfor i in range(1, 6):\n    print(i)",
+              "note": "FOR ... TO includes its end value."
+            },
+            {
+              "code": "# REPEAT ... UNTIL Done\nwhile True:\n    done = True\n    if done:\n        break",
+              "note": "REPEAT runs at least once: while True with break."
+            },
+            {
+              "code": "# DIV(17, 5), MOD(17, 5)\nprint(17 // 5, 17 % 5)",
+              "note": "DIV is //, MOD is %; arrays from 1 become lists from 0."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "moduleId": "dictionaries-sets",
       "title": "Dictionaries and Sets, cheat sheet",
       "intro": "Fast key-value mapping and mathematical set operations in Python.",

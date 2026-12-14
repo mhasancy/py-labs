@@ -1,0 +1,184 @@
+{
+  "lessonId": "standard-algorithms",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What value should a variable that totals a list start at?",
+      "options": [
+        "0",
+        "1",
+        "The first item",
+        "The length of the list"
+      ],
+      "answer": 0,
+      "explain": "Adding to 0 leaves every value unchanged, so the total is exactly the sum of the items.",
+      "id": "standard-algorithms-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>count = 0\nfor n in [3, 8, 5, 10]:\n    if n > 4:\n        count = count + 1\nprint(count)</pre>",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "26"
+      ],
+      "explain": "8, 5 and 10 are greater than 4, so count goes up three times.",
+      "id": "standard-algorithms-q2",
+      "answer": 0
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>values = [6, 2, 9, 4]\nlowest = values[0]\nfor v in values:\n    if v < lowest:\n        lowest = v\nprint(lowest)</pre>",
+      "options": [
+        "2",
+        "6",
+        "0",
+        "4"
+      ],
+      "explain": "lowest starts at 6 and is replaced by 2, the smallest value in the list.",
+      "id": "standard-algorithms-q3",
+      "answer": 0
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a linear search only works on a list that is already sorted.",
+      "answer": false,
+      "explain": "A linear search checks every item in turn, so the order of the list does not matter.",
+      "id": "standard-algorithms-q4"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line correctly swaps numbers[i] and numbers[i + 1] in Python?",
+      "options": [
+        "numbers[i], numbers[i + 1] = numbers[i + 1], numbers[i]",
+        "numbers[i] = numbers[i + 1] = numbers[i]",
+        "swap(numbers[i], numbers[i + 1])",
+        "numbers[i] <-> numbers[i + 1]"
+      ],
+      "answer": 0,
+      "explain": "Python can assign two values at once, so both items are swapped in one step.",
+      "id": "standard-algorithms-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>nums = [5, 3, 4]\nfor i in range(len(nums) - 1):\n    if nums[i] > nums[i + 1]:\n        nums[i], nums[i + 1] = nums[i + 1], nums[i]\nprint(nums)</pre>",
+      "options": [
+        "[3, 4, 5]",
+        "[3, 5, 4]",
+        "[5, 3, 4]",
+        "[4, 3, 5]"
+      ],
+      "explain": "5 swaps with 3, then 5 swaps with 4, so one pass moves 5 to the end and gives [3, 4, 5].",
+      "id": "standard-algorithms-q6",
+      "answer": 0
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This code should find the largest temperature in [-3, -8, -1]. Which line is the bug?<pre>temps = [-3, -8, -1]\nhighest = 0\nfor t in temps:\n    if t > highest:\n        highest = t\nprint(highest)</pre>",
+      "options": [
+        "temps = [-3, -8, -1]",
+        "highest = 0",
+        "if t > highest:",
+        "print(highest)"
+      ],
+      "answer": 1,
+      "explain": "Every temperature is below 0, so highest never changes. Starting at temps[0] fixes it.",
+      "id": "standard-algorithms-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are true about a bubble sort? Choose all that apply.",
+      "options": [
+        "It compares neighbouring items",
+        "After the first pass the largest value is at the end",
+        "It needs the list to be sorted first",
+        "It can stop early when a pass makes no swaps",
+        "It only works on numbers"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "It swaps neighbours, each pass places the next largest value at the end, and a pass with no swaps means the list is sorted. It works on anything that can be compared, such as strings.",
+      "id": "standard-algorithms-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the average of the list.",
+      "code": "marks = [10, 20, 30, 40]\ntotal = 0\nfor m in marks:\n    total = total + m\nprint(total / ____)",
+      "answer": [
+        "len(marks)",
+        "4"
+      ],
+      "explain": "The average is the total divided by how many values there are, which is len(marks).",
+      "id": "standard-algorithms-q9",
+      "output": "25.0"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program counts the names that start with A.",
+      "lines": [
+        "names = [\"Ana\", \"Ben\", \"Ali\"]",
+        "count = 0",
+        "for name in names:",
+        "    if name[0] == \"A\":",
+        "        count = count + 1",
+        "print(count)"
+      ],
+      "explain": "The list and the counter come first, then the loop with its test, and the result is printed once after the loop.",
+      "id": "standard-algorithms-q10",
+      "output": "2"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(sum([2, 4, 6]))",
+          "output": "12"
+        },
+        {
+          "code": "print(max([2, 4, 6]) - min([2, 4, 6]))",
+          "output": "4"
+        },
+        {
+          "code": "print(sum([2, 4, 6]) / len([2, 4, 6]))",
+          "output": "4.0"
+        },
+        {
+          "code": "print(sorted([6, 2, 4])[0])",
+          "output": "2"
+        }
+      ],
+      "explain": "sum adds the items, max minus min is the range, total over length is the average, and the first item after sorting is the smallest.",
+      "id": "standard-algorithms-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "How many passes does this bubble sort make before it stops?<pre>nums = [1, 2, 4, 3]\npasses = 0\nswapped = True\nwhile swapped:\n    swapped = False\n    for i in range(len(nums) - 1):\n        if nums[i] > nums[i + 1]:\n            nums[i], nums[i + 1] = nums[i + 1], nums[i]\n            swapped = True\n    passes = passes + 1\nprint(passes)</pre>",
+      "options": [
+        "2",
+        "1",
+        "3",
+        "4"
+      ],
+      "explain": "The first pass swaps 4 and 3. The second pass makes no swaps, which tells the loop the list is sorted, so it stops after 2 passes.",
+      "id": "standard-algorithms-q12",
+      "answer": 0
+    }
+  ]
+}

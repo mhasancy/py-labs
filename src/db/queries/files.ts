@@ -6,6 +6,7 @@ import { files, fileShares } from "@/db/schema";
 import { eq, desc, and, or, like } from "drizzle-orm";
 import { getMonthlyResetInfo, isEmergencyStoragePaused, MAX_GLOBAL_MONTHLY_BYTES, MAX_GLOBAL_MONTHLY_CLASS_A_OPS, formatBytes, getStorageBackendName } from "@/lib/storage";
 import { now } from "./shared";
+import { GALLERY_MAX, PUBLIC_LINK_MAX_BYTES, isPublishableName, type GalleryInfo, type GalleryState } from "@/lib/public-links";
 import { fileSharedWithClassOf } from "./classes";
 
 /* ----------------------------------------------------------------- files */
@@ -174,12 +175,22 @@ export async function createPublicCodeLink(input: { id: string; fileId: number; 
   return row ?? null;
 }
 
-/** The active public link of one file, if any. */
-export async function activePublicLinkForFile(fileId: number): Promise<{ id: string; createdAt: number } | undefined> {
-  return await rawGet<{ id: string; createdAt: number }>(
-    "SELECT id, created_at AS createdAt FROM public_code_links WHERE file_id = ? AND revoked_at IS NULL",
+/** The active public link of one file, if any, with where it stands with the gallery (migration 0050). */
+export async function activePublicLinkForFile(fileId: number): Promise<{ id: string; createdAt: number; gallery: GalleryInfo } | undefined> {
+  const row = await rawGet<{ id: string; createdAt: number } & GalleryColumns>(
+    `SELECT l.id, l.created_at AS createdAt, ${GALLERY_COLUMNS}
+       FROM public_code_links l JOIN files f ON f.id = l.file_id
+      WHERE l.file_id = ? AND l.revoked_at IS NULL`,
     fileId,
   );
+  return row ? { id: row.id, createdAt: row.createdAt, gallery: galleryInfo(row) } : undefined;
+}
+
+type GalleryColumns = { galleryState: GalleryState | null; galleryTitle: string | null; galleryCurrent: number };
+/** Needs public_code_links as l and files as f. */
+const GALLERY_COLUMNS = "l.gallery_state AS galleryState, l.gallery_title AS galleryTitle, (l.gallery_file_version IS NOT NULL AND l.gallery_file_version = f.version) AS galleryCurrent";
+function galleryInfo(row: GalleryColumns): GalleryInfo {
+  return { state: row.galleryState, title: row.galleryTitle, current: Boolean(row.galleryCurrent) };
 }
 
 /** How many active public links a learner holds. */
@@ -192,11 +203,115 @@ export async function activePublicLinkCount(userId: number): Promise<number> {
 }
 
 /** Every active public link a learner holds, for the Files page (at most PUBLIC_LINK_MAX_ACTIVE rows). */
-export async function listActivePublicLinksForOwner(userId: number): Promise<{ fileId: number; id: string }[]> {
-  return await rawAll<{ fileId: number; id: string }>(
-    "SELECT file_id AS fileId, id FROM public_code_links WHERE user_id = ? AND revoked_at IS NULL LIMIT ?",
+export async function listActivePublicLinksForOwner(userId: number): Promise<{ fileId: number; id: string; gallery: GalleryInfo }[]> {
+  const rows = await rawAll<{ fileId: number; id: string } & GalleryColumns>(
+    `SELECT l.file_id AS fileId, l.id, ${GALLERY_COLUMNS}
+       FROM public_code_links l JOIN files f ON f.id = l.file_id
+      WHERE l.user_id = ? AND l.revoked_at IS NULL LIMIT ?`,
     userId, MAX_LIST_LIMIT,
   );
+  return rows.map((row) => ({ fileId: row.fileId, id: row.id, gallery: galleryInfo(row) }));
+}
+
+/**
+ * The owner asks for an active public link to be shown in the gallery (plan
+ * T12, migration 0050). Asking again, after a rejection or an edit, puts it
+ * back in the queue and clears the approved version. Null when the link is not
+ * the caller's active link. Primary: ownership is a decision.
+ */
+export async function requestGallery(userId: number, linkId: string, title: string): Promise<GalleryInfo | null> {
+  const row = await rawGet<{ id: string }>(
+    `UPDATE public_code_links
+        SET gallery_state = 'requested', gallery_title = ?, gallery_at = ?, gallery_file_version = NULL
+      WHERE id = ? AND user_id = ? AND revoked_at IS NULL
+      RETURNING id`,
+    title, now(), linkId, userId,
+  );
+  return row ? { state: "requested", title, current: false } : null;
+}
+
+/** The owner takes a link out of the gallery or its queue. False when it is not the caller's active link. */
+export async function withdrawGallery(userId: number, linkId: string): Promise<boolean> {
+  const row = await rawGet<{ id: string }>(
+    `UPDATE public_code_links
+        SET gallery_state = NULL, gallery_title = NULL, gallery_at = NULL, gallery_file_version = NULL
+      WHERE id = ? AND user_id = ? AND revoked_at IS NULL
+      RETURNING id`,
+    linkId, userId,
+  );
+  return Boolean(row);
+}
+
+/**
+ * The administrator decides (the caller checks the exact admin). Approval is
+ * for the file version the administrator read: it applies only while the file
+ * is still at `fileVersion` and the request is still waiting, so an edit made
+ * during review is never approved unseen. Rejection also takes an approved
+ * program out. False when nothing changed.
+ */
+export async function setGalleryState(linkId: string, state: "approved" | "rejected", fileVersion?: number): Promise<boolean> {
+  const row = state === "approved"
+    ? await rawGet<{ id: string }>(
+      `UPDATE public_code_links
+          SET gallery_state = 'approved', gallery_at = ?, gallery_file_version = ?
+        WHERE id = ? AND revoked_at IS NULL AND gallery_state = 'requested'
+          AND (SELECT version FROM files WHERE id = public_code_links.file_id) = ?
+        RETURNING id`,
+      now(), fileVersion ?? -1, linkId, fileVersion ?? -1,
+    )
+    : await rawGet<{ id: string }>(
+      `UPDATE public_code_links
+          SET gallery_state = 'rejected', gallery_at = ?, gallery_file_version = NULL
+        WHERE id = ? AND revoked_at IS NULL AND gallery_state IN ('requested', 'approved')
+        RETURNING id`,
+      now(), linkId,
+    );
+  return Boolean(row);
+}
+
+/** One program in the gallery: a title and a size, never a name or username. */
+export type GalleryItem = { id: string; title: string; size: number };
+
+/**
+ * Approved programs, newest approval first, at most GALLERY_MAX. Only links
+ * still on, files still at the approved version, not quarantined, still
+ * Python, small enough, and owners still active. Primary, so a revoke,
+ * quarantine or erasure takes the program out at once.
+ */
+export async function listGallery(limit: number): Promise<GalleryItem[]> {
+  const rows = await rawAll<GalleryItem & { name: string }>(
+    `SELECT l.id, l.gallery_title AS title, f.size, f.name
+       FROM public_code_links l
+       JOIN files f ON f.id = l.file_id AND f.user_id = l.user_id AND f.version = l.gallery_file_version
+       JOIN users u ON u.id = l.user_id
+      WHERE l.gallery_state = 'approved' AND l.revoked_at IS NULL
+        AND f.quarantined = 0 AND f.size <= ? AND u.active = 1 AND lower(f.name) LIKE '%.py'
+      ORDER BY l.gallery_at DESC
+      LIMIT ?`,
+    PUBLIC_LINK_MAX_BYTES, Math.max(0, Math.min(Math.trunc(limit), GALLERY_MAX)),
+  );
+  // The SQL filter is the bound; isPublishableName is the same rule, checked again in code.
+  return rows.filter((row) => isPublishableName(row.name)).map(({ id, title, size }) => ({ id, title, size }));
+}
+
+/** One row of the administrator's gallery queue. The owner id links to the admin user page. */
+export type GalleryQueueItem = {
+  id: string; title: string; state: "requested" | "approved"; fileName: string; fileSize: number;
+  fileVersion: number; current: boolean; userId: number; at: number;
+};
+
+/** Waiting requests first, then approved programs, for the admin files page (at most 2 * GALLERY_MAX). */
+export async function listGalleryQueue(): Promise<GalleryQueueItem[]> {
+  const rows = await rawAll<Omit<GalleryQueueItem, "current"> & { current: number }>(
+    `SELECT l.id, l.gallery_title AS title, l.gallery_state AS state, f.name AS fileName, f.size AS fileSize,
+            f.version AS fileVersion, (l.gallery_file_version = f.version) AS current, l.user_id AS userId, l.gallery_at AS at
+       FROM public_code_links l JOIN files f ON f.id = l.file_id
+      WHERE l.gallery_state IN ('requested', 'approved') AND l.revoked_at IS NULL
+      ORDER BY l.gallery_state DESC, l.gallery_at ASC
+      LIMIT ?`,
+    GALLERY_MAX * 2,
+  );
+  return rows.map((row) => ({ ...row, current: Boolean(row.current) }));
 }
 
 /** Turns off the active link of a file. With `ownerId`, only that owner's link. Returns how many were turned off. */

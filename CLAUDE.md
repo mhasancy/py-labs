@@ -40,6 +40,7 @@
 | Any UI or styling change | Read `docs/DESIGN_SYSTEM.md` § Rules for agents, § Speed and § Definition of done first; colours live in `src/app/globals.css` |
 | Cloudflare env/bindings | `cloudflare-env.d.ts` (regenerate via `pnpm cf:types`, never hand-edit) |
 | New page, feature or menu link | Add or update its entry in `src/lib/guide/entries.ts` (shown on `/guide`) in the same change; `tests/guide-coverage.test.ts` fails while a page route or menu link has no entry |
+| Product roadmap work (classes, sharing, showcase pages, practice tools, new content) | Read `docs/COMPETITOR_REVIEW_2026-12.md` (findings, owner questions) and `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md` (tasks T1 to T18, with owner gates) first; tick the plan's boxes as tasks land |
 
 ## Agent skills
 

@@ -164,6 +164,7 @@ describe("Pause motion", () => {
     expect(layout).toContain("cookies()).get(MOTION_COOKIE)");
     expect(layout).toContain("<SiteFooter motionPaused={motionPaused} />");
     expect(read("src/components/shell/site-footer.tsx")).toContain("<PauseMotionButton initialPaused={motionPaused} />");
+    expect(read("src/components/shell/site-footer.tsx")).toContain('href="/teachers"');
   });
 
   it("rests the hide-on-scroll header and smooth scrolling while paused", () => {
@@ -201,7 +202,7 @@ describe("course catalog", () => {
     ]);
     const [foundations, practical, depth] = catalog;
     expect(foundations.href).toBe(courseHref("python-foundations-v1"));
-    expect(catalog.map((summary) => summary.modules.length)).toEqual([6, 6, 6]);
+    expect(catalog.map((summary) => summary.modules.length)).toEqual([7, 6, 6]);
     expect(catalog.reduce((total, summary) => total + summary.modules.length, 0)).toBe(MODULES.length);
     expect(foundations.completed).toBe(0);
     expect(foundations.prerequisite).toBeUndefined();
@@ -220,7 +221,8 @@ describe("course catalog", () => {
     expect(releasedCourse("python-from-scratch-v1")).toBeUndefined();
     expect(releasedCourse("nope")).toBeUndefined();
     expect(courseOfModule(MODULES[0]).id).toBe("python-foundations-v1");
-    expect(courseOfModule(MODULES.at(-1)!).id).toBe("python-in-depth-v1");
+    expect(courseOfModule(MODULES.find((m) => m.id === "depth-projects")!).id).toBe("python-in-depth-v1");
+    expect(courseOfModule(MODULES.find((m) => m.id === "exam-skills")!).id).toBe("python-foundations-v1");
     expect(DEFAULT_COURSE_PATH).toBe("/courses/python-foundations");
   });
 

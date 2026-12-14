@@ -30,6 +30,12 @@ import { currentSeason } from "@/lib/xp/seasons";
 import { reviewStats } from "@/db/queries/learning";
 import { linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { currentUser, signInPath } from "@/lib/session";
+import { assignmentsForLearner, type LearnerAssignment } from "@/db/queries/classes";
+import { utcDay } from "@/lib/ai-budget";
+import { dailyChallengeFor } from "@/lib/daily-challenge-target";
+import { assignmentDone, formatDueDate, isOverdue } from "@/lib/class-assignment-status";
+import { assignmentTarget, labTaskIds } from "@/lib/class-assignment-targets";
+import type { ProgressSnapshot } from "@/lib/scoring";
 import { chooseWarmUp, streakLine, warmUpText } from "@/lib/warm-up";
 
 export const metadata: Metadata = {
@@ -62,12 +68,57 @@ function StreakHint({ freezes, coveredDay }: { freezes: number; coveredDay: stri
   );
 }
 
+/** Work due soon from the learner's classes (plan T8), marked from the snapshot this page already read. */
+function ClassWork({ assignments, progress, today }: { assignments: LearnerAssignment[]; progress: ProgressSnapshot; today: string }) {
+  const mine = {
+    lessons: new Set(Object.entries(progress.lessons).filter(([, state]) => state.completed).map(([id]) => id)),
+    quizzes: new Map(Object.entries(progress.quizzes).map(([key, best]) => [key, { best: best.best, total: best.total }])),
+    labSolved: new Set(Object.entries(progress.exercises).filter(([, state]) => state.passed).map(([id]) => id)),
+  };
+  return (
+    <section aria-labelledby="dashboard-class-work" className="space-y-3" data-testid="dashboard-class-work">
+      <h2 id="dashboard-class-work" className="text-title">
+        From your classes
+      </h2>
+      <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+        {assignments.map((assignment) => {
+          const target = assignmentTarget(assignment.kind, assignment.targetId);
+          const done = assignmentDone(assignment, mine, labTaskIds);
+          const overdue = !done && isOverdue(assignment.dueOn, today);
+          return (
+            <li key={assignment.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+              <span className="min-w-0 text-item">
+                <span className={done ? "text-success-text" : "text-muted-foreground"}>{done ? "Done: " : "To do: "}</span>
+                {target ? (
+                  <Link href={target.href} className="text-link">
+                    {target.title}
+                  </Link>
+                ) : (
+                  <span className="text-muted-foreground">This item is no longer in the course</span>
+                )}
+              </span>
+              <span className={overdue ? "text-sm text-danger-text" : "text-sm text-muted-foreground"}>
+                <Link href={`/classes/${assignment.classId}`} className="text-link">
+                  {assignment.className}
+                </Link>
+                {assignment.dueOn ? `, due ${formatDueDate(assignment.dueOn)}${overdue ? " (overdue)" : ""}` : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default async function DashboardPage() {
   const user = await currentUser();
   if (!user) redirect(await signInPath("/dashboard"));
 
   const season = currentSeason();
-  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails] = await Promise.all([
+  const today = utcDay();
+  const challenge = dailyChallengeFor(today);
+  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails, classWork] = await Promise.all([
     progressSnapshot(user.id),
     boardStanding(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id, user.dailyGoal),
@@ -75,6 +126,7 @@ export default async function DashboardPage() {
     linkedProviders(user.id),
     listSecurityQuestions(user.id),
     streakDetailsFor(user.id),
+    assignmentsForLearner(user.id, today),
   ]);
   const noRecoveryYet = !providers.includes("google") && !(PHONE_RECOVERY_ENABLED && user.phoneVerifiedAt) && securityQuestions.length < 2;
   const completedLessons = Object.values(progress.lessons).filter(
@@ -254,6 +306,15 @@ export default async function DashboardPage() {
                 <h2 className="text-subtitle">Today’s warm-up</h2>
                 <p className="text-base">{warmUpText(warmUp)}</p>
                 <p className="text-sm text-muted-foreground" data-testid="text-warm-up-streak">{streakLine(progress.streak)}</p>
+                {challenge ? (
+                  <p className="text-sm text-muted-foreground" data-testid="text-daily-challenge">
+                    Today’s Lab challenge:{" "}
+                    <Link href={challenge.href} className="text-link">
+                      {challenge.kindLabel}, {challenge.lessonTitle}
+                    </Link>
+                    {progress.exercises[challenge.progressId]?.passed ? " (done)" : ""}
+                  </p>
+                ) : null}
               </div>
               <ButtonLink href={warmUp.href} variant="outline" className="shrink-0">
                 <Pointer className="text-primary-text" /> {warmUpAction}
@@ -340,6 +401,8 @@ export default async function DashboardPage() {
       </div>
 
       <StatStrip label="Learning statistics" stats={stats} />
+
+      {classWork.length ? <ClassWork assignments={classWork} progress={progress} today={today} /> : null}
 
       <section aria-labelledby="dashboard-modules">
         <h2 id="dashboard-modules" className="text-title">

@@ -47,6 +47,14 @@ export const ACCOUNT_BENEFITS: Item[] = [
     body: `Badges as you go, and a certificate for each course final you pass at ${Math.round(FINAL_PASS_RATIO * 100)}%.`,
   },
   {
+    title: "Classes with your teacher",
+    body: "Join your teacher's class with a code, or run your own class for free.",
+  },
+  {
+    title: "Share a program with a link",
+    body: "Send a read-only link to any program. People can run a copy in their own Playground.",
+  },
+  {
     title: "The same place on every device",
     body: "Progress is stored against your ID, so your phone and laptop agree.",
   },

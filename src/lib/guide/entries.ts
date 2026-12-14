@@ -63,6 +63,9 @@ export type GuideLimits = {
   classNameMax: number;
   classFileShares: number;
   classNoteShares: number;
+  classAssignments: number;
+  assignmentNoteMax: number;
+  shareCommentMax: number;
 };
 
 export const GUIDE_AREAS: GuideArea[] = [
@@ -178,6 +181,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Open Courses and pick a course.",
         "Pick a module to see its lessons.",
         "Press a lesson to start. Finished lessons get a tick when you are signed in.",
+        "Finish every lesson and pass the final exam to get a free certificate. The course page shows the pass mark.",
       ],
       links: [{ href: "/courses", label: "All courses" }],
       routes: ["/courses", "/courses/[course]", "/courses/[course]/[module]"],
@@ -278,8 +282,10 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open Labs, then pick a course, a module and a lesson.",
         "Use the filter to choose a task type.",
+        "Or press Try it under Today’s challenge at the top of Labs: one task a day, the same for everyone, also shown on your dashboard. It is practice and earns no XP.",
         "Write your code and press Run checks.",
         "For a trace task, fill in the table of values and press Check table.",
+        "Want a different kind of practice? Use the Flashcards and Review links at the bottom of Labs.",
       ],
       links: [{ href: "/labs", label: "Labs" }],
       routes: ["/labs", "/labs/[course]", "/labs/[course]/[module]", "/labs/[course]/[module]/[lesson]"],
@@ -320,6 +326,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Open Flashcards and choose a deck, or All modules.",
         "Read the front, then flip the card.",
         "Mark it Know it or Still learning. Sign in to have Still learning cards come back in your review.",
+        "Choose the Python words deck to learn words from the lessons, such as built-in functions: the word is on the front and what it does is on the back. These cards do not go to your review.",
       ],
       links: [{ href: "/flashcards", label: "Flashcards" }],
       routes: ["/flashcards"],
@@ -429,8 +436,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Save the program to your Drive from the playground.",
         "Open Files and press Share on the Python file, or press the share button in the playground.",
         "Press Make a public link, then Copy link, and send it.",
-        "People who open the link see the code and can open a copy in their own playground. Search engines do not list it.",
-        "Press Turn off public link to stop it at any time.",
+        "People who open the link see the code and can open a copy in their own playground. Search engines do not list it. Visitors without an ID also see a link to the first lesson.",
+        "To show it on another website, such as a school page, press Copy embed code and paste it into that page. It shows the code read-only, with links to run it on PyLabs.",
+        "To have it shown under Made by learners on the playground, type a short title and press Ask to show in the gallery. An administrator checks it first, and the gallery shows the title, never your name.",
+        "If you change the file after it is approved, it leaves the gallery until you ask again. Press Take it out of the gallery to remove it yourself.",
+        "Press Turn off public link to stop it at any time. The embed and the gallery stop showing the code too.",
       ],
       links: [{ href: "/playground", label: "Playground" }],
       routes: ["/p/[id]"],
@@ -605,8 +615,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: `Join your teacher's class with its code to see what the class shares. You can be in up to ${limits.classesJoined} classes. Your own progress and files stay yours.`,
       steps: [
         "Get the class code from your teacher.",
+        "Not signed in? Open Classes and press Sign in to join or make a class.",
         "Open Classes, type the code and press Join.",
         "Open the class to see Shared with the class: files you can open in the playground and notes you can read.",
+        "If your teacher turned on the Class board, it shows this season's XP for the class. To stay off it, turn off Show me on the leaderboard on your account page.",
+        "See Work set for the class for what your teacher set. Each item says Done or To do, and work due soon also shows on your Dashboard under From your classes.",
         "Press Leave to leave a class.",
       ],
       links: [{ href: "/classes", label: "Classes" }],
@@ -617,16 +630,40 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-classes",
       title: "Run a class as a teacher",
       who: "teacher",
-      what: `Anyone with an ID can make a class and teach it. You can teach up to ${limits.classesTaught} classes, each with up to ${limits.classMembers} learners. You see each learner's lessons done and best quiz scores.`,
+      what: `Anyone with an ID can make a class and teach it. You can teach up to ${limits.classesTaught} classes, each with up to ${limits.classMembers} learners. You see each learner's lessons done, best quiz scores and Lab tasks solved.`,
       steps: [
         `Open Classes, type a class name (up to ${limits.classNameMax} characters) and press Create.`,
         "Give your learners the class code. Press New code if the old one leaked; the old code stops working.",
-        "Open the class to see Learners, with lessons completed and best quiz scores.",
+        "Press Print join card to print the class code and the steps to join, for the board or the wall.",
+        "Open the class to see Learners, with lessons completed, best quiz scores and Lab tasks solved.",
+        "Under How the class is doing, see the lesson quizzes with the lowest average and how many learners finished each lesson.",
+        "Press Download progress (CSV) to keep a copy of everyone's progress. It has names, never usernames.",
+        "Under Class board, press Turn on to show this season's XP for the class with short names, only on the class page. Press Turn off to hide it again. It is off until you turn it on.",
         "Press Remove to take a learner out, or Delete this class when the class is over.",
+      ],
+      links: [
+        { href: "/classes", label: "Classes" },
+        { href: "/teachers", label: "Classes for teachers" },
+      ],
+      routes: ["/teachers"],
+      tip: "You see a learner's code, notes or files only when they share them with the class.",
+    },
+    {
+      id: "class-assignments",
+      area: "area-classes",
+      title: "Set work for a class",
+      who: "teacher",
+      what: `Point your class at a lesson, a lesson quiz, a module exam, a final exam or a lesson Lab, with an optional due date and note. A class holds up to ${limits.classAssignments} items. Learners see Done or To do from their own progress.`,
+      steps: [
+        "Open the class you teach.",
+        "Under Work set for the class, choose the type of work, then which one.",
+        `Pick a due date and add a note of up to ${limits.assignmentNoteMax} characters if you want, then press Set work.`,
+        "Each item shows how many learners have done it. An exam counts as done at the pass mark.",
+        "Press Remove to take an item off the list.",
       ],
       links: [{ href: "/classes", label: "Classes" }],
       routes: [],
-      tip: "You see a learner's code, notes or files only when they share them with the class.",
+      tip: "Learners see work due in the next two weeks, and anything overdue, on their Dashboard.",
     },
     {
       id: "share-with-class",
@@ -639,6 +676,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "From the playground, press the share button and choose the class.",
         "From Notes, press Share this note with a class. The class always sees your latest version.",
         "You or the teacher can remove a shared item.",
+        "Teachers: press Comment under a file a learner shared, write up to ${limits.shareCommentMax} characters and press Save comment. Only that learner sees it, under Your teacher wrote. Save it empty to delete it.",
       ],
       links: [
         { href: "/files", label: "Files" },
@@ -828,8 +866,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-admin",
       title: "Stored files and safety reports",
       who: "admin",
-      what: "See stored files and storage use, and handle reports about unsafe files and links.",
-      steps: ["Open Stored files to see files and space used.", "Open File safety reports to review reports.", "For a locked file, press Lift quarantine to allow downloads again, or Delete completely."],
+      what: "See stored files and storage use, handle reports about unsafe files and links, and decide which programs appear in the Made by learners gallery.",
+      steps: ["Open Stored files to see files and space used.", "Open File safety reports to review reports.", "For a locked file, press Lift quarantine to allow downloads again, or Delete completely.", "Under Gallery requests, press Open code to read a learner's program, then Approve or Reject. Press Remove to take a shown program out of the gallery."],
       links: [
         { href: "/admin/files", label: "Stored files" },
         { href: "/admin/reports", label: "File safety reports" },

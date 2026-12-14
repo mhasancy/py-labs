@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { redirect } from "next/navigation";
 import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
 import { CreateClassForm, JoinClassForm } from "@/components/class-forms";
 import { leaveClassAction } from "@/app/actions/classes";
 import { CLASS_NAME_MAX, MAX_CLASS_MEMBERS, listLearnerClasses, listTeacherClasses } from "@/db/queries/classes";
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function ClassesPage() {
   const user = await currentUser();
-  if (!user) redirect(await signInPath("/classes"));
+  if (!user) return <GuestClasses signIn={await signInPath("/classes")} />;
 
   const [joined, teaching] = await Promise.all([listLearnerClasses(user.id), listTeacherClasses(user.id)]);
 
@@ -56,7 +55,7 @@ export default async function ClassesPage() {
 
       <ClassSection id="classes-teaching" title="Classes you teach">
         <p className="text-base text-muted-foreground">
-          A class holds up to {MAX_CLASS_MEMBERS} learners. You see their completed lessons and best quiz scores. You see their code, notes or files only when they share them with the class.
+          A class holds up to {MAX_CLASS_MEMBERS} learners. You see their completed lessons, best quiz scores and Lab tasks solved. You see their code, notes or files only when they share them with the class.
         </p>
         {teaching.length ? (
           <ul className="divide-y divide-border-subtle" data-testid="list-teaching-classes">
@@ -79,6 +78,27 @@ export default async function ClassesPage() {
         ) : null}
         <CreateClassForm maxLength={CLASS_NAME_MAX} />
       </ClassSection>
+    </div>
+  );
+}
+
+/** A guest sees what classes are and how to start, not a silent redirect (plan T2). */
+function GuestClasses({ signIn }: { signIn: string }) {
+  return (
+    <div className="page-stack">
+      <PageHero
+        id="classes-title"
+        title="Classes"
+        lede={<p>Join your teacher&apos;s class with its code, or run your own class for free. Sign in first: a free ID needs no email address.</p>}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <ButtonLink href={signIn} size="lg" data-testid="button-classes-signin">
+          Sign in to join or make a class
+        </ButtonLink>
+        <Link href="/teachers" className="text-link" data-testid="link-classes-teachers">
+          How classes work
+        </Link>
+      </div>
     </div>
   );
 }

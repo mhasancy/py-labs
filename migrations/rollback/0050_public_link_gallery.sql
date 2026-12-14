@@ -1,0 +1,12 @@
+-- Rollback companion for 0050.
+--
+-- 0050 is expand only: four columns and one partial index that older code never
+-- reads, so leave them in place during a Worker rollback. The gallery and its
+-- admin queue simply stop showing; public links keep working. SQLite can drop
+-- them after rolling every deployment back:
+--
+-- DROP INDEX IF EXISTS public_code_links_gallery;
+-- ALTER TABLE public_code_links DROP COLUMN gallery_file_version;
+-- ALTER TABLE public_code_links DROP COLUMN gallery_at;
+-- ALTER TABLE public_code_links DROP COLUMN gallery_title;
+-- ALTER TABLE public_code_links DROP COLUMN gallery_state;

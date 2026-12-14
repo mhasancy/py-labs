@@ -18,8 +18,11 @@ import { adminFiles } from "@/db/queries/admin";
 import {
   adminStorageTotals,
   globalStorageStatus,
+  listGalleryQueue,
   storageBackendLabel,
 } from "@/db/queries/files";
+import { AdminGalleryActions } from "@/components/admin-gallery-actions";
+import { publicLinkPath } from "@/lib/public-links";
 import { requireAdmin, signInPath } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
 import { UserHandle } from "@/components/user-handle";
@@ -42,10 +45,11 @@ export default async function AdminFilesPage() {
       redirect(await signInPath("/admin/files"));
     return adminDenied();
   }
-  const [files, totals, globalStatus] = await Promise.all([
+  const [files, totals, globalStatus, gallery] = await Promise.all([
     adminFiles(200),
     adminStorageTotals(),
     globalStorageStatus(),
+    listGalleryQueue(),
   ]);
 
   return (
@@ -121,6 +125,64 @@ export default async function AdminFilesPage() {
             <p className="mt-0.5">{globalStatus.pauseReason}</p>
           </div>
         ) : null}
+      </section>
+
+      <section aria-labelledby="admin-gallery-title" data-testid="admin-gallery-queue">
+        <h2 id="admin-gallery-title" className="text-title">
+          Gallery requests
+        </h2>
+        <p className="text-base text-muted-foreground">
+          Learners ask for a public link to appear in the Made by learners gallery on the Playground. Open the code, read it,
+          then approve or reject. The gallery shows the title, never a name. An edit after approval takes it out until you
+          approve it again.
+        </p>
+        {gallery.length ? (
+          <div className="mt-3 scroll-cue">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="row-head">Title</th>
+                  <th scope="col">File</th>
+                  <th scope="col">State</th>
+                  <th scope="col" className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gallery.map((item) => (
+                  <tr key={item.id} data-testid={`row-gallery-${item.id}`}>
+                    <td className="row-head">{item.title}</td>
+                    <td>
+                      <span className="block font-medium">{item.fileName}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {formatBytes(item.fileSize)},{" "}
+                        <Link href={`/admin/users/${item.userId}`} className="text-link">owner</Link>
+                      </span>
+                    </td>
+                    <td>
+                      <Badge>{item.state === "requested" ? "Waiting" : item.current ? "Shown" : "Edited since approval"}</Badge>
+                    </td>
+                    <td className="text-right">
+                      <div className="inline-flex items-center gap-3 whitespace-nowrap">
+                        <a
+                          href={publicLinkPath(item.id)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link text-primary-text"
+                          data-testid={`link-gallery-open-${item.id}`}
+                        >
+                          Open code
+                        </a>
+                        <AdminGalleryActions linkId={item.id} fileVersion={item.fileVersion} canApprove={item.state === "requested"} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-3 text-base text-muted-foreground">No requests waiting and nothing in the gallery yet.</p>
+        )}
       </section>
 
       {files.length ? (

@@ -239,6 +239,27 @@
     ],
     "random-module": [
       "builtin-round"
+    ],
+    "standard-algorithms": [
+      "builtin-sum",
+      "builtin-max",
+      "builtin-min",
+      "builtin-sorted"
+    ],
+    "validation-checks": [
+      "string-isdigit",
+      "string-isalpha",
+      "string-isalnum",
+      "string-strip"
+    ],
+    "two-d-lists": [
+      "builtin-len",
+      "builtin-enumerate",
+      "builtin-range"
+    ],
+    "pseudocode-to-python": [
+      "builtin-range",
+      "builtin-divmod"
     ]
   },
   "modules": {
@@ -298,6 +319,13 @@
     "stdlib": [
       "builtin-round",
       "string-replace"
+    ],
+    "exam-skills": [
+      "builtin-sum",
+      "builtin-max",
+      "builtin-min",
+      "string-isdigit",
+      "builtin-range"
     ]
   }
 }

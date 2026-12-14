@@ -1,0 +1,7 @@
+-- Rollback companion for 0048.
+--
+-- 0048 is expand only: one new table that older code never reads, so leave it
+-- installed during a Worker rollback. Dropping it removes every teacher
+-- comment on shared files. To remove it after rolling every deployment back:
+--
+-- DROP TABLE IF EXISTS class_share_comments;

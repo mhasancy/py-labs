@@ -297,7 +297,7 @@ describe("code", () => {
   it("sets all code in one face and one weight", () => {
     expect(css).toContain("--font-mono: var(--font-jetbrains-mono)");
     expect(css).toMatch(/--code-weight: 500;/);
-    // Outside the stylesheet: the page that renders without it, and the canvas that measures the wordmark.
-    expect(find(code, /font-family|fontFamily/, ["app/global-error.tsx", "components/flow/wordmark-lines.tsx"])).toEqual([]);
+    // Outside the stylesheet: the pages that render without it (the error page and the public code embed), and the canvas that measures the wordmark.
+    expect(find(code, /font-family|fontFamily/, ["app/global-error.tsx", "app/p/[id]/embed/route.ts", "components/flow/wordmark-lines.tsx"])).toEqual([]);
   });
 });

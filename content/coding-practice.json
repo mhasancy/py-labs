@@ -1319,5 +1319,46 @@
         ]
       }
     ]
+  },
+  "exam-skills": {
+    "labs": [
+      {
+        "id": "exam-skills-lab-report",
+        "title": "Class report",
+        "prompt": "<p>A teacher has three students' marks in three tests as a 2D list. For each student print their name, total and <code>Pass</code> if their total is 150 or more, otherwise <code>Retake</code>. Then print the name of the student with the highest total:</p><pre>Ana 195 Pass\nBen 248 Pass\nChen 140 Retake\nTop: Ben</pre>",
+        "starter": "names = [\"Ana\", \"Ben\", \"Chen\"]\nmarks = [\n    [65, 72, 58],\n    [80, 91, 77],\n    [45, 35, 60],\n]\n# Print each student's line, then the top student\n",
+        "solution": "names = [\"Ana\", \"Ben\", \"Chen\"]\nmarks = [\n    [65, 72, 58],\n    [80, 91, 77],\n    [45, 35, 60],\n]\ntop = 0\nfor i in range(len(marks)):\n    total = 0\n    for mark in marks[i]:\n        total = total + mark\n    print(names[i], total, \"Pass\" if total >= 150 else \"Retake\")\n    if total > sum(marks[top]):\n        top = i\nprint(\"Top:\", names[top])\n",
+        "hints": [
+          "Total each row with an inner loop.",
+          "Remember the index of the best row so far.",
+          "150 or more passes, so use >=."
+        ],
+        "expectedOutput": "Ana 195 Pass\nBen 248 Pass\nChen 140 Retake\nTop: Ben"
+      },
+      {
+        "id": "exam-skills-lab-sign-up",
+        "title": "Validate and test a sign-up check",
+        "prompt": "<p>Write <code>check_age(text)</code> that returns <code>missing</code>, <code>type</code>, <code>range</code> or <code>OK</code> for an age from 11 to 16. Then run this test table and print <code>pass</code> or <code>FAIL</code> for each row:</p><pre>[(\"13\", \"OK\"), (\"11\", \"OK\"), (\"16\", \"OK\"), (\"10\", \"range\"), (\"17\", \"range\"), (\"\", \"missing\"), (\"x\", \"type\")]</pre>",
+        "starter": "tests = [(\"13\", \"OK\"), (\"11\", \"OK\"), (\"16\", \"OK\"), (\"10\", \"range\"), (\"17\", \"range\"), (\"\", \"missing\"), (\"x\", \"type\")]\n# Define check_age(text), then run the tests\n",
+        "solution": "def check_age(text):\n    text = text.strip()\n    if text == \"\":\n        return \"missing\"\n    if not text.isdigit():\n        return \"type\"\n    if not 11 <= int(text) <= 16:\n        return \"range\"\n    return \"OK\"\n\ntests = [(\"13\", \"OK\"), (\"11\", \"OK\"), (\"16\", \"OK\"), (\"10\", \"range\"), (\"17\", \"range\"), (\"\", \"missing\"), (\"x\", \"type\")]\nfor text, expected in tests:\n    print(repr(text), \"pass\" if check_age(text) == expected else \"FAIL\")\n",
+        "hints": [
+          "Check presence, then type, then range, returning at the first failure.",
+          "11 and 16 are extreme data and must be accepted."
+        ],
+        "expectedOutput": "'13' pass\n'11' pass\n'16' pass\n'10' pass\n'17' pass\n'' pass\n'x' pass"
+      },
+      {
+        "id": "exam-skills-lab-pseudocode-search",
+        "title": "Translate a linear search",
+        "prompt": "<p>Translate this pseudocode into Python. The array starts at 1; your list starts at 0, but the output must still give the position counting from 1, as the pseudocode does:</p><pre>Names[1:5] holds \"Ola\", \"Raj\", \"Sue\", \"Tom\", \"Uma\"\nTarget ← \"Tom\"\nFound ← FALSE\nIndex ← 1\nWHILE Index &lt;= 5 AND NOT Found DO\n    IF Names[Index] = Target THEN Found ← TRUE ELSE Index ← Index + 1 ENDIF\nENDWHILE\nIF Found THEN OUTPUT Target, \" is at position \", Index ELSE OUTPUT \"Not found\" ENDIF</pre>",
+        "starter": "names = [\"Ola\", \"Raj\", \"Sue\", \"Tom\", \"Uma\"]\ntarget = \"Tom\"\n# Translate the search\n",
+        "solution": "names = [\"Ola\", \"Raj\", \"Sue\", \"Tom\", \"Uma\"]\ntarget = \"Tom\"\nfound = False\nindex = 0\nwhile index < len(names) and not found:\n    if names[index] == target:\n        found = True\n    else:\n        index = index + 1\nif found:\n    print(target, \"is at position\", index + 1)\nelse:\n    print(\"Not found\")\n",
+        "hints": [
+          "Start the Python index at 0 and stop before len(names).",
+          "Add 1 when printing so the position counts from 1 like the pseudocode."
+        ],
+        "expectedOutput": "Tom is at position 4"
+      }
+    ]
   }
 }

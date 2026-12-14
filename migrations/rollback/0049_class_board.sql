@@ -1,0 +1,7 @@
+-- Rollback companion for 0049.
+--
+-- 0049 is expand only: one column that older code never reads, so leave it in
+-- place during a Worker rollback. Every board simply stops showing. SQLite can
+-- drop the column after rolling every deployment back:
+--
+-- ALTER TABLE classes DROP COLUMN board_enabled;
