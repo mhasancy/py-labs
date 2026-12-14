@@ -41,6 +41,14 @@
 - How to use PyLabs: https://pylabs.mahadi.net/guide
 - Full sitemap: https://pylabs.mahadi.net/sitemap.xml
 
+## For teachers
+
+- Free Python classes: https://pylabs.mahadi.net/teachers
+- Any free ID can make a class. Learners join with an 8-character code and
+  need no email address. The teacher sees each learner's lessons completed,
+  best quiz scores and Lab tasks solved, and the class can share files,
+  Playground programs and notes. There is no fee per class or per learner.
+
 ## Policies
 
 - About PyLabs and its teacher: https://pylabs.mahadi.net/about

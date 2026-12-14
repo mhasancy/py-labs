@@ -624,8 +624,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Open the class to see Learners, with lessons completed and best quiz scores.",
         "Press Remove to take a learner out, or Delete this class when the class is over.",
       ],
-      links: [{ href: "/classes", label: "Classes" }],
-      routes: [],
+      links: [
+        { href: "/classes", label: "Classes" },
+        { href: "/teachers", label: "Classes for teachers" },
+      ],
+      routes: ["/teachers"],
       tip: "You see a learner's code, notes or files only when they share them with the class.",
     },
     {

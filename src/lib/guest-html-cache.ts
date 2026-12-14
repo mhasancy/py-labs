@@ -32,6 +32,7 @@ import { clampFontScale, DEFAULT_FONT_SCALE } from "./font-size";
 /** Exact paths, and every path under them, that render the same for any signed-out visitor. */
 export const GUEST_CACHE_PREFIXES = [
   "/about",
+  "/teachers",
   "/courses",
   "/cheatsheets",
   "/reference",
@@ -148,6 +149,7 @@ export function guestCacheKey(request: Request): string | null {
  */
 export const SIGNED_IN_SHELL_PREFIXES = [
   "/about",
+  "/teachers",
   "/courses",
   "/cheatsheets",
   "/reference",
