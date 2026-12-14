@@ -67,7 +67,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
             </>
           )
         }
-        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in Module Labs that bring its lessons together. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP."
+        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in Module Labs that bring its lessons together. Hints come one at a time and you can see each answer. Signed in, you can also ask AI for a hint after a check fails. Lab work is saved as practice and earns no XP."
         panel={
           <FactList
             label="Lab statistics"
