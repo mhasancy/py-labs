@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Competitor review and feature showcase plan (research only)
+
+- **Agent:** Claude Code (Claude Opus 5.5), competitor review thread, working tree on `main`, not committed.
+- **Goal:** The owner asked how to show PyLabs' features better (classes, public code sharing and the rest), a comparison with competitors across content, lessons, quizzes, flashcards, files and everything else, what is missing, what is best and what can be better, and a detailed report and execution plan that no agent can miss.
+- **Task list:**
+  - [x] Inventory every feature from the code (guide entries, stats, routes, class and public link migrations, `classRoster`, nav, Home, sign-up benefits, `llms.txt`, `wrangler.jsonc`).
+  - [x] Check how features are shown to a visitor (found: `/classes` redirects guests; classes and sharing absent from Home, sign-up benefits, `llms.txt` and the sitemap).
+  - [x] Research competitors on the web (freeCodeCamp, Codecademy, Boot.dev, Sololearn, Mimo, Programiz, W3Schools, Exercism, CodeHS, Pickcode, Raspberry Pi Code Editor, DataCamp Classrooms, Helsinki MOOC; Trinket closed 2026-08-31).
+  - [x] Write the report: `docs/COMPETITOR_REVIEW_2026-12.md`.
+  - [x] Write the execution plan: `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md` (T1 to T18, owner questions Q1 to Q9).
+  - [x] Link both from `docs/INDEX.md` and the "Common tasks" table in `CLAUDE.md`.
+- **Files changed:** `docs/COMPETITOR_REVIEW_2026-12.md` (new), `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md` (new), `docs/INDEX.md` (one row), `CLAUDE.md` (one table row), this log. No product code, migration or test changed.
+- **Rationale:** The plan argues from the report, so the report holds findings and owner questions and the plan holds only decisions an implementer cannot make alone (files, signatures, SQL, tests). A pointer in `CLAUDE.md` is loaded by every agent session, which is what "no agent can miss it" needs. Rejected: building features in this pass (the owner asked for a report and plan first, and several items need owner answers).
+- **Risks:** Competitor prices and plans change; facts marked "(not re-checked)" in the report come from general knowledge. The plan's file paths and helper names were checked on 2026-12-14 and can drift as the code changes.
+- **Rollback:** Delete the two new files and revert the one-row changes in `docs/INDEX.md` and `CLAUDE.md`.
+- **Evidence:** No commands with results to record; research sources are listed in the report's section 11.
+
 ## 2026-12-13: Lighter signed-in reading pages (signed-in shell)
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/signed-in-page-shell` (from `main` after PR 123)
