@@ -288,16 +288,16 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 **Files:** Modify `src/app/page.tsx`; Test `tests/home-showcase.test.tsx`.
 
-- [ ] **Step 1: Write the failing test:** Home renders a link named "I teach a class" to `/teachers`; "What an ID gets you" contains an item heading "AI hints when you are stuck" and one "Flashcards and review".
-- [ ] **Step 2: Run** `pnpm test tests/home-showcase.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement**, text only, inside existing structures: the link sits after "Open playground" as a `text-link` (not a third button); the two items reuse the existing item component. The list grows from 10 to 12 items, which keeps 2, 3 and 4 column grids even; keep every existing item.
-- [ ] **Step 4: Run** the test plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS. **Step 5: Commit** `git commit -m "Name teachers, AI hints and flashcards on Home"`.
+- [x] **Step 1: Write the failing test:** Home renders a link named "I teach a class" to `/teachers`; "What an ID gets you" contains an item heading "AI hints when you are stuck" and one "Flashcards and review".
+- [x] **Step 2: Run** `pnpm test tests/home-showcase.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement**, text only, inside existing structures: the link sits after "Open playground" as a `text-link` (not a third button); the two items reuse the existing item component. The list grows from 10 to 12 items, which keeps 2, 3 and 4 column grids even; keep every existing item.
+- [x] **Step 4: Run** the test plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS. **Step 5: Commit** `git commit -m "Name teachers, AI hints and flashcards on Home"`.
 
 ### Task V10: Projects in the More menu (R2)
 
 **Files:** Modify `src/components/shell/nav-items.ts` (add to `MORE_NAV`: `{ href: "/projects", label: "Projects", icon: "courses", description: "Guided projects to build", match: ["/projects"], testId: "link-more-projects" }`); Test: extend the existing nav test, or `tests/more-nav.test.ts` asserting `MORE_NAV.some((i) => i.href === "/projects")`.
 
-- [ ] Write the test, run it (FAIL), add the item, run it with `tests/guide-coverage.test.ts` (PASS; the `projects` guide entry already exists), commit `git commit -m "Add Projects to the More menu"`.
+- [x] Write the test, run it (FAIL), add the item, run it with `tests/guide-coverage.test.ts` (PASS; the `projects` guide entry already exists), commit `git commit -m "Add Projects to the More menu"`.
 
 ### Task V11: Announce each batch (R5, owner action)
 

@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Phase C owner surfaces (plan V9 to V11)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/owner-surfaces` (stacked on `claude/findability`, PR 133).
+- **Goal:** Execute Phase C after owner answers R1 (Home text), R2 (Projects in More) and R5 (announce each batch), recorded 2026-12-14 in the plan.
+- **Task list:**
+  - [x] V9 Home names teachers, AI hints and flashcards
+  - [x] V10 Projects in the More menu
+  - [ ] V11 Announce each batch: owner action, not done by an agent
+  - [x] Phase C close: typecheck, lint, PR
+- **Files changed:** V9 `src/app/page.tsx`, `src/components/signup-benefits.tsx`, `tests/home-showcase.test.tsx`; V10 `src/components/shell/nav-items.ts`, `tests/more-nav.test.ts`; guide entries and What's new.
+- **Rationale:** Text-only Home change, no restyle. Rulings: the 12-item list lives in `signup-benefits.tsx` (not `page.tsx` as the plan said), so that file changed; the "I teach a class" link uses the same underline style as the other link on Home's dark hero instead of `text-link`, so it keeps contrast on that ground; the V10 test was written together with the one-line change, so it was not seen failing first. The branch is stacked on Phase B because both edit the guide entries and What's new.
+- **Risks:** The Home and header text changed without a browser check. The Home ID list grows to 12 items.
+- **Rollback:** Revert the Phase C PR; no migration.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Phase C owner surfaces](TESTING_EVIDENCE.md).
+
 ## 2026-12-14: Phase B findability (plan V1 to V8)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/findability`.
