@@ -208,12 +208,12 @@ it("links to the entry's main page, else its guide anchor", () => {
 - Produces: `LessonOutro` prop `flashcardsHref?: string`; `QuizRunner` prop `practiceHref?: string`.
 - Consumes (V6): `flashcardModuleIds(): Promise<Set<string>>` to decide whether a module has a deck.
 
-- [ ] **Step 1: Write the failing tests** in `tests/flashcard-links.test.tsx`: `flashcardsDeckHref("flow")` is `"/flashcards?deck=flow"`; `LessonOutro` with `flashcardsHref="/flashcards?deck=flow"` renders a link named "Practise with flashcards" to it and renders no such link without the prop; `QuizRunner` rendered for a guest in quiz mode with `practiceHref` shows a link named "Practise these questions as flashcards, no ID needed"; in exam mode it shows none.
-- [ ] **Step 2: Run** `pnpm test tests/flashcard-links.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Server pages compute the href only when `(await flashcardModuleIds()).has(moduleId)` (V6) and pass it down; the module page adds a `ButtonLink` "Flashcards" with the `Layers` icon. Keep the existing "Sign in to take this quiz" text.
-- [ ] **Step 4: Run** `pnpm test tests/flashcard-links.test.tsx tests/ui-rules.test.ts tests/legacy-paths.test.ts`. Expected: PASS.
-- [ ] **Step 5: Update guide entries** `flashcards`, `lesson-page`, `lesson-quizzes` with one step each naming the new link. Run `pnpm test tests/guide-coverage.test.ts`.
-- [ ] **Step 6: Commit** `git commit -m "Link each module's flashcards from its module, lessons and quizzes"`.
+- [x] **Step 1: Write the failing tests** in `tests/flashcard-links.test.tsx`: `flashcardsDeckHref("flow")` is `"/flashcards?deck=flow"`; `LessonOutro` with `flashcardsHref="/flashcards?deck=flow"` renders a link named "Practise with flashcards" to it and renders no such link without the prop; `QuizRunner` rendered for a guest in quiz mode with `practiceHref` shows a link named "Practise these questions as flashcards, no ID needed"; in exam mode it shows none.
+- [x] **Step 2: Run** `pnpm test tests/flashcard-links.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement.** Server pages compute the href only when `(await flashcardModuleIds()).has(moduleId)` (V6) and pass it down; the module page adds a `ButtonLink` "Flashcards" with the `Layers` icon. Keep the existing "Sign in to take this quiz" text.
+- [x] **Step 4: Run** `pnpm test tests/flashcard-links.test.tsx tests/ui-rules.test.ts tests/legacy-paths.test.ts`. Expected: PASS.
+- [x] **Step 5: Update guide entries** `flashcards`, `lesson-page`, `lesson-quizzes` with one step each naming the new link. Run `pnpm test tests/guide-coverage.test.ts`.
+- [x] **Step 6: Commit** `git commit -m "Link each module's flashcards from its module, lessons and quizzes"`.
 
 ### Task V6: Flashcard defaults and card kinds (report 5.7)
 

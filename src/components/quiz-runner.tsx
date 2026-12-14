@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/link";
 import { StaleSession } from "@/components/stale-session";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -30,6 +31,8 @@ type QuizRunnerProps = {
   /** Where sign-in returns to; defaults to this quiz's own page. */
   signInHref?: string;
   lessonUrl?: string;
+  /** A guest on a lesson quiz can practise the same questions as flashcards (plan V5). */
+  practiceHref?: string;
   /** Where a pass leads, and where a miss leads back to: the one main action of the result. */
   after: { pass: { href: string; label: string }; miss: { href: string; label: string } };
 };
@@ -45,6 +48,7 @@ export function QuizRunner({
   signedIn,
   signInHref,
   lessonUrl,
+  practiceHref,
   after,
 }: QuizRunnerProps) {
   const here = usePathname();
@@ -133,6 +137,13 @@ export function QuizRunner({
           <p className="text-base">
             Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
           </p>
+          {practiceHref && mode === "practice" ? (
+            <p className="text-base">
+              <Link href={practiceHref} className="underline underline-offset-4 hover:no-underline" data-testid="link-quiz-flashcards">
+                Practise these questions as flashcards, no ID needed
+              </Link>
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href={signinUrl} variant="inverse">

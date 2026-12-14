@@ -48,6 +48,7 @@ export function LessonOutro({
   quizHref,
   labHref,
   cheatSheetHref,
+  flashcardsHref,
   quizCount,
   quizBest,
   labTasks,
@@ -62,6 +63,8 @@ export function LessonOutro({
   labHref: string;
   /** The module cheat sheet page, when the module has one. */
   cheatSheetHref?: string;
+  /** This module's flashcard deck, when it has one. */
+  flashcardsHref?: string;
   quizCount: number;
   /** The learner's best lesson-quiz score, when signed in and attempted. */
   quizBest?: { best: number; total: number } | null;
@@ -125,6 +128,14 @@ export function LessonOutro({
             cta="Open review"
           />
         </div>
+        {flashcardsHref ? (
+          <p className="text-base">
+            <Link href={flashcardsHref} className="text-link" data-testid="link-lesson-flashcards">
+              Practise with flashcards
+            </Link>
+            <span className="text-muted-foreground"> from this module&apos;s quiz questions, no ID needed.</span>
+          </p>
+        ) : null}
         {/* A companion to all three steps rather than a fourth step, so it sits as one slim bar under them. */}
         {cheatCard ? (
           <div className="flex flex-col gap-4 border-y border-border py-3 sm:flex-row sm:items-center">

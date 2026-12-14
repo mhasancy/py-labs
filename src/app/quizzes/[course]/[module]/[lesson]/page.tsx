@@ -1,3 +1,4 @@
+import { flashcardModuleIds } from "@/lib/flashcard-cards";
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import { getLesson, loadLesson, nextLesson, previousLesson } from "@/content";
 import Link from "@/components/link";
 import { ButtonLink } from "@/components/ui";
 import { currentUser } from "@/lib/session";
-import { lessonPages, lessonQuizHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
+import { flashcardsDeckHref, lessonPages, lessonQuizHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
 import { canonicalLessonId, lessonParams, pathForLesson, pathForLessonQuiz, requireLesson } from "@/lib/routes";
 import { quizBestFor } from "@/db/queries/analytics";
 import { NoteScope } from "@/components/note-scope";
@@ -49,6 +50,8 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
   const next = nextLesson(lesson.id);
 
   const count = lesson.quiz.length;
+  // Guests can practise this module's questions as flashcards; signed-in learners never see the link.
+  const practiceHref = !user && (await flashcardModuleIds()).has(courseModule.id) ? flashcardsDeckHref(courseModule.id) : undefined;
 
   return (
     <div className="quiz-page page-stack">
@@ -89,6 +92,7 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
         best={best}
         signedIn={Boolean(user)}
         lessonUrl={pages.read}
+        practiceHref={practiceHref}
         after={{
           pass: next ? { href: pathForLesson(next.id), label: `Next lesson: ${next.title}` } : { href: "/dashboard", label: "Open the dashboard" },
           miss: { href: pages.read, label: "Read the lesson again" },
