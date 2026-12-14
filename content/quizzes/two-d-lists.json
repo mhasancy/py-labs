@@ -170,7 +170,7 @@
     {
       "kind": "predict-output",
       "difficulty": "hard",
-      "q": "What does this print?<pre>grid = [[3, 1], [2, 5]]\nfor r in range(2):\n    for c in range(2):\n        if grid[r][c] &gt; 2:\n            print(r, c, end=\"; \")</pre>",
+      "q": "What does this print?<pre>grid = [[3, 1], [2, 5]]\nfor r in range(2):\n    for c in range(2):\n        if grid[r][c] > 2:\n            print(r, c, end=\"; \")</pre>",
       "options": [
         "0 0; 1 1; ",
         "0 0; 1 0; ",

@@ -18,7 +18,7 @@
     {
       "kind": "predict-output",
       "difficulty": "easy",
-      "q": "What does this print?<pre>count = 0\nfor n in [3, 8, 5, 10]:\n    if n &gt; 4:\n        count = count + 1\nprint(count)</pre>",
+      "q": "What does this print?<pre>count = 0\nfor n in [3, 8, 5, 10]:\n    if n > 4:\n        count = count + 1\nprint(count)</pre>",
       "options": [
         "3",
         "2",
@@ -32,7 +32,7 @@
     {
       "kind": "predict-output",
       "difficulty": "easy",
-      "q": "What does this print?<pre>values = [6, 2, 9, 4]\nlowest = values[0]\nfor v in values:\n    if v &lt; lowest:\n        lowest = v\nprint(lowest)</pre>",
+      "q": "What does this print?<pre>values = [6, 2, 9, 4]\nlowest = values[0]\nfor v in values:\n    if v < lowest:\n        lowest = v\nprint(lowest)</pre>",
       "options": [
         "2",
         "6",
@@ -68,7 +68,7 @@
     {
       "kind": "predict-output",
       "difficulty": "medium",
-      "q": "What does this print?<pre>nums = [5, 3, 4]\nfor i in range(len(nums) - 1):\n    if nums[i] &gt; nums[i + 1]:\n        nums[i], nums[i + 1] = nums[i + 1], nums[i]\nprint(nums)</pre>",
+      "q": "What does this print?<pre>nums = [5, 3, 4]\nfor i in range(len(nums) - 1):\n    if nums[i] > nums[i + 1]:\n        nums[i], nums[i + 1] = nums[i + 1], nums[i]\nprint(nums)</pre>",
       "options": [
         "[3, 4, 5]",
         "[3, 5, 4]",
@@ -169,7 +169,7 @@
     {
       "kind": "predict-output",
       "difficulty": "hard",
-      "q": "How many passes does this bubble sort make before it stops?<pre>nums = [1, 2, 4, 3]\npasses = 0\nswapped = True\nwhile swapped:\n    swapped = False\n    for i in range(len(nums) - 1):\n        if nums[i] &gt; nums[i + 1]:\n            nums[i], nums[i + 1] = nums[i + 1], nums[i]\n            swapped = True\n    passes = passes + 1\nprint(passes)</pre>",
+      "q": "How many passes does this bubble sort make before it stops?<pre>nums = [1, 2, 4, 3]\npasses = 0\nswapped = True\nwhile swapped:\n    swapped = False\n    for i in range(len(nums) - 1):\n        if nums[i] > nums[i + 1]:\n            nums[i], nums[i + 1] = nums[i + 1], nums[i]\n            swapped = True\n    passes = passes + 1\nprint(passes)</pre>",
       "options": [
         "2",
         "1",

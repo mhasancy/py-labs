@@ -169,7 +169,7 @@
     {
       "kind": "predict-output",
       "difficulty": "hard",
-      "q": "What does this print?<pre>def check(t):\n    if t == \"\":\n        return \"missing\"\n    if not t.isdigit():\n        return \"type\"\n    if not 1 &lt;= int(t) &lt;= 9:\n        return \"range\"\n    return \"ok\"\n\nprint(check(\"0\"), check(\"-1\"), check(\"9\"))</pre>",
+      "q": "What does this print?<pre>def check(t):\n    if t == \"\":\n        return \"missing\"\n    if not t.isdigit():\n        return \"type\"\n    if not 1 <= int(t) <= 9:\n        return \"range\"\n    return \"ok\"\n\nprint(check(\"0\"), check(\"-1\"), check(\"9\"))</pre>",
       "options": [
         "range type ok",
         "range range ok",
