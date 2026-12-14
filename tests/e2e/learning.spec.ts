@@ -384,11 +384,12 @@ test("flashcards flip and move through a chosen deck", async ({ page }) => {
   await expect(page.getByTestId("text-card-back")).toHaveCount(0);
   await expect(front).not.toHaveText(firstCard ?? "");
 
-  // Narrowing to one module restarts the deck at its first card. The deck
+  // Choosing another module restarts the deck at its first card. The deck
   // picker is a themed Radix listbox, not a native <select>, so open it and
-  // choose the first module (index 1; index 0 is "All modules").
+  // choose the second module (index 2; index 0 is "All modules" and the page
+  // already opens on the first module, index 1).
   await page.getByTestId("select-deck").click();
-  await page.getByRole("option").nth(1).click();
+  await page.getByRole("option").nth(2).click();
   await expect(page.getByText(/^1\/\d+$/)).toBeVisible();
   await expect(page.getByTestId("text-card-back")).toHaveCount(0);
 });
