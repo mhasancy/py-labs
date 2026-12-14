@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { FlashcardDeck } from "@/components/flashcard-deck";
 import Link from "@/components/link";
-import { COURSES, MODULES, STATS, moduleQuestions } from "@/content";
+import { COURSES, MODULES, REFERENCE, STATS, lessonPosition, moduleQuestions } from "@/content";
+import { glossaryCards } from "@/lib/glossary-cards";
+
+/** The Python words deck's id; `?deck=words` opens it. */
+const WORDS_DECK_ID = "words";
 import { moduleHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
 import { publicQuestion } from "@/lib/assessment-contract";
@@ -29,11 +33,14 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
   })));
 
   const counts = new Map(decks.map((item) => [item.id, item.questions.length]));
+  // Python words (plan T14): the reference entries the lessons use, word on the front, meaning on the back.
+  const words = glossaryCards(REFERENCE.flatMap((group) => group.entries), lessonPosition);
+  const allDecks = words.length ? [...decks, { id: WORDS_DECK_ID, title: "Python words", questions: words }] : decks;
 
   return (
     <>
     <div className="bench-fit">
-      <FlashcardDeck decks={decks} signedIn={Boolean(user)} initialDeckId={typeof deck === "string" ? deck : undefined} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
+      <FlashcardDeck decks={allDecks}signedIn={Boolean(user)} initialDeckId={typeof deck === "string" ? deck : undefined} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
         <ul className="flex flex-wrap gap-x-column gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
           {KEYS.map((item) => (
             <li key={item.does} className="flex items-center gap-2">
@@ -66,6 +73,12 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
         <li>After flipping, mark the card as one you know or one you are still learning. At the end of a round you can go through the ones you are still learning again.</li>
         <li>No account is needed. Sign in free and the cards you are still learning go to your review list, which spaces them out over the coming days.</li>
       </ul>
+      {words.length ? (
+        <p className="text-base text-muted-foreground" data-testid="flashcards-words">
+          The Python words deck has {words.length} cards: a word from the lessons, such as a built-in function or a method, on the
+          front and what it does on the back. It is for quick revision and does not go to your review list.
+        </p>
+      ) : null}
       <h3 className="text-item font-semibold text-foreground">Decks by course</h3>
       {COURSES.filter((course) => course.released).map((course) => (
         <div key={course.id} className="space-y-1">
