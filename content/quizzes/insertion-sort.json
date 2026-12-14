@@ -1,0 +1,182 @@
+{
+  "lessonId": "insertion-sort",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "How does insertion sort work?",
+      "options": [
+        "It takes each item in turn and inserts it into the sorted part at the front",
+        "It swaps the biggest item to the end on every pass",
+        "It splits the list in half again and again",
+        "It looks for the smallest item in the whole list each time"
+      ],
+      "answer": 0,
+      "explain": "The front of the list is always sorted, and each new item is slid into its right place there.",
+      "id": "insertion-sort-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>items = [3, 1, 2]\nitems.sort()\nprint(items)</pre>",
+      "options": [
+        "None",
+        "[3, 1, 2]",
+        "[3, 2, 1]",
+        "[1, 2, 3]"
+      ],
+      "answer": 3,
+      "explain": "sort() changes the list in place, so printing the list afterwards shows it sorted.",
+      "id": "insertion-sort-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: after each pass of insertion sort the sorted part at the front is one item longer.",
+      "answer": true,
+      "explain": "Each pass inserts one more item into the sorted part.",
+      "id": "insertion-sort-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line writes the key into its gap after the shifting loop?",
+      "options": [
+        "key = items[j + 1]",
+        "items[j + 1] = key",
+        "items[i] = j + 1",
+        "items.insert(key)"
+      ],
+      "answer": 1,
+      "explain": "The loop leaves j one place before the gap, so the gap is at j + 1.",
+      "id": "insertion-sort-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why do real programs usually call sorted() instead of writing insertion sort?",
+      "options": [
+        "Insertion sort gives wrong answers",
+        "sorted() is the only way to sort in Python",
+        "The built-in sort is much faster on long lists and is already tested",
+        "Insertion sort cannot sort numbers"
+      ],
+      "answer": 2,
+      "explain": "Insertion sort is a fine way to learn, but the built-in uses a faster method and has been checked by many people.",
+      "id": "insertion-sort-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>items = [4, 3, 1, 2]\nkey = items[1]\nj = 0\nwhile j >= 0 and items[j] > key:\n    items[j + 1] = items[j]\n    j = j - 1\nitems[j + 1] = key\nprint(items)</pre>",
+      "options": [
+        "[4, 3, 1, 2]",
+        "[3, 4, 1, 2]",
+        "[3, 4, 2, 1]",
+        "[1, 2, 3, 4]"
+      ],
+      "answer": 1,
+      "explain": "Only the 3 is inserted: the 4 shifts right and the 3 goes in front, so the list is [3, 4, 1, 2].",
+      "id": "insertion-sort-q6"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This sort leaves the first item in the wrong place. Which line is the bug?<pre>def insertion_sort(items):\n    for i in range(1, len(items)):\n        key = items[i]\n        j = i - 1\n        while j > 0 and items[j] > key:\n            items[j + 1] = items[j]\n            j = j - 1\n        items[j + 1] = key\n    return items</pre>",
+      "options": [
+        "while j > 0 and items[j] > key:",
+        "key = items[i]",
+        "j = i - 1",
+        "items[j + 1] = key"
+      ],
+      "answer": 0,
+      "explain": "The test j > 0 never compares with position 0, so a small item cannot reach the front. It needs j >= 0.",
+      "id": "insertion-sort-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are true about insertion sort? Choose all that apply.",
+      "options": [
+        "It does very little work on a nearly sorted list",
+        "It always takes the same number of steps",
+        "It shifts items rather than swapping pairs",
+        "It needs a second list the same size",
+        "Using > keeps equal items in their original order"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explain": "It sorts in place, its work depends on how mixed up the list is, and a strict > means equal items never jump over each other.",
+      "id": "insertion-sort-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the first item that is inserted is the one at position 1.",
+      "code": "items = [2, 1, 3]\nfor i in range(1, len(items)):\n    key = items[i]\n    j = ____ - 1\n    while j >= 0 and items[j] > key:\n        items[j + 1] = items[j]\n        j = j - 1\n    items[j + 1] = key\nprint(items)",
+      "answer": [
+        "i"
+      ],
+      "explain": "The sorted part ends just before position i, so the first item to compare is at i - 1.",
+      "output": "[1, 2, 3]",
+      "id": "insertion-sort-q9"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program inserts the 3 in front of the 5 and prints the list.",
+      "lines": [
+        "items = [5, 3, 8]",
+        "key = items[1]",
+        "items[1] = items[0]",
+        "items[0] = key",
+        "print(items)"
+      ],
+      "explain": "The key must be saved before the shift overwrites its place, then the key is written into the gap.",
+      "output": "[3, 5, 8]",
+      "id": "insertion-sort-q10"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(sorted([3, 1, 2]))",
+          "output": "[1, 2, 3]"
+        },
+        {
+          "code": "print(sorted([3, 1, 2])[-1])",
+          "output": "3"
+        },
+        {
+          "code": "print(sorted([\"b\", \"A\", \"c\"]))",
+          "output": "['A', 'b', 'c']"
+        },
+        {
+          "code": "print(sorted([(\"a\", 2), (\"b\", 1)], key=lambda p: p[1]))",
+          "output": "[('b', 1), ('a', 2)]"
+        }
+      ],
+      "explain": "sorted returns a new list. The last item of a sorted list is the biggest, capital letters sort before lower case, and a key function chooses what to compare.",
+      "id": "insertion-sort-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>def count_shifts(items):\n    items = list(items)\n    shifts = 0\n    for i in range(1, len(items)):\n        key = items[i]\n        j = i - 1\n        while j >= 0 and items[j] > key:\n            items[j + 1] = items[j]\n            j = j - 1\n            shifts = shifts + 1\n        items[j + 1] = key\n    return shifts\n\nprint(count_shifts([3, 1, 4, 1, 5, 9, 2, 6]))</pre>",
+      "options": [
+        "8",
+        "7",
+        "10",
+        "28"
+      ],
+      "answer": 0,
+      "explain": "Counting every shift on the way: 1 for the first 1, 2 for the second 1, 4 for the 2, and 1 for the 6, which is 8 in all.",
+      "id": "insertion-sort-q12"
+    }
+  ]
+}
