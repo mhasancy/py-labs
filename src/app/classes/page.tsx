@@ -55,7 +55,7 @@ export default async function ClassesPage() {
 
       <ClassSection id="classes-teaching" title="Classes you teach">
         <p className="text-base text-muted-foreground">
-          A class holds up to {MAX_CLASS_MEMBERS} learners. You see their completed lessons and best quiz scores. You see their code, notes or files only when they share them with the class.
+          A class holds up to {MAX_CLASS_MEMBERS} learners. You see their completed lessons, best quiz scores and Lab tasks solved. You see their code, notes or files only when they share them with the class.
         </p>
         {teaching.length ? (
           <ul className="divide-y divide-border-subtle" data-testid="list-teaching-classes">

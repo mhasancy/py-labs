@@ -176,13 +176,16 @@ export type RosterMember = {
   joinedAt: number;
   lessons: string[];
   quizzes: { scope: string; targetId: string; best: number; total: number }[];
+  /** Lab tasks this learner solved, and tasks whose answer they chose to show. */
+  lab: { solved: number; revealed: number };
 };
 export type ClassRoster = { id: number; name: string; code: string; members: RosterMember[] };
 
 /**
  * One class with its members' progress, for its teacher only (null for anyone
- * else). Reads at most MAX_CLASS_MEMBERS learners' completed lessons and quiz
- * bests. Deactivated accounts are left out.
+ * else). Reads at most MAX_CLASS_MEMBERS learners' completed lessons, quiz
+ * bests and Lab practice totals (one grouped row per learner, on the
+ * exercise_records_user_idx index). Deactivated accounts are left out.
  */
 export async function classRoster(teacherId: number, classId: number): Promise<ClassRoster | null> {
   const found = await rawGet<{ id: number; name: string; code: string }>(
@@ -208,9 +211,24 @@ export async function classRoster(teacherId: number, classId: number): Promise<C
      WHERE m.class_id = ?`,
     classId,
   );
-  const byId = new Map<number, RosterMember>(members.map((member) => [member.id, { ...member, lessons: [], quizzes: [] }]));
+  const labs = await rawAll<{ userId: number; solved: number; revealed: number }>(
+    `SELECT r.user_id AS userId,
+            SUM(CASE WHEN r.status = 'solved' THEN 1 ELSE 0 END) AS solved,
+            SUM(CASE WHEN r.status = 'solution_revealed' THEN 1 ELSE 0 END) AS revealed
+     FROM class_members m JOIN user_exercise_records r ON r.user_id = m.user_id
+     WHERE m.class_id = ?
+     GROUP BY r.user_id`,
+    classId,
+  );
+  const byId = new Map<number, RosterMember>(
+    members.map((member) => [member.id, { ...member, lessons: [], quizzes: [], lab: { solved: 0, revealed: 0 } }]),
+  );
   for (const row of lessons) byId.get(row.userId)?.lessons.push(row.lessonId);
   for (const row of quizzes) byId.get(row.userId)?.quizzes.push({ scope: row.scope, targetId: row.targetId, best: row.best, total: row.total });
+  for (const row of labs) {
+    const member = byId.get(row.userId);
+    if (member) member.lab = { solved: Number(row.solved), revealed: Number(row.revealed) };
+  }
   return { ...found, members: [...byId.values()] };
 }
 

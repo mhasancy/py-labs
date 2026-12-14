@@ -618,11 +618,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-classes",
       title: "Run a class as a teacher",
       who: "teacher",
-      what: `Anyone with an ID can make a class and teach it. You can teach up to ${limits.classesTaught} classes, each with up to ${limits.classMembers} learners. You see each learner's lessons done and best quiz scores.`,
+      what: `Anyone with an ID can make a class and teach it. You can teach up to ${limits.classesTaught} classes, each with up to ${limits.classMembers} learners. You see each learner's lessons done, best quiz scores and Lab tasks solved.`,
       steps: [
         `Open Classes, type a class name (up to ${limits.classNameMax} characters) and press Create.`,
         "Give your learners the class code. Press New code if the old one leaked; the old code stops working.",
-        "Open the class to see Learners, with lessons completed and best quiz scores.",
+        "Open the class to see Learners, with lessons completed, best quiz scores and Lab tasks solved.",
         "Press Remove to take a learner out, or Delete this class when the class is over.",
       ],
       links: [
