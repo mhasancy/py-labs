@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 const actions = vi.hoisted(() => ({ beginQuiz: vi.fn(), submitQuiz: vi.fn() }));
 vi.mock("../src/actions/quiz-submit", () => actions);
+vi.mock("../src/app/actions/guest-practice-quiz", () => ({ markGuestPractice: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/quizzes/python-foundations/basics/first-program" }));
 
 import { ReviewDueLink, dueLabel } from "../src/components/review-due-link";
