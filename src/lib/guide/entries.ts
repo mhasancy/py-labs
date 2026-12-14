@@ -622,6 +622,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         `Open Classes, type a class name (up to ${limits.classNameMax} characters) and press Create.`,
         "Give your learners the class code. Press New code if the old one leaked; the old code stops working.",
+        "Press Print join card to print the class code and the steps to join, for the board or the wall.",
         "Open the class to see Learners, with lessons completed, best quiz scores and Lab tasks solved.",
         "Under How the class is doing, see the lesson quizzes with the lowest average and how many learners finished each lesson.",
         "Press Download progress (CSV) to keep a copy of everyone's progress. It has names, never usernames.",
