@@ -97,14 +97,14 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
   const percent = summary.lessons ? Math.round((summary.completed / summary.lessons) * 100) : 0;
 
   const certificateState = !user
-    ? { tone: "neutral" as const, label: "Sign in to track", body: `Sign in to keep your progress, take the final exam and earn the certificate with ${passPercent}% or more.` }
+    ? { tone: "neutral" as const, label: "Sign in to track", body: `Sign in to keep your progress, take the final exam and earn a free certificate with ${passPercent}% or more. Anyone can check it with its code.` }
     : certificate && certificate.revoked === 0
       ? { tone: "good" as const, label: "Certificate earned", body: "Your certificate is issued. Anyone can check it with its verification code." }
       : certificate
         ? { tone: "bad" as const, label: "Certificate revoked", body: "This certificate was revoked. Contact support for a review." }
         : allLessonsDone
-          ? { tone: "primary" as const, label: "Ready for the final", body: `Every lesson is complete. Score ${passPercent}% or more on the final exam to earn the certificate.` }
-          : { tone: summary.completed > 0 ? ("warn" as const) : ("neutral" as const), label: summary.completed > 0 ? "In progress" : "Not started", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn the certificate.` };
+          ? { tone: "primary" as const, label: "Ready for the final", body: `Every lesson is complete. Score ${passPercent}% or more on the final exam to earn a free certificate anyone can check.` }
+          : { tone: summary.completed > 0 ? ("warn" as const) : ("neutral" as const), label: summary.completed > 0 ? "In progress" : "Not started", body: `Complete all ${summary.lessons} lessons, then score ${passPercent}% or more on the final exam to earn a free certificate anyone can check.` };
 
   const toneIndex = Math.max(0, COURSES.findIndex((item) => item.id === course.id)) + 1;
   // Where each module's lessons start in the course's continuous numbering.
