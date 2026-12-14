@@ -8,14 +8,14 @@ import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { pathForLesson, pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Award, NotebookPen, Snowflake, Trophy, Users } from "lucide-react";
+import { Award, Check, NotebookPen, Snowflake, Trophy, Users } from "lucide-react";
 import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
 import { COURSES, STATS, courseModules, getLesson, getModule, moduleForLesson } from "@/content";
 import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
-import { CERTIFICATES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
+import { CERTIFICATES_PATH, COURSES_PATH, LABS_PATH, QUIZZES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
 import { DailyGoalForm } from "@/components/daily-goal-form";
 import {
   BOARD_DEPTH,
@@ -31,7 +31,9 @@ import { currentSeason } from "@/lib/xp/seasons";
 import { reviewStats } from "@/db/queries/learning";
 import { linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { currentUser, signInPath } from "@/lib/session";
-import { assignmentsForLearner, type LearnerAssignment } from "@/db/queries/classes";
+import { assignmentsForLearner, userInAnyClass, type LearnerAssignment } from "@/db/queries/classes";
+import { userHasAnyFile } from "@/db/queries/files";
+import { firstWeekChecklist, isFirstWeek } from "@/lib/first-week";
 import { utcDay } from "@/lib/ai-budget";
 import { dailyChallengeFor } from "@/lib/daily-challenge-target";
 import { assignmentDone, formatDueDate, isOverdue } from "@/lib/class-assignment-status";
@@ -119,7 +121,10 @@ export default async function DashboardPage() {
   const season = currentSeason();
   const today = utcDay();
   const challenge = dailyChallengeFor(today);
-  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails, classWork] = await Promise.all([
+  const now = Date.now();
+  // The two extra reads for the first-week checklist run only inside the first 14 days.
+  const firstWeek = isFirstWeek(user.createdAt, now);
+  const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails, classWork, hasFile, inClass] = await Promise.all([
     progressSnapshot(user.id),
     boardStanding(user.id, { seasonId: season.id, courseId: null }),
     dailyGoalProgress(user.id, user.dailyGoal),
@@ -128,6 +133,8 @@ export default async function DashboardPage() {
     listSecurityQuestions(user.id),
     streakDetailsFor(user.id),
     assignmentsForLearner(user.id, today),
+    firstWeek ? userHasAnyFile(user.id) : false,
+    firstWeek ? userInAnyClass(user.id) : false,
   ]);
   const noRecoveryYet = !providers.includes("google") && !(PHONE_RECOVERY_ENABLED && user.phoneVerifiedAt) && securityQuestions.length < 2;
   const completedLessons = Object.values(progress.lessons).filter(
@@ -183,6 +190,22 @@ export default async function DashboardPage() {
     { label: "Practice completed", value: `${passedExercises}/${STATS.exercises}` },
     { label: "Quiz accuracy", value: `${quizAccuracy}%`, hint: "Best score for each quiz" },
   ];
+  const checklist = firstWeekChecklist({
+    createdAt: user.createdAt,
+    now,
+    progress,
+    reviewTotal: reviews.total,
+    hasFile,
+    inClass,
+    hrefs: {
+      lesson: nextLesson ? pathForLesson(nextLesson.id) : COURSES_PATH,
+      lab: LABS_PATH,
+      quiz: QUIZZES_PATH,
+      review: "/flashcards",
+      file: "/playground",
+      class: "/classes",
+    },
+  });
   const certificateReady = finalPassed && !nextLesson;
   const warmUp = chooseWarmUp({
     due: reviews.due,
@@ -297,6 +320,51 @@ export default async function DashboardPage() {
             />
           </div>
         </div>
+
+        {checklist ? (
+          <section aria-labelledby="dashboard-first-week" className="space-y-2" data-testid="dashboard-first-week">
+            <h2 id="dashboard-first-week" className="text-subtitle">
+              Your first week
+            </h2>
+            <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+              {checklist.map((item) => (
+                <li key={item.id}>
+                  <Link href={item.href} className="row-link flex items-center gap-3 py-3 hover:bg-muted" data-testid={`first-week-${item.id}`}>
+                    {item.done ? (
+                      <Check aria-hidden="true" className="size-4 shrink-0 text-success-text" />
+                    ) : (
+                      <span aria-hidden="true" className="size-4 shrink-0 rounded-full border border-border" />
+                    )}
+                    <span className={item.done ? "text-base text-muted-foreground" : "text-base"}>
+                      {item.label}
+                      <span className="sr-only">{item.done ? ", done" : ", not done yet"}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {challenge ? (
+          <section aria-labelledby="dashboard-challenge" className="space-y-2" data-testid="dashboard-challenge">
+            <h2 id="dashboard-challenge" className="text-subtitle">
+              Today’s challenge
+            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-column gap-y-2">
+              <p className="text-base text-muted-foreground" data-testid="text-daily-challenge">
+                {challenge.kindLabel}, {challenge.lessonTitle}
+              </p>
+              {progress.exercises[challenge.progressId]?.passed ? (
+                <span className="text-base font-semibold text-success-text">Done today</span>
+              ) : (
+                <ButtonLink href={challenge.href} variant="outline" className="shrink-0">
+                  <Pointer className="text-primary-text" /> Try today’s challenge
+                </ButtonLink>
+              )}
+            </div>
+          </section>
+        ) : null}
       </section>
 
       <section className="grid gap-x-column gap-y-group md:grid-cols-2 lg:grid-cols-3" aria-label="Today">
@@ -308,15 +376,6 @@ export default async function DashboardPage() {
                 <h2 className="text-subtitle">Today’s warm-up</h2>
                 <p className="text-base">{warmUpText(warmUp)}</p>
                 <p className="text-sm text-muted-foreground" data-testid="text-warm-up-streak">{streakLine(progress.streak)}</p>
-                {challenge ? (
-                  <p className="text-sm text-muted-foreground" data-testid="text-daily-challenge">
-                    Today’s Lab challenge:{" "}
-                    <Link href={challenge.href} className="text-link">
-                      {challenge.kindLabel}, {challenge.lessonTitle}
-                    </Link>
-                    {progress.exercises[challenge.progressId]?.passed ? " (done)" : ""}
-                  </p>
-                ) : null}
               </div>
               <ButtonLink href={warmUp.href} variant="outline" className="shrink-0">
                 <Pointer className="text-primary-text" /> {warmUpAction}
