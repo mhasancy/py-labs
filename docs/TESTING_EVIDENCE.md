@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-14 Production check after the V0 deploy
+
+Owner deployed `main` (PR 132 merged). Run from Windows 11 after the deploy.
+
+| Command | Result |
+| --- | --- |
+| `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground \| grep -c data-dgst` before the deploy | `1` (fault still live) |
+| Same command after the deploy | `0` |
+| `curl -s -o /dev/null -w "%{http_code}" https://pylabs.mahadi.net/playground` | `200` |
+
+Scope: one signed-out request. Browser rendering was not re-checked.
+
 ## 2026-12-14 Editor indent after mismatched quotes (local)
 
 Live before the fix (`/playground?fresh=1`, CodeMirror `newlineAndIndent` after the owner's program ending `else :`): 10 spaces with `print("Comes later')`, 4 spaces with matching quotes. Local, same branch as the V0 fix, Windows 11:
