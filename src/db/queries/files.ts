@@ -32,6 +32,12 @@ export async function listFiles(userId: number, options?: FileListOptions) {
     .all();
 }
 
+/** Whether the Files page would list anything for this user: one indexed read (`files_user_idx`), display only (primary, as the files domain keeps to primary helpers). */
+export async function userHasAnyFile(userId: number): Promise<boolean> {
+  const row = await rawGet<{ found: number }>(`SELECT 1 AS found FROM files WHERE user_id = ? LIMIT 1`, userId);
+  return Boolean(row);
+}
+
 export async function getFile(id: number) {
   return await (await getDb()).select().from(files).where(eq(files.id, id)).get();
 }

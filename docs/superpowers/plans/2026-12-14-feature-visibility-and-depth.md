@@ -248,14 +248,14 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 - Produces: `export async function userHasAnyFile(userId: number): Promise<boolean>` (files the Files page lists; reuse its WHERE conditions; `LIMIT 1`; uses `files_user_idx`) and `export async function userInAnyClass(userId: number): Promise<boolean>` (a `class_members` row or a `classes.teacher_id` row; `LIMIT 1`; uses `class_members_user_idx` and `classes_teacher_idx`). Both are display-only and use `rawReadGet`.
 - Labels, in this order: "Finish a lesson", "Pass a Lab task", "Take a lesson quiz", "Practise with flashcards or review", "Save a program to your Drive", "Join a class or start one". The Playground is left out on purpose: a Run sends no request, so the server cannot know.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `tests/first-week.test.ts`: `isFirstWeek(0, FIRST_WEEK_MS - 1)` is true and `isFirstWeek(0, FIRST_WEEK_MS)` is false; `firstWeekChecklist` returns `null` when `now - createdAt >= FIRST_WEEK_MS`; returns `null` when every item is done; with one completed lesson, item `lesson` is done and the rest are not; `review` is done when `reviewTotal > 0`; items keep the order above.
   - `tests/db/queries/first-week-reads.test.ts` (real migrated SQLite, as the other files in `tests/db/queries/`): a new user has no file and no class; after inserting a listed file row `userHasAnyFile` is true; after joining a class `userInAnyClass` is true; a teacher with a class and no membership is true.
-- [ ] **Step 2: Run** `pnpm test tests/first-week.test.ts tests/db/queries/first-week-reads.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement** the function and the two queries. Confirm `user.createdAt` is in milliseconds (`src/db/queries/users.ts`) before comparing.
-- [ ] **Step 4: Dashboard.** Only when `isFirstWeek(user.createdAt, Date.now())`, add `userHasAnyFile(user.id)` and `userInAnyClass(user.id)` to the existing `Promise.all`; otherwise pass `false` without reading. Render the checklist (when not null) as a `section` headed "Your first week" (`text-subtitle`) under the next-lesson block: each row a `row-link` with a check state and the label. Turn the daily challenge line into its own small section headed "Today's challenge" with the kind and lesson title, a `ButtonLink` "Try today's challenge", and "Done today" when passed; keep `data-testid="text-daily-challenge"` on the line.
-- [ ] **Step 5: Run** the two tests plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 6: Update** the `dashboard` guide entry (one step for "Your first week", one for "Today's challenge"). Commit `git commit -m "Show today's challenge as a card and a first-week checklist for new learners"`.
+- [x] **Step 2: Run** `pnpm test tests/first-week.test.ts tests/db/queries/first-week-reads.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement** the function and the two queries. Confirm `user.createdAt` is in milliseconds (`src/db/queries/users.ts`) before comparing.
+- [x] **Step 4: Dashboard.** Only when `isFirstWeek(user.createdAt, Date.now())`, add `userHasAnyFile(user.id)` and `userInAnyClass(user.id)` to the existing `Promise.all`; otherwise pass `false` without reading. Render the checklist (when not null) as a `section` headed "Your first week" (`text-subtitle`) under the next-lesson block: each row a `row-link` with a check state and the label. Turn the daily challenge line into its own small section headed "Today's challenge" with the kind and lesson title, a `ButtonLink` "Try today's challenge", and "Done today" when passed; keep `data-testid="text-daily-challenge"` on the line.
+- [x] **Step 5: Run** the two tests plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 6: Update** the `dashboard` guide entry (one step for "Your first week", one for "Today's challenge"). Commit `git commit -m "Show today's challenge as a card and a first-week checklist for new learners"`.
 
 ### Task V8: Pages say what they can do (report 5.9)
 

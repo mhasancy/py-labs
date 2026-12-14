@@ -530,6 +530,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open Dashboard from your profile menu.",
         "Press Continue learning to go back to your next lesson.",
+        "In your first two weeks, read Your first week: six first steps, ticked as you do them.",
+        "Press Try today's challenge for the Lab task everyone shares today.",
         "Check Due for review and Weak areas to see what to practise.",
         "Look at the activity heatmap and your recent quiz attempts.",
       ],

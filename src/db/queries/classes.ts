@@ -617,3 +617,12 @@ export async function classBoard(userId: number, classId: number, seasonId: stri
   );
 }
 
+/** Whether this user is in a class or teaches one: two indexed existence reads, display only. */
+export async function userInAnyClass(userId: number): Promise<boolean> {
+  const row = await rawGet(
+    `SELECT (EXISTS (SELECT 1 FROM class_members WHERE user_id = ?) OR EXISTS (SELECT 1 FROM classes WHERE teacher_id = ?)) AS found`,
+    userId,
+    userId,
+  ) as { found: number } | undefined;
+  return Boolean(row?.found);
+}
