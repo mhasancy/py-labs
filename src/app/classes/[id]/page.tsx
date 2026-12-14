@@ -111,6 +111,10 @@ function MemberRow({ member, classId }: { member: RosterMember; classId: number 
       <p className="text-sm text-muted-foreground" data-testid={`text-member-lessons-${member.id}`}>
         {lessons} of {LESSONS.length} lessons completed
       </p>
+      <p className="text-sm text-muted-foreground" data-testid={`text-member-lab-${member.id}`}>
+        {member.lab.solved} Lab {member.lab.solved === 1 ? "task" : "tasks"} solved
+        {member.lab.revealed ? `, ${member.lab.revealed} with the answer shown` : ""}
+      </p>
       {quizzes.length ? (
         <details>
           <summary className="cursor-pointer text-sm font-medium">
