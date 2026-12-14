@@ -96,6 +96,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Open the PyLabs Home page.",
         "Try the demos: run a line, fix a bug, put lines in order.",
         "Press a course to start lesson one, or open the playground.",
+        "Teachers: press I teach a class to see how classes work.",
+        "Scroll to What an ID gets you to see what a free ID adds, including flashcards, review and AI hints.",
       ],
       links: [{ href: "/", label: "Home" }],
       routes: ["/"],
@@ -157,7 +159,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "The header has the main sections, a search box and a More menu. Your profile menu holds your own pages. The footer links to everything else.",
       steps: [
         "Use the header links for Courses, Labs, Quizzes and Playground.",
-        "Open More for the reference, cheat sheets, review, flashcards, leaderboard, classes and this guide.",
+        "Open More for the reference, cheat sheets, review, flashcards, leaderboard, classes, projects and this guide.",
         "When signed in, open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
         "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
         "Press Continue in the header to go back to the last lesson you opened in this browser.",

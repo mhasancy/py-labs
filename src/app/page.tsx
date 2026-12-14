@@ -204,6 +204,9 @@ export default async function HomePage() {
                   <ButtonLink href="/playground" size="lg" variant="inverse-outline">
                     <Terminal aria-hidden="true" /> Open playground
                   </ButtonLink>
+                  <Link href="/teachers" className="font-bold underline underline-offset-4" data-testid="link-home-teachers">
+                    I teach a class
+                  </Link>
                 </div>
               </div>
             </section>

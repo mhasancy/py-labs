@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-14 Phase C owner surfaces (local, plan V9 and V10)
+
+Run on `claude/owner-surfaces` (stacked on `claude/findability`) on Windows 11, before deploy. Owner answers R1, R2 and R5 were recorded in the plan the same day.
+
+| Command | Result |
+| --- | --- |
+| `tests/home-showcase.test.tsx` before the Home change | 3 tests fail, as expected |
+| `pnpm test` on `home-showcase`, `home-page`, `more-nav`, `guide-coverage`, `whats-new`, `guide-page`, `theme-tokens`, `ui-rules`, `page-smoke` | 9 files, 156 tests pass |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Pass |
+
+Not run (owner rule): the full suite, e2e, a11y, visual, `pnpm audit:ui`. Not checked in a browser: the Home link and ID list, and the More menu item.
+
 ## 2026-12-14 Phase B findability (local, plan V1 to V8)
 
 Run on `claude/findability` (from `main` after PR 132) on Windows 11, before deploy.
