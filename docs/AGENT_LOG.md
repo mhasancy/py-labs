@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: AI hints in production (plan T17)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/ai-hints-production`, stacked on `claude/exam-skills-module` (PR 129).
+- **Goal:** The owner approved Phase 5 on 2026-12-14 ("phase 5 okay"); switch AI hints on in production.
+- **Task list:**
+  - [x] `AI_HINTS_ENABLED` is `"true"` in the production vars of `wrangler.jsonc` (staging already was). Model, daily neuron cap and per-learner daily limit are unchanged.
+  - [x] Guide tip on "Hints when you are stuck" says AI hints are on for signed-in learners, with no typed number.
+  - [x] Privacy page text "Cloudflare Workers AI (when AI hints are on)" still matches; unchanged.
+  - [x] Tick the plan's Phase 0 and T17 boxes.
+- **Files changed:** `wrangler.jsonc`, `src/lib/guide/entries.ts`, the feature showcase plan.
+- **Rationale:** The feature, budget guard and cache already shipped behind the flag; only the production switch was waiting on the owner.
+- **Risks:** Workers AI neuron use in production is now real; the server cap (`AI_DAILY_NEURON_CAP` 7000) bounds it and falls back to written hints when spent. AI text can be wrong.
+- **Rollback:** Set `AI_HINTS_ENABLED` back to `"false"` in `wrangler.jsonc` and redeploy.
+- **Evidence:** Scoped Vitest (guide coverage and AI hint tests, 8 files) passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual.
+
 ## 2026-12-14: Exam skills module (plan T15)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/exam-skills-module`, stacked on `claude/practice-and-content` (PR 128).
