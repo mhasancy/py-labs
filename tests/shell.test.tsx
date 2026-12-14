@@ -48,7 +48,7 @@ describe("navigation items", () => {
       ["Quizzes", "/quizzes"],
       ["Playground", "/playground"],
     ]);
-    expect(MORE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Review", "Flashcards", "Leaderboard", "Classes"]);
+    expect(MORE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Review", "Flashcards", "Leaderboard", "Classes", "Projects"]);
     expect(PROFILE_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Dashboard", "/dashboard"],
       ["XP and level", "/xp"],
@@ -202,7 +202,7 @@ describe("course catalog", () => {
     ]);
     const [foundations, practical, depth] = catalog;
     expect(foundations.href).toBe(courseHref("python-foundations-v1"));
-    expect(catalog.map((summary) => summary.modules.length)).toEqual([7, 6, 6]);
+    expect(catalog.map((summary) => summary.modules.length)).toEqual([7, 6, 7]);
     expect(catalog.reduce((total, summary) => total + summary.modules.length, 0)).toBe(MODULES.length);
     expect(foundations.completed).toBe(0);
     expect(foundations.prerequisite).toBeUndefined();

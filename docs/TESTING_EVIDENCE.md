@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-14 Phase E data structures and algorithms (local, plan V14)
+
+Run on `claude/dsa-module` (stacked on `claude/guest-quiz-practice`) on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` after each lesson | Pass; final: 20 modules, 71 lessons, 852 quiz questions, 508 Lab tasks |
+| `node script/validate-lessons.mjs`, `validate-quiz.mjs`, `validate-labs.mjs`, `validate-cheatsheets.mjs` | Pass on CPython: 71 lessons meet the budget, 658 quiz programs run, 508 Lab tasks run, 259 cheat sheet rows run |
+| `pnpm test` on `shell`, `lesson-budget`, `content-pipeline`, `cheatsheet-validator`, `lesson-cheat-sheet`, `reference-links`, `practice-content`, `certificate-modules`, `guide-coverage`, `whats-new` | Pass after three count fixes: `shell` pinned 6 In Depth modules and the old More menu, `lesson-budget` read the renamed `m18.json` and pinned 15 lessons |
+
+Not run (owner rule): the full suite, e2e, a11y, visual, `pnpm audit:ui`. Not checked in a browser: the new lesson pages.
+
 ## 2026-12-14 Phase D guest quiz practice (local, plan V12)
 
 Run on `claude/guest-quiz-practice` (stacked on `claude/owner-surfaces`) on Windows 11, before deploy. Owner answer R3 (lesson quizzes only) was recorded in the plan the same day.

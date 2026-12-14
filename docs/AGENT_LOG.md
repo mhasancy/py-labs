@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Phase E data structures and algorithms lessons (plan V14)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/dsa-module` (stacked on `claude/guest-quiz-practice`, PR 135).
+- **Goal:** Write the approved Data structures and algorithms module (owner approved D1 to D4): six lessons with a quiz of 12 and a Lab of 8 each, a cheat sheet, module Labs and further reading.
+- **Task list:**
+  - [x] Lessons `big-o-plain-words`, `binary-search`, `insertion-sort`, `merge-sort`, `stacks`, `queues`
+  - [x] Module `data-structures-algorithms` in `content/m20.json` (`inCertificate: false`), course plan entries
+  - [x] Cheat sheet, three module Labs, further reading ids
+  - [x] `content/m18.json` renamed to `m21.json` so the new module sorts before the projects module
+  - [ ] V15, V16, V13 and the R6 link task: each starts with a content plan for owner approval
+- **Files changed:** `content/m20.json`, `content/m21.json` (renamed from `m18.json`), `content/course-plan.json`, `content/lessons/*` and `content/quizzes/*` for the six lessons, `content/cheatsheets.json`, `content/coding-practice.json`, `content/related-references.json`, regenerated `src/content/*`, `public/llms.txt` counts, What's new, and three tests that pin counts (`shell`, `lesson-budget`).
+- **Rationale:** Every code answer, expected output and trace row was produced by running real Python, and the validators were run on CPython after each lesson. Big-O is taught by counting steps, never by a clock. The module stays out of the final exam pool for a season, as approved. The `shell` test also needed the Projects menu item from V10, which that phase had missed.
+- **Risks:** Lesson wording has not had an owner read-through. Nothing was checked in a browser. The new module changes Python in Depth from 6 to 7 modules and the lesson count from 15 to 21.
+- **Rollback:** Revert the branch commits; the module is data only.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-14 Phase E data structures and algorithms".
+
 ## 2026-12-14: Data structures and algorithms content plan (plan V14, step 1)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/guest-quiz-practice` (PR 135).

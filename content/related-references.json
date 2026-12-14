@@ -326,6 +326,13 @@
       "builtin-min",
       "string-isdigit",
       "builtin-range"
+    ],
+    "data-structures-algorithms": [
+      "list-append",
+      "list-pop",
+      "builtin-len",
+      "builtin-sorted",
+      "list-sort"
     ]
   }
 }
