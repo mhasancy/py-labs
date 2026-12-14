@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-14 Phase D guest quiz practice (local, plan V12)
+
+Run on `claude/guest-quiz-practice` (stacked on `claude/owner-surfaces`) on Windows 11, before deploy. Owner answer R3 (lesson quizzes only) was recorded in the plan the same day.
+
+| Command | Result |
+| --- | --- |
+| `tests/guest-practice-quiz.test.ts` before the action existed | Failed (no module), as expected |
+| `pnpm test` on `guest-practice-quiz`, `guest-practice-runner`, `flashcard-links`, `quiz-feedback`, `quiz-question-map`, `review-due-link`, `quiz-economy`, `ui-rules`, `feedback-fixes`, `guide-coverage`, `whats-new`, `guide-plain-words`, `page-smoke` | 13 files, 193 tests pass after the fixes below |
+| First run of those files | `feedback-fixes` failed twice: it sniffed the old `if (!signedIn) {` guard (test updated), and it found the Projects More link reused the `courses` icon, a V10 defect (fixed on `claude/owner-surfaces`, commit 9ecdcd4, then merged here) |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Pass |
+
+Not run (owner rule): the full suite, e2e, a11y, visual, `pnpm audit:ui`, `pnpm test:security` as a whole (only the new file was run; it is added to that list). Not checked in a browser: the guest practice flow.
+
 ## 2026-12-14 Phase C owner surfaces (local, plan V9 and V10)
 
 Run on `claude/owner-surfaces` (stacked on `claude/findability`) on Windows 11, before deploy. Owner answers R1, R2 and R5 were recorded in the plan the same day.
