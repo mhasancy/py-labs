@@ -87,7 +87,14 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
     [decks],
   );
   const isClient = useIsClient();
-  const [deckId, setDeckId] = useState(() => (decks.some((deck) => deck.id === initialDeckId) ? initialDeckId! : ALL_DECKS));
+  const [deckId, setDeckId] = useState(() =>
+    initialDeckId === ALL_DECKS || !decks.length
+      ? ALL_DECKS
+      : decks.some((deck) => deck.id === initialDeckId)
+        ? initialDeckId!
+        // An absent or unknown id opens the first deck; "All modules" stays in the menu (plan V6).
+        : decks[0].id,
+  );
   const [cardIndex, setCardIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [backs, setBacks] = useState<Record<string, CardBack>>({});

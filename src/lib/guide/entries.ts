@@ -322,9 +322,9 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-practice",
       title: "Flashcards",
       who: "anyone",
-      what: "Quick cards to remember Python words and ideas. Mark each card as known or still learning.",
+      what: "Quick cards to remember Python words and ideas. Mark each card as known or still learning. Cards you can answer in your head only: puzzles that need dragging or pairing stay in the quizzes.",
       steps: [
-        "Open Flashcards and choose a deck, or All modules.",
+        "Open Flashcards. The first deck opens first; choose another deck, or All modules, from the deck menu.",
         "Read the front, then flip the card.",
         "Mark it Know it or Still learning. Sign in to have Still learning cards come back in your review.",
         "Choose the Python words deck to learn words from the lessons, such as built-in functions: the word is on the front and what it does is on the back. These cards do not go to your review.",
