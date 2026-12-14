@@ -48,11 +48,11 @@
 |---|---|---|
 | Q1 | Yes: two sign-up benefit items and a footer link, text only, no restyle | 2026-12-14 |
 | Q2 | Yes: a short factual "Moving from Trinket" section on /teachers | 2026-12-14 |
-| Q3 | pending | - |
+| Q3 | Yes: AI hints in production, after the owner reviews 20 staging hints (T17 step 1) | 2026-12-14 |
 | Q4 | Yes: an embed other websites may frame; read-only, because the runner cannot be framed by outside sites | 2026-12-14 |
 | Q5 | Yes: an opt-in gallery that only the administrator approves, titles only, no names | 2026-12-14 |
 | Q6 | Yes: optional class board, off by default | 2026-12-14 |
-| Q7 | pending | - |
+| Q7 | Yes: an exam skills module; content plan in `docs/superpowers/plans/2026-12-14-exam-skills-module-content-plan.md` waits for the owner's yes | 2026-12-14 |
 | Q8 | Yes: one private teacher comment per shared file, seen only by that teacher and learner | 2026-12-14 |
 | Q9 | pending | - |
 
@@ -389,9 +389,9 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 **Interfaces:**
 - Produces: `dailyChallengeId(dateUtc: string, taskIds: readonly string[]): string`. It hashes `dateUtc` (FNV-1a 32-bit over the UTF-8 bytes) to an index into `taskIds` sorted ascending. The server passes only lesson Lab tasks of kinds `write`, `complete`, `fix` and `predict` (names from `LAB_TASK_KINDS` in `src/lib/lab-tasks.ts`).
 
-- [ ] **Step 1: Write the failing tests:** the same date gives the same id; ids come only from the input; over 60 consecutive dates at least 40 distinct ids appear for a 420-task input; input order does not change the result.
-- [ ] **Step 2: Run** (expected FAIL). **Step 3: Implement.** No database, no XP, no new activity record.
-- [ ] **Step 4: Run** (expected PASS). **Step 5: Commit** "Add a daily Lab challenge".
+- [x] **Step 1: Write the failing tests:** the same date gives the same id; ids come only from the input; over 60 consecutive dates at least 40 distinct ids appear for a 420-task input; input order does not change the result.
+- [x] **Step 2: Run** (expected FAIL). **Step 3: Implement.** No database, no XP, no new activity record.
+- [x] **Step 4: Run** (expected PASS). **Step 5: Commit** "Add a daily Lab challenge".
 
 ### Task T14: "Python words" flashcard deck
 
@@ -404,9 +404,9 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 **Interfaces:**
 - Produces: `glossaryCards(lessons): { id: string; front: string; back: string }[]` in `src/lib/glossary-cards.ts`, de-duplicated by term (case-insensitive), sorted by first lesson order, ids `word:<term>`.
 
-- [ ] **Step 1: Write the failing tests:** duplicates collapse to one card; every card has a non-empty front and back; ids start with `word:`; "Still learning" on a word card does not call the review writer (review stays for quiz questions).
-- [ ] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** (expected PASS).
-- [ ] **Step 5: Commit** "Add a Python words flashcard deck from the lesson glossaries".
+- [x] **Step 1: Write the failing tests:** duplicates collapse to one card; every card has a non-empty front and back; ids start with `word:`; "Still learning" on a word card does not call the review writer (review stays for quiz questions).
+- [x] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** (expected PASS).
+- [x] **Step 5: Commit** "Add a Python words flashcard deck from the lesson glossaries".
 
 ### Task T15: Exam skills module (needs Q7; content task)
 
@@ -427,9 +427,9 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 
 **Files:** read only, plus a short findings note `docs/superpowers/specs/2026-12-numpy-matplotlib-spike.md`.
 
-- [ ] **Step 1:** Read `runner/pyodide-manifest.json`, `runner/public/runtime.mjs` and `docs/IMPLEMENTATION_RUNNER.md`. Answer: are the NumPy and Matplotlib wheels self-hosted with verified hashes; can the runner load them from its own origin with no new egress; what is the download size; how would a Matplotlib figure reach the page (PNG bytes through the existing bounded output channel, like turtle's marked JSON line).
-- [ ] **Step 2:** Write the note with a yes or no recommendation and the security review items. No code change in this task.
-- [ ] **Step 3: Commit** the note.
+- [x] **Step 1:** Read `runner/pyodide-manifest.json`, `runner/public/runtime.mjs` and `docs/IMPLEMENTATION_RUNNER.md`. Answer: are the NumPy and Matplotlib wheels self-hosted with verified hashes; can the runner load them from its own origin with no new egress; what is the download size; how would a Matplotlib figure reach the page (PNG bytes through the existing bounded output channel, like turtle's marked JSON line).
+- [x] **Step 2:** Write the note with a yes or no recommendation and the security review items. No code change in this task.
+- [x] **Step 3: Commit** the note.
 
 ---
 
