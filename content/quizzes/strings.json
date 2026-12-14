@@ -178,6 +178,89 @@
       "explain": "* repeats, a -1 step reverses, the space counts as a character, and uppercase letters sort before lowercase ones.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why does word[0] = 'J' fail when word is a string?",
+      "options": [
+        "Strings cannot be changed in place",
+        "Index 0 does not exist",
+        "J is not a letter",
+        "The string is too short"
+      ],
+      "answer": 0,
+      "explain": "Build a new string instead, for example with a slice and +.",
+      "id": "strings-q24"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: 'a' * 3 gives 'aaa'.",
+      "answer": true,
+      "explain": "* repeats a string.",
+      "id": "strings-q25"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>s = \"banana\"\nprint(s[1:4])</pre>",
+      "options": [
+        "ban",
+        "nan",
+        "bana",
+        "ana"
+      ],
+      "answer": 3,
+      "explain": "Positions 1, 2 and 3 are a, n and a.",
+      "id": "strings-q26"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with TypeError: 'str' object does not support item assignment. Which line is the bug?<pre>word = \"cat\"\nn = len(word)\nword[0] = \"b\"\nprint(word)</pre>",
+      "options": [
+        "word = \"cat\"",
+        "n = len(word)",
+        "word[0] = \"b\"",
+        "print(word)"
+      ],
+      "answer": 2,
+      "explain": "Strings are immutable. Write word = 'b' + word[1:].",
+      "id": "strings-q27"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with an index so the program prints n.",
+      "code": "word = \"Python\"\nprint(word[____])",
+      "answer": [
+        "-1",
+        "5"
+      ],
+      "explain": "The last character is at index -1, or 5 here.",
+      "output": "n",
+      "id": "strings-q28"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about strings are true? Choose all that apply.",
+      "options": [
+        "Indexes start at 0",
+        "s[-1] is the last character",
+        "s[0] = 'x' changes the first character",
+        "'ab' + 'c' joins them",
+        "s[::-1] reverses the string"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explain": "A string cannot be changed in place.",
+      "id": "strings-q29"
     }
   ]
 }

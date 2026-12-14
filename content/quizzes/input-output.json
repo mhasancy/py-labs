@@ -176,6 +176,88 @@
       "explain": ".2f rounds to two places, a comma adds separators, % multiplies by 100, and >3 right-aligns the number in three characters.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does :.1f do in f\"{x:.1f}\"?",
+      "options": [
+        "Shows x with one decimal place",
+        "Shows x one time",
+        "Rounds x to a whole number",
+        "Adds one to x"
+      ],
+      "answer": 0,
+      "explain": "The number after the dot sets how many decimals are shown.",
+      "id": "input-output-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: input() always returns a string.",
+      "answer": true,
+      "explain": "Even if the user types digits, you must convert with int() or float().",
+      "id": "input-output-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>name = \"Ana\"\nprint(f\"Hi {name}!\")</pre>",
+      "options": [
+        "Hi name!",
+        "Hi {name}!",
+        "Hi Ana !",
+        "Hi Ana!"
+      ],
+      "answer": 3,
+      "explain": "The braces are replaced by the value of name.",
+      "id": "input-output-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with TypeError. Which line is the bug?<pre>age = \"12\"\nnext_age = age + 1\nprint(next_age)</pre>",
+      "options": [
+        "next_age = age + 1",
+        "age = \"12\"",
+        "print(next_age)",
+        "None of them"
+      ],
+      "answer": 0,
+      "explain": "age is text. Convert it with int(age) before adding.",
+      "id": "input-output-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 3.14.",
+      "code": "pi = 3.14159\nprint(f\"{pi:.____f}\")",
+      "answer": [
+        "2"
+      ],
+      "explain": "Two decimal places.",
+      "output": "3.14",
+      "id": "input-output-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about f-strings are true? Choose all that apply.",
+      "options": [
+        "They start with an f before the opening quote",
+        "Braces hold the values or expressions",
+        "{x:.2f} shows two decimals",
+        "You must call str() on numbers first",
+        "They can hold an expression such as {a + b}"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "An f-string does the conversion for you.",
+      "id": "input-output-q26"
     }
   ]
 }
