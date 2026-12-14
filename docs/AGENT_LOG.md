@@ -23,6 +23,27 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Phase B findability (plan V1 to V8)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/findability`.
+- **Goal:** Execute Phase B of `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md` so each feature can be found by the people it is for.
+- **Task list:**
+  - [x] V0 closed: PR 132 merged, deployed, live `data-dgst` count 0.
+  - [x] V1 search finds parts of PyLabs
+  - [ ] V2 "How this works" links
+  - [ ] V3 plain-words guide and "What's new"
+  - [ ] V4 guest explainers on Review and Files
+  - [ ] V6 flashcard defaults and card kinds (before V5)
+  - [ ] V5 flashcards linked where learning happens
+  - [ ] V7 dashboard challenge card and first-week checklist
+  - [ ] V8 page copy
+  - [ ] Phase B close: typecheck, lint, PR
+- **Files changed:** (filled per task)
+- **Rationale:** Follows the plan. V1 ruling: a title match replaces the "what" match in the score (plan said add both), so "share" finds "Share a program with a link" before "Share with a class", as the plan's own test requires. The V1 test uses literal limits because `src/lib/guide/limits.ts` imports `server-only`.
+- **Risks:** Feature hits show for any query that matches a guide title or sentence, so some searches gain a short extra list above lessons.
+- **Rollback:** Revert the phase's PR; no migration or data change.
+- **Evidence:** see TESTING_EVIDENCE.md, 2026-12-14 Phase B (added at phase close).
+
 ## 2026-12-14: Editor indent trapped by a string with mismatched quotes
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/fix-guest-playground-prerender` (same deploy as V0).
