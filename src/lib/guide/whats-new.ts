@@ -9,6 +9,7 @@
 export type WhatsNewItem = { date: string; entryId: string; text: string };
 
 export const WHATS_NEW: readonly WhatsNewItem[] = [
+  { date: "2026-12-14", entryId: "courses", text: "A new Data structures and algorithms module in Python in Depth: Big-O in plain words, binary search, two sorts, stacks and queues." },
   { date: "2026-12-14", entryId: "lesson-quizzes", text: "Without an ID you can practise a lesson quiz: it is marked, but nothing is saved." },
   { date: "2026-12-14", entryId: "projects", text: "Projects is now in the More menu, and Home points teachers to how classes work." },
   { date: "2026-12-14", entryId: "teach-class", text: "A page for teachers, and class tools: set work with due dates, see Lab practice, download progress, print a join card." },
@@ -16,5 +17,4 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
   { date: "2026-12-14", entryId: "share-link", text: "Share a program in one step, embed it on another web page, or offer it to the gallery." },
   { date: "2026-12-14", entryId: "lab", text: "A daily Lab challenge, the same for everyone." },
   { date: "2026-12-14", entryId: "flashcards", text: "A Python words deck for quick revision." },
-  { date: "2026-12-14", entryId: "courses", text: "A new Exam Skills module: standard algorithms, validation, test data, 2D lists and pseudocode." },
 ];

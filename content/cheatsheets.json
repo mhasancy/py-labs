@@ -1476,6 +1476,83 @@
           ]
         }
       ]
+    },
+    {
+      "moduleId": "data-structures-algorithms",
+      "title": "Data structures and algorithms, cheat sheet",
+      "intro": "Counting steps, searching, sorting, stacks and queues, in plain Python.",
+      "sections": [
+        {
+          "heading": "Counting steps",
+          "rows": [
+            {
+              "code": "for x in items:\n    steps = steps + 1",
+              "note": "One loop over n items takes about n steps.",
+              "fragment": true
+            },
+            {
+              "code": "for a in items:\n    for b in items:\n        steps = steps + 1",
+              "note": "A loop inside a loop takes about n times n steps.",
+              "fragment": true
+            },
+            {
+              "code": "while n > 1:\n    n = n // 2\n    steps = steps + 1",
+              "note": "Halving each time takes only about log n steps.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Searching",
+          "rows": [
+            {
+              "code": "for i in range(len(items)):\n    if items[i] == target:\n        return i",
+              "note": "Linear search: look at each item in turn.",
+              "fragment": true
+            },
+            {
+              "code": "mid = (low + high) // 2",
+              "note": "Binary search: look at the middle of a sorted list, then discard half.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Sorting",
+          "rows": [
+            {
+              "code": "key = items[i]\nj = i - 1\nwhile j >= 0 and items[j] > key:\n    items[j + 1] = items[j]\n    j = j - 1\nitems[j + 1] = key",
+              "note": "Insertion sort: slide bigger items right, drop the key in the gap.",
+              "fragment": true
+            },
+            {
+              "code": "merged = []\nwhile left and right:\n    if left[0] <= right[0]:\n        merged.append(left.pop(0))\n    else:\n        merged.append(right.pop(0))",
+              "note": "Merge sort joins two sorted halves by comparing their fronts.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Stacks and queues",
+          "rows": [
+            {
+              "code": "stack = []\nstack.append(x)\nstack.pop()",
+              "note": "Stack: last in, first out.",
+              "fragment": true
+            },
+            {
+              "code": "from collections import deque\nline = deque()\nline.append(x)\nline.popleft()",
+              "note": "Queue: first in, first out. popleft is quick; list.pop(0) is not.",
+              "fragment": true
+            },
+            {
+              "code": "while line:\n    item = line.popleft()",
+              "note": "Check the collection is not empty before taking from it.",
+              "fragment": true
+            }
+          ]
+        }
+      ]
     }
   ]
 }
