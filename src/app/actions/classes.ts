@@ -17,7 +17,13 @@ import {
   MAX_CLASS_NOTE_SHARES,
   shareNoteWithClass,
   unshareFromClass,
+  addClassAssignment,
+  removeClassAssignment,
+  isAssignmentKind,
+  ASSIGNMENT_NOTE_MAX,
+  MAX_CLASS_ASSIGNMENTS,
 } from "@/db/queries/classes";
+import { assignmentTarget } from "@/lib/class-assignment-targets";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { currentUser } from "@/lib/session";
 
@@ -171,4 +177,57 @@ export async function removeClassShareAction(form: FormData): Promise<void> {
   await unshareFromClass(kind, user.id, itemId, id);
   revalidatePath(`/classes/${id}`);
   revalidatePath(kind === "file" ? "/files" : "/notes");
+}
+
+/** A due date from a date field: YYYY-MM-DD for a real calendar day, null when empty, undefined when malformed. */
+function dueDate(value: FormDataEntryValue | null): string | null | undefined {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return undefined;
+  const parsed = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === text ? text : undefined;
+}
+
+/**
+ * Sets an assignment for one of the signed-in teacher's classes (migration
+ * 0047): a lesson, lesson quiz, module exam, course final or lesson Lab, with
+ * an optional note and due date. The target must be in a released course.
+ */
+export async function addClassAssignmentAction(_previous: ClassFormState | null, form: FormData): Promise<ClassFormState> {
+  const user = await currentUser();
+  if (!user) return { ok: false, message: SIGN_IN };
+  const id = classId(form.get("classId"));
+  const kind = form.get("kind");
+  const targetId = String(form.get("targetId") ?? "").trim();
+  if (!id || !isAssignmentKind(kind) || !targetId || targetId.length > 120 || !assignmentTarget(kind, targetId)) {
+    return { ok: false, message: "Choose what to set from the list." };
+  }
+  const note = String(form.get("note") ?? "").trim();
+  if (note.length > ASSIGNMENT_NOTE_MAX) return { ok: false, message: `Keep the note to ${ASSIGNMENT_NOTE_MAX} characters.` };
+  const dueOn = dueDate(form.get("dueOn"));
+  if (dueOn === undefined) return { ok: false, message: "Pick a due date from the calendar, or leave it empty." };
+  if (!await enforceRateLimit("classes", String(user.id))) return { ok: false, message: BUSY };
+  try {
+    const result = await addClassAssignment(user.id, id, { kind, targetId, note: note || null, dueOn });
+    if (!result.ok) {
+      if (result.reason === "duplicate") return { ok: false, message: "That is already set for this class." };
+      if (result.reason === "full") return { ok: false, message: `A class can have up to ${MAX_CLASS_ASSIGNMENTS} assignments. Remove one first.` };
+      return { ok: false, message: "Only the class teacher can set work." };
+    }
+    revalidatePath(`/classes/${id}`);
+    return { ok: true, message: "Assignment set." };
+  } catch {
+    console.warn(JSON.stringify({ event: "class_assignment_add_failed" }));
+    return { ok: false, message: FAILED };
+  }
+}
+
+/** Removes an assignment from one of the signed-in teacher's classes. */
+export async function removeClassAssignmentAction(form: FormData): Promise<void> {
+  const user = await currentUser();
+  const id = classId(form.get("classId"));
+  const assignmentId = classId(form.get("assignmentId"));
+  if (!user || !id || !assignmentId || !await enforceRateLimit("classes", String(user.id))) return;
+  await removeClassAssignment(user.id, id, assignmentId);
+  revalidatePath(`/classes/${id}`);
 }

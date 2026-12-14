@@ -1630,6 +1630,16 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/classes.ts
+  name: addClassAssignmentAction
+  arguments: '(previousState,FormData: classId,kind,targetId,note?,dueOn?)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
+  name: removeClassAssignmentAction
+  arguments: '(FormData: classId,assignmentId)'
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/classes.ts
   name: deleteClassAction
   arguments: '(FormData: classId)'
   transport: Next.js Server Action; no stable REST URL

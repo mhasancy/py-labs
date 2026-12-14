@@ -20,6 +20,8 @@ const LIMITS: GuideLimits = {
   classNameMax: 80,
   classFileShares: 200,
   classNoteShares: 200,
+  classAssignments: 100,
+  assignmentNoteMax: 280,
 };
 
 describe("/guide (R6)", () => {

@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Class assignments with due dates (plan T8, Phase 2)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/class-assignments`, stacked on `claude/showcase-classes-sharing` (PR 125).
+- **Goal:** The owner said to start Phase 2 of the feature showcase plan; T8 is its first task and needs no owner answer.
+- **Task list:**
+  - [x] Migration 0047 `class_assignments` and its rollback note.
+  - [x] Queries in `src/db/queries/classes.ts`: add (one conditional INSERT, 100 per class), remove, list for teacher or member, due work for a learner, solved Lab tasks for the teacher (IN lists of at most 90).
+  - [x] Pure `src/lib/class-assignment-status.ts` and server-only `src/lib/class-assignment-targets.ts` (titles, links, form options, the progress a page must read).
+  - [x] Actions `addClassAssignmentAction` and `removeClassAssignmentAction` (session, validation against released curriculum, `classes` rate limit).
+  - [x] Class page "Work set for the class": teacher form and "Done by N of M"; learner Done or To do from one `progressFor` read. Dashboard "From your classes" from the snapshot it already reads, plus one indexed join.
+  - [x] Guide entry `class-assignments`, a learner step in `join-class`, limits through `src/lib/guide/limits.ts`; OpenAPI catalog, API reference, architecture and migration docs.
+  - [x] Tests, typecheck, lint, docs validation.
+- **Files changed:** `migrations/0047_class_assignments.sql`, `migrations/rollback/0047_class_assignments.sql`, `src/db/queries/classes.ts`, `src/app/actions/classes.ts`, `src/lib/class-assignment-status.ts`, `src/lib/class-assignment-targets.ts`, `src/components/class-assignment-form.tsx`, `src/app/classes/[id]/page.tsx`, `src/app/dashboard/page.tsx`, `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, tests (`class-assignment-status`, `integration/class-assignments`, `class-assignments-page`, `class-join-card`, guide fixtures).
+- **Rationale:** No per-learner rows: done state comes from progress the learner already has, so nothing can drift and erasure needs no new cascade. Exams count as done at the certificate pass mark. The form gets plain option lists so no curriculum reaches the client bundle. Rejected: storing completions, and a second progress read on the Dashboard.
+- **Risks:** Every Dashboard visit now runs one more indexed read (classes joined with assignments). The teacher's target lists are long selects. Lesson aliases are not folded for the teacher's count (roster ids as stored). Windows Python wrote CRLF into working files during this session; they were normalized to LF before commit (git stores LF through `.gitattributes`).
+- **Rollback:** Revert the commit; leave table 0047 in place (expand only).
+- **Evidence:** Scoped Vitest files (13 files, 172 tests), `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm docs:validate` passed locally on 2026-12-14. Not run: full `pnpm test`, `pnpm test:integration` as a whole, e2e, a11y, visual, `pnpm audit:ui` on `/classes/[id]` and `/dashboard`, and the migration on a D1 copy.
+
 ## 2026-12-14: Owner answers Q1 and Q2 (T3 and the Trinket section)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/showcase-classes-sharing` (PR 125).
