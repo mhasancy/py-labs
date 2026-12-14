@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Data structures and algorithms content plan (plan V14, step 1)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/guest-quiz-practice` (PR 135).
+- **Goal:** Write the content plan for the first new module (owner answer R7) and wait for the owner's approval before any lesson content.
+- **Task list:**
+  - [x] Content plan `2026-12-14-data-structures-algorithms-module-content-plan.md`
+  - [ ] Owner approval of D1 to D4
+  - [ ] Write the six lessons (own branch, after approval)
+- **Files changed:** the new plan file only; no code, no content.
+- **Rationale:** Same shape as the Exam skills plan. Proposals: Python in Depth after m17, kept out of the final exam for a season, Big-O in plain words with step counts (no clocks), six lessons.
+- **Risks:** None to the product; a plan only.
+- **Rollback:** Delete the file.
+- **Evidence:** Documents only, no tests run.
+
 ## 2026-12-14: Phase D guest quiz practice (plan V12)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/guest-quiz-practice` (stacked on `claude/owner-surfaces`, PR 134).
