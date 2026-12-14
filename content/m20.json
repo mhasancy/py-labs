@@ -11,6 +11,7 @@
     "binary-search",
     "insertion-sort",
     "merge-sort",
-    "stacks"
+    "stacks",
+    "queues"
   ]
 }
