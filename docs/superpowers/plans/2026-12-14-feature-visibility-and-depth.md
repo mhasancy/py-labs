@@ -1,5 +1,13 @@
 # Feature Visibility and Depth Implementation Plan
 
+## Owner answers
+
+| Question | Answer | Date |
+| --- | --- | --- |
+| R1 to R7 | Not recorded yet | - |
+
+V0 closed 2026-12-14: PR 132 merged, deployed, live `data-dgst` count is 0 (see `docs/TESTING_EVIDENCE.md`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make every PyLabs feature findable by the people it is for, fix the production fault that hides the Playground from guests, then deepen quizzes and content.
@@ -84,9 +92,9 @@ it("renders titles, never names, when items exist", async () => {
 - [x] **Step 2: Run** `pnpm test tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx`. Expected: FAIL (`failedBoundary` is not exported; `MadeByLearners` module missing).
 - [x] **Step 3: Implement.** In the prerender script's reason chain, after the nonce check, add `: failedBoundary(body) ? "a part failed to render" : null`. In `MadeByLearners`, catch a rejected `listGallery(GALLERY_SHOWN)` and return `null` (the section is optional decoration; the page must never fail because of it). Keep the `publicLinkPath(item.id)` link and copy unchanged.
 - [x] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `git add script/prerender-guest-pages.mjs src/app/playground tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx docs/AGENT_LOG.md` then `git commit -m "Skip prerendered pages with a failed part and keep the Playground up when the gallery read fails"`.
-- [ ] **Step 6: Owner deploys** (`pnpm build:cf` and the usual production deploy from `README.md`). The prerender log must list `/playground` as built (the gallery read no longer throws) or as skipped with "a part failed to render"; either is safe.
-- [ ] **Step 7: After the deploy, confirm once:** `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground | grep -c 'data-dgst'` prints `0`. Record the result in `docs/TESTING_EVIDENCE.md`.
+- [x] **Step 5: Commit** `git add script/prerender-guest-pages.mjs src/app/playground tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx docs/AGENT_LOG.md` then `git commit -m "Skip prerendered pages with a failed part and keep the Playground up when the gallery read fails"`.
+- [x] **Step 6: Owner deploys** (`pnpm build:cf` and the usual production deploy from `README.md`). The prerender log must list `/playground` as built (the gallery read no longer throws) or as skipped with "a part failed to render"; either is safe.
+- [x] **Step 7: After the deploy, confirm once:** `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground | grep -c 'data-dgst'` prints `0`. Record the result in `docs/TESTING_EVIDENCE.md`.
 
 ---
 
