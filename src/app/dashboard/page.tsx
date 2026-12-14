@@ -32,6 +32,7 @@ import { linkedProviders, listSecurityQuestions } from "@/db/queries/auth";
 import { currentUser, signInPath } from "@/lib/session";
 import { assignmentsForLearner, type LearnerAssignment } from "@/db/queries/classes";
 import { utcDay } from "@/lib/ai-budget";
+import { dailyChallengeFor } from "@/lib/daily-challenge-target";
 import { assignmentDone, formatDueDate, isOverdue } from "@/lib/class-assignment-status";
 import { assignmentTarget, labTaskIds } from "@/lib/class-assignment-targets";
 import type { ProgressSnapshot } from "@/lib/scoring";
@@ -116,6 +117,7 @@ export default async function DashboardPage() {
 
   const season = currentSeason();
   const today = utcDay();
+  const challenge = dailyChallengeFor(today);
   const [progress, seasonStanding, dailyGoal, reviews, providers, securityQuestions, streakDetails, classWork] = await Promise.all([
     progressSnapshot(user.id),
     boardStanding(user.id, { seasonId: season.id, courseId: null }),
@@ -304,6 +306,15 @@ export default async function DashboardPage() {
                 <h2 className="text-subtitle">Today’s warm-up</h2>
                 <p className="text-base">{warmUpText(warmUp)}</p>
                 <p className="text-sm text-muted-foreground" data-testid="text-warm-up-streak">{streakLine(progress.streak)}</p>
+                {challenge ? (
+                  <p className="text-sm text-muted-foreground" data-testid="text-daily-challenge">
+                    Today’s Lab challenge:{" "}
+                    <Link href={challenge.href} className="text-link">
+                      {challenge.kindLabel}, {challenge.lessonTitle}
+                    </Link>
+                    {progress.exercises[challenge.progressId]?.passed ? " (done)" : ""}
+                  </p>
+                ) : null}
               </div>
               <ButtonLink href={warmUp.href} variant="outline" className="shrink-0">
                 <Pointer className="text-primary-text" /> {warmUpAction}

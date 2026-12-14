@@ -282,6 +282,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open Labs, then pick a course, a module and a lesson.",
         "Use the filter to choose a task type.",
+        "Or press Try it under Today’s challenge at the top of Labs: one task a day, the same for everyone, also shown on your dashboard. It is practice and earns no XP.",
         "Write your code and press Run checks.",
         "For a trace task, fill in the table of values and press Check table.",
         "Want a different kind of practice? Use the Flashcards and Review links at the bottom of Labs.",
