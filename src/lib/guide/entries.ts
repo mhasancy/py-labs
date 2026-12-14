@@ -65,6 +65,7 @@ export type GuideLimits = {
   classNoteShares: number;
   classAssignments: number;
   assignmentNoteMax: number;
+  shareCommentMax: number;
 };
 
 export const GUIDE_AREAS: GuideArea[] = [
@@ -612,6 +613,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Not signed in? Open Classes and press Sign in to join or make a class.",
         "Open Classes, type the code and press Join.",
         "Open the class to see Shared with the class: files you can open in the playground and notes you can read.",
+        "If your teacher turned on the Class board, it shows this season's XP for the class. To stay off it, turn off Show me on the leaderboard on your account page.",
         "See Work set for the class for what your teacher set. Each item says Done or To do, and work due soon also shows on your Dashboard under From your classes.",
         "Press Leave to leave a class.",
       ],
@@ -631,6 +633,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Open the class to see Learners, with lessons completed, best quiz scores and Lab tasks solved.",
         "Under How the class is doing, see the lesson quizzes with the lowest average and how many learners finished each lesson.",
         "Press Download progress (CSV) to keep a copy of everyone's progress. It has names, never usernames.",
+        "Under Class board, press Turn on to show this season's XP for the class with short names, only on the class page. Press Turn off to hide it again. It is off until you turn it on.",
         "Press Remove to take a learner out, or Delete this class when the class is over.",
       ],
       links: [
@@ -668,6 +671,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "From the playground, press the share button and choose the class.",
         "From Notes, press Share this note with a class. The class always sees your latest version.",
         "You or the teacher can remove a shared item.",
+        "Teachers: press Comment under a file a learner shared, write up to ${limits.shareCommentMax} characters and press Save comment. Only that learner sees it, under Your teacher wrote. Save it empty to delete it.",
       ],
       links: [
         { href: "/files", label: "Files" },

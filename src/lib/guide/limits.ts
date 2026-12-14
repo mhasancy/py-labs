@@ -8,6 +8,7 @@ import {
   ASSIGNMENT_NOTE_MAX,
   CLASS_NAME_MAX,
   MAX_CLASS_ASSIGNMENTS,
+  SHARE_COMMENT_MAX,
   MAX_CLASS_FILE_SHARES,
   MAX_CLASS_MEMBERS,
   MAX_CLASS_NOTE_SHARES,
@@ -29,5 +30,6 @@ export function guideLimits(): GuideLimits {
     classNoteShares: MAX_CLASS_NOTE_SHARES,
     classAssignments: MAX_CLASS_ASSIGNMENTS,
     assignmentNoteMax: ASSIGNMENT_NOTE_MAX,
+    shareCommentMax: SHARE_COMMENT_MAX,
   };
 }

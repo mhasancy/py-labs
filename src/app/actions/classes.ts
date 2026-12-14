@@ -22,6 +22,9 @@ import {
   isAssignmentKind,
   ASSIGNMENT_NOTE_MAX,
   MAX_CLASS_ASSIGNMENTS,
+  SHARE_COMMENT_MAX,
+  setClassBoard,
+  setShareComment,
 } from "@/db/queries/classes";
 import { assignmentTarget } from "@/lib/class-assignment-targets";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -229,5 +232,31 @@ export async function removeClassAssignmentAction(form: FormData): Promise<void>
   const assignmentId = classId(form.get("assignmentId"));
   if (!user || !id || !assignmentId || !await enforceRateLimit("classes", String(user.id))) return;
   await removeClassAssignment(user.id, id, assignmentId);
+  revalidatePath(`/classes/${id}`);
+}
+
+/**
+ * The teacher's private comment on a file a learner shared with the class
+ * (migration 0048). Empty text deletes it. Only that learner and the teacher
+ * can read it.
+ */
+export async function setShareCommentAction(form: FormData): Promise<void> {
+  const user = await currentUser();
+  const id = classId(form.get("classId"));
+  const fileId = classId(form.get("fileId"));
+  const body = String(form.get("body") ?? "").trim();
+  if (!user || !id || !fileId || body.length > SHARE_COMMENT_MAX) return;
+  if (!await enforceRateLimit("classes", String(user.id))) return;
+  await setShareComment(user.id, id, fileId, body || null);
+  revalidatePath(`/classes/${id}`);
+}
+
+/** Switches the class board on or off (migration 0049); the class teacher only. */
+export async function setClassBoardAction(form: FormData): Promise<void> {
+  const user = await currentUser();
+  const id = classId(form.get("classId"));
+  const enabled = form.get("enabled") === "1";
+  if (!user || !id || !await enforceRateLimit("classes", String(user.id))) return;
+  await setClassBoard(user.id, id, enabled);
   revalidatePath(`/classes/${id}`);
 }
