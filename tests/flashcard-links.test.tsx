@@ -4,6 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 vi.mock("../src/actions/quiz-submit", () => ({ beginQuiz: vi.fn(), submitQuiz: vi.fn() }));
+vi.mock("../src/app/actions/guest-practice-quiz", () => ({ markGuestPractice: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/quizzes/python-foundations/basics/first-program" }));
 
 import { flashcardsDeckHref } from "../src/lib/course-url";

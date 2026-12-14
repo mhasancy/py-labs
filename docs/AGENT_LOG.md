@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Phase D guest quiz practice (plan V12)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/guest-quiz-practice` (stacked on `claude/owner-surfaces`, PR 134).
+- **Goal:** Let a visitor without an ID practise a lesson quiz, marked on the server and never saved (owner answer R3, lesson quizzes only). V13 waits for R4 (after V14 ships).
+- **Task list:**
+  - [x] V12 failing test, action `markGuestPractice`, QuizRunner guest mode, guide entry, What's new, `test:security` list
+  - [x] Fix found on the way: the Projects More link reused the `courses` icon (V10 defect, see rulings)
+  - [ ] V13 quiz pools: deferred, content plan comes after V14 per R4
+- **Files changed:** `src/app/actions/guest-practice-quiz.ts`, `src/components/quiz-runner.tsx`, `tests/guest-practice-quiz.test.ts`, `tests/guest-practice-runner.test.tsx`, small mock additions in four existing QuizRunner tests, `tests/feedback-fixes.test.ts`, `package.json` (`test:security`), `docs/API_REFERENCE.md`, guide entry `lesson-quizzes`, What's new.
+- **Rationale:** The lesson quiz page already hands guests the public questions, so it needed no change. The browser builds its practice attempt locally (no server call to start), and one action marks it with `scoreSelections`, the marker finalization uses. Rulings: the action returns the keyed questions and graded answers after marking (beyond the plan's `perQuestion`) so the existing `QuizReview` is reused; `feedback-fixes.test.ts` sniffed the old `if (!signedIn) {` guard, so it now checks the new lesson-and-practice-only guard; exams stay a sign-in card.
+- **Risks:** A visitor can fetch the answers of any lesson quiz by marking it (an empty submission returns every key). That is the owner's R3 decision and is limited per connection (1,200 an hour). Nothing was checked in a browser.
+- **Rollback:** Revert the Phase D PR; no migration.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Phase D guest quiz practice](TESTING_EVIDENCE.md).
+
 ## 2026-12-14: Phase C owner surfaces (plan V9 to V11)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/owner-surfaces` (stacked on `claude/findability`, PR 133).
