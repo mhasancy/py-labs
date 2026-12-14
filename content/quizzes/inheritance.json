@@ -181,6 +181,88 @@
       "explain": "A parent object is not a child, every class inherits from object, super adds to the parent's result, and class attributes are inherited too.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does super() give you inside a subclass method?",
+      "options": [
+        "A way to call the parent class's version",
+        "A new copy of the object",
+        "The name of the class",
+        "A way to delete the parent's method"
+      ],
+      "answer": 0,
+      "explain": "super().method() runs the parent's method.",
+      "id": "inheritance-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a subclass can override a method it inherits.",
+      "answer": true,
+      "explain": "Defining the method again in the subclass replaces it for that class.",
+      "id": "inheritance-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>class A:\n    def who(self):\n        return \"A\"\nclass B(A):\n    def who(self):\n        return \"B\" + super().who()\nprint(B().who())</pre>",
+      "options": [
+        "B",
+        "A",
+        "AB",
+        "BA"
+      ],
+      "answer": 3,
+      "explain": "B's method adds B in front of what the parent returns.",
+      "id": "inheritance-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with TypeError: go() missing 1 required positional argument: 'speed'. Which line is the bug?<pre>class A:\n    def go(self, speed):\n        return speed\nclass B(A):\n    def go(self):\n        return super().go()\nprint(B().go())</pre>",
+      "options": [
+        "def go(self, speed):",
+        "return super().go()",
+        "def go(self):",
+        "print(B().go())"
+      ],
+      "answer": 1,
+      "explain": "The parent needs the speed, so the child must pass it on.",
+      "id": "inheritance-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program shows B is a subclass of A and prints True.",
+      "code": "class A:\n    pass\nclass B(A):\n    pass\nprint(issubclass(B, ____))",
+      "answer": [
+        "A"
+      ],
+      "explain": "issubclass(B, A) asks whether B inherits from A.",
+      "output": "True",
+      "id": "inheritance-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about method lookup are true? Choose all that apply.",
+      "options": [
+        "Python looks in the object's own class first",
+        "If it is not found there, Python looks in the parent classes",
+        "A subclass method hides the parent's method of the same name",
+        "The parent's method is deleted when it is overridden",
+        "super() can still reach the parent's version"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "Overriding hides the parent method but does not remove it.",
+      "id": "inheritance-q18"
     }
   ]
 }

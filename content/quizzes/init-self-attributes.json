@@ -178,6 +178,87 @@
       "explain": "Assigning through an object leaves the class attribute alone, changing the class changes what objects see, lists use __repr__, and the default fills in a missing argument.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why create a list inside __init__ instead of as a class attribute?",
+      "options": [
+        "So every object gets its own list",
+        "So the list is shared by every object",
+        "So the list cannot be changed",
+        "Because class attributes must be numbers"
+      ],
+      "answer": 0,
+      "explain": "A list made in __init__ belongs to one object.",
+      "id": "init-self-attributes-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: __init__ is called automatically when you create an object.",
+      "answer": true,
+      "explain": "Calling the class runs __init__ on the new object.",
+      "id": "init-self-attributes-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>class P:\n    def __init__(self, x=5):\n        self.x = x\nprint(P().x + P(2).x)</pre>",
+      "options": [
+        "5",
+        "10",
+        "2",
+        "7"
+      ],
+      "answer": 3,
+      "explain": "The first object uses the default 5, the second uses 2.",
+      "id": "init-self-attributes-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "p.name raises AttributeError. Which line is the bug?<pre>class Pet:\n    def __init__(self, name):\n        name = name\np = Pet(\"Rex\")\nprint(p.name)</pre>",
+      "options": [
+        "name = name",
+        "class Pet:",
+        "def __init__(self, name):",
+        "p = Pet(\"Rex\")"
+      ],
+      "answer": 0,
+      "explain": "The value must be stored on the object with self.name = name.",
+      "id": "init-self-attributes-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so a Room made with no argument has size 10 and the program prints 10.",
+      "code": "class Room:\n    def __init__(self, size=____):\n        self.size = size\nprint(Room().size)",
+      "answer": [
+        "10"
+      ],
+      "explain": "A default value is used when the caller gives none.",
+      "output": "10",
+      "id": "init-self-attributes-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about __init__ are true? Choose all that apply.",
+      "options": [
+        "It returns None",
+        "It is where attributes are usually first set",
+        "It runs when the class is called",
+        "It must return self",
+        "You must call obj.__init__() yourself every time"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "__init__ sets the object up. It never returns a value.",
+      "id": "init-self-attributes-q18"
     }
   ]
 }
