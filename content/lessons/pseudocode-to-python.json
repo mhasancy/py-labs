@@ -38,7 +38,6 @@
     "worked_examples": [
       {
         "title": "Totalling an array of marks, line by line",
-        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Translate this pseudocode into Python, keeping the same steps:\n\nDECLARE Marks : ARRAY[1:10] OF INTEGER\nTotal ← 0\nFOR Index ← 1 TO 10\n    Total ← Total + Marks[Index]\nNEXT Index\nOUTPUT \"Total: \", Total\nOUTPUT \"Average: \", Total / 10\n\nUse these ten marks: 12, 15, 9, 18, 14, 11, 20, 7, 16, 13.",
         "solution": "marks = [12, 15, 9, 18, 14, 11, 20, 7, 16, 13]\ntotal = 0\nfor index in range(len(marks)):\n    total = total + marks[index]\nprint(\"Total:\", total)\nprint(\"Average:\", total / 10)\n",
@@ -47,7 +46,6 @@
       },
       {
         "title": "A REPEAT ... UNTIL validation loop",
-        "stepThrough": true,
         "difficulty": "Intermediate",
         "problem": "Translate this validation loop. Instead of INPUT, take each attempt from a list in order:\n\nREPEAT\n    OUTPUT \"Enter a score from 1 to 10\"\n    INPUT Score\nUNTIL Score >= 1 AND Score <= 10\nOUTPUT \"Accepted \", Score\n\nUse the attempts 0, 14 and 7.",
         "solution": "attempts = [0, 14, 7]\nnext_attempt = 0\nwhile True:\n    print(\"Enter a score from 1 to 10\")\n    score = attempts[next_attempt]\n    next_attempt = next_attempt + 1\n    print(\"  typed\", score)\n    if score >= 1 and score <= 10:\n        break\nprint(\"Accepted\", score)\n",

@@ -38,7 +38,6 @@
     "worked_examples": [
       {
         "title": "Giving a reason for each failed check",
-        "stepThrough": true,
         "difficulty": "Beginner",
         "problem": "Write a function valid_age(text) that returns \"OK\" for an age from 11 to 18, or a reason for the first check that fails: missing, not a whole number, or out of range. Test it on several values.",
         "solution": "def valid_age(text):\n    text = text.strip()\n    if text == \"\":\n        return \"missing\"\n    if not text.isdigit():\n        return \"not a whole number\"\n    if not 11 <= int(text) <= 18:\n        return \"out of range\"\n    return \"OK\"\n\nfor value in [\"14\", \" \", \"fourteen\", \"-3\", \"25\", \" 11 \"]:\n    print(repr(value), valid_age(value))\n",
@@ -47,7 +46,6 @@
       },
       {
         "title": "A modulus 11 check digit calculator",
-        "stepThrough": true,
         "difficulty": "Intermediate",
         "problem": "Write check_digit(number) that takes the first nine digits of a book number as a string and returns its modulus 11 check digit as a string, using X for 10. Then use it to test whether two full book numbers were typed correctly.",
         "solution": "def check_digit(number):\n    total = 0\n    weight = 10\n    for character in number:\n        total = total + int(character) * weight\n        weight = weight - 1\n    check = (11 - total % 11) % 11\n    return \"X\" if check == 10 else str(check)\n\nprint(check_digit(\"030640615\"))\nfor book in [\"0306406152\", \"0306046152\"]:\n    ok = check_digit(book[:9]) == book[9]\n    print(book, \"valid\" if ok else \"typing error\")\n",
