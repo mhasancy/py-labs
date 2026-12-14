@@ -1,0 +1,181 @@
+{
+  "lessonId": "stacks",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does last in, first out mean for a stack?",
+      "options": [
+        "The item added most recently is the first one removed",
+        "The item added first is the first one removed",
+        "Items are removed in alphabetical order",
+        "Only the middle item can be removed"
+      ],
+      "answer": 0,
+      "explain": "A stack takes items from the same end it adds them to, so the newest is always on top.",
+      "id": "stacks-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>stack = [1, 2, 3]\nprint(stack.pop())</pre>",
+      "options": [
+        "3",
+        "1",
+        "2",
+        "[1, 2]"
+      ],
+      "answer": 0,
+      "explain": "pop() with no argument removes and returns the last item, which is 3.",
+      "id": "stacks-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: in a stack, the first item pushed is the first item popped.",
+      "answer": false,
+      "explain": "The first item pushed ends up at the bottom, so it is the last to come out.",
+      "id": "stacks-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line pushes item onto a list-based stack called stack?",
+      "options": [
+        "stack.push(item)",
+        "stack.add(item)",
+        "stack.append(item)",
+        "stack.insert(item)"
+      ],
+      "answer": 2,
+      "explain": "Lists have no push method. append adds to the end, which is the top of the stack.",
+      "id": "stacks-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which everyday feature is built on a stack?",
+      "options": [
+        "A queue at a ticket desk",
+        "The back button of a web browser",
+        "A sorted phone book",
+        "A shop's price list"
+      ],
+      "answer": 1,
+      "explain": "Back returns to the most recently visited page, so pages are kept in last in, first out order.",
+      "id": "stacks-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>stack = []\nstack.append(1)\nstack.append(2)\nstack.pop()\nstack.append(3)\nprint(stack)</pre>",
+      "options": [
+        "[1, 2, 3]",
+        "[1, 3]",
+        "[2, 3]",
+        "[3]"
+      ],
+      "answer": 1,
+      "explain": "After the pop only 1 is left, then 3 is pushed on top, so the list is [1, 3].",
+      "id": "stacks-q6"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This pop should return the newest item but returns the oldest. Which line is the bug?<pre>class Stack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, item):\n        self.items.append(item)\n\n    def pop(self):\n        return self.items.pop(0)</pre>",
+      "options": [
+        "self.items = []",
+        "self.items.append(item)",
+        "def pop(self):",
+        "return self.items.pop(0)"
+      ],
+      "answer": 3,
+      "explain": "pop(0) takes the first item. A stack must take from the end it pushes to, so pop() with no argument.",
+      "id": "stacks-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are true about stacks? Choose all that apply.",
+      "options": [
+        "They are last in, first out",
+        "Popping an empty stack raises an error",
+        "peek removes the top item",
+        "They can check that brackets are matched",
+        "Items are taken from the middle"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "peek only looks at the top, and nothing is ever taken from the middle of a stack.",
+      "id": "stacks-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the top item without removing it.",
+      "code": "stack = [4, 9, 16]\nprint(stack[____])",
+      "answer": [
+        "-1"
+      ],
+      "explain": "The index -1 means the last item, which is the top of a list-based stack.",
+      "output": "16",
+      "id": "stacks-q9"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program adds 4 to the top item, then doubles it, and prints the stack.",
+      "lines": [
+        "stack = [3]",
+        "stack.append(stack.pop() + 4)",
+        "stack.append(stack.pop() * 2)",
+        "print(stack)"
+      ],
+      "explain": "The stack must exist first. Adding before doubling gives (3 + 4) * 2, and the print comes last, once both updates are done.",
+      "output": "[14]",
+      "id": "stacks-q10"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "stack = [\"a\", \"b\"]\nstack.append(\"c\")\nprint(len(stack))",
+          "output": "3"
+        },
+        {
+          "code": "stack = [\"a\", \"b\"]\nprint(stack.pop() + stack.pop())",
+          "output": "ba"
+        },
+        {
+          "code": "stack = [1, 2, 3]\nstack.pop()\nprint(stack[-1])",
+          "output": "2"
+        },
+        {
+          "code": "stack = []\nprint(len(stack) == 0)",
+          "output": "True"
+        }
+      ],
+      "explain": "The first pushes a third item. The second pops b then a. The third removes 3 so 2 is on top. The last checks emptiness.",
+      "id": "stacks-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>def f(n):\n    if n == 0:\n        return \"x\"\n    return f(n - 1) + str(n)\n\nprint(f(3))</pre>",
+      "options": [
+        "x321",
+        "123x",
+        "321x",
+        "x123"
+      ],
+      "answer": 3,
+      "explain": "f(3) waits for f(2), which waits for f(1), which waits for f(0). The calls finish in the opposite order, so x is first and then 1, 2, 3 are added.",
+      "id": "stacks-q12"
+    }
+  ]
+}
