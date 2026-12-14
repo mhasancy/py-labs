@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Quiz pools content plan (plan V13, step 1)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/dsa-module` (PR 136).
+- **Goal:** Write the content plan for 18-question pools with 12 drawn per attempt (owner answer R4) and wait for the owner's approval before any question is written.
+- **Task list:**
+  - [x] Content plan `2026-12-14-quiz-pools-content-plan.md`
+  - [ ] Owner approval of Q1 to Q5
+  - [ ] Write the questions in four batches (own branch, after approval)
+  - [ ] Plan and build the draw (step 2 of V13, own plan file)
+- **Files changed:** the new plan file only; no code, no content.
+- **Rationale:** The issuing code already stores drawn ids on the attempt and marks only those, so the draw needs no migration. The plan keeps XP amounts unchanged by drawing exactly 12.
+- **Risks:** None to the product; a plan only.
+- **Rollback:** Delete the file.
+- **Evidence:** Documents only, no tests run.
+
 ## 2026-12-14: Phase E data structures and algorithms lessons (plan V14)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/dsa-module` (stacked on `claude/guest-quiz-practice`, PR 135).
