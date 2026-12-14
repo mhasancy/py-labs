@@ -33,6 +33,22 @@ export function pageFile({ nonce, headers, year }, body) {
   return `${JSON.stringify({ format: FORMAT, nonce, year, headers })}\n${body}`;
 }
 
+/** Next's own markers in a streamed boundary: a redirect or a not-found, which are not failures. */
+const NEXT_CONTROL_DIGEST = /^NEXT_(REDIRECT|NOT_FOUND|HTTP_ERROR_FALLBACK)\b/;
+
+/**
+ * Whether the page holds a part that failed to render on this computer (a
+ * Suspense boundary streamed with an error digest). Such a copy must not be
+ * stored: in the browser React cannot rebuild a server part, so the whole
+ * page fails for every guest (React error 441; /playground on 2026-12-14).
+ */
+export function failedBoundary(body) {
+  for (const match of body.matchAll(/data-dgst=(["'])(.*?)\1/g)) {
+    if (!NEXT_CONTROL_DIGEST.test(match[2])) return true;
+  }
+  return false;
+}
+
 /** Whether the home page must stay live: its weekly lesson count reads the database. */
 export function homeNeedsLiveRender(vars) {
   return String(vars?.HOME_WEEKLY_COUNT_MIN ?? "").trim() !== "";
@@ -109,6 +125,7 @@ async function main() {
           : response.headers.has("set-cookie") ? "sets a cookie"
           : !response.headers.has("x-guest-cache") ? "not a public page path"
           : !nonce || !body.includes(nonce) ? "no nonce in body"
+          : failedBoundary(body) ? "a part failed to render"
           : null;
         if (reason) { skipped.push(`${path} (${reason})`); continue; }
         const headers = [];

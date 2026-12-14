@@ -28,7 +28,7 @@ import {
   type BuiltTier,
   type SharedPageCache,
 } from "@/lib/guest-html-cache";
-import { homeNeedsLiveRender, pageFile, prerenderFileName, sitemapPaths } from "../script/prerender-guest-pages.mjs";
+import { failedBoundary, homeNeedsLiveRender, pageFile, prerenderFileName, sitemapPaths } from "../script/prerender-guest-pages.mjs";
 
 const ORIGIN = "https://pylabs-staging.example.workers.dev";
 const NONCE = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldY";
@@ -279,6 +279,23 @@ describe("pages built at deploy", () => {
       expect(assetPath).toBe(`/__guest-prerender/${prerenderFileName(path)}`);
       expect(assetPath).toMatch(/^\/__guest-prerender\/[0-9a-f]{40}\.page\.gz$/);
     }
+  });
+  // A part that failed on the deploying computer must never be stored: in the
+  // browser React cannot rebuild a server part, so the whole page fails
+  // (production /playground, 2026-12-14, digest 1217652408).
+  it("flags a page holding a part that failed to render", () => {
+    expect(failedBoundary('<p>Start</p><!--$!--><template data-dgst="1217652408"></template><!--/$-->')).toBe(true);
+    expect(failedBoundary("<template data-dgst='99'></template>")).toBe(true);
+  });
+  it("does not flag redirects, not-found markers or a clean page", () => {
+    expect(failedBoundary('<template data-dgst="NEXT_REDIRECT;replace;/signin?next=%2Freview;307;"></template>')).toBe(false);
+    expect(failedBoundary('<template data-dgst="NEXT_HTTP_ERROR_FALLBACK;404"></template>')).toBe(false);
+    expect(failedBoundary('<template data-dgst="NEXT_NOT_FOUND"></template>')).toBe(false);
+    expect(failedBoundary("<main><h1>Playground</h1></main>")).toBe(false);
+  });
+  it("skips a page with a failed part when building the deploy copies", () => {
+    const script = readFileSync("script/prerender-guest-pages.mjs", "utf8");
+    expect(script).toMatch(/failedBoundary\(body\)\s*\?\s*"a part failed to render"/);
   });
   it("only answers the app's own origin, with no query and the default look", () => {
     const suffix = "|t=dark|m=on|s=1.00";

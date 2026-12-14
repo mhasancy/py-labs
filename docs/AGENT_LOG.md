@@ -23,6 +23,54 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Editor indent trapped by a string with mismatched quotes
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/fix-guest-playground-prerender` (same deploy as V0).
+- **Goal:** The owner reported that in the Playground, Enter after `else :` jumped far right. Reproduced live: the program had `print("Comes later')`, a string opened with `"` and closed with `'`; the editor gave 10 spaces instead of 4.
+- **Task list:**
+  - [x] Reproduce on the live Playground (`/playground?fresh=1`): 10 spaces with the mismatched quotes, 4 with matching quotes.
+  - [x] Failing test with the real vendored CodeMirror 5 and Python mode: `tests/editor-python-indent.test.ts`.
+  - [x] Fix in the `pylabs-python` wrapper in `src/lib/editor.ts` (exported `definePythonMode`).
+  - [x] Scoped tests, typecheck and lint pass.
+- **Files changed:** `src/lib/editor.ts`, `tests/editor-python-indent.test.ts` (new), `docs/TESTING_EVIDENCE.md`, this log.
+- **Rationale:** The vendored mode ends an unterminated one-line string at the line end but leaves the `(` before it open, so every later line aligns under that bracket. The wrapper now closes brackets opened on a line that ends inside a one-line string (Python stops there with a SyntaxError anyway). The vendored file is not edited, so its integrity hash stays valid. Triple-quoted strings and `\` continuations are left alone. No library API changed beyond the mode calls already used, so no Context7 lookup.
+- **Risks:** A bracket intentionally left open after a broken string now dedents; that code cannot run anyway. Lesson editors share the mode and get the same change.
+- **Rollback:** Revert the commit and redeploy.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Editor indent after mismatched quotes](TESTING_EVIDENCE.md).
+
+## 2026-12-14: Fix the guest Playground fault (plan V0)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/fix-guest-playground-prerender`.
+- **Goal:** The owner said "Fix V0 now". Guests on production `/playground` saw "This page could not load" (React error 441) because the deploy-time prerender stored a failed "Made by learners" boundary (`data-dgst="1217652408"`).
+- **Task list:**
+  - [x] Failing tests: `failedBoundary` in `tests/guest-html-cache.test.ts`; `MadeByLearners` in `tests/playground-gallery.test.tsx`.
+  - [x] `script/prerender-guest-pages.mjs`: export `failedBoundary(body)` and skip a page with a failed part.
+  - [x] Move `MadeByLearners` to `src/app/playground/made-by-learners.tsx`; a failed gallery read renders nothing.
+  - [x] Scoped tests, typecheck and lint pass.
+  - [x] Tick V0 Steps 1 to 4 in `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md`.
+- **Files changed:** `script/prerender-guest-pages.mjs` (`failedBoundary`, new skip reason), `src/app/playground/made-by-learners.tsx` (new, moved from `page.tsx`), `src/app/playground/page.tsx` (imports it), `tests/guest-html-cache.test.ts`, `tests/playground-gallery.test.tsx` (new), the plan's V0 boxes, `docs/TESTING_EVIDENCE.md`, this log.
+- **Rationale:** Two layers. The prerender now refuses to store any page with an error digest other than Next's redirect and not-found markers, so a page that fails on the deploying computer falls back to a live render instead of breaking for every guest. The gallery itself is optional decoration and now renders nothing when its read fails. Rejected: dropping `/playground` from the guest cache (it is the most visited guest page and works when built cleanly). No library API changed, so no Context7 lookup was needed.
+- **Risks:** Until the next deploy, production still serves the broken copy. A gallery read failure in production now hides the gallery silently instead of failing the page. If the deploy-time read still fails, the stored `/playground` copy will have no gallery (the live render path still shows it only when the page is rendered fresh).
+- **Rollback:** Revert the branch's commit and redeploy. No migration or data change.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Guest Playground prerender fault](TESTING_EVIDENCE.md).
+
+## 2026-12-14: Feature visibility, content and competitor review, second pass (research and plan only)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/feature-visibility-review`.
+- **Goal:** The owner asked why the features shipped in PRs 125 to 131 are still not seen, whether content, quizzes, flashcards, files, navigation and UI are good enough next to competitors, and for a detailed report and an execution plan no agent can miss.
+- **Task list:**
+  - [x] Read the first review, its plan and owner answers, the guide entries and the navigation.
+  - [x] Walk the live site as a guest (Home, Courses, a module, a lesson, Labs, Quizzes, Flashcards, Playground, Search, Guide, guest redirects).
+  - [x] Audit content, quiz kinds, flashcards and search from `content/` and `src/`.
+  - [x] Re-check competitors on the web (2026-12-14).
+  - [x] Write `docs/FEATURE_VISIBILITY_REVIEW_2026-12-14.md` and `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md`.
+  - [x] Point `CLAUDE.md` and `docs/INDEX.md` at both.
+- **Files changed:** the two new documents above, `CLAUDE.md` (roadmap row), `docs/INDEX.md`, a "Second pass" pointer at the top of `docs/COMPETITOR_REVIEW_2026-12.md`, this log. No product code.
+- **Rationale:** Every task of the first plan shipped, yet the owner could not see the features. This pass looks for why (walls between a visitor and each feature), found a production fault on the guest Playground, and plans fixes in order: fault first, then findability with no database change, then owner-gated surfaces, then quiz and content depth.
+- **Risks:** Competitor prices and plans change; re-check a source before quoting it in public copy. The signed-in pages were read from code, not walked live (the browser pane was signed out and agents never type passwords).
+- **Rollback:** Delete the two new documents and revert the `CLAUDE.md` and `docs/INDEX.md` rows.
+- **Evidence:** No tests run (documents only). Live-site observations are dated 2026-12-14 in the review, section 2.
+
 ## 2026-12-14: AI hints in production (plan T17)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/ai-hints-production`, stacked on `claude/exam-skills-module` (PR 129).
