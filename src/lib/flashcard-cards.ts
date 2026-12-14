@@ -14,12 +14,18 @@ export function flashcardQuestions<T extends { kind: string }>(questions: T[]): 
 }
 
 /** Modules that keep at least one card after filtering, so a link only ever opens a deck that exists. */
-export async function flashcardModuleIds(): Promise<Set<string>> {
-  const ids = new Set<string>();
-  await Promise.all(
-    MODULES.map(async (courseModule) => {
-      if (flashcardQuestions(await moduleQuestions(courseModule.id)).length > 0) ids.add(courseModule.id);
-    }),
-  );
-  return ids;
+export function flashcardModuleIds(): Promise<Set<string>> {
+  // The content is fixed per deployment, so the answer is worked out once per isolate.
+  cached ??= (async () => {
+    const ids = new Set<string>();
+    await Promise.all(
+      MODULES.map(async (courseModule) => {
+        if (flashcardQuestions(await moduleQuestions(courseModule.id)).length > 0) ids.add(courseModule.id);
+      }),
+    );
+    return ids;
+  })();
+  return cached;
 }
+
+let cached: Promise<Set<string>> | undefined;

@@ -1,3 +1,4 @@
+import { flashcardModuleIds } from "@/lib/flashcard-cards";
 import { StaleSession } from "@/components/stale-session";
 import { lessonSummary } from "@/lib/assessment-contract";
 import { notFound } from "next/navigation";
@@ -19,7 +20,7 @@ import { getLesson, loadLesson, nextLesson, previousLesson, getCheatSheet } from
 import { currentUser } from "@/lib/session";
 import { progressFor } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
-import { cheatSheetHref, courseHref, finalExamHref, lessonHref, lessonPages, moduleHref } from "@/lib/course-url";
+import { cheatSheetHref, courseHref, finalExamHref, flashcardsDeckHref, lessonHref, lessonPages, moduleHref } from "@/lib/course-url";
 import { canonicalLessonId, firstLessonNumber, lessonParams, lessonPosition, pathForLesson, requireLesson } from "@/lib/routes";
 import { lessonCheatRows } from "@/lib/lesson-cheat-sheet";
 import { QUIZ_COMPLETED_LESSONS } from "@/lib/lesson-completion";
@@ -77,6 +78,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   const next = nextLesson(lesson.id);
 
   const summary = lessonSummary(lesson, lessonPosition(course, courseModule, lesson.id));
+  const hasDeck = (await flashcardModuleIds()).has(courseModule.id);
   const labTasks = lesson.labIndex && course.released ? lesson.labIndex.length : 0;
   // Where to go next (completion, quiz, Lab), then searches and references.
   const outro = (
@@ -84,6 +86,7 @@ export default async function LessonPage({ params }: { params: Params }) {
       quizHref={pages.quiz}
       labHref={pages.lab}
       cheatSheetHref={sheet}
+      flashcardsHref={hasDeck ? flashcardsDeckHref(courseModule.id) : undefined}
       quizCount={lesson.quiz.length}
       quizBest={quizBest ? { best: quizBest.best, total: quizBest.total } : null}
       labTasks={labTasks}
