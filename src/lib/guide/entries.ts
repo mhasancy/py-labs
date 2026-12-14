@@ -304,7 +304,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       ],
       links: [{ href: "/labs", label: "Labs" }],
       routes: [],
-      tip: "Where it is switched on, Ask AI for a hint gives a short nudge. AI can be wrong, so try the written hints too.",
+      tip: "Signed in, you can press Ask AI for a hint to get a short nudge. You get a few each day. AI can be wrong, so try the written hints too.",
     },
     {
       id: "error-help",
