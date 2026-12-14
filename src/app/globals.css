@@ -1313,6 +1313,19 @@ pre.code-numbered > code {
   }
 }
 
+/* A teacher's class page prints only its join card (src/components/class-join-card.tsx). */
+.join-card {
+  display: none;
+}
+@media print {
+  .class-page > :not(.join-card) {
+    display: none !important;
+  }
+  .class-page > .join-card {
+    display: block;
+  }
+}
+
 /* The certificate is designed as a single document, not as an app screen. */
 @media print {
   body > a,

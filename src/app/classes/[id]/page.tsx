@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "@/components/link";
+import { ClassJoinCard, PrintJoinCardButton } from "@/components/class-join-card";
 import { PageHero } from "@/components/run-it";
 import { Button } from "@/components/ui";
 import { deleteClassAction, removeClassMemberAction, removeClassShareAction, renewClassCodeAction } from "@/app/actions/classes";
@@ -10,6 +11,7 @@ import { classSummary, WEAK_QUIZ_MIN_TAKERS } from "@/lib/class-summary";
 import { formatDateTime } from "@/lib/date";
 import { describeNoteKey } from "@/lib/note-context";
 import { pathForLessonQuiz } from "@/lib/routes";
+import { canonicalUrl } from "@/lib/seo";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -210,7 +212,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const canRemove = (sharedBy: number) => space.teaching || sharedBy === user.id;
 
   return (
-    <div className="page-stack">
+    <div className={roster ? "page-stack class-page" : "page-stack"}>
+      {roster ? <ClassJoinCard name={roster.name} code={roster.code} classesUrl={canonicalUrl("/classes")} /> : null}
       <PageHero
         id="class-title"
         title={space.name}
@@ -226,12 +229,15 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
         }
         actions={
           roster ? (
-            <form action={renewClassCodeAction}>
-              <input type="hidden" name="classId" value={roster.id} />
-              <Button type="submit" size="sm" variant="outline" data-testid="button-renew-class-code">
-                New code
-              </Button>
-            </form>
+            <div className="flex flex-wrap items-center gap-2">
+              <PrintJoinCardButton />
+              <form action={renewClassCodeAction}>
+                <input type="hidden" name="classId" value={roster.id} />
+                <Button type="submit" size="sm" variant="outline" data-testid="button-renew-class-code">
+                  New code
+                </Button>
+              </form>
+            </div>
           ) : null
         }
       />
