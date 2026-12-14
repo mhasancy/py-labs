@@ -4,7 +4,10 @@
 
 | Question | Answer | Date |
 | --- | --- | --- |
-| R1 to R7 | Not recorded yet | - |
+| R1 Home text (third hero link, two ID items) | Yes | 2026-12-14 |
+| R2 Projects in the More menu | Yes | 2026-12-14 |
+| R5 Announce each batch (at most once a fortnight) | Yes | 2026-12-14 |
+| R3, R4, R6, R7 | Not recorded yet | - |
 
 V0 closed 2026-12-14: PR 132 merged, deployed, live `data-dgst` count is 0 (see `docs/TESTING_EVIDENCE.md`).
 
