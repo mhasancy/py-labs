@@ -5,7 +5,9 @@ import { PythonCode } from "@/components/python-code";
 import { PublicLinkReport } from "@/components/public-link-report";
 import { ButtonLink } from "@/components/ui";
 import Link from "@/components/link";
+import { LESSONS } from "@/content";
 import { readPublicCode } from "@/lib/public-link-read";
+import { pathForLesson } from "@/lib/routes";
 import { currentUser, signInPath } from "@/lib/session";
 import { publicLinkPath } from "@/lib/public-links";
 import { publicName } from "@/lib/public-name";
@@ -66,6 +68,24 @@ export default async function PublicCodePage({ params }: { params: Promise<{ id:
           </Link>
         )}
       </p>
+      {user ? null : (
+        <section aria-labelledby="public-code-invite" className="measure space-y-2" data-testid="public-code-invite">
+          <h2 id="public-code-invite" className="text-subtitle">
+            Made on PyLabs
+          </h2>
+          <p className="text-base text-muted-foreground">
+            Learn Python free, with nothing to install. Start with{" "}
+            <Link href={pathForLesson(LESSONS[0].id)} className="text-link" data-testid="link-public-first-lesson">
+              the first lesson
+            </Link>
+            , or write your own program in{" "}
+            <Link href="/playground" className="text-link" data-testid="link-public-playground">
+              the Playground
+            </Link>
+            .
+          </p>
+        </section>
+      )}
     </div>
   );
 }
