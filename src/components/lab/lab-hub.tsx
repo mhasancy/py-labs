@@ -204,6 +204,25 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
           );
         })
       )}
+      <section aria-labelledby="lab-more-practice" className="space-y-3" data-testid="lab-more-practice">
+        <h2 id="lab-more-practice" className="text-title">
+          Other ways to practise
+        </h2>
+        <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+          <li>
+            <Link href="/flashcards" className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted">
+              <span className="text-item">Flashcards</span>
+              <span className="text-sm text-muted-foreground">Quick cards on the words and ideas from each lesson.</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/review" className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted">
+              <span className="text-item">Review</span>
+              <span className="text-sm text-muted-foreground">Questions you have seen before, brought back when they are due.</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }
