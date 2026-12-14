@@ -176,6 +176,87 @@
       "explain": "suffix is only the last extension, stem drops just that suffix, parent is the folder above, and parts holds each of the three names.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why write Path('a') / 'b.txt' instead of 'a' + '/' + 'b.txt'?",
+      "options": [
+        "The right separator is used on every operating system",
+        "It runs faster",
+        "It checks that the file exists",
+        "It creates the folder a"
+      ],
+      "answer": 0,
+      "explain": "Path joins the parts with the separator the system expects.",
+      "id": "pathlib-files-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: Path('notes.txt').suffix is '.txt'.",
+      "answer": true,
+      "explain": "suffix is the ending, including the dot.",
+      "id": "pathlib-files-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from pathlib import Path\np = Path(\"data\") / \"reports\" / \"may.csv\"\nprint(p.stem, p.suffix)</pre>",
+      "options": [
+        "may.csv",
+        "reports may",
+        "data .csv",
+        "may .csv"
+      ],
+      "answer": 3,
+      "explain": "stem is the name without its ending, and suffix is the ending.",
+      "id": "pathlib-files-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with TypeError. Which line is the bug?<pre>from pathlib import Path\np = Path(\"data\")\nfull = p + \"notes.txt\"\nprint(full)</pre>",
+      "options": [
+        "from pathlib import Path",
+        "full = p + \"notes.txt\"",
+        "p = Path(\"data\")",
+        "print(full)"
+      ],
+      "answer": 1,
+      "explain": "Join paths with the / operator, not +.",
+      "id": "pathlib-files-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints report.txt.",
+      "code": "from pathlib import Path\nprint(Path(\"a/b/report.txt\").____)",
+      "answer": [
+        "name"
+      ],
+      "explain": "name is the last part of the path, with its ending.",
+      "output": "report.txt",
+      "id": "pathlib-files-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these do not raise an error when the path is missing? Choose all that apply.",
+      "options": [
+        "exists()",
+        "is_file()",
+        "is_dir()",
+        "read_text()",
+        "iterdir()"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Reading a missing file or listing a missing folder raises an error. The checks just answer False.",
+      "id": "pathlib-files-q18"
     }
   ]
 }

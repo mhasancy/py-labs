@@ -177,6 +177,87 @@
       "explain": "Calling the method returns hi, the type of an A object is A, each object gets its own list from __init__, and 3 is not an A.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is self inside a method?",
+      "options": [
+        "The object the method was called on",
+        "The class itself",
+        "A copy of the method",
+        "The module the class is in"
+      ],
+      "answer": 0,
+      "explain": "rex.bark() passes rex as self.",
+      "id": "oop-classes-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: b = a, where a is an object, makes a second separate copy of the object.",
+      "answer": false,
+      "explain": "Both names point to the same object.",
+      "id": "oop-classes-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>class Dog:\n    def __init__(self, name):\n        self.name = name\n    def bark(self):\n        return self.name + \" says woof\"\nprint(Dog(\"Rex\").bark())</pre>",
+      "options": [
+        "woof",
+        "Dog says woof",
+        "name says woof",
+        "Rex says woof"
+      ],
+      "answer": 3,
+      "explain": "self.name is Rex, so the method returns Rex says woof.",
+      "id": "oop-classes-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "l.toggle() fails with TypeError: toggle() takes 0 positional arguments but 1 was given. Which line is the bug?<pre>class Light:\n    def __init__(self):\n        self.on = False\n    def toggle():\n        self.on = not self.on\nl = Light()\nl.toggle()</pre>",
+      "options": [
+        "class Light:",
+        "def toggle():",
+        "def __init__(self):",
+        "l.toggle()"
+      ],
+      "answer": 1,
+      "explain": "Every method needs self as its first parameter.",
+      "id": "oop-classes-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so each call adds 1 and the program prints 2.",
+      "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def add(self):\n        self.n ____ 1\nc = Counter()\nc.add()\nc.add()\nprint(c.n)",
+      "answer": [
+        "+="
+      ],
+      "explain": "+= adds to the attribute that is already there.",
+      "output": "2",
+      "id": "oop-classes-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "After a = Pen() and b = a, which statements are true? Choose all that apply.",
+      "options": [
+        "a and b are the same object",
+        "a is b is True",
+        "Changing a.colour also changes b.colour",
+        "b is an independent copy",
+        "Pen() ran twice"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Assignment copies the reference, not the object.",
+      "id": "oop-classes-q18"
     }
   ]
 }

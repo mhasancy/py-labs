@@ -176,6 +176,87 @@
       "explain": "random returns a float, shuffle returns None, choices can return five picks from two letters, and a range from 4 to 4 has only one value.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the difference between random.choice(items) and random.sample(items, 2)?",
+      "options": [
+        "choice picks two items and sample picks one",
+        "choice picks one item and sample picks two different items",
+        "Both pick the same single item",
+        "sample can pick the same item twice"
+      ],
+      "answer": 1,
+      "explain": "sample never repeats an item. choices is the one that can.",
+      "id": "random-module-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: random.randrange(1, 6) can return 6.",
+      "answer": false,
+      "explain": "randrange leaves out the stop value, like range.",
+      "id": "random-module-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import random\nrandom.seed(7)\nprint(random.randint(1, 10))</pre>",
+      "options": [
+        "3",
+        "5",
+        "6",
+        "8"
+      ],
+      "answer": 2,
+      "explain": "A seed makes the sequence repeat, so this prints the same number every time.",
+      "id": "random-module-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with TypeError: 'NoneType' object is not subscriptable. Which line is the bug?<pre>import random\nitems = [1, 2, 3]\nshuffled = random.shuffle(items)\nprint(shuffled[0])</pre>",
+      "options": [
+        "shuffled = random.shuffle(items)",
+        "import random",
+        "items = [1, 2, 3]",
+        "print(shuffled[0])"
+      ],
+      "answer": 0,
+      "explain": "shuffle changes the list in place and returns None. Use items itself afterwards.",
+      "id": "random-module-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints True.",
+      "code": "import random\nrandom.seed(3)\na = random.random()\nrandom.seed(3)\nb = random.random()\nprint(a ____ b)",
+      "answer": [
+        "=="
+      ],
+      "explain": "The same seed gives the same first number.",
+      "output": "True",
+      "id": "random-module-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about random.seed are true? Choose all that apply.",
+      "options": [
+        "The same seed gives the same sequence",
+        "It is handy for repeatable tests",
+        "It makes the numbers secure",
+        "Changing the seed changes the sequence",
+        "It must be called before every random call"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "A seed is for repeatability. Passwords need the secrets module.",
+      "id": "random-module-q18"
     }
   ]
 }
