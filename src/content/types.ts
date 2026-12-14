@@ -25,6 +25,11 @@ export type Module = {
   course: string;
   title: string;
   blurb: string;
+  /**
+   * False for a module outside the course final exam and certificate (the
+   * exam skills module, owner decision E2 2026-12-14). Absent means included.
+   */
+  inCertificate?: false;
   lessons: LessonMeta[];
   practice?: ModulePractice;
 };

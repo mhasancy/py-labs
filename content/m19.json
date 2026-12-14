@@ -1,0 +1,16 @@
+{
+  "module": {
+    "id": "exam-skills",
+    "course": "python-foundations-v1",
+    "title": "Exam Skills",
+    "blurb": "The algorithms, checks and test data school computing exams ask for, and how to turn exam pseudocode into Python.",
+    "inCertificate": false
+  },
+  "lessons": [
+    "standard-algorithms",
+    "validation-checks",
+    "test-data",
+    "two-d-lists",
+    "pseudocode-to-python"
+  ]
+}

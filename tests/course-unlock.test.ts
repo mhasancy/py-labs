@@ -4,7 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
-import { COURSES, LESSON_ALIASES, courseModules, getCourse } from "../src/content";
+import { COURSES, LESSON_ALIASES, certificateModules, courseModules, getCourse } from "../src/content";
 import type { QuizQuestion } from "../src/content";
 import { selectionFor } from "./helpers/quiz";
 import { resolveFinalTarget } from "../src/lib/courses";
@@ -76,7 +76,9 @@ describe("course registry", () => {
   it("ships three released courses with a prerequisite chain and no old course", () => {
     expect(COURSES.map((c) => [c.id, c.prerequisite, c.released])).toEqual([[FOUNDATIONS, null, true], [PRACTICAL, FOUNDATIONS, true], [IN_DEPTH, PRACTICAL, true]]);
     expect(getCourse("python-from-scratch-v1")).toBeUndefined();
-    for (const course of COURSES) expect(courseModules(course.id)).toHaveLength(6);
+    // Foundations adds the optional exam skills module, outside its certificate.
+    for (const course of COURSES) expect(certificateModules(course.id)).toHaveLength(6);
+    expect(courseModules(FOUNDATIONS)).toHaveLength(7);
   });
   it("resolves only canonical, released final and placement targets", () => {
     expect(resolveFinalTarget("all")).toBeUndefined();

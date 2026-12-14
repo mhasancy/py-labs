@@ -12,13 +12,17 @@ import { cn } from "@/lib/utils";
 import type { PublicQuestion } from "@/lib/assessment-contract";
 import { gradeFlashcard, revealFlashcardAnswer } from "@/app/actions/learn";
 import { markLearningDirty } from "@/lib/learning-refresh";
+import type { WordCard } from "@/lib/glossary-cards";
 import { EMPTY_ROUND, nextUngraded, parseRound, restartRound, roundCards, roundKey, roundSummary, type Round } from "@/lib/flashcard-piles";
 
 type Deck = {
   id: string;
   title: string;
-  questions: PublicQuestion[];
+  /** Quiz questions, or word cards (plan T14) that carry their own back. */
+  questions: (PublicQuestion | WordCard)[];
 };
+
+const isWord = (card: PublicQuestion | WordCard): card is WordCard => "front" in card;
 
 type CardBack =
   | { status: "loading" }
@@ -78,7 +82,8 @@ function shuffle<T>(items: T[]): T[] {
 
 export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckId }: FlashcardDeckProps) {
   const allQuestions = useMemo(
-    () => decks.flatMap((deck) => deck.questions),
+    // "All modules" mixes the quiz decks; the Python words deck stays on its own.
+    () => decks.flatMap((deck) => deck.questions.filter((card) => !isWord(card))),
     [decks],
   );
   const isClient = useIsClient();
@@ -155,7 +160,8 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
   }, [backs]);
 
   const flip = useCallback(() => {
-    if (!flipped && currentCard) loadBack(currentCard.id);
+    // A word card carries its meaning; only quiz questions ask the server.
+    if (!flipped && currentCard && !isWord(currentCard)) loadBack(currentCard.id);
     setFlipped(!flipped);
   }, [flipped, currentCard, loadBack]);
   const selectedDeck = decks.find((deck) => deck.id === deckId);
@@ -187,14 +193,15 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
     const grades = { ...round.grades, [currentCard.id]: known };
     saveRound({ ...round, grades });
     setSaveError(null);
-    void gradeFlashcard({ questionId: currentCard.id, known }).then(
+    // Review holds quiz questions only; a word card's grade stays in this round.
+    if (!isWord(currentCard)) void gradeFlashcard({ questionId: currentCard.id, known }).then(
       (result) => {
         if (!result.ok) setSaveError(result.message);
         else if (result.data.saved) markLearningDirty();
       },
       () => setSaveError("The card could not be added to review. Check your connection."),
     );
-    if (!known && !signedIn && !readStore(GUEST_NOTE_KEY)) {
+    if (!known && !signedIn && !isWord(currentCard) && !readStore(GUEST_NOTE_KEY)) {
       writeStore(GUEST_NOTE_KEY, "1");
       setGuestNote(true);
     }
@@ -321,8 +328,10 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
           <div className="flex shrink-0 grow flex-col py-panel">
             {flipped ? (
               <div key="answer" className="flashcard-face-in my-auto flex flex-col" data-testid="text-card-back">
-                <p className="text-base font-semibold">Correct answer</p>
-                {currentBack?.status === "ready" ? (
+                <p className="text-base font-semibold">{isWord(currentCard) ? "Meaning" : "Correct answer"}</p>
+                {isWord(currentCard) ? (
+                  <p className="measure mt-2 text-title break-words" data-testid="text-word-meaning">{currentCard.back}</p>
+                ) : currentBack?.status === "ready" ? (
                   <>
                     <div className="mt-2 text-title break-words">
                       <QuizText text={currentBack.answer} />
@@ -359,10 +368,14 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
                   <pre> code block, so QuizPrompt keeps the same trust boundary
                   while rendering each snippet as a numbered, highlighted block.
                 */}
-                <div className="text-left text-title text-foreground">
-                  <QuizPrompt html={currentCard.q} />
-                </div>
-                {currentCard.kind === "fill-blank" ? (
+                {isWord(currentCard) ? (
+                  <p className="text-left text-title font-mono break-words text-foreground" data-testid="text-word-front">{currentCard.front}</p>
+                ) : (
+                  <div className="text-left text-title text-foreground">
+                    <QuizPrompt html={currentCard.q} />
+                  </div>
+                )}
+                {!isWord(currentCard) && currentCard.kind === "fill-blank" ? (
                   <div className="mt-4 space-y-3 text-left">
                     <QuestionExtras question={currentCard} />
                   </div>

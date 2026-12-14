@@ -23,6 +23,141 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Exam skills module (plan T15)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/exam-skills-module`, stacked on `claude/practice-and-content` (PR 128).
+- **Goal:** The owner approved the content plan as proposed (E1 module 7 of Foundations, E2 outside the Foundations final and certificate, E3 Cambridge 0478/2210 style pseudocode); write the module.
+- **Task list:**
+  - [x] Record E1 to E3 in the content plan.
+  - [x] E2: `certificateModules(courseId)` in `src/content/index.ts` drops modules marked `inCertificate: false`; the final exam pool (`courseQuestions`), `issueCertificate` and the certificate and final exam pages use it.
+  - [x] Lessons `standard-algorithms`, `validation-checks`, `test-data`, `two-d-lists`, `pseudocode-to-python`: each with 2 worked examples, 3 pitfalls, 1 real-world example, one lesson exercise, 8 Lab tasks (two traces each) and 12 quiz questions; every output, expected output and trace row comes from CPython.
+  - [x] `content/m19.json` (module `exam-skills`), the Foundations plan, a cheat sheet, three module Labs in `content/coding-practice.json`, related references, search titles in `src/lib/lesson-seo.ts`, the counts in `public/llms.txt`.
+  - [x] Tests: `tests/certificate-modules.test.ts`; Foundations lesson count 28 in `lesson-budget`; 6 certificate modules and 7 Foundations modules in `course-unlock`.
+- **Files changed:** the files above, the generated `src/content/*`, both plans.
+- **Rationale:** A module flag rather than a second course keeps the lessons beside the Foundations work they use, and keeping it out of the final means certificates already earned and the 80% rule mean the same thing (owner, E2). Lab inputs are lists of attempts, never `input()`.
+- **Risks:** Foundations course progress now counts 28 lessons, so a learner who had finished the course sees it as not complete until they do module 7; the certificate and final are unaffected. Revisit E2 at the next season boundary.
+- **Rollback:** Revert the commits; nothing in the database changed.
+- **Evidence:** `pnpm content`, `pnpm validate:lessons`, `pnpm validate:labs`, scoped Vitest (23 content, page and routing files plus the certificate query test), `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual and `pnpm audit:ui`.
+
+## 2026-12-14: Daily challenge, Python words deck, runner spike and exam skills plan (plan T13 to T16, Phase 4)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/practice-and-content`, stacked on `claude/sharing-reach` (PR 127).
+- **Goal:** The owner approved Q3 and Q7 and every remaining phase; build Phase 4.
+- **Task list:**
+  - [x] Record Q3 and Q7 in the plan.
+  - [x] T13: `src/lib/daily-challenge.ts` (FNV-1a over the UTC date into sorted task ids), `src/lib/daily-challenge-target.ts` (released lesson Lab tasks of kinds write, complete, fix and predict, with a link to the task), a Today's challenge card on Labs and one line in the dashboard warm-up; guide entry `lab`.
+  - [x] T14: `src/lib/glossary-cards.ts` from the reference entries the lessons use (the source of lesson glossaries), a Python words deck on `/flashcards`, word cards with their own back that never call the review writer or the answer action and stay out of All modules; guide entry `flashcards`.
+  - [x] T16: `docs/superpowers/specs/2026-12-numpy-matplotlib-spike.md` (no code change).
+  - [ ] T15: content plan written (`docs/superpowers/plans/2026-12-14-exam-skills-module-content-plan.md`); lessons wait for the owner's yes and decisions E1 to E3.
+  - [ ] T17: waits for the owner's review of 20 staging hints (plan T17 step 1); the production flag is not changed.
+- **Files changed:** the files above, `src/components/lab/lab-hub.tsx`, `src/app/dashboard/page.tsx`, `src/app/flashcards/page.tsx`, `src/components/flashcard-deck.tsx`, `src/lib/guide/entries.ts`, the plan, tests (`daily-challenge`, `flashcards-words`, the deck list in `page-smoke`).
+- **Rationale:** The challenge needs no storage: the date picks it, so every learner sees the same task and nothing is written. Word cards come from reference list metadata, so the flashcards page loads no lesson body. Rejected: sending word cards to review (review holds verified quiz questions).
+- **Risks:** The challenge link points at a task by its position (`#lab-task-N`); reordering a lesson's tasks moves it for that day only. A reference entry with a weak one-line summary makes a weak card.
+- **Rollback:** Revert the commits; nothing in the database changed.
+- **Evidence:** Scoped Vitest files (daily challenge, Python words, page smoke, flashcards, guide, theme tokens, UI rules), `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual and `pnpm audit:ui` on `/labs`, `/dashboard` and `/flashcards`.
+
+## 2026-12-14: Embed a shared program and an admin-approved gallery (plan T11, T12, Phase 3)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/sharing-reach`, stacked on `claude/class-assignments` (PR 126).
+- **Goal:** The owner approved Q4 (embed) and Q5 (gallery); build Phase 3 of the feature showcase plan.
+- **Task list:**
+  - [x] Record Q4 and Q5 in the plan.
+  - [x] T11: `/p/<id>/embed` route (standalone HTML, no script, escaped code, 404 with no code when the link is off), `frame-ancestors *` for that path only, no session-renewal cookie there, Copy embed code in the share dialog, guide step, security note.
+  - [x] T12: migration 0050 (gallery columns, partial index, plus `gallery_file_version`), queries `requestGallery`, `withdrawGallery`, `setGalleryState`, `listGallery`, `listGalleryQueue`, actions `requestGalleryAction`, `withdrawGalleryAction`, `adminSetGalleryState`, the owner's gallery control in the share dialog, the admin queue on `/admin/files`, Made by learners on `/playground`.
+  - [x] Guide entries `share-link` and `admin-files`; OpenAPI catalog, API reference, architecture, security and migration docs; rollback note.
+  - [x] Tests, typecheck, lint, docs validation.
+- **Files changed:** `src/app/p/[id]/embed/route.ts`, `src/lib/security-headers.ts`, `src/middleware.ts`, `src/components/share-modal.tsx`, `src/components/gallery-request.tsx`, `src/components/admin-gallery-actions.tsx`, `src/components/file-list.tsx`, `src/components/playground-share.tsx`, `src/app/files/page.tsx`, `src/app/admin/files/page.tsx`, `src/app/playground/page.tsx`, `src/app/actions/files.ts`, `src/db/queries/files.ts`, `src/lib/public-links.ts`, `migrations/0050_public_link_gallery.sql` and its rollback note, `src/lib/guide/entries.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/AUTHENTICATION_AND_SECURITY.md`, `docs/DATABASE_AND_MIGRATIONS.md`, the plan, tests (`security/embed-headers`, `integration/public-link-gallery`, a gallery case in `integration/public-code-links`, the stylesheet-free exemption in `ui-rules`).
+- **Rationale:** The runner Worker allows only PyLabs as a frame ancestor and browsers check every ancestor, so an embed on another site cannot run code; it shows the code read-only and links to PyLabs, with no script, form or cookie, which leaves nothing to clickjack. Allowing Run inside the embed is a runner boundary change left for a separate owner decision. The gallery stores the approved file version so an edit after approval is never shown unreviewed (an addition to the plan's schema). Rejected: a gallery on its own page (one more indexed read on the Playground instead).
+- **Risks:** Every Playground visit now runs one more indexed primary read (streamed after the editor). The embed is the only route other sites may frame; `tests/ui-rules.test.ts` now exempts it from the stylesheet font rule because it renders without the stylesheet. Learners may write a title that needs moderation; the administrator reads it before approval.
+- **Rollback:** Revert the commits; leave 0050 in place (expand only). Reverting removes `frame-ancestors *` and the embed answers 404.
+- **Evidence:** Scoped Vitest files (embed headers, security headers, session renewal, gallery and public-link integration, guide, API catalog, theme tokens, UI rules, page smoke, migrations), `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm docs:validate` passed locally on 2026-12-14. Not run: full `pnpm test`, `pnpm test:security` as a whole, e2e, a11y, visual, `pnpm audit:ui` on `/playground`, `/admin/files` and `/p/[id]/embed`, and migration 0050 on a D1 copy.
+
+## 2026-12-14: Teacher comments on shared files and an optional class board (plan T9, T10)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/class-assignments` (PR 126, stacked on PR 125).
+- **Goal:** The owner approved Q8 and Q6; build T9 and T10, the rest of Phase 2.
+- **Task list:**
+  - [x] Record Q6 and Q8 in the plan.
+  - [x] T9: migration 0048 `class_share_comments` (foreign key to the share, so it goes with it), `setShareComment`, `shareCommentsFor`, `setShareCommentAction`, a comment form under each learner's shared file for the teacher and "Your teacher wrote:" for that learner.
+  - [x] T10: migration 0049 `classes.board_enabled` (off by default), `setClassBoard`, `classBoard` (eligible members, current season, short names through `publicName`, read on primary, at most 60 rows, no stored rank), `setClassBoardAction`, the Class board section.
+  - [x] Privacy page and join-form hint say what a comment and the board show; guide steps in `share-with-class`, `teach-class` and `join-class` with the comment limit from `guide/limits.ts`; OpenAPI catalog, API reference, architecture and migration docs; rollback notes.
+  - [x] Tests, typecheck, lint, docs validation.
+- **Files changed:** `migrations/0048_class_share_comments.sql`, `migrations/0049_class_board.sql`, their rollback notes, `src/db/queries/classes.ts`, `src/app/actions/classes.ts`, `src/app/classes/[id]/page.tsx`, `src/components/class-forms.tsx`, `src/app/privacy/page.tsx`, `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, the plan, tests (`integration/class-share-comments`, `integration/class-board`, `class-comments-board-page`, mocks in `class-join-card` and `class-assignments-page`, guide fixtures).
+- **Rationale:** The comment hangs off the share row, so every existing way a share ends also ends the comment and erasure needs no new step. The board stores only a switch and reads live summaries with the season boards' eligibility, so hiding from the leaderboards, deactivation, renames and erasure apply at once. Teachers cannot comment on their own shares.
+- **Risks:** The privacy page changed (comments and the board); the owner should read the new sentence. The board shows classmates each other's season XP, which some schools may not want; it stays off unless a teacher turns it on.
+- **Rollback:** Revert the commit; leave 0048 and 0049 in place (expand only).
+- **Evidence:** Scoped Vitest files (15 files, 178 tests), `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm docs:validate` passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual, `pnpm audit:ui` on `/classes/[id]` and `/privacy`, and the migrations on a D1 copy.
+
+## 2026-12-14: Class assignments with due dates (plan T8, Phase 2)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/class-assignments`, stacked on `claude/showcase-classes-sharing` (PR 125).
+- **Goal:** The owner said to start Phase 2 of the feature showcase plan; T8 is its first task and needs no owner answer.
+- **Task list:**
+  - [x] Migration 0047 `class_assignments` and its rollback note.
+  - [x] Queries in `src/db/queries/classes.ts`: add (one conditional INSERT, 100 per class), remove, list for teacher or member, due work for a learner, solved Lab tasks for the teacher (IN lists of at most 90).
+  - [x] Pure `src/lib/class-assignment-status.ts` and server-only `src/lib/class-assignment-targets.ts` (titles, links, form options, the progress a page must read).
+  - [x] Actions `addClassAssignmentAction` and `removeClassAssignmentAction` (session, validation against released curriculum, `classes` rate limit).
+  - [x] Class page "Work set for the class": teacher form and "Done by N of M"; learner Done or To do from one `progressFor` read. Dashboard "From your classes" from the snapshot it already reads, plus one indexed join.
+  - [x] Guide entry `class-assignments`, a learner step in `join-class`, limits through `src/lib/guide/limits.ts`; OpenAPI catalog, API reference, architecture and migration docs.
+  - [x] Tests, typecheck, lint, docs validation.
+- **Files changed:** `migrations/0047_class_assignments.sql`, `migrations/rollback/0047_class_assignments.sql`, `src/db/queries/classes.ts`, `src/app/actions/classes.ts`, `src/lib/class-assignment-status.ts`, `src/lib/class-assignment-targets.ts`, `src/components/class-assignment-form.tsx`, `src/app/classes/[id]/page.tsx`, `src/app/dashboard/page.tsx`, `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, tests (`class-assignment-status`, `integration/class-assignments`, `class-assignments-page`, `class-join-card`, guide fixtures).
+- **Rationale:** No per-learner rows: done state comes from progress the learner already has, so nothing can drift and erasure needs no new cascade. Exams count as done at the certificate pass mark. The form gets plain option lists so no curriculum reaches the client bundle. Rejected: storing completions, and a second progress read on the Dashboard.
+- **Risks:** Every Dashboard visit now runs one more indexed read (classes joined with assignments). The teacher's target lists are long selects. Lesson aliases are not folded for the teacher's count (roster ids as stored). Windows Python wrote CRLF into working files during this session; they were normalized to LF before commit (git stores LF through `.gitattributes`).
+- **Rollback:** Revert the commit; leave table 0047 in place (expand only).
+- **Evidence:** Scoped Vitest files (13 files, 172 tests), `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm docs:validate` passed locally on 2026-12-14. Not run: full `pnpm test`, `pnpm test:integration` as a whole, e2e, a11y, visual, `pnpm audit:ui` on `/classes/[id]` and `/dashboard`, and the migration on a D1 copy.
+
+## 2026-12-14: Owner answers Q1 and Q2 (T3 and the Trinket section)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/showcase-classes-sharing` (PR 125).
+- **Goal:** The owner said yes to Q1 and Q2 of the feature showcase plan, then asked for T3 and whatever else those answers unblock.
+- **Task list:**
+  - [x] Record both answers in the plan's "Owner answers" table.
+  - [x] T3: two items in `ACCOUNT_BENEFITS` (classes, public links; the Home ledger stays even at 10) and a "For teachers" footer link in the About column.
+  - [x] T1 Trinket section: a short, factual "Moving from Trinket" section on `/teachers`.
+  - [x] Tests, typecheck, lint.
+- **Files changed:** `src/components/signup-benefits.tsx`, `src/components/shell/site-footer.tsx`, `src/app/teachers/page.tsx`, `tests/benefits.test.ts`, `tests/shell.test.tsx`, `tests/teachers-page.test.tsx`, the plan, this log.
+- **Rationale:** Text and one link only, as Q1 allowed; no restyle of Home or the footer. The Trinket copy states only Trinket's own closure date and what PyLabs does.
+- **Risks:** Home now shows ten benefit rows; the height change is not measured with `pnpm audit:ui`.
+- **Rollback:** Revert this commit.
+- **Evidence:** Scoped Vitest files, `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run: e2e, a11y, visual, full `pnpm test`, `pnpm audit:ui` on `/`, `/signup` and `/teachers`.
+
+## 2026-12-14: Feature showcase plan, Phase 1 (classes and sharing)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/showcase-classes-sharing`.
+- **Goal:** The owner said "start Phase 1" of `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md`: T1, T2, T4, T5, T6, T7 and T18. T3 waits for owner answer Q1 and the Trinket part of T1 waits for Q2.
+- **Task list:**
+  - [x] Commit the report and plan (9277917).
+  - [x] T1 public `/teachers` page, sitemap, guest cache prefixes, `llms.txt`, guide (95a2e95).
+  - [x] T2 guests see an explainer on `/classes` instead of a redirect (629398e).
+  - [x] T5 class roster shows Lab tasks solved and answers shown per learner (0fe348f).
+  - [x] T6 class summary ("How the class is doing", weak quizzes, lessons finished) and teacher-only CSV export `GET /api/classes/{id}/export` with formula-cell neutralization, OpenAPI and API docs (2c592f4).
+  - [x] T7 printable join card on the class page (49f051b).
+  - [x] T4 one-step Share already existed (WI-19); added a guest invitation on `/p/[id]` (a9523ac).
+  - [x] T18 "free certificate" on course pages and Flashcards and Review links at the bottom of Labs (16f4bb4).
+  - [x] Typecheck and lint, plan boxes ticked, this entry.
+- **Files changed:** `src/app/teachers/page.tsx`, `src/app/classes/page.tsx`, `src/app/classes/[id]/page.tsx`, `src/app/api/classes/[id]/export/route.ts`, `src/app/p/[id]/page.tsx`, `src/app/courses/[course]/page.tsx`, `src/components/lab/lab-hub.tsx`, `src/components/class-join-card.tsx`, `src/components/print-join-card-button.tsx`, `src/db/queries/classes.ts` (`classRoster` adds one grouped read over `user_exercise_records`), `src/lib/csv.ts`, `src/lib/class-summary.ts`, `src/lib/guest-html-cache.ts`, `src/app/sitemap.ts`, `src/app/globals.css` (join card print rule), `src/components/shell/nav-items.ts`, `src/lib/guide/entries.ts`, `public/llms.txt`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, the plan, and tests (`teachers-page`, `classes-guest`, `csv`, `class-summary`, `security/class-export`, `class-join-card`, `public-link-page`, `integration/classes`, `page-smoke`, `sitemap`). No migration.
+- **Rationale:** Every change shows a feature that already exists to the people who need it (teachers, guests, learners) without new tables. The CSV export holds names, join dates and progress only, never usernames, and answers 404 to anyone but the teacher so a class id reveals nothing. Rejected: Home, header and footer changes (owner only, Q1).
+- **Risks:** The roster's Lab read grows with class size times records; classes are capped by `MAX_CLASS_MEMBERS`. A spreadsheet may still interpret cells unusually despite the apostrophe prefix. Print layout is checked only by test, not on paper.
+- **Rollback:** Revert the branch commits listed above; nothing to undo in the database.
+- **Evidence:** Scoped Vitest files, `tests/guide-coverage.test.ts`, `tests/theme-tokens.test.ts`, `tests/ui-rules.test.ts`, `tests/api-catalog.test.ts`, `pnpm docs:validate`, `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run (owner rule on long runs): e2e, a11y, visual, full `pnpm test`, and `pnpm audit:ui` on `/teachers`, `/classes`, `/classes/[id]`, `/p/[id]`, a course page and `/labs` in both themes at 1366x610 and 390x844.
+
+## 2026-12-14: Competitor review and feature showcase plan (research only)
+
+- **Agent:** Claude Code (Claude Opus 5.5), competitor review thread, working tree on `main`, not committed.
+- **Goal:** The owner asked how to show PyLabs' features better (classes, public code sharing and the rest), a comparison with competitors across content, lessons, quizzes, flashcards, files and everything else, what is missing, what is best and what can be better, and a detailed report and execution plan that no agent can miss.
+- **Task list:**
+  - [x] Inventory every feature from the code (guide entries, stats, routes, class and public link migrations, `classRoster`, nav, Home, sign-up benefits, `llms.txt`, `wrangler.jsonc`).
+  - [x] Check how features are shown to a visitor (found: `/classes` redirects guests; classes and sharing absent from Home, sign-up benefits, `llms.txt` and the sitemap).
+  - [x] Research competitors on the web (freeCodeCamp, Codecademy, Boot.dev, Sololearn, Mimo, Programiz, W3Schools, Exercism, CodeHS, Pickcode, Raspberry Pi Code Editor, DataCamp Classrooms, Helsinki MOOC; Trinket closed 2026-08-31).
+  - [x] Write the report: `docs/COMPETITOR_REVIEW_2026-12.md`.
+  - [x] Write the execution plan: `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md` (T1 to T18, owner questions Q1 to Q9).
+  - [x] Link both from `docs/INDEX.md` and the "Common tasks" table in `CLAUDE.md`.
+- **Files changed:** `docs/COMPETITOR_REVIEW_2026-12.md` (new), `docs/superpowers/plans/2026-12-14-feature-showcase-and-competitive-gaps.md` (new), `docs/INDEX.md` (one row), `CLAUDE.md` (one table row), this log. No product code, migration or test changed.
+- **Rationale:** The plan argues from the report, so the report holds findings and owner questions and the plan holds only decisions an implementer cannot make alone (files, signatures, SQL, tests). A pointer in `CLAUDE.md` is loaded by every agent session, which is what "no agent can miss it" needs. Rejected: building features in this pass (the owner asked for a report and plan first, and several items need owner answers).
+- **Risks:** Competitor prices and plans change; facts marked "(not re-checked)" in the report come from general knowledge. The plan's file paths and helper names were checked on 2026-12-14 and can drift as the code changes.
+- **Rollback:** Delete the two new files and revert the one-row changes in `docs/INDEX.md` and `CLAUDE.md`.
+- **Evidence:** No commands with results to record; research sources are listed in the report's section 11.
+
 ## 2026-12-13: Lighter signed-in reading pages (signed-in shell)
 
 - **Agent:** Claude Code (Claude Opus 5.5), PyLabs CPU limit thread, branch `claude/signed-in-page-shell` (from `main` after PR 123)

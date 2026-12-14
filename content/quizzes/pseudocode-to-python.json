@@ -1,0 +1,182 @@
+{
+  "lessonId": "pseudocode-to-python",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does the pseudocode Total ← Total + 1 mean in Python?",
+      "options": [
+        "total = total + 1",
+        "total == total + 1",
+        "total -> total + 1",
+        "print(total + 1)"
+      ],
+      "answer": 0,
+      "explain": "The arrow is assignment, which Python writes with =.",
+      "id": "pseudocode-to-python-q1"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which Python loop matches FOR I ← 1 TO 4?",
+      "options": [
+        "for i in range(1, 5):",
+        "for i in range(1, 4):",
+        "for i in range(4):",
+        "for i in 1 to 4:"
+      ],
+      "answer": 0,
+      "explain": "FOR ... TO includes 4, and range stops before its second value, so the end is 5.",
+      "id": "pseudocode-to-python-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a REPEAT ... UNTIL loop always runs its body at least once.",
+      "answer": true,
+      "explain": "REPEAT checks its condition after the body, so the body runs before the first check.",
+      "id": "pseudocode-to-python-q3"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "This is DIV(23, 5) and MOD(23, 5) in Python. What does it print?<pre>print(23 // 5, 23 % 5)</pre>",
+      "options": [
+        "4 3",
+        "4.6 3",
+        "3 4",
+        "4 0"
+      ],
+      "explain": "23 divided by 5 is 4 whole times with 3 left over.",
+      "id": "pseudocode-to-python-q4",
+      "answer": 0
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "A pseudocode array is declared ARRAY[1:5]. Which Python index holds its first item?",
+      "options": [
+        "0",
+        "1",
+        "5",
+        "-1"
+      ],
+      "answer": 0,
+      "explain": "The pseudocode calls it item 1, but a Python list always starts at index 0.",
+      "id": "pseudocode-to-python-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "This translates REPEAT X ← X + 4 UNTIL X > 10, starting from X ← 3. What does it print?<pre>x = 3\nwhile True:\n    x = x + 4\n    if x > 10:\n        break\nprint(x)</pre>",
+      "options": [
+        "11",
+        "10",
+        "7",
+        "15"
+      ],
+      "explain": "x goes 7 then 11, and 11 is the first value above 10.",
+      "id": "pseudocode-to-python-q6",
+      "answer": 0
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "The pseudocode is Hours ← DIV(Minutes, 60). Which line of this translation is the bug?<pre>minutes = 150\nhours = minutes / 60\nleft = minutes % 60\nprint(hours, left)</pre>",
+      "options": [
+        "minutes = 150",
+        "hours = minutes / 60",
+        "left = minutes % 60",
+        "print(hours, left)"
+      ],
+      "answer": 1,
+      "explain": "DIV is whole-number division, which is //. / gives 2.5 instead of 2.",
+      "id": "pseudocode-to-python-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which pseudocode words have no direct Python keyword and must be written another way? Choose all that apply.",
+      "options": [
+        "REPEAT",
+        "ENDIF",
+        "OUTPUT",
+        "WHILE",
+        "NEXT"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "REPEAT becomes while True with break, ENDIF and NEXT become the end of an indented block, and OUTPUT becomes the print function. WHILE is Python's while.",
+      "id": "pseudocode-to-python-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so this matches FOR Count ← 10 TO 0 STEP -2.",
+      "code": "for count in range(10, ____, -2):\n    print(count, end=\" \")",
+      "answer": [
+        "-1",
+        "-2"
+      ],
+      "explain": "Counting down, range stops before its end, so the end must be one step past 0: -1 or -2 both include 0.",
+      "id": "pseudocode-to-python-q9",
+      "output": "10 8 6 4 2 0 "
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order to translate: FUNCTION Double(N : INTEGER) RETURNS INTEGER, RETURN N * 2, ENDFUNCTION, OUTPUT Double(21).",
+      "lines": [
+        "def double(n):",
+        "    return n * 2",
+        "print(double(21))"
+      ],
+      "explain": "The FUNCTION header becomes def, RETURN becomes return, ENDFUNCTION is the end of the indent, and OUTPUT is print.",
+      "id": "pseudocode-to-python-q10",
+      "output": "42"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each translated pseudocode loop with what it prints.",
+      "pairs": [
+        {
+          "code": "for i in range(1, 4):\n    print(i, end=\"\")",
+          "output": "123"
+        },
+        {
+          "code": "i = 5\nwhile i < 4:\n    i = i + 1\nprint(i)",
+          "output": "5"
+        },
+        {
+          "code": "i = 5\nwhile True:\n    i = i + 1\n    if i >= 4:\n        break\nprint(i)",
+          "output": "6"
+        },
+        {
+          "code": "for i in range(3, 0, -1):\n    print(i, end=\"\")",
+          "output": "321"
+        }
+      ],
+      "explain": "FOR 1 TO 3 prints 123. The WHILE never runs, so i stays 5. The REPEAT runs once, giving 6. Counting down from 3 TO 1 prints 321.",
+      "id": "pseudocode-to-python-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "This translates a pseudocode procedure that uses an array starting at 1. What does it print?<pre>scores = [4, 9, 2, 7]\ntotal = 0\nfor i in range(1, len(scores)):\n    total = total + scores[i]\nprint(total)</pre>",
+      "options": [
+        "18",
+        "22",
+        "13",
+        "20"
+      ],
+      "explain": "Copying FOR I ← 2 TO 4 style bounds without adjusting skips scores[0], so only 9, 2 and 7 are added: 18. If all four were meant, the answer would be 22.",
+      "id": "pseudocode-to-python-q12",
+      "answer": 0
+    }
+  ]
+}

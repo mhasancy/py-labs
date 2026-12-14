@@ -36,3 +36,27 @@ export function publicLinkPath(id: string): string {
 export function isPublishableName(name: string): boolean {
   return name.toLowerCase().endsWith(".py");
 }
+
+/** Longest gallery title a learner may give (plan T12, migration 0050). */
+export const GALLERY_TITLE_MAX = 80;
+/** Most programs the gallery ever lists. */
+export const GALLERY_MAX = 60;
+/** Programs the Playground shows under the editor. */
+export const GALLERY_SHOWN = 12;
+
+export type GalleryState = "requested" | "approved" | "rejected";
+
+/** Where a public link stands with the gallery, as its owner sees it. */
+export type GalleryInfo = {
+  state: GalleryState | null;
+  title: string | null;
+  /** False when the file changed after approval: it is then out of the gallery until approved again. */
+  current: boolean;
+};
+
+/** A gallery title with spaces tidied, or null when it is empty or too long. */
+export function cleanGalleryTitle(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const title = value.replace(/\s+/g, " ").trim();
+  return title.length >= 1 && title.length <= GALLERY_TITLE_MAX ? title : null;
+}

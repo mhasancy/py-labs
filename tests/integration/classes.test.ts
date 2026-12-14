@@ -106,6 +106,27 @@ describe("class codes", () => {
     expect((await classRoster(1, made.id))?.members.map((member) => member.id)).toEqual([2]);
   });
 
+  it("shows each member's Lab practice to the teacher and drops a removed member", async () => {
+    const made = await makeClass();
+    await joinClass(2, made.code);
+    await joinClass(3, made.code);
+    const db = state.db!;
+    const record = db.prepare("INSERT INTO user_exercise_records (user_id,exercise_id,status,created_at) VALUES (?,?,?,?)");
+    record.run(2, "lab:first-program:1", "solved", now);
+    record.run(2, "lab:first-program:2", "solved", now);
+    record.run(2, "lab:first-program:3", "solution_revealed", now);
+    // Practice of someone outside the class never counts.
+    record.run(1, "lab:first-program:1", "solved", now);
+
+    const roster = await classRoster(1, made.id);
+    expect(roster?.members.find((member) => member.id === 2)?.lab).toEqual({ solved: 2, revealed: 1 });
+    expect(roster?.members.find((member) => member.id === 3)?.lab).toEqual({ solved: 0, revealed: 0 });
+
+    expect(await removeClassMember(1, made.id, 2)).toBe(true);
+    expect((await classRoster(1, made.id))?.members.map((member) => member.id)).toEqual([3]);
+    expect(await classRoster(3, made.id)).toBeNull();
+  });
+
   it("lets a learner leave and only the teacher remove, renew or delete", async () => {
     const made = await makeClass();
     await joinClass(2, made.code);

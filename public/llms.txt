@@ -2,9 +2,9 @@
 
 > PyLabs is a free website for learning Python by writing it. Real Python 3
 > runs in the browser (CPython compiled to WebAssembly), so there is nothing
-> to install. Three courses go from beginner to advanced, with 60 lessons,
-> 420 Lab tasks, 720 quiz questions, module exams, a final exam and a
-> certificate for each course, 18 cheat sheets, a Python reference library
+> to install. Three courses go from beginner to advanced, with 65 lessons,
+> 460 Lab tasks, 780 quiz questions, module exams, a final exam and a
+> certificate for each course, 19 cheat sheets, a Python reference library
 > and a free online Python playground. Every released course is open from the
 > start. Made by Mahadi Hasan (https://mahadi.net).
 
@@ -40,6 +40,14 @@
 - Python reference (built-in functions and methods with examples): https://pylabs.mahadi.net/reference
 - How to use PyLabs: https://pylabs.mahadi.net/guide
 - Full sitemap: https://pylabs.mahadi.net/sitemap.xml
+
+## For teachers
+
+- Free Python classes: https://pylabs.mahadi.net/teachers
+- Any free ID can make a class. Learners join with an 8-character code and
+  need no email address. The teacher sees each learner's lessons completed,
+  best quiz scores and Lab tasks solved, and the class can share files,
+  Playground programs and notes. There is no fee per class or per learner.
 
 ## Policies
 

@@ -15,6 +15,8 @@ import { isLabTaskKind, LAB_KIND_INFO, LAB_TASK_KINDS, labTaskProgressId, type L
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS, type ProgressSnapshot } from "@/lib/scoring";
+import { dailyChallengeFor } from "@/lib/daily-challenge-target";
+import { utcDay } from "@/lib/ai-budget";
 
 /** A lesson's Lab tasks, optionally only one kind, with the learner's done count. Reads list metadata only. */
 function lessonTasks(lesson: LessonMeta, kind: LabTaskKind | undefined, progress: ProgressSnapshot) {
@@ -41,6 +43,9 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
   const kindHref = (value?: LabTaskKind) => (value ? `${base}?kind=${value}` : base);
 
   const total = lessonTaskTotal + capstoneIds.length;
+  // One task a day for everyone, from the UTC date (plan T13); practice only, no XP.
+  const challenge = only ? null : dailyChallengeFor(utcDay());
+  const challengeDone = Boolean(challenge && progress.exercises[challenge.progressId]?.passed);
 
   return (
     <div className="space-y-10">
@@ -73,6 +78,22 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
           />
         }
       />
+
+      {challenge ? (
+        <section aria-labelledby="lab-challenge" className="flex flex-col gap-3 border-t-2 border-foreground pt-4 sm:flex-row sm:items-center sm:justify-between" data-testid="card-daily-challenge">
+          <div className="min-w-0">
+            <h2 id="lab-challenge" className="text-subtitle">Today’s challenge</h2>
+            <p className="text-base">
+              {challenge.kindLabel}: {challenge.lessonTitle}
+              {challengeDone ? <Check size={17} className="ml-2 inline text-success-text" aria-label="Done" /> : null}
+            </p>
+            <p className="text-sm text-muted-foreground">A new task every day, the same for everyone. Practice only, so it earns no XP.</p>
+          </div>
+          <ButtonLink href={challenge.href} variant="outline" className="sm:shrink-0" data-testid="button-daily-challenge">
+            <Pointer /> {challengeDone ? "Try it again" : "Try it"}
+          </ButtonLink>
+        </section>
+      ) : null}
 
       {!user ? (
         <section
@@ -204,6 +225,25 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
           );
         })
       )}
+      <section aria-labelledby="lab-more-practice" className="space-y-3" data-testid="lab-more-practice">
+        <h2 id="lab-more-practice" className="text-title">
+          Other ways to practise
+        </h2>
+        <ul className="divide-y divide-border-subtle border-y border-border-subtle">
+          <li>
+            <Link href="/flashcards" className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted">
+              <span className="text-item">Flashcards</span>
+              <span className="text-sm text-muted-foreground">Quick cards on the words and ideas from each lesson.</span>
+            </Link>
+          </li>
+          <li>
+            <Link href="/review" className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted">
+              <span className="text-item">Review</span>
+              <span className="text-sm text-muted-foreground">Questions you have seen before, brought back when they are due.</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

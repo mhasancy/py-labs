@@ -24,6 +24,8 @@ export function contentSecurityPolicy(nonce: string, options: {
   runnerUrl?: string;
   appOrigin: string;
   embedOrigins?: string;
+  /** Any website may frame this response. Only the public code embed route (/p/<id>/embed) sets it. */
+  frameAnyone?: boolean;
   webAnalytics?: boolean;
   /** True on every page while a Turnstile site key is configured: client-side navigation keeps the first document's policy. */
   turnstile?: boolean;
@@ -47,7 +49,7 @@ export function contentSecurityPolicy(nonce: string, options: {
     "font-src 'self'",
     `connect-src 'self'${options.webAnalytics ? " https://cloudflareinsights.com" : ""}${options.turnstile ? ` ${TURNSTILE_ORIGIN}` : ""}${options.development ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
     `frame-src ${frames}`,
-    `frame-ancestors 'self'${parents.length ? ` ${parents.join(" ")}` : ""}`,
+    options.frameAnyone ? "frame-ancestors *" : `frame-ancestors 'self'${parents.length ? ` ${parents.join(" ")}` : ""}`,
     // Only the offline-reading service worker (WI-13 step 2, docs/OFFLINE_READING.md).
     // Learner Python never runs in this origin: no other Worker script is allowed.
     `worker-src ${options.appOrigin}/sw.js`,
