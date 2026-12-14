@@ -112,7 +112,7 @@ it("renders titles, never names, when items exist", async () => {
 - Consumes: `guideEntries(limits: GuideLimits): GuideEntry[]` and `entryText(entry)` from `src/lib/guide/entries.ts`; `guideLimits(): GuideLimits` from `src/lib/guide/limits.ts`.
 - Produces: `export type FeatureHit = { id: string; title: string; href: string; what: string; who: GuideAudience }` and `export function featureSearch(query: string, entries: GuideEntry[], limit = 4): FeatureHit[]`.
 
-- [ ] **Step 1: Write the failing test** `tests/feature-search.test.ts`:
+- [x] **Step 1: Write the failing test** `tests/feature-search.test.ts`:
 
 ```ts
 const entries = guideEntries(guideLimits());
@@ -134,11 +134,11 @@ it("links to the entry's main page, else its guide anchor", () => {
 });
 ```
 
-- [ ] **Step 2: Run** `pnpm test tests/feature-search.test.ts`. Expected: FAIL (module missing).
-- [ ] **Step 3: Implement `featureSearch`.** Lower-case the trimmed query; return `[]` under 2 characters. Skip `who === "admin"`. Score: title contains the phrase 40, `what` contains it 15, `entryText(entry)` contains it 5; keep scores of at least 15; sort by score, then by the entries' guide order (stable sort, so "files" finds the Drive before "Report unsafe code or files"); `href` is `entry.links[0]?.href ?? \`/guide#f-${entry.id}\``.
-- [ ] **Step 4: Wire the page.** In `src/app/search/page.tsx` (server component), compute `featureSearch(query, guideEntries(guideLimits()))` beside `searchContent(query)`. When there are hits, render a list headed "Parts of PyLabs" (`text-title`, `row-link` rows with the title in `text-item` and `what` in `text-sm text-muted-foreground`) above the curriculum results. The empty state gains a second line: "Looking for a part of PyLabs? Open the guide." linking `/guide`. Do not import guide entries into any client component.
-- [ ] **Step 5: Run** `pnpm test tests/feature-search.test.ts tests/search-labs-quizzes.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 6: Commit** `git commit -m "Search finds parts of PyLabs, not only Python"` with the files above.
+- [x] **Step 2: Run** `pnpm test tests/feature-search.test.ts`. Expected: FAIL (module missing).
+- [x] **Step 3: Implement `featureSearch`.** Lower-case the trimmed query; return `[]` under 2 characters. Skip `who === "admin"`. Score: title contains the phrase 40, `what` contains it 15, `entryText(entry)` contains it 5; keep scores of at least 15; sort by score, then by the entries' guide order (stable sort, so "files" finds the Drive before "Report unsafe code or files"); `href` is `entry.links[0]?.href ?? \`/guide#f-${entry.id}\``.
+- [x] **Step 4: Wire the page.** In `src/app/search/page.tsx` (server component), compute `featureSearch(query, guideEntries(guideLimits()))` beside `searchContent(query)`. When there are hits, render a list headed "Parts of PyLabs" (`text-title`, `row-link` rows with the title in `text-item` and `what` in `text-sm text-muted-foreground`) above the curriculum results. The empty state gains a second line: "Looking for a part of PyLabs? Open the guide." linking `/guide`. Do not import guide entries into any client component.
+- [x] **Step 5: Run** `pnpm test tests/feature-search.test.ts tests/search-labs-quizzes.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 6: Commit** `git commit -m "Search finds parts of PyLabs, not only Python"` with the files above.
 
 ### Task V2: "How this works" beside each feature (report 5.3)
 
