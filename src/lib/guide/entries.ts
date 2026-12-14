@@ -605,6 +605,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: `Join your teacher's class with its code to see what the class shares. You can be in up to ${limits.classesJoined} classes. Your own progress and files stay yours.`,
       steps: [
         "Get the class code from your teacher.",
+        "Not signed in? Open Classes and press Sign in to join or make a class.",
         "Open Classes, type the code and press Join.",
         "Open the class to see Shared with the class: files you can open in the playground and notes you can read.",
         "Press Leave to leave a class.",
