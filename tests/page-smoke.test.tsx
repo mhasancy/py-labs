@@ -271,9 +271,11 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       return inspect(await FilesPage());
     };
 
-    it("redirects a guest to sign-in with the destination preserved", async () => {
+    it("shows a guest what the Drive is, with sign-in that keeps the destination (plan V4)", async () => {
       asGuest();
-      await expect(render()).rejects.toThrow("REDIRECT:/signin?next=%2Ffiles");
+      const tree = await render();
+      expect(tree.text).toContain("/signin?next=%2Ffiles");
+      expect(tree.text).not.toContain("storage-meter");
     });
 
     it("redirects an invalid or expired session cookie with the session-expired reason", async () => {
@@ -442,10 +444,12 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   });
 
   describe("/review and /flashcards (R5)", () => {
-    it("sends a guest to sign in and shows a learner the due panel and the box ladder", async () => {
+    it("shows a guest the sign-in prompt and a learner the due panel and the box ladder", async () => {
       const { default: ReviewPage } = await import("@/app/review/page");
       asGuest();
-      await expect(ReviewPage()).rejects.toThrow("REDIRECT:/signin?next=%2Freview");
+      expect(JSON.stringify(inspect(await ReviewPage()))).toContain("/signin?next=%2Freview");
+      asStaleCookie();
+      await expect(ReviewPage()).rejects.toThrow("REDIRECT:/signin?next=%2Freview&reason=session-expired");
       await asUser(1);
       const tree = inspect(await ReviewPage());
       expect(tree.text).toContain("Spaced memory review");

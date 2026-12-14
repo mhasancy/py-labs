@@ -186,13 +186,13 @@ it("links to the entry's main page, else its guide anchor", () => {
 **Interfaces:**
 - Consumes: `signInPath(next: string)` from `src/lib/session.ts`; `guideLimits().storageMb`.
 
-- [ ] **Step 1: Write the failing tests.** With `currentUser` mocked to `null`:
+- [x] **Step 1: Write the failing tests.** With `currentUser` mocked to `null`:
   - Review page renders heading "Spaced review", text containing "come back", a link with name "Sign in" to `await signInPath("/review")`, and a link named "Try flashcards now" to `/flashcards`; `redirect` is not called.
   - Files page renders heading "Your Drive", text containing `${guideLimits().storageMb} MB`, a "Sign in" link to `await signInPath("/files")`, and a "Create a free ID" link to `/signup`; `redirect` is not called.
-- [ ] **Step 2: Run** `pnpm test tests/review-guest.test.tsx tests/files-guest.test.tsx`. Expected: FAIL (the pages redirect).
-- [ ] **Step 3: Implement** `GuestReview({ signIn }: { signIn: string })` and `GuestFiles({ signIn, storageMb }: { signIn: string; storageMb: number })` in their page files: `PageHero` with the heading, two or three `text-base text-muted-foreground` sentences, then the buttons from the kit. Signed-in behaviour is unchanged. `/dashboard` and `/account` keep their redirects.
-- [ ] **Step 4: Run** the two tests plus `tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Show guests what Review and the Drive are instead of a silent redirect"`.
+- [x] **Step 2: Run** `pnpm test tests/review-guest.test.tsx tests/files-guest.test.tsx`. Expected: FAIL (the pages redirect).
+- [x] **Step 3: Implement** `GuestReview({ signIn }: { signIn: string })` and `GuestFiles({ signIn, storageMb }: { signIn: string; storageMb: number })` in their page files: `PageHero` with the heading, two or three `text-base text-muted-foreground` sentences, then the buttons from the kit. Signed-in behaviour is unchanged. `/dashboard` and `/account` keep their redirects.
+- [x] **Step 4: Run** the two tests plus `tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Show guests what Review and the Drive are instead of a silent redirect"`.
 
 ### Task V5: Flashcards linked where learning happens (report 5.6)
 
