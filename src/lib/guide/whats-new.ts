@@ -1,0 +1,20 @@
+/**
+ * "What's new" on /guide: a short, dated list of what changed for learners and
+ * teachers. Newest first, at most 8 items; drop the oldest when you add one.
+ * Each item points at the guide entry that explains the feature.
+ *
+ * Server-only use: the guide page renders it. Do not import it into a client
+ * component (AGENTS.md, UI speed).
+ */
+export type WhatsNewItem = { date: string; entryId: string; text: string };
+
+export const WHATS_NEW: readonly WhatsNewItem[] = [
+  { date: "2026-12-14", entryId: "teach-class", text: "A page for teachers, and class tools: set work with due dates, see Lab practice, download progress, print a join card." },
+  { date: "2026-12-14", entryId: "class-assignments", text: "Teachers can set lessons, Labs and quizzes as class work with a due date." },
+  { date: "2026-12-14", entryId: "share-link", text: "Share a program in one step, embed it on another web page, or offer it to the gallery." },
+  { date: "2026-12-14", entryId: "lab", text: "A daily Lab challenge, the same for everyone." },
+  { date: "2026-12-14", entryId: "flashcards", text: "A Python words deck for quick revision." },
+  { date: "2026-12-14", entryId: "courses", text: "A new Exam Skills module: standard algorithms, validation, test data, 2D lists and pseudocode." },
+  { date: "2026-12-14", entryId: "lab-help", text: "Signed in, ask AI for a hint after a Lab check fails." },
+  { date: "2026-12-14", entryId: "search", text: "Search also finds parts of PyLabs, like flashcards, your Drive or certificates." },
+];

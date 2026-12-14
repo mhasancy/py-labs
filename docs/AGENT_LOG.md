@@ -31,7 +31,7 @@ Template:
   - [x] V0 closed: PR 132 merged, deployed, live `data-dgst` count 0.
   - [x] V1 search finds parts of PyLabs
   - [x] V2 "How this works" links
-  - [ ] V3 plain-words guide and "What's new"
+  - [x] V3 plain-words guide and "What's new"
   - [ ] V4 guest explainers on Review and Files
   - [ ] V6 flashcard defaults and card kinds (before V5)
   - [ ] V5 flashcards linked where learning happens
@@ -39,7 +39,7 @@ Template:
   - [ ] V8 page copy
   - [ ] Phase B close: typecheck, lint, PR
 - **Files changed:** (filled per task)
-- **Rationale:** Follows the plan. V2 ruling: the quizzes link lives in `quiz-hub.tsx` (the route file is a 13-line shell around it), and the dashboard, flashcards and playground (no `PageHero`) carry it under the heading or the about text. V1 ruling: a title match replaces the "what" match in the score (plan said add both), so "share" finds "Share a program with a link" before "Share with a class", as the plan's own test requires. The V1 test uses literal limits because `src/lib/guide/limits.ts` imports `server-only`.
+- **Rationale:** Follows the plan. V3: rewrote the guide overview titles, the seven jargon headings and the paragraphs that claimed things the code no longer does (auto-save in the playground description, Cloudflare R2, optimistic version checking); storage size now comes from `limits.storageMb`. Wide paragraph-by-paragraph rewrite of sections the code backs and that had no jargon was left as is. V2 ruling: the quizzes link lives in `quiz-hub.tsx` (the route file is a 13-line shell around it), and the dashboard, flashcards and playground (no `PageHero`) carry it under the heading or the about text. V1 ruling: a title match replaces the "what" match in the score (plan said add both), so "share" finds "Share a program with a link" before "Share with a class", as the plan's own test requires. The V1 test uses literal limits because `src/lib/guide/limits.ts` imports `server-only`.
 - **Risks:** Feature hits show for any query that matches a guide title or sentence, so some searches gain a short extra list above lessons.
 - **Rollback:** Revert the phase's PR; no migration or data change.
 - **Evidence:** see TESTING_EVIDENCE.md, 2026-12-14 Phase B (added at phase close).
