@@ -177,6 +177,86 @@
       "explain": "print uses __str__; a list uses __repr__; with no __str__, f-strings fall back to __repr__; indexing passes 5 to __getitem__.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which special method does print(order) call first?",
+      "options": [
+        "__len__",
+        "__init__",
+        "__eq__",
+        "__str__"
+      ],
+      "answer": 3,
+      "explain": "print uses __str__, and falls back to __repr__ when there is none.",
+      "id": "dunder-methods-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: defining __eq__ lets you compare two of the class's objects by value with ==.",
+      "answer": true,
+      "explain": "Without it, == compares identity, so two equal-looking objects are not equal.",
+      "id": "dunder-methods-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>class V:\n    def __init__(self, n):\n        self.n = n\n    def __add__(self, other):\n        return V(self.n + other.n)\n    def __repr__(self):\n        return f\"V({self.n})\"\nprint(V(2) + V(3))</pre>",
+      "options": [
+        "V(2)V(3)",
+        "V(5)",
+        "V(23)",
+        "5"
+      ],
+      "answer": 1,
+      "explain": "+ calls __add__, which returns a new V holding 5.",
+      "id": "dunder-methods-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 2 but fails with TypeError: 'str' object cannot be interpreted as an integer. Which line is the bug?<pre>class Box:\n    def __init__(self, items):\n        self.items = items\n    def __len__(self):\n        return str(len(self.items))\nprint(len(Box([1, 2])))</pre>",
+      "options": [
+        "return str(len(self.items))",
+        "def __len__(self):",
+        "self.items = items",
+        "print(len(Box([1, 2])))"
+      ],
+      "answer": 0,
+      "explain": "__len__ must return an integer, not a string.",
+      "id": "dunder-methods-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so len(Deck()) works and the program prints 2.",
+      "code": "class Deck:\n    def __init__(self):\n        self.cards = [\"A\", \"K\"]\n    def ____(self):\n        return len(self.cards)\nprint(len(Deck()))",
+      "answer": [
+        "__len__"
+      ],
+      "explain": "len(obj) calls obj.__len__().",
+      "output": "2",
+      "id": "dunder-methods-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "To make sum([Money(1), Money(2)]) work, which special methods does Money need? Choose all that apply.",
+      "options": [
+        "__add__",
+        "__radd__ that accepts the starting 0",
+        "__len__",
+        "__str__",
+        "__eq__"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "sum starts from 0, so it first computes 0 + Money(1), which needs __radd__. Then it adds Money to Money with __add__.",
+      "id": "dunder-methods-q18"
     }
   ]
 }

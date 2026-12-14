@@ -1,3 +1,4 @@
+import { QUIZ_ATTEMPT_SIZE } from "@/lib/quiz-draw";
 import { flashcardModuleIds } from "@/lib/flashcard-cards";
 import { publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
@@ -49,7 +50,8 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
   const prev = previousLesson(lesson.id);
   const next = nextLesson(lesson.id);
 
-  const count = lesson.quiz.length;
+  // A bank can hold more questions than one attempt shows (plan V13).
+  const count = Math.min(lesson.quiz.length, QUIZ_ATTEMPT_SIZE);
   // Guests can practise this module's questions as flashcards; signed-in learners never see the link.
   const practiceHref = !user && (await flashcardModuleIds()).has(courseModule.id) ? flashcardsDeckHref(courseModule.id) : undefined;
 

@@ -86,7 +86,7 @@ describe("budget rules", () => {
     expect(problems).toMatch(/Level 3 tier/);
     expect(problems).toMatch(/minutes, readingTime and time_estimate_minutes differ/);
     expect(problems).toMatch(/Lab misses task kinds: write/);
-    expect(problems).toMatch(/needs 12 quiz questions, has 11/);
+    expect(problems).toMatch(/needs 12 quiz questions \(or a bank of 18\), has 11/);
   });
 
   it("rejects too few or too many words and a challenge that is not last", () => {

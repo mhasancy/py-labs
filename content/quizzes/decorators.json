@@ -179,6 +179,87 @@
       "explain": "A decorator may return the function unchanged; a wrapper can change the result; the decorator body runs at definition even without a call; without functools.wraps the name is the wrapper's.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "In a decorator, what is the wrapper?",
+      "options": [
+        "The original function itself",
+        "The inner function that replaces the original and calls it",
+        "A copy of the function's docstring",
+        "The value the function returns"
+      ],
+      "answer": 1,
+      "explain": "The decorator returns the wrapper, so the name now points to it.",
+      "id": "decorators-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: putting @dec above def f is the same as writing f = dec(f) after the def.",
+      "answer": true,
+      "explain": "That is exactly what the @ line does.",
+      "id": "decorators-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def shout(f):\n    def wrapper():\n        return f().upper()\n    return wrapper\n@shout\ndef hi():\n    return \"hi\"\nprint(hi())</pre>",
+      "options": [
+        "hi",
+        "Hi",
+        "None",
+        "HI"
+      ],
+      "answer": 3,
+      "explain": "hi now means wrapper, which calls the original and upper-cases the result.",
+      "id": "decorators-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 3 but fails with TypeError: add() missing 1 required positional argument: 'b'. Which line is the bug?<pre>def logged(func):\n    def wrapper(*args):\n        return func(args)\n    return wrapper\n@logged\ndef add(a, b):\n    return a + b\nprint(add(1, 2))</pre>",
+      "options": [
+        "def wrapper(*args):",
+        "return wrapper",
+        "return func(args)",
+        "@logged"
+      ],
+      "answer": 2,
+      "explain": "args is a tuple, so func receives one argument. Unpack it with func(*args).",
+      "id": "decorators-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so hey() prints hey twice.",
+      "code": "def repeat(f):\n    def wrapper():\n        f()\n        f()\n    return wrapper\n@____\ndef hey():\n    print(\"hey\")\nhey()",
+      "answer": [
+        "repeat"
+      ],
+      "explain": "@repeat replaces hey with the wrapper, which calls it twice.",
+      "output": "hey\nhey",
+      "id": "decorators-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "For @repeat(3) above def f, which statements are true? Choose all that apply.",
+      "options": [
+        "repeat(3) runs first and must return a decorator",
+        "The decorator it returns receives f",
+        "It is the same as f = repeat(3)(f)",
+        "repeat receives f directly",
+        "The number 3 is passed to f when f is called"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A decorator with arguments is a function that returns a decorator.",
+      "id": "decorators-q18"
     }
   ]
 }

@@ -177,6 +177,88 @@
       "answer": 2,
       "explain": "The search narrows toward position 3 and the range halves each round until it is empty, which takes four rounds for 16 items.",
       "id": "binary-search-q12"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does binary search do when the middle item is smaller than the target?",
+      "options": [
+        "Throws away the upper half",
+        "Starts again from the first item",
+        "Returns -1 at once",
+        "Throws away the lower half and keeps looking in the upper half"
+      ],
+      "answer": 3,
+      "explain": "The target must be larger than the middle, so it can only be in the upper half.",
+      "id": "binary-search-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a sorted list of 1,000 items needs at most about 10 looks with binary search.",
+      "answer": true,
+      "explain": "1,000 halved ten times is about 1.",
+      "id": "binary-search-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>items = [2, 4, 6, 8, 10]\nlow = 0\nhigh = 4\nmid = (low + high) // 2\nprint(items[mid])</pre>",
+      "options": [
+        "2",
+        "4",
+        "6",
+        "8"
+      ],
+      "answer": 2,
+      "explain": "mid is 2, and items[2] is 6.",
+      "id": "binary-search-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "find([10, 20, 30], 20) should return the position 1 but returns 20. Which line is the bug?<pre>def find(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return items[mid]\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\nprint(find([10, 20, 30], 20))</pre>",
+      "options": [
+        "mid = (low + high) // 2",
+        "return items[mid]",
+        "low = mid + 1",
+        "high = mid - 1"
+      ],
+      "answer": 1,
+      "explain": "The search should report where the target is, so it returns mid, not the item.",
+      "id": "binary-search-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the search moves the lower end past the middle, and the program prints 2.",
+      "code": "items = [1, 3, 5, 7]\nlow = 0\nhigh = 3\nmid = (low + high) // 2\nif items[mid] < 6:\n    low = ____\nprint(low)",
+      "answer": [
+        "mid + 1",
+        "1 + mid"
+      ],
+      "explain": "The middle item is too small, so the new low is just after it.",
+      "output": "2",
+      "id": "binary-search-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Binary search runs on a sorted list of 100 items. Which statements are true? Choose all that apply.",
+      "options": [
+        "It needs at most about 7 looks",
+        "A linear search could need 100 looks",
+        "It still works if the list is unsorted",
+        "Each look removes about half of what is left",
+        "It always finds the target on the first look"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "100 halved about 7 times reaches 1. Sorting is what makes the halving safe.",
+      "id": "binary-search-q18"
     }
   ]
 }

@@ -177,6 +177,87 @@
       "explain": "A property is read without brackets; a getter-only property refuses assignment; a single underscore is only a convention; the double-underscore name is stored as _A__x.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does @property above def area(self) let you write?",
+      "options": [
+        "obj.area, without brackets, worked out when it is read",
+        "obj.area = 5 to set it",
+        "obj.area() with brackets only",
+        "A private area nobody can read"
+      ],
+      "answer": 0,
+      "explain": "A property is read like an attribute but computed by a method.",
+      "id": "encapsulation-property-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: two leading underscores in an attribute name make it impossible to reach from outside the class.",
+      "answer": false,
+      "explain": "The name is only changed to _ClassName__name, so it is still reachable.",
+      "id": "encapsulation-property-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>class A:\n    def __init__(self):\n        self.__x = 1\nprint(A()._A__x)</pre>",
+      "options": [
+        "AttributeError",
+        "0",
+        "None",
+        "1"
+      ],
+      "answer": 3,
+      "explain": "Name mangling renames __x to _A__x, which can be read directly.",
+      "id": "encapsulation-property-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with AttributeError because the property has no setter. Which line causes the error?<pre>class Temp:\n    def __init__(self, c):\n        self._c = c\n    @property\n    def c(self):\n        return self._c\nt = Temp(5)\nt.c = 7</pre>",
+      "options": [
+        "t.c = 7",
+        "self._c = c",
+        "@property",
+        "return self._c"
+      ],
+      "answer": 0,
+      "explain": "A property with no setter is read-only. Add @c.setter to allow assignment.",
+      "id": "encapsulation-property-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 6.",
+      "code": "class Circle:\n    def __init__(self, r):\n        self.r = r\n    @____\n    def diameter(self):\n        return self.r * 2\nprint(Circle(3).diameter)",
+      "answer": [
+        "property"
+      ],
+      "explain": "@property lets diameter be read without brackets.",
+      "output": "6",
+      "id": "encapsulation-property-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "A class has a property age with a validating setter. Which statements are true? Choose all that apply.",
+      "options": [
+        "Assigning obj.age = -1 runs the setter",
+        "The setter can raise ValueError for a bad value",
+        "Writing self.age = age in __init__ also runs the setter",
+        "The setter runs only when the object is printed",
+        "A setter is called as obj.age(5)"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Assigning to the property name always goes through the setter, including inside __init__.",
+      "id": "encapsulation-property-q18"
     }
   ]
 }

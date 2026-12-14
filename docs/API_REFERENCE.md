@@ -146,7 +146,7 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 
 | Action | Contract |
 | --- | --- |
-| `markGuestPractice` | `({scope:"lesson",targetId,selections})`: no account needed; marks a lesson quiz with the same marker as `submitQuiz` and returns `correct`, `total`, `perQuestion`, and the keyed `questions` and `answers` for the review, only after marking; writes no row, no XP, no review card; module exams, finals and placement exams are refused; limited per connection (`guestPractice`) |
+| `markGuestPractice` | `({scope:"lesson",targetId,questionIds,selections})`: no account needed; marks only the `questionIds` the browser drew from the lesson bank; marks a lesson quiz with the same marker as `submitQuiz` and returns `correct`, `total`, `perQuestion`, and the keyed `questions` and `answers` for the review, only after marking; writes no row, no XP, no review card; module exams, finals and placement exams are refused; limited per connection (`guestPractice`) |
 
 ### src/app/actions/learn.ts
 

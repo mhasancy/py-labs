@@ -176,6 +176,87 @@
       "answer": 3,
       "explain": "f(3) waits for f(2), which waits for f(1), which waits for f(0). The calls finish in the opposite order, so x is first and then 1, 2, 3 are added.",
       "id": "stacks-q12"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the name for adding an item to a stack?",
+      "options": [
+        "Push",
+        "Pop",
+        "Peek",
+        "Dequeue"
+      ],
+      "answer": 0,
+      "explain": "Push adds to the top, and pop takes from the top.",
+      "id": "stacks-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: peeking at a stack removes the top item.",
+      "answer": false,
+      "explain": "Peek only looks. Pop removes.",
+      "id": "stacks-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>stack = []\nfor ch in \"abc\":\n    stack.append(ch)\nprint(stack.pop() + stack.pop())</pre>",
+      "options": [
+        "ab",
+        "ba",
+        "abc",
+        "cb"
+      ],
+      "answer": 3,
+      "explain": "The last two pushed come off first: c and then b.",
+      "id": "stacks-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should be safe to run, but crashes with IndexError: pop from empty list. Which line causes it?<pre>stack = []\nstack.append(1)\nstack.pop()\nprint(stack.pop())</pre>",
+      "options": [
+        "print(stack.pop())",
+        "stack = []",
+        "stack.append(1)",
+        "stack.pop()"
+      ],
+      "answer": 0,
+      "explain": "The only item was already popped. Check the stack is not empty before popping.",
+      "id": "stacks-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so each closing bracket removes an opening one and the program prints 0.",
+      "code": "stack = []\nfor ch in \"(a)\":\n    if ch == \"(\":\n        stack.append(ch)\n    elif ch == \")\":\n        stack.____()\nprint(len(stack))",
+      "answer": [
+        "pop"
+      ],
+      "explain": "A matched pair leaves nothing on the stack.",
+      "output": "0",
+      "id": "stacks-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these tasks suit a stack? Choose all that apply.",
+      "options": [
+        "Undo in an editor",
+        "Checking that brackets match",
+        "Going back through pages",
+        "Serving customers in order",
+        "Print jobs in arrival order"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A stack gives you the newest item first. Customers and print jobs need the oldest first.",
+      "id": "stacks-q18"
     }
   ]
 }

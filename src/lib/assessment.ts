@@ -22,6 +22,7 @@ const issueSchema = z.strictObject({scope:z.enum(["lesson","module","final"]),ta
  */
 export const MAX_ATTEMPT_MS = ATTEMPT_HOURS * 3600_000;
 const storedRevisions = new Map<string, Promise<void>>();
+import { drawLessonQuestions } from "@/lib/quiz-draw";
 export class AssessmentError extends Error {}
 export async function sha256(value: string): Promise<string> {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
@@ -40,7 +41,7 @@ export async function createQuizAttempt(userId: number, scope: AssessmentScope, 
   if (!parsed.success) throw new AssessmentError("Unknown assessment.");
   const pool = await poolFor(scope,targetId);
   if (!pool.length) throw new AssessmentError("Unknown assessment.");
-  const questions = scope === "lesson" ? pool : sampleQuestions(pool,scope === "final" ? FINAL_EXAM_SIZE : MODULE_EXAM_SIZE);
+  const questions = scope === "lesson" ? drawLessonQuestions(pool) : sampleQuestions(pool,scope === "final" ? FINAL_EXAM_SIZE : MODULE_EXAM_SIZE);
   if (questions.length > 100 || new Set(questions.map(q=>q.id)).size !== questions.length) throw new Error("Invalid curriculum question IDs");
   const stamp = Date.now();
   const attemptId = crypto.randomUUID();

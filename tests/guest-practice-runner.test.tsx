@@ -49,7 +49,7 @@ describe("QuizRunner guest practice", () => {
     expect(beginQuiz).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /True/ }));
     await act(async () => { fireEvent.click(screen.getByTestId("button-finish-quiz")); });
-    expect(markGuestPractice).toHaveBeenCalledWith({ scope: "lesson", targetId: "lesson-1", selections: [{ questionId: "q1", truth: true }] });
+    expect(markGuestPractice).toHaveBeenCalledWith({ scope: "lesson", targetId: "lesson-1", questionIds: ["q1"], selections: [{ questionId: "q1", truth: true }] });
     expect(submitQuiz).not.toHaveBeenCalled();
     expect(screen.getByTestId("quiz-guest-result-note").textContent).toBe("Practice only: nothing was saved and no XP was earned. Sign in to keep your score.");
   });
