@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Teacher comments on shared files and an optional class board (plan T9, T10)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/class-assignments` (PR 126, stacked on PR 125).
+- **Goal:** The owner approved Q8 and Q6; build T9 and T10, the rest of Phase 2.
+- **Task list:**
+  - [x] Record Q6 and Q8 in the plan.
+  - [x] T9: migration 0048 `class_share_comments` (foreign key to the share, so it goes with it), `setShareComment`, `shareCommentsFor`, `setShareCommentAction`, a comment form under each learner's shared file for the teacher and "Your teacher wrote:" for that learner.
+  - [x] T10: migration 0049 `classes.board_enabled` (off by default), `setClassBoard`, `classBoard` (eligible members, current season, short names through `publicName`, read on primary, at most 60 rows, no stored rank), `setClassBoardAction`, the Class board section.
+  - [x] Privacy page and join-form hint say what a comment and the board show; guide steps in `share-with-class`, `teach-class` and `join-class` with the comment limit from `guide/limits.ts`; OpenAPI catalog, API reference, architecture and migration docs; rollback notes.
+  - [x] Tests, typecheck, lint, docs validation.
+- **Files changed:** `migrations/0048_class_share_comments.sql`, `migrations/0049_class_board.sql`, their rollback notes, `src/db/queries/classes.ts`, `src/app/actions/classes.ts`, `src/app/classes/[id]/page.tsx`, `src/components/class-forms.tsx`, `src/app/privacy/page.tsx`, `src/lib/guide/entries.ts`, `src/lib/guide/limits.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE_AND_MIGRATIONS.md`, the plan, tests (`integration/class-share-comments`, `integration/class-board`, `class-comments-board-page`, mocks in `class-join-card` and `class-assignments-page`, guide fixtures).
+- **Rationale:** The comment hangs off the share row, so every existing way a share ends also ends the comment and erasure needs no new step. The board stores only a switch and reads live summaries with the season boards' eligibility, so hiding from the leaderboards, deactivation, renames and erasure apply at once. Teachers cannot comment on their own shares.
+- **Risks:** The privacy page changed (comments and the board); the owner should read the new sentence. The board shows classmates each other's season XP, which some schools may not want; it stays off unless a teacher turns it on.
+- **Rollback:** Revert the commit; leave 0048 and 0049 in place (expand only).
+- **Evidence:** Scoped Vitest files (15 files, 178 tests), `pnpm typecheck`, `pnpm lint --max-warnings=0` and `pnpm docs:validate` passed locally on 2026-12-14. Not run: full `pnpm test`, e2e, a11y, visual, `pnpm audit:ui` on `/classes/[id]` and `/privacy`, and the migrations on a D1 copy.
+
 ## 2026-12-14: Class assignments with due dates (plan T8, Phase 2)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/class-assignments`, stacked on `claude/showcase-classes-sharing` (PR 125).

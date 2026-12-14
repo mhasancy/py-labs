@@ -28,6 +28,7 @@ const LIMITS: GuideLimits = {
   classNoteShares: 200,
   classAssignments: 100,
   assignmentNoteMax: 280,
+  shareCommentMax: 1000,
 };
 
 const APP = join(process.cwd(), "src", "app");

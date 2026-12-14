@@ -1,0 +1,11 @@
+-- 0049_class_board.sql (feature showcase plan T10, owner answer Q6, 2026-12-14)
+--
+-- Existing migrations are immutable; apply after 0048. Expand only: older
+-- code ignores the column.
+--
+-- A teacher can switch on a board for one class: the members' XP for the
+-- current season with short names, shown only on that class page. Off by
+-- default. Nothing about the board is stored apart from this switch; it is
+-- read from user_season_xp and user_learning_stats on every view, so
+-- exclusion, deactivation, renames and erasure apply at once.
+ALTER TABLE classes ADD COLUMN board_enabled INTEGER NOT NULL DEFAULT 0 CHECK (board_enabled IN (0, 1));

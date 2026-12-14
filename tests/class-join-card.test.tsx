@@ -25,9 +25,13 @@ vi.mock("@/app/actions/classes", () => ({
   renewClassCodeAction: vi.fn(),
   addClassAssignmentAction: vi.fn(),
   removeClassAssignmentAction: vi.fn(),
+  setShareCommentAction: vi.fn(),
+  setClassBoardAction: vi.fn(),
 }));
 vi.mock("@/db/queries/classes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/db/queries/classes")>()),
+  shareCommentsFor: async () => new Map(),
+  classBoard: async () => null,
   classSpace: async () => ({ id: 5, name: "Class 9A", teacherName: "Teacher", teaching: mocks.teaching, files: [], notes: [] }),
   classRoster: async () => (mocks.teaching ? { id: 5, name: "Class 9A", code: "KQ7MZ2PA", members: [] } : null),
 }));

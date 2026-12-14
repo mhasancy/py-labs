@@ -531,3 +531,89 @@ export async function solvedLabTasks(teacherId: number, classId: number, taskIds
   }
   return solved;
 }
+
+/* ------------------------------------------ teacher comments on shares */
+// Migration 0048 (plan T9, owner answer Q8). One private comment per shared
+// file, written by the class teacher on a file a learner shared. Only the
+// teacher and that learner can read it; it goes with the share.
+
+/** Longest teacher comment on a shared file. */
+export const SHARE_COMMENT_MAX = 1000;
+
+/**
+ * Sets (or, with null, deletes) the teacher's comment on a file a learner
+ * shared with the class. Only the class teacher can, and never on their own
+ * share. True when a row was written or removed.
+ */
+export async function setShareComment(teacherId: number, classId: number, fileId: number, body: string | null): Promise<boolean> {
+  if (body === null) {
+    const removed = await rawRun(
+      `DELETE FROM class_share_comments WHERE class_id = ? AND file_id = ?
+         AND EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)`,
+      classId, fileId, classId, teacherId,
+    );
+    return removed === 1;
+  }
+  const written = await rawGet<{ fileId: number }>(
+    `INSERT INTO class_share_comments (class_id, file_id, body, updated_at)
+     SELECT ?, ?, ?, ?
+     WHERE EXISTS (SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?)
+       AND EXISTS (SELECT 1 FROM class_file_shares WHERE class_id = ? AND file_id = ? AND shared_by <> ?)
+     ON CONFLICT (class_id, file_id) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at
+     RETURNING file_id AS fileId`,
+    classId, fileId, body, now(), classId, teacherId, classId, fileId, teacherId,
+  );
+  return Boolean(written);
+}
+
+/**
+ * Teacher comments in a class, by file id: every comment for the teacher, and
+ * for a learner only the comments on files they shared. Empty for anyone else.
+ */
+export async function shareCommentsFor(userId: number, classId: number): Promise<Map<number, string>> {
+  const rows = await rawAll<{ fileId: number; body: string }>(
+    `SELECT k.file_id AS fileId, k.body
+     FROM class_share_comments k JOIN class_file_shares s ON s.class_id = k.class_id AND s.file_id = k.file_id
+     JOIN classes c ON c.id = k.class_id
+     WHERE k.class_id = ? AND (c.teacher_id = ? OR s.shared_by = ?)
+     LIMIT ?`,
+    classId, userId, userId, MAX_CLASS_FILE_SHARES,
+  );
+  return new Map(rows.map((row) => [row.fileId, row.body]));
+}
+
+/* ------------------------------------------------------ class board */
+// Migration 0049 (plan T10, owner answer Q6). Off by default. Season XP of the
+// class's eligible members (active and on the leaderboards), with short names,
+// shown only inside the class. Read on primary, never stored, no rank kept.
+
+export type ClassBoardRow = { userId: number; name: string; xp: number };
+
+/** Switches a class's board on or off; only the class teacher can. */
+export async function setClassBoard(teacherId: number, classId: number, enabled: boolean): Promise<boolean> {
+  return (await rawRun("UPDATE classes SET board_enabled = ? WHERE id = ? AND teacher_id = ?", enabled ? 1 : 0, classId, teacherId)) === 1;
+}
+
+/**
+ * The class board for one season, for the teacher or a member while it is on
+ * (null otherwise). Eligible members only, ordered like the season boards: XP,
+ * then lessons completed, then earliest to reach it, then user id. Names are
+ * the full stored names; the page shortens them with publicName.
+ */
+export async function classBoard(userId: number, classId: number, seasonId: string): Promise<ClassBoardRow[] | null> {
+  const on = await rawGet<{ ok: number }>(
+    `SELECT (EXISTS (SELECT 1 FROM classes WHERE id = ? AND board_enabled = 1) AND ${IN_CLASS}) AS ok`,
+    classId, ...inClassArgs(classId, userId),
+  );
+  if (!on?.ok) return null;
+  return rawAll<ClassBoardRow>(
+    `SELECT u.user_id AS userId, u.name, COALESCE(s.xp, 0) AS xp
+     FROM class_members m JOIN user_learning_stats u ON u.user_id = m.user_id
+     LEFT JOIN user_season_xp s ON s.user_id = m.user_id AND s.season_id = ?
+     WHERE m.class_id = ? AND u.eligible = 1
+     ORDER BY COALESCE(s.xp, 0) DESC, COALESCE(s.lessons_completed, 0) DESC, COALESCE(s.reached_at, 9e18), u.user_id
+     LIMIT ?`,
+    seasonId, classId, MAX_CLASS_MEMBERS,
+  );
+}
+

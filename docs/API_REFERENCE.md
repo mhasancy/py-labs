@@ -105,6 +105,8 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 | `removeClassShareAction` | `(FormData: classId,itemId,kind)`: removes a shared file or note; the person who shared it or the teacher |
 | `addClassAssignmentAction` | `(previousState,FormData: classId,kind,targetId,note?,dueOn?)`: the teacher only; the target must be in a released course, the note at most 280 characters, the due date YYYY-MM-DD; at most 100 per class (migration 0047) |
 | `removeClassAssignmentAction` | `(FormData: classId,assignmentId)`: the teacher only |
+| `setShareCommentAction` | `(FormData: classId,fileId,body)`: the teacher only, on a file a learner shared with the class; empty body deletes; at most 1,000 characters; only that learner and the teacher can read it (migration 0048) |
+| `setClassBoardAction` | `(FormData: classId,enabled)`: the teacher only; switches the class board on or off (migration 0049) |
 
 ### src/app/actions/feedback.ts
 

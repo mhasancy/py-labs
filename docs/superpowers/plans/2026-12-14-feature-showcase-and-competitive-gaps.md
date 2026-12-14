@@ -51,9 +51,9 @@
 | Q3 | pending | - |
 | Q4 | pending | - |
 | Q5 | pending | - |
-| Q6 | pending | - |
+| Q6 | Yes: optional class board, off by default | 2026-12-14 |
 | Q7 | pending | - |
-| Q8 | pending | - |
+| Q8 | Yes: one private teacher comment per shared file, seen only by that teacher and learner | 2026-12-14 |
 | Q9 | pending | - |
 
 ---
@@ -315,11 +315,11 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 **Interfaces:**
 - Produces: `setShareComment(teacherId: number, classId: number, fileId: number, body: string | null): Promise<boolean>` (null deletes) and `shareCommentsFor(userId: number, classId: number): Promise<Map<number, string>>`, returning comments only to the class teacher (all) or to the learner who shared the file (their own).
 
-- [ ] **Step 1: Write the failing tests:** the teacher sets a comment; the sharer sees it; another member does not; a non-teacher cannot set one; unsharing the file removes the comment; the learner leaving the class removes it (through the existing leave trigger and the cascade).
-- [ ] **Step 2: Run** the tests (expected FAIL).
-- [ ] **Step 3: Implement** the migration, queries, action and a small textarea under each shared file in the teacher view; the sharer sees "Your teacher wrote:" under their own share.
-- [ ] **Step 4: Run** the tests (expected PASS).
-- [ ] **Step 5: Commit** "Let a teacher comment privately on a shared file".
+- [x] **Step 1: Write the failing tests:** the teacher sets a comment; the sharer sees it; another member does not; a non-teacher cannot set one; unsharing the file removes the comment; the learner leaving the class removes it (through the existing leave trigger and the cascade).
+- [x] **Step 2: Run** the tests (expected FAIL).
+- [x] **Step 3: Implement** the migration, queries, action and a small textarea under each shared file in the teacher view; the sharer sees "Your teacher wrote:" under their own share.
+- [x] **Step 4: Run** the tests (expected PASS).
+- [x] **Step 5: Commit** "Let a teacher comment privately on a shared file".
 
 ### Task T10: Optional class board (needs Q6)
 
@@ -331,9 +331,9 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 
 **Rules:** off by default; read on primary; members only; eligible learners only (`included` and active, the same eligibility the season boards use); season id from `src/lib/xp/seasons.ts`; names through `src/lib/public-name.ts` short names; at most `MAX_CLASS_MEMBERS` rows; no rank stored.
 
-- [ ] **Step 1: Write the failing tests:** board null when off; ordered by season XP when on; a learner with leaderboard opt-out is left out; a removed learner is gone; a non-member gets null.
-- [ ] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** (expected PASS).
-- [ ] **Step 5: Commit** "Add an optional class board that teachers can switch on".
+- [x] **Step 1: Write the failing tests:** board null when off; ordered by season XP when on; a learner with leaderboard opt-out is left out; a removed learner is gone; a non-member gets null.
+- [x] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** (expected PASS).
+- [x] **Step 5: Commit** "Add an optional class board that teachers can switch on".
 
 ---
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "@/components/link";
@@ -5,12 +6,16 @@ import { ClassJoinCard, PrintJoinCardButton } from "@/components/class-join-card
 import { PageHero } from "@/components/run-it";
 import { Button } from "@/components/ui";
 import { ClassAssignmentForm } from "@/components/class-assignment-form";
-import { deleteClassAction, removeClassAssignmentAction, removeClassMemberAction, removeClassShareAction, renewClassCodeAction } from "@/app/actions/classes";
+import { deleteClassAction, removeClassAssignmentAction, removeClassMemberAction, removeClassShareAction, setClassBoardAction, setShareCommentAction, renewClassCodeAction } from "@/app/actions/classes";
 import { progressFor } from "@/db/queries/analytics";
 import {
   ASSIGNMENT_KINDS,
   ASSIGNMENT_NOTE_MAX,
+  SHARE_COMMENT_MAX,
+  classBoard,
   listClassAssignments,
+  shareCommentsFor,
+  type ClassBoardRow,
   solvedLabTasks,
   type ClassAssignment,
 } from "@/db/queries/classes";
@@ -24,6 +29,8 @@ import { formatDateTime } from "@/lib/date";
 import { describeNoteKey } from "@/lib/note-context";
 import { pathForLessonQuiz } from "@/lib/routes";
 import { canonicalUrl } from "@/lib/seo";
+import { publicName } from "@/lib/public-name";
+import { currentSeason, seasonLabel } from "@/lib/xp/seasons";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -48,7 +55,46 @@ function RemoveShare({ classId, itemId, kind, label }: { classId: number; itemId
   );
 }
 
-function SharedFileRow({ file, classId, canRemove }: { file: ClassSharedFile; classId: number; canRemove: boolean }) {
+/** The teacher's private comment on a learner's shared file (migration 0048): a form for the teacher, the text for that learner. */
+function ShareComment({ file, classId, comment, canComment, isSharer }: { file: ClassSharedFile; classId: number; comment: string | undefined; canComment: boolean; isSharer: boolean }) {
+  if (canComment) {
+    return (
+      <details className="w-full">
+        <summary className="cursor-pointer text-sm font-medium" data-testid={`summary-share-comment-${file.id}`}>
+          {comment ? "Edit your comment" : "Comment"} for {file.ownerName} (only they see it)
+        </summary>
+        <form action={setShareCommentAction} className="space-y-2 pt-2">
+          <input type="hidden" name="classId" value={classId} />
+          <input type="hidden" name="fileId" value={file.id} />
+          <textarea
+            name="body"
+            rows={3}
+            maxLength={SHARE_COMMENT_MAX}
+            defaultValue={comment ?? ""}
+            aria-label={`Comment on ${file.name}`}
+            className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
+            data-testid={`input-share-comment-${file.id}`}
+          />
+          <p className="text-sm text-muted-foreground">Up to {SHARE_COMMENT_MAX} characters. Save it empty to delete the comment.</p>
+          <Button type="submit" size="sm" variant="outline" data-testid={`button-save-share-comment-${file.id}`}>
+            Save comment
+          </Button>
+        </form>
+      </details>
+    );
+  }
+  if (isSharer && comment) {
+    return (
+      <div className="w-full space-y-1" data-testid={`text-share-comment-${file.id}`}>
+        <p className="text-sm font-medium">Your teacher wrote:</p>
+        <p className="whitespace-pre-wrap break-words text-base">{comment}</p>
+      </div>
+    );
+  }
+  return null;
+}
+
+function SharedFileRow({ file, classId, canRemove, comment }: { file: ClassSharedFile; classId: number; canRemove: boolean; comment?: ReactNode }) {
   const python = file.name.toLowerCase().endsWith(".py");
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-2" data-testid={`row-class-file-${file.id}`}>
@@ -74,6 +120,7 @@ function SharedFileRow({ file, classId, canRemove }: { file: ClassSharedFile; cl
         </Button>
         {canRemove ? <RemoveShare classId={classId} itemId={file.id} kind="file" label={file.name} /> : null}
       </div>
+      {comment}
     </li>
   );
 }
@@ -331,6 +378,53 @@ function ClassAssignments({ rows, classId, roster }: { rows: AssignmentRow[]; cl
   );
 }
 
+/** The optional class board (migration 0049): season XP with short names, inside the class only. */
+function ClassBoard({ board, classId, teaching }: { board: ClassBoardRow[] | null; classId: number; teaching: boolean }) {
+  if (!board && !teaching) return null;
+  const season = currentSeason();
+  return (
+    <section aria-labelledby="class-board" className="space-y-block">
+      <h2 id="class-board" className="text-title">
+        Class board
+      </h2>
+      {teaching ? (
+        <form action={setClassBoardAction} className="flex flex-wrap items-center gap-3">
+          <input type="hidden" name="classId" value={classId} />
+          <input type="hidden" name="enabled" value={board ? "0" : "1"} />
+          <p className="text-base text-muted-foreground">
+            {board
+              ? "The board is on. Learners in this class see it here, and nobody else does."
+              : "Off. Turn it on to show this season's XP for the class, with short names, only on this page."}
+          </p>
+          <Button type="submit" size="sm" variant="outline" data-testid="button-toggle-class-board">
+            {board ? "Turn off" : "Turn on"}
+          </Button>
+        </form>
+      ) : null}
+      {board ? (
+        board.length ? (
+          <>
+            <p className="text-sm text-muted-foreground">{seasonLabel(season)}. Learners who hide themselves from the leaderboards are not shown.</p>
+            <ol className="divide-y divide-border-subtle" data-testid="list-class-board">
+              {board.map((row, index) => (
+                <li key={row.userId} className="flex items-baseline justify-between gap-3 py-2">
+                  <span className="min-w-0 text-base">
+                    <span className="tabular-nums text-muted-foreground">{index + 1}. </span>
+                    {publicName(row.name)}
+                  </span>
+                  <span className="text-sm tabular-nums text-muted-foreground">{row.xp} XP</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <p className="text-base text-muted-foreground">Nobody in the class is on the board yet.</p>
+        )
+      ) : null}
+    </section>
+  );
+}
+
 export default async function ClassPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await currentUser();
@@ -344,6 +438,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const canRemove = (sharedBy: number) => space.teaching || sharedBy === user.id;
   const assignments = (await listClassAssignments(user.id, classId)) ?? [];
   const rows = await assignmentRows(user.id, classId, assignments, roster);
+  const [comments, board] = await Promise.all([shareCommentsFor(user.id, classId), classBoard(user.id, classId, currentSeason().id)]);
 
   return (
     <div className={roster ? "page-stack class-page" : "page-stack"}>
@@ -378,6 +473,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
 
       <ClassAssignments rows={rows} classId={space.id} roster={roster} />
 
+      <ClassBoard board={board} classId={space.id} teaching={space.teaching} />
+
       <section aria-labelledby="class-shared" className="space-y-block">
         <h2 id="class-shared" className="text-title">
           Shared with the class
@@ -392,7 +489,21 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
         {space.files.length ? (
           <ul className="divide-y divide-border-subtle" data-testid="list-class-files">
             {space.files.map((file) => (
-              <SharedFileRow key={file.id} file={file} classId={space.id} canRemove={canRemove(file.sharedBy)} />
+              <SharedFileRow
+                key={file.id}
+                file={file}
+                classId={space.id}
+                canRemove={canRemove(file.sharedBy)}
+                comment={
+                  <ShareComment
+                    file={file}
+                    classId={space.id}
+                    comment={comments.get(file.id)}
+                    canComment={space.teaching && file.sharedBy !== user.id}
+                    isSharer={file.sharedBy === user.id}
+                  />
+                }
+              />
             ))}
           </ul>
         ) : (
