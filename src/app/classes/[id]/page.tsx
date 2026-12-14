@@ -4,10 +4,12 @@ import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
 import { Button } from "@/components/ui";
 import { deleteClassAction, removeClassMemberAction, removeClassShareAction, renewClassCodeAction } from "@/app/actions/classes";
-import { classRoster, classSpace, type ClassSharedFile, type ClassSharedNote, type RosterMember } from "@/db/queries/classes";
+import { classRoster, classSpace, type ClassRoster, type ClassSharedFile, type ClassSharedNote, type RosterMember } from "@/db/queries/classes";
 import { LESSONS, getCourse, getLesson, getModule } from "@/content";
+import { classSummary, WEAK_QUIZ_MIN_TAKERS } from "@/lib/class-summary";
 import { formatDateTime } from "@/lib/date";
 import { describeNoteKey } from "@/lib/note-context";
+import { pathForLessonQuiz } from "@/lib/routes";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -138,6 +140,63 @@ function MemberRow({ member, classId }: { member: RosterMember; classId: number 
   );
 }
 
+/** The teacher's overview, built from the roster already read (plan T6). */
+function ClassOverview({ roster }: { roster: ClassRoster }) {
+  const summary = classSummary(roster, LESSONS);
+  const finished = summary.lessonsDone.filter((lesson) => lesson.done > 0);
+  const members = roster.members.length;
+  return (
+    <section aria-labelledby="class-overview" className="space-y-block">
+      <h2 id="class-overview" className="text-title">
+        How the class is doing
+      </h2>
+      <h3 className="text-subtitle">Needs another look</h3>
+      {summary.weakQuizzes.length ? (
+        <ul className="divide-y divide-border-subtle" data-testid="list-class-weak-quizzes">
+          {summary.weakQuizzes.map((quiz) => (
+            <li key={quiz.targetId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <Link href={pathForLessonQuiz(quiz.targetId)} className="text-item text-link">
+                {quiz.title} quiz
+              </Link>
+              <span className="text-sm tabular-nums text-muted-foreground">Average best score {Math.round(quiz.average * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-base text-muted-foreground">
+          The lesson quizzes with the lowest average appear here once {WEAK_QUIZ_MIN_TAKERS} or more learners have taken them.
+        </p>
+      )}
+      <details>
+        <summary className="cursor-pointer text-sm font-medium">
+          Lessons finished by the class ({finished.length} of {LESSONS.length})
+        </summary>
+        {finished.length ? (
+          <ul className="space-y-1 pt-2 text-sm" data-testid="list-class-lessons-done">
+            {finished.map((lesson) => (
+              <li key={lesson.lessonId} className="flex justify-between gap-2">
+                <span className="min-w-0">{lesson.title}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {lesson.done} of {members}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="pt-2 text-sm text-muted-foreground">No lesson finished yet.</p>
+        )}
+      </details>
+      <p className="text-base">
+        {/* A plain link: the CSV is a download, so it must not be prefetched or routed client-side. */}
+        <a href={`/api/classes/${roster.id}/export`} download className="text-link" data-testid="link-class-export">
+          Download progress (CSV)
+        </a>
+        <span className="text-muted-foreground"> for your own records. It has names, never usernames.</span>
+      </p>
+    </section>
+  );
+}
+
 export default async function ClassPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await currentUser();
@@ -211,6 +270,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
 
       {roster ? (
         <>
+          <ClassOverview roster={roster} />
+
           <section aria-labelledby="class-members" className="space-y-block">
             <h2 id="class-members" className="text-title">
               Learners ({roster.members.length})

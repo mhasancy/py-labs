@@ -19,6 +19,8 @@ tags:
   description: Google redirect transport; password/recovery mutation catalog is a vendor extension.
 - name: Learning
   description: Public certificate verification; private learning mutations use Server Actions.
+- name: Classes
+  description: Teacher-only class downloads; class mutations use Server Actions.
 - name: Files
   description: Authenticated raw streaming file transport.
 - name: Operations
@@ -204,6 +206,51 @@ paths:
               schema: &id004
                 $ref: '#/components/schemas/Error'
           headers: *id001
+  /api/classes/{id}/export:
+    get:
+      operationId: exportClassProgress
+      summary: Download a class's progress as CSV, for its teacher
+      description: The class teacher only; a guest, a member, another teacher or an unknown id all get the same 404.
+        Membership and the teacher are read on primary. One row per active learner with name, join date (UTC), lessons
+        completed, Lab tasks solved, answers shown and best lesson quiz scores. Usernames are never included; cells that
+        a spreadsheet would read as a formula are prefixed with an apostrophe.
+      tags:
+      - Classes
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Positive safe integer class ID.
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: CSV attachment.
+          content:
+            text/csv:
+              schema:
+                type: string
+          headers:
+            Cache-Control: *id002
+            Content-Disposition:
+              schema:
+                type: string
+              description: attachment; filename="class-{id}-progress.csv"
+        '404':
+          description: Not signed in, not this class's teacher, or no such class.
+          content:
+            text/plain:
+              schema:
+                type: string
+        '429':
+          description: The classes rate limit is spent.
+          content:
+            text/plain:
+              schema:
+                type: string
   /api/files/{id}:
     get:
       operationId: downloadFile
