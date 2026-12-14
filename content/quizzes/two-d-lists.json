@@ -180,6 +180,87 @@
       "explain": "The loops visit cells row by row. 3 at row 0, column 0 and 5 at row 1, column 1 are the only values above 2.",
       "id": "two-d-lists-q12",
       "answer": 0
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "How do you find the number of columns in grid when every row has the same length?",
+      "options": [
+        "len(grid[0])",
+        "len(grid)",
+        "grid[0][0]",
+        "len(grid[-1][0])"
+      ],
+      "answer": 0,
+      "explain": "len(grid) counts the rows. A row is a list, and its length is the column count.",
+      "id": "two-d-lists-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: grid[0][1] and grid[1][0] always hold the same value.",
+      "answer": false,
+      "explain": "They are different cells: row 0, column 1 and row 1, column 0.",
+      "id": "two-d-lists-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>grid = [[1, 2, 3], [4, 5, 6]]\ntotal = 0\nfor row in grid:\n    total += row[1]\nprint(total)</pre>",
+      "options": [
+        "5",
+        "21",
+        "9",
+        "7"
+      ],
+      "answer": 3,
+      "explain": "Column 1 holds 2 and 5, which add up to 7.",
+      "id": "two-d-lists-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with IndexError: list index out of range. Which line is the bug?<pre>grid = [[1, 2], [3, 4]]\nrows = len(grid)\nprint(rows)\nprint(grid[2][0])</pre>",
+      "options": [
+        "print(grid[2][0])",
+        "grid = [[1, 2], [3, 4]]",
+        "rows = len(grid)",
+        "print(rows)"
+      ],
+      "answer": 0,
+      "explain": "There are only rows 0 and 1.",
+      "id": "two-d-lists-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the total of the first row, 3.",
+      "code": "grid = [[1, 2], [3, 4]]\nprint(sum(grid[____]))",
+      "answer": [
+        "0"
+      ],
+      "explain": "The first row has index 0.",
+      "output": "3",
+      "id": "two-d-lists-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "With grid = [[1, 2, 3], [4, 5, 6]], which expressions give 5? Choose all that apply.",
+      "options": [
+        "grid[1][1]",
+        "grid[-1][-2]",
+        "grid[1][2]",
+        "grid[0][1]",
+        "[row[1] for row in grid][1]"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explain": "grid[1][2] is 6 and grid[0][1] is 2.",
+      "id": "two-d-lists-q18"
     }
   ]
 }

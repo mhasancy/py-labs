@@ -176,6 +176,87 @@
       "explain": "Assigning to an existing key replaces it, a new key adds a pair, pop returns the removed value, and dictionaries keep insertion order.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is a dictionary key?",
+      "options": [
+        "The unique name used to look up a value",
+        "The value stored for a name",
+        "The position of an item",
+        "The number of items"
+      ],
+      "answer": 0,
+      "explain": "Each key points to one value.",
+      "id": "dictionaries-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a dictionary can hold the same key twice, with two different values.",
+      "answer": false,
+      "explain": "A key is unique. Assigning to it again replaces the value.",
+      "id": "dictionaries-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>d = {\"a\": 1}\nd[\"b\"] = 2\nd[\"a\"] = 5\nprint(d)</pre>",
+      "options": [
+        "{'a': 1, 'b': 2}",
+        "{'a': 5}",
+        "{'a': 1, 'a': 5, 'b': 2}",
+        "{'a': 5, 'b': 2}"
+      ],
+      "answer": 3,
+      "explain": "b is added, and a is given a new value.",
+      "id": "dictionaries-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 0 for a missing name, but raises KeyError. Which line is the bug?<pre>ages = {\"Ana\": 12}\nname = \"Ben\"\nspare = 0\nprint(ages[name])</pre>",
+      "options": [
+        "print(ages[name])",
+        "ages = {\"Ana\": 12}",
+        "name = \"Ben\"",
+        "spare = 0"
+      ],
+      "answer": 0,
+      "explain": "Use ages.get(name, 0) to get a default instead of an error.",
+      "id": "dictionaries-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints each key and value.",
+      "code": "d = {\"x\": 1, \"y\": 2}\nfor k, v in d.____():\n    print(k, v)",
+      "answer": [
+        "items"
+      ],
+      "explain": "items gives key and value pairs.",
+      "output": "x 1\ny 2",
+      "id": "dictionaries-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about dictionaries are true? Choose all that apply.",
+      "options": [
+        "Keys must be unique",
+        "Keys must be hashable, such as strings or numbers",
+        "d[key] raises KeyError when the key is missing",
+        "A list can be a key",
+        "d.get(key) raises KeyError when the key is missing"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A list cannot be hashed. get returns None for a missing key.",
+      "id": "dictionaries-q26"
     }
   ]
 }

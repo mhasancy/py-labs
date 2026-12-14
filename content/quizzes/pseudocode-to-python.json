@@ -177,6 +177,88 @@
       "explain": "Copying FOR I ← 2 TO 4 style bounds without adjusting skips scores[0], so only 9, 2 and 7 are added: 18. If all four were meant, the answer would be 22.",
       "id": "pseudocode-to-python-q12",
       "answer": 0
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does the pseudocode OUTPUT Total become in Python?",
+      "options": [
+        "print(total)",
+        "return(total)",
+        "input(total)",
+        "show total"
+      ],
+      "answer": 0,
+      "explain": "OUTPUT becomes print.",
+      "id": "pseudocode-to-python-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: in pseudocode, FOR I <- 1 TO 5 includes 5.",
+      "answer": true,
+      "explain": "In Python that is range(1, 6), because range leaves out its stop.",
+      "id": "pseudocode-to-python-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>n = 0\nfor i in range(1, 4):\n    n = n + i\nprint(n)</pre>",
+      "options": [
+        "10",
+        "3",
+        "4",
+        "6"
+      ],
+      "answer": 3,
+      "explain": "1 plus 2 plus 3 is 6.",
+      "id": "pseudocode-to-python-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "The pseudocode FOR I <- 1 TO 3 adds 1, 2 and 3, so the total should be 6. This prints 3. Which line is the bug?<pre>total = 0\nfor i in range(1, 3):\n    total = total + i\nprint(total)</pre>",
+      "options": [
+        "total = 0",
+        "for i in range(1, 3):",
+        "total = total + i",
+        "print(total)"
+      ],
+      "answer": 1,
+      "explain": "range leaves out its stop, so TO 3 needs range(1, 4).",
+      "id": "pseudocode-to-python-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 2, as MOD(17, 5) would.",
+      "code": "print(17 ____ 5)",
+      "answer": [
+        "%"
+      ],
+      "explain": "MOD is the remainder, written % in Python.",
+      "output": "2",
+      "id": "pseudocode-to-python-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which translations from pseudocode to Python are correct? Choose all that apply.",
+      "options": [
+        "<- becomes =",
+        "DIV becomes //",
+        "MOD becomes %",
+        "ENDIF becomes end if",
+        "OUTPUT becomes print"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "Python uses indentation instead of ENDIF.",
+      "id": "pseudocode-to-python-q18"
     }
   ]
 }

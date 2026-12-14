@@ -176,6 +176,87 @@
       "explain": "Splitting on a comma keeps the empty piece between two commas, split() with no argument ignores runs of spaces, a count limits replace, and find gives -1 when nothing matches.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does 'a,b,c'.split(',') give?",
+      "options": [
+        "A list of the pieces: a, b and c",
+        "The text a b c",
+        "The number 3",
+        "The text abc"
+      ],
+      "answer": 0,
+      "explain": "split cuts the text at every separator and returns a list.",
+      "id": "string-methods-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: text.strip() removes spaces from the middle of the text.",
+      "answer": false,
+      "explain": "strip only removes whitespace at the two ends.",
+      "id": "string-methods-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(\" hi \".strip().upper())</pre>",
+      "options": [
+        "hi",
+        " HI ",
+        "Hi",
+        "HI"
+      ],
+      "answer": 3,
+      "explain": "strip removes the spaces, and upper makes the letters capitals.",
+      "id": "string-methods-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print ADA but prints ada. Which line is the bug?<pre>name = \"ada\"\ncount = 0\nname.upper()\nprint(name)</pre>",
+      "options": [
+        "name = \"ada\"",
+        "count = 0",
+        "name.upper()",
+        "print(name)"
+      ],
+      "answer": 2,
+      "explain": "upper returns a new string. Store it: name = name.upper().",
+      "id": "string-methods-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints a-b-c.",
+      "code": "print(\"-\".____([\"a\", \"b\", \"c\"]))",
+      "answer": [
+        "join"
+      ],
+      "explain": "join glues a list of strings together with the separator.",
+      "output": "a-b-c",
+      "id": "string-methods-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these return a new string rather than changing the old one? Choose all that apply.",
+      "options": [
+        "text.upper()",
+        "text.strip()",
+        "text.replace('a', 'b')",
+        "text.split()",
+        "text.find('a')"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "split returns a list and find returns a number.",
+      "id": "string-methods-q26"
     }
   ]
 }

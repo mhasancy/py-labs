@@ -179,6 +179,88 @@
       "explain": "The first pass swaps 4 and 3. The second pass makes no swaps, which tells the loop the list is sorted, so it stops after 2 passes.",
       "id": "standard-algorithms-q12",
       "answer": 0
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why should a running maximum start at the first item of the list, not at 0?",
+      "options": [
+        "The list might hold only negative numbers, and 0 would beat all of them",
+        "Because 0 is not a valid starting value",
+        "Because the first item is always the largest",
+        "Because loops cannot start at 0"
+      ],
+      "answer": 0,
+      "explain": "Starting at the first item works for any list that has items.",
+      "id": "standard-algorithms-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: you get the average by dividing the total by the count before the loop has finished.",
+      "answer": false,
+      "explain": "The total and the count are only complete after the loop.",
+      "id": "standard-algorithms-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>marks = [40, 70, 55]\ncount = 0\nfor m in marks:\n    if m >= 50:\n        count += 1\nprint(count)</pre>",
+      "options": [
+        "3",
+        "1",
+        "165",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "Only 70 and 55 are 50 or more.",
+      "id": "standard-algorithms-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with ZeroDivisionError. Which line is the bug?<pre>scores = []\ntotal = 0\nfor s in scores:\n    total += s\nprint(total / len(scores))</pre>",
+      "options": [
+        "print(total / len(scores))",
+        "scores = []",
+        "total = 0",
+        "total += s"
+      ],
+      "answer": 0,
+      "explain": "An empty list has length 0. Check for an empty list before dividing.",
+      "id": "standard-algorithms-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with an operator so the program prints the smallest number, 2.",
+      "code": "nums = [4, 9, 2]\nsmallest = nums[0]\nfor n in nums:\n    if n ____ smallest:\n        smallest = n\nprint(smallest)",
+      "answer": [
+        "<"
+      ],
+      "explain": "A new smallest is any item below the current one.",
+      "output": "2",
+      "id": "standard-algorithms-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about a linear search are true? Choose all that apply.",
+      "options": [
+        "It checks the items one at a time",
+        "It works on an unsorted list",
+        "It can only say not found after checking every item",
+        "It needs the list to be sorted",
+        "It can stop at the first match"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "Sorting is needed for binary search, not for linear search.",
+      "id": "standard-algorithms-q18"
     }
   ]
 }
