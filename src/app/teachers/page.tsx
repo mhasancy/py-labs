@@ -99,6 +99,13 @@ export default function TeachersPage() {
         </p>
       </Section>
 
+      <Section id="teachers-trinket" title="Moving from Trinket">
+        <p className="text-base">
+          Trinket closed on 31 August 2026. PyLabs runs Python 3 in the browser, with <code className="font-mono">input()</code>{" "}
+          and turtle drawing. Paste a program into the Playground, save it, then share it with your class.
+        </p>
+      </Section>
+
       <div className="flex flex-wrap gap-3">
         <ButtonLink href="/signup" size="lg" data-testid="button-teachers-signup">
           Create a free ID

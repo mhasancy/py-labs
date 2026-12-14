@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-14: Owner answers Q1 and Q2 (T3 and the Trinket section)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/showcase-classes-sharing` (PR 125).
+- **Goal:** The owner said yes to Q1 and Q2 of the feature showcase plan, then asked for T3 and whatever else those answers unblock.
+- **Task list:**
+  - [x] Record both answers in the plan's "Owner answers" table.
+  - [x] T3: two items in `ACCOUNT_BENEFITS` (classes, public links; the Home ledger stays even at 10) and a "For teachers" footer link in the About column.
+  - [x] T1 Trinket section: a short, factual "Moving from Trinket" section on `/teachers`.
+  - [x] Tests, typecheck, lint.
+- **Files changed:** `src/components/signup-benefits.tsx`, `src/components/shell/site-footer.tsx`, `src/app/teachers/page.tsx`, `tests/benefits.test.ts`, `tests/shell.test.tsx`, `tests/teachers-page.test.tsx`, the plan, this log.
+- **Rationale:** Text and one link only, as Q1 allowed; no restyle of Home or the footer. The Trinket copy states only Trinket's own closure date and what PyLabs does.
+- **Risks:** Home now shows ten benefit rows; the height change is not measured with `pnpm audit:ui`.
+- **Rollback:** Revert this commit.
+- **Evidence:** Scoped Vitest files, `pnpm typecheck` and `pnpm lint --max-warnings=0` passed locally on 2026-12-14. Not run: e2e, a11y, visual, full `pnpm test`, `pnpm audit:ui` on `/`, `/signup` and `/teachers`.
+
 ## 2026-12-14: Feature showcase plan, Phase 1 (classes and sharing)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/showcase-classes-sharing`.

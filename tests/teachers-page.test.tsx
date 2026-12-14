@@ -20,6 +20,7 @@ describe("/teachers page", () => {
     expect(html).toContain(`up to ${MAX_LEARNER_CLASSES} classes`);
     expect(html).toContain('href="/classes"');
     expect(html).toContain('href="/signup"');
+    expect(html).toContain("Moving from Trinket");
     expect(html).not.toContain(String.fromCharCode(0x2014));
 
     const description = String(metadata.description);

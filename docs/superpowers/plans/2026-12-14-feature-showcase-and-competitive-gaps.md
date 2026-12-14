@@ -46,8 +46,8 @@
 
 | Q | Answer | Date |
 |---|---|---|
-| Q1 | pending | - |
-| Q2 | pending | - |
+| Q1 | Yes: two sign-up benefit items and a footer link, text only, no restyle | 2026-12-14 |
+| Q2 | Yes: a short factual "Moving from Trinket" section on /teachers | 2026-12-14 |
 | Q3 | pending | - |
 | Q4 | pending | - |
 | Q5 | pending | - |
@@ -120,11 +120,11 @@
 - Title "Classes with your teacher", body "Join your teacher's class with a code, or run your own class for free."
 - Title "Share a program with a link", body "Send a read-only link to any program. People can run a copy in their own Playground."
 
-- [ ] **Step 1: Write the failing test:** render `SignupBenefits`; assert both titles appear; render the footer; assert a link with `href="/teachers"`.
-- [ ] **Step 2: Run** the test (expected FAIL).
-- [ ] **Step 3: Add** the two items and the footer link. Keep the grid even: if the benefits grid needs an even count, the owner decides which item to drop; ask, do not restyle.
-- [ ] **Step 4: Run** the test, `tests/theme-tokens.test.ts` and `tests/ui-rules.test.ts` (expected PASS).
-- [ ] **Step 5: Commit** "Name classes and sharing among the ID benefits".
+- [x] **Step 1: Write the failing test:** render `SignupBenefits`; assert both titles appear; render the footer; assert a link with `href="/teachers"`.
+- [x] **Step 2: Run** the test (expected FAIL).
+- [x] **Step 3: Add** the two items and the footer link. Keep the grid even: if the benefits grid needs an even count, the owner decides which item to drop; ask, do not restyle.
+- [x] **Step 4: Run** the test, `tests/theme-tokens.test.ts` and `tests/ui-rules.test.ts` (expected PASS).
+- [x] **Step 5: Commit** "Name classes and sharing among the ID benefits".
 
 ### Task T4: One-step Share in the Playground, and a guest invitation on shared programs
 
@@ -461,7 +461,7 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 
 | Task | Needs | Can run alongside |
 |---|---|---|
-| T1 | - (Trinket section needs Q2) | T2, T4, T5 |
+| T1 | - (Trinket section done after Q2, 2026-12-14) | T2, T4, T5 |
 | T2 | T1 merged or on the same branch | T4, T5 |
 | T3 | Q1, T1 | T4, T5 |
 | T4 | - | T1, T2, T5 |
