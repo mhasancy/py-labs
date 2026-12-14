@@ -113,7 +113,8 @@
         "regex-advanced",
         "encodings-binary",
         "data-pipeline",
-        "big-o-plain-words"
+        "big-o-plain-words",
+        "binary-search"
       ],
       "projects": [
         "project-log-analyzer",

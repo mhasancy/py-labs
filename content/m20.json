@@ -7,6 +7,7 @@
     "inCertificate": false
   },
   "lessons": [
-    "big-o-plain-words"
+    "big-o-plain-words",
+    "binary-search"
   ]
 }

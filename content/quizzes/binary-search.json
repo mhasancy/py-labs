@@ -1,0 +1,182 @@
+{
+  "lessonId": "binary-search",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why must the list be sorted before you use binary search?",
+      "options": [
+        "Comparing with the middle only tells you which half to throw away if the items are in order",
+        "Sorted lists are shorter",
+        "Python refuses to search an unsorted list",
+        "The middle of an unsorted list does not exist"
+      ],
+      "answer": 0,
+      "explain": "If the list is not in order, a small middle item says nothing about the items to its left, so half the list cannot be safely skipped.",
+      "id": "binary-search-q1"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: binary search works correctly on an unsorted list as long as the target is in it.",
+      "answer": false,
+      "explain": "On an unsorted list it can throw away the half that holds the target and report that it is missing.",
+      "id": "binary-search-q2"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>low = 0\nhigh = 9\nprint((low + high) // 2)</pre>",
+      "options": [
+        "5",
+        "4",
+        "4.5",
+        "9"
+      ],
+      "answer": 1,
+      "explain": "0 plus 9 is 9, and 9 divided by 2 rounded down is 4.",
+      "id": "binary-search-q3"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "About how much of the remaining list does each step of binary search throw away?",
+      "options": [
+        "One item",
+        "All but one item",
+        "Half",
+        "A tenth"
+      ],
+      "answer": 2,
+      "explain": "Comparing with the middle rules out one half, so each step halves the remaining range.",
+      "id": "binary-search-q4"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line gives the position of the middle item as a whole number?",
+      "options": [
+        "middle = (low + high) / 2",
+        "middle = low // high",
+        "middle = (low - high) // 2",
+        "middle = (low + high) // 2"
+      ],
+      "answer": 3,
+      "explain": "Floor division with // keeps the result a whole number so it can be used as a list index.",
+      "id": "binary-search-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\nprint(binary_search([2, 4, 6, 8, 10], 8))</pre>",
+      "options": [
+        "4",
+        "8",
+        "-1",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "The value 8 is at position 3 of the list, and the function returns the position.",
+      "id": "binary-search-q6"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This search should find the last item, 9, but returns -1. Which line is the bug?<pre>def find(items, target):\n    low = 0\n    high = len(items) - 1\n    while low < high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\nprint(find([1, 5, 9], 9))</pre>",
+      "options": [
+        "while low < high:",
+        "high = len(items) - 1",
+        "if items[middle] < target:",
+        "return -1"
+      ],
+      "answer": 0,
+      "explain": "The loop stops when low and high meet, so the last remaining position is never checked. It needs low <= high.",
+      "id": "binary-search-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are true about binary search? Choose all that apply.",
+      "options": [
+        "It needs a sorted list",
+        "A linear search is always faster",
+        "It takes about log n steps",
+        "It compares the target with the middle item",
+        "It cannot find items in a list of words"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "It works on sorted data of any comparable type, including words, and it needs far fewer steps than a linear search on large lists.",
+      "id": "binary-search-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the search moves the upper end of the range below the middle.",
+      "code": "items = [1, 3, 5, 7, 9]\ntarget = 3\nlow = 0\nhigh = len(items) - 1\nmiddle = (low + high) // 2\nif items[middle] > target:\n    high = ____ - 1\nprint(high)",
+      "answer": [
+        "middle"
+      ],
+      "explain": "The middle item has been checked and is too big, so the range now ends just before it.",
+      "output": "1",
+      "id": "binary-search-q9"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints the new value of low after one round.",
+      "lines": [
+        "low = 0",
+        "high = low + 7",
+        "middle = (low + high) // 2",
+        "low = middle + 1",
+        "print(low)"
+      ],
+      "explain": "Each name must exist before it is used: low, then high from low, then the middle, then the update, then the print.",
+      "output": "4",
+      "id": "binary-search-q10"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from bisect import bisect_left; print(bisect_left([1, 3, 5, 7], 5))",
+          "output": "2"
+        },
+        {
+          "code": "from bisect import bisect_left; print(bisect_left([1, 3, 5, 7], 0))",
+          "output": "0"
+        },
+        {
+          "code": "from bisect import bisect_right; print(bisect_right([1, 3, 5, 7], 5))",
+          "output": "3"
+        },
+        {
+          "code": "from bisect import bisect_left; print(bisect_left([1, 3, 5, 7], 9))",
+          "output": "4"
+        }
+      ],
+      "explain": "bisect_left returns where the value is or would go. For 5 that is position 2, for 0 it is the front, for 9 the end, and bisect_right goes past an equal value.",
+      "id": "binary-search-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>items = list(range(16))\nlow = 0\nhigh = 15\nsteps = 0\nwhile low <= high:\n    steps = steps + 1\n    middle = (low + high) // 2\n    if items[middle] < 3:\n        low = middle + 1\n    else:\n        high = middle - 1\nprint(steps)</pre>",
+      "options": [
+        "16",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2,
+      "explain": "The search narrows toward position 3 and the range halves each round until it is empty, which takes four rounds for 16 items.",
+      "id": "binary-search-q12"
+    }
+  ]
+}
