@@ -173,7 +173,7 @@ export function ShareModal({
               {file.publicLinkId ? (
                 <>
                   <p className="text-base text-muted-foreground">
-                    Anyone with this link can read the code, without an account. Search engines do not list it.
+                    Anyone with this link can read the code, without an account. Search engines do not list it. The embed code shows it, read-only, on another website such as a school page.
                   </p>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Input
@@ -198,6 +198,30 @@ export function ShareModal({
                       data-testid={`button-copy-public-link-${file.id}`}
                     >
                       <Copy size={16} /> Copy link
+                    </Button>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      readOnly
+                      value={embedSnippet(file.publicLinkId)}
+                      onFocus={(event) => event.currentTarget.select()}
+                      aria-label="Embed code for another website"
+                      className="min-w-0 flex-1 font-mono"
+                      data-testid={`input-embed-code-${file.id}`}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="shrink-0"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(embedSnippet(file.publicLinkId!)).then(
+                          () => setCopied("Embed code copied. Paste it into your own web page."),
+                          () => setCopied("Copy did not work. Select the embed code and copy it."),
+                        );
+                      }}
+                      data-testid={`button-copy-embed-code-${file.id}`}
+                    >
+                      <Copy size={16} /> Copy embed code
                     </Button>
                   </div>
                   {copied ? <p role="status" className="text-sm text-muted-foreground">{copied}</p> : null}
@@ -281,6 +305,11 @@ export function ShareModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** An iframe for another website (plan T11): the read-only embed route, the one PyLabs page any site may frame. */
+function embedSnippet(id: string): string {
+  return `<iframe src="${publicLinkUrl(id)}/embed" title="Python program on PyLabs" width="100%" height="420" loading="lazy"></iframe>`;
 }
 
 /** The full address to copy; the dialog opens only in the browser, after a press. */
