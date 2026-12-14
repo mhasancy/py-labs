@@ -7,8 +7,7 @@ import { loadPlaygroundFile } from "@/app/actions/playground";
 import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
 import { readPublicCode } from "@/lib/public-link-read";
 import { Suspense } from "react";
-import { listGallery } from "@/db/queries/files";
-import { GALLERY_SHOWN, publicLinkPath } from "@/lib/public-links";
+import { MadeByLearners } from "./made-by-learners";
 import { JsonLd } from "@/components/json-ld";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -146,34 +145,5 @@ export default async function PlaygroundPage({
         <MadeByLearners />
       </Suspense>
     </div>
-  );
-}
-
-/**
- * Programs learners asked to show and the administrator approved (plan T12):
- * titles only, never names, each opening its read-only public page. Streams
- * after the editor so it never delays it; nothing shows while it is empty.
- */
-async function MadeByLearners() {
-  const items = await listGallery(GALLERY_SHOWN);
-  if (!items.length) return null;
-  return (
-    <section aria-labelledby="playground-gallery" className="mt-section measure space-y-3" data-testid="playground-gallery">
-      <h2 id="playground-gallery" className="text-item font-semibold">
-        Made by learners
-      </h2>
-      <p className="text-base text-muted-foreground">
-        Programs learners chose to share, checked by an administrator. Open one to read it, then run your own copy.
-      </p>
-      <ul className="space-y-1">
-        {items.map((item) => (
-          <li key={item.id}>
-            <Link href={publicLinkPath(item.id)} className="row-link" data-testid={`link-gallery-${item.id}`}>
-              <span className="text-base text-foreground">{item.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

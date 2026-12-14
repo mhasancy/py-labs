@@ -27,7 +27,9 @@ type CodeMirrorFactory = ((
   options: Record<string, unknown>,
 ) => CmEditor) & { keyMap: Record<string, unknown>; defineMode?: (name: string, factory: (config: unknown) => CmMode) => void; getMode?: (config: unknown, name: string) => CmMode };
 
-type CmMode = { token: (stream: { string: string; pos: number }, state: unknown) => string | null };
+/** The parts of CodeMirror's StringStream the Python wrapper reads. */
+type CmStream = { string: string; pos: number; sol: () => boolean; eol: () => boolean; current: () => string };
+type CmMode = { token: (stream: CmStream, state: unknown) => string | null };
 
 /** The mode every editor uses. */
 export const PYTHON_MODE = "pylabs-python";
@@ -81,18 +83,44 @@ function loadAsset(path: string, kind: "style" | "script"): Promise<void> {
   return task;
 }
 
+/** The vendored Python mode's state, as far as this wrapper reads it. */
+type PyState = { scopes: { type: string }[]; pylabsLineDepth?: number };
+
+/** A one-line string token that the line ends inside: no closing quote, and no `\` carrying it on. */
+function unterminatedString(text: string): boolean {
+  const open = /^[rbuf]*(['"])/i.exec(text);
+  if (!open) return false;
+  const quote = open[1];
+  const body = text.slice(open[0].length);
+  if (body.startsWith(quote + quote)) return false; // Triple quotes may span lines.
+  if (/\\$/.test(text)) return false;
+  return !(body.endsWith(quote) && !/(^|[^\\])(\\\\)*\\$/.test(body.slice(0, -1)));
+}
+
 /**
  * The vendored Python mode says what a name is, not that it is being called. One
  * look at the next character adds that, so `average(...)` and `words.append(...)`
  * read as calls in the editor as they do in static code (lib/python-tokens.ts).
+ *
+ * It also stops one broken line from trapping the indent. In
+ * `print("Comes later')` the string never ends, so the `(` before it never
+ * closes and every later line would line up under it. When a line ends inside
+ * a one-line string, the brackets opened on that line are closed: Python would
+ * stop there with a SyntaxError anyway.
  */
-function definePythonMode(CodeMirror: CodeMirrorFactory) {
+export function definePythonMode(CodeMirror: CodeMirrorFactory) {
   CodeMirror.defineMode?.(PYTHON_MODE, (config) => {
     const python = CodeMirror.getMode!(config, "python");
     return {
       ...python,
-      token(stream, state) {
+      token(stream: CmStream, state: unknown) {
+        const py = state as PyState;
+        if (stream.sol()) py.pylabsLineDepth = py.scopes.length;
         const style = python.token(stream, state);
+        if (style && /\bstring\b/.test(style) && stream.eol() && unterminatedString(stream.current())) {
+          const depth = py.pylabsLineDepth ?? py.scopes.length;
+          while (py.scopes.length > Math.max(1, depth) && py.scopes[py.scopes.length - 1].type !== "py") py.scopes.pop();
+        }
         return (style === "variable" || style === "property") && stream.string.charAt(stream.pos) === "(" ? "call" : style;
       },
     };
