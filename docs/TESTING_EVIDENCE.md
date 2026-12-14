@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-14 Phase B findability (local, plan V1 to V8)
+
+Run on `claude/findability` (from `main` after PR 132) on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm test` on the 23 files the V1 to V8 tasks name (`feature-search`, `guide-link-ids`, `guide-plain-words`, `whats-new`, `guide-page`, `guide-coverage`, `review-guest`, `files-guest`, `flashcard-cards`, `flashcard-initial-deck`, `flashcard-piles`, `flashcard-stable-shuffle`, `flashcards-words`, `flashcard-links`, `first-week`, `db/queries/first-week-reads`, `db/queries/architecture`, `feature-copy`, `search-labs-quizzes`, `page-smoke`, `theme-tokens`, `ui-rules`, `legacy-paths`) | 23 files, 226 tests pass |
+| Each new test before its implementation | Failed, as expected |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass (one react-hooks warning in `guide-client.tsx` fixed first) |
+| `graphify update .` | Code graph updated |
+
+Not run (owner rule): the full suite, coverage gate, security and integration lists, e2e, a11y, visual, `pnpm audit:ui`, `pnpm build:cf`. Not checked in a browser: the new Search "Parts of PyLabs" list, the guide's What's new list, the dashboard first-week and challenge sections, the guest Review and Drive views, and the flashcard links.
+
 ## 2026-12-14 Production check after the V0 deploy
 
 Owner deployed `main` (PR 132 merged). Run from Windows 11 after the deploy.

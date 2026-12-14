@@ -1056,7 +1056,7 @@ export function GuideClient({
         ),
       },
     ],
-    [expandedFaq, facts, faq],
+    [expandedFaq, facts, faq, limits.storageMb],
   );
 
   const query = search.trim().toLowerCase();

@@ -273,8 +273,8 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 ### Phase B close
 
-- [ ] Run `pnpm typecheck` and `pnpm lint --max-warnings=0`. Expected: no errors.
-- [ ] Add one `WHATS_NEW` item for the phase ("Search finds parts of PyLabs, and each page links to its help.", entry `search`).
+- [x] Run `pnpm typecheck` and `pnpm lint --max-warnings=0`. Expected: no errors.
+- [x] Add one `WHATS_NEW` item for the phase ("Search finds parts of PyLabs, and each page links to its help.", entry `search`).
 - [ ] Open the PR; list gates not run (full suite, e2e, a11y, visual, `pnpm audit:ui`) in its body; end the body with the attribution line from the session reminder.
 
 ---
