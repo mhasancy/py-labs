@@ -1,0 +1,12 @@
+{
+  "module": {
+    "id": "data-structures-algorithms",
+    "course": "python-in-depth-v1",
+    "title": "Data Structures and Algorithms",
+    "blurb": "How fast code grows with its data, and the classic searches, sorts, stacks and queues, written by hand and traced step by step.",
+    "inCertificate": false
+  },
+  "lessons": [
+    "big-o-plain-words"
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "lessonId": "big-o-plain-words",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why do we count steps instead of timing a program?",
+      "options": [
+        "A count is the same on every computer, so it is a fair comparison",
+        "Counting is always faster than timing",
+        "Timing is not possible in Python",
+        "Steps are measured in seconds"
+      ],
+      "answer": 0,
+      "explain": "A time changes with the computer and with what else is running, while a count of steps does not.",
+      "id": "big-o-plain-words-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>steps = 0\nfor item in [3, 6, 9, 12]:\n    steps = steps + 1\nprint(steps)</pre>",
+      "options": [
+        "3",
+        "12",
+        "4",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "The loop runs once for each of the four items, so steps ends at 4.",
+      "id": "big-o-plain-words-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a loop that looks at each item once does about twice as many steps when the list has twice as many items.",
+      "answer": true,
+      "explain": "One step per item means the steps grow in step with the length of the list.",
+      "id": "big-o-plain-words-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line adds one to a step counter called steps?",
+      "options": [
+        "steps + 1 = steps",
+        "steps = steps + 1",
+        "steps++",
+        "add 1 to steps"
+      ],
+      "answer": 1,
+      "explain": "Python has no ++ operator. You assign the old value plus one back to the name.",
+      "id": "big-o-plain-words-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Reading items[0] takes the same number of steps for a list of ten items and a list of a million. What do we call that?",
+      "options": [
+        "Growing like n",
+        "Growing like n squared",
+        "Growing like log n",
+        "Flat, or constant"
+      ],
+      "answer": 3,
+      "explain": "The work does not depend on the size of the list at all.",
+      "id": "big-o-plain-words-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>steps = 0\nfor i in range(3):\n    for j in range(4):\n        steps = steps + 1\nprint(steps)</pre>",
+      "options": [
+        "12",
+        "7",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "explain": "The inner loop runs four times for each of the three passes of the outer loop, so 12.",
+      "id": "big-o-plain-words-q6"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This function should count how many items it looks at. Which line is the bug?<pre>def count_items(items):\n    steps = 0\n    for item in items:\n        pass\n    steps = steps + 1\n    return steps</pre>",
+      "options": [
+        "steps = 0",
+        "for item in items:",
+        "steps = steps + 1",
+        "return steps"
+      ],
+      "answer": 2,
+      "explain": "The counter is outside the loop, so it only goes up once. It must be indented inside the loop.",
+      "id": "big-o-plain-words-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these grow like n squared? Choose all that apply.",
+      "options": [
+        "A loop inside a loop, both over the same list",
+        "Comparing every item with every other item",
+        "One loop over the list",
+        "Looking up a key in a dictionary",
+        "Printing an n by n times table"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explain": "Anything that does n steps for each of n items grows like n squared. A single loop is n, and a dictionary lookup is flat.",
+      "id": "big-o-plain-words-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program counts how many times 64 can be halved before it reaches 1.",
+      "code": "n = 64\nsteps = 0\nwhile n > 1:\n    n = n // ____\n    steps = steps + 1\nprint(steps)",
+      "answer": [
+        "2"
+      ],
+      "explain": "Halving divides by 2, and 64 halves six times.",
+      "output": "6",
+      "id": "big-o-plain-words-q9"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints how many items are in the list.",
+      "lines": [
+        "steps = 0",
+        "for item in [5, 8, 2]:",
+        "    steps = steps + 1",
+        "print(steps)"
+      ],
+      "explain": "The counter is set up first, then the loop adds to it, and the result is printed once after the loop.",
+      "output": "3",
+      "id": "big-o-plain-words-q10"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(sum(1 for i in range(5) for j in range(5)))",
+          "output": "25"
+        },
+        {
+          "code": "print(sum(1 for i in range(5)))",
+          "output": "5"
+        },
+        {
+          "code": "print(len([1 for i in range(8) for j in range(i)]))",
+          "output": "28"
+        },
+        {
+          "code": "print(len(bin(16)) - 3)",
+          "output": "4"
+        }
+      ],
+      "explain": "The first is a loop inside a loop (5 times 5). The second is one loop. The third counts pairs j before i (0 + 1 + ... + 7). The fourth is how many times 16 halves.",
+      "id": "big-o-plain-words-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>steps = 0\nfor i in range(4):\n    for j in range(4):\n        if j > i:\n            break\n        steps = steps + 1\nprint(steps)</pre>",
+      "options": [
+        "16",
+        "6",
+        "4",
+        "10"
+      ],
+      "answer": 3,
+      "explain": "The inner loop runs 1, 2, 3 and 4 times before it breaks or ends, so 1 + 2 + 3 + 4 = 10.",
+      "id": "big-o-plain-words-q12"
+    }
+  ]
+}
