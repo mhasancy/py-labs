@@ -429,7 +429,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Save the program to your Drive from the playground.",
         "Open Files and press Share on the Python file, or press the share button in the playground.",
         "Press Make a public link, then Copy link, and send it.",
-        "People who open the link see the code and can open a copy in their own playground. Search engines do not list it.",
+        "People who open the link see the code and can open a copy in their own playground. Search engines do not list it. Visitors without an ID also see a link to the first lesson.",
         "Press Turn off public link to stop it at any time.",
       ],
       links: [{ href: "/playground", label: "Playground" }],

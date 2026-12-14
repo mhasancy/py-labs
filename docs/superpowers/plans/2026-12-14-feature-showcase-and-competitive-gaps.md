@@ -128,6 +128,8 @@
 
 ### Task T4: One-step Share in the Playground, and a guest invitation on shared programs
 
+> **Status 2026-12-14:** one-step Share already existed (`src/components/playground-share.tsx`, WI-19: saves when new or dirty, then opens the share dialog), so only the `/p/[id]` guest invitation was built. Test: `tests/public-link-page.test.tsx`.
+
 **Files:**
 - Modify: `src/components/playground-client.tsx` (Share flow)
 - Modify: `src/app/p/[id]/page.tsx` (guest box)
