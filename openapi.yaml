@@ -1725,6 +1725,21 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
+  name: requestGalleryAction
+  arguments: (linkId,title:1..80characters)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: withdrawGalleryAction
+  arguments: (linkId)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: adminSetGalleryState
+  arguments: (linkId,state:approved-or-rejected,fileVersion)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
   name: setFileQuarantine
   arguments: (fileId,quarantined:boolean)
   transport: Next.js Server Action; no stable REST URL

@@ -49,8 +49,8 @@
 | Q1 | Yes: two sign-up benefit items and a footer link, text only, no restyle | 2026-12-14 |
 | Q2 | Yes: a short factual "Moving from Trinket" section on /teachers | 2026-12-14 |
 | Q3 | pending | - |
-| Q4 | pending | - |
-| Q5 | pending | - |
+| Q4 | Yes: an embed other websites may frame; read-only, because the runner cannot be framed by outside sites | 2026-12-14 |
+| Q5 | Yes: an opt-in gallery that only the administrator approves, titles only, no names | 2026-12-14 |
 | Q6 | Yes: optional class board, off by default | 2026-12-14 |
 | Q7 | pending | - |
 | Q8 | Yes: one private teacher comment per shared file, seen only by that teacher and learner | 2026-12-14 |
@@ -350,9 +350,9 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 
 **Before coding:** read `docs/IMPLEMENTATION_RUNNER.md` and the runner origin checks; the runner iframe's parent stays the PyLabs origin, so its exact-origin checks must keep passing. Query Context7 for the installed Next middleware and headers API.
 
-- [ ] **Step 1: Write the failing tests:** `/p/<id>/embed` responds with `frame-ancestors *`; `/p/<id>` and `/playground` keep their current framing headers; a revoked link's embed shows "This program is no longer shared" and no code; the embed sets no cookie.
-- [ ] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** `pnpm test tests/security/embed-headers.test.ts` and `pnpm test:security` (expected PASS).
-- [ ] **Step 5: Commit** "Let teachers embed a shared program on their own site".
+- [x] **Step 1: Write the failing tests:** `/p/<id>/embed` responds with `frame-ancestors *`; `/p/<id>` and `/playground` keep their current framing headers; a revoked link's embed shows "This program is no longer shared" and no code; the embed sets no cookie.
+- [x] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** `pnpm test tests/security/embed-headers.test.ts` and `pnpm test:security` (expected PASS).
+- [x] **Step 5: Commit** "Let teachers embed a shared program on their own site".
 
 ### Task T12: Admin-approved gallery (needs Q5)
 
@@ -370,9 +370,9 @@ CREATE TABLE IF NOT EXISTS class_share_comments (
 
 **Rules:** opt-in per link; only the exact admin approves; revoking the link removes it at once (the query filters `revoked_at IS NULL`); no learner names, no usernames; items link to `/p/[id]`, which stays noindex.
 
-- [ ] **Step 1: Write the failing tests** for request, approve, reject, revoke, the 60-item bound and the absence of any name field in `listGallery` rows.
-- [ ] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** (expected PASS).
-- [ ] **Step 5: Commit** "Add an admin-approved gallery of shared programs".
+- [x] **Step 1: Write the failing tests** for request, approve, reject, revoke, the 60-item bound and the absence of any name field in `listGallery` rows.
+- [x] **Step 2: Run** (expected FAIL). **Step 3: Implement.** **Step 4: Run** (expected PASS).
+- [x] **Step 5: Commit** "Add an admin-approved gallery of shared programs".
 
 ---
 
