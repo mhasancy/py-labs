@@ -56,7 +56,7 @@ export const LESSON_SEO_TITLES: Readonly<Record<string, string>> = {
   "numpy-first-array": "Python NumPy arrays: shape, dtype and slicing",
   "numpy-whole-array-math": "Python NumPy maths: sum, mean and boolean masks",
   "matplotlib-first-chart": "Python Matplotlib: your first bar and line chart",
-  "matplotlib-chart-from-data": "Python Matplotlib charts from a dict, SQLite and NumPy",
+  "matplotlib-chart-from-data": "Python Matplotlib charts from dicts, SQLite and NumPy",
   "file-handling": "Read and write text files in Python",
   "csv-processing": "Read and write CSV files in Python",
   "json-handling": "Python JSON: load, dump, loads and dumps",
