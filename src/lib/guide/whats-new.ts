@@ -9,6 +9,7 @@
 export type WhatsNewItem = { date: string; entryId: string; text: string };
 
 export const WHATS_NEW: readonly WhatsNewItem[] = [
+  { date: "2026-12-15", entryId: "playground", text: "Draw real charts with Matplotlib: plt.show() puts them under the output in the Playground, lessons and Labs. Two new lessons in Data and databases show how." },
   { date: "2026-12-15", entryId: "courses", text: "A new Data and databases module in Practical Python: SQLite tables and questions, a text bar chart, and NumPy arrays." },
   { date: "2026-12-15", entryId: "courses", text: "A new Testing and tidy code module in Practical Python: assert, unittest, doctest, dataclasses and enums." },
   { date: "2026-12-15", entryId: "lesson-quizzes", text: "Every lesson quiz now draws 12 questions from a bigger set, so a retake is not the same quiz twice." },
@@ -16,5 +17,4 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
   { date: "2026-12-14", entryId: "lesson-quizzes", text: "Without an ID you can practise a lesson quiz: it is marked, but nothing is saved." },
   { date: "2026-12-14", entryId: "projects", text: "Projects is now in the More menu, and Home points teachers to how classes work." },
   { date: "2026-12-14", entryId: "teach-class", text: "A page for teachers, and class tools: set work with due dates, see Lab practice, download progress, print a join card." },
-  { date: "2026-12-14", entryId: "class-assignments", text: "Teachers can set lessons, Labs and quizzes as class work with a due date." },
 ];

@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Matplotlib charts (local, plan V16b)
+
+Run on `claude/matplotlib-plan` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm runner:assets`, `pnpm runner:build` | Pass; all 12 wheels verified against the manifest |
+| `node script/test-runner-input.mjs` (direct; `pnpm test:runner:input` passes a flag Node 26 rejects) | 12 checks pass, including the new chart check: 4 PNGs kept of 6, a plain message for the rest, no deprecation text, one loading window before output |
+| Both new lessons in the pinned Pyodide with the runner's chart setup (60 programs: examples, blocks, Labs, exercise, quiz code) | Same output as CPython, no stderr |
+| `pnpm content` | 22 modules, 83 lessons, 1440 quiz questions, 604 Lab tasks, 291 cheat sheet rows |
+| `validate-lessons` (both lessons), `validate-quiz`, `validate-labs`, `validate-cheatsheets` | Pass |
+| `pnpm test` on 15 files (runner frame, assets, isolation, output, lesson budget, search, shell, seo, lesson body, guide, content pipeline, quiz economy, theme tokens, ui rules) | Pass (357 tests) |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, `pnpm test:runner` in a browser, charts in a real browser, slow connection or low-end device.
+
 ## 2026-12-15 Matplotlib spike (local, plan V16b)
 
 Run on `claude/matplotlib-plan` on Windows 11 with Node and the pinned Pyodide v314.0.5. Wheels were fetched into a scratch folder, not the repository.

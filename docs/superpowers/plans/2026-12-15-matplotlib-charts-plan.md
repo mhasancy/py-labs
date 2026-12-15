@@ -1,6 +1,6 @@
 # Matplotlib charts: runner image channel and two lessons (plan V16b)
 
-Status: **waiting for the owner's answers to G1 to G6.** Written on branch `claude/matplotlib-plan`, cut from `main` after V15, V16 and R6 merged. No code, content or runner asset has changed yet.
+Status: **approved by the owner on 2026-12-15 (G1 to G6 as proposed), and built on branch `claude/matplotlib-plan` (PR 144).** Two rulings changed the build from the steps below; see "Rulings while building".
 
 Read with: `2026-12-15-data-databases-module-content-plan.md` (V16, which deferred Matplotlib here), `docs/IMPLEMENTATION_RUNNER.md`, `content/CONTENT_SPEC.md`, and the "Python and browser boundaries" section of `AGENTS.md`.
 
@@ -48,18 +48,23 @@ The runner returns **text only**. Its messages to the app are `ready`, `started`
 | G5 | The library's deprecation warnings? | **Hide only `MatplotlibDeprecationWarning`**, set in the runner's setup before the learner's code. The learner's own warnings and errors still show. |
 | G6 | The 10.3 MB download? | **Accept, loaded only on `import matplotlib`**, like NumPy: a page that never imports it downloads nothing. Files are immutable and cached after the first time. The Run shows "Loading charts" (not a new state, the existing Running state with one status line) while wheels load. |
 
+## Rulings while building
+
+- **Charts ride on the final result, not a separate `image` message.** `ExecuteResponse.images` holds up to 4 base64 PNG strings, checked by `validImage` in the frame and again in the app. One validation point and no ordering logic; `data:` URLs need no blob revocation. Cost: a chart appears when the program ends, not the moment `plt.show()` runs.
+- **Library loading gets its own bounded window instead of a "Loading charts" status line.** The 0.5 s load and 1.9 s first import would otherwise eat the 5-second active budget on slow devices. The runtime sends `libraries-loading` and `libraries-loaded`; the frame pauses the active timer for at most 60 s, once a Run, before any output, and only when the request's code imports numpy or matplotlib. The Run shows Running meanwhile; no new UI state.
+
 ## Steps after approval
 
 Each step lands with its tests in the same commit.
 
-- [ ] **Runner assets.** Add the 11 wheels to `runner/pyodide-manifest.json` with their sha256 and sizes, extend the allowlist regex in `runner/src/worker.ts` to exactly those file names, add their licenses to `runner/licenses/` and `runner/THIRD_PARTY_NOTICES.md`. Test: `tests/runner-assets.test.ts` serves each, still 404s any other wheel.
-- [ ] **Loading.** In `runner/src/runtime.ts`, a program that imports `matplotlib` loads it with `checkIntegrity: true`, sets `MPLBACKEND=Agg` before the import, filters `MatplotlibDeprecationWarning`, and replaces `plt.show`. A load failure says "Charts could not load. Check your connection, then run again." Query Context7 for Pyodide `loadPackage` and Matplotlib backends at the pinned versions first.
-- [ ] **Image message.** New `image` kind from the runtime Worker to the frame to the app, carrying `runId`, `sequence`, an index and the PNG bytes (transferred `ArrayBuffer`). The frame and `src/lib/python-worker-bridge.ts` check source, origin, session, run, capability, sequence, count, size and PNG signature, the same way as `output`. Tests: oversized, fifth image, wrong run, non-PNG bytes and a stale run are all dropped; output text still arrives in order.
-- [ ] **Display.** The shared output panel shows images under the text, with stable size (no layout jump), alt text, and revocation on clear, next Run and unmount. Design tokens only. Guide entries for the Playground and lessons say charts show under the output.
-- [ ] **Node harness.** `script/test-runner-input.mjs` gets a check that a chart program produces one PNG message and no deprecation text.
-- [ ] **CI validators.** Install `matplotlib==3.10.8` system-wide next to NumPy in `.github/workflows/ci.yml`; validators run headless with `MPLBACKEND=Agg`.
-- [ ] **Lessons.** `matplotlib-first-chart` (`plt.bar`, `plt.plot`, title, axis labels, `plt.show()`) and `matplotlib-chart-from-data` (chart the results of a `sqlite3` query and a NumPy array). Practical Python budgets, quiz bank of 18 drawing 12, an 8-task Lab each graded by printed text, cheat sheet rows, search titles, What's new, counts in `llms.txt` and the tests that pin them.
-- [ ] **Evidence and log.** Record load and import times in `docs/TESTING_EVIDENCE.md`; `docs/AGENT_LOG.md` entry; PR with the not-run list.
+- [x] **Runner assets.** Add the 11 wheels to `runner/pyodide-manifest.json` with their sha256 and sizes, extend the allowlist regex in `runner/src/worker.ts` to exactly those file names, add their licenses to `runner/licenses/` and `runner/THIRD_PARTY_NOTICES.md`. Test: `tests/runner-assets.test.ts` serves each, still 404s any other wheel.
+- [x] **Loading.** In `runner/src/runtime.ts`, a program that imports `matplotlib` loads it with `checkIntegrity: true`, sets `MPLBACKEND=Agg` before the import, filters `MatplotlibDeprecationWarning`, and replaces `plt.show`. A load failure says "Charts could not load. Check your connection, then run again." Query Context7 for Pyodide `loadPackage` and Matplotlib backends at the pinned versions first.
+- [x] **Image message** (as a field of the result, see Rulings). New `image` kind from the runtime Worker to the frame to the app, carrying `runId`, `sequence`, an index and the PNG bytes (transferred `ArrayBuffer`). The frame and `src/lib/python-worker-bridge.ts` check source, origin, session, run, capability, sequence, count, size and PNG signature, the same way as `output`. Tests: oversized, fifth image, wrong run, non-PNG bytes and a stale run are all dropped; output text still arrives in order.
+- [x] **Display.** The shared output panel shows images under the text, with stable size (no layout jump), alt text, and revocation on clear, next Run and unmount. Design tokens only. Guide entries for the Playground and lessons say charts show under the output.
+- [x] **Node harness.** `script/test-runner-input.mjs` gets a check that a chart program produces one PNG message and no deprecation text.
+- [x] **CI validators.** Install `matplotlib==3.10.8` system-wide next to NumPy in `.github/workflows/ci.yml`; validators run headless with `MPLBACKEND=Agg`.
+- [x] **Lessons.** `matplotlib-first-chart` (`plt.bar`, `plt.plot`, title, axis labels, `plt.show()`) and `matplotlib-chart-from-data` (chart the results of a `sqlite3` query and a NumPy array). Practical Python budgets, quiz bank of 18 drawing 12, an 8-task Lab each graded by printed text, cheat sheet rows, search titles, What's new, counts in `llms.txt` and the tests that pin them.
+- [x] **Evidence and log.** Record load and import times in `docs/TESTING_EVIDENCE.md`; `docs/AGENT_LOG.md` entry; PR with the not-run list.
 
 ## Safety notes
 
@@ -71,5 +76,6 @@ Each step lands with its tests in the same commit.
 ## Task list
 
 - [x] Spike: fetch and hash-check the wheels, load, chart, measure (above)
-- [ ] Owner answers G1 to G6
-- [ ] Steps after approval, in order
+- [x] Owner answers G1 to G6 (approved as proposed)
+- [x] Steps after approval, in order
+- [ ] PR review, merge, then the owner deploys the runner Worker before the app

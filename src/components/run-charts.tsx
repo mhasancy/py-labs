@@ -13,6 +13,8 @@ export function RunCharts({ images }: { images?: string[] }) {
         const size = imageSize(image);
         return (
           <li key={index}>
+            {/* A data: PNG made in the browser; next/image has nothing to optimise. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`data:image/png;base64,${image}`}
               alt={`Chart ${index + 1} from your program`}

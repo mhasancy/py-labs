@@ -80,6 +80,8 @@ export const LESSON_LOADERS: Record<string, () => Promise<LessonBody>> = {
   "text-bar-chart": () => import("./lessons/text-bar-chart.json").then((m) => m.default as unknown as LessonBody),
   "numpy-first-array": () => import("./lessons/numpy-first-array.json").then((m) => m.default as unknown as LessonBody),
   "numpy-whole-array-math": () => import("./lessons/numpy-whole-array-math.json").then((m) => m.default as unknown as LessonBody),
+  "matplotlib-first-chart": () => import("./lessons/matplotlib-first-chart.json").then((m) => m.default as unknown as LessonBody),
+  "matplotlib-chart-from-data": () => import("./lessons/matplotlib-chart-from-data.json").then((m) => m.default as unknown as LessonBody),
   "project-word-stats": () => import("./lessons/project-word-stats.json").then((m) => m.default as unknown as LessonBody),
   "project-expense-tracker": () => import("./lessons/project-expense-tracker.json").then((m) => m.default as unknown as LessonBody),
   "project-bank-account": () => import("./lessons/project-bank-account.json").then((m) => m.default as unknown as LessonBody),

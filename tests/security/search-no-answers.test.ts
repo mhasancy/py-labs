@@ -111,7 +111,7 @@ describe("search never exposes answers", () => {
 
   it("keeps the generated Lab index to titles and prompts", () => {
     const rows = JSON.parse(readFileSync("src/content/search-labs.json", "utf8")) as Record<string, unknown>[];
-    expect(rows.length).toBe(588);
+    expect(rows.length).toBe(604);
     for (const row of rows) expect(Object.keys(row).sort()).toEqual(["lessonId", "n", "text", "title"]);
   });
 
