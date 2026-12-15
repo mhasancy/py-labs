@@ -23,6 +23,20 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Record the live chart check
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/chart-live-evidence` from `main`.
+- **Goal:** After PR 146 merged, deploy the runner (owner asked) and recheck charts on the live site once the owner deployed the app.
+- **Task list:**
+  - [x] Deploy the runner from `main` and compare the live frame with the build
+  - [x] Run a chart in the live Playground
+  - [x] Record the results
+- **Files changed:** `docs/TESTING_EVIDENCE.md`, this log.
+- **Rationale:** Records the deploy and the live result that PR 146 could not show.
+- **Risks:** None; documentation only.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Live chart check after the loading fix (PR 146).
+
 ## 2026-12-15: Let the app's watchdog wait while chart libraries load
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/chart-loading-window` from `main`.
