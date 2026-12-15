@@ -1,0 +1,299 @@
+{
+  "id": "numpy-first-array",
+  "title": "Your first NumPy array",
+  "summary": "Make NumPy arrays from lists or from scratch, read their shape and type, and pick items in one or two dimensions.",
+  "minutes": 9,
+  "exercise": {
+    "prompt": "<p>Make an array <code>heights</code> from <code>[150, 162, 145, 170]</code>. Print its shape, then the middle two heights as a list with <code>tolist()</code>.</p>",
+    "starter": "import numpy as np\n\n# Make heights, print its shape and the middle two as a list\n",
+    "solution": "import numpy as np\n\nheights = np.array([150, 162, 145, 170])\nprint(heights.shape)\nprint(heights[1:3].tolist())\n",
+    "hints": [
+      "shape is a tuple with one number for a 1D array.",
+      "The middle two are positions 1 and 2, so slice 1:3."
+    ],
+    "tests": "assert heights.tolist() == [150, 162, 145, 170]\n",
+    "expectedOutput": "(4,)\n[162, 145]"
+  },
+  "lesson_id": "numpy-first-array",
+  "module_id": "data-databases",
+  "module": "data-databases",
+  "readingTime": 9,
+  "enriched_content": {
+    "title": "Your First NumPy Array: Making, Shaping and Reading Arrays",
+    "prerequisites": [
+      "lists",
+      "two-d-lists",
+      "for-loop",
+      "modules-packages"
+    ],
+    "learning_objectives": [
+      "Import NumPy as np and turn a list into an array with np.array.",
+      "Read an array's shape, size and dtype, and say why every item has one type.",
+      "Index and slice a 1D array, and read one item of a 2D array with [row, column].",
+      "Make arrays with np.arange and np.zeros, and turn an array back into a list with tolist."
+    ],
+    "why_this_matters": "NumPy arrays sit underneath most data science, games physics, image editing and machine learning in Python. Knowing how to make one, read its shape and pick out items is the first step to doing sums on thousands of numbers at once.",
+    "concept_explanation": "## Your first NumPy array\n\nA Python list can hold anything: numbers, words, other lists, all mixed together. That freedom has a cost. When you want to do the same sum to a thousand numbers, a list makes you write a loop and Python works through it one item at a time. NumPy is a library built for exactly this job. Its main idea is the array: a grid of numbers that are all the same type, stored side by side, so that NumPy can work on all of them at once.\n\nNumPy is not part of the standard library, but it is one of the most used Python libraries in the world. Scientists, engineers and data analysts use it every day. PyLabs loads it for you the first time a program imports it, so the first run can take a moment longer.\n\n### Importing NumPy\n\nEveryone imports NumPy under the short name `np`. You will see this line at the top of almost every program that uses it.\n\n```python\nimport numpy as np\n\nprint(np.arange(3))\n```\n\nThe short name saves typing, and because everyone uses it, code you read elsewhere will look the same as yours.\n\n### Making an array\n\n`np.array` turns a list into an array. Printing an array looks a little different from printing a list: there are no commas between the items.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks)\nprint(type(marks).__name__)\n```\n\nThe type is `ndarray`, short for n-dimensional array. You will mostly just say array.\n\n### Shape, size and length\n\nAn array knows its own shape. For a simple row of numbers, the shape is a tuple with one number in it: how many items there are. `size` is the total number of items, and `len` works too.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks.shape)\nprint(marks.size)\nprint(len(marks))\n```\n\nThe shape will matter more when an array has rows and columns, later in this lesson.\n\n### One type for every item\n\nEvery item in an array has the same type, which NumPy calls the dtype. If you mix whole numbers and decimals, NumPy makes them all decimals, so nothing is lost.\n\n```python\nimport numpy as np\n\nmixed = np.array([1, 2.5, 3])\nprint(mixed)\nprint(mixed.dtype)\n```\n\n`float64` means a decimal number stored in 64 bits. The whole numbers 1 and 3 became `1.` and `3.`, with a dot to show they are now decimals. An array of whole numbers gets an integer dtype instead. Its exact name, `int32` or `int64`, depends on the computer, so check the kind rather than the name: `dtype.kind` is `\"i\"` for whole numbers and `\"f\"` for decimals.\n\n```python\nimport numpy as np\n\nprint(np.array([4, 5]).dtype.kind)\nprint(np.array([4.0, 5]).dtype.kind)\n```\n\n### Reading items: indexing\n\nYou read an item from an array the same way as from a list: square brackets and a position that starts at 0. Negative positions count from the end.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks[0])\nprint(marks[-1])\n```\n\nYou can change an item in the same way, with `marks[2] = 10`. What you cannot do is add new items with `append`, as you would with a list. An array has a fixed size, which is part of what makes it fast.\n\n### A run of items: slicing\n\nSlices work as they do for lists: `start:stop` gives the items from start up to, but not including, stop.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18, 11])\nprint(marks[1:4])\nprint(marks[:2])\nprint(marks[::2])\n```\n\n`::2` takes every second item. A slice of an array is still an array.\n\n### Back to a list: tolist\n\nSometimes you need an ordinary list again, for example to use with code that does not know about NumPy, or to print with commas. `tolist()` makes a plain Python list with plain Python numbers in it.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9])\nas_list = marks.tolist()\nprint(as_list)\nprint(type(as_list[0]).__name__)\n```\n\n### Ready-made arrays: arange and zeros\n\nYou do not always start from a list. `np.arange` works like `range`, but gives an array. `np.zeros` gives an array full of zeros, ready to fill in.\n\n```python\nimport numpy as np\n\nprint(np.arange(5))\nprint(np.arange(2, 11, 4))\nprint(np.zeros(3))\n```\n\n`np.zeros` gives decimals, which is why each zero prints with a dot.\n\n### Rows and columns: a 2D array\n\nA list of lists becomes a 2D array, with rows and columns, like a table or a grid. Its shape has two numbers: rows first, then columns.\n\n```python\nimport numpy as np\n\ngrid = np.array([[1, 2, 3],\n                 [4, 5, 6]])\nprint(grid)\nprint(grid.shape)\nprint(grid[1, 2])\n```\n\nTo read one item you give the row and the column inside one pair of square brackets, separated by a comma. `grid[1, 2]` is row 1, column 2, which is 6. Remember that both count from 0. You can also take a whole row with `grid[0]`, or a whole column with `grid[:, 1]`, where the `:` means every row.\n\n### Why bother?\n\nSo far an array looks like a list with fewer features. The payoff comes in the next lesson: arithmetic on a whole array in one step, with no loop, and quick answers such as the total, the mean or every item above a value. Getting comfortable with making, shaping and reading arrays now is what makes that next step easy.\n",
+    "syntax_reference": "import numpy as np\na = np.array([1, 2, 3])\na.shape, a.size, len(a)\na.dtype, a.dtype.kind\na[0], a[-1], a[1:3]\nnp.arange(5)\nnp.zeros(3)\ngrid[row, col], grid[:, 1]\na.tolist()",
+    "worked_examples": [
+      {
+        "title": "A week of temperatures",
+        "difficulty": "Intermediate",
+        "problem": "Put seven daily temperatures in an array. Print how many days there are, the first and last temperatures, and the weekend, which is the last two days.",
+        "solution": "import numpy as np\n\ntemps = np.array([14.5, 16.0, 15.5, 18.0, 17.5, 20.0, 19.5])\nprint(\"days:\", len(temps))\nprint(\"first:\", temps[0], \"last:\", temps[-1])\nprint(\"weekend:\", temps[-2:].tolist())\n",
+        "explanation": "The temperatures are decimals, so every item is a float. temps[0] and temps[-1] read the ends. temps[-2:] slices the last two days, and tolist turns them into a plain list so they print with commas.",
+        "output": "days: 7\nfirst: 14.5 last: 19.5\nweekend: [20.0, 19.5]"
+      },
+      {
+        "title": "Seats in a classroom",
+        "difficulty": "Advanced",
+        "problem": "A classroom has 3 rows of 4 seats. Use a 2D array of zeros, mark three seats as taken with 1, then print the grid, its shape and how many seats are in the back row.",
+        "solution": "import numpy as np\n\nseats = np.zeros((3, 4))\nseats[0, 1] = 1\nseats[2, 0] = 1\nseats[2, 3] = 1\nprint(seats)\nprint(\"shape:\", seats.shape)\nprint(\"back row seats:\", len(seats[2]))\n",
+        "explanation": "np.zeros((3, 4)) takes a shape tuple and makes 3 rows of 4 zeros. Each seat is set with [row, column]. seats[2] is the whole back row, an array of 4 items, so len gives 4.",
+        "output": "[[0. 1. 0. 0.]\n [0. 0. 0. 0.]\n [1. 0. 0. 1.]]\nshape: (3, 4)\nback row seats: 4"
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "Using append on an array",
+        "buggy_code": "import numpy as np\n\nmarks = np.array([12, 15])\nmarks.append(9)\nprint(marks)\n",
+        "error_behavior": "AttributeError: 'numpy.ndarray' object has no attribute 'append'.",
+        "why_it_happens": "An array has a fixed size. Build the full list first, or make a new array that includes the extra value.",
+        "how_to_fix": "import numpy as np\n\nmarks = np.array([12, 15, 9])\nprint(marks)\n"
+      },
+      {
+        "name": "Two pairs of brackets for a 2D item",
+        "buggy_code": "import numpy as np\n\ngrid = np.array([[1, 2], [3, 4]])\nprint(grid[1][5])\n",
+        "error_behavior": "IndexError: index 5 is out of bounds for axis 0 with size 2.",
+        "why_it_happens": "grid[1][5] asks for item 5 of row 1, but each row has only 2 items. Mixing up rows and columns is easier with two pairs of brackets.",
+        "how_to_fix": "import numpy as np\n\ngrid = np.array([[1, 2], [3, 4]])\nprint(grid[1, 0])\n"
+      },
+      {
+        "name": "Forgetting import numpy as np",
+        "buggy_code": "marks = np.array([1, 2, 3])\nprint(marks)\n",
+        "error_behavior": "NameError: name 'np' is not defined.",
+        "why_it_happens": "np is only a name for NumPy after the import line gives it that name.",
+        "how_to_fix": "import numpy as np\n\nmarks = np.array([1, 2, 3])\nprint(marks)\n"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "Pixels in a tiny image",
+        "industry": "Graphics",
+        "company_context": "A picture is a grid of pixels, and image programs keep it as a 2D array of brightness values. This tiny 3 by 3 image has a bright pixel in the middle.",
+        "code": "import numpy as np\n\nimage = np.array([[0, 0, 0],\n                  [0, 255, 0],\n                  [0, 0, 0]])\nprint(\"size:\", image.shape)\nprint(\"centre:\", image[1, 1])\nprint(\"top row:\", image[0].tolist())\n",
+        "output": "size: (3, 3)\ncentre: 255\ntop row: [0, 0, 0]"
+      }
+    ],
+    "key_takeaways": [
+      "import numpy as np, then np.array(list) makes an array.",
+      "Every item in an array has one dtype; mixing whole numbers and decimals gives decimals.",
+      "shape gives the size in each direction, size the total number of items.",
+      "Index and slice as with lists; a 2D item is grid[row, column].",
+      "np.arange and np.zeros make arrays without a list; tolist turns an array back into a list.",
+      "Arrays have a fixed size, so there is no append."
+    ],
+    "faq": [
+      {
+        "question": "Why does an array print without commas?",
+        "answer": "That is simply how NumPy shows arrays, so you can tell them apart from lists. Use tolist() if you want the list look."
+      },
+      {
+        "question": "Why does my whole-number array say int32 on one computer and int64 on another?",
+        "answer": "The size of NumPy's default whole number depends on the computer. Both hold whole numbers; check dtype.kind if you need to know which kind it is."
+      },
+      {
+        "question": "Can an array hold words?",
+        "answer": "It can, but NumPy is built for numbers. For words and mixed data, a list or a dictionary is usually the better choice."
+      }
+    ],
+    "summary_next_steps": "You can now make arrays from lists or from scratch, read their shape and type, and pick out items in one or two dimensions. Next you do arithmetic on whole arrays at once, find totals and averages, and pick items with a condition.",
+    "cheat_sheet_reference": [
+      "np.array([1, 2, 3])",
+      "a.shape, a.dtype.kind",
+      "grid[row, col]",
+      "a.tolist()"
+    ],
+    "time_estimate_minutes": 9,
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "write-array",
+      "kind": "write",
+      "title": "Make an array and read it",
+      "prompt": "<p>Make an array <code>scores</code> from <code>[7, 3, 9, 5]</code>. Print its size, then its first and last items on one line.</p>",
+      "starter": "import numpy as np\n\n# Make scores, print its size, then the first and last items\n",
+      "solution": "import numpy as np\n\nscores = np.array([7, 3, 9, 5])\nprint(scores.size)\nprint(scores[0], scores[-1])\n",
+      "hints": [
+        "size counts the items.",
+        "The last item is at position -1."
+      ],
+      "tests": "assert scores.tolist() == [7, 3, 9, 5]\n",
+      "expectedOutput": "4\n7 5"
+    },
+    {
+      "id": "complete-slice",
+      "kind": "complete",
+      "title": "Complete the slices",
+      "prompt": "<p>Replace each <code>___</code> so the program prints the first three items, then every second item, both as lists.</p>",
+      "starter": "import numpy as np\n\nnums = np.arange(10)\nprint(nums[___].tolist())\nprint(nums[___].tolist())\n",
+      "solution": "import numpy as np\n\nnums = np.arange(10)\nprint(nums[:3].tolist())\nprint(nums[::2].tolist())\n",
+      "hints": [
+        ":3 stops before position 3.",
+        "::2 steps by two."
+      ],
+      "expectedOutput": "[0, 1, 2]\n[0, 2, 4, 6, 8]"
+    },
+    {
+      "id": "fix-2d-index",
+      "kind": "fix",
+      "title": "Fix the grid lookup",
+      "prompt": "<p>The program should print the number in the bottom right corner of the grid, 9, but it crashes. Fix the index.</p>",
+      "starter": "import numpy as np\n\ngrid = np.array([[1, 2, 3],\n                 [4, 5, 6],\n                 [7, 8, 9]])\nprint(grid[3, 3])\n",
+      "solution": "import numpy as np\n\ngrid = np.array([[1, 2, 3],\n                 [4, 5, 6],\n                 [7, 8, 9]])\nprint(grid[2, 2])\n",
+      "hints": [
+        "Rows and columns count from 0.",
+        "A 3 by 3 grid's last row and column are 2."
+      ],
+      "tests": "assert grid.shape == (3, 3)\n",
+      "expectedOutput": "9"
+    },
+    {
+      "id": "predict-shape",
+      "kind": "predict",
+      "title": "Predict shapes and items",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "import numpy as np\n\ngrid = np.array([[5, 6], [7, 8], [9, 10]])\nprint(grid.shape)\nprint(grid[2, 0])\nprint(grid[:, 1].tolist())\n",
+      "hints": [
+        "Three rows of two.",
+        ":, 1 takes column 1 from every row."
+      ],
+      "expectedOutput": "(3, 2)\n9\n[6, 8, 10]"
+    },
+    {
+      "id": "trace-array-loop",
+      "kind": "trace",
+      "title": "Trace a loop over an array's items",
+      "prompt": "<p>Fill in the table for <code>item</code> and <code>count</code>. Add a row each time either value changes, once both exist.</p>",
+      "starter": "items = [4, 11, 6, 15]\ncount = 0\nfor item in items:\n    if item > 5:\n        count = count + 1\n",
+      "hints": [
+        "count only grows for items above 5.",
+        "4 is not counted."
+      ],
+      "trace": {
+        "columns": [
+          "item",
+          "count"
+        ],
+        "rows": [
+          [
+            "4",
+            "0"
+          ],
+          [
+            "11",
+            "0"
+          ],
+          [
+            "11",
+            "1"
+          ],
+          [
+            "6",
+            "1"
+          ],
+          [
+            "6",
+            "2"
+          ],
+          [
+            "15",
+            "2"
+          ],
+          [
+            "15",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trace-grid-rows",
+      "kind": "trace",
+      "title": "Trace a loop over grid rows",
+      "prompt": "<p>Fill in the table for <code>row</code> and <code>total</code>. Add a row each time either value changes, once both exist.</p>",
+      "starter": "grid = [[1, 2], [3, 4], [5, 6]]\ntotal = 0\nfor row in grid:\n    total = total + row[0]\n",
+      "hints": [
+        "Only the first item of each row is added.",
+        "1, then 3, then 5."
+      ],
+      "trace": {
+        "columns": [
+          "row",
+          "total"
+        ],
+        "rows": [
+          [
+            "[1, 2]",
+            "0"
+          ],
+          [
+            "[1, 2]",
+            "1"
+          ],
+          [
+            "[3, 4]",
+            "1"
+          ],
+          [
+            "[3, 4]",
+            "4"
+          ],
+          [
+            "[5, 6]",
+            "4"
+          ],
+          [
+            "[5, 6]",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-arange",
+      "kind": "refactor",
+      "title": "Use arange instead of a list",
+      "prompt": "<p>This program types out a list of the numbers 0 to 9. Rewrite it with <code>np.arange</code>, keeping the output the same.</p>",
+      "starter": "import numpy as np\n\nnums = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])\nprint(nums[-3:].tolist())\n",
+      "solution": "import numpy as np\n\nnums = np.arange(10)\nprint(nums[-3:].tolist())\n",
+      "hints": [
+        "np.arange(10) gives 0 to 9.",
+        "The slice stays the same."
+      ],
+      "rule": "Make the array with np.arange.",
+      "requires": [
+        "np\\.arange"
+      ],
+      "forbids": [
+        "\\[0, 1, 2, 3"
+      ],
+      "expectedOutput": "[7, 8, 9]"
+    },
+    {
+      "id": "challenge-board",
+      "kind": "challenge",
+      "title": "Build a noughts and crosses board",
+      "prompt": "<p>Make a 3 by 3 array of zeros called <code>board</code>. Put a 1 in the centre and a 2 in the top right corner. Print the board as a list of lists with <code>tolist()</code>.</p>",
+      "starter": "import numpy as np\n\n# Make board, mark the centre and the top right corner\n",
+      "solution": "import numpy as np\n\nboard = np.zeros((3, 3))\nboard[1, 1] = 1\nboard[0, 2] = 2\nprint(board.tolist())\n",
+      "hints": [
+        "np.zeros((3, 3)) takes a shape tuple.",
+        "The top right corner is row 0, column 2."
+      ],
+      "tests": "assert board[1, 1] == 1 and board[0, 2] == 2 and board.sum() == 3\n",
+      "expectedOutput": "[[0.0, 0.0, 2.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]"
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "lessonId": "numpy-first-array",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is special about the items in a NumPy array?",
+      "options": [
+        "They all have the same type",
+        "They can be any mix of types",
+        "They are always words",
+        "They are sorted"
+      ],
+      "answer": 0,
+      "explain": "One dtype for every item is what lets NumPy work on them all at once.",
+      "id": "numpy-first-array-q1"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line makes an array from a list?",
+      "options": [
+        "a = np.list([1, 2, 3])",
+        "a = np.array([1, 2, 3])",
+        "a = array.np([1, 2, 3])",
+        "a = np([1, 2, 3])"
+      ],
+      "answer": 1,
+      "explain": "np.array turns a list into an array.",
+      "id": "numpy-first-array-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: you can add an item to an array with append.",
+      "answer": false,
+      "explain": "Arrays have a fixed size and no append method.",
+      "id": "numpy-first-array-q3"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a.shape give for a 2D array with 2 rows and 5 columns?",
+      "options": [
+        "(5, 2)",
+        "10",
+        "(2, 5)",
+        "[2, 5]"
+      ],
+      "answer": 2,
+      "explain": "Shape is a tuple, rows first, then columns.",
+      "id": "numpy-first-array-q4"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: np.array([1, 2.5]) holds two decimals.",
+      "answer": true,
+      "explain": "Mixing whole numbers and decimals makes every item a decimal.",
+      "id": "numpy-first-array-q5"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does tolist() do?",
+      "options": [
+        "Turns an array into a plain Python list",
+        "Sorts the array",
+        "Adds an item",
+        "Counts the items"
+      ],
+      "answer": 0,
+      "explain": "tolist gives an ordinary list of ordinary Python numbers.",
+      "id": "numpy-first-array-q6"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>import numpy as np\nprint(np.array([3, 6, 9])[1])</pre>",
+      "options": [
+        "3",
+        "9",
+        "6",
+        "[6]"
+      ],
+      "answer": 2,
+      "explain": "Position 1 is the second item, 6.",
+      "id": "numpy-first-array-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import numpy as np\nprint(np.arange(3, 8).tolist())</pre>",
+      "options": [
+        "[3, 4, 5, 6, 7, 8]",
+        "[3, 4, 5, 6, 7]",
+        "[3, 8]",
+        "[4, 5, 6, 7]"
+      ],
+      "answer": 1,
+      "explain": "arange stops before 8, like range.",
+      "id": "numpy-first-array-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import numpy as np\ng = np.array([[1, 2, 3], [4, 5, 6]])\nprint(g[0, 2])</pre>",
+      "options": [
+        "2",
+        "4",
+        "5",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "Row 0, column 2 is 3.",
+      "id": "numpy-first-array-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import numpy as np\nprint(np.zeros(2))</pre>",
+      "options": [
+        "[0. 0.]",
+        "[0 0]",
+        "[0, 0]",
+        "(0, 0)"
+      ],
+      "answer": 0,
+      "explain": "np.zeros gives decimals, so each zero prints with a dot: [0. 0.].",
+      "id": "numpy-first-array-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This program should print 3 but crashes. Which line is the bug?<pre>import numpy as np\na = np.array([1, 2])\na.append(3)\nprint(a[-1])</pre>",
+      "options": [
+        "import numpy as np",
+        "a.append(3)",
+        "a = np.array([1, 2])",
+        "print(a[-1])"
+      ],
+      "answer": 1,
+      "explain": "Arrays have no append. Make the array with all three items.",
+      "id": "numpy-first-array-q11"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the size of each direction, (2, 2).",
+      "code": "import numpy as np\ng = np.array([[1, 2], [3, 4]])\nprint(g.____)",
+      "answer": [
+        "shape"
+      ],
+      "explain": "shape gives a tuple with the number of rows and columns.",
+      "output": "(2, 2)",
+      "id": "numpy-first-array-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the short name everyone uses for NumPy.",
+      "code": "import numpy as ____\nprint(np.arange(2).tolist())",
+      "answer": [
+        "np"
+      ],
+      "explain": "import numpy as np gives NumPy the name np.",
+      "output": "[0, 1]",
+      "id": "numpy-first-array-q13"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints [20, 30].",
+      "lines": [
+        "import numpy as np",
+        "a = np.array([10, 20, 30])",
+        "part = a[1:]",
+        "print(part.tolist())"
+      ],
+      "explain": "Import first, make the array, slice it, then print the slice as a list.",
+      "output": "[20, 30]",
+      "id": "numpy-first-array-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these give an array? Choose all that apply.",
+      "options": [
+        "np.array([1, 2])",
+        "np.arange(4)",
+        "np.zeros(3)",
+        "[1, 2, 3]",
+        "np.array([1, 2]).tolist()"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A plain list and the result of tolist are lists, not arrays.",
+      "id": "numpy-first-array-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "For g = np.array([[1, 2], [3, 4], [5, 6]]), which are true? Choose all that apply.",
+      "options": [
+        "g.shape is (3, 2)",
+        "g.size is 6",
+        "g[2, 1] is 6",
+        "g[:, 0].tolist() is [1, 3, 5]",
+        "len(g) is 6"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "len of a 2D array counts the rows, which is 3.",
+      "id": "numpy-first-array-q16"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>import numpy as np\na = np.arange(10)\nprint(a[2:9:3].tolist())</pre>",
+      "options": [
+        "[2, 5, 8]",
+        "[2, 3, 4]",
+        "[3, 6, 9]",
+        "[2, 5, 8, 11]"
+      ],
+      "answer": 0,
+      "explain": "Start at 2, stop before 9, step by 3: 2, 5, 8.",
+      "id": "numpy-first-array-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import numpy as np\nprint(np.array([2, 4]).dtype.kind)",
+          "output": "i"
+        },
+        {
+          "code": "import numpy as np\nprint(np.array([2, 4.5]).dtype.kind)",
+          "output": "f"
+        },
+        {
+          "code": "import numpy as np\nprint(np.zeros((2, 3)).size)",
+          "output": "6"
+        },
+        {
+          "code": "import numpy as np\nprint(len(np.zeros((2, 3))))",
+          "output": "2"
+        }
+      ],
+      "explain": "Whole numbers are kind i and decimals kind f. A 2 by 3 array has 6 items, and len counts its 2 rows.",
+      "id": "numpy-first-array-q18"
+    }
+  ]
+}
