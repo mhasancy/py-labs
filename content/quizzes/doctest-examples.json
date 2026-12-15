@@ -1,0 +1,264 @@
+{
+  "lessonId": "doctest-examples",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a line starting with >>> in a docstring mean?",
+      "options": [
+        "Code to run as an example",
+        "A comment to ignore",
+        "The name of the function",
+        "A line of expected output"
+      ],
+      "answer": 0,
+      "explain": "In a doctest, >>> marks code and the line below it is the expected output.",
+      "id": "doctest-examples-q1"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Where does the expected output of a doctest example go?",
+      "options": [
+        "In a separate file",
+        "On the line after the >>> line",
+        "On the same line after the code",
+        "At the very top of the docstring"
+      ],
+      "answer": 1,
+      "explain": "The output goes directly below the code it belongs to.",
+      "id": "doctest-examples-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a doctest example for a string result must show quotes around the text.",
+      "answer": true,
+      "explain": "Python shows a value at the prompt with its repr, so text appears with quotes.",
+      "id": "doctest-examples-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line starts an example in a docstring?",
+      "options": [
+        "## double(4)",
+        "// double(4)",
+        ">>> double(4)",
+        "example: double(4)"
+      ],
+      "answer": 2,
+      "explain": "Examples start with three greater-than signs and a space.",
+      "id": "doctest-examples-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why is a doctest also good documentation?",
+      "options": [
+        "It shows a real example that is checked, so it cannot quietly go out of date",
+        "It is longer than a comment",
+        "It runs without any code",
+        "It replaces the function"
+      ],
+      "answer": 0,
+      "explain": "The example is run, so it stays true or the test fails.",
+      "id": "doctest-examples-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a doctest example comparing 2 with 2.0 passes.",
+      "answer": false,
+      "explain": "Doctest compares the printed text, and 2 and 2.0 look different.",
+      "id": "doctest-examples-q6"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which function is the best fit for doctest?",
+      "options": [
+        "A function that needs a database and a clock",
+        "A function that prints a random number",
+        "A function that prints a set in changing order",
+        "A small function that takes values and returns values"
+      ],
+      "answer": 3,
+      "explain": "Doctest needs the same output every time, which suits small pure functions.",
+      "id": "doctest-examples-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def f(n):\n    return n * 2\n\nprint(f(4) == 8)</pre>",
+      "options": [
+        "True",
+        "False",
+        "8",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "f(4) is 8, so the comparison is True.",
+      "id": "doctest-examples-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(repr(\"hi\"))</pre>",
+      "options": [
+        "hi",
+        "'hi'",
+        "\"hi\"",
+        "h"
+      ],
+      "answer": 1,
+      "explain": "repr shows text with quotes, which is how a doctest shows a string result.",
+      "id": "doctest-examples-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(8 / 4)</pre>",
+      "options": [
+        "2",
+        "2.0",
+        "4.0",
+        "2.5"
+      ],
+      "answer": 1,
+      "explain": "Division gives a decimal, so a doctest would expect 2.0.",
+      "id": "doctest-examples-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This doctest fails although the function is right. Which line is the bug?<pre>def greet(name):\n    \"\"\"\n    >>> greet(\"Sam\")\n    Hello Sam\n    \"\"\"\n    return \"Hello \" + name</pre>",
+      "options": [
+        "Hello Sam",
+        "def greet(name):",
+        ">>> greet(\"Sam\")",
+        "return \"Hello \" + name"
+      ],
+      "answer": 0,
+      "explain": "The expected line must show the quotes, 'Hello Sam', because the function returns text.",
+      "id": "doctest-examples-q11"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This example never checks anything. Which line is the bug?<pre>def inc(n):\n    \"\"\"\n    inc(1)\n    2\n    \"\"\"\n    return n + 1</pre>",
+      "options": [
+        "def inc(n):",
+        "2",
+        "return n + 1",
+        "inc(1)"
+      ],
+      "answer": 3,
+      "explain": "Without >>> in front, the line is plain text and doctest finds no example.",
+      "id": "doctest-examples-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the example passes.",
+      "code": "def sq(n):\n    \"\"\"\n    >>> sq(5)\n    ____\n    \"\"\"\n    return n * n\n\nprint(sq(5))",
+      "answer": [
+        "25"
+      ],
+      "explain": "Five times five is 25, written without quotes because it is a number.",
+      "output": "25",
+      "id": "doctest-examples-q13"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the symbols that start an example in a docstring.",
+      "code": "doc = \"\"\"\n____ 1 + 1\n2\n\"\"\"\nprint(doc.count(\">>>\"))",
+      "answer": [
+        ">>>"
+      ],
+      "explain": "Three greater-than signs start each example.",
+      "output": "1",
+      "id": "doctest-examples-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which examples would be unreliable as doctests? Choose all that apply.",
+      "options": [
+        "Printing a random number",
+        "Printing the current time",
+        "Printing double(4)",
+        "Printing a set in whatever order it comes out",
+        "Printing len(\"abc\")"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Output that changes between runs will not match the expected text.",
+      "id": "doctest-examples-q15"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "hard",
+      "q": "Put the lines in order so the program defines a function, calls it on its own result, and prints 3.",
+      "lines": [
+        "def f(n):",
+        "    return n + 1",
+        "x = f(1)",
+        "y = f(x)",
+        "print(y)"
+      ],
+      "explain": "The function must be defined before it is called, x must exist before y uses it, and the print comes last.",
+      "output": "3",
+      "id": "doctest-examples-q16"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about doctest are true? Choose all that apply.",
+      "options": [
+        "Examples live inside docstrings",
+        "Output is compared as text",
+        "It is the best tool for tests that need setup",
+        "A blank line ends the expected output",
+        "A failing example can mean the example is wrong"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explain": "Setup-heavy tests belong in unittest.",
+      "id": "doctest-examples-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(2 + 2 == 4.0)",
+          "output": "True"
+        },
+        {
+          "code": "print(repr(\"a\"))",
+          "output": "'a'"
+        },
+        {
+          "code": "print(8 // 4)",
+          "output": "2"
+        },
+        {
+          "code": "print(len(\">>> x\"))",
+          "output": "5"
+        }
+      ],
+      "explain": "2 + 2 equals 4.0. repr adds quotes. Floor division gives 2. The text has five characters.",
+      "id": "doctest-examples-q18"
+    }
+  ]
+}
