@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Runner deploy with NumPy and Matplotlib (production)
+
+Owner asked to deploy the runner only, from `claude/matplotlib-plan` (PR 144, not yet merged), before the app.
+
+| Check | Result |
+| --- | --- |
+| `pnpm runner:deploy` | Deployed `pylabs-python-runner` to `runner.mahadi.net`, version `156f5764-45cf-4c21-b11f-b98168875e08`; 14 new assets uploaded |
+| `GET` the Matplotlib and NumPy wheels | 200, 6,982,033 and 2,918,760 bytes; the Matplotlib wheel's sha256 matches the manifest |
+| `GET` a wheel not in the manifest (scipy) | 404 |
+| `GET /runtime.mjs` | 200, contains the `libraries-loading` window |
+
+The app is not deployed with this change. The live app keeps working with the new runner: it ignores the new `images` field and the loading messages stay inside the runner. Not run: a chart in a real browser against production.
+
 ## 2026-12-15 Matplotlib charts (local, plan V16b)
 
 Run on `claude/matplotlib-plan` on Windows 11, before deploy.
