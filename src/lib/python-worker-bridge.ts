@@ -1,4 +1,4 @@
-import { MAX_INPUT_WAIT_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_TIMEOUT_MS, PREPARED_IDLE_MS, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, record, runnerUrl, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse, type InputPrompt, type ExecuteRequest, type ExecuteResponse } from "../../runner/src/protocol";
+import { MAX_INPUT_WAIT_MS, MAX_PREPARE_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_TIMEOUT_MS, PREPARED_IDLE_MS, librariesNeeded, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, record, runnerUrl, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse, type InputPrompt, type ExecuteRequest, type ExecuteResponse } from "../../runner/src/protocol";
 export type { ExecuteRequest, ExecuteResponse } from "../../runner/src/protocol";
 export { runnerUrl } from "../../runner/src/protocol";
 
@@ -9,6 +9,8 @@ type Pending = {
   started: boolean; sent: boolean; interactiveInput: boolean; sequence: number; bytes: number; stdout: string; stderr: string;
   inputCount: number; inputBytes: number; prompts: Set<string>; waiting?: InputPrompt; answeredPromptId?: string;
   remainingMs: number; activeSince?: number; timer?: ReturnType<typeof setTimeout>; lifetimeTimer?: ReturnType<typeof setTimeout>;
+  /** The one library-loading window of a Run: "open" while loading, "used" after. */
+  loading?: "open" | "used";
 };
 let coordinator: Coordinator | undefined;
 let backgroundFailed = false;
@@ -235,7 +237,20 @@ class Coordinator {
       pending.lifetimeTimer = setTimeout(() => this.close("Execution reached its total session time limit.", 124), MAX_RUN_LIFETIME_MS + 250);
       this.armActive(pending);
       safely(pending.options.onStarted, undefined);
-    } else if (message.kind === "input" && pending.started && pending.request.interactive && pending.interactiveInput &&
+    } else if (message.kind === "libraries-loading" && pending.started && pending.loading === undefined && pending.sequence === 0 &&
+        pending.inputCount === 0 && !pending.waiting && librariesNeeded(pending.request)) {
+      // Pinned wheels load before any learner code, once a Run and bounded, matching
+      // the frame's own window; the absolute lifetime keeps running.
+      if (pending.activeSince !== undefined) pending.remainingMs -= Math.max(0, Date.now() - pending.activeSince);
+      pending.activeSince = undefined;
+      pending.loading = "open";
+      clearTimeout(pending.timer);
+      pending.timer = setTimeout(() => this.close("Loading Python libraries took too long. Check your connection, then run again.", 124), MAX_PREPARE_MS + 250);
+    } else if (message.kind === "libraries-loaded" && pending.loading === "open") {
+      pending.loading = "used";
+      if (pending.remainingMs <= 0) { this.close("Execution exceeded its active time limit.", 124); return; }
+      this.armActive(pending);
+    } else if (message.kind === "input" &&pending.started && pending.request.interactive && pending.interactiveInput &&
         !pending.waiting && !pending.answeredPromptId && validInputPrompt(message.input) &&
         message.input.runId === pending.request.runId && message.input.index === pending.inputCount && !pending.prompts.has(message.input.promptId)) {
       if (pending.activeSince !== undefined) pending.remainingMs -= Math.max(0, Date.now() - pending.activeSince);

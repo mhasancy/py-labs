@@ -1,10 +1,10 @@
 {
   "release": "2.0.0",
-  "recordedAt": "2026-12-15T10:21:58.539Z",
+  "recordedAt": "2026-12-15T10:55:34.777Z",
   "runtime": "v26.13.0",
   "pyodide": "314.0.5",
   "protocol": "pylabs-python-v3",
-  "runtimeSha256": "842e25f2fb64855af8c82c626a56087b30b198be3150a8a782d04664a8949c2e",
+  "runtimeSha256": "204584e10d5a7985d3b469f6e5f0b9397a0521337b95e7f65140fc3b0a496507",
   "scope": "Actual emitted runtime.mjs and pinned Pyodide in Node worker_threads with JSPI; unsupported-feature cases simulate absent WebAssembly JSPI APIs in a separate Node process and retain the real suspension probe. Message transport and pinned asset locations are adapted. Standard library fetches native Miniflare/workerd ASSETS over loopback HTTP. No browser, application-origin, Windows-browser, CSP or frame watchdog claim.",
   "browserTest": false,
   "windowsTest": false,
@@ -13,70 +13,70 @@
     {
       "name": "two live prompts preserve one interpreter, random state and pre-input effects; stale/duplicate answers are ignored",
       "status": "pass",
-      "durationMs": 1708
+      "durationMs": 1563
     },
     {
       "name": "batch stdin and follow-up checks work without live prompts",
       "status": "pass",
-      "durationMs": 1465
+      "durationMs": 1389
     },
     {
       "name": "sys.stdin.read receives exact UTF-8 bytes including the final newline",
       "status": "pass",
-      "durationMs": 1420
+      "durationMs": 1505
     },
     {
       "name": "unsupported JSPI reports input unavailability without replay",
       "status": "pass",
-      "durationMs": 1500
+      "durationMs": 1429
     },
     {
       "name": "unsupported JSPI still supports supplied stdin",
       "status": "pass",
-      "durationMs": 1576
+      "durationMs": 1518
     },
     {
       "name": "plt.show() returns bounded PNG charts with no library warnings, after one preparing window",
       "status": "pass",
-      "durationMs": 4619
+      "durationMs": 4306
     },
     {
       "name": "a program that imports numpy loads the pinned wheel; other packages stay unavailable",
       "status": "pass",
-      "durationMs": 3479
+      "durationMs": 3449
     },
     {
       "name": "UTF-8 answers share a bounded aggregate byte budget",
       "status": "pass",
-      "durationMs": 1416
+      "durationMs": 1390
     },
     {
       "name": "prompts are byte bounded, empty answers work and prompt count cannot exceed policy",
       "status": "pass",
-      "durationMs": 1327
+      "durationMs": 1474
     },
     {
       "name": "actual interpreter output remains bounded across streamed and final text",
       "status": "pass",
-      "durationMs": 1346
+      "durationMs": 1350
     },
     {
       "name": "6,000 printed lines stream completely in coalesced messages before final result",
       "status": "pass",
-      "durationMs": 1356
+      "durationMs": 1380
     },
     {
       "name": "terminating an input-suspended Worker stops it and the next interpreter is fresh",
       "status": "pass",
-      "durationMs": 2631
+      "durationMs": 3065
     }
   ],
   "outputBenchmarks": [
     {
       "name": "current",
-      "runtimeSha256": "842e25f2fb64855af8c82c626a56087b30b198be3150a8a782d04664a8949c2e",
-      "startupMs": 1330.09,
-      "executionMs": 19.23,
+      "runtimeSha256": "204584e10d5a7985d3b469f6e5f0b9397a0521337b95e7f65140fc3b0a496507",
+      "startupMs": 1351.11,
+      "executionMs": 19.46,
       "outputMessages": 30,
       "streamedBytes": 58890,
       "expectedBytes": 58890,
