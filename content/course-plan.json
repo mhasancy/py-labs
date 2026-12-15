@@ -86,7 +86,8 @@
         "dataclasses-intro",
         "enum-choices",
         "sqlite-first-database",
-        "sqlite-questions"
+        "sqlite-questions",
+        "text-bar-chart"
       ],
       "projects": [
         "project-word-stats",
