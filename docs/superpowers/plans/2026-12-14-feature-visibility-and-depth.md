@@ -344,7 +344,7 @@ Each module follows the T15 path: a content plan for owner approval, then conten
 - [x] **V14, Data structures and algorithms** (recommended first, Python in Depth): binary search, insertion sort, merge sort, stacks, queues, a plain-words Big-O. Trace-table Labs for each.
 - [x] **V15, Testing and tidy code** (Practical Python): `assert` recap, `unittest`, `doctest`, dataclasses, `enum`.
 - [x] **V16, Data and databases** (Practical Python, after the runner spike note confirms NumPy and Matplotlib from pinned self-hosted wheels): `sqlite3`, a first NumPy array, a Matplotlib chart.
-- [ ] Separately, under R6: replace each lesson's Google search links with PyLabs reference, cheat sheet and project links, keeping at most one python.org link.
+- [x] Separately, under R6: replace each lesson's Google search links with PyLabs reference, cheat sheet and project links, keeping at most one python.org link.
 
 ---
 
