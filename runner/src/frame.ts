@@ -1,4 +1,4 @@
-import { MAX_INPUT_REQUESTS, MAX_INPUT_WAIT_MS, MAX_OUTPUT_BYTES, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, PREPARED_IDLE_MS, PROTOCOL, STARTUP_TIMEOUT_MS, record, validId, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "./protocol";
+import { MAX_INPUT_REQUESTS, MAX_INPUT_WAIT_MS, MAX_OUTPUT_BYTES, MAX_PREPARE_MS, MAX_RUN_LIFETIME_MS, needsCharts, needsNumpy, MAX_STDIN_BYTES, PREPARED_IDLE_MS, PROTOCOL, STARTUP_TIMEOUT_MS, record, validId, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "./protocol";
 
 const configured = document.querySelector<HTMLMetaElement>('meta[name="allowed-origins"]')?.content ?? "[]";
 const allowed: unknown = JSON.parse(configured);
@@ -10,6 +10,8 @@ type Slot = {
   lifetimeTimer?: ReturnType<typeof setTimeout>; heartbeatTimer?: ReturnType<typeof setTimeout>;
   heartbeatNonce?: string; sequence: number; bytes: number; stdout: string; stderr: string;
   activeAt?: number; remainingMs: number; prompts: number; inputBytes: number;
+  /** The one library-loading window of a Run: "open" while loading, "used" after. */
+  loading?: "open" | "used";
   waiting?: { input: InputPrompt; answered: boolean };
 };
 let owner: Owner | undefined;
@@ -35,6 +37,9 @@ function fail(current: Slot, message: string, timedOut = false): void {
   if (slot !== current) return;
   if (current.request) finish(current, { runId: current.request.runId, stdout: current.stdout, stderr: message, exitCode: timedOut ? 124 : 1, timedOut });
   else { dispose(); send("unavailable", { timedOut }); }
+}
+function librariesNeeded(request: ExecuteRequest): boolean {
+  return needsNumpy(request.code) || needsCharts(request.code) || (request.followUp !== undefined && (needsNumpy(request.followUp) || needsCharts(request.followUp)));
 }
 function armActive(current: Slot): void {
   clearTimeout(current.timer);
@@ -80,6 +85,18 @@ function prepare(): Slot | undefined {
           current.timer = setTimeout(() => { if (slot === current && !current.request) { dispose(); send("idle"); } }, PREPARED_IDLE_MS);
           send("prepared", { interactiveInput: current.interactiveInput });
         }
+      } else if (reply.kind === "libraries-loading" && current.request && current.started && current.loading === undefined && current.sequence === 0 && current.prompts === 0 && reply.runId === current.request.runId && librariesNeeded(current.request)) {
+        // Loading pinned wheels happens before any learner code, outside the
+        // active budget, once a Run and bounded; the absolute lifetime still applies.
+        current.remainingMs = Math.max(0, current.remainingMs - (performance.now() - (current.activeAt ?? performance.now())));
+        clearTimeout(current.timer);
+        current.activeAt = undefined;
+        current.loading = "open";
+        current.timer = setTimeout(() => fail(current, "Loading Python libraries took too long. Check your connection, then run again.", true), MAX_PREPARE_MS);
+      } else if (reply.kind === "libraries-loaded" && current.loading === "open" && reply.runId === current.request?.runId) {
+        current.loading = "used";
+        if (current.remainingMs <= 0) { fail(current, "Execution timed out (5 second active execution limit).", true); return; }
+        armActive(current);
       } else if (reply.kind === "input" && current.request?.interactive && current.started && current.interactiveInput && !current.waiting && validInputPrompt(reply.input) && reply.input.runId === current.request.runId && reply.input.index === current.prompts && current.prompts < MAX_INPUT_REQUESTS) {
         current.remainingMs = Math.max(0, current.remainingMs - (performance.now() - (current.activeAt ?? performance.now())));
         if (current.remainingMs <= 0) { fail(current, "Execution timed out (5 second active execution limit).", true); return; }

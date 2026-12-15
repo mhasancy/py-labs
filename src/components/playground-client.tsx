@@ -60,6 +60,7 @@ import { markDriveDirty } from "@/lib/drive-refresh";
 import { createOutputBatcher, type OutputBatcher } from "@/lib/output-batcher";
 import { cleanTurtleTraceback, splitTurtleOutput, usesTurtle, wrapTurtleSource, type TurtleDrawing } from "@/lib/turtle";
 import { TurtleCanvas } from "@/components/turtle-canvas";
+import { RunCharts } from "@/components/run-charts";
 import {
   listPlaygroundFiles,
   loadPlaygroundFile,
@@ -130,6 +131,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const [output, setOutput] = useState("");
   // The drawing of the last run that used turtle (lib/turtle.ts).
   const [drawing, setDrawing] = useState<TurtleDrawing | null>(null);
+  const [charts, setCharts] = useState<string[]>([]);
   const [showPreviousOutput, setShowPreviousOutput] = useState(false);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -328,6 +330,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       const printed = split.text;
       const error = turtle ? cleanTurtleTraceback(result.error) : result.error;
       setDrawing(split.drawing);
+      setCharts(result.images ?? []);
       if (result.inputUnavailable) {
         setFailed(false);
         setOutput(
@@ -338,7 +341,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         markErrorLine(editorRef.current, errorMarkRef, result.ok || result.cancelled ? null : result.errorLine);
         setOutput(
           result.ok
-            ? printed || (split.drawing ? "(nothing printed, see the drawing below)" : "(no output)")
+            ? printed || (split.drawing ? "(nothing printed, see the drawing below)" : result.images?.length ? "(nothing printed, see the chart below)" : "(no output)")
             : `${printed}${error}`,
         );
       }
@@ -347,7 +350,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       if (!isCurrent()) return;
       const streamedOutput = turtle ? splitTurtleOutput(stream.snapshot()).text : stream.snapshot();
       stream.flush();
-      setDrawing(null);
+      setDrawing(null); setCharts([]);
       setShowPreviousOutput(false);
       setFailed(true);
       setOutput(`${streamedOutput}${streamedOutput && !streamedOutput.endsWith("\n") ? "\n" : ""}Python could not complete this run. Check the runner connection and try again.`);
@@ -732,7 +735,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setSaveMessage("Loaded from Drive");
     load(file.code);
     setOutput("");
-    setDrawing(null);
+    setDrawing(null); setCharts([]);
     setDriveModalOpen(false);
     setLoadingDriveFiles(false);
   };
@@ -750,7 +753,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setSaveMessage(null);
     load(START);
     setOutput("");
-    setDrawing(null);
+    setDrawing(null); setCharts([]);
     setDriveModalOpen(false);
     setLoadingDriveFiles(false);
   };
@@ -1065,7 +1068,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               onClick={() => {
                 load(START);
                 setOutput("");
-                setDrawing(null);
+                setDrawing(null); setCharts([]);
               }}
               title="Reset to starter code"
               aria-label="Reset to starter code"
@@ -1230,7 +1233,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 variant="ghost"
                 onClick={() => {
                   setOutput("");
-                  setDrawing(null);
+                  setDrawing(null); setCharts([]);
                   setFailed(false);
                   setStopped(false);
                   setPrompt(null);
@@ -1307,6 +1310,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               ) : null}
             </pre>
             {drawing && (!busy || showPreviousOutput) ? <TurtleCanvas drawing={drawing} /> : null}
+            {!busy || showPreviousOutput ? <RunCharts images={charts} /> : null}
 
             {prompt ? (
               <form

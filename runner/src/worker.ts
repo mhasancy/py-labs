@@ -32,7 +32,7 @@ const runnerWorker = {
       return new Response(request.method === "HEAD" ? null : html, { headers });
     }
     const stdlib = url.pathname === "/pyodide/v314.0.5/stdlib";
-    if (!stdlib && !/^\/(?:frame|protocol|runtime|output-buffer)\.mjs$/.test(url.pathname) && !/^\/pyodide\/v314\.0\.5\/(?:pyodide\.mjs|pyodide\.asm\.mjs|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|numpy-2\.4\.6-cp314-cp314-pyemscripten_2026_0_wasm32\.whl)$/.test(url.pathname)) return new Response(null, { status: 404, headers });
+    if (!stdlib && !/^\/(?:frame|protocol|runtime|output-buffer)\.mjs$/.test(url.pathname) && !/^\/pyodide\/v314\.0\.5\/(?:pyodide\.mjs|pyodide\.asm\.mjs|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|numpy-2\.4\.6-cp314-cp314-pyemscripten_2026_0_wasm32\.whl|matplotlib-3\.10\.8-cp314-cp314-pyemscripten_2026_0_wasm32\.whl|contourpy-1\.3\.3-cp314-cp314-pyemscripten_2026_0_wasm32\.whl|cycler-0\.12\.1-py3-none-any\.whl|fonttools-4\.62\.1-py3-none-any\.whl|kiwisolver-1\.5\.0-cp314-cp314-pyemscripten_2026_0_wasm32\.whl|packaging-26\.1-py3-none-any\.whl|pillow-12\.2\.0-cp314-cp314-pyemscripten_2026_0_wasm32\.whl|pyparsing-3\.3\.2-py3-none-any\.whl|python_dateutil-2\.9\.0\.post0-py2\.py3-none-any\.whl|pytz-2026\.1\.post1-py2\.py3-none-any\.whl|six-1\.17\.0-py2\.py3-none-any\.whl)$/.test(url.pathname)) return new Response(null, { status: 404, headers });
     // Resolve internally: an HTTP redirect would expose the ZIP URL again.
     // Retain the legacy path for already-open clients during a coordinated rollout.
     let assetRequest = request;
