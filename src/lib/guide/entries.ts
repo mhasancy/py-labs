@@ -202,7 +202,6 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Switch to Lab to practise, then Quiz to check yourself.",
         "At the end, press Mark complete to save it and earn XP. A few lessons are completed by passing their quiz instead.",
         "At the end, press Practise with flashcards to flip through the quiz questions of the whole module.",
-        "Under Explore more on PyLabs, open the reference, projects, the playground or all cheat sheets to go further.",
         "The lesson ends with the list of lessons in its module, so the next one is one tap away.",
       ],
       links: [{ href: "/courses", label: "Pick a lesson" }],
