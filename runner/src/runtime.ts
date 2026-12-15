@@ -1,4 +1,4 @@
-import { MAX_IMAGE_BYTES, MAX_IMAGE_HEIGHT, MAX_IMAGE_WIDTH, MAX_IMAGES, MAX_INPUT_REQUESTS, MAX_OUTPUT_BYTES, MAX_PROMPT_BYTES, MAX_STDIN_BYTES, needsCharts, needsNumpy, record, validImage, validId, validInputAnswer, validRequest, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "./protocol";
+import { MAX_IMAGE_BYTES, MAX_IMAGE_HEIGHT, MAX_IMAGE_WIDTH, MAX_IMAGES, MAX_INPUT_REQUESTS, MAX_OUTPUT_BYTES, MAX_PROMPT_BYTES, MAX_STDIN_BYTES, chartStyleSource, needsCharts, needsNumpy, record, validImage, validId, validInputAnswer, validRequest, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "./protocol";
 import { createOutputBuffer } from "./output-buffer";
 
 type Pyodide = {
@@ -215,7 +215,10 @@ async function execute(request: ExecuteRequest): Promise<void> {
         send({ kind: "libraries-loaded", runId: request.runId });
         throw new Error(charts ? "Charts could not load. Check your connection, then run again." : "NumPy could not load. Check your connection, then run again.");
       });
-      if (charts) python.runPython(CHART_SETUP);
+      if (charts) {
+        python.runPython(CHART_SETUP);
+        if (request.chartColors) python.runPython(chartStyleSource(request.chartColors));
+      }
       send({ kind: "libraries-loaded", runId: request.runId });
     }
     python.runPython(`import sys\nsys.stdout.reconfigure(line_buffering=True, write_through=True)\nsys.stderr.reconfigure(line_buffering=True, write_through=True)\nimport builtins as _pq_builtins\n` +

@@ -67,8 +67,43 @@ export type ExecuteRequest = {
   stdin?: string;
   interactive?: boolean;
   followUp?: string;
+  /** Optional, so an older runner ignores it and a newer one runs without it. */
+  chartColors?: ChartColors;
   timeoutMs: number;
 };
+/**
+ * Chart colours the app reads from its own design tokens (src/app/globals.css),
+ * so a chart matches the page's theme. Only hex values pass: they reach Python.
+ */
+export type ChartColors = { ground: string; ink: string; muted: string; grid: string; series: string[] };
+export const MAX_CHART_SERIES = 8;
+const HEX_COLOUR = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i;
+const CHART_COLOUR_KEYS = ["ground", "ink", "muted", "grid", "series"];
+const hexColour = (value: unknown): value is string => typeof value === "string" && HEX_COLOUR.test(value);
+export function validChartColors(value: unknown): value is ChartColors {
+  if (!record(value)) return false;
+  const keys = Object.keys(value);
+  if (keys.length !== CHART_COLOUR_KEYS.length || !keys.every((key) => CHART_COLOUR_KEYS.includes(key))) return false;
+  const series = value.series;
+  return hexColour(value.ground) && hexColour(value.ink) && hexColour(value.muted) && hexColour(value.grid) &&
+    Array.isArray(series) && series.length > 0 && series.length <= MAX_CHART_SERIES && series.every(hexColour);
+}
+/**
+ * Python that styles Matplotlib with validated colours. The runtime runs it once
+ * after its chart setup (which binds `_pq_mpl`) and before learner code, so a
+ * learner's own style calls still win.
+ */
+export function chartStyleSource(colors: ChartColors): string {
+  const data = JSON.stringify(JSON.stringify(colors));
+  return `import json as _pq_json\n_pq_c = _pq_json.loads(${data})\n` +
+    `_pq_mpl.rcParams.update({\n` +
+    `    "figure.facecolor": _pq_c["ground"], "axes.facecolor": _pq_c["ground"],\n` +
+    `    "text.color": _pq_c["ink"], "axes.labelcolor": _pq_c["ink"],\n` +
+    `    "axes.edgecolor": _pq_c["muted"], "xtick.color": _pq_c["muted"], "ytick.color": _pq_c["muted"],\n` +
+    `    "grid.color": _pq_c["grid"], "legend.edgecolor": _pq_c["grid"],\n` +
+    `    "axes.prop_cycle": _pq_mpl.cycler(color=_pq_c["series"]),\n` +
+    `})\ndel _pq_c\n`;
+}
 export type ExecuteResponse = {
   runId: string;
   stdout: string;
@@ -95,6 +130,7 @@ export function validRequest(value: unknown): value is ExecuteRequest {
   if (value.stdin !== undefined && !boundedString(value.stdin, MAX_STDIN_BYTES)) return false;
   if (value.followUp !== undefined && !boundedString(value.followUp, MAX_CODE_BYTES)) return false;
   if (value.interactive !== undefined && typeof value.interactive !== "boolean") return false;
+  if (value.chartColors !== undefined && !validChartColors(value.chartColors)) return false;
   if (value.answers !== undefined) return false; // Reject legacy replay requests.
   return true;
 }

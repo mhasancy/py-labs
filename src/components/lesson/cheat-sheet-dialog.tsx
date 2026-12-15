@@ -31,7 +31,7 @@ export function CheatSheetDialog({ rows, moduleHref, label, className, defaultOp
         <ul className="grid gap-x-column sm:grid-cols-2">
           {rows.map((row, index) => (
             <li key={index} className="space-y-2 border-t border-border-subtle py-4">
-              <PythonCode code={row.code} />
+              <PythonCode code={row.code} label={`Code, row ${index + 1}`} />
               {row.note ? <p className="text-base text-foreground">{row.note}</p> : null}
             </li>
           ))}
