@@ -17,18 +17,23 @@ const PAGES = pagesOf(LESSON_ID);
 const LESSON = PAGES.read;
 const QUIZ_PAGE = PAGES.quiz;
 const QUIZ = LESSONS.find((lesson) => lesson.id === LESSON_ID)!.quiz;
-const QUIZ_LENGTH = QUIZ.length;
+// An attempt draws 12 of the lesson's bank (plan V13).
+const QUIZ_LENGTH = Math.min(QUIZ.length, 12);
 const ONE_CLICK = new Set(["concept", "predict-output", "syntax", "spot-the-bug", "true-false"]);
 
 /**
  * Starts the lesson quiz and answers every question: the one-click kinds
  * wrong (they become review cards answered with `option-0`), the rest right.
  */
-async function playQuiz(page: Page): Promise<void> {
+async function playQuiz(page: Page): Promise<string[]> {
   await page.getByTestId("button-start-quiz").click();
   await expect(page.getByTestId("quiz")).toBeVisible();
 
-  for (const question of QUIZ) {
+  const drawn: string[] = [];
+  for (let step = 0; step < QUIZ_LENGTH; step += 1) {
+    const id = await page.getByTestId("quiz").getAttribute("data-question-id");
+    const question = QUIZ.find((item) => item.id === id)!;
+    drawn.push(question.id);
     await answerQuestion(page, question, !ONE_CLICK.has(question.kind));
     const next = page.getByTestId("button-next-question");
     if (await next.count()) {
@@ -38,6 +43,7 @@ async function playQuiz(page: Page): Promise<void> {
     }
   }
   await expect(page.getByTestId("quiz-results")).toBeVisible();
+  return drawn;
 }
 
 test("a lesson page carries the whole lesson without an account", async ({
@@ -103,14 +109,14 @@ test("finishing a quiz shows every answer and can be retaken", async ({
   await page.goto(LESSON);
   await studyLesson(page);
   await page.goto(QUIZ_PAGE);
-  await playQuiz(page);
+  const drawn = await playQuiz(page);
 
   const results = page.getByTestId("quiz-results");
   await expect(results).toContainText(new RegExp(`\\d+ / ${QUIZ_LENGTH} correct`));
   // Every question is shown with its correct answer and an explanation, so a
   // wrong answer is a teaching moment rather than a dead end.
   await results.getByTestId("review-right").locator("summary").click();
-  for (const question of QUIZ) {
+  for (const question of QUIZ.filter((item) => drawn.includes(item.id))) {
     const review = results.getByTestId(`review-${question.id}`);
     await expect(review).toBeVisible();
     const label = question.kind === "fill-blank" ? "You answered" : /^Correct (answer|options|program|pairs)$/;
