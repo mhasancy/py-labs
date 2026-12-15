@@ -52,9 +52,10 @@ export function NumberedPre({
 
 /**
  * A styled, numbered `<pre>` block; `cm-s-PyLabs` activates the shared token
- * palette. Give it a `label` when its lines can be wider than a phone screen:
- * the block then scrolls sideways, so it becomes a named, focusable region that
- * a keyboard can reach and scroll.
+ * palette. Any line can be wider than a phone screen, and the block then
+ * scrolls sideways, so `label` is required: it makes the block a named,
+ * focusable region that a keyboard can reach and scroll (axe
+ * scrollable-region-focusable).
  */
 export function PythonCode({
   code,
@@ -63,9 +64,9 @@ export function PythonCode({
 }: {
   code: string;
   className?: string;
-  label?: string;
+  label: string;
 }) {
-  const region = label ? { tabIndex: 0, role: "region", "aria-label": label } : {};
+  const region = { tabIndex: 0, role: "region", "aria-label": label };
   return (
     <NumberedPre
       {...region}

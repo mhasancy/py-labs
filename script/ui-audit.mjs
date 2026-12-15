@@ -186,7 +186,7 @@ async function audit(only) {
       for (const fault of await page.evaluate(faults)) found.push(`${width}px ${fault}`);
     }
     await page.evaluate(axeSource);
-    const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"], resultTypes: ["violations"] })).violations.map((entry) => `${entry.id} x${entry.nodes.length}`));
+    const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"], resultTypes: ["violations"] })).violations.map((entry) => `${entry.id} x${entry.nodes.length} (${entry.nodes.slice(0, 2).map((node) => node.target.join(" ")).join("; ")})`));
     if (violations.length) found.push(`axe: ${violations.join(", ")}`);
     await context.close();
     const phone = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -201,7 +201,9 @@ async function audit(only) {
     }
     await phone.close();
 
-    const editor = /^\/(?:lesson|playground|lab\/(?!module)|module|reference\/[^/]+\/|admin$)/.test(path);
+    // Pages that load the code editor (section-first addresses, 2026-12-07): a
+    // lesson, a lesson Lab, a module Lab, the playground, a reference entry, admin.
+    const editor = /^\/(?:courses\/[^/]+\/[^/]+\/[^/]+$|labs\/[^/]+\/[^/]+(?:\/[^/]+)?$|playground|reference\/[^/]+\/|admin$)/.test(path);
     const limits = { ...BUDGET, ...(editor ? EDITOR : null), ...(path === "/" ? LIVE : null) };
     const row = {
       kind, path,

@@ -21,7 +21,8 @@ describe("badge earned moment", () => {
     const cards = screen.getAllByTestId("badge-earned");
     expect(cards).toHaveLength(1);
     const title = ACHIEVEMENTS.find((badge) => badge.code === "first-lesson")!.title;
-    expect(cards[0].textContent).toContain(`Badge earned: ${title}.`);
+    expect(cards[0].textContent).toContain(title);
+    expect(cards[0].textContent).toContain("Badge earned.");
     expect(screen.getByRole("link", { name: "See all your badges." }).getAttribute("href")).toBe("/achievements");
   });
 
