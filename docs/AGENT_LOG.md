@@ -23,6 +23,18 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Restore the subagent model policy
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/subagent-model-policy` from `main`.
+- **Goal:** The owner closed PRs 24 and 25 (subagent model policy, 2026-10-18), then asked for the policy back.
+- **Task list:**
+  - [x] Add PR 24's rule, word for word, to `CLAUDE.md` Critical reminders, after the task-list rule as in PR 24
+- **Files changed:** `CLAUDE.md`, this log.
+- **Rationale:** A fresh PR on current `main` instead of reopening a two-month-old branch. PR 24's wording was used because it also covers nested subagents and passing the task-list rule; PR 25 says the same in fewer words.
+- **Risks:** None; instructions only.
+- **Rollback:** Revert the commit.
+- **Evidence:** No commands; documentation only.
+
 ## 2026-12-15: Tick three plan boxes for work already merged
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/tick-plan-boxes` from `main`.
