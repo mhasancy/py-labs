@@ -330,8 +330,8 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 ### Task V13: Larger question pools (R4)
 
-- [ ] **Step 1:** Write a content plan `docs/superpowers/plans/YYYY-MM-DD-quiz-pools-content-plan.md` in the shape of `2026-12-14-exam-skills-module-content-plan.md`: per lesson, six new questions keeping the kind mix (one more each of predict-output, concept, spot-the-bug, fill-blank, multi-select, true-false), every code answer run in real Python. Get the owner's yes.
-- [ ] **Step 2:** Write the plan for drawing: the server draws 12 per attempt with the fixed kind mix and stores the drawn ids on the issued attempt, so finalization marks only drawn questions. Find the issuing code from `finalizeQuizAttempt` in `src/lib/assessment.ts` before writing it; any schema change is a new migration. This task gets its own plan file once Step 1 is approved.
+- [x] **Step 1:** Write a content plan `docs/superpowers/plans/YYYY-MM-DD-quiz-pools-content-plan.md` in the shape of `2026-12-14-exam-skills-module-content-plan.md`: per lesson, six new questions keeping the kind mix (one more each of predict-output, concept, spot-the-bug, fill-blank, multi-select, true-false), every code answer run in real Python. Get the owner's yes.
+- [x] **Step 2:** Write the plan for drawing: the server draws 12 per attempt with the fixed kind mix and stores the drawn ids on the issued attempt, so finalization marks only drawn questions. Find the issuing code from `finalizeQuizAttempt` in `src/lib/assessment.ts` before writing it; any schema change is a new migration. This task gets its own plan file once Step 1 is approved.
 
 ---
 

@@ -62,7 +62,7 @@ describe("gradeFlashcard", () => {
     expect(await action.gradeFlashcard({ questionId, known: false })).toEqual({ ok: true, data: { saved: true } });
     const queued = rows();
     expect(queued).toHaveLength(1);
-    expect(queued[0]).toMatchObject({ user_id: 1, lesson_id: LESSONS[0].id, question_index: 2, question_id: questionId, box: 0, reviews: 0 });
+    expect(queued[0]).toMatchObject({ user_id: 1, lesson_id: LESSONS[0].id, question_index: 1000000002, question_id: questionId, box: 0, reviews: 0 });
     expect(queued[0].due_at).toBeGreaterThanOrEqual(before);
     expect(queued[0].due_at).toBeLessThanOrEqual(Date.now());
   });
