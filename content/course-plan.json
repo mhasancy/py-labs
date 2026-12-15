@@ -79,7 +79,8 @@
         "inheritance",
         "regex-basics",
         "datetime-dates",
-        "random-module"
+        "random-module",
+        "assert-tests"
       ],
       "projects": [
         "project-word-stats",

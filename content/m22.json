@@ -1,0 +1,12 @@
+{
+  "module": {
+    "id": "testing-tidy-code",
+    "course": "practical-python-v1",
+    "title": "Testing and Tidy Code",
+    "blurb": "Check your code with tests, and keep your data tidy with dataclasses and enums.",
+    "inCertificate": false
+  },
+  "lessons": [
+    "assert-tests"
+  ]
+}
