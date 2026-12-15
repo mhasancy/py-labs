@@ -74,6 +74,7 @@ export const LESSON_LOADERS: Record<string, () => Promise<LessonBody>> = {
   "unittest-basics": () => import("./lessons/unittest-basics.json").then((m) => m.default as unknown as LessonBody),
   "doctest-examples": () => import("./lessons/doctest-examples.json").then((m) => m.default as unknown as LessonBody),
   "dataclasses-intro": () => import("./lessons/dataclasses-intro.json").then((m) => m.default as unknown as LessonBody),
+  "enum-choices": () => import("./lessons/enum-choices.json").then((m) => m.default as unknown as LessonBody),
   "project-word-stats": () => import("./lessons/project-word-stats.json").then((m) => m.default as unknown as LessonBody),
   "project-expense-tracker": () => import("./lessons/project-expense-tracker.json").then((m) => m.default as unknown as LessonBody),
   "project-bank-account": () => import("./lessons/project-bank-account.json").then((m) => m.default as unknown as LessonBody),

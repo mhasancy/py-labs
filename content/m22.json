@@ -10,6 +10,7 @@
     "assert-tests",
     "unittest-basics",
     "doctest-examples",
-    "dataclasses-intro"
+    "dataclasses-intro",
+    "enum-choices"
   ]
 }

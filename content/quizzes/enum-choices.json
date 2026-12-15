@@ -1,0 +1,264 @@
+{
+  "lessonId": "enum-choices",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What problem does an enum solve?",
+      "options": [
+        "It names a fixed set of choices so a typo fails at once",
+        "It makes numbers larger",
+        "It sorts a list",
+        "It reads a file"
+      ],
+      "answer": 0,
+      "explain": "Loose strings can hide a typo. A misspelt enum member raises an error.",
+      "id": "enum-choices-q1"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line imports what you need to define an enum?",
+      "options": [
+        "import Enum from enum",
+        "from enum import Enum",
+        "from enumerate import Enum",
+        "import enum.Enum()"
+      ],
+      "answer": 1,
+      "explain": "Enum comes from the enum module.",
+      "id": "enum-choices-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a member has both a name and a value.",
+      "answer": true,
+      "explain": "For RED = 1, the name is RED and the value is 1.",
+      "id": "enum-choices-q3"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "How do you get every member of an enum called Light?",
+      "options": [
+        "Call Light.all()",
+        "Read Light.members",
+        "Loop with for light in Light",
+        "Use Light.list"
+      ],
+      "answer": 2,
+      "explain": "An enum class is iterable and gives its members in the order they were written.",
+      "id": "enum-choices-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does auto() do in an enum?",
+      "options": [
+        "It chooses the values for you, counting from 1",
+        "It makes the member optional",
+        "It sorts the members",
+        "It converts names to text"
+      ],
+      "answer": 0,
+      "explain": "auto() numbers the members so you do not have to.",
+      "id": "enum-choices-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: Light.RED == 1 is True when RED = 1.",
+      "answer": false,
+      "explain": "A member is not equal to its raw value. Compare Light.RED.value == 1.",
+      "id": "enum-choices-q6"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line finds the member of Light whose value is 2?",
+      "options": [
+        "Light.2",
+        "Light[2]()",
+        "Light.find(2)",
+        "Light(2)"
+      ],
+      "answer": 3,
+      "explain": "Calling the class with a value looks the member up by value.",
+      "id": "enum-choices-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from enum import Enum\n\nclass C(Enum):\n    RED = 1\n    BLUE = 2\n\nprint(C.BLUE.name)</pre>",
+      "options": [
+        "Blue",
+        "BLUE",
+        "2",
+        "C.BLUE"
+      ],
+      "answer": 1,
+      "explain": "The name is the word written in the class body.",
+      "id": "enum-choices-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from enum import Enum\n\nclass C(Enum):\n    RED = 1\n    BLUE = 2\n\nprint(C.BLUE.value)</pre>",
+      "options": [
+        "BLUE",
+        "C.BLUE",
+        "2",
+        "1"
+      ],
+      "answer": 2,
+      "explain": "The value is the thing after the equals sign, which is 2.",
+      "id": "enum-choices-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from enum import Enum\n\nclass C(Enum):\n    A = 1\n    B = 1\n    D = 2\n\nprint(len(C))</pre>",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": 0,
+      "explain": "B has the same value as A, so it is an alias and only A and D are members.",
+      "id": "enum-choices-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This always prints other. Which line is the bug?<pre>from enum import Enum\n\nclass L(Enum):\n    LOW = 1\n    HIGH = 2\n\nlevel = L.HIGH\nif level == 2:\n    print(\"high\")\nelse:\n    print(\"other\")</pre>",
+      "options": [
+        "class L(Enum):",
+        "level = L.HIGH",
+        "print(\"high\")",
+        "if level == 2:"
+      ],
+      "answer": 3,
+      "explain": "A member is not equal to its raw value. Compare with L.HIGH.",
+      "id": "enum-choices-q11"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This raises an error when the class is used. Which line is the bug?<pre>from enum import Enum\n\nclass L(Enum):\n    RED = 1\n\nL.RED = 5\nprint(L.RED)</pre>",
+      "options": [
+        "from enum import Enum",
+        "class L(Enum):",
+        "L.RED = 5",
+        "print(L.RED)"
+      ],
+      "answer": 2,
+      "explain": "Members are fixed once the enum is defined and cannot be reassigned.",
+      "id": "enum-choices-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints GREEN.",
+      "code": "from enum import Enum\n\nclass L(Enum):\n    RED = 1\n    GREEN = 2\n\nprint(L(2).____)",
+      "answer": [
+        "name"
+      ],
+      "explain": "L(2) is the member GREEN, and .name gives its name.",
+      "output": "GREEN",
+      "id": "enum-choices-q13"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the class that enums inherit from.",
+      "code": "from enum import Enum\n\nclass L(____):\n    A = 1\n\nprint(L.A.value)",
+      "answer": [
+        "Enum"
+      ],
+      "explain": "Enum is the class to import and inherit from.",
+      "output": "1",
+      "id": "enum-choices-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which are good uses of an enum? Choose all that apply.",
+      "options": [
+        "The states of an order",
+        "Days of the week",
+        "A user's first name",
+        "Difficulty levels",
+        "The text of a long message"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Enums suit small fixed sets of choices, not open-ended text.",
+      "id": "enum-choices-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about enums are true? Choose all that apply.",
+      "options": [
+        "Members are fixed once defined",
+        "Repeated values make aliases",
+        "You can loop over the members",
+        "Light.RED == 1 is True",
+        "Light(7) raises ValueError when 7 is not a value"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "A member never equals its raw value, so Light.RED == 1 is False.",
+      "id": "enum-choices-q16"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "hard",
+      "q": "Put the lines in order to define an enum and print the name of its first member, RED.",
+      "lines": [
+        "from enum import Enum",
+        "class Light(Enum):",
+        "    RED = 1",
+        "    GREEN = 2",
+        "print(list(Light)[0].name)"
+      ],
+      "explain": "The import comes first, then the class with RED written before GREEN, then the print. Members are listed in the order they are written.",
+      "output": "RED",
+      "id": "enum-choices-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from enum import Enum\nclass A(Enum):\n    X = 5\nprint(A.X.value)",
+          "output": "5"
+        },
+        {
+          "code": "from enum import Enum\nclass A(Enum):\n    X = 5\nprint(A.X.name)",
+          "output": "X"
+        },
+        {
+          "code": "from enum import Enum\nclass A(Enum):\n    X = 5\nprint(A.X == 5)",
+          "output": "False"
+        },
+        {
+          "code": "from enum import Enum\nclass A(Enum):\n    X = 5\nprint(A(5) is A.X)",
+          "output": "True"
+        }
+      ],
+      "explain": "The value is 5 and the name is X. A member is not equal to its raw value. Looking up by value returns the same member.",
+      "id": "enum-choices-q18"
+    }
+  ]
+}
