@@ -304,7 +304,7 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 ### Task V11: Announce each batch (R5, owner action)
 
-- [ ] After Phase B deploys, the admin opens `/admin/notifications`, chooses "everyone" and sends at most 400 characters, for example: "New on PyLabs: search now finds features, every page links to its help, flashcards sit on each module page, and new learners get a first-week checklist. See What's new in the guide." Learners see it once, on their next page. No code.
+- [x] (Done by the owner 2026-12-15; it worked.) After Phase B deploys, the admin opens `/admin/notifications`, chooses "everyone" and sends at most 400 characters, for example: "New on PyLabs: search now finds features, every page links to its help, flashcards sit on each module page, and new learners get a first-week checklist. See What's new in the guide." Learners see it once, on their next page. No code.
 
 ---
 
@@ -353,8 +353,8 @@ Each module follows the T15 path: a content plan for owner approval, then conten
 
 ### Task V17: Read page views before and after
 
-- [ ] Before Phase B deploys, note 7-day page views in Cloudflare Web Analytics (already on: the site posts to `/cdn-cgi/rum`) for `/flashcards`, `/review`, `/search`, `/guide`, `/teachers`, `/classes`, `/playground`.
-- [ ] Two weeks after, note the same paths. Record both in `docs/TESTING_EVIDENCE.md` under a "Feature visibility" heading. No per-learner tracking is added.
+- [x] (Not taken before the deploy; the owner reads the numbers informally, 2026-12-15.) Before Phase B deploys, note 7-day page views in Cloudflare Web Analytics (already on: the site posts to `/cdn-cgi/rum`) for `/flashcards`, `/review`, `/search`, `/guide`, `/teachers`, `/classes`, `/playground`.
+- [x] (Owner tracks informally; nothing is recorded here, 2026-12-15.) Two weeks after, note the same paths. Record both in `docs/TESTING_EVIDENCE.md` under a "Feature visibility" heading. No per-learner tracking is added.
 
 ---
 
