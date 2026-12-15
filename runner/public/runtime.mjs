@@ -25,24 +25,29 @@ const NUMPY_IMPORT = /^[ \t]*(?:import|from)[ \t]+numpy\b/m;
 const CHART_IMPORT = /^[ \t]*(?:import|from)[ \t]+matplotlib\b/m;
 function needsNumpy(code) { return NUMPY_IMPORT.test(code); }
 function needsCharts(code) { return CHART_IMPORT.test(code); }
-/** A chart is a base64 PNG within the byte and pixel limits. Nothing else is shown. */
-function validImage(value) {
-    if (typeof value !== "string" || value.length < 44 || value.length > MAX_IMAGE_BASE64 || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value))
-        return false;
+/** Width and height from a base64 PNG's IHDR header, or null when it is not a PNG. */
+function imageSize(value) {
     let head;
     try {
         head = atob(value.slice(0, 32));
     }
     catch {
-        return false;
+        return null;
     }
     const byte = (index) => head.charCodeAt(index);
     const signature = [137, 80, 78, 71, 13, 10, 26, 10];
-    if (signature.some((expected, index) => byte(index) !== expected) || head.slice(12, 16) !== "IHDR")
-        return false;
+    if (head.length < 24 || signature.some((expected, index) => byte(index) !== expected) || head.slice(12, 16) !== "IHDR")
+        return null;
     const width = (byte(16) << 24 >>> 0) + (byte(17) << 16) + (byte(18) << 8) + byte(19);
     const height = (byte(20) << 24 >>> 0) + (byte(21) << 16) + (byte(22) << 8) + byte(23);
-    return width > 0 && height > 0 && width <= MAX_IMAGE_WIDTH && height <= MAX_IMAGE_HEIGHT;
+    return { width, height };
+}
+/** A chart is a base64 PNG within the byte and pixel limits. Nothing else is shown. */
+function validImage(value) {
+    if (typeof value !== "string" || value.length < 44 || value.length > MAX_IMAGE_BASE64 || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value))
+        return false;
+    const size = imageSize(value);
+    return size !== null && size.width > 0 && size.height > 0 && size.width <= MAX_IMAGE_WIDTH && size.height <= MAX_IMAGE_HEIGHT;
 }
 function validOutputChunk(value) {
     return record(value) && validId(value.runId) && Number.isInteger(value.sequence) && Number(value.sequence) >= 0 &&
@@ -373,15 +378,15 @@ async function execute(request) {
         if (numpy) {
             // Loading and the first import run in the frame's bounded preparing
             // window, not the learner's active budget. No learner code has run yet.
-            send({ kind: "preparing", runId: request.runId });
+            send({ kind: "libraries-loading", runId: request.runId });
             // Lock-file sha256 is enforced by checkIntegrity; the Worker serves only the pinned wheels.
             await python.loadPackage(charts ? "matplotlib" : "numpy", { checkIntegrity: true, messageCallback: () => { }, errorCallback: () => { } }).catch(() => {
-                send({ kind: "prepared", runId: request.runId });
+                send({ kind: "libraries-loaded", runId: request.runId });
                 throw new Error(charts ? "Charts could not load. Check your connection, then run again." : "NumPy could not load. Check your connection, then run again.");
             });
             if (charts)
                 python.runPython(CHART_SETUP);
-            send({ kind: "prepared", runId: request.runId });
+            send({ kind: "libraries-loaded", runId: request.runId });
         }
         python.runPython(`import sys\nsys.stdout.reconfigure(line_buffering=True, write_through=True)\nsys.stderr.reconfigure(line_buffering=True, write_through=True)\nimport builtins as _pq_builtins\n` +
             `_pq_real_input = _pq_builtins.input\n` +
