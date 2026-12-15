@@ -322,11 +322,11 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 - Consumes: `scoreSelections(questions, selections)` from `src/lib/assessment.ts` (the same marker finalization uses; never write a second one), the public question projection the flashcards page uses (`publicQuestion`), and the per-IP learning budget in `src/lib/rate-limit.ts`.
 - Produces: `export async function markGuestPractice(input: unknown): Promise<ActionResult<{ correct: number; total: number; perQuestion: { id: string; correct: boolean; explanation: string; answer: unknown }[] }>>`.
 
-- [ ] **Step 1: Write the failing tests:** a lesson quiz target with valid selections returns the same `correct` count `scoreSelections` gives; a module exam or final target is refused; an unknown target or question id is refused; it writes no row (assert no call to any `src/db/queries/learning` writer and no `xp_ledger` write); the budget refusal returns `{ ok: false }` with a plain message.
-- [ ] **Step 2: Run** `pnpm test tests/guest-practice-quiz.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Validate the input shape strictly (bounded string ids, at most the quiz's question count). Mark with the current revision's keys. Return explanations only after marking, as for signed-in learners. In `QuizRunner`, a guest sees "Practise this quiz" (not "Start quiz") above the sign-in prompt, and the result screen says "Practice only: nothing was saved and no XP was earned. Sign in to keep your score."
-- [ ] **Step 4: Run** the test plus `tests/guide-coverage.test.ts`; add the file to the `pnpm test:security` list in `package.json` (it is a new unauthenticated action). Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Let guests practise a lesson quiz, marked on the server and never saved"`.
+- [x] **Step 1: Write the failing tests:** a lesson quiz target with valid selections returns the same `correct` count `scoreSelections` gives; a module exam or final target is refused; an unknown target or question id is refused; it writes no row (assert no call to any `src/db/queries/learning` writer and no `xp_ledger` write); the budget refusal returns `{ ok: false }` with a plain message.
+- [x] **Step 2: Run** `pnpm test tests/guest-practice-quiz.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Validate the input shape strictly (bounded string ids, at most the quiz's question count). Mark with the current revision's keys. Return explanations only after marking, as for signed-in learners. In `QuizRunner`, a guest sees "Practise this quiz" (not "Start quiz") above the sign-in prompt, and the result screen says "Practice only: nothing was saved and no XP was earned. Sign in to keep your score."
+- [x] **Step 4: Run** the test plus `tests/guide-coverage.test.ts`; add the file to the `pnpm test:security` list in `package.json` (it is a new unauthenticated action). Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Let guests practise a lesson quiz, marked on the server and never saved"`.
 
 ### Task V13: Larger question pools (R4)
 
@@ -344,6 +344,7 @@ Each module follows the T15 path: a content plan for owner approval, then conten
 - [x] **V14, Data structures and algorithms** (recommended first, Python in Depth): binary search, insertion sort, merge sort, stacks, queues, a plain-words Big-O. Trace-table Labs for each.
 - [x] **V15, Testing and tidy code** (Practical Python): `assert` recap, `unittest`, `doctest`, dataclasses, `enum`.
 - [x] **V16, Data and databases** (Practical Python, after the runner spike note confirms NumPy and Matplotlib from pinned self-hosted wheels): `sqlite3`, a first NumPy array, a Matplotlib chart.
+- [x] **V16b, Matplotlib charts** (deferred from V16): plan `2026-12-15-matplotlib-charts-plan.md`, G1 to G6 approved 2026-12-15 and built in PR 144.
 - [x] Separately, under R6: replace each lesson's Google search links with PyLabs reference, cheat sheet and project links, keeping at most one python.org link.
 
 ---

@@ -1659,7 +1659,7 @@
     {
       "moduleId": "data-databases",
       "title": "Data and databases, cheat sheet",
-      "intro": "Keep rows in SQLite, ask it questions, chart the answers and do sums on whole NumPy arrays.",
+      "intro": "Keep rows in SQLite, ask it questions, do sums on whole NumPy arrays and chart the answers.",
       "sections": [
         {
           "heading": "sqlite3 basics",
@@ -1752,6 +1752,31 @@
             {
               "code": "a[a > 10]\n(a > 10).sum()\na[(a > 5) & (a < 10)]",
               "note": "Pick and count with a mask; join masks with & and |.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Matplotlib charts",
+          "rows": [
+            {
+              "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar(labels, heights)\nplt.show()",
+              "note": "A bar chart; the two lists must be the same length.",
+              "fragment": true
+            },
+            {
+              "code": "ax.plot(x, y, \"o-\", label=\"A\")\nax.legend()",
+              "note": "A line with a dot on each point, named in the legend.",
+              "fragment": true
+            },
+            {
+              "code": "ax.set_title(\"Title\"); ax.set_xlabel(\"x\"); ax.set_ylabel(\"y\")",
+              "note": "Title and axis labels on axes.",
+              "fragment": true
+            },
+            {
+              "code": "labels, counts = zip(*rows)\nax.barh(labels, counts)",
+              "note": "Split query rows into two columns; barh for long labels.",
               "fragment": true
             }
           ]

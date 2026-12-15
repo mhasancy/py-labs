@@ -65,7 +65,8 @@ export function errorLine(raw: string): number | null {
   return match ? Number(match[1]) : null;
 }
 export type InputRequest = InputPrompt;
-export type RunResult = { ok: boolean; output: string; error: string; errorLine: number | null; inputUnavailable?: boolean; started?: boolean; timedOut?: boolean; cancelled?: boolean };
+/** `images` are validated base64 PNG charts from plt.show(); they never affect grading. */
+export type RunResult = { ok: boolean; output: string; error: string; errorLine: number | null; inputUnavailable?: boolean; started?: boolean; timedOut?: boolean; cancelled?: boolean; images?: string[] };
 export type RunOptions = {
   stdin?: string;
   interactive?: boolean;
@@ -105,7 +106,7 @@ export async function runPython(source: string, options: RunOptions = {}): Promi
       stopPython();
     }
     const error = cleanTraceback(result.stderr);
-    return { ok: result.exitCode === 0, output: result.stdout, error, errorLine: errorLine(error), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled };
+    return { ok: result.exitCode === 0, output: result.stdout, error, errorLine: errorLine(error), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled, ...(result.images?.length ? { images: result.images } : {}) };
   } catch (error) {
     if (ownGeneration === generation) setState("error");
     throw error;
@@ -124,6 +125,8 @@ export type GradeResult = {
   error?: string;
   timedOut?: boolean;
   inputUnavailable?: boolean;
+  /** Charts the program showed, for display only. */
+  images?: string[];
 };
 
 /**
@@ -160,6 +163,11 @@ export async function gradeExercise(
     onOutput: options.onOutput,
     onStarted: options.onStarted,
   });
+  const graded = gradeResult(result, options);
+  return result.images?.length && !graded.cancelled ? { ...graded, images: result.images } : graded;
+}
+
+function gradeResult(result: RunResult, options: { tests?: string; expectedOutput?: string }): GradeResult {
 
   if (result.cancelled) return {
     passed: false,

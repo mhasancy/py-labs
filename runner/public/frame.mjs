@@ -1,4 +1,4 @@
-import { MAX_INPUT_REQUESTS, MAX_INPUT_WAIT_MS, MAX_OUTPUT_BYTES, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, PREPARED_IDLE_MS, PROTOCOL, STARTUP_TIMEOUT_MS, record, validId, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse } from "./protocol.mjs";
+import { MAX_INPUT_REQUESTS, MAX_INPUT_WAIT_MS, MAX_OUTPUT_BYTES, MAX_PREPARE_MS, MAX_RUN_LIFETIME_MS, needsCharts, needsNumpy, MAX_STDIN_BYTES, PREPARED_IDLE_MS, PROTOCOL, STARTUP_TIMEOUT_MS, record, validId, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse } from "./protocol.mjs";
 const configured = document.querySelector('meta[name="allowed-origins"]')?.content ?? "[]";
 const allowed = JSON.parse(configured);
 if (!Array.isArray(allowed) || allowed.some((origin) => typeof origin !== "string" || new URL(origin).origin !== origin))
@@ -34,6 +34,9 @@ function fail(current, message, timedOut = false) {
         dispose();
         send("unavailable", { timedOut });
     }
+}
+function librariesNeeded(request) {
+    return needsNumpy(request.code) || needsCharts(request.code) || (request.followUp !== undefined && (needsNumpy(request.followUp) || needsCharts(request.followUp)));
 }
 function armActive(current) {
     clearTimeout(current.timer);
@@ -87,6 +90,23 @@ function prepare() {
                     } }, PREPARED_IDLE_MS);
                     send("prepared", { interactiveInput: current.interactiveInput });
                 }
+            }
+            else if (reply.kind === "preparing" && current.request && current.started && current.preparing === undefined && current.sequence === 0 && current.prompts === 0 && reply.runId === current.request.runId && librariesNeeded(current.request)) {
+                // Loading pinned wheels happens before any learner code, outside the
+                // active budget, once a Run and bounded; the absolute lifetime still applies.
+                current.remainingMs = Math.max(0, current.remainingMs - (performance.now() - (current.activeAt ?? performance.now())));
+                clearTimeout(current.timer);
+                current.activeAt = undefined;
+                current.preparing = "open";
+                current.timer = setTimeout(() => fail(current, "Loading Python libraries took too long. Check your connection, then run again.", true), MAX_PREPARE_MS);
+            }
+            else if (reply.kind === "prepared" && current.preparing === "open" && reply.runId === current.request?.runId) {
+                current.preparing = "used";
+                if (current.remainingMs <= 0) {
+                    fail(current, "Execution timed out (5 second active execution limit).", true);
+                    return;
+                }
+                armActive(current);
             }
             else if (reply.kind === "input" && current.request?.interactive && current.started && current.interactiveInput && !current.waiting && validInputPrompt(reply.input) && reply.input.runId === current.request.runId && reply.input.index === current.prompts && current.prompts < MAX_INPUT_REQUESTS) {
                 current.remainingMs = Math.max(0, current.remainingMs - (performance.now() - (current.activeAt ?? performance.now())));
