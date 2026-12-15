@@ -9,6 +9,7 @@
   "lessons": [
     "sqlite-first-database",
     "sqlite-questions",
-    "text-bar-chart"
+    "text-bar-chart",
+    "numpy-first-array"
   ]
 }

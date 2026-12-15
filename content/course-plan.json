@@ -87,7 +87,8 @@
         "enum-choices",
         "sqlite-first-database",
         "sqlite-questions",
-        "text-bar-chart"
+        "text-bar-chart",
+        "numpy-first-array"
       ],
       "projects": [
         "project-word-stats",
