@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AdminRecoveryActions } from "@/components/admin-recovery-actions";
+import { AdminRecoveryActions } from "@/components/admin/admin-recovery-actions";
 import { UserHandle } from "@/components/user-handle";
 import { Crumbs } from "@/components/crumbs";
 import { Badge, EmptyState } from "@/components/ui";
 import { PageHero } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { listAdminRecoveryRequests } from "@/db/queries/auth";
 import { requireAdmin, signInPath } from "@/lib/session";
 

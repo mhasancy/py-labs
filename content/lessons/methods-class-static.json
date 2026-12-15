@@ -1,6 +1,6 @@
 {
   "id": "methods-class-static",
-  "title": "Class Methods and Static Methods",
+  "title": "Class methods and static methods",
   "summary": "Know the three kinds of method: instance methods with self, class methods with cls for alternative constructors and class-wide state, and static methods for helpers, plus class attributes and their traps.",
   "minutes": 9,
   "exercise": {
@@ -19,7 +19,7 @@
   "module": "classes-in-depth",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Class Methods and Static Methods: self, cls, Alternative Constructors and Class Attributes",
+    "title": "Class methods and static methods: self, cls, alternative constructors and class attributes",
     "prerequisites": [
       "oop-classes",
       "init-self-attributes",

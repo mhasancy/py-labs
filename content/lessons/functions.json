@@ -1,6 +1,6 @@
 {
   "id": "functions",
-  "title": "Functions & Modular Code",
+  "title": "Functions and modular code",
   "summary": "Package reusable code with def: give a function parameters, call it with arguments, send results back with return, and document it with a docstring.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functions",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Functions: Definition, Parameters, Return Values, and Scope",
+    "title": "Functions: definition, parameters, return values, and scope",
     "prerequisites": [
       "variables-constants",
       "if-else",

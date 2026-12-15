@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { X, Send, Loader2, Camera, Trash2 } from "lucide-react";
+import { X, Send, Camera, Trash2 } from "lucide-react";
 import { submitFeedback } from "@/app/actions/feedback";
-import { Button } from "@/components/ui";
+import { Button, Textarea } from "@/components/ui";
 import { FeedbackTrigger } from "@/components/dock-triggers";
 import {
   Popover,
@@ -104,7 +104,7 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
           side="top"
           sideOffset={12}
           style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-          className="w-88 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-lg border border-border bg-popover shadow-card z-50"
+          className="w-88 max-w-[calc(100vw-2rem)] max-h-[85vh] overflow-y-auto p-4 rounded-lg border border-border bg-popover shadow-card z-(--layer-overlay)"
           // The portal mounts after `open` commits, so an effect cannot reach the
           // textarea yet. Replace Radix's default first-tabbable focus (the Close
           // button) so keyboard users can type straight away.
@@ -125,7 +125,7 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
               className="flex items-center justify-between pb-2"
             >
               <h2 id="feedback-title" className="text-subtitle text-foreground">Send feedback</h2>
-              <Button variant="ghost" size="sm" onClick={close} aria-label="Close feedback" className="h-7 w-7 p-0 cursor-pointer"><X size={14} /></Button>
+              <Button variant="ghost" size="sm" onClick={close} aria-label="Close feedback" className="size-7 p-0 cursor-pointer"><X className="size-3.5" /></Button>
             </div>
             <p
               id="feedback-privacy"
@@ -133,7 +133,7 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
             >
               Messages and optional screenshots are kept for 30 days with basic browser details. Remove passwords and personal information before sending.
             </p>
-            <p role="status" aria-live="polite" className="mt-2 text-sm text-success-text font-medium" data-testid="text-feedback-sent">{sent ? "Thanks for your feedback!" : processingImage ? "Preparing screenshot…" : ""}</p>
+            <p role="status" aria-live="polite" className="mt-2 text-sm text-success-text font-medium" data-testid="text-feedback-sent">{sent ? "Feedback sent. Thank you." : processingImage ? "Preparing screenshot…" : ""}</p>
             {error ? <p role="alert" className="mt-2 text-xs text-danger-text">{error}</p> : null}
             {!sent ? (
               <>
@@ -141,7 +141,7 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
                   className="mt-3"
                 >
                   <label htmlFor="feedback-message" className="block text-xs font-medium text-foreground">Your feedback</label>
-                  <textarea
+                  <Textarea
                     ref={messageRef}
                     id="feedback-message"
                     aria-describedby="feedback-privacy"
@@ -153,7 +153,7 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
                       if (file) { event.preventDefault(); void attach(file); }
                     }}
                     placeholder="What happened, and what did you expect?"
-                    className="mt-1 w-full resize-y rounded-md border border-input bg-popover px-3 py-2 text-base"
+                    className="mt-1 resize-y"
                     rows={3}
                     maxLength={2000}
                     data-testid="input-feedback"
@@ -174,23 +174,24 @@ export function FeedbackPanel({ defaultOpen = false }: { defaultOpen?: boolean }
                     <div className="relative rounded-lg border border-border p-1 bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={screenshot} alt="Screenshot to be sent with feedback" className="max-h-28 w-full rounded-sm object-contain" />
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setScreenshot(null)} aria-label="Remove screenshot" className="absolute top-1 right-1 bg-card shadow-none cursor-pointer"><Trash2 size={14} /></Button>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setScreenshot(null)} aria-label="Remove screenshot" className="absolute top-1 right-1 bg-card shadow-none cursor-pointer"><Trash2 className="size-3.5" /></Button>
                     </div>
                   ) : (
-                    <Button variant="ghost" size="sm" type="button" disabled={processingImage || isPending} onClick={() => fileInputRef.current?.click()} className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"><Camera size={13} className="mr-1" />Attach screenshot</Button>
+                    <Button variant="ghost" size="sm" type="button" disabled={processingImage || isPending} onClick={() => fileInputRef.current?.click()} className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"><Camera className="size-3.5 mr-1" />Attach screenshot</Button>
                   )}
                 </div>
                 <div
                   className="mt-3"
                 >
                   <Button
+                    pending={isPending}
                     type="button"
                     onClick={submit}
                     disabled={isPending || processingImage || !message.trim()}
                     className="w-full cursor-pointer"
                     data-testid="button-feedback-submit"
                   >
-                    {isPending ? <Loader2 size={14} className="animate-spin mr-1" /> : <Send size={14} className="mr-1" />}{isPending ? "Sending…" : "Send"}
+                    <Send className="size-3.5 mr-1" />{isPending ? "Sending…" : "Send"}
                   </Button>
                 </div>
               </>

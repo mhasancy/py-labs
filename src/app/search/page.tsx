@@ -60,8 +60,7 @@ export default async function SearchPage({
           </label>
           <div className="relative min-w-0 flex-1">
             <Search
-              size={20}
-              className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
+              className="size-5 pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input

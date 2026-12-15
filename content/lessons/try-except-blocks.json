@@ -1,6 +1,6 @@
 {
   "id": "try-except-blocks",
-  "title": "Handling Exceptions with try and except",
+  "title": "Handling exceptions with try and except",
   "summary": "Keep a program running when something goes wrong: catch specific exceptions with try and except, read the error with as, and use else, finally and raise in the right places.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "errors",
   "readingTime": 8,
   "enriched_content": {
-    "title": "try and except: Catching, else, finally and Re-raising Exceptions",
+    "title": "try and except: catching, else, finally and re-raising exceptions",
     "prerequisites": [
       "errors-exceptions",
       "functions",

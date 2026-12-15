@@ -34,7 +34,7 @@ export function CopyCertificateLinkButton({ path }: { path: string }) {
   return (
     <>
       <Button type="button" variant="outline" onClick={copy} data-testid="button-copy-certificate-link">
-        {state === "copied" ? <Check size={16} aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
+        {state === "copied" ? <Check aria-hidden="true" className="size-4" /> : <Link2 aria-hidden="true" className="size-4" />}
         {state === "copied" ? "Link copied" : "Copy link"}
       </Button>
       <span role="status" className="sr-only">

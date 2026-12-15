@@ -1,6 +1,6 @@
 {
   "id": "inheritance",
-  "title": "Inheritance and Method Overriding",
+  "title": "Inheritance and method overriding",
   "summary": "Build classes on top of other classes: inherit attributes and methods, override what differs, extend a parent's method with super(), and treat related objects the same way.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "oop",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Inheritance: Subclasses, Overriding, super() and Polymorphism",
+    "title": "Inheritance: subclasses, overriding, super() and polymorphism",
     "prerequisites": [
       "oop-classes",
       "init-self-attributes",

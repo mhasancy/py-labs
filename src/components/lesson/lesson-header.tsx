@@ -1,4 +1,4 @@
-import { PageHero, Pointer } from "@/components/run-it";
+import { PageHero } from "@/components/run-it";
 import type { LessonSummary } from "@/lib/assessment-contract";
 import { lessonSeoTitle } from "@/lib/lesson-seo";
 import { CONTENT_UPDATED } from "@/lib/version";
@@ -43,9 +43,8 @@ export function LessonHeader({ lesson }: { lesson: LessonSummary }) {
             </p>
             <ul className="divide-y divide-border-subtle" aria-labelledby="lesson-learn">
               {learn.map((title) => (
-                <li key={title} className="flex items-baseline gap-3 py-1.5 text-base">
-                  <Pointer className="translate-y-px text-primary-text" />
-                  <span>{title}</span>
+                <li key={title} className="py-1.5 text-base">
+                  {title}
                 </li>
               ))}
             </ul>

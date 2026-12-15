@@ -1,6 +1,6 @@
 {
   "id": "insertion-sort",
-  "title": "Insertion Sort",
+  "title": "Insertion sort",
   "summary": "Sort a list by inserting each item into the sorted part at the front, and see why it is quick on nearly sorted data.",
   "minutes": 11,
   "exercise": {
@@ -19,7 +19,7 @@
   "module": "data-structures-algorithms",
   "readingTime": 11,
   "enriched_content": {
-    "title": "Insertion Sort: Putting a List in Order One Item at a Time",
+    "title": "Insertion sort: putting a list in order one item at a time",
     "prerequisites": [
       "big-o-plain-words",
       "binary-search",

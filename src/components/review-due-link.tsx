@@ -38,7 +38,7 @@ export function ReviewDueLink({ initialCount }: { initialCount: number }) {
         className="tap flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-border px-2 text-xs font-semibold text-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted"
         data-testid="link-review-due"
       >
-        <Repeat size={12} className="text-muted-foreground" aria-hidden="true" />
+        <Repeat className="size-3 text-muted-foreground" aria-hidden="true" />
         <span className="max-sm:sr-only">Review</span>
         <span className="tabular-nums text-primary-text" data-testid="review-due-count">{shown}</span>
         <span className="sr-only"> {count === 1 ? "question" : "questions"} due</span>

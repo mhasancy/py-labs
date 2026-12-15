@@ -109,7 +109,7 @@ export function QuizOptionButton({
         aria-hidden="true"
         className={`mt-0.5 flex size-6 shrink-0 items-center justify-center border text-xs font-semibold ${marker === "box" ? "rounded-xs" : "rounded-full"} ${state === "selected" ? "border-primary bg-primary text-primary-foreground" : "border-current"}`}
       >
-        {marker === "box" ? (selected ? <Check className="h-3.5 w-3.5" /> : null) : letter(index)}
+        {marker === "box" ? (selected ? <Check className="size-3.5" /> : null) : letter(index)}
       </span>
       {code ? (
         <span className="min-w-0 flex-1 break-words font-mono text-sm whitespace-pre-wrap">{renderQuizOptionText(option)}</span>
@@ -119,11 +119,11 @@ export function QuizOptionButton({
       {state !== "unselected" && (
         <span className="flex shrink-0 items-center gap-1 self-center text-xs font-semibold">
           {state === "incorrect" ? (
-            <CircleX aria-hidden="true" className="h-4 w-4" />
+            <CircleX aria-hidden="true" className="size-4" />
           ) : state === "correct" ? (
-            <CircleCheck aria-hidden="true" className="h-4 w-4" />
+            <CircleCheck aria-hidden="true" className="size-4" />
           ) : (
-            <Check aria-hidden="true" className="h-4 w-4" />
+            <Check aria-hidden="true" className="size-4" />
           )}
           <span className="sr-only sm:not-sr-only">{state === "selected" ? "Selected" : state === "correct" ? "Correct" : "Incorrect"}</span>
         </span>

@@ -11,8 +11,8 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { AdminLeaderboardToggle } from "@/components/admin-leaderboard-toggle";
-import { AdminUserActions } from "@/components/admin-user-actions";
+import { AdminLeaderboardToggle } from "@/components/admin/admin-leaderboard-toggle";
+import { AdminUserActions } from "@/components/admin/admin-user-actions";
 import { ClientDate } from "@/components/client-date";
 import { UserHandle } from "@/components/user-handle";
 import { Badge, Button, Input } from "@/components/ui";
@@ -89,12 +89,12 @@ function SortHeader({
         <span className="shrink-0 text-muted-foreground group-hover:text-foreground">
           {isActive ? (
             sort.order === "asc" ? (
-              <ArrowUp size={14} className="text-foreground" aria-hidden="true" />
+              <ArrowUp className="size-3.5 text-foreground" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-foreground" aria-hidden="true" />
+              <ArrowDown className="size-3.5 text-foreground" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="opacity-40 group-hover:opacity-100" aria-hidden="true" />
+            <ArrowUpDown className="size-3.5 opacity-40 group-hover:opacity-100" aria-hidden="true" />
           )}
         </span>
       </button>
@@ -266,9 +266,8 @@ export function AdminLearnersTable({
             Search name, username or email
           </label>
           <Search
-            size={18}
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+            className="size-5 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             id={searchId}
@@ -287,7 +286,7 @@ export function AdminLearnersTable({
               title="Clear search"
               aria-label="Clear search"
             >
-              <X size={16} />
+              <X className="size-4" />
             </button>
           ) : null}
         </div>

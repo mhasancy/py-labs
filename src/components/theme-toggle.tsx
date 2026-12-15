@@ -47,7 +47,7 @@ export function ThemeToggle({ initialTheme = "dark" }: ThemeToggleProps) {
         }
         data-testid="button-theme"
       >
-        {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
       </Button>
     </NavTooltip>
   );

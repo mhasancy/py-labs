@@ -1,6 +1,6 @@
 {
   "id": "project-bank-account",
-  "title": "Project: OOP Bank Account System",
+  "title": "Project: OOP bank account system",
   "summary": "Model a small bank with classes: accounts that keep a transaction history, a family of exceptions for refused operations, savings and current accounts with their own rules, and safe transfers.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "practical-projects",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Project: Bank Accounts with Inheritance and Custom Exceptions",
+    "title": "Project: bank accounts with inheritance and custom exceptions",
     "prerequisites": [
       "inheritance",
       "init-self-attributes",

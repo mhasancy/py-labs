@@ -1,6 +1,6 @@
 {
   "id": "first-program",
-  "title": "Your First Python Program",
+  "title": "Your first Python program",
   "summary": "Write your first real programs: shape print() output with sep, end and escape sequences, and follow Python's rules for lines, indentation and comments.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "basics",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Your First Python Program: Hello World and Beyond",
+    "title": "Your first Python program: Hello World and beyond",
     "prerequisites": [
       "what-is-python"
     ],

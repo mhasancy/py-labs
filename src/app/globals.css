@@ -203,6 +203,8 @@
      changes, `ease-settle` for things arriving and drawing. */
   --ease-crisp: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Things leaving: a menu or dialog closing. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 /*
@@ -220,6 +222,23 @@
   --motion-enter: 900ms;
   --motion-rise: 0.75rem;
   --motion-press-scale: 0.96;
+}
+/*
+ * Layers (docs/DESIGN_SYSTEM.md, Layers). Everything that sits above the page
+ * takes its z-index from here, written `z-(--layer-overlay)` in a class.
+ * Small numbers inside one component's own stacking context stay local.
+ */
+:root {
+  --layer-raised: 10; /* above its own section: a card's sticky footer, the editor's focus ring */
+  --layer-sticky: 30; /* sticky page parts: the lesson jump list, the section bar */
+  --layer-dock: 40; /* fixed docks: the tool dock, the admin sidebar */
+  --layer-tabs: 45; /* the bottom tabs on a phone */
+  --layer-overlay: 50; /* header, menus, popovers, dialogs, drawers, toasts */
+  --layer-line: 51; /* the reading line over the header */
+  --layer-tooltip: 60;
+  --layer-fullscreen: 100; /* the playground in full screen */
+  --layer-skip: 110; /* skip links while focused */
+  --layer-progress: 120; /* the page-load bar */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -577,12 +596,6 @@ html[data-motion="off"] *::after {
 }
 
 @layer components {
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-  }
   .prose-lesson {
     max-width: 100%;
     width: 100%;
@@ -731,19 +744,19 @@ html[data-motion="off"] *::after {
 }
 
 [data-slot="dialog-overlay"][data-state="open"] {
-  animation: dialog-overlay-in 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dialog-overlay-in var(--motion-base) var(--ease-settle) forwards;
 }
 
 [data-slot="dialog-overlay"][data-state="closed"] {
-  animation: dialog-overlay-out 250ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: dialog-overlay-out var(--motion-quick) var(--ease-exit) forwards;
 }
 
 [data-slot="dialog-content"][data-state="open"] {
-  animation: dialog-content-in 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dialog-content-in var(--motion-base) var(--ease-settle) forwards;
 }
 
 [data-slot="dialog-content"][data-state="closed"] {
-  animation: dialog-content-out 250ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: dialog-content-out var(--motion-quick) var(--ease-exit) forwards;
 }
 
 /* ---- Dropdown Menu Animations (Smooth Open & Reverse Close) ------------ */
@@ -773,13 +786,13 @@ html[data-motion="off"] *::after {
 [data-slot="dropdown-menu-content"][data-state="open"],
 [data-slot="dropdown-menu-sub-content"][data-state="open"],
 [data-slot="popover-content"][data-state="open"] {
-  animation: dropdown-menu-in 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dropdown-menu-in var(--motion-base) var(--ease-settle) forwards;
 }
 
 [data-slot="dropdown-menu-content"][data-state="closed"],
 [data-slot="dropdown-menu-sub-content"][data-state="closed"],
 [data-slot="popover-content"][data-state="closed"] {
-  animation: dropdown-menu-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: dropdown-menu-out var(--motion-quick) var(--ease-exit) forwards;
 }
 
 /* ---- Flashcard surface & face transition ------------------------------- */
@@ -801,7 +814,7 @@ html[data-motion="off"] *::after {
 
 /* Re-mounting on flip replays this, so the face arrives like a card turning. */
 .flashcard-face-in {
-  animation: flashcard-face-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: flashcard-face-in var(--motion-base) var(--ease-settle) both;
   transform-origin: 50% 50%;
 }
 
@@ -912,7 +925,7 @@ html[data-motion="off"] .nav-scroll-hide[data-nav-hidden="true"] {
 /* ---- Heatmap cell pop -------------------------------------------------- */
 
 .heatmap-pop {
-  animation: heatmap-cell-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: heatmap-cell-pop var(--motion-base) var(--ease-settle) both;
 }
 
 /* ---- Quiz prompt code & whitespace visibility -------------------------- */
@@ -1484,7 +1497,7 @@ main:has(.page-center) > .page-enter {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: var(--layer-raised);
   border: 2px solid var(--primary);
   border-radius: inherit;
   pointer-events: none;

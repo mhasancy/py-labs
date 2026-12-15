@@ -88,9 +88,9 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           {done ? (
-            <CircleCheck size={22} className="mt-0.5 shrink-0 text-success-text" aria-hidden="true" />
+            <CircleCheck className="size-6 mt-0.5 shrink-0 text-success-text" aria-hidden="true" />
           ) : (
-            <Circle size={22} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Circle className="size-6 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
           )}
           <div>
             <h3 className="text-subtitle text-foreground">{done ? "Lesson complete" : "Finished this lesson?"}</h3>
@@ -110,7 +110,7 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
         </div>
         {done ? null : signedIn ? (
           <Button type="button" onClick={markComplete} disabled={saving} data-testid="button-complete">
-            <CircleCheck size={16} aria-hidden="true" />
+            <CircleCheck aria-hidden="true" className="size-4" />
             {saving ? "Saving…" : `Mark complete (+${lessonXp} XP)`}
           </Button>
         ) : (

@@ -1,6 +1,6 @@
 {
   "id": "binary-search",
-  "title": "Binary Search",
+  "title": "Binary search",
   "summary": "Find an item in a sorted list by looking at the middle and halving, in about log n steps.",
   "minutes": 10,
   "exercise": {
@@ -19,7 +19,7 @@
   "module": "data-structures-algorithms",
   "readingTime": 10,
   "enriched_content": {
-    "title": "Binary Search: Finding an Item in a Sorted List by Halving",
+    "title": "Binary search: finding an item in a sorted list by halving",
     "prerequisites": [
       "big-o-plain-words",
       "lists",

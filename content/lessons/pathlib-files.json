@@ -1,6 +1,6 @@
 {
   "id": "pathlib-files",
-  "title": "Paths and Folders with pathlib",
+  "title": "Paths and folders with pathlib",
   "summary": "Work with files and folders through Path objects: build paths with /, read their parts, check what exists, create folders, list and search them, and read or write a file in one call.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "files-data",
   "readingTime": 8,
   "enriched_content": {
-    "title": "pathlib: Path Objects, Parts, Folders, Listing and Quick File Access",
+    "title": "pathlib: path objects, parts, folders, listing and quick file access",
     "prerequisites": [
       "file-handling",
       "modules-packages",

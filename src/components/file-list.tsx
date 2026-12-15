@@ -152,8 +152,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                   <td className="py-3 pr-panel max-sm:w-full max-sm:pb-0">
                     <div className="flex items-start gap-2 sm:min-w-50">
                       <Icon
-                        size={17}
-                        className="mt-0.5 shrink-0 text-primary-text"
+                        className="size-4 mt-0.5 shrink-0 text-primary-text"
                         aria-hidden
                       />
                       <div className="min-w-0 flex-1">
@@ -240,7 +239,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                                   aria-label={`Stop sharing with ${label}`}
                                   data-testid={`button-revoke-share-${file.id}-${share.shareKey}`}
                                 >
-                                  <X size={14} aria-hidden="true" />
+                                  <X aria-hidden="true" className="size-3.5" />
                                 </button>
                               </NavTooltip>
                             </li>
@@ -261,7 +260,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                           className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                           data-testid={`link-download-${file.id}`}
                         >
-                          <Download size={18} />
+                          <Download className="size-5" />
                         </a>
                       </NavTooltip>
                       {isPythonOrCode ? (
@@ -272,7 +271,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                             className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-primary-text transition-colors hover:bg-primary-subtle"
                             data-testid={`link-playground-${file.id}`}
                           >
-                            <Play size={18} />
+                            <Play className="size-5" />
                           </Link>
                         </NavTooltip>
                       ) : (
@@ -291,7 +290,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                           className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
                           data-testid={`button-share-${file.id}`}
                         >
-                          <Share2 size={18} />
+                          <Share2 className="size-5" />
                         </button>
                       </NavTooltip>
                       <NavTooltip label="Rename file" side="top">
@@ -303,7 +302,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                           className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
                           data-testid={`button-rename-${file.id}`}
                         >
-                          <Pencil size={18} />
+                          <Pencil className="size-5" />
                         </button>
                       </NavTooltip>
                       <NavTooltip label="Delete file" side="top">
@@ -315,7 +314,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                           className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-danger-text transition-colors hover:bg-danger-subtle hover:text-danger-text cursor-pointer"
                           data-testid={`button-delete-${file.id}`}
                         >
-                          <Trash2 size={18} />
+                          <Trash2 className="size-5" />
                         </button>
                       </NavTooltip>
                     </div>

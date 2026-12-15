@@ -23,6 +23,34 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-16: Design system audit and visual review fixes
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/design-review-fixes` from `main`, nothing committed.
+- **Goal:** The owner ran `/design:design-system` and asked to check the whole project and suggest improvements. Then `/frontend-design` asked to check the designs for improvements and fixes. Then "go for all": the audit's eight priority actions and the six suggested page fixes.
+- **Task list:**
+  - [x] Read the design system docs and the token files
+  - [x] Inventory the kit, the primitives, the page blocks and their users
+  - [x] Scan `src/**/*.tsx` for values outside the tokens
+  - [x] Check naming, duplicates and docs coverage
+  - [x] Write the audit with ranked suggestions
+  - [x] Add this entry
+  - [x] Look at the running pages in both themes, desktop and phone
+  - [x] Fix the clear faults: Pointer used as bullets, repeated title on the quiz sign-in card, exclamation marks in four status messages, `bg-accent` in two files, four off-token timings
+  - [x] Record fixed and suggested items in the audit
+  - [x] Kit: `Spinner`, `Button pending`, `Callout`, `Textarea`, `Field error`, one field skin, `Progress label` required
+  - [x] Spinners, message boxes and textareas moved onto the kit
+  - [x] Icon size scale by codemod (about 300 props and pairs, about 70 files) and a rule in `tests/ui-rules.test.ts`
+  - [x] Named z-index layers (`--layer-*`), CSS animations on motion tokens, `--ease-exit`; motion and layer rules
+  - [x] Cleanups: shadcn alias rule in `tests/theme-tokens.test.ts`, code labels on `text-syn-builtin`, `Window` and `.card` deleted, one `ConfirmModal`, skeletons on `frame`, uploader corner
+  - [x] Page fixes: phone crumbs show the parent only, Lab task list folds to one line on a phone, exam checks read "0 of 4" or "4 lessons", uniform lesson minutes said once per module, full-width phone buttons on a course page, 148 lesson titles in sentence case with "and"
+  - [x] `admin-*` components moved to `src/components/admin/`
+  - [x] DESIGN_SYSTEM.md brought up to date
+- **Files changed:** `docs/DESIGN_SYSTEM_AUDIT_2026-12-16.md` (new), `docs/AGENT_LOG.md`, `src/components/lesson/lesson-header.tsx`, `src/components/quiz-runner.tsx`, `src/components/feedback-panel.tsx`, `src/components/lesson/activities/play.tsx`, `src/components/lesson/jump-nav.tsx`, `src/components/lesson/interactive.tsx`, `src/components/security-questions-form.tsx`, `src/components/font-size-panel.tsx`, `src/components/back-to-top.tsx`, `src/components/ui-select.tsx`, `src/components/navigation-progress.tsx`. Home, the shell and DESIGN_SYSTEM.md were left alone in that pass. The "go for all" pass changed: `src/components/ui.tsx`, `confirm-modal.tsx`, about 70 component and page files (icon classes, spinners, callouts, textareas), `src/components/admin/*` (moved, `admin-confirm-modal.tsx` deleted), `src/app/globals.css`, `flow.css`, `trace.css`, `lab/lesson-lab.tsx`, `run-it/exam-brief.tsx`, `run-it/page-hero.tsx`, `run-it/index.ts`, `courses/[course]/page.tsx`, the two exam pages, three `loading.tsx` skeletons, `content/lessons/*.json` titles, `content/coding-practice.json`, regenerated `src/content/*`, `src/lib/lesson-seo.ts`, `tests/ui-rules.test.ts`, `tests/theme-tokens.test.ts`, `tests/lesson-seo.test.ts`, `tests/e2e/learning.spec.ts`, `tests/e2e/public.spec.ts`, `docs/DESIGN_SYSTEM.md`. The guide needed no change: no button name, page or limit changed.
+- **Rationale:** A read-only audit leaves its findings in a dated review document, as the feature visibility and competitor reviews do, so the owner can pick which suggestions become tasks. DESIGN_SYSTEM.md was left as it is: its drift is listed as suggestion 1 rather than fixed without the owner.
+- **Risks:** Counts come from regular-expression scans of class strings and may include a few false positives. The fixes move a few pixels (lesson outcome list, sign-in card heading, one callout) and change four status strings; no test pins them, and the scoped rule tests were not run after the change at the owner's standing request. The second pass is wide and unverified: no typecheck, lint, Vitest or browser check ran (owner rule); new rules were checked only by Node replicas of their regular expressions, and imports only by a resolution script. Dialog and menu animations now run 260ms in and 180ms out (were 320 to 340 and 200 to 250). Crumbs on phones hide all but the parent link on every page. Lesson titles changed text in lists, crumbs and headings; e2e locators were updated where they pinned the old titles.
+- **Rollback:** Revert the branch's commit, or delete `docs/DESIGN_SYSTEM_AUDIT_2026-12-16.md` and this entry for the docs alone.
+- **Evidence:** None executed; static scans only, described in the audit's "How this was measured". `pnpm content` regenerated the curriculum (83 lessons).
+
 ## 2026-12-15: UI audit fixes: toast stack, lesson load shift, code block labels, audit paths, chart colours
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/ui-audit-fixes` from `main`.

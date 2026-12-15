@@ -1,6 +1,6 @@
 {
   "id": "lambda-builtins",
-  "title": "Lambda Functions and Higher-Order Builtins",
+  "title": "Lambda functions and higher-order builtins",
   "summary": "Pass functions as values: write small lambdas and use them with sorted, min, max, map and filter, then pair data with zip and test it with any and all.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functional-tools",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Lambda Functions: Functions as Values, key=, map, filter and zip",
+    "title": "Lambda functions: functions as values, key=, map, filter and zip",
     "prerequisites": [
       "functions",
       "function-arguments",

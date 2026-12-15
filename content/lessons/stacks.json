@@ -19,7 +19,7 @@
   "module": "data-structures-algorithms",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Stacks: Last In, First Out, from Lists to a Stack Class",
+    "title": "Stacks: last in, first out, from lists to a Stack class",
     "prerequisites": [
       "big-o-plain-words",
       "lists",

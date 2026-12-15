@@ -222,7 +222,7 @@ export default async function AccountPage({
 
             {noRecoveryYet ? null : (
               <p className="flex items-center gap-2 text-base font-semibold text-success-text">
-                <ShieldCheck size={18} className="shrink-0" aria-hidden="true" />
+                <ShieldCheck className="size-5 shrink-0" aria-hidden="true" />
                 Your ID is protected with {recoveryMethodsCount} recovery {recoveryMethodsCount === 1 ? "method" : "methods"}.
               </p>
             )}
@@ -316,7 +316,7 @@ export default async function AccountPage({
             <div className="flex flex-wrap items-baseline justify-between gap-x-block border-t border-border-subtle py-3">
               <dt className="text-muted-foreground">Password</dt>
               <dd className="flex items-center gap-1.5 font-semibold">
-                {passwordEnabled ? <Check size={16} className="text-success-text" aria-hidden="true" /> : null}
+                {passwordEnabled ? <Check className="size-4 text-success-text" aria-hidden="true" /> : null}
                 {passwordEnabled ? "Set" : "Not configured"}
               </dd>
             </div>
@@ -399,7 +399,7 @@ function RecoveryMethod({
               className="flex items-center gap-1 rounded-sm border border-success-border bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-text"
               data-testid={doneTestId}
             >
-              <Check size={12} aria-hidden="true" /> {doneLabel}
+              <Check aria-hidden="true" className="size-3" /> {doneLabel}
             </span>
           ) : (
             <span className="text-sm text-muted-foreground">{todoLabel}</span>

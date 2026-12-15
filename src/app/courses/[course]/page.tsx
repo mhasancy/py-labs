@@ -128,7 +128,8 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
               {course.badge} level. {summary.modules.length} modules, {summary.lessons} lessons and {questions} quiz
               questions, about {formatStudyTime(summary.minutes)} of study. Each module has a Lab, a cheat sheet and an exam.
             </p>
-            <div className="mt-block flex flex-wrap gap-2">
+            {/* A column of full-width buttons on a phone, so two of different lengths line up. */}
+            <div className="mt-block flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               {allLessonsDone && finalHref ? (
                 // Nothing is left to read: the final is the next line, and the lessons stay below.
                 <ButtonLink href={finalHref} size="lg" variant="inverse" data-testid="button-course-next">
@@ -212,6 +213,10 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
             const done = courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length;
             const complete = done === courseModule.lessons.length && done > 0;
             const minutes = courseModule.lessons.reduce((total, lesson) => total + lesson.minutes, 0);
+            // One time for every lesson is said once, on the module line, not down a column of rows.
+            const eachMinutes = courseModule.lessons.every((lesson) => lesson.minutes === courseModule.lessons[0]?.minutes)
+              ? courseModule.lessons[0]?.minutes
+              : undefined;
             const moduleQuestions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
             const sheet = getCheatSheet(courseModule.id);
             return (
@@ -234,8 +239,10 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
                     <p className="max-w-md text-base text-muted-foreground">{courseModule.blurb}</p>
                     <p className="text-sm text-muted-foreground">
                       {user ? `${done}/${courseModule.lessons.length} complete, ` : ""}
-                      {minutes} min, {moduleQuestions} questions
-                      {complete ? <Check size={15} className="ml-1.5 inline text-success-text" aria-label="Module complete" /> : null}
+                      {eachMinutes === undefined
+                        ? `${minutes} min, ${moduleQuestions} questions`
+                        : `${courseModule.lessons.length} lessons of ${eachMinutes} min, ${moduleQuestions} questions`}
+                      {complete ? <Check className="size-3.5 ml-1.5 inline text-success-text" aria-label="Module complete" /> : null}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <ButtonLink href={moduleLabHref(course.id, courseModule.id)} variant="outline" size="sm">
@@ -272,8 +279,10 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
                           data-testid={`link-lesson-${lesson.id}`}
                         >
                           <span className="min-w-0 flex-1 text-item">{lesson.title}</span>
-                          {lessonDone ? <Check size={17} className="shrink-0 text-success-text" aria-label="Completed" /> : null}
-                          <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{lesson.minutes} min</span>
+                          {lessonDone ? <Check className="size-4 shrink-0 text-success-text" aria-label="Completed" /> : null}
+                          {eachMinutes === undefined ? (
+                            <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{lesson.minutes} min</span>
+                          ) : null}
                         </Link>
                       </li>
                     );

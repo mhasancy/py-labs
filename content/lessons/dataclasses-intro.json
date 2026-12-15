@@ -19,7 +19,7 @@
   "module": "testing-tidy-code",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Dataclasses: Classes That Write Their Own Boilerplate",
+    "title": "Dataclasses: classes that write their own boilerplate",
     "prerequisites": [
       "oop-classes",
       "init-self-attributes",

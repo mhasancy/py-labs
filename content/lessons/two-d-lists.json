@@ -1,6 +1,6 @@
 {
   "id": "two-d-lists",
-  "title": "2D Lists",
+  "title": "2D lists",
   "summary": "Store a table as a list of lists, reach a cell with grid[row][col], visit every cell with nested loops, total rows and columns, search a grid and avoid the shared-row trap.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "exam-skills",
   "readingTime": 8,
   "enriched_content": {
-    "title": "2D Lists: Tables, grid[row][col], Nested Loops, Row and Column Totals",
+    "title": "2D lists: tables, grid[row][col], nested loops, row and column totals",
     "prerequisites": [
       "standard-algorithms",
       "lists",

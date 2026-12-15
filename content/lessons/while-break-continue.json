@@ -1,6 +1,6 @@
 {
   "id": "while-break-continue",
-  "title": "Indefinite Loops & Loop Control",
+  "title": "Indefinite loops and loop control",
   "summary": "Repeat until something changes with while loops, avoid infinite loops, leave a loop early with break, skip an item with continue, and use the loop else clause.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "flow",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Indefinite Loops: while, break, continue & Loop Control",
+    "title": "Indefinite loops: while, break, continue and loop control",
     "prerequisites": [
       "for-loop"
     ],

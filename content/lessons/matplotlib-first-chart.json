@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Your First Chart: Bars, Lines, Titles and Labels with Matplotlib",
+    "title": "Your first chart: bars, lines, titles and labels with Matplotlib",
     "prerequisites": [
       "lists",
       "for-loop",

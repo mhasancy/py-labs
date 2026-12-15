@@ -1,6 +1,6 @@
 {
   "id": "encapsulation-property",
-  "title": "Encapsulation and Properties",
+  "title": "Encapsulation and properties",
   "summary": "Protect an object's data the Python way: underscore conventions, name mangling, and @property for computed, validated and read-only attributes that callers still use like plain attributes.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "classes-in-depth",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Encapsulation: _private Names, Name Mangling, @property, Setters and Read-only Attributes",
+    "title": "Encapsulation: _private names, name mangling, @property, setters and read-only attributes",
     "prerequisites": [
       "oop-classes",
       "init-self-attributes",

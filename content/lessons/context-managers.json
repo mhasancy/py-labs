@@ -1,6 +1,6 @@
 {
   "id": "context-managers",
-  "title": "Context Managers and the with Statement",
+  "title": "Context managers and the with statement",
   "summary": "Guarantee clean-up with the with statement: how __enter__ and __exit__ work, what happens on an error, writing managers as classes or with contextlib.contextmanager, and the ready-made ones in contextlib.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functions-resources",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Context Managers: with, __enter__ and __exit__, Errors, contextmanager and suppress",
+    "title": "Context managers: with, __enter__ and __exit__, errors, contextmanager and suppress",
     "prerequisites": [
       "file-handling",
       "try-except-blocks",

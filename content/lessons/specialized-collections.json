@@ -1,6 +1,6 @@
 {
   "id": "specialized-collections",
-  "title": "Collections Module Tools",
+  "title": "Collections module tools",
   "summary": "Use the collections module's ready-made tools: Counter for counting, defaultdict for grouping without KeyError, deque for fast queues, and namedtuple for readable records.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "dictionaries-sets",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Specialized Collections: Counter, defaultdict, OrderedDict",
+    "title": "Specialized collections: Counter, defaultdict, OrderedDict",
     "prerequisites": [
       "dictionaries",
       "dict-methods"

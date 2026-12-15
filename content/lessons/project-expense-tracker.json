@@ -1,6 +1,6 @@
 {
   "id": "project-expense-tracker",
-  "title": "Project: Personal Expense Tracker",
+  "title": "Project: personal expense tracker",
   "summary": "Build an expense tracker class that validates each entry, totals spending by category and month, and saves its records to a CSV file so they survive between runs.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "practical-projects",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Project: An Expense Tracker with Classes, Dates and CSV",
+    "title": "Project: an expense tracker with classes, dates and CSV",
     "prerequisites": [
       "init-self-attributes",
       "csv-processing",

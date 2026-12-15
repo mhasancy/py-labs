@@ -19,7 +19,7 @@
   "module": "testing-tidy-code",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Tests with unittest: Test Classes, Assert Methods and setUp",
+    "title": "Tests with unittest: test classes, assert methods and setUp",
     "prerequisites": [
       "assert-tests",
       "oop-classes",

@@ -1,6 +1,6 @@
 {
   "id": "init-self-attributes",
-  "title": "Constructors, self and Attributes",
+  "title": "Constructors, self and attributes",
   "summary": "Set objects up properly: give __init__ defaults and validation, tell instance attributes from class attributes, avoid the shared-list trap, and make objects print nicely with __str__ and __repr__.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "oop",
   "readingTime": 8,
   "enriched_content": {
-    "title": "__init__ in Depth: Defaults, Validation, Class Attributes, __str__ and __repr__",
+    "title": "__init__ in depth: defaults, validation, class attributes, __str__ and __repr__",
     "prerequisites": [
       "oop-classes",
       "function-arguments",

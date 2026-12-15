@@ -1,6 +1,6 @@
 {
   "id": "pseudocode-to-python",
-  "title": "From Pseudocode to Python",
+  "title": "From pseudocode to Python",
   "summary": "Read exam-style pseudocode and turn it into Python, and back again: assignment, INPUT and OUTPUT, IF and CASE, FOR, WHILE and REPEAT loops, arrays from 1, procedures, functions, DIV and MOD.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "exam-skills",
   "readingTime": 8,
   "enriched_content": {
-    "title": "From Pseudocode to Python: Assignment, Selection, Loops, Arrays, Procedures and Functions",
+    "title": "From pseudocode to Python: assignment, selection, loops, arrays, procedures and functions",
     "prerequisites": [
       "standard-algorithms",
       "two-d-lists",

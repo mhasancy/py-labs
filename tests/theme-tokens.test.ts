@@ -51,6 +51,13 @@ describe("token-only theme", () => {
     expect(hits(faded)).toEqual([]);
   });
 
+  it("keeps the shadcn alias names inside the primitives", () => {
+    // secondary, accent, destructive, ring, sidebar and chart exist for src/components/ui/; app code names the family.
+    const alias = new RegExp(`${VARIANTS}${UTIL}-(?:secondary|accent|destructive|ring|sidebar|chart)(?:-[\\w-]+)?(?![\\w-])`, "g");
+    const primitives = new Set(files.filter(file => file.name.startsWith("components/ui/")).map(file => file.name));
+    expect(hits(alias, primitives)).toEqual([]);
+  });
+
   it("uses no dark: colour utilities", () => {
     const dark = new RegExp(`(?<![\\w-])(?:[\\w\\[\\]&>*=.\\-]+:)*dark:(?:[\\w\\[\\]&>*=.\\-]+:)*${UTIL}-(?:${TOKEN})(?![\\w-])`, "g");
     expect(hits(dark)).toEqual([]);

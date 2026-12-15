@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, Callout, Textarea } from "@/components/ui";
 import { adminSendMessage } from "@/app/actions/admin";
 import { MESSAGE_MAX_LENGTH } from "@/lib/message-validation";
 
@@ -76,34 +76,27 @@ export function AdminMessageForm() {
           <label htmlFor="admin-message-body" className="text-sm font-medium">
             Message
           </label>
-          <textarea
+          <Textarea
             id="admin-message-body"
             name="body"
             rows={6}
             required
             maxLength={MESSAGE_MAX_LENGTH}
             placeholder="New labs are out for every module. Open Labs to try them."
-            className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
           />
           <p className="text-sm text-muted-foreground">Plain text, up to 2,000 characters. Each learner sees it once, on their next page.</p>
         </div>
 
         {error ? (
-          <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text">
-            <AlertCircle size={14} aria-hidden="true" />
-            <span>{error}</span>
-          </div>
+          <Callout role="alert" tone="danger" icon={AlertCircle}>{error}</Callout>
         ) : null}
 
         {sent ? (
-          <div role="status" className="flex items-center gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text">
-            <CheckCircle2 size={14} aria-hidden="true" />
-            <span>{sent}</span>
-          </div>
+          <Callout role="status" tone="success" icon={CheckCircle2}>{sent}</Callout>
         ) : null}
 
         <Button type="submit" disabled={isPending} data-testid="btn-admin-send-message">
-          <Send size={14} aria-hidden="true" />
+          <Send aria-hidden="true" className="size-3.5" />
           {isPending ? "Sending" : "Send message"}
         </Button>
       </form>

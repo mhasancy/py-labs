@@ -37,7 +37,7 @@ export function PasswordInput({
         className="tap absolute top-1/2 right-0 flex size-9 sm:right-1 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
         data-testid={testId ? `${testId}-toggle` : undefined}
       >
-        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
   );

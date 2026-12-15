@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { changePassword } from "@/app/actions/auth";
-import { Button, Field } from "@/components/ui";
+import { Button, Field, Callout } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { PasswordChecklist } from "@/components/password-rules";
 import type { ActionResult } from "@/lib/scoring";
@@ -45,7 +45,7 @@ export function ForcePasswordChangeForm() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/70 p-4"
+      className="fixed inset-0 z-(--layer-overlay) flex items-center justify-center bg-scrim/70 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="password-upgrade-title"
@@ -62,13 +62,9 @@ export function ForcePasswordChangeForm() {
         </div>
 
         {state.ok ? (
-          <div role="status" className="flex items-center gap-3 rounded-md border border-success-border bg-success-subtle p-4 text-success-text">
-            <CheckCircle2 size={20} className="shrink-0" />
-            <div>
-              <p className="text-base font-semibold">Password upgraded.</p>
-              <p className="text-base">Taking you back to what you were doing.</p>
-            </div>
-          </div>
+          <Callout role="status" tone="success" icon={CheckCircle2} title="Password upgraded.">
+            Taking you back to what you were doing.
+          </Callout>
         ) : (
           <form action={formAction} className="space-y-4">
             <Field label="Current password">

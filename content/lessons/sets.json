@@ -1,6 +1,6 @@
 {
   "id": "sets",
-  "title": "Set Creation & Deduplication",
+  "title": "Set creation and deduplication",
   "summary": "Keep only unique values with sets: remove duplicates, test membership quickly, combine groups with union, intersection and difference, and see how sets and dictionary keys relate.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "dictionaries-sets",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Sets: Unordered Collections and Uniqueness",
+    "title": "Sets: unordered collections and uniqueness",
     "prerequisites": [
       "dictionaries"
     ],

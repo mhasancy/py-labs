@@ -1,6 +1,6 @@
 {
   "id": "input-output",
-  "title": "Interactive Input & Output",
+  "title": "Interactive input and output",
   "summary": "Read what a user types with input(), convert it before doing maths, and format results neatly with f-strings, decimal places, thousands separators and aligned columns.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "flow",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Input & Output (I/O): print(), input(), and File I/O Basics",
+    "title": "Input and output (I/O): print(), input(), and file I/O basics",
     "prerequisites": [
       "operator-precedence"
     ],

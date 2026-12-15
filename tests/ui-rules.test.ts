@@ -174,6 +174,42 @@ describe("type and space", () => {
     expect(offenders(name => /^rounded(?:-[trblse]{1,2})?(?:-(?:xl|2xl|3xl|4xl)|-\[.*\])?$/.test(name) && !/^rounded-[trblse]{1,2}$/.test(name), ["components/lab/lab-hub.tsx rounded-[1px]"])).toEqual([]);
     expect(offenders(name => /^shadow-(?!card$|none$|xs$)[a-z0-9]+$/.test(name))).toEqual([]);
   });
+  it("sizes icons from the scale, so they grow with the reader's text size", () => {
+    // A lucide icon, or one held in a variable named Icon, takes size-3, -3.5, -4, -5 or -6: never a pixel prop.
+    const pixelIcons = pages.flatMap(file => {
+      const names = [...file.text.matchAll(/import \{([^}]*)\} from "lucide-react"/g)]
+        .flatMap(match => match[1].split(",").map(name => name.trim().split(" as ").pop() ?? ""))
+        .filter(name => /^[A-Z]\w*$/.test(name));
+      const tag = new RegExp(`<(?:${[...names, "Icon"].join("|")})\\b[^<>]*?\\bsize=\\{`, "g");
+      return [...file.text.matchAll(tag)].map(match => `${file.name} ${match[0].slice(0, 60)}`);
+    });
+    expect(pixelIcons).toEqual([]);
+    // A square is one class, size-N, never an h-N w-N pair.
+    const pairs = pages.flatMap(file => [...file.text.matchAll(/["`]([^"`\n]*)["`]/g)].flatMap(match => {
+      const names = match[1].split(/[\s${}]+/);
+      return names.filter(name => /^w-\d+(?:\.5)?$/.test(name) && names.includes(`h-${name.slice(2)}`)).map(name => `${file.name} ${name}`);
+    }));
+    expect(pairs).toEqual([]);
+  });
+  it("times motion with the motion tokens, so pausing motion stops all of it", () => {
+    // A duration is duration-(--motion-*) or duration-0; easing is ease-crisp, ease-settle or ease-exit.
+    const classes = code.flatMap(file => [...file.text.matchAll(/(?<![-\w])(?:[\w-]+:)*(?:duration-(?!\(--motion-[a-z]+\)|0(?![\w.]))[\w[\]().-]+|ease-(?:in|out|in-out|linear)(?![\w-])|transition-all(?![\w-]))/g)].map(match => `${file.name} ${match[0]}`));
+    expect(classes).toEqual([]);
+    // Style sheet transitions read the tokens too. The header's hide-on-scroll slide belongs to Home's shell (owner).
+    const header = ["app/globals.css transform 260ms cubic-bezier(0.22, 1, 0.36, 1)", "app/globals.css transform 380ms cubic-bezier(0.4, 0, 0.2, 1)"];
+    const sheets = styles.flatMap(file => [...file.text.matchAll(/(?<![-\w])transition(?:-duration)?:\s*([^;]+);/g)]
+      .filter(match => /(?<![-\w.])\d*\.?\d+m?s\b/.test(match[1].replace(/var\([^)]*\)/g, "")))
+      .map(match => `${file.name} ${match[1].trim()}`))
+      .filter(found => !header.includes(found));
+    expect(sheets).toEqual([]);
+  });
+  it("stacks what sits above the page on the named layers", () => {
+    // z-(--layer-*) in a class; a small z-index inside one component's own stacking context stays local.
+    expect(code.flatMap(file => [...file.text.matchAll(/(?<![-\w])(?:[\w-]+:)*-?z-(?:\[[^\]]*\]|[1-9]\d*)(?![\w-])/g)].map(match => `${file.name} ${match[0]}`))).toEqual([]);
+    expect(find(code, /\bzIndex\s*:/)).toEqual([]);
+    const sheets = styles.flatMap(file => [...file.text.matchAll(/(?<![-\w])z-index:\s*(-?\d+)\s*;/g)].filter(match => Math.abs(Number(match[1])) >= 10).map(match => `${file.name} ${match[1]}`));
+    expect(sheets).toEqual([]);
+  });
   it("switches Tailwind's own sizes off, so one off the scale cannot compile", () => {
     for (const off of ["--text-*: initial", "--leading-*: initial", "--tracking-*: initial"]) expect(system).toContain(off);
     const elsewhere = styles.filter(file => file.name !== "app/system.css");

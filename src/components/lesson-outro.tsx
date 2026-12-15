@@ -8,7 +8,17 @@
  */
 import type { ReactNode } from "react";
 import Link from "@/components/link";
-import { BookOpen, CircleCheck, ExternalLink, FlaskConical, Hammer, Layers, ListChecks, ScrollText, SquareTerminal } from "lucide-react";
+import {
+  BookOpen,
+  CircleCheck,
+  ExternalLink,
+  FlaskConical,
+  Hammer,
+  Layers,
+  ListChecks,
+  ScrollText,
+  SquareTerminal,
+} from "lucide-react";
 import type { LessonExtras, LessonReference } from "@/content";
 import { Pointer } from "@/components/run-it/section-head";
 import { ButtonLink } from "@/components/ui";
@@ -33,7 +43,7 @@ function QuizCompletesLesson({ quizHref }: { quizHref: string }) {
           </p>
         </div>
         <ButtonLink href={quizHref}>
-          <CircleCheck size={16} aria-hidden="true" />
+          <CircleCheck aria-hidden="true" className="size-4" />
           Complete with the quiz
         </ButtonLink>
       </div>
@@ -181,7 +191,7 @@ export function LessonOutro({
           {EXPLORE.map(({ href, icon: Icon, title, text }) => (
             <li key={href} className="border-t border-border-subtle">
               <Link href={href} className="row-link flex h-full items-start gap-4 py-4 hover:bg-muted">
-                <Icon size={17} className="mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Icon className="size-4 mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>
                   <span className="block text-base font-semibold text-link">{title}</span>
                   <span className="block text-base text-muted-foreground">{text}</span>
@@ -202,7 +212,7 @@ export function LessonOutro({
             {references.map((reference) => (
               <li key={reference.url} className="border-t border-border-subtle">
                 <Link href={reference.url} className="row-link block h-full py-4 hover:bg-muted">
-                  <span className="font-mono text-base font-semibold text-primary-text">{reference.label}</span>
+                  <span className="font-mono text-base text-syn-builtin">{reference.label}</span>
                   {reference.note ? (
                     <span className="block text-base text-muted-foreground">{reference.note}</span>
                   ) : null}
@@ -214,7 +224,7 @@ export function LessonOutro({
                 <a href={doc.url} target="_blank" rel="noopener noreferrer" className="block h-full py-4 hover:bg-muted">
                   <span className="flex items-start justify-between gap-2 text-base font-semibold text-primary-text">
                     <span className="text-link">{doc.label}</span>
-                    <ExternalLink size={15} className="mt-1 shrink-0" aria-hidden="true" />
+                    <ExternalLink className="size-3.5 mt-1 shrink-0" aria-hidden="true" />
                   </span>
                   <span className="block text-base text-muted-foreground">Official Python documentation</span>
                 </a>

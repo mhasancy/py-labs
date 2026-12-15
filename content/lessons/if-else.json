@@ -1,6 +1,6 @@
 {
   "id": "if-else",
-  "title": "Conditional Branching (if / elif / else)",
+  "title": "Conditional branching (if / elif / else)",
   "summary": "Let a program make decisions with if, elif and else, combine conditions, use truthy and falsy values, and keep branching code readable.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "flow",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Conditional Statements: if, elif, else - Making Decisions in Code",
+    "title": "Conditional statements: if, elif, else - making decisions in code",
     "prerequisites": [
       "input-output"
     ],

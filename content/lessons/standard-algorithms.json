@@ -1,6 +1,6 @@
 {
   "id": "standard-algorithms",
-  "title": "Standard Algorithms",
+  "title": "Standard algorithms",
   "summary": "Total, count, find the minimum, maximum and average, search a list with a linear search and sort it with a bubble sort, the algorithms exams ask you to write.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "exam-skills",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Standard Algorithms: Totals, Counts, Minimum, Maximum, Average, Linear Search and Bubble Sort",
+    "title": "Standard algorithms: totals, counts, minimum, maximum, average, linear search and bubble sort",
     "prerequisites": [
       "lists",
       "for-loop",

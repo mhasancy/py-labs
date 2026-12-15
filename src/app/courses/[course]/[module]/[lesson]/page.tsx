@@ -142,7 +142,7 @@ export default async function LessonPage({ params }: { params: Params }) {
         {courseModule.lessons.length > 1 ? (
           <details className="mt-2 md:hidden" data-testid="lesson-outline-toggle">
             <summary className={`${buttonClass({ variant: "outline", size: "sm" })} cursor-pointer list-none gap-1.5`}>
-              <List size={16} aria-hidden="true" />
+              <List aria-hidden="true" className="size-4" />
               Lessons in this module
             </summary>
             <ModuleOutlineList lessons={courseModule.lessons} currentId={lesson.id} completed={completed} firstNumber={firstNumber} testIdPrefix="link-outline-top-" className="mt-2" />

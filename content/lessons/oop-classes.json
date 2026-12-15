@@ -1,6 +1,6 @@
 {
   "id": "oop-classes",
-  "title": "Classes and Objects",
+  "title": "Classes and objects",
   "summary": "Build your own types: define a class, create objects from it, give them attributes and methods, and see why bundling data with behaviour keeps programs tidy.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "oop",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Classes and Objects: class, Instances, Attributes, Methods and self",
+    "title": "Classes and objects: class, instances, attributes, methods and self",
     "prerequisites": [
       "functions",
       "dictionaries",

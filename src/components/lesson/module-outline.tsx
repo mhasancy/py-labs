@@ -46,7 +46,7 @@ export function ModuleOutlineList({
                 {item.title}
                 {done ? <span className="sr-only">, completed</span> : null}
               </span>
-              {done ? <Check size={17} className="shrink-0 text-success-text" aria-hidden="true" /> : null}
+              {done ? <Check className="size-4 shrink-0 text-success-text" aria-hidden="true" /> : null}
             </Link>
           </li>
         );

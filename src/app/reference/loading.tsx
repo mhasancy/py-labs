@@ -5,9 +5,9 @@ export default function ReferenceLoading() {
   return (
     <div className="page-stack" role="status" aria-label="Loading reference library" aria-live="polite">
       <PageHeroSkeleton />
-      <div className="grid gap-x-column gap-y-4 lg:grid-cols-[3fr_9fr]">
-        <Skeleton className="h-9 w-44" />
-        <div className="grid gap-x-column sm:grid-cols-2">
+      <div className="frame gap-y-4">
+        <Skeleton className="h-9 w-44 lg:col-span-3" />
+        <div className="grid gap-x-column sm:grid-cols-2 lg:col-span-9">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="space-y-2 border-t border-border-subtle py-4">
               <Skeleton className="h-6 w-40" />

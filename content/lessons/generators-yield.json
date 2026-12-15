@@ -1,6 +1,6 @@
 {
   "id": "generators-yield",
-  "title": "Generator Functions and yield",
+  "title": "Generator functions and yield",
   "summary": "Write generators with full function bodies: how yield pauses and resumes, keeping state between items, endless generators, yield from, and pipelines of small generator functions.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "iteration",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Generator Functions: yield, Paused State, Endless Streams, yield from and Pipelines",
+    "title": "Generator functions: yield, paused state, endless streams, yield from and pipelines",
     "prerequisites": [
       "iterators-generators",
       "generator-expressions",

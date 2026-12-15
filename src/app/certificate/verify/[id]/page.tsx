@@ -53,7 +53,7 @@ export default async function VerifyPage({ params }: Params) {
       crumbs={<Crumbs items={[{ label: "Certificates", href: "/certificates" }, { label: "Verify" }]} />}
       eyebrow={
         <span className={cn("flex items-center gap-2 text-base font-semibold", result.valid ? "text-success-text" : "text-danger-text")}>
-          <Icon size={18} aria-hidden="true" /> {status}
+          <Icon aria-hidden="true" className="size-5" /> {status}
         </span>
       }
       title={result.valid ? "Certificate verified" : "Certificate is not valid"}

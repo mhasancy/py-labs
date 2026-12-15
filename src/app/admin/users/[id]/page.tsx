@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { AdminFileActions } from "@/components/admin-file-actions";
-import { AdminUserActions } from "@/components/admin-user-actions";
-import { AdminLeaderboardToggle } from "@/components/admin-leaderboard-toggle";
+import { AdminFileActions } from "@/components/admin/admin-file-actions";
+import { AdminUserActions } from "@/components/admin/admin-user-actions";
+import { AdminLeaderboardToggle } from "@/components/admin/admin-leaderboard-toggle";
 import { UserHandle } from "@/components/user-handle";
 import { Crumbs } from "@/components/crumbs";
 import { Badge, Progress } from "@/components/ui";
 import { PageHero, SectionHead, StatStrip } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { STATS, getLesson, getModule } from "@/content";
 import { ACHIEVEMENT_BY_CODE } from "@/lib/achievements";
 import { adminLearnerProfile } from "@/db/queries/admin";

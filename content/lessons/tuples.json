@@ -1,6 +1,6 @@
 {
   "id": "tuples",
-  "title": "Tuples & Sequence Unpacking",
+  "title": "Tuples and sequence unpacking",
   "summary": "Group values that belong together with tuples, which cannot be changed, and take them apart again with unpacking, including the star form for the rest.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Tuples: Immutable Sequences and When to Use Them",
+    "title": "Tuples: immutable sequences and when to use them",
     "prerequisites": [
       "lists"
     ],

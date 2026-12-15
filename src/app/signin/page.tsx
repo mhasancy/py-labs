@@ -8,6 +8,7 @@ import { currentUser } from "@/lib/session";
 import { googleEnabled } from "@/lib/google";
 import { safeInternalDestination } from "@/lib/auth-navigation";
 import { turnstileSiteKey } from "@/lib/turnstile";
+import { Callout } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -34,9 +35,9 @@ export default async function SignInPage({
       <div className="gate-form gap-4">
         {user ? null : <StaleSession />}
         {reason === "reauthenticate" ? (
-          <p role="status" className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-base">
+          <Callout role="status" tone="warning">
             Confirm your sign-in again to continue with this security-sensitive action.
-          </p>
+          </Callout>
         ) : null}
         {reset === "1" ? (
           <p

@@ -12,7 +12,7 @@ import { withTimeout } from "@/lib/with-timeout";
 import { QuizReview, QuizXpAward } from "@/components/quiz";
 import { AnswerInput, QuestionPrompt } from "@/components/quiz-answer";
 import { Pointer } from "@/components/run-it/section-head";
-import { Button, ButtonLink, Progress } from "@/components/ui";
+import { Button, ButtonLink, Progress, Callout } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO } from "@/lib/pass-mark";
@@ -166,9 +166,9 @@ export function QuizRunner({
   <section className="field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel" data-testid="quiz-signin">
     <StaleSession />
     <div className="max-w-2xl space-y-1">
-      <h2 className="text-subtitle">{title}</h2>
+      <h2 className="text-subtitle">Sign in to take this {mode === "exam" ? "exam" : "quiz"}</h2>
       <p className="text-base">
-        Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
+        Your answers are graded on the server, saved to your progress and earn XP.
       </p>
       {practiceHref && mode === "practice" ? (
         <p className="text-base">
@@ -200,7 +200,7 @@ export function QuizRunner({
   return (
     // While it runs the page's own head steps aside (quiz-page in trace.css) and the question is the page.
     <div className="quiz-runner space-y-4" data-running={question && !result ? "true" : undefined} data-done={result ? "true" : undefined}>
-      {message ? <p role="alert" className="rounded-md border border-danger-border bg-danger-subtle p-3 text-base">{message}</p> : null}
+      {message ? <Callout role="alert" tone="danger">{message}</Callout> : null}
       {!attempt ? (
         <section className="space-y-4" data-testid="quiz-start">
           {guestPractice ? (
@@ -262,7 +262,7 @@ export function QuizRunner({
                 Practise these in review
               </ButtonLink>
             ) : null}
-            <Button variant="outline" size="lg" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="h-4 w-4" />{busy ? "Preparing…" : guestPractice ? "Practise again" : `Retake ${noun}`}</Button>
+            <Button variant="outline" size="lg" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="size-4" />{busy ? "Preparing…" : guestPractice ? "Practise again" : `Retake ${noun}`}</Button>
           </div>
           <QuizReview questions={result.questions} answers={result.answers} />
         </section>

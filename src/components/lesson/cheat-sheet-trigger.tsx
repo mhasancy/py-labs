@@ -8,7 +8,7 @@ import { Button } from "@/components/ui";
 export function CheatSheetTrigger({ label, ...props }: ComponentProps<typeof Button> & { label: string }) {
   return (
     <Button type="button" variant="outline" data-testid="button-lesson-cheat-sheet" {...props}>
-      <ScrollText className="h-4 w-4" aria-hidden="true" /> {label}
+      <ScrollText className="size-4" aria-hidden="true" /> {label}
     </Button>
   );
 }
