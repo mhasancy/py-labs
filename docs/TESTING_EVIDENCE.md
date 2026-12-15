@@ -1,5 +1,49 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 R6 lesson links (local)
+
+Run on `claude/r6-pylabs-links` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm test` on `lesson-body` (new test: no Google link, the four PyLabs links, one python.org link), `flashcard-links`, `guide-coverage`, `ui-rules`, `theme-tokens`, `legacy-paths` | Pass (69 tests). The first run failed on a V16 text bar chart Lab hint that repeated lesson text; it was reworded on `claude/data-module` and the run passed |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, both themes in a browser.
+
+## 2026-12-15 Data and databases module and NumPy wheel (local, plan V16)
+
+Run on `claude/data-module` on Windows 11 with Node 26.13.0, before deploy.
+
+| Command | Result |
+| --- | --- |
+| Spike in pinned Pyodide v314.0.5 (Node) | `sqlite3` works from the shipped standard library (SQLite 3.39.0). NumPy 2.4.6 wheel: 2,918,760 bytes, SHA-256 matches the lock file; `loadPackage` from local files about 0.26 s, first import and run about 0.35 s. Default integer dtype is `int32` in Pyodide, `int64` in CPython 3.14 with NumPy 2.5.4 |
+| `pnpm runner:assets`, `pnpm runner:build` | Pass; the wheel verifies against the manifest |
+| `node script/test-runner-input.mjs` (the `test:runner:input` script's `--experimental-wasm-jspi` flag is rejected by Node 26, so run without it) | Pass, 11 checks, including the new one: `import numpy` loads the pinned wheel and prints `[2, 4, 6] 2.4.6`; `import matplotlib` gives `ModuleNotFoundError` |
+| `pnpm test:runner:assets` | Pass (Node loader only) |
+| All programs of the five lessons in Pyodide with NumPy (concept blocks, examples, pitfall fixes, Lab solutions and checks, exercise, quiz predict, fill, order and match code) | 171 of 172 match; the one difference is the harness appending the exercise check's own print, not a lesson error |
+| `pnpm content` | Pass: 22 modules, 81 lessons, 1404 quiz questions, 588 Lab tasks, 287 cheat sheet rows |
+| `validate-lessons`, `validate-quiz`, `validate-labs`, `validate-cheatsheets` | Pass on CPython |
+| `pnpm test` on 18 scoped files (the 16 from V15 plus `runner-assets`, `theme-tokens`); earlier also `python-isolation`, `runner-frame`, `runner-output` | Pass (316 tests; 58 tests) |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, `pnpm test:runner` (browser), `pnpm build:cf`, hosted checks. NumPy has not been run in a real browser, on a slow connection or on a school Chromebook.
+
+## 2026-12-15 Testing and tidy code module (local, plan V15)
+
+Run on `claude/testing-module` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| Spike in the pinned Pyodide (v314.0.5, Node), runner-style namespace | `unittest.main()` ran 0 tests and `doctest.testmod()` attempted 0 (they read `__main__`); `loadTestsFromTestCase` and `DocTestFinder` ran 2 and 2 as expected |
+| All 82 lesson programs (examples, Lab solutions, concept blocks) in Pyodide | Every one ran, and every stated output matched |
+| `pnpm content` | Pass: 21 modules, 76 lessons, 1314 quiz questions, 548 Lab tasks, 273 cheat sheet rows |
+| `validate-lessons`, `validate-quiz`, `validate-labs`, `validate-cheatsheets` | Pass on CPython |
+| `pnpm test` on `shell`, `lesson-budget`, `content-pipeline`, `lesson-seo`, `search-no-answers`, `practice-content`, `reference-links`, `certificate-modules`, `guide-coverage`, `whats-new`, `flashcard-cards`, `cheatsheet-validator`, `lesson-cheat-sheet`, `quiz-draw`, `home-page`, `assessment-security` | Pass (294 tests) |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, hosted checks.
+
 ## 2026-12-15 Quiz pools (local, plan V13)
 
 Run on `claude/quiz-pools` on Windows 11, before deploy.

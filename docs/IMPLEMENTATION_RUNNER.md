@@ -44,6 +44,8 @@ Browser suspension can delay timer callbacks; these are not hard real-time guara
 
 The runtime requests `/pyodide/v314.0.5/stdlib`. The handler internally returns unchanged hash-pinned ZIP bytes with inline runtime content and no redirect/download filename. The legacy ZIP path remains available, but v3 uses the extensionless path. This removes the obvious filename trigger; it does not guarantee all IDM/extension settings.
 
+One package wheel is served: `numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl` (plan V16, 2026-12-15), pinned with its bytes and SHA-256 in `runner/pyodide-manifest.json` and allowed by exact name in `runner/src/worker.ts`. The runtime calls `loadPackage("numpy", { checkIntegrity: true })` only when the program or its check imports `numpy`, with `packageBaseUrl` set to the runner's own pinned directory, so the wheel comes from the runner origin under the existing `connect-src` and is checked against the lock file's hash. No package name or URL comes from learner code, and every other wheel path is 404. Loading counts against the normal run watchdogs.
+
 Output is rendered as text with a bounded status announcement. Live/batch input is labeled and Stop is keyboard reachable. Current browser/assistive-technology acceptance is separate from implementation. Playground activity is submitted once when execution actually starts; input answers add no activity write or D1 request. Other authentication/save/learning database work remains separate.
 
 Initialization failures report only the fixed `runner_initialization` event, never code, answers, Python exceptions or ordinary timeouts. Runner logs remain disabled to avoid recording learner-controlled URLs.

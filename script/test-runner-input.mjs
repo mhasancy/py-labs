@@ -38,7 +38,7 @@ async function workerAdapter(configuration) {
       if (url === adapterURL) return {
         format: "module", shortCircuit: true,
         source: `import {loadPyodide as pinnedLoader} from ${JSON.stringify(originalModule)};\n` +
-          `export const loadPyodide = (options) => pinnedLoader({...options,indexURL:${JSON.stringify(assets)},stdLibURL:${JSON.stringify(stdLibURL)}});`,
+          `export const loadPyodide = (options) => pinnedLoader({...options,indexURL:${JSON.stringify(assets)},stdLibURL:${JSON.stringify(stdLibURL)},packageBaseUrl:${JSON.stringify(assets)}});`,
       };
       return nextLoad(url, context);
     },
@@ -55,6 +55,8 @@ async function workerAdapter(configuration) {
   globalThis.removeEventListener = (kind, listener) => {
     if (kind === "message" && listeners.has(listener)) transport.off("message", listeners.get(listener));
   };
+  // A Web Worker has a location; the runtime derives its package base from it.
+  globalThis.location ??= { href: "https://runner.invalid/runtime.mjs" };
   await import(runtimeURL);
 }
 
@@ -221,6 +223,19 @@ async function main() {
       const { result } = await client.result();
       assert.equal(result.exitCode, 0); assert.ok(result.stdout.includes("RESULT:Learner"));
       await client.stop();
+    });
+    await check("a program that imports numpy loads the pinned wheel; other packages stay unavailable", async () => {
+      const client = await createClient();
+      client.send({ runId: randomUUID(), code: "import numpy as np\na = np.array([1, 2, 3])\nprint((a * 2).tolist(), np.__version__)", timeoutMs: 5000 });
+      const { result } = await client.result();
+      assert.equal(result.exitCode, 0, result.stderr); assert.ok(result.stdout.includes("[2, 4, 6] 2.4.6"));
+      assert.equal(result.stdout.includes("Loading"), false);
+      await client.stop();
+      const other = await createClient();
+      other.send({ runId: randomUUID(), code: "import matplotlib", timeoutMs: 5000 });
+      const missing = (await other.result()).result;
+      assert.equal(missing.exitCode, 1); assert.match(missing.stderr, /ModuleNotFoundError/);
+      await other.stop();
     });
     await check("UTF-8 answers share a bounded aggregate byte budget", async () => {
       const client = await createClient();

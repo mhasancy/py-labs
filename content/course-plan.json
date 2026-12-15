@@ -79,7 +79,17 @@
         "inheritance",
         "regex-basics",
         "datetime-dates",
-        "random-module"
+        "random-module",
+        "assert-tests",
+        "unittest-basics",
+        "doctest-examples",
+        "dataclasses-intro",
+        "enum-choices",
+        "sqlite-first-database",
+        "sqlite-questions",
+        "text-bar-chart",
+        "numpy-first-array",
+        "numpy-whole-array-math"
       ],
       "projects": [
         "project-word-stats",

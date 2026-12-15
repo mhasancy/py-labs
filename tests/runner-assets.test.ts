@@ -57,6 +57,19 @@ describe("isolated standard-library resource", () => {
     expect(env.ASSETS.fetch).not.toHaveBeenCalled();
   });
 
+  it("serves only the pinned NumPy wheel among package wheels", async () => {
+    const env = environment();
+    const wheel = "/pyodide/v314.0.5/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
+    const response = await worker.fetch(new Request(origin + wheel), env);
+    expect(response.status).toBe(200);
+    expect(env.ASSETS.fetch.mock.calls[0][0].url).toBe(origin + wheel);
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+    for (const other of ["/pyodide/v314.0.5/matplotlib-3.10.8-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "/pyodide/v314.0.5/numpy-2.4.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "/pyodide/v314.0.5/micropip-0.11.0-py3-none-any.whl"]) {
+      expect((await worker.fetch(new Request(origin + other), env)).status).toBe(404);
+    }
+    expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps missing assets uncached and reports failure", async () => {
     const env = environment();
     env.ASSETS.fetch.mockResolvedValueOnce(new Response(null, { status: 404 }));

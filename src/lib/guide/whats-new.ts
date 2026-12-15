@@ -9,12 +9,12 @@
 export type WhatsNewItem = { date: string; entryId: string; text: string };
 
 export const WHATS_NEW: readonly WhatsNewItem[] = [
+  { date: "2026-12-15", entryId: "courses", text: "A new Data and databases module in Practical Python: SQLite tables and questions, a text bar chart, and NumPy arrays." },
+  { date: "2026-12-15", entryId: "courses", text: "A new Testing and tidy code module in Practical Python: assert, unittest, doctest, dataclasses and enums." },
   { date: "2026-12-15", entryId: "lesson-quizzes", text: "Every lesson quiz now draws 12 questions from a bigger set, so a retake is not the same quiz twice." },
   { date: "2026-12-14", entryId: "courses", text: "A new Data structures and algorithms module in Python in Depth: Big-O in plain words, binary search, two sorts, stacks and queues." },
   { date: "2026-12-14", entryId: "lesson-quizzes", text: "Without an ID you can practise a lesson quiz: it is marked, but nothing is saved." },
   { date: "2026-12-14", entryId: "projects", text: "Projects is now in the More menu, and Home points teachers to how classes work." },
   { date: "2026-12-14", entryId: "teach-class", text: "A page for teachers, and class tools: set work with due dates, see Lab practice, download progress, print a join card." },
   { date: "2026-12-14", entryId: "class-assignments", text: "Teachers can set lessons, Labs and quizzes as class work with a due date." },
-  { date: "2026-12-14", entryId: "share-link", text: "Share a program in one step, embed it on another web page, or offer it to the gallery." },
-  { date: "2026-12-14", entryId: "lab", text: "A daily Lab challenge, the same for everyone." },
 ];
