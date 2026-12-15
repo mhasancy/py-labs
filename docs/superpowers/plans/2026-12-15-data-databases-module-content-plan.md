@@ -50,4 +50,4 @@ Not measured here: the exact wheel sizes (the lock file records none), browser l
 - [x] Self-host the NumPy wheel, measure, record in `docs/TESTING_EVIDENCE.md` (F3): 2,918,760 bytes, hash from the lock file; loads in about 0.3 s from local files in Node. Browser download time on a slow connection is not measured.
 - [x] Lessons 1 to 3 (no NumPy needed), then 4 and 5 if F3 passes
 - [x] Cheat sheet, Labs, references, titles, counts, What's new
-- [ ] PR, with the not-run list
+- [x] PR, with the not-run list (PR 140, merged)
