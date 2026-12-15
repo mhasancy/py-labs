@@ -146,7 +146,7 @@ export type PracticeSet = {
 export type LessonExtras = {
   /** Short "what you will learn" titles shown in the lesson header. */
   learn?: string[];
-  /** Web searches to explore after the lesson. */
+  /** Search ideas kept in the content; not shown since owner answer R6 (lessons link to PyLabs pages instead). */
   explore?: { query: string; desc: string }[];
   /** Official documentation pages for the lesson's topic. */
   docs?: { label: string; url: string }[];
