@@ -110,8 +110,15 @@ export function Button({
       className={cn(pending && "[&>svg:not([data-slot=spinner])]:hidden", className)}
       {...rest}
     >
-      {pending ? <Spinner className={small ? "size-3" : undefined} /> : null}
-      {children}
+      {/* With asChild the Slot takes exactly one child, so the spinner only joins a real button. */}
+      {pending && !rest.asChild ? (
+        <>
+          <Spinner className={small ? "size-3" : undefined} />
+          {children}
+        </>
+      ) : (
+        children
+      )}
     </ShadButton>
   );
 }
