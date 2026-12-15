@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Live chart check after the loading fix (PR 146)
+
+| Check | Result |
+| --- | --- |
+| `pnpm runner:deploy` from `main` at `1f45c12c` | Deployed `pylabs-python-runner` version `359e2099-9cc4-415a-ab6b-4055a51ffb02` |
+| Live `https://runner.mahadi.net/frame.mjs` against `runner/public/frame.mjs` | Same after line-ending normalisation; relays `libraries-loading` and `libraries-loaded` |
+| App deploy | Run by the owner with `pnpm deploy:cf` |
+| Live Playground, bar chart with `plt.show()` in the built-in browser | Finished; output `3 Live check`; one chart image, alt "Chart 1 from your program", 640x480 |
+
+Not checked: other browsers, mobile devices, lesson and Lab chart runs on the live site.
+
 ## 2026-12-15 Live recheck after the V16b deploy, and the chart loading fix
 
 Live checks of `https://pylabs.mahadi.net` after the owner's app deploy, then local checks of the fix on `claude/chart-loading-window`, Windows 11.
