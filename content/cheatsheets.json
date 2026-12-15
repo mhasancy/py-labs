@@ -1553,6 +1553,108 @@
           ]
         }
       ]
+    },
+    {
+      "moduleId": "testing-tidy-code",
+      "title": "Testing and tidy code, cheat sheet",
+      "intro": "Check code with assert, unittest and doctest, and keep data tidy with dataclasses and enums.",
+      "sections": [
+        {
+          "heading": "assert",
+          "rows": [
+            {
+              "code": "assert add(2, 3) == 5",
+              "note": "Stops with AssertionError if the check is false.",
+              "fragment": true
+            },
+            {
+              "code": "assert add(2, 3) == 5, \"add(2, 3) should be 5\"",
+              "note": "A message after the comma says which case failed.",
+              "fragment": true
+            },
+            {
+              "code": "cases = [(2, True), (7, False)]\nfor value, expected in cases:\n    assert is_even(value) == expected",
+              "note": "A table of cases in a loop.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "unittest",
+          "rows": [
+            {
+              "code": "class TestAdd(unittest.TestCase):\n    def test_small(self):\n        self.assertEqual(add(2, 3), 5)",
+              "note": "A test class; method names start with test.",
+              "fragment": true
+            },
+            {
+              "code": "with self.assertRaises(ValueError):\n    safe_divide(1, 0)",
+              "note": "Check that an error is raised.",
+              "fragment": true
+            },
+            {
+              "code": "def setUp(self):\n    self.basket = Basket()",
+              "note": "Runs before each test.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "doctest",
+          "rows": [
+            {
+              "code": "def double(n):\n    \"\"\"\n    >>> double(4)\n    8\n    \"\"\"",
+              "note": "An example inside a docstring is a test.",
+              "fragment": true
+            },
+            {
+              "code": "import doctest\ndoctest.testmod()",
+              "note": "On your own computer, run every example in the file.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "dataclasses",
+          "rows": [
+            {
+              "code": "@dataclass\nclass Book:\n    title: str\n    pages: int = 0",
+              "note": "Fields with types and defaults; init, repr and == are written for you.",
+              "fragment": true
+            },
+            {
+              "code": "songs: list = field(default_factory=list)",
+              "note": "A fresh list for each object.",
+              "fragment": true
+            },
+            {
+              "code": "@dataclass(frozen=True)",
+              "note": "Fields cannot be reassigned; the object can be a dictionary key.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "enum",
+          "rows": [
+            {
+              "code": "class Light(Enum):\n    RED = 1\n    GREEN = 2",
+              "note": "A fixed set of named choices.",
+              "fragment": true
+            },
+            {
+              "code": "Light.RED.name\nLight.RED.value\nLight(2)\nLight[\"RED\"]",
+              "note": "Name, value and lookups.",
+              "fragment": true
+            },
+            {
+              "code": "for light in Light:\n    print(light)",
+              "note": "Loop over the members in order.",
+              "fragment": true
+            }
+          ]
+        }
+      ]
     }
   ]
 }

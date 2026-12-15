@@ -1,6 +1,6 @@
 # Testing and tidy code module: content plan (plan V15)
 
-Status: **waiting for the owner's approval.** No lesson content is written until this plan is approved (plan V15, Step 1). Written on branch `claude/testing-module` (cut from `claude/quiz-pools`); the lessons are written on the same branch after approval.
+Status: **approved by the owner on 2026-12-15 (E1 to E5 as proposed); lessons written.** Spike result: `unittest.main()` and `doctest.testmod()` find nothing in the runner, so the lessons load tests by class and find examples with `DocTestFinder`. Written on branch `claude/testing-module` (cut from `claude/quiz-pools`); the lessons are written on the same branch after approval.
 
 Read with: `content/CONTENT_SPEC.md`, `content/course-plan.json`, and the model for this plan, `2026-12-14-data-structures-algorithms-module-content-plan.md`.
 

@@ -333,6 +333,11 @@
       "builtin-len",
       "builtin-sorted",
       "list-sort"
+    ],
+    "testing-tidy-code": [
+      "builtin-isinstance",
+      "builtin-len",
+      "builtin-round"
     ]
   }
 }
