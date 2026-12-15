@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { CheckCircle2, AlertCircle, Save } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, Callout } from "@/components/ui";
 import {
   Dialog,
   DialogContent,
@@ -128,17 +128,11 @@ export function AdminEditNameModal({
           </form>
 
           {error && (
-            <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text">
-              <AlertCircle size={14} className="shrink-0" />
-              <span>{error}</span>
-            </div>
+            <Callout role="alert" tone="danger" icon={AlertCircle}>{error}</Callout>
           )}
 
           {success && (
-            <div role="status" className="flex items-center gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text">
-              <CheckCircle2 size={14} className="shrink-0" />
-              <span>{success}</span>
-            </div>
+            <Callout role="status" tone="success" icon={CheckCircle2}>{success}</Callout>
           )}
         </div>
       </DialogContent>

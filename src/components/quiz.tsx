@@ -58,7 +58,7 @@ function ReviewList({ items }: { items: { item: QuizQuestion; number: number; an
             className={`rounded-md border p-panel ${correct ? "border-success-border bg-success-subtle" : "border-danger-border bg-danger-subtle"}`}
           >
             <div className={`mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold ${correct ? "text-success-text" : "text-danger-text"}`}>
-              {correct ? <CircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> : <CircleX aria-hidden="true" className="h-5 w-5 shrink-0" />}
+              {correct ? <CircleCheck aria-hidden="true" className="size-5 shrink-0" /> : <CircleX aria-hidden="true" className="size-5 shrink-0" />}
               <span>{correct ? "Correct" : wasAnswered(answer) ? "Incorrect" : "Unanswered"}</span>
               {!correct && <span className="sr-only">Incorrect or unanswered</span>}
               <Badge tone="neutral">{QUIZ_KIND_INFO[item.kind].label}</Badge>

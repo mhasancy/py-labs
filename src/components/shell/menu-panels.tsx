@@ -20,7 +20,7 @@ import { ADMIN_NAV, GUIDE_NAV, MORE_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, isNavAc
 import { useAnyNavActive } from "./nav-link";
 import { MoreTrigger, ProfileTrigger, type ProfileMenuUser } from "./menu-triggers";
 
-const MENU_CONTENT = "w-72 rounded-lg border border-border bg-popover p-1.5 shadow-card z-50";
+const MENU_CONTENT = "w-72 rounded-lg border border-border bg-popover p-1.5 shadow-card z-(--layer-overlay)";
 const MENU_ITEM =
   "cursor-pointer rounded-md px-2.5 py-2 text-sm text-foreground transition-colors duration-(--motion-quick) ease-crisp focus:bg-muted focus:text-foreground";
 

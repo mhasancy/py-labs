@@ -10,13 +10,11 @@ import {
   FileImage,
   FileSpreadsheet,
   FileText,
-  Loader2,
   Plus,
   UploadCloud,
   X,
-  type LucideIcon,
 } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Button, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "@/lib/upload-limits";
 import { formatUploadSize, queueSummary, runUploadQueue, selectionProblem, type QueueItem, type UploadOutcome } from "@/lib/upload-queue";
@@ -58,7 +56,7 @@ function FileTile({ name, size, children, action }: { name: string; size: number
   const Icon = KIND_ICON.find(([pattern]) => pattern.test(extension))?.[1] ?? FileIcon;
   return (
     <li className="relative flex w-32 flex-col items-center gap-1 rounded-md border border-border-subtle bg-card p-2 pt-3 text-center" title={name}>
-      <Icon size={32} className="text-primary-text" aria-hidden="true" />
+      <Icon className="size-6 text-primary-text" aria-hidden="true" />
       {extension ? <span className="text-sm font-semibold uppercase text-muted-foreground">{extension}</span> : null}
       <span className="line-clamp-2 w-full text-sm break-all">{name}</span>
       <span className="text-sm tabular-nums text-muted-foreground">{formatUploadSize(size)}</span>
@@ -182,11 +180,11 @@ export function FileUploader({
       data-testid="text-upload-status"
     >
       {isPending ? (
-        <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin" />
+        <Spinner className="size-3.5 mt-0.5 shrink-0" />
       ) : failed ? (
-        <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+        <AlertTriangle className="size-3.5 mt-0.5 shrink-0" />
       ) : (
-        <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
+        <CheckCircle2 className="size-3.5 mt-0.5 shrink-0" />
       )}
       {showStatus}
     </p>
@@ -200,7 +198,7 @@ export function FileUploader({
           role="alert"
           data-testid="alert-storage-paused"
         >
-          <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger-text" />
+          <AlertTriangle className="size-4 mt-0.5 shrink-0 text-danger-text" />
           <div className="space-y-1">
             <p className="font-semibold">Storage capacity or operation limit reached</p>
             <p className="text-danger-text">
@@ -272,10 +270,10 @@ export function FileUploader({
                           disabled={locked}
                           aria-label={`Remove ${file.name}`}
                           title="Remove"
-                          className="tap press absolute top-1 right-1 inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+                          className="tap press absolute top-1 right-1 inline-flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
                           data-testid={`button-remove-file-${index}`}
                         >
-                          <X size={16} aria-hidden="true" />
+                          <X aria-hidden="true" className="size-4" />
                         </button>
                       }
                     />
@@ -289,7 +287,7 @@ export function FileUploader({
                         className="press flex h-full min-h-32 w-full flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-input p-2 text-sm font-semibold text-primary-text hover:border-primary hover:bg-primary-subtle disabled:opacity-50"
                         data-testid="button-add-files"
                       >
-                        <Plus size={24} aria-hidden="true" />
+                        <Plus aria-hidden="true" className="size-6" />
                         Add more
                       </button>
                     </li>
@@ -302,7 +300,7 @@ export function FileUploader({
               </div>
             ) : (
               <label htmlFor={inputId} className={isGlobalLimitReached ? "block cursor-not-allowed text-center" : "block cursor-pointer text-center"}>
-                <UploadCloud size={20} className="mx-auto text-primary-text" />
+                <UploadCloud className="size-5 mx-auto text-primary-text" />
                 <span
                   className={
                     isGlobalLimitReached

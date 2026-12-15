@@ -1,6 +1,6 @@
 {
   "id": "project-caesar-cipher",
-  "title": "Project: Caesar Cipher",
+  "title": "Project: Caesar cipher",
   "summary": "Build a Caesar cipher tool: shift letters with modular arithmetic while keeping case and punctuation, decrypt by shifting back, and break a message with an unknown shift by scoring every possibility.",
   "minutes": 10,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "depth-projects",
   "readingTime": 10,
   "enriched_content": {
-    "title": "Project: A Caesar Cipher Encoder and Breaker",
+    "title": "Project: a Caesar cipher encoder and breaker",
     "prerequisites": [
       "strings",
       "encodings-binary",

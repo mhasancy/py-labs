@@ -52,7 +52,7 @@ function FixedIt({ labHref }: { labHref?: string }) {
       </span>
       {labHref ? (
         <ButtonLink href={labHref} size="sm" variant="outline">
-          <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> Try the Lab
+          <FlaskConical className="size-3.5" aria-hidden="true" /> Try the Lab
         </ButtonLink>
       ) : null}
     </div>
@@ -74,7 +74,7 @@ export function PlaygroundPresets({ activity, labHref }: { activity: PlaygroundA
     <div className="space-y-4 rounded-lg border border-border p-panel">
       {activity.tip ? (
         <p className="flex items-start gap-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 text-base text-foreground">
-          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(activity.tip)}</span>
         </p>
       ) : null}
@@ -85,7 +85,7 @@ export function PlaygroundPresets({ activity, labHref }: { activity: PlaygroundA
         pill
         title={
           <span className="inline-flex items-center gap-1.5 align-middle">
-            <ActivityIcon name={preset.icon} className="h-3.5 w-3.5" />
+            <ActivityIcon name={preset.icon} className="size-3.5" />
             {preset.label}
           </span>
         }
@@ -93,7 +93,7 @@ export function PlaygroundPresets({ activity, labHref }: { activity: PlaygroundA
       />
       <p className="text-base text-muted-foreground">{inlineCode(preset.about)}</p>
       <p className="flex items-start gap-2 rounded-md border border-primary-border bg-primary-subtle p-3 text-base text-foreground">
-        <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+        <Target className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
         <span>
           <strong className="text-primary-text">Your turn: </strong>
           {inlineCode(preset.task)}
@@ -105,7 +105,7 @@ export function PlaygroundPresets({ activity, labHref }: { activity: PlaygroundA
       {expect !== undefined && solved === preset.label ? <FixedIt labHref={labHref} /> : null}
       {preset.tip ? (
         <p className="flex items-start gap-2 text-base text-muted-foreground">
-          <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
+          <Lightbulb className="mt-0.5 size-4 shrink-0 text-highlight-text" aria-hidden="true" />
           <span>{inlineCode(preset.tip)}</span>
         </p>
       ) : null}
@@ -159,9 +159,9 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
                 {done ? (
                   <p className="pop-in flex items-start gap-2 border-t border-border-subtle pt-4 text-base text-foreground">
                     {correct ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success-text" aria-hidden="true" />
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden="true" />
                     ) : (
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" aria-hidden="true" />
+                      <XCircle className="mt-0.5 size-4 shrink-0 text-danger-text" aria-hidden="true" />
                     )}
                     <span>
                       <strong className={correct ? "text-success-text" : "text-danger-text"}>
@@ -179,7 +179,7 @@ export function GuessCards({ activity }: { activity: GuessActivity }) {
           <p className="border-t border-border-subtle pt-4 text-sm font-semibold text-foreground" aria-live="polite" data-testid="text-guess-score">
             {answered < activity.questions.length
               ? `${answered} of ${activity.questions.length} answered`
-              : `You got ${right} of ${activity.questions.length}. ${right === activity.questions.length ? "Perfect instincts!" : "Wrong guesses are where the learning happens. Change any answer to try again."}`}
+              : `You got ${right} of ${activity.questions.length}. ${right === activity.questions.length ? "All correct." : "Wrong guesses are where the learning happens. Change any answer to try again."}`}
           </p>
         }
       />
@@ -196,9 +196,9 @@ export function CompareTabs({ activity }: { activity: CompareActivity }) {
         <div className="space-y-2 rounded-lg border border-primary-border bg-primary-subtle p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-primary-text">
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Python
+              <CheckCircle2 className="size-4" aria-hidden="true" /> Python
             </span>{" "}
-            <span className="rounded-sm border border-primary-border bg-card px-1.5 py-0.5 font-mono text-xs text-primary-text">
+            <span className="rounded-sm border border-primary-border bg-card px-1.5 py-0.5 text-xs text-primary-text">
               {activity.python.split("\n").length} {activity.python.split("\n").length === 1 ? "line" : "lines"}
             </span>
           </div>
@@ -248,7 +248,7 @@ export function MythCards({ activity }: { activity: MythActivity }) {
             >
               <span className={`flex items-center gap-1.5 text-sm font-semibold ${open ? "text-success-text" : "text-danger-text"}`}>
                 {open ? "What really happens" : "Misconception"}
-                <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                <RefreshCw className="size-3" aria-hidden="true" />
               </span>
               <span key={open ? "truth" : "myth"} className={`pop-in text-base text-foreground ${open ? "" : "font-semibold"}`}>
                 {inlineCode(open ? entry.truth : entry.myth)}

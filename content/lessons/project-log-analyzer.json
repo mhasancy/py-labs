@@ -1,6 +1,6 @@
 {
   "id": "project-log-analyzer",
-  "title": "Project: Server Log Analyzer",
+  "title": "Project: server log analyzer",
   "summary": "Build a log analyzer: parse web server access lines with a regular expression, stream them through generator stages, and report status codes, the error rate, the busiest clients and the slowest paths.",
   "minutes": 10,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "depth-projects",
   "readingTime": 10,
   "enriched_content": {
-    "title": "Project: A Web Server Log Analyzer",
+    "title": "Project: a web server log analyzer",
     "prerequisites": [
       "regex-advanced",
       "generators-yield",

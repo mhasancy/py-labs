@@ -2,7 +2,7 @@
  * Search-facing titles and descriptions for lessons, and the structured data
  * a lesson page carries.
  *
- * A lesson's visible title ("Definite Iteration & for Loops") is written for
+ * A lesson's visible title ("Definite iteration and for loops") is written for
  * a learner who is already inside the course. People searching type the
  * words they know ("python for loop"), so each lesson gets a short search
  * title that leads with those words. The root layout's template adds

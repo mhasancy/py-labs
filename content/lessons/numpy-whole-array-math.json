@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Maths on a Whole Array: Vectorised Sums, Masks and Statistics",
+    "title": "Maths on a whole array: vectorised sums, masks and statistics",
     "prerequisites": [
       "numpy-first-array",
       "operators",

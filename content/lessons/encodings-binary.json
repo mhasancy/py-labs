@@ -1,6 +1,6 @@
 {
   "id": "encodings-binary",
-  "title": "Text Encodings and Binary Data",
+  "title": "Text encodings and binary data",
   "summary": "Understand the difference between text and bytes: Unicode code points, UTF-8, encode and decode with error handling, mojibake, bytes and bytearray, binary files, and packing binary records with struct.",
   "minutes": 10,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "text-data",
   "readingTime": 10,
   "enriched_content": {
-    "title": "Encodings and Bytes: Unicode, UTF-8, encode/decode, Errors, Binary Files and struct",
+    "title": "Encodings and bytes: Unicode, UTF-8, encode/decode, errors, binary files and struct",
     "prerequisites": [
       "strings",
       "file-handling",

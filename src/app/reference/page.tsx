@@ -39,8 +39,7 @@ export default function ReferencePage() {
             </label>
             <div className="relative min-w-0 flex-1">
               <Search
-                size={17}
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                className="size-4 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <input

@@ -4,7 +4,7 @@ import { debounce } from "../src/lib/debounce";
 import { useDebouncedValue } from "../src/hooks/use-debounced-value";
 
 const table = readFileSync(
-  new URL("../src/components/admin-learners-table.tsx", import.meta.url),
+  new URL("../src/components/admin/admin-learners-table.tsx", import.meta.url),
   "utf8",
 );
 

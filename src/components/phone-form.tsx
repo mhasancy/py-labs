@@ -5,8 +5,8 @@
  * to the account until its one-time verification code is confirmed.
  */
 import { useActionState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { Button, Field, Input } from "@/components/ui";
+import { CheckCircle2 } from "lucide-react";
+import { Button, Field, Input, Callout } from "@/components/ui";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
 import type { FormResult } from "@/lib/scoring";
 import {
@@ -54,7 +54,7 @@ export function PhoneForm({
     <div className="space-y-4">
       {currentPhone ? (
         <p className="flex items-center gap-1.5 text-sm font-medium text-success-text">
-          <CheckCircle2 size={15} /> Verified recovery number
+          <CheckCircle2 className="size-3.5" /> Verified recovery number
         </p>
       ) : null}
       <form action={startSubmit} className="space-y-4">
@@ -77,21 +77,21 @@ export function PhoneForm({
           Standard SMS charges from your operator may apply.
         </p>
         <Button
+          pending={startPending}
           type="submit"
           size="sm"
           disabled={startPending}
           data-testid="button-save-phone"
         >
-          {startPending ? <Loader2 size={14} className="animate-spin" /> : null}
           Send verification code
         </Button>
       </form>
 
       {!currentPhone && unverifiedPhone ? (
-        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm font-medium text-warning-text">
+        <Callout tone="warning">
           A number from an older version is on this profile but is not trusted
           for recovery. Send and confirm a code to verify it.
-        </p>
+        </Callout>
       ) : null}
 
       {start && showStart ? (
@@ -145,12 +145,12 @@ export function PhoneForm({
             </p>
           ) : null}
           <Button
+            pending={confirmPending}
             type="submit"
             size="sm"
             disabled={confirmPending}
             data-testid="button-verify-phone"
           >
-            {confirmPending ? <Loader2 size={14} className="animate-spin" /> : null}
             Verify number
           </Button>
         </form>
@@ -159,13 +159,13 @@ export function PhoneForm({
       {currentPhone ? (
         <form action={removeSubmit} className="space-y-2">
           <Button
+            pending={removePending}
             type="submit"
             size="sm"
             variant="ghost"
             disabled={removePending}
             data-testid="button-remove-phone"
           >
-            {removePending ? <Loader2 size={14} className="animate-spin" /> : null}
             Remove verified number
           </Button>
         </form>

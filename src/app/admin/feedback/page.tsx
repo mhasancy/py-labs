@@ -4,11 +4,11 @@ import { redirect } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { EmptyState } from "@/components/ui";
 import { PageHero } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { Crumbs } from "@/components/crumbs";
-import { AdminFeedbackDelete } from "@/components/admin-feedback-delete";
-import { AdminFeedbackSolutionModal } from "@/components/admin-feedback-solution-modal";
-import { AdminFeedbackImage } from "@/components/admin-feedback-image";
+import { AdminFeedbackDelete } from "@/components/admin/admin-feedback-delete";
+import { AdminFeedbackSolutionModal } from "@/components/admin/admin-feedback-solution-modal";
+import { AdminFeedbackImage } from "@/components/admin/admin-feedback-image";
 import { UserHandle } from "@/components/user-handle";
 import { adminFeedbackList } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
@@ -137,7 +137,7 @@ export default async function AdminFeedbackPage() {
                               className="inline-flex max-w-full items-center gap-1 text-link text-primary-text"
                             >
                               <span className="truncate">{telemetry.url}</span>
-                              <ExternalLink size={14} aria-hidden="true" className="shrink-0" />
+                              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
                             </a>
                           </dd>
                         </div>

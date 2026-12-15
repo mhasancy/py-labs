@@ -10,7 +10,7 @@ import { Code2, FlaskConical } from "lucide-react";
 import { submitExercise } from "@/app/actions/learn";
 import { emitBadgeEarned } from "@/components/xp-toast";
 import { ExerciseCard } from "@/components/code";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, Callout } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import type { ClientExercise } from "@/lib/exercise-projection";
 
@@ -115,9 +115,9 @@ export function ExerciseCollection({
           to run these exercises.
         </p>
       ) : note ? (
-        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm">
+        <Callout tone="warning">
           {note}
-        </p>
+        </Callout>
       ) : null}
 
       {items.map((item) => (

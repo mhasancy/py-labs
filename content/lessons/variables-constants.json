@@ -1,6 +1,6 @@
 {
   "id": "variables-constants",
-  "title": "Variables & Dynamic Typing",
+  "title": "Variables and dynamic typing",
   "summary": "Store values under names, change them as the program runs, update them with +=, swap two at once, and mark values that should never change as constants.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "basics",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Variables & Dynamic Typing: Storing and Managing Data",
+    "title": "Variables and dynamic typing: storing and managing data",
     "prerequisites": [
       "syntax-comments"
     ],

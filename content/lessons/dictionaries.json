@@ -1,6 +1,6 @@
 {
   "id": "dictionaries",
-  "title": "Dictionaries & Hash Maps",
+  "title": "Dictionaries and hash maps",
   "summary": "Look values up by name instead of position with dictionaries: add, change and remove entries, read safely with get(), loop over keys, values and items, and count things.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "dictionaries-sets",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Dictionaries: Key-Value Stores and Hash Maps",
+    "title": "Dictionaries: key-value stores and hash maps",
     "prerequisites": [
       "sets-dicts"
     ],

@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui";
+import { Button, Callout, Textarea } from "@/components/ui";
 import { adminReplyToFeedback } from "@/app/actions/admin";
 import { MESSAGE_MAX_LENGTH } from "@/lib/message-validation";
 
@@ -82,7 +82,7 @@ export function AdminFeedbackSolutionModal({
             <label htmlFor="admin-feedback-reply" className="text-sm font-medium">
               Your reply
             </label>
-            <textarea
+            <Textarea
               id="admin-feedback-reply"
               name="body"
               rows={6}
@@ -90,22 +90,15 @@ export function AdminFeedbackSolutionModal({
               maxLength={MESSAGE_MAX_LENGTH}
               placeholder="Explain the fix, resolution, or instructions for this learner..."
               defaultValue={`Hi ${userName?.split(" ")[0] ?? "there"},\n\nWe have resolved the issue you reported. Please try again, and feel free to let us know if you need any more help!`}
-              className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
             />
           </div>
 
           {error && (
-            <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text">
-              <AlertCircle size={14} />
-              <span>{error}</span>
-            </div>
+            <Callout role="alert" tone="danger" icon={AlertCircle}>{error}</Callout>
           )}
 
           {success && (
-            <div role="status" className="flex items-center gap-2 rounded-md border border-success-border bg-success-subtle px-3 py-2 text-sm text-success-text">
-              <CheckCircle2 size={14} />
-              <span>Reply sent.</span>
-            </div>
+            <Callout role="status" tone="success" icon={CheckCircle2}>Reply sent.</Callout>
           )}
 
           <DialogFooter className="flex items-center justify-end gap-2 pt-2">
@@ -120,7 +113,7 @@ export function AdminFeedbackSolutionModal({
               type="submit"
               disabled={isPending || success}
             >
-              <Send size={13} />
+              <Send className="size-3.5" />
               {isPending ? "Sending" : "Send reply"}
             </Button>
           </DialogFooter>

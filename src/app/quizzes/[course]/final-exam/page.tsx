@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Award } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Crumbs } from "@/components/crumbs";
-import { ExamBrief } from "@/components/run-it";
+import { ExamBrief, type ExamCheck } from "@/components/run-it";
 import { XP_RULES } from "@/lib/xp/rules";
 import { QuizRunner } from "@/components/quiz-runner";
 import { ButtonLink } from "@/components/ui";
@@ -50,11 +50,11 @@ export default async function FinalExamPage({ params }: Params) {
   );
   const allLessons = MODULES.flatMap((courseModule) => courseModule.lessons);
   const allExercises = MODULES.flatMap(exerciseIdsForModule);
-  const checks = [
-    { label: "Lessons complete", done: progress ? allLessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length : 0, total: allLessons.length },
-    { label: "Lesson quizzes taken", done: progress ? allLessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length : 0, total: allLessons.length },
-    { label: "Coding exercises passed", done: progress ? allExercises.filter((id) => progress.exercises[id]?.passed).length : 0, total: allExercises.length },
-    { label: "Module exams taken", done: progress ? MODULES.filter((courseModule) => progress.quizzes[`module:${courseModule.id}`]).length : 0, total: MODULES.length },
+  const checks: ExamCheck[] = [
+    { label: "Lessons complete", done: progress ? allLessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length : 0, total: allLessons.length, unit: ["lesson", "lessons"] },
+    { label: "Lesson quizzes taken", done: progress ? allLessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length : 0, total: allLessons.length, unit: ["lesson quiz", "lesson quizzes"] },
+    { label: "Coding exercises passed", done: progress ? allExercises.filter((id) => progress.exercises[id]?.passed).length : 0, total: allExercises.length, unit: ["coding exercise", "coding exercises"] },
+    { label: "Module exams taken", done: progress ? MODULES.filter((courseModule) => progress.quizzes[`module:${courseModule.id}`]).length : 0, total: MODULES.length, unit: ["module exam", "module exams"] },
   ];
 
   return (

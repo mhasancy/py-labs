@@ -1,6 +1,6 @@
 {
   "id": "lists",
-  "title": "Lists & Indexing Operations",
+  "title": "Lists and indexing operations",
   "summary": "Keep many values in order with lists: index and slice them, change them in place with append, insert, remove and pop, and sort them with sort() or sorted().",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Python Lists: Creation, Indexing, Slicing, and Methods",
+    "title": "Python lists: creation, indexing, slicing, and methods",
     "prerequisites": [
       "for-loop",
       "while-break-continue"

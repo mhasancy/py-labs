@@ -1,6 +1,6 @@
 {
   "id": "project-todo-list",
-  "title": "Project: To-Do Task Manager",
+  "title": "Project: to-do task manager",
   "summary": "Build a to-do list manager from lists, dictionaries and functions: add tasks, mark them done, remove them, show them numbered and count what is left.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "foundations-projects",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Project: To-Do List Manager - Lists, Dictionaries, and File I/O",
+    "title": "Project: to-do list manager - lists, dictionaries, and file I/O",
     "prerequisites": [
       "lists",
       "dictionaries",

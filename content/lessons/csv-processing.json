@@ -1,6 +1,6 @@
 {
   "id": "csv-processing",
-  "title": "CSV Files: Reading and Writing Tables",
+  "title": "CSV files: reading and writing tables",
   "summary": "Handle spreadsheet-style data: read CSV rows with csv.reader and DictReader, convert their text to numbers, and write tables back out with csv.writer and DictWriter.",
   "minutes": 8,
   "exercise": {

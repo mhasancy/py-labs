@@ -36,7 +36,7 @@ export function LessonSwitch({
               className="tab inline-flex items-center gap-1.5"
               data-testid={`lesson-switch-${key}`}
             >
-              <Icon size={16} aria-hidden="true" />
+              <Icon aria-hidden="true" className="size-4" />
               {label}
             </Link>
           </li>

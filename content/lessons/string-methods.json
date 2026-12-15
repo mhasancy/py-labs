@@ -1,6 +1,6 @@
 {
   "id": "string-methods",
-  "title": "String Methods & Text Sanitization",
+  "title": "String methods and text sanitization",
   "summary": "Clean and reshape text with string methods: change case, strip spaces, split into words and join them back, find and replace, and test what a string contains.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
-    "title": "String Methods & Text Processing: upper(), lower(), split(), join()",
+    "title": "String methods and text processing: upper(), lower(), split(), join()",
     "prerequisites": [
       "strings"
     ],

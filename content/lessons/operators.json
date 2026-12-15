@@ -1,6 +1,6 @@
 {
   "id": "operators",
-  "title": "Operators & Expressions",
+  "title": "Operators and expressions",
   "summary": "Calculate with arithmetic operators, compare values, combine conditions with and, or and not, check membership with in, and know the order Python applies them in.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "flow",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Arithmetic, Assignment & Bitwise Operators: Complete Guide",
+    "title": "Arithmetic, assignment and bitwise operators: complete guide",
     "prerequisites": [
       "data-types-conversion"
     ],

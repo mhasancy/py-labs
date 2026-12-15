@@ -1,6 +1,6 @@
 {
   "id": "for-loop",
-  "title": "Definite Iteration & for Loops",
+  "title": "Definite iteration and for loops",
   "summary": "Repeat work for every item with for loops: walk through strings and lists, count with range(), build running totals, and get positions with enumerate().",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "flow",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Definite Iteration: The for Loop and Iterating Over Sequences",
+    "title": "Definite iteration: the for loop and iterating over sequences",
     "prerequisites": [
       "if-else"
     ],

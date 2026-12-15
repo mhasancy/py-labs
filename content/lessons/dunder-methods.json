@@ -1,6 +1,6 @@
 {
   "id": "dunder-methods",
-  "title": "Special (Dunder) Methods",
+  "title": "Special (dunder) methods",
   "summary": "Make your classes behave like built-in types: __repr__ and __str__ for printing, __eq__ and ordering for comparing, __add__ and friends for arithmetic, and __len__, __getitem__, __contains__ and __iter__ for containers.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "classes-in-depth",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Dunder Methods: Printing, Comparing, Arithmetic and Container Behaviour",
+    "title": "Dunder methods: printing, comparing, arithmetic and container behaviour",
     "prerequisites": [
       "oop-classes",
       "init-self-attributes",

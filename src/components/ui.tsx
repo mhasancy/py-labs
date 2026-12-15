@@ -22,8 +22,26 @@ import { Input as ShadInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import Link from "@/components/link";
+import { LoaderCircle } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Children, cloneElement, isValidElement, useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
+
+/* --------------------------------------------------------------- spinner */
+
+/**
+ * Work in progress. Decorative: the words beside it (a button label, a status
+ * line) say what is happening. Reduced or paused motion holds it still.
+ */
+export function Spinner({ className }: { className?: string }) {
+  return (
+    <LoaderCircle
+      data-slot="spinner"
+      aria-hidden="true"
+      className={cn("size-4 shrink-0 animate-spin", className)}
+    />
+  );
+}
 
 /* --------------------------------------------------------------- buttons */
 
@@ -68,19 +86,33 @@ export function buttonClass({
   });
 }
 
+/**
+ * `pending` is the button's own work in flight: it is disabled and busy, and a
+ * Spinner stands where its icon was, so the label and the width hold still.
+ */
 export function Button({
   variant = "primary",
   size = "md",
+  pending = false,
+  disabled,
   className,
+  children,
   ...rest
-}: Omit<ComponentProps<typeof ShadButton>, "variant" | "size"> & ButtonStyle) {
+}: Omit<ComponentProps<typeof ShadButton>, "variant" | "size"> &
+  ButtonStyle & { pending?: boolean }) {
+  const small = size === "xs" || size === "icon-xs";
   return (
     <ShadButton
       variant={VARIANT_MAP[variant]}
       size={SIZE_MAP[size]}
-      className={className}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      className={cn(pending && "[&>svg:not([data-slot=spinner])]:hidden", className)}
       {...rest}
-    />
+    >
+      {pending ? <Spinner className={small ? "size-3" : undefined} /> : null}
+      {children}
+    </ShadButton>
   );
 }
 
@@ -165,7 +197,8 @@ export function Progress({
 }: {
   value: number;
   className?: string;
-  label?: string;
+  /** The bar's accessible name: what is being measured. */
+  label: string;
 }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
@@ -190,12 +223,19 @@ export function Progress({
 
 /* ---------------------------------------------------------------- forms */
 
+type ControlProps = {
+  id?: string;
+  "aria-invalid"?: boolean | "true" | "false";
+  "aria-describedby"?: string;
+};
+
 export function Field({
   label,
   htmlFor,
   hint,
   note,
   noteId,
+  error,
   children,
 }: {
   label: string;
@@ -204,19 +244,30 @@ export function Field({
   /** A short rule beside the label. Give the control `aria-describedby={noteId}`. */
   note?: string;
   noteId?: string;
+  /** What is wrong with this field's value. Marks the control invalid and names it. */
+  error?: string | null;
   children: ReactNode;
 }) {
-  // Without `htmlFor`, the label names the first child control: its own id,
-  // or a generated one given to it (R7 axe "label", 2026-11-27).
+  // The label names the control: the child with `htmlFor` as its id, or the
+  // first child, given a generated id when it has none (R7 axe "label",
+  // 2026-11-27). An error is tied to that same control.
   const generated = useId();
+  const errorId = error ? `${generated}-error` : undefined;
   let target = htmlFor;
-  const content = htmlFor
-    ? children
-    : Children.map(children, (child) => {
-        if (target !== undefined || !isValidElement<{ id?: string }>(child)) return child;
-        target = child.props.id ?? generated;
-        return child.props.id ? child : cloneElement(child, { id: target });
-      });
+  let wired = false;
+  const content = Children.map(children, (child) => {
+    if (wired || !isValidElement<ControlProps>(child)) return child;
+    if (htmlFor && child.props.id !== htmlFor) return child;
+    wired = true;
+    const id = child.props.id ?? generated;
+    target = id;
+    if (child.props.id && !errorId) return child;
+    const describedBy = [child.props["aria-describedby"], errorId].filter(Boolean).join(" ");
+    return cloneElement(child, {
+      id,
+      ...(errorId ? { "aria-invalid": true, "aria-describedby": describedBy } : {}),
+    });
+  });
   return (
     <div className="space-y-1.5">
       {note ? (
@@ -235,25 +286,82 @@ export function Field({
       )}
       {content}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {error ? (
+        <p id={errorId} role="alert" className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export const inputClass =
-  "h-11 pointer-fine:h-10 w-full rounded-md border border-input bg-popover px-3 text-base outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary transition-colors duration-(--motion-quick)";
+/** The one skin of a field: a one-line input, a native field and a textarea share it. */
+const fieldSkin =
+  "w-full rounded-md border border-input bg-popover px-3 text-base text-foreground shadow-none outline-none transition-colors duration-(--motion-quick) placeholder:text-muted-foreground hover:border-muted-foreground focus-visible:border-primary aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
+
+export const inputClass = cn(fieldSkin, "h-11 pointer-fine:h-10");
 
 export function Input({
   className,
   ...rest
 }: ComponentProps<typeof ShadInput>) {
+  return <ShadInput className={cn(inputClass, className)} {...rest} />;
+}
+
+export const textareaClass = cn(fieldSkin, "min-h-24 py-2");
+
+export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
+  return <textarea data-slot="textarea" className={cn(textareaClass, className)} {...rest} />;
+}
+
+/* -------------------------------------------------------------- callout */
+
+const CALLOUT_TONES = {
+  primary: { box: "border-primary-border bg-primary-subtle", mark: "text-primary-text" },
+  success: { box: "border-success-border bg-success-subtle", mark: "text-success-text" },
+  warning: { box: "border-warning-border bg-warning-subtle", mark: "text-warning-text" },
+  danger: { box: "border-danger-border bg-danger-subtle", mark: "text-danger-text" },
+  highlight: { box: "border-highlight-border bg-highlight-subtle", mark: "text-highlight-text" },
+  info: { box: "border-info-border bg-info-subtle", mark: "text-info-text" },
+} as const;
+
+/**
+ * A note set apart from the text around it (DESIGN_SYSTEM.md, Steps): the
+ * family's tint and border, its label and icon in the family's text colour,
+ * the sentences in ink. Pick the tone by meaning: an error is `danger`.
+ */
+export function Callout({
+  tone = "primary",
+  title,
+  icon: Icon,
+  role,
+  className,
+  children,
+  ...rest
+}: Omit<ComponentProps<"div">, "title" | "role"> & {
+  tone?: keyof typeof CALLOUT_TONES;
+  title?: ReactNode;
+  icon?: LucideIcon;
+  /** `alert` for an error that just appeared, `status` for news of a finished action. */
+  role?: "alert" | "status";
+}) {
+  // CALLOUT_TONES holds static class strings; the linter cannot follow the lookup.
+  const colours = CALLOUT_TONES[tone];
   return (
-    <ShadInput
-      className={cn(
-        "h-11 pointer-fine:h-10 rounded-md border-input bg-popover shadow-none placeholder:text-muted-foreground hover:border-muted-foreground",
-        className,
-      )}
+    <div
+      role={role}
+      // eslint-disable-next-line shadcn/require-static-classes
+      className={cn("flex items-start gap-2 rounded-md border px-3 py-2 text-base text-foreground", colours.box, className)}
       {...rest}
-    />
+    >
+      {/* eslint-disable-next-line shadcn/require-static-classes */}
+      {Icon ? <Icon aria-hidden="true" className={cn("mt-1 size-4 shrink-0", colours.mark)} /> : null}
+      <div className="min-w-0 flex-1 space-y-1">
+        {/* eslint-disable-next-line shadcn/require-static-classes */}
+        {title ? <p className={cn("font-semibold", colours.mark)}>{title}</p> : null}
+        {children}
+      </div>
+    </div>
   );
 }
 

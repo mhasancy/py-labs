@@ -20,7 +20,7 @@
   "module": "functions-resources",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Decorators: Closures, the @ Syntax, functools.wraps, Arguments and Stacking",
+    "title": "Decorators: closures, the @ syntax, functools.wraps, arguments and stacking",
     "prerequisites": [
       "functions",
       "function-arguments",

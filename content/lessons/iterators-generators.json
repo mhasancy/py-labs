@@ -1,6 +1,6 @@
 {
   "id": "iterators-generators",
-  "title": "Iterators and the Iteration Protocol",
+  "title": "Iterators and the iteration protocol",
   "summary": "See what a for loop really does: iterables and iterators, iter() and next(), StopIteration, one-shot iterators, and writing your own iterator class, with a first look at yield.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "iteration",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Iterators: Iterables, iter(), next(), StopIteration and Iterator Classes",
+    "title": "Iterators: iterables, iter(), next(), StopIteration and iterator classes",
     "prerequisites": [
       "for-loop",
       "oop-classes",

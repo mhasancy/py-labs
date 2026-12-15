@@ -57,7 +57,7 @@ function Cards({ activity }: { activity: CardsActivity }) {
                   <span className="block text-base font-semibold text-foreground">{card.title}</span>
                   <span className="block text-sm text-muted-foreground">{inlineCode(card.body)}</span>
                   {card.tag ? (
-                    <span className="block pt-1 font-mono text-xs font-medium text-primary-text">{inlineCode(card.tag)}</span>
+                    <span className="block pt-1 font-mono text-xs text-syn-builtin">{inlineCode(card.tag)}</span>
                   ) : null}
                 </span>
               </li>

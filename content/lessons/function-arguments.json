@@ -1,6 +1,6 @@
 {
   "id": "function-arguments",
-  "title": "Positional & Keyword Arguments",
+  "title": "Positional and keyword arguments",
   "summary": "Make functions flexible: pass arguments by position or by name, give parameters default values, avoid the shared default list trap, and accept any number of arguments with *args and **kwargs.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functions",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Function Arguments: Parameters, Positional & Keyword Arguments",
+    "title": "Function arguments: parameters, positional and keyword arguments",
     "prerequisites": [
       "functions"
     ],

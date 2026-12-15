@@ -10,7 +10,6 @@ import {
   Copy,
   Check,
   Eraser,
-  Loader2,
   Terminal,
   Lightbulb,
   CircleCheck,
@@ -32,7 +31,7 @@ import {
   type RuntimeState,
 } from "@/lib/python";
 import Link from "@/components/link";
-import { Button, Badge } from "@/components/ui";
+import { Button, Badge, Spinner } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import type { ClientExercise } from "@/lib/exercise-projection";
 import { revealExerciseHint, revealExerciseSolution } from "@/app/actions/learn";
@@ -407,9 +406,9 @@ export function CodeCard({
           data-testid="button-copy"
         >
           {copied ? (
-            <Check className="h-3.5 w-3.5" />
+            <Check className="size-3.5" />
           ) : (
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className="size-3.5" />
           )}
           <span className="max-sm:sr-only">{copied ? "Copied" : "Copy"}</span>
         </Button>
@@ -428,10 +427,10 @@ export function CodeCard({
                 setLine(null);
               }}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="size-3.5" />
               <span className="max-sm:sr-only">Reset</span>
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="ml-auto w-20 shrink-0 sm:ml-0" data-testid="button-stop"><Square className="h-3.5 w-3.5" /> Stop</Button>
+            <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy} className="ml-auto w-20 shrink-0 sm:ml-0" data-testid="button-stop"><Square className="size-3.5" /> Stop</Button>
             <Button
               type="button"
               size="sm"
@@ -442,9 +441,9 @@ export function CodeCard({
               data-testid="button-run"
             >
               {busy ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Spinner className="size-3.5" />
               ) : (
-                <Play className="h-3.5 w-3.5" />
+                <Play className="size-3.5" />
               )}
               {busy ? "Running" : "Run"}
             </Button>
@@ -492,7 +491,7 @@ export function CodeCard({
         <div className="border-t border-border" role="region" aria-label={`Output of ${parsedCaption?.cleanTitle ?? code.split("\n")[0].slice(0, 60)}`}>
           <div className="flex items-center justify-between py-1 pr-2 pl-4">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-              <Terminal className="h-3.5 w-3.5" /> Output
+              <Terminal className="size-3.5" /> Output
             </span>
             <Button
               type="button"
@@ -506,7 +505,7 @@ export function CodeCard({
                 setStopped(false);
               }}
             >
-              <Eraser className="h-3.5 w-3.5" /> Clear
+              <Eraser className="size-3.5" /> Clear
             </Button>
           </div>
           {previousOutput && output ? (
@@ -896,7 +895,7 @@ export function ExerciseCard({
         {badge}
         {passed || (verdict?.ok && !solutionEverRevealed) ? (
           <Badge tone="good" className="gap-1">
-            <CircleCheck className="h-3.5 w-3.5" /> Practice complete
+            <CircleCheck className="size-3.5" /> Practice complete
           </Badge>
         ) : initialStatus === "solution_revealed" || solutionEverRevealed ? (
           <Badge tone="warn">Solution viewed</Badge>
@@ -954,7 +953,7 @@ export function ExerciseCard({
 
       {pasteBlockedNotice && (
         <div className="mt-2 flex items-center gap-2 rounded-md border border-warning-border bg-warning-subtle p-3 text-xs text-foreground animate-in fade-in">
-          <CircleAlert className="h-4 w-4 shrink-0 text-warning-text" />
+          <CircleAlert className="size-4 shrink-0 text-warning-text" />
           <span>
             <strong>Pasting is disabled</strong> in practice exercises to help you learn by typing. You can still paste in the Playground!
           </span>
@@ -974,13 +973,13 @@ export function ExerciseCard({
           data-testid="button-check"
         >
           {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Spinner />
           ) : (
-            <Play className="h-4 w-4" />
+            <Play className="size-4" />
           )}
           {busy ? "Checking" : predict ? "Run and compare" : "Run checks"}
         </Button>
-        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0" data-testid="button-stop"><Square className="h-4 w-4" /> Stop</Button>
+        <Button type="button" variant="outline" onClick={stopRun} disabled={!busy} className="w-20 shrink-0" data-testid="button-stop"><Square className="size-4" /> Stop</Button>
         <Button
           type="button"
           variant="outline"
@@ -995,7 +994,7 @@ export function ExerciseCard({
           disabled={revealing || hintsShown >= exercise.hintCount}
           data-testid="button-hint"
         >
-          <Lightbulb className="h-4 w-4" />
+          <Lightbulb className="size-4" />
           {hintsShown === 0
             ? "Show a hint"
             : hintsShown >= exercise.hintCount
@@ -1018,7 +1017,7 @@ export function ExerciseCard({
             setShowSolution(false);
           }}
         >
-          <RotateCcw className="h-4 w-4" /> Reset code
+          <RotateCcw className="size-4" /> Reset code
         </Button>
         {(verdict?.ok || (!stuckHelp && hintsShown >= exercise.hintCount)) && (
           <Button
@@ -1123,7 +1122,7 @@ export function ExerciseCard({
       {(output !== null || busy) && (
         <div className="mt-3 overflow-hidden rounded-md border border-border bg-background" role="region" aria-label="Practice execution output">
           <div className="flex h-9 items-center gap-1.5 px-3 text-sm font-semibold text-muted-foreground">
-            <Terminal className="h-3.5 w-3.5" /> Output
+            <Terminal className="size-3.5" /> Output
           </div>
           {previousOutput && output ? (
             <div className="h-5 px-3 text-xs text-muted-foreground" data-testid="previous-output-label">
@@ -1153,9 +1152,9 @@ export function ExerciseCard({
           {busy ? (previousOutput ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result, running your current code.</p> : null) : stopped ? <p className="mt-0 mb-2 text-xs text-muted-foreground">Previous check result, current checks stopped.</p> : null}
           <p className="m-0 flex items-center gap-2 font-medium">
             {verdict.ok ? (
-              <CircleCheck className="h-4 w-4 text-primary-text" />
+              <CircleCheck className="size-4 text-primary-text" />
             ) : (
-              <CircleAlert className="h-4 w-4 text-danger-text" />
+              <CircleAlert className="size-4 text-danger-text" />
             )}
             {verdict.ok ? "Browser practice checks passed." : "Not quite yet."}
           </p>
@@ -1303,7 +1302,7 @@ export function RuntimeChip({ compact = false, stableWidth = false, failed = fal
       role="status"
       aria-live="polite"
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      <span className={`size-1.5 rounded-full ${dot}`} />
       {!compact && label}
     </span>
   );

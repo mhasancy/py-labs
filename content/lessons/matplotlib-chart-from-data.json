@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Charts from Real Data: Dictionaries, SQLite Rows and NumPy Arrays",
+    "title": "Charts from real data: dictionaries, SQLite rows and NumPy arrays",
     "prerequisites": [
       "matplotlib-first-chart",
       "sqlite-questions",

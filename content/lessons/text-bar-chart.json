@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 8,
   "enriched_content": {
-    "title": "A Bar Chart Made of Characters: Repetition, ljust and Scaling",
+    "title": "A bar chart made of characters: repetition, ljust and scaling",
     "prerequisites": [
       "dictionaries",
       "string-methods",

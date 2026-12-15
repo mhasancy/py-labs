@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { Flag } from "lucide-react";
 import { adminRevokePublicLinks, reportFile, setFileQuarantine } from "@/app/actions/files";
-import { Button } from "@/components/ui";
+import { Button, Textarea } from "@/components/ui";
 import {
   Dialog,
   DialogClose,
@@ -41,7 +41,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
      className="inline-flex size-10 cursor-pointer pointer-coarse:size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
      data-testid={`button-report-${fileId}`}
     >
-     <Flag size={18}/>
+     <Flag className="size-5" />
     </button>
    </NavTooltip>
    <Dialog open={open} onOpenChange={setOpen}>
@@ -62,7 +62,7 @@ export function FileReportControl({fileId}:{fileId:number}) {
       <label htmlFor={`file-report-${fileId}`} className="block text-sm font-medium">
        Safety concern
       </label>
-      <textarea
+      <Textarea
        id={`file-report-${fileId}`}
        value={reason}
        onChange={event=>setReason(event.target.value)}
@@ -73,7 +73,6 @@ export function FileReportControl({fileId}:{fileId:number}) {
        disabled={pending}
        placeholder="What feels unsafe about this file?"
        data-testid={`input-report-reason-${fileId}`}
-       className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
       />
       {message?(
        <p

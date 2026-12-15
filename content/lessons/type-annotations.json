@@ -1,6 +1,6 @@
 {
   "id": "type-annotations",
-  "title": "Type Annotations",
+  "title": "Type annotations",
   "summary": "Describe the types your code expects with annotations: parameters, return values and variables, list[int] and dict[str, float], X | None, Callable and generics, and how type checkers use them while Python itself does not enforce them.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "robust-code",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Type Annotations: Hints for Functions, Collections, Optional Values, Callables and Generics",
+    "title": "Type annotations: hints for functions, collections, optional values, callables and generics",
     "prerequisites": [
       "functions",
       "function-arguments",

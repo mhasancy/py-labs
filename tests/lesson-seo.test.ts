@@ -59,7 +59,7 @@ describe("seoDescription", () => {
 describe("lesson structured data", () => {
   const base = {
     id: "for-loop",
-    title: "Definite Iteration & for Loops",
+    title: "Definite iteration and for loops",
     summary: "Repeat work for every item with for loops.",
     minutes: 8,
     path: "/courses/python-foundations/flow/for-loop",

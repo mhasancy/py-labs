@@ -8,7 +8,7 @@
 import { useState, useTransition } from "react";
 import { Flag } from "lucide-react";
 import { reportPublicLink } from "@/app/actions/files";
-import { Button } from "@/components/ui";
+import { Button, Textarea } from "@/components/ui";
 import {
   Dialog,
   DialogClose,
@@ -51,7 +51,7 @@ export function PublicLinkReport({ linkId }: { linkId: string }) {
         }}
         data-testid="button-report-public-link"
       >
-        <Flag size={14} />
+        <Flag className="size-3.5" />
         Report this code
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -72,7 +72,7 @@ export function PublicLinkReport({ linkId }: { linkId: string }) {
             <label htmlFor="public-link-report" className="block text-sm font-medium">
               Safety concern
             </label>
-            <textarea
+            <Textarea
               id="public-link-report"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
@@ -83,7 +83,6 @@ export function PublicLinkReport({ linkId }: { linkId: string }) {
               disabled={pending}
               placeholder="What feels unsafe about this code?"
               data-testid="input-report-public-link"
-              className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
             />
             {message ? (
               <p

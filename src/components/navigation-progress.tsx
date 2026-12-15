@@ -41,7 +41,8 @@ function NavigationProgressInner() {
     if (!el) return;
 
     // Zip to 100% then fade out
-    el.style.transition = "width 120ms ease-out, opacity 200ms 140ms ease-in";
+    // Motion tokens, so reduced or paused motion lands the bar at once.
+    el.style.transition = "width var(--motion-press) var(--ease-crisp), opacity var(--motion-quick) var(--motion-press) var(--ease-crisp)";
     el.style.width = "100%";
     el.style.opacity = "0";
 
@@ -121,7 +122,7 @@ function NavigationProgressInner() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[9999] pointer-events-none h-[2.5px] overflow-hidden"
+      className="fixed top-0 left-0 right-0 z-(--layer-progress) pointer-events-none h-[2.5px] overflow-hidden"
     >
       <div
         ref={barRef}

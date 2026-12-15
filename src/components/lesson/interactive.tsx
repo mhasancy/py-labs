@@ -18,7 +18,7 @@ import {
   Target,
   XCircle,
 } from "lucide-react";
-import { Button, Progress, buttonClass } from "@/components/ui";
+import { Button, Progress, buttonClass, Textarea } from "@/components/ui";
 import { highlightPython } from "@/components/python-code";
 import type { CodeAnatomyPart, CodeTourStep } from "@/content";
 import { BlockLabel } from "./section";
@@ -73,13 +73,13 @@ export function PredictOutput({ expected, children }: { expected: string; childr
     <div className="space-y-4">
       <div className="space-y-3 rounded-md border border-highlight-border bg-highlight-subtle p-4">
         <div className="flex items-center gap-2">
-          <Target className="h-4 w-4 text-highlight-text" aria-hidden="true" />
+          <Target className="size-4 text-highlight-text" aria-hidden="true" />
           <BlockLabel tone="highlight">Predict first</BlockLabel>
         </div>
         <label htmlFor={inputId} className="block text-base text-foreground">
           Read the code. What will it print? Type it line by line, then check.
         </label>
-        <textarea
+        <Textarea
           id={inputId}
           value={guess}
           rows={rows}
@@ -90,15 +90,15 @@ export function PredictOutput({ expected, children }: { expected: string; childr
             setGuess(event.target.value);
             if (verdict) setVerdict(null);
           }}
-          className="w-full resize-y rounded-md border border-input bg-popover p-3 font-mono text-code text-syn-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border"
+          className="resize-y font-mono text-code text-syn-fg"
           placeholder="Your prediction"
         />
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={check} disabled={!guess.trim()} data-testid="button-check-prediction">
-            <Target className="h-3.5 w-3.5" aria-hidden="true" /> Check my prediction
+            <Target className="size-3.5" aria-hidden="true" /> Check my prediction
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={reveal} data-testid="button-show-output">
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Just show the output
+            <Eye className="size-3.5" aria-hidden="true" /> Just show the output
           </Button>
         </div>
         <div role="status" aria-live="polite">
@@ -116,9 +116,9 @@ export function PredictOutput({ expected, children }: { expected: string; childr
                   <li key={index} className="flex items-start gap-2 whitespace-pre">
                     {guess.trim() ? (
                       line.ok ? (
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-text" aria-label="Matches" />
+                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success-text" aria-label="Matches" />
                       ) : (
-                        <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger-text" aria-label="Differs" />
+                        <XCircle className="mt-0.5 size-3.5 shrink-0 text-danger-text" aria-label="Differs" />
                       )
                     ) : null}
                     <span className="text-syn-fg">{line.expected || " "}</span>
@@ -141,7 +141,7 @@ export function PredictOutput({ expected, children }: { expected: string; childr
           className="group space-y-2"
         >
           <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
-            <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+            <Lightbulb className="size-3.5" aria-hidden="true" />
             How it works
             <span className="font-medium normal-case group-open:hidden">(open after your guess)</span>
           </summary>
@@ -210,7 +210,7 @@ export function CodeAnatomyInspector({
         aside={
           <>
             <span className="flex items-center gap-2 text-base text-foreground">
-              <Target className="h-4 w-4 shrink-0 text-highlight-text" aria-hidden="true" />
+              <Target className="size-4 shrink-0 text-highlight-text" aria-hidden="true" />
               <span>
                 <strong>Tap</strong> any part of the code below, or press <strong>Next</strong>.
               </span>
@@ -221,7 +221,7 @@ export function CodeAnatomyInspector({
               }`}
               aria-live="polite"
             >
-              {seen.size === labelled.length ? "All parts explored!" : `${seen.size} of ${labelled.length} explored`}
+              {seen.size === labelled.length ? "All parts explored" : `${seen.size} of ${labelled.length} explored`}
             </span>
           </>
         }
@@ -261,7 +261,7 @@ export function CodeAnatomyInspector({
                   }`}
                   aria-hidden="true"
                 >
-                  {seen.has(index) && !active ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success-text" aria-hidden="true" /> : null}
+                  {seen.has(index) && !active ? <CheckCircle2 className="size-3.5 shrink-0 text-success-text" aria-hidden="true" /> : null}
                   {piece.label}
                 </span>
               </button>
@@ -321,10 +321,10 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
         </p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="ghost" onClick={() => setStep(-1)} disabled={step < 0}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Restart
+            <RotateCcw className="size-3.5" aria-hidden="true" /> Restart
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setStep((at) => Math.max(-1, at - 1))} disabled={step < 0}>
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back
+            <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
           </Button>
           <Button
             type="button"
@@ -333,7 +333,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
             disabled={finished}
             data-testid="button-tour-step"
           >
-            <StepForward className="h-3.5 w-3.5" aria-hidden="true" /> Step
+            <StepForward className="size-3.5" aria-hidden="true" /> Step
           </Button>
         </div>
       </div>

@@ -84,7 +84,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                 <td className="sr-only">{index + 1}</td>
                 <td className="py-3 pr-panel max-sm:w-full max-sm:pb-0">
                   <div className="flex items-center gap-2 sm:min-w-45">
-                    <Icon size={17} className="shrink-0 text-primary-text" aria-hidden />
+                    <Icon className="size-4 shrink-0 text-primary-text" aria-hidden />
                     <span className="font-medium text-foreground break-all">{file.name}</span>
                   </div>
                 </td>
@@ -111,7 +111,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                         className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
                         data-testid={`link-shared-download-${file.id}`}
                       >
-                        <Download size={18} />
+                        <Download className="size-5" />
                       </a>
                     </NavTooltip>
                     {isPythonOrCode ? (
@@ -121,7 +121,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
                           aria-label="Open in the playground"
                           className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-primary-text transition-colors hover:bg-primary-subtle"
                         >
-                          <Play size={18} />
+                          <Play className="size-5" />
                         </Link>
                       </NavTooltip>
                     ) : null}

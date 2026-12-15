@@ -10,7 +10,7 @@ export function PrintCertificateButton() {
       onClick={() => window.print()}
       data-testid="button-print-certificate"
     >
-      <Printer size={16} /> Print or save as PDF
+      <Printer className="size-4" /> Print or save as PDF
     </Button>
   );
 }

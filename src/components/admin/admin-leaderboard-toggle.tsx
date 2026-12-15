@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { EyeOff, Loader2, Trophy } from "lucide-react";
+import { EyeOff, Trophy } from "lucide-react";
+import { Spinner } from "@/components/ui";
 import { toggleLeaderboardVisibility } from "@/app/actions/admin";
 
 type AdminLeaderboardToggleProps = {
@@ -64,18 +65,17 @@ export function AdminLeaderboardToggle({
       data-testid={`toggle-leaderboard-${userId}`}
     >
       {isPending ? (
-        <Loader2 size={size === "sm" ? 12 : 14} className="animate-spin text-primary-text shrink-0" />
+        <Spinner className={size === "sm" ? "size-3 text-primary-text" : "size-3.5 text-primary-text"} />
       ) : included ? (
         <Trophy
-          size={size === "sm" ? 12 : 14}
-          className={`shrink-0 ${
+          className={`shrink-0 ${size === "sm" ? "size-3" : "size-3.5"} ${
             isVisibleOnBoard
               ? "text-success-text"
               : "text-warning-text"
           }`}
         />
       ) : (
-        <EyeOff size={size === "sm" ? 12 : 14} className="shrink-0 text-muted-foreground" />
+        <EyeOff className={size === "sm" ? "size-3 shrink-0 text-muted-foreground" : "size-3.5 shrink-0 text-muted-foreground"} />
       )}
 
       <span className="font-semibold">

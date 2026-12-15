@@ -19,7 +19,7 @@ export function CheckDraw({
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className ?? "h-4 w-4"}
+      className={className ?? "size-4"}
       aria-hidden="true"
       data-checked={checked ? "true" : "false"}
     >

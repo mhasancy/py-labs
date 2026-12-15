@@ -65,7 +65,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                     <tr key={quiz.id} className="row-sweep border-t border-border-subtle">
                       <td className="py-3 pr-block max-lg:hidden">
                         <span className="inline-flex items-center gap-2 whitespace-nowrap text-muted-foreground">
-                          <Icon size={15} aria-hidden="true" />
+                          <Icon aria-hidden="true" className="size-3.5" />
                           {label}
                         </span>
                       </td>
@@ -89,7 +89,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                             variant="outline"
                             className="gap-1.5 whitespace-nowrap"
                           >
-                            <RotateCcw size={13} />
+                            <RotateCcw className="size-3.5" />
                             Retake
                           </ButtonLink>
                           <ButtonLink
@@ -98,7 +98,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
                             variant="ghost"
                             className="gap-1.5 whitespace-nowrap"
                           >
-                            <BookOpenCheck size={13} />
+                            <BookOpenCheck className="size-3.5" />
                             Review
                           </ButtonLink>
                         </div>

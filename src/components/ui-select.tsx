@@ -68,7 +68,7 @@ export function Select({
           "",
           "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary-border focus-visible:outline-none",
           "data-[placeholder]:text-muted-foreground",
-          "[&_svg]:transition-transform [&_svg]:duration-200 data-[state=open]:[&_svg]:rotate-180",
+          "[&_svg]:transition-transform [&_svg]:duration-(--motion-quick) [&_svg]:ease-crisp data-[state=open]:[&_svg]:rotate-180",
           className,
         )}
       >
