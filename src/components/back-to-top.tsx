@@ -68,7 +68,7 @@ export function BackToTop() {
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       data-testid="button-back-to-top"
-      className={`dock-button relative transition-all duration-300 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`dock-button relative transition-[color,border-color,opacity] duration-(--motion-quick) ease-crisp ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
       <svg
         viewBox="0 0 44 44"
@@ -101,7 +101,7 @@ export function BackToTop() {
           data-testid="back-to-top-progress"
         />
       </svg>
-      <ArrowUp size={15} aria-hidden="true" className="hidden xl:block" />
+      <ArrowUp aria-hidden="true" className="size-3.5 hidden xl:block" />
       <span className="dock-label" aria-hidden="true">
         Top
       </span>

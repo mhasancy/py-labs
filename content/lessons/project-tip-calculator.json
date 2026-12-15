@@ -1,6 +1,6 @@
 {
   "id": "project-tip-calculator",
-  "title": "Project: Tip & Bill Splitter",
+  "title": "Project: tip and bill splitter",
   "summary": "Build a tip and bill splitter: read the bill, tip rate and number of people, work out the tip, total and fair shares in whole cents, and print a tidy receipt.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "foundations-projects",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Project: Tip & Bill Splitter - Calculations and Formatting",
+    "title": "Project: tip and bill splitter - calculations and formatting",
     "prerequisites": [
       "operators",
       "input-output",

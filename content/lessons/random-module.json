@@ -1,6 +1,6 @@
 {
   "id": "random-module",
-  "title": "Random Numbers and Secrets",
+  "title": "Random numbers and secrets",
   "summary": "Add chance to programs with the random module: random numbers, choices, samples and shuffles, repeatable results with seed, and the secrets module for passwords and tokens.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "stdlib",
   "readingTime": 8,
   "enriched_content": {
-    "title": "random: randint, choice, sample, shuffle, seed and the secrets Module",
+    "title": "random: randint, choice, sample, shuffle, seed and the secrets module",
     "prerequisites": [
       "modules-packages",
       "lists",

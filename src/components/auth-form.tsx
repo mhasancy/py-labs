@@ -12,8 +12,7 @@
  */
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
-import { Loader2 } from "lucide-react";
-import { Button, buttonClass, Field, Input } from "@/components/ui";
+import { Button, buttonClass, Field, Input, Spinner } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
 import { GoogleMark } from "@/components/google-mark";
 import {
@@ -367,7 +366,7 @@ export function AuthForm({
             data-testid="button-submit-auth"
           >
             {pending || navigating || (checking && !interactive) ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Spinner />
             ) : null}
             {navigating
               ? isSignup

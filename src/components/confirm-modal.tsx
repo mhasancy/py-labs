@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { useTransition, type ReactNode } from "react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
   Dialog,
@@ -22,10 +22,17 @@ export type ConfirmModalProps = {
   cancelText?: string;
   tone?: "danger" | "warn" | "primary";
   icon?: LucideIcon;
+  /** Extra content between the description and the buttons, such as a typed confirmation. */
+  children?: ReactNode;
+  confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
+  /** The caller's own pending state, when the caller closes the dialog itself. */
   pending?: boolean;
+  /** Run onConfirm in a transition, show it pending and close the dialog when it settles. */
+  closeOnConfirm?: boolean;
 };
 
+/** The one confirm dialog, for learners and the admin area alike. */
 export function ConfirmModal({
   open,
   onOpenChange,
@@ -35,31 +42,42 @@ export function ConfirmModal({
   cancelText = "Cancel",
   tone = "danger",
   icon: CustomIcon,
+  children,
+  confirmDisabled = false,
   onConfirm,
-  pending = false,
+  pending: callerPending = false,
+  closeOnConfirm = false,
 }: ConfirmModalProps) {
-  const Icon =
-    CustomIcon ?? (tone === "danger" ? Trash2 : AlertTriangle);
-
+  const [confirming, startTransition] = useTransition();
+  const pending = callerPending || confirming;
+  const Icon = CustomIcon ?? (tone === "danger" ? Trash2 : AlertTriangle);
   const iconTone = tone === "danger" ? "text-danger-text" : tone === "warn" ? "text-warning-text" : "text-primary-text";
+  const buttonVariant = tone === "danger" ? "danger" : tone === "warn" ? "warn" : "primary";
 
-  const buttonVariant =
-    tone === "danger"
-      ? "danger"
-      : tone === "warn"
-        ? "warn"
-        : "primary";
+  const confirm = async () => {
+    if (confirmDisabled) return;
+    if (!closeOnConfirm) {
+      await onConfirm();
+      return;
+    }
+    startTransition(async () => {
+      await onConfirm();
+      onOpenChange(false);
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-start gap-3">
-            <Icon size={22} className={`mt-0.5 shrink-0 ${iconTone}`} aria-hidden="true" />
+            <Icon className={`size-6 mt-0.5 shrink-0 ${iconTone}`} aria-hidden="true" />
             {title}
           </DialogTitle>
           <DialogDescription className="break-words">{description}</DialogDescription>
         </DialogHeader>
+
+        {children}
 
         <DialogFooter className="mt-2 flex flex-row flex-wrap justify-end gap-2">
           <Button
@@ -74,15 +92,11 @@ export function ConfirmModal({
           <Button
             type="button"
             variant={buttonVariant}
-            disabled={pending}
-            onClick={async () => {
-              await onConfirm();
-            }}
+            pending={pending}
+            disabled={confirmDisabled}
+            onClick={confirm}
             data-testid="modal-button-confirm"
           >
-            {pending ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : null}
             {confirmText}
           </Button>
         </DialogFooter>

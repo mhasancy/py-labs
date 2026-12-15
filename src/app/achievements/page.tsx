@@ -46,7 +46,7 @@ function AchievementCard({
           earned ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground",
         )}
       >
-        <Icon size={19} aria-hidden="true" />
+        <Icon aria-hidden="true" className="size-5" />
       </span>
       <div className="flex min-w-0 flex-col">
         <h3 className="text-subtitle">{achievement.title}</h3>

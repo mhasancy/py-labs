@@ -8,9 +8,9 @@ import {
   updateActive,
 } from "@/app/actions/admin";
 import { Button, ButtonLink, Input } from "@/components/ui";
-import { AdminEditUsernameModal } from "@/components/admin-edit-username-modal";
-import { AdminEditNameModal } from "@/components/admin-edit-name-modal";
-import { AdminConfirmModal } from "@/components/admin-confirm-modal";
+import { AdminEditUsernameModal } from "@/components/admin/admin-edit-username-modal";
+import { AdminEditNameModal } from "@/components/admin/admin-edit-name-modal";
+import { ConfirmModal } from "@/components/confirm-modal";
 
 type AdminUserActionsProps = {
   userId: number;
@@ -105,7 +105,7 @@ export function AdminUserActions({
         }}
       />
 
-      <AdminConfirmModal
+      <ConfirmModal
         open={confirmBanOpen}
         onOpenChange={setConfirmBanOpen}
         title={active ? "Ban this account?" : "Unban this account?"}
@@ -114,28 +114,30 @@ export function AdminUserActions({
             ? "This learner will be immediately signed out and blocked from logging in."
             : "This learner will be allowed to log in again."
         }
-        confirmLabel={active ? "Ban Account" : "Unban Account"}
-        tone={active ? "warn" : "neutral"}
-        icon={active ? "ban" : "unban"}
+        closeOnConfirm
+        confirmText={active ? "Ban Account" : "Unban Account"}
+        tone={active ? "warn" : "primary"}
+        icon={Power}
         onConfirm={handleConfirmToggleActive}
       >
         {learnerIdentityTarget}
-      </AdminConfirmModal>
+      </ConfirmModal>
 
-      <AdminConfirmModal
+      <ConfirmModal
         open={confirmSignOutOpen}
         onOpenChange={setConfirmSignOutOpen}
         title="Sign out everywhere?"
         description="This will immediately terminate all active sessions and cookies across every phone, tablet, and browser."
-        confirmLabel="Sign out"
+        closeOnConfirm
+        confirmText="Sign out"
         tone="warn"
-        icon="logout"
+        icon={LogOut}
         onConfirm={handleConfirmSignOut}
       >
         {learnerIdentityTarget}
-      </AdminConfirmModal>
+      </ConfirmModal>
 
-      <AdminConfirmModal
+      <ConfirmModal
         open={confirmDeleteOpen}
         onOpenChange={(nextOpen) => {
           setConfirmDeleteOpen(nextOpen);
@@ -143,9 +145,10 @@ export function AdminUserActions({
         }}
         title="Delete this account?"
         description="This cannot be undone. All learning progress, quiz scores, exercise submissions, notes, and uploaded files will be permanently deleted."
-        confirmLabel="Delete Account"
+        closeOnConfirm
+        confirmText="Delete Account"
         tone="danger"
-        icon="delete"
+        icon={Trash2}
         confirmDisabled={!deleteConfirmed}
         onConfirm={handleConfirmDelete}
       >
@@ -169,7 +172,7 @@ export function AdminUserActions({
             />
           </div>
         </div>
-      </AdminConfirmModal>
+      </ConfirmModal>
     </>
   );
 

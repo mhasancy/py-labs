@@ -67,7 +67,7 @@ export function FontSizePanel({
         aria-label="Font size controls"
       >
         <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground pr-1">
-          <Type size={13} className="text-primary-text" />
+          <Type className="size-3.5 text-primary-text" />
           <span className="font-semibold text-foreground">{formattedCurrent}</span>
         </span>
 
@@ -84,7 +84,7 @@ export function FontSizePanel({
             )}
             title="Changes apply to all pages globally"
           >
-            <Globe size={11} />
+            <Globe className="size-3" />
             <span>Global</span>
           </button>
           <button
@@ -98,7 +98,7 @@ export function FontSizePanel({
             )}
             title="Changes apply to this page only"
           >
-            <FileText size={11} />
+            <FileText className="size-3" />
             <span>This page</span>
           </button>
         </div>
@@ -111,11 +111,11 @@ export function FontSizePanel({
             size="sm"
             onClick={decrease}
             disabled={!canDecrease}
-            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="size-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             aria-label="Decrease font size"
             title="Decrease font size"
           >
-            <Minus size={13} />
+            <Minus className="size-3.5" />
           </Button>
 
           <Button
@@ -136,7 +136,7 @@ export function FontSizePanel({
                 : "Reset font size to 100%"
             }
           >
-            <RotateCcw size={11} className="mr-0.5" />
+            <RotateCcw className="size-3 mr-0.5" />
             <span>Reset</span>
           </Button>
 
@@ -146,11 +146,11 @@ export function FontSizePanel({
             size="sm"
             onClick={increase}
             disabled={!canIncrease}
-            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="size-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer"
             aria-label="Increase font size"
             title="Increase font size"
           >
-            <Plus size={13} />
+            <Plus className="size-3.5" />
           </Button>
         </div>
       </div>
@@ -180,14 +180,14 @@ export function FontSizePanel({
             side="top"
             sideOffset={12}
             style={{ zoom: "calc(1 / var(--font-scale, 1))" }}
-            className="w-72 p-4 rounded-lg border border-border bg-popover shadow-card z-50"
+            className="w-72 p-4 rounded-lg border border-border bg-popover shadow-card z-(--layer-overlay)"
           >
             {/* Header */}
             <div
               className="flex items-center justify-between pb-2 mb-2 border-b border-border"
             >
               <div className="flex items-center gap-1.5 text-base font-semibold text-foreground">
-                <Type size={14} className="text-primary-text" />
+                <Type className="size-3.5 text-primary-text" />
                 <span>Text size</span>
               </div>
               <span className="text-sm font-semibold tabular-nums text-foreground">
@@ -217,7 +217,7 @@ export function FontSizePanel({
                   )}
                   title="Scale text on every page"
                 >
-                  <Globe size={12} />
+                  <Globe className="size-3" />
                   <span>All pages</span>
                 </button>
                 <button
@@ -234,7 +234,7 @@ export function FontSizePanel({
                   )}
                   title="Override text size on this page only"
                 >
-                  <FileText size={12} />
+                  <FileText className="size-3" />
                   <span>This page</span>
                 </button>
               </div>
@@ -261,7 +261,7 @@ export function FontSizePanel({
                 className="flex-1 gap-1 h-8 cursor-pointer"
                 aria-label="Decrease font size"
               >
-                <Minus size={13} />
+                <Minus className="size-3.5" />
                 <span>A-</span>
               </Button>
 
@@ -281,7 +281,7 @@ export function FontSizePanel({
                     : "Reset to 100%"
                 }
               >
-                <RotateCcw size={12} className="mr-1" />
+                <RotateCcw className="size-3 mr-1" />
                 <span>Reset</span>
               </Button>
 
@@ -297,7 +297,7 @@ export function FontSizePanel({
                 className="flex-1 gap-1 h-8 cursor-pointer"
                 aria-label="Increase font size"
               >
-                <Plus size={13} />
+                <Plus className="size-3.5" />
                 <span>A+</span>
               </Button>
             </div>
@@ -341,7 +341,7 @@ export function FontSizePanel({
                   : "Applies to every page"}
               </span>
               <span className="text-success-text flex items-center gap-0.5 font-medium">
-                <Check size={10} /> Saved
+                <Check className="size-3" /> Saved
               </span>
             </p>
           </PopoverContent>
@@ -356,21 +356,20 @@ export function FontSizePanel({
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen} modal={false}>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-hidden cursor-pointer select-none",
+          "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-(--motion-quick) outline-hidden cursor-pointer select-none",
           isOpen
             ? "text-primary-text bg-primary-subtle font-semibold"
-            : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            : "text-muted-foreground hover:bg-muted hover:text-foreground",
           className,
         )}
         aria-label="Text size menu"
         data-testid="button-font-size-nav"
       >
-        <Type size={15} className="text-muted-foreground" />
+        <Type className="size-3.5 text-muted-foreground" />
         <span>{formattedCurrent}</span>
         <ChevronDown
-          size={13}
           className={cn(
-            "transition-transform duration-200 text-muted-foreground",
+            "size-3.5 transition-transform duration-(--motion-quick) ease-crisp text-muted-foreground",
             isOpen && "rotate-180 text-primary-text",
           )}
         />
@@ -379,14 +378,14 @@ export function FontSizePanel({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-72 p-3 rounded-lg border border-border bg-popover shadow-card z-50"
+        className="w-72 p-3 rounded-lg border border-border bg-popover shadow-card z-(--layer-overlay)"
       >
         {/* Header */}
         <div
           className="flex items-center justify-between pb-2 mb-2 border-b border-border"
         >
           <div className="flex items-center gap-1.5 text-base font-semibold text-foreground">
-            <Type size={14} className="text-primary-text" />
+            <Type className="size-3.5 text-primary-text" />
             <span>Text size</span>
           </div>
           <span className="text-sm font-semibold tabular-nums text-foreground">
@@ -415,7 +414,7 @@ export function FontSizePanel({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <Globe size={12} />
+              <Globe className="size-3" />
               <span>All pages</span>
             </button>
             <button
@@ -431,7 +430,7 @@ export function FontSizePanel({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <FileText size={12} />
+              <FileText className="size-3" />
               <span>This page only</span>
             </button>
           </div>
@@ -453,7 +452,7 @@ export function FontSizePanel({
             className="flex-1 gap-1 h-8 cursor-pointer"
             aria-label="Decrease font size"
           >
-            <Minus size={13} />
+            <Minus className="size-3.5" />
             <span>A-</span>
           </Button>
 
@@ -473,7 +472,7 @@ export function FontSizePanel({
                 : "Reset global font size to 100%"
             }
           >
-            <RotateCcw size={12} className="mr-1" />
+            <RotateCcw className="size-3 mr-1" />
             <span>Reset</span>
           </Button>
 
@@ -489,7 +488,7 @@ export function FontSizePanel({
             className="flex-1 gap-1 h-8 cursor-pointer"
             aria-label="Increase font size"
           >
-            <Plus size={13} />
+            <Plus className="size-3.5" />
             <span>A+</span>
           </Button>
         </div>
@@ -533,7 +532,7 @@ export function FontSizePanel({
               : "Applies to all pages"}
           </span>
           <span className="text-success-text flex items-center gap-0.5 font-medium">
-            <Check size={10} /> Saved
+            <Check className="size-3" /> Saved
           </span>
         </p>
       </DropdownMenuContent>

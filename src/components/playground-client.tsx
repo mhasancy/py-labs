@@ -26,7 +26,6 @@ import {
   Footprints,
   FolderOpen,
   HardDrive,
-  Loader2,
   Maximize2,
   Minimize2,
   Minus,
@@ -41,7 +40,7 @@ import {
   TerminalSquare,
   Trash2,
 } from "lucide-react";
-import { Button, ButtonLink, Input } from "@/components/ui";
+import { Button, ButtonLink, Input, Spinner } from "@/components/ui";
 import {
   Dialog,
   DialogContent,
@@ -799,7 +798,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       ref={workspaceRef}
       className={
         expanded
-          ? "fixed inset-0 z-100 flex h-screen w-screen flex-col gap-2 overflow-hidden bg-background p-2 sm:p-3"
+          ? "fixed inset-0 z-(--layer-fullscreen) flex h-screen w-screen flex-col gap-2 overflow-hidden bg-background p-2 sm:p-3"
           : "space-y-2"
       }
       data-testid="playground-workspace"
@@ -820,12 +819,12 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         >
           {expanded && !fullscreen ? (
             <>
-              <Shrink size={14} aria-hidden="true" />
+              <Shrink aria-hidden="true" className="size-3.5" />
               <span className="max-sm:sr-only">Exit full view</span>
             </>
           ) : (
             <>
-              <Expand size={14} aria-hidden="true" />
+              <Expand aria-hidden="true" className="size-3.5" />
               <span className="max-sm:sr-only">Full view</span>
             </>
           )}
@@ -841,13 +840,13 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         >
           {fullscreen ? (
             <>
-              <Minimize2 size={14} />
+              <Minimize2 className="size-3.5" />
               <span className="max-sm:sr-only">Exit fullscreen</span>
               <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground sm:inline">Esc</kbd>
             </>
           ) : (
             <>
-              <Maximize2 size={14} />
+              <Maximize2 className="size-3.5" />
               <span className="max-sm:sr-only">Fullscreen</span>
               <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground sm:inline">F</kbd>
             </>
@@ -877,7 +876,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             {/* Filename & Status, min-w-0 lets the truncate span absorb
                 narrow panes so the toolbar never wraps on desktop widths. */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
-              <FileCode size={15} className="shrink-0 text-primary-text max-sm:hidden" />
+              <FileCode className="size-3.5 shrink-0 text-primary-text max-sm:hidden" />
               {editingFilename ? (
                 <form
                   onSubmit={(e) => {
@@ -909,7 +908,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                   <span className="max-w-[5.5rem] truncate sm:max-w-[12.5rem]">
                     {filename}
                   </span>
-                  <Pencil size={11} className="text-muted-foreground" aria-hidden="true" />
+                  <Pencil className="size-3 text-muted-foreground" aria-hidden="true" />
                 </button>
               ) : (
                 // Signed out the name cannot change, so it is a name and not a control.
@@ -938,22 +937,22 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 >
                   {saveStatus === "saving" ? (
                     <>
-                      <Loader2 size={10} className="animate-spin" />
+                      <Spinner className="size-3" />
                       <span className="hidden xl:inline">Saving</span>
                     </>
                   ) : saveStatus === "saved" ? (
                     <>
-                      <Check size={10} />
+                      <Check className="size-3" />
                       <span className="hidden xl:inline">Saved</span>
                     </>
                   ) : saveStatus === "error" ? (
                     <>
-                      <AlertCircle size={10} />
+                      <AlertCircle className="size-3" />
                       <span className="hidden xl:inline">Error</span>
                     </>
                   ) : (
                     <>
-                      <span className="h-1.5 w-1.5 rounded-full bg-warning" />
+                      <span className="size-1.5 rounded-full bg-warning" />
                       <span className="hidden xl:inline">Unsaved</span>
                     </>
                   )}
@@ -973,7 +972,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 w-7 rounded-r-none p-0 pointer-coarse:size-11"
+                className="size-7 rounded-r-none p-0 pointer-coarse:size-11"
                 onClick={() =>
                   setEditorFontSize((current) =>
                     Math.max(MIN_EDITOR_FONT_SIZE, current - 1),
@@ -984,7 +983,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 title="Decrease editor font size"
                 data-testid="button-font-decrease"
               >
-                <Minus size={13} />
+                <Minus className="size-3.5" />
               </Button>
               <span
                 className="min-w-9 border-x border-border px-1 text-center text-xs tabular-nums text-muted-foreground"
@@ -997,7 +996,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 w-7 rounded-l-none p-0 pointer-coarse:size-11"
+                className="size-7 rounded-l-none p-0 pointer-coarse:size-11"
                 onClick={() =>
                   setEditorFontSize((current) =>
                     Math.min(MAX_EDITOR_FONT_SIZE, current + 1),
@@ -1008,7 +1007,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 title="Increase editor font size"
                 data-testid="button-font-increase"
               >
-                <Plus size={13} />
+                <Plus className="size-3.5" />
               </Button>
             </div>
 
@@ -1023,7 +1022,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 className="px-2"
                 data-testid="button-open-drive"
               >
-                <FolderOpen size={14} />
+                <FolderOpen className="size-3.5" />
               </Button>
             ) : null}
 
@@ -1040,9 +1039,9 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="button-save-file"
               >
                 {saveStatus === "saving" ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <Spinner className="size-3.5" />
                 ) : (
-                  <Save size={14} />
+                  <Save className="size-3.5" />
                 )}
               </Button>
             ) : (
@@ -1055,7 +1054,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 className="px-2"
                 data-testid="link-signin-save"
               >
-                <Save size={14} />
+                <Save className="size-3.5" />
               </ButtonLink>
             )}
 
@@ -1075,7 +1074,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               className="px-2"
               data-testid="button-reset"
             >
-              <RotateCcw size={14} />
+              <RotateCcw className="size-3.5" />
             </Button>
             <Button
               size="sm"
@@ -1086,7 +1085,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               className="px-2"
               data-testid="button-clear"
             >
-              <Trash2 size={14} />
+              <Trash2 className="size-3.5" />
             </Button>
             </div>
             <div className="ml-auto flex min-w-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
@@ -1099,7 +1098,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               title="Run once and watch each line, with its variables"
               data-testid="button-step-through"
             >
-              <Footprints size={14} aria-hidden="true" /> Step through
+              <Footprints aria-hidden="true" className="size-3.5" /> Step through
             </Button>
             <Button
               size="sm"
@@ -1111,15 +1110,15 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-run"
             >
               {busy ? (
-                <Loader2 size={14} className="animate-spin" />
+                <Spinner className="size-3.5" />
               ) : (
-                <Play size={14} />
+                <Play className="size-3.5" />
               )}
               {prompt ? "Waiting" : busy ? started ? "Running" : "Starting" : "Run"}
             </Button>
             <Button type="button" size="sm" variant="outline" onClick={stopRun} disabled={!busy}
               className="w-[4.5rem]"
-              data-testid="button-stop"><Square size={14} aria-hidden="true" /> Stop</Button>
+              data-testid="button-stop"><Square aria-hidden="true" className="size-3.5" /> Stop</Button>
             </div>
           </div>
 
@@ -1130,7 +1129,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               className="flex items-center gap-2 border-b border-danger-border bg-danger-subtle px-3 py-1.5 text-sm text-danger-text"
               data-testid="text-save-error"
             >
-              <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+              <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1">{saveMessage}</span>
               <Button
                 type="button"
@@ -1205,7 +1204,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         >
           <div className="flex min-h-12 items-center justify-between gap-2 border-b border-border px-3 py-1.5 lg:h-12 lg:py-0">
             <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <TerminalSquare size={13} /> Output
+              <TerminalSquare className="size-3.5" /> Output
             </span>
             <div className="ml-auto flex items-center gap-2">
               <span
@@ -1243,7 +1242,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 title="Clear output console"
                 data-testid="button-clear-output"
               >
-                <Trash2 size={12} />
+                <Trash2 className="size-3" />
                 <span>Clear</span>
               </Button>
             </div>
@@ -1345,7 +1344,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         <DialogContent className="sm:max-w-md bg-card text-card-foreground border border-border">
           <DialogHeader>
             <div className="flex items-center gap-2 text-warning-text">
-              <AlertTriangle size={20} className="shrink-0" />
+              <AlertTriangle className="size-5 shrink-0" />
               <DialogTitle>File already exists</DialogTitle>
             </div>
             <DialogDescription className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -1371,7 +1370,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               >
                 <div className="flex items-center justify-between font-semibold text-sm text-primary-text">
                   <span className="flex items-center gap-2">
-                    <Copy size={15} className="shrink-0" />
+                    <Copy className="size-3.5 shrink-0" />
                     <span>Save as &ldquo;{duplicateInfo?.suggestedName}&rdquo;</span>
                   </span>
                   <span className="text-xs font-semibold text-primary-text">
@@ -1396,7 +1395,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="button-overwrite-file"
               >
                 <div className="flex items-center gap-2 font-semibold text-sm text-warning-text">
-                  <RefreshCw size={15} className="shrink-0" />
+                  <RefreshCw className="size-3.5 shrink-0" />
                   <span>Overwrite &ldquo;{duplicateInfo?.filename}&rdquo;</span>
                 </div>
                 <p className="text-sm mt-1 pl-affix text-muted-foreground">
@@ -1449,7 +1448,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         <DialogContent className="sm:max-w-lg max-h-[85vh] flex flex-col bg-card text-card-foreground border border-border">
           <DialogHeader>
             <div className="flex items-center gap-2 text-primary-text font-semibold">
-              <HardDrive size={18} />
+              <HardDrive className="size-5" />
               <DialogTitle>PyLabs Drive files</DialogTitle>
             </div>
             <DialogDescription>
@@ -1467,7 +1466,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 className="gap-1.5"
                 data-testid="button-new-file"
               >
-                <FilePlus2 size={14} aria-hidden="true" />
+                <FilePlus2 aria-hidden="true" className="size-3.5" />
                 <span>New blank file</span>
               </Button>
               <span className="text-xs text-muted-foreground">
@@ -1477,14 +1476,13 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
 
             {loadingDriveFiles ? (
               <div className="flex items-center justify-center py-group text-muted-foreground text-sm gap-2">
-                <Loader2 size={16} className="animate-spin text-primary-text" />
+                <Spinner className="text-primary-text" />
                 <span>Loading your files…</span>
               </div>
             ) : driveFiles.length === 0 ? (
               <div className="text-center py-group space-y-2">
                 <FileCode
-                  size={32}
-                  className="mx-auto text-muted-foreground opacity-50"
+                  className="size-6 mx-auto text-muted-foreground opacity-50"
                 />
                 <p className="text-sm font-medium text-foreground">
                   No Python files yet
@@ -1509,7 +1507,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                     >
                       <div className="min-w-0 flex-1 pr-3">
                         <div className="flex items-center gap-1.5">
-                          <FileCode size={14} className="text-primary-text shrink-0" />
+                          <FileCode className="size-3.5 text-primary-text shrink-0" />
                           <span className="font-mono text-xs font-semibold text-foreground truncate">
                             {f.name}
                           </span>

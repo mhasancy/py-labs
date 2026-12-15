@@ -6,8 +6,9 @@
  * hide, is read out in the status line.
  */
 import { useState, useTransition } from "react";
-import { EyeOff, Loader2, Trophy } from "lucide-react";
+import { EyeOff, Trophy } from "lucide-react";
 import { setMyLeaderboardVisibility } from "@/app/actions/auth";
+import { Spinner } from "@/components/ui";
 
 export function LeaderboardVisibilityForm({ initialShown }: { initialShown: boolean }) {
   const [shown, setShown] = useState(initialShown);
@@ -39,7 +40,7 @@ export function LeaderboardVisibilityForm({ initialShown }: { initialShown: bool
         }`}
         data-testid="switch-leaderboard-visibility"
       >
-        {pending ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : shown ? <Trophy aria-hidden="true" className="size-4" /> : <EyeOff aria-hidden="true" className="size-4" />}
+        {pending ? <Spinner /> : shown ? <Trophy aria-hidden="true" className="size-4" /> : <EyeOff aria-hidden="true" className="size-4" />}
         <span>Show me on the leaderboard</span>
         <span className="text-sm font-semibold">{shown ? "On" : "Off"}</span>
       </button>

@@ -3,7 +3,8 @@ import { Check } from "lucide-react";
 import { PageHero } from "./page-hero";
 
 export type ExamFact = { label: string; value: string };
-export type ExamCheck = { label: string; done: number; total: number };
+/** `unit` names one and many of what is counted, for a visitor's "4 lessons". */
+export type ExamCheck = { label: string; done: number; total: number; unit: [one: string, many: string] };
 
 /**
  * The brief above every exam: what it is, its facts (questions, time, pass mark,
@@ -61,11 +62,12 @@ export function ExamBrief({
                   <li key={check.label} className="flex items-center gap-3 py-1.5 text-base">
                     {signedIn ? (
                       <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
-                        {pass ? <Check size={16} className="text-success-text" /> : <span className="size-1.5 rounded-full bg-border" />}
+                        {pass ? <Check className="size-4 text-success-text" /> : <span className="size-1.5 rounded-full bg-border" />}
                       </span>
                     ) : null}
                     <span className="min-w-0 flex-1">{check.label}</span>
-                    <span className="tabular-nums text-muted-foreground">{signedIn ? `${check.done}/${check.total}` : check.total}</span>
+                    <span className="tabular-nums text-muted-foreground">{/* A learner sees what they did; a visitor sees what the exam covers, never a bare number that reads as progress. */}
+                    {signedIn ? `${check.done} of ${check.total}` : `${check.total} ${check.unit[check.total === 1 ? 0 : 1]}`}</span>
                     {signedIn ? <span className="sr-only">{pass ? ", done" : ", not done"}</span> : null}
                   </li>
                 );

@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "@/components/link";
 import { ClassJoinCard, PrintJoinCardButton } from "@/components/class-join-card";
 import { PageHero } from "@/components/run-it";
-import { Button } from "@/components/ui";
+import { Button, Textarea } from "@/components/ui";
 import { ClassAssignmentForm } from "@/components/class-assignment-form";
 import { deleteClassAction, removeClassAssignmentAction, removeClassMemberAction, removeClassShareAction, setClassBoardAction, setShareCommentAction, renewClassCodeAction } from "@/app/actions/classes";
 import { progressFor } from "@/db/queries/analytics";
@@ -67,13 +67,12 @@ function ShareComment({ file, classId, comment, canComment, isSharer }: { file: 
         <form action={setShareCommentAction} className="space-y-2 pt-2">
           <input type="hidden" name="classId" value={classId} />
           <input type="hidden" name="fileId" value={file.id} />
-          <textarea
+          <Textarea
             name="body"
             rows={3}
             maxLength={SHARE_COMMENT_MAX}
             defaultValue={comment ?? ""}
             aria-label={`Comment on ${file.name}`}
-            className="w-full rounded-md border border-input bg-popover p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:border-primary"
             data-testid={`input-share-comment-${file.id}`}
           />
           <p className="text-sm text-muted-foreground">Up to {SHARE_COMMENT_MAX} characters. Save it empty to delete the comment.</p>

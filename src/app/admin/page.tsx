@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AdminCharts } from "@/components/admin-charts";
+import { AdminCharts } from "@/components/admin/admin-charts";
 import { PageHero, StatStrip } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { getLesson, getModule } from "@/content";
 import { adminOverview } from "@/db/queries/admin";
 import {

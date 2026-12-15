@@ -7,8 +7,8 @@
  * variables of the function running (changed ones marked) and the output so far.
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
-import { Button } from "@/components/ui";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Button, Spinner } from "@/components/ui";
 import { runPython } from "@/lib/python";
 import {
   STEP_MESSAGES,
@@ -101,13 +101,13 @@ export function StepThrough({
               : "Step through"}
         </p>
         <Button type="button" size="sm" variant="ghost" onClick={onClose} data-testid="button-close-step-through">
-          <X size={14} aria-hidden="true" /> Close
+          <X aria-hidden="true" className="size-3.5" /> Close
         </Button>
       </div>
 
       {recording.state === "running" ? (
         <p className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Running your program once to record each step.
+          <Spinner className="size-3.5" /> Running your program once to record each step.
         </p>
       ) : recording.state === "failed" ? (
         <p role="alert" className="px-4 py-3 text-sm text-danger-text" data-testid="text-step-error">{recording.message}</p>
@@ -115,10 +115,10 @@ export function StepThrough({
         <div className="space-y-3 px-3 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" variant="outline" onClick={() => move(index - 1)} disabled={index === 0} data-testid="button-step-back">
-              <ChevronLeft size={14} aria-hidden="true" /> Back
+              <ChevronLeft aria-hidden="true" className="size-3.5" /> Back
             </Button>
             <Button type="button" size="sm" onClick={() => move(index + 1)} disabled={atEnd} data-testid="button-step-next">
-              Next <ChevronRight size={14} aria-hidden="true" />
+              Next <ChevronRight aria-hidden="true" className="size-3.5" />
             </Button>
             <label className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
               <span className="sr-only">Step</span>

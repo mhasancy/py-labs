@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Asking the Database Questions: WHERE, ORDER BY, COUNT and SUM",
+    "title": "Asking the database questions: WHERE, ORDER BY, COUNT and SUM",
     "prerequisites": [
       "sqlite-first-database",
       "if-else",

@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Laptop, Monitor, Smartphone, Tablet, LogOut, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import {
+  Laptop,
+  Monitor,
+  Smartphone,
+  Tablet,
+  LogOut,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import { signOutAllDevices, signOutOtherDevices } from "@/app/actions/auth";
 import type { UserSessionInfo } from "@/db/queries/sessions";
@@ -20,10 +28,10 @@ function formatTimeAgo(stamp: number): string {
 
 /** Icon for a stored device type; sessions from before migration 0035 have none. */
 function DeviceIcon({ type }: { type: string | null }) {
-  if (type === "Mobile") return <Smartphone size={16} aria-hidden="true" />;
-  if (type === "Tablet") return <Tablet size={16} aria-hidden="true" />;
-  if (type === "Desktop") return <Monitor size={16} aria-hidden="true" />;
-  return <Laptop size={16} aria-hidden="true" />;
+  if (type === "Mobile") return <Smartphone aria-hidden="true" className="size-4" />;
+  if (type === "Tablet") return <Tablet aria-hidden="true" className="size-4" />;
+  if (type === "Desktop") return <Monitor aria-hidden="true" className="size-4" />;
+  return <Laptop aria-hidden="true" className="size-4" />;
 }
 
 export function ActiveSessionsCard({
@@ -76,7 +84,7 @@ export function ActiveSessionsCard({
               : "border-danger-border bg-danger-subtle text-danger-text"
           }`}
         >
-          {message.type === "success" ? <CheckCircle2 size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
+          {message.type === "success" ? <CheckCircle2 aria-hidden="true" className="size-4" /> : <AlertCircle aria-hidden="true" className="size-4" />}
           <span>{message.text}</span>
         </div>
       )}
@@ -129,11 +137,12 @@ export function ActiveSessionsCard({
             type="button"
             variant="outline"
             size="sm"
+            pending={isPending}
             onClick={handleSignOutOthers}
-            disabled={isPending || otherSessions.length === 0}
+            disabled={otherSessions.length === 0}
             data-testid="button-signout-others"
           >
-            {isPending ? <RefreshCw className="animate-spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}
+            <LogOut aria-hidden="true" />
             <span>Log out other sessions</span>
           </Button>
 

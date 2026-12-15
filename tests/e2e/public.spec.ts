@@ -82,7 +82,7 @@ test("the course page reaches a lesson through its module", async ({
   await page.getByTestId("link-lesson-first-program").click();
   await expect(page).toHaveURL(/\/courses\/python-foundations\/basics\/first-program$/);
   await expect(
-    page.getByRole("heading", { name: "Your First Python Program", level: 1 }),
+    page.getByRole("heading", { name: "Your first Python program", level: 1 }),
   ).toBeVisible();
 });
 

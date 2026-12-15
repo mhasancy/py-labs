@@ -88,7 +88,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
             <h2 id="lab-challenge" className="text-subtitle">Today’s challenge</h2>
             <p className="text-base">
               {challenge.kindLabel}: {challenge.lessonTitle}
-              {challengeDone ? <Check size={17} className="ml-2 inline text-success-text" aria-label="Done" /> : null}
+              {challengeDone ? <Check className="size-4 ml-2 inline text-success-text" aria-label="Done" /> : null}
             </p>
             <p className="text-sm text-muted-foreground">A new task every day, the same for everyone. Practice only, so it earns no XP.</p>
           </div>
@@ -194,7 +194,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
                                   <Link href={lessonLabHref(course.id, courseModule.id, lesson.id)} className="line-hit flex min-h-14 items-center gap-4 py-2.5">
                                     <span className="min-w-0 flex-1 text-lg leading-snug font-medium">
                                       {lesson.title}
-                                      {all ? <Check size={17} className="ml-2 inline text-success-text" aria-label="All done" /> : null}
+                                      {all ? <Check className="size-4 ml-2 inline text-success-text" aria-label="All done" /> : null}
                                     </span>
                                     <span className="hidden shrink-0 gap-0.5 sm:flex" aria-hidden="true">
                                       {tasks.map((task) => (

@@ -181,7 +181,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
                   <li key={row.label} className="flex items-center gap-3 py-1.5 text-base">
                     {user ? (
                       <span className="flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
-                        {pass ? <Check size={17} className="text-success-text" /> : <span className="size-1.5 rounded-full bg-border" />}
+                        {pass ? <Check className="size-4 text-success-text" /> : <span className="size-1.5 rounded-full bg-border" />}
                       </span>
                     ) : null}
                     <span className="min-w-0 flex-1">{row.label}</span>
@@ -241,7 +241,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
                         {lesson.minutes} min, {lesson.quizCount} questions
                       </span>
                     )}
-                    {done ? <Check size={17} className="text-success-text" aria-hidden="true" /> : null}
+                    {done ? <Check className="size-4 text-success-text" aria-hidden="true" /> : null}
                   </span>
                 </Link>
               </li>

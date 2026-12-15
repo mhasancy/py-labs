@@ -1,6 +1,6 @@
 {
   "id": "errors-exceptions",
-  "title": "Errors and Exceptions",
+  "title": "Errors and exceptions",
   "summary": "Read Python's error messages with confidence: tell syntax errors from runtime exceptions, read a traceback from the bottom up, and recognise the common exception types and their causes.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "errors",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Errors and Exceptions: Syntax Errors, Tracebacks and Common Exception Types",
+    "title": "Errors and exceptions: syntax errors, tracebacks and common exception types",
     "prerequisites": [
       "functions",
       "lists",

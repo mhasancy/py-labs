@@ -2,14 +2,7 @@
 
 /** Account recovery with an explicit, learner-selected method. */
 import { useActionState, useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  Info,
-  KeyRound,
-  Loader2,
-  MessageSquareText,
-  ShieldQuestion,
-} from "lucide-react";
+import { AlertTriangle, Info, KeyRound, MessageSquareText, ShieldQuestion } from "lucide-react";
 import Link from "@/components/link";
 import {
   confirmAdminRecovery,
@@ -21,7 +14,7 @@ import {
   type RecoveryCodeStart,
   type RecoveryStart,
 } from "@/app/actions/auth";
-import { Button, ButtonLink, Field, Input } from "@/components/ui";
+import { Button, ButtonLink, Field, Input, Spinner } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { PasswordInput } from "@/components/password-input";
 import { PASSWORD_HINT } from "@/components/password-rules";
@@ -92,9 +85,9 @@ export function ForgotForm() {
             data-testid="button-start-recovery"
           >
             {startPending ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Spinner />
             ) : (
-              <KeyRound size={16} />
+              <KeyRound className="size-4" />
             )}
             Find recovery methods
           </Button>
@@ -145,14 +138,14 @@ export function ForgotForm() {
           data-testid="sample-sms"
         >
           <p className="flex items-center gap-1.5 font-medium">
-            <MessageSquareText size={14} className="text-primary-text" /> The message
+            <MessageSquareText className="size-3.5 text-primary-text" /> The message
             looks like:
           </p>
           <p className="mt-2 font-mono text-xs">
             PyLabs code: 123456. It expires in 10 minutes.
           </p>
           <p className="mt-1.5 flex items-center gap-1 text-sm text-warning-text">
-            <AlertTriangle size={12} /> 123456 is a sample, not your real code.
+            <AlertTriangle className="size-3" /> 123456 is a sample, not your real code.
           </p>
         </div>
         <form action={phoneDoneSubmit} className="space-y-4">
@@ -319,7 +312,7 @@ export function ForgotForm() {
                 data-testid="button-send-recovery-code"
               >
                 {phoneStartPending ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <Spinner className="size-3.5" />
                 ) : null}
                 Send code
               </Button>
@@ -344,7 +337,7 @@ export function ForgotForm() {
               onClick={() => setMethod("questions")}
               data-testid="button-use-security-questions"
             >
-              <ShieldQuestion size={14} /> Answer questions
+              <ShieldQuestion className="size-3.5" /> Answer questions
             </Button>
           </MethodCard>
         ) : null}
@@ -422,7 +415,7 @@ export function ForgotForm() {
               data-testid="button-request-admin-recovery"
             >
               {requestPending ? (
-                <Loader2 size={14} className="animate-spin" />
+                <Spinner className="size-3.5" />
               ) : null}
               Request administrator help
             </Button>
@@ -451,7 +444,7 @@ export function ForgotForm() {
               disabled={startPending}
             >
               {startPending ? (
-                <Loader2 size={14} className="animate-spin" />
+                <Spinner className="size-3.5" />
               ) : null}
               Check approval status
             </Button>
@@ -550,13 +543,13 @@ function AdminCooldownRequest({
           : `You can request administrator help again in ${wait}. Each completed request doubles the next waiting time.`}
       </Notice>
       <Button
+        pending={pending}
         type="submit"
         variant="outline"
         size="sm"
         disabled={!ready || pending || state?.ok === true}
         data-testid="button-request-admin-recovery"
       >
-        {pending ? <Loader2 size={14} className="animate-spin" /> : null}
         Request administrator help again
       </Button>
       {state ? (
@@ -591,13 +584,13 @@ function ActionError({ state }: { state: ActionResult | null }) {
 function SubmitReset({ pending }: { pending: boolean }) {
   return (
     <Button
+      pending={pending}
       type="submit"
       size="lg"
       className="w-full"
       disabled={pending}
       data-testid="button-confirm-recovery"
     >
-      {pending ? <Loader2 size={16} className="animate-spin" /> : null}
       Set new password
     </Button>
   );
@@ -674,7 +667,7 @@ function Notice({
       className={`flex items-start gap-2 rounded-md border px-3 py-3 text-sm ${styles}`}
       data-testid={testid}
     >
-      <Icon size={16} className="mt-0.5 shrink-0" />
+      <Icon className="size-4 mt-0.5 shrink-0" />
       <div className="[&_strong]:font-semibold">{children}</div>
     </div>
   );

@@ -178,7 +178,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
           </div>
           {/* Outside the picture, so it never covers the drawing. */}
           <Button type="button" size="sm" variant="outline" onClick={() => setReplay((count) => count + 1)} className="w-full">
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Draw again
+            <RotateCcw className="size-3.5" aria-hidden="true" /> Draw again
           </Button>
           <p className="text-base text-muted-foreground">
             On your own computer, Python opens the turtle in its own window, so here the drawing is a preview of what the code does.
@@ -200,7 +200,7 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
             <div className="space-y-2 rounded-md border border-highlight-border bg-highlight-subtle p-3 lg:col-span-2">
               <p className="flex items-center justify-between gap-2 text-sm font-semibold text-highlight-text">
                 <span className="flex items-center gap-2">
-                  <Target className="h-3.5 w-3.5" aria-hidden="true" /> Challenges
+                  <Target className="size-3.5" aria-hidden="true" /> Challenges
                 </span>
                 <span aria-live="polite">
                   {achieved.size} of {activity.challenges.length}
@@ -210,9 +210,9 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
                 {activity.challenges.map((challenge, index) => (
                   <li key={challenge.text} className="flex items-start gap-2 text-base text-foreground">
                     {achieved.has(index) ? (
-                      <CheckCircle2 className="pop-in mt-0.5 h-4 w-4 shrink-0 text-success-text" aria-label="Done" />
+                      <CheckCircle2 className="pop-in mt-0.5 size-4 shrink-0 text-success-text" aria-label="Done" />
                     ) : (
-                      <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     )}
                     <span className={achieved.has(index) ? "font-semibold text-success-text" : ""}>{challenge.text}</span>
                   </li>

@@ -1,6 +1,6 @@
 {
   "id": "strings",
-  "title": "Strings & Text Representation",
+  "title": "Strings and text representation",
   "summary": "Work with text as a sequence of characters: write strings in single, double or triple quotes, index and slice them, join and repeat them, and understand why they cannot be changed in place.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "sequences",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Working with Strings: Creation, Indexing, and Immutability",
+    "title": "Working with strings: creation, indexing, and immutability",
     "prerequisites": [
       "data-types-conversion"
     ],

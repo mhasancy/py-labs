@@ -1,6 +1,6 @@
 {
   "id": "nested-data-structures",
-  "title": "Nested Data Structures",
+  "title": "Nested data structures",
   "summary": "Combine collections to model real data: grids as lists of lists, tables as lists of dictionaries, and groups as dictionaries of lists, read with chained indexes and safe lookups.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "dictionaries-sets",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Nested JSON Modeling: APIs, Config Files, and Complex Data",
+    "title": "Nested JSON modeling: APIs, config files, and complex data",
     "prerequisites": [
       "dictionaries",
       "specialized-collections"

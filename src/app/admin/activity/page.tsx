@@ -4,7 +4,7 @@ import { ClientDate } from "@/components/client-date";
 import { Crumbs } from "@/components/crumbs";
 import { EmptyState } from "@/components/ui";
 import { PageHero } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { adminActivity } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
 

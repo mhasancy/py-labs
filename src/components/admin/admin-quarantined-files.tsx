@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "@/components/link";
 import { Trash2, CheckCircle2, AlertCircle, Unlock } from "lucide-react";
 import { Button } from "@/components/ui";
-import { AdminConfirmModal } from "@/components/admin-confirm-modal";
+import { ConfirmModal } from "@/components/confirm-modal";
 import { adminDeleteFileCompletely, adminLiftQuarantine } from "@/app/actions/admin";
 import type { QuarantinedFileInfo } from "@/db/queries/files";
 import { formatBytes } from "@/lib/utils";
@@ -69,7 +69,7 @@ export function AdminQuarantinedFiles({
               : "border-danger-border bg-danger-subtle text-danger-text"
           }`}
         >
-          {message.type === "success" ? <CheckCircle2 size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
+          {message.type === "success" ? <CheckCircle2 aria-hidden="true" className="size-4" /> : <AlertCircle aria-hidden="true" className="size-4" />}
           <span>{message.text}</span>
         </div>
       )}
@@ -149,14 +149,15 @@ export function AdminQuarantinedFiles({
       )}
 
       {activeFile && (
-        <AdminConfirmModal
+        <ConfirmModal
           open={confirmDeleteOpen}
           onOpenChange={setConfirmDeleteOpen}
           title="Delete this file for good?"
           description={`Are you sure you want to completely delete "${activeFile.name}"? This will permanently delete the file blob from R2 storage, remove the database record, and adjust user quotas. This action cannot be undone.`}
-          confirmLabel="Delete permanently"
+          closeOnConfirm
+          confirmText="Delete permanently"
           tone="danger"
-          icon="delete"
+          icon={Trash2}
           onConfirm={handleConfirmDelete}
         />
       )}

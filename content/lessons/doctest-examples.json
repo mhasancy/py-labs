@@ -19,7 +19,7 @@
   "module": "testing-tidy-code",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Doctest: Examples in a Docstring That Test Themselves",
+    "title": "Doctest: examples in a docstring that test themselves",
     "prerequisites": [
       "assert-tests",
       "unittest-basics",

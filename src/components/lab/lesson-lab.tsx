@@ -10,13 +10,14 @@
  * keeps the ticks (`src/lib/guest-practice.ts`).
  */
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ChevronDown } from "lucide-react";
 import { CheckDraw } from "@/components/motion";
 import { motionPaused } from "@/components/motion/preferences";
 import { checkLabTaskAsGuest, submitExercise } from "@/app/actions/learn";
 import { emitBadgeEarned } from "@/components/xp-toast";
 import { ExerciseCard, type ServerVerdict } from "@/components/code";
 import { offersArrange } from "@/lib/lab-tasks";
-import { Badge } from "@/components/ui";
+import { Badge, Callout } from "@/components/ui";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import { readGuestPractice, rememberGuestPass } from "@/lib/guest-practice";
 import type { ClientLabTask } from "@/lib/exercise-projection";
@@ -83,9 +84,9 @@ export function LessonLab({
         </p>
       </div>
       {note ? (
-        <p className="rounded-md border border-warning-border bg-warning-subtle px-3 py-2 text-sm" role="status">
+        <Callout role="status" tone="warning">
           {note}
-        </p>
+        </Callout>
       ) : null}
       <ol className="space-y-group pt-block">
         {tasks.map((task, index) => (
@@ -210,44 +211,62 @@ function TaskRail({
     if (!node) return;
     event.preventDefault();
     setActive(number);
+    // On a phone the list is folded behind one line; fold it again once a task is picked.
+    event.currentTarget.closest("details")?.removeAttribute("open");
     node.scrollIntoView({ behavior: motionPaused() ? "auto" : "smooth", block: "start" });
   };
 
+  const passedCount = tasks.filter(isPassed).length;
+  // The same list twice: behind one line on a phone, so Task 1 is near the top of the screen, and open from `sm`.
+  const list = (
+    <ol className="grid border-b border-border-subtle max-lg:sm:grid-cols-2 max-lg:sm:gap-x-column">
+      {tasks.map((task, index) => {
+        const number = index + 1;
+        const passed = isPassed(task);
+        return (
+          <li key={task.progressId} className="border-t border-border-subtle">
+            <a
+              href={`#lab-task-${number}`}
+              onClick={(event) => go(event, number)}
+              aria-current={active === number ? "step" : undefined}
+              className="rail-link min-h-12 gap-3 pl-panel"
+            >
+              <span
+                className={
+                  passed
+                    ? "relative flex size-5 shrink-0 items-center justify-center text-success-text"
+                    : "relative flex size-5 shrink-0 items-center justify-center text-sm tabular-nums text-muted-foreground"
+                }
+              >
+                {/* Always mounted, so a pass draws the tick. */}
+                <CheckDraw checked={passed} className="absolute size-4" />
+                {passed ? null : number}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{task.title}</span>
+                <span className="block text-xs font-normal text-muted-foreground">{LAB_KIND_INFO[task.kind].label}</span>
+              </span>
+              <span className="sr-only">{passed ? ", passed" : ""}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+
   return (
     <nav aria-label="Lab tasks" className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:col-span-3 lg:-ml-5 lg:self-start" data-testid="lab-task-rail">
-        <ol className="grid border-b border-border-subtle max-lg:sm:grid-cols-2 max-lg:sm:gap-x-column">
-          {tasks.map((task, index) => {
-            const number = index + 1;
-            const passed = isPassed(task);
-            return (
-              <li key={task.progressId} className="border-t border-border-subtle">
-                <a
-                  href={`#lab-task-${number}`}
-                  onClick={(event) => go(event, number)}
-                  aria-current={active === number ? "step" : undefined}
-                  className="rail-link min-h-12 gap-3 pl-panel"
-                >
-                  <span
-                    className={
-                      passed
-                        ? "relative flex size-5 shrink-0 items-center justify-center text-success-text"
-                        : "relative flex size-5 shrink-0 items-center justify-center text-sm tabular-nums text-muted-foreground"
-                    }
-                  >
-                    {/* Always mounted, so a pass draws the tick. */}
-                    <CheckDraw checked={passed} className="absolute size-4" />
-                    {passed ? null : number}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{task.title}</span>
-                    <span className="block text-xs font-normal text-muted-foreground">{LAB_KIND_INFO[task.kind].label}</span>
-                  </span>
-                  <span className="sr-only">{passed ? ", passed" : ""}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+      <details className="group border-b border-border-subtle open:border-b-0 sm:hidden">
+        <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 border-t border-border-subtle pl-panel pr-3 text-base [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="font-semibold">{`Task ${active} of ${tasks.length}`}</span>
+            <span className="text-muted-foreground">{`, ${passedCount} passed`}</span>
+          </span>
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-180" />
+        </summary>
+        {list}
+      </details>
+      <div className="max-sm:hidden">{list}</div>
     </nav>
   );
 }

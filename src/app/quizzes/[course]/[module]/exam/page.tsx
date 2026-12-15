@@ -2,7 +2,7 @@ import { ATTEMPT_LIMIT } from "@/lib/attempt-limit";
 import { FINAL_PASS_RATIO, publicQuestion } from "@/lib/assessment-contract";
 import type { Metadata } from "next";
 import { Crumbs } from "@/components/crumbs";
-import { ExamBrief } from "@/components/run-it";
+import { ExamBrief, type ExamCheck } from "@/components/run-it";
 import { XP_RULES } from "@/lib/xp/rules";
 import { QuizRunner } from "@/components/quiz-runner";
 import { MODULE_EXAM_SIZE, courseModules, exerciseIdsForModule, getModule, moduleQuestions, sampleQuestions } from "@/content";
@@ -53,19 +53,21 @@ export default async function ModuleExamPage({ params }: { params: Params }) {
   const siblings = courseModules(course.id);
   const following = siblings[siblings.findIndex((item) => item.id === courseModule.id) + 1];
   const lessonCount = courseModule.lessons.length;
-  const checks = [
+  const checks: ExamCheck[] = [
     {
       label: "Lessons complete",
       done: progress ? courseModule.lessons.filter((lesson) => progress.lessons[lesson.id]?.completed).length : 0,
       total: lessonCount,
+      unit: ["lesson", "lessons"],
     },
     {
       label: "Lesson quizzes taken",
       done: progress ? courseModule.lessons.filter((lesson) => progress.quizzes[`lesson:${lesson.id}`]).length : 0,
       total: lessonCount,
+      unit: ["lesson quiz", "lesson quizzes"],
     },
     ...(exerciseIds.length
-      ? [{ label: "Lab tasks passed", done: progress ? exerciseIds.filter((exId) => progress.exercises[exId]?.passed).length : 0, total: exerciseIds.length }]
+      ? [{ label: "Lab tasks passed", done: progress ? exerciseIds.filter((exId) => progress.exercises[exId]?.passed).length : 0, total: exerciseIds.length, unit: ["Lab task", "Lab tasks"] }]
       : []),
   ];
 

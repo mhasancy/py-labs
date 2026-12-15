@@ -36,7 +36,7 @@ export function StepThroughLauncher({ code }: { code: string }) {
   return (
     <div className="space-y-1">
       <Button type="button" variant="outline" size="sm" onClick={start} data-testid="button-lesson-step-through">
-        <Footprints className="h-4 w-4" aria-hidden="true" /> Step through
+        <Footprints className="size-4" aria-hidden="true" /> Step through
       </Button>
       {failed ? (
         <p role="status" className="text-sm text-danger-text">

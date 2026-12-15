@@ -1,6 +1,6 @@
 {
   "id": "validation-checks",
-  "title": "Validation Checks",
+  "title": "Validation checks",
   "summary": "Check that data is sensible before a program uses it: range, length, presence, type and format checks, modulus 11 check digits, and how validation differs from verification.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "exam-skills",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Validation Checks: Range, Length, Presence, Type, Format and Check Digits",
+    "title": "Validation checks: range, length, presence, type, format and check digits",
     "prerequisites": [
       "standard-algorithms",
       "string-methods",

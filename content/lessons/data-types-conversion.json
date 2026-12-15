@@ -1,6 +1,6 @@
 {
   "id": "data-types-conversion",
-  "title": "Core Data Types & Type Conversion",
+  "title": "Core data types and type conversion",
   "summary": "Learn Python's everyday types, int, float, str and bool, check a value's type with type(), and convert between them with int(), float(), str() and bool().",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "basics",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Core Data Types & Type Conversion: int, float, str, bool",
+    "title": "Core data types and type conversion: int, float, str, bool",
     "prerequisites": [
       "variables-constants"
     ],

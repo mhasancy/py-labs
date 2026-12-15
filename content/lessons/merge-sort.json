@@ -1,6 +1,6 @@
 {
   "id": "merge-sort",
-  "title": "Merge Sort",
+  "title": "Merge sort",
   "summary": "Sort by splitting a list in half, sorting each half and merging them, in about n log n steps.",
   "minutes": 10,
   "exercise": {
@@ -19,7 +19,7 @@
   "module": "data-structures-algorithms",
   "readingTime": 10,
   "enriched_content": {
-    "title": "Merge Sort: Splitting a List, Sorting the Halves and Merging Them",
+    "title": "Merge sort: splitting a list, sorting the halves and merging them",
     "prerequisites": [
       "big-o-plain-words",
       "insertion-sort",

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PageHero } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { Crumbs } from "@/components/crumbs";
-import { AdminMessageForm } from "@/components/admin-message-form";
+import { AdminMessageForm } from "@/components/admin/admin-message-form";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {

@@ -30,7 +30,7 @@ export function ShareCertificateButton({ path, courseName }: { path: string; cou
 
   return (
     <Button type="button" variant="outline" onClick={share} data-testid="button-share-certificate">
-      <Share2 size={16} aria-hidden="true" />
+      <Share2 aria-hidden="true" className="size-4" />
       Share
     </Button>
   );

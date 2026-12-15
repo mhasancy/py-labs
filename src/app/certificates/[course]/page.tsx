@@ -93,7 +93,7 @@ export default async function CertificatePage({ params }: Params) {
                 <span className="min-w-0 flex-1 text-item">{check.label}</span>
                 <span className="text-item tabular-nums">{check.value}</span>
                 <span className="flex size-5 items-center justify-center" aria-hidden="true">
-                  {check.pass ? <Check size={20} className="text-success-text" /> : null}
+                  {check.pass ? <Check className="size-5 text-success-text" /> : null}
                 </span>
                 <span className="sr-only">{check.pass ? ", done" : ", not done"}</span>
               </div>

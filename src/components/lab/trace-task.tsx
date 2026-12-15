@@ -120,7 +120,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
         {badge}
         {solved ? (
           <Badge tone="good" className="gap-1">
-            <CircleCheck className="h-3.5 w-3.5" aria-hidden="true" /> Practice complete
+            <CircleCheck className="size-3.5" aria-hidden="true" /> Practice complete
           </Badge>
         ) : answerViewed ? (
           <Badge tone="warn">Answer viewed</Badge>
@@ -174,11 +174,11 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={busy} className="w-36 shrink-0" data-testid="button-check-trace">
-              <Table2 className="h-4 w-4" aria-hidden="true" /> {busy ? "Checking" : "Check table"}
+              <Table2 className="size-4" aria-hidden="true" /> {busy ? "Checking" : "Check table"}
             </Button>
             {signedIn ? (
             <Button type="button" variant="outline" onClick={() => void nextHint()} disabled={hints.length >= task.hintCount}>
-              <Lightbulb className="h-4 w-4" aria-hidden="true" />
+              <Lightbulb className="size-4" aria-hidden="true" />
               {hints.length === 0 ? "Show a hint" : hints.length >= task.hintCount ? "No hints left" : `Next hint (${hints.length}/${task.hintCount})`}
             </Button>
             ) : (
@@ -188,7 +188,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
             )}
             {signedIn && (hints.length >= task.hintCount || result) ? (
               <Button type="button" variant="ghost" onClick={() => (answerViewed && answer ? setAnswer(null) : answerViewed ? void showAnswer() : setConfirmOpen(true))}>
-                <Eye className="h-4 w-4" aria-hidden="true" /> {answer ? "Hide the answer" : "Show the answer"}
+                <Eye className="size-4" aria-hidden="true" /> {answer ? "Hide the answer" : "Show the answer"}
               </Button>
             ) : null}
           </div>
@@ -208,7 +208,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
       <div role="status" aria-live="polite" aria-atomic="true" data-testid="text-trace-verdict">
         {result ? (
           <p className={`mt-3 mb-0 flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${result.ok ? "border-primary-border bg-primary-subtle" : "border-danger-border bg-danger-subtle"}`}>
-            {result.ok ? <CircleCheck className="h-4 w-4 text-primary-text" aria-hidden="true" /> : <CircleAlert className="h-4 w-4 text-danger-text" aria-hidden="true" />}
+            {result.ok ? <CircleCheck className="size-4 text-primary-text" aria-hidden="true" /> : <CircleAlert className="size-4 text-danger-text" aria-hidden="true" />}
             {result.message}
           </p>
         ) : null}

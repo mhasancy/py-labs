@@ -1,6 +1,6 @@
 {
   "id": "modules-packages",
-  "title": "Modules and Packages",
+  "title": "Modules and packages",
   "summary": "Reuse code across files: import modules from the standard library and your own project, choose between import styles, and guard a script's main code with __name__.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functional-tools",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Modules and Packages: import, from, as and the __main__ Guard",
+    "title": "Modules and packages: import, from, as and the __main__ guard",
     "prerequisites": [
       "functions",
       "function-arguments",

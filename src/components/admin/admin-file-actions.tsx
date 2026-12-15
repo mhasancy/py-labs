@@ -40,7 +40,7 @@ export function AdminFileActions({ fileId, name }: AdminFileActionsProps) {
         onClick={() => setConfirmOpen(true)}
         data-testid={`button-admin-delete-file-${fileId}`}
       >
-        <Trash2 size={14} />
+        <Trash2 className="size-3.5" />
         Delete
       </Button>
       {message ? (

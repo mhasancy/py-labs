@@ -1,6 +1,6 @@
 {
   "id": "regex-advanced",
-  "title": "Advanced Regular Expressions",
+  "title": "Advanced regular expressions",
   "summary": "Go beyond regex basics: named and non-capturing groups, lazy repetition, finditer and match positions, compiled verbose patterns, flags, backreferences, lookarounds, replacement functions and re.escape.",
   "minutes": 9,
   "exercise": {
@@ -19,7 +19,7 @@
   "module": "text-data",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Advanced Regex: Named Groups, Lazy Repetition, finditer, VERBOSE, Lookarounds and sub Functions",
+    "title": "Advanced regex: named groups, lazy repetition, finditer, VERBOSE, lookarounds and sub functions",
     "prerequisites": [
       "regex-basics",
       "dictionaries",

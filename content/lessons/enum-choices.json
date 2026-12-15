@@ -19,7 +19,7 @@
   "module": "testing-tidy-code",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Enums: Naming a Fixed Set of Choices",
+    "title": "Enums: naming a fixed set of choices",
     "prerequisites": [
       "dataclasses-intro",
       "oop-classes",

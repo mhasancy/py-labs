@@ -7,7 +7,7 @@
  * the solved order never reaches the page before it is earned.
  */
 import { useId, useRef, useState, useEffect } from "react";
-import { AlertTriangle, ListOrdered, Loader2 } from "lucide-react";
+import { AlertTriangle, ListOrdered } from "lucide-react";
 import { NumberedPre } from "@/components/python-code";
 import { Button } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
@@ -122,8 +122,8 @@ export function StuckHelp({ exerciseId, solutionViewed, onUseCode, onRevealed }:
           <p className="m-0 text-sm text-muted-foreground">
             Put the lines of one working answer in the right order. You see no answer until you try.
           </p>
-          <Button type="button" variant="outline" onClick={() => void open()} disabled={pending} data-testid="button-arrange">
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ListOrdered className="h-4 w-4" aria-hidden="true" />}
+          <Button pending={pending} type="button" variant="outline" onClick={() => void open()} disabled={pending} data-testid="button-arrange">
+            <ListOrdered className="size-4" aria-hidden="true" />
             Arrange the lines
           </Button>
         </>

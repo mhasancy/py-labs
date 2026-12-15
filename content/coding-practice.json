@@ -994,7 +994,7 @@
       },
       {
         "id": "proto-lab-itertools-cycle",
-        "title": "Itertools cycle & islice",
+        "title": "itertools cycle and islice",
         "prompt": "<p>Use <code>itertools.cycle([1, 2])</code> and <code>itertools.islice</code> to take the first <code>5</code> elements. Print: <code>[1, 2, 1, 2, 1]</code>.</p>",
         "starter": "import itertools\n\n# Use cycle and islice to get 5 items\n",
         "solution": "import itertools\n\nstream = itertools.cycle([1, 2])\nres = list(itertools.islice(stream, 5))\nprint(res)\n",

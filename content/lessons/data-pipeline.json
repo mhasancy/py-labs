@@ -1,6 +1,6 @@
 {
   "id": "data-pipeline",
-  "title": "Building a Data Pipeline",
+  "title": "Building a data pipeline",
   "summary": "Design a data pipeline as small stages: extract records from messy input, validate them, transform them lazily with generators and load the clean results, while keeping rejected rows and counts.",
   "minutes": 11,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "text-data",
   "readingTime": 11,
   "enriched_content": {
-    "title": "Building a Data Pipeline: Extract, Validate, Transform, Load",
+    "title": "Building a data pipeline: extract, validate, transform, load",
     "prerequisites": [
       "generators-yield",
       "itertools-tools",

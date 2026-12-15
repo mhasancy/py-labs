@@ -5,7 +5,6 @@
  * code. Leaving, removing and deleting are plain server forms on the pages.
  */
 import { useActionState } from "react";
-import { Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { createClassAction, joinClassAction, type ClassFormState } from "@/app/actions/classes";
 
@@ -41,8 +40,7 @@ export function JoinClassForm() {
           data-testid="input-class-code"
         />
       </Field>
-      <Button type="submit" size="sm" disabled={pending} data-testid="button-join-class">
-        {pending ? <Loader2 size={14} className="animate-spin" /> : null}
+      <Button pending={pending} type="submit" size="sm" disabled={pending} data-testid="button-join-class">
         Join class
       </Button>
       <Status state={state} testId="text-join-class-status" />
@@ -57,8 +55,7 @@ export function CreateClassForm({ maxLength }: { maxLength: number }) {
       <Field label="Class name" hint="Learners see this name when they join.">
         <Input name="name" required maxLength={maxLength} autoComplete="off" data-testid="input-class-name" />
       </Field>
-      <Button type="submit" size="sm" variant="outline" disabled={pending} data-testid="button-create-class">
-        {pending ? <Loader2 size={14} className="animate-spin" /> : null}
+      <Button pending={pending} type="submit" size="sm" variant="outline" disabled={pending} data-testid="button-create-class">
         Create class
       </Button>
       <Status state={state} testId="text-create-class-status" />

@@ -1,6 +1,6 @@
 {
   "id": "assert-defensive",
-  "title": "Assertions and Defensive Programming",
+  "title": "Assertions and defensive programming",
   "summary": "State your code's assumptions with assert, validate outside input with real exceptions, fail fast with guard clauses, protect shared data with defensive copies, and know why asserts must never guard user input.",
   "minutes": 10,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "robust-code",
   "readingTime": 10,
   "enriched_content": {
-    "title": "Assertions and Defensive Programming: assert, Invariants, Guard Clauses and Failing Fast",
+    "title": "Assertions and defensive programming: assert, invariants, guard clauses and failing fast",
     "prerequisites": [
       "errors-exceptions",
       "custom-exceptions",

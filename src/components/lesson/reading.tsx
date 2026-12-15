@@ -92,7 +92,7 @@ export function ConceptSection({ html, folded = false, glossary = [] }: { html: 
     <LessonSection id="foundations" title="Notes" intro="Everything above, in words. Open it when you want the full explanation.">
       <details className="group border-y border-border py-4" data-testid="concept-notes">
         <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
-          <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
           <span className="group-open:hidden">Read the notes</span>
           <span className="hidden group-open:inline">Notes</span>
           <span className="ml-auto text-sm font-semibold text-muted-foreground">
@@ -201,7 +201,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
               {pitfall.error_behavior || pitfall.how_to_fix?.trim() || pitfall.why_it_happens ? (
                 <details className="group rounded-md border border-success-border bg-success-subtle p-4" data-testid="pitfall-reveal">
                   <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-success-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
-                    <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
+                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
                     <span className="group-open:hidden">Show what goes wrong and the fix</span>
                     <span className="hidden group-open:inline">What goes wrong and the fix</span>
                   </summary>
@@ -333,7 +333,7 @@ export function FaqSection({ items }: { items: EnrichedFaq[] }) {
         {items.map((item, index) => (
           <details key={index} className="group border-t border-border py-3 last:border-b">
             <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-base font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
-              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
               <span>{item.question}</span>
             </summary>
             <p className="slide-up measure pt-2 pl-block text-base text-muted-foreground">{inlineCode(item.answer)}</p>

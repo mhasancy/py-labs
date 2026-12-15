@@ -1,6 +1,6 @@
 {
   "id": "generator-expressions",
-  "title": "Generator Expressions and Lazy Evaluation",
+  "title": "Generator expressions and lazy evaluation",
   "summary": "Build iterators in one line with generator expressions, feed them straight into sum, any, all, max and next, and chain them into lazy pipelines that handle big data in small memory.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "iteration",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Generator Expressions: Lazy One-Line Iterators, sum/any/all/next and Pipelines",
+    "title": "Generator expressions: lazy one-line iterators, sum/any/all/next and pipelines",
     "prerequisites": [
       "comprehensions",
       "iterators-generators"

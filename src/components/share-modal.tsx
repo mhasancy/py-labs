@@ -86,7 +86,7 @@ export function ShareModal({
             Administrators need no ID. For another learner, enter their PyLabs ID exactly. A class shares it with everyone in the class and its teacher.
           </DialogDescription>
           <div className="mt-1 inline-flex max-w-full items-center gap-1.5 font-mono text-sm text-foreground">
-            <FileText size={13} className="text-primary-text shrink-0" />
+            <FileText className="size-3.5 text-primary-text shrink-0" />
             <span className="truncate">{file.name}</span>
           </div>
         </DialogHeader>
@@ -101,7 +101,7 @@ export function ShareModal({
               onClick={() => onShareWithAdmin(file.id)}
               data-testid={`button-share-admin-${file.id}`}
                           >
-              <ShieldCheck size={16} />
+              <ShieldCheck className="size-4" />
               {sharedWithAdmin ? "Shared with admin" : "Share with admin"}
             </Button>
           </div>
@@ -133,7 +133,7 @@ export function ShareModal({
               disabled={pending || !username.trim()}
               data-testid={`button-share-id-${file.id}`}
             >
-              <UserPlus size={16} /> Share by ID
+              <UserPlus className="size-4" /> Share by ID
             </Button>
           </form>
 
@@ -163,7 +163,7 @@ export function ShareModal({
                 disabled={pending}
                 data-testid={`button-share-class-${file.id}`}
               >
-                <Users size={16} /> Share with class
+                <Users className="size-4" /> Share with class
               </Button>
             </form>
           ) : null}
@@ -198,7 +198,7 @@ export function ShareModal({
                       }}
                       data-testid={`button-copy-public-link-${file.id}`}
                     >
-                      <Copy size={16} /> Copy link
+                      <Copy className="size-4" /> Copy link
                     </Button>
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row">
@@ -222,7 +222,7 @@ export function ShareModal({
                       }}
                       data-testid={`button-copy-embed-code-${file.id}`}
                     >
-                      <Copy size={16} /> Copy embed code
+                      <Copy className="size-4" /> Copy embed code
                     </Button>
                   </div>
                   {copied ? <p role="status" className="text-sm text-muted-foreground">{copied}</p> : null}
@@ -254,7 +254,7 @@ export function ShareModal({
                     onClick={() => onCreatePublicLink(file.id)}
                     data-testid={`button-make-public-link-${file.id}`}
                   >
-                    <Globe size={16} /> Make a public link
+                    <Globe className="size-4" /> Make a public link
                   </Button>
                 </>
               )}
@@ -290,7 +290,7 @@ export function ShareModal({
                           aria-label={`Stop sharing with ${label}`}
                           data-testid={`button-revoke-share-${file.id}-${share.shareKey}`}
                         >
-                          <X size={12} />
+                          <X className="size-3" />
                         </button>
                       </NavTooltip>
                     </li>

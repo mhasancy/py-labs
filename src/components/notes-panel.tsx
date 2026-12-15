@@ -5,7 +5,7 @@ import Link from "@/components/link";
 import { getMyNote, updateNote } from "@/app/actions/learn";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import { emitBadgeEarned } from "@/components/xp-toast";
-import { Button } from "@/components/ui";
+import { Button, Textarea } from "@/components/ui";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { NotesTrigger } from "@/components/dock-triggers";
 import { useNoteScope, type NoteContext } from "@/components/note-scope";
@@ -93,7 +93,7 @@ function NoteForm({ owner, noteKey, initial, onSaved, textarea }: NoteFormProps)
 
   return (
     <div className="grid gap-3">
-      <textarea
+      <Textarea
         ref={textarea}
         value={body}
         readOnly={saved === null}
@@ -114,7 +114,7 @@ function NoteForm({ owner, noteKey, initial, onSaved, textarea }: NoteFormProps)
         maxLength={8000}
         aria-label="Note"
         placeholder="Write a note…"
-        className="min-h-36 w-full resize-y rounded-md border border-input bg-popover px-4 py-3 text-base outline-none placeholder:text-muted-foreground hover:border-muted-foreground focus:border-primary"
+        className="min-h-36 resize-y px-4 py-3"
         data-testid="input-note"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">

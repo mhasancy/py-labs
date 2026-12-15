@@ -547,7 +547,7 @@ html[data-motion="off"] .caret {
     html[data-flow="on"] .run-line {
       position: fixed;
       inset: 0 0 auto;
-      z-index: 51;
+      z-index: var(--layer-line);
       display: block;
       height: 0.75rem;
       overflow: clip;
@@ -1547,7 +1547,7 @@ html.lenis-smooth {
     position: fixed;
     inset-block-end: 0.625rem;
     inset-inline-start: 50%;
-    z-index: 30;
+    z-index: var(--layer-sticky);
     display: block;
     translate: -50% 0;
     border: 1px solid var(--border);
