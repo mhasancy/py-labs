@@ -10,6 +10,7 @@
     "sqlite-first-database",
     "sqlite-questions",
     "text-bar-chart",
-    "numpy-first-array"
+    "numpy-first-array",
+    "numpy-whole-array-math"
   ]
 }
