@@ -71,6 +71,7 @@ export const LESSON_LOADERS: Record<string, () => Promise<LessonBody>> = {
   "project-caesar-cipher": () => import("./lessons/project-caesar-cipher.json").then((m) => m.default as unknown as LessonBody),
   "project-password-generator": () => import("./lessons/project-password-generator.json").then((m) => m.default as unknown as LessonBody),
   "assert-tests": () => import("./lessons/assert-tests.json").then((m) => m.default as unknown as LessonBody),
+  "unittest-basics": () => import("./lessons/unittest-basics.json").then((m) => m.default as unknown as LessonBody),
   "project-word-stats": () => import("./lessons/project-word-stats.json").then((m) => m.default as unknown as LessonBody),
   "project-expense-tracker": () => import("./lessons/project-expense-tracker.json").then((m) => m.default as unknown as LessonBody),
   "project-bank-account": () => import("./lessons/project-bank-account.json").then((m) => m.default as unknown as LessonBody),
