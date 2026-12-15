@@ -37,6 +37,19 @@ Template:
 - **Rollback:** Revert the commit.
 - **Evidence:** No commands; the boxes point at merged PRs and the 2026-12-15 live chart check.
 
+## 2026-12-15: Apply three pending CI action bumps
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/ci-action-bumps` from `main`.
+- **Goal:** The owner asked to take the old dependabot bumps in one PR and close the old PRs whose work is already on `main`.
+- **Task list:**
+  - [x] Pin `actions/setup-node` v7.2.0, `pnpm/action-setup` v6.1.1 and `actions/upload-artifact` v7.0.2 by the commit SHAs from PRs 80, 26 and 22
+  - [x] Close the 43 old PRs that are already in `main` or superseded (no file change)
+- **Files changed:** `.github/workflows/ci.yml`, this log.
+- **Rationale:** One PR instead of three stale dependabot PRs; the SHAs are copied from them unchanged. PRs 24 and 25 (subagent model policy) stay open for the owner.
+- **Risks:** A minor action release could change CI behaviour; CI on this PR is the check.
+- **Rollback:** Revert the commit.
+- **Evidence:** CI on this PR.
+
 ## 2026-12-15: Record the live chart check
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/chart-live-evidence` from `main`.
