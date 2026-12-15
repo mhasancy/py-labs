@@ -166,7 +166,7 @@
       "prompt": "<p>Type exactly what this program prints.</p>",
       "starter": "votes = {\"red\": 2, \"blue\": 4, \"green\": 3}\nfor colour, n in sorted(votes.items(), key=lambda item: item[1], reverse=True):\n    print(colour, \"=\" * n)\n",
       "hints": [
-        "reverse=True puts the largest first.",
+        "With reverse=True the biggest count comes first.",
         "Each bar is that many = signs."
       ],
       "expectedOutput": "blue ====\ngreen ===\nred =="
