@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 UI audit fixes: toast stack, lesson shift, code labels, chart colours
+
+Branch `claude/ui-audit-fixes`, local only.
+
+| Check | Result |
+| --- | --- |
+| Toast stack before the change, `pnpm dev`, lesson page, events dispatched for a level-up, a badge and two XP toasts, dark theme | Badge card link and icon tile computed `rgb(198, 241, 157)` on a `rgb(198, 241, 157)` card (invisible); dismiss `rgb(173, 182, 173)` on the same lime; widths 288 and 365 px; radii 8 and 6 px |
+| Same, after | All three cards 320 px wide at x16, text column at x85, radius 6 px, opaque popover surface; checked by screenshot in dark and light |
+| `pnpm test` on `python-isolation`, `runner-frame`, `python-code`, `badge-moment`, `nav-xp-badge-mounted`, `theme-tokens`, `ui-rules` | 7 files, 126 passed; the three new chart-colour tests failed first (3 failed), then passed; the short-hex case failed first, then passed (39 passed) |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Passed |
+| `pnpm runner:build` | Runner browser modules compiled |
+| Local `pnpm runner:dev` with `pnpm dev`, Playground bar and line chart | Dark theme: dark ground, light text, lime series; light theme: white ground, dark text, green series |
+| `pnpm audit:ui:serve`, then `pnpm audit:ui` on the two Matplotlib lessons, the SQLite lesson, the Matplotlib Lab and `for-loop` | Shift 0 on all five (before: 0.084 first chart, 0.092 SQLite); no script FAIL (editor budget now applies); remaining FAILs are frame rate on all five, longest task or blocking time on the chart-from-data and SQLite lessons, and axe `scrollable-region-focusable` x1 on those two |
+| `node script/ui-audit.mjs` on those two lessons, with axe selectors now printed | The axe node is `.CodeMirror-scroll` inside a built, height-bounded editor; CodeMirror 5 keeps its keyboard textarea beside that scroller, not inside it. Not changed |
+| Built page at 390 px, chart-from-data lesson, scrollers with no keyboard reach (CodeMirror scrollers excluded) | None; the three overflowing "Fixed code" Pitfalls blocks have `tabindex="0"` |
+
+Not checked: the full suite, e2e, a11y and verification suites (owner rule), other browsers, phones, and the live site (needs the runner and app deploys).
+
 ## 2026-12-15 Live chart check after the loading fix (PR 146)
 
 | Check | Result |

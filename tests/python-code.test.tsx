@@ -19,6 +19,7 @@ describe("cheat-sheet Python highlighting", () => {
     const html = renderToStaticMarkup(
       <PythonCode
         code={'# note\nprint("Hi")\nif True:\n    total = 10'}
+        label="Code"
       />,
     );
     expect(html).toContain("cm-s-PyLabs");
@@ -53,7 +54,7 @@ describe("cheat-sheet Python highlighting", () => {
   });
 
   it("escapes code text instead of injecting markup", () => {
-    const html = renderToStaticMarkup(<PythonCode code={"1 < 2 and 3 > 1"} />);
+    const html = renderToStaticMarkup(<PythonCode code={"1 < 2 and 3 > 1"} label="Code" />);
     expect(html).toContain("&lt;");
     expect(html).toContain("&gt;");
     expect(html).not.toContain("<script");
@@ -221,10 +222,9 @@ describe("quiz answer text", () => {
 });
 
 describe("PythonCode scroll label", () => {
-  it("stays out of the tab order by default", () => {
-    expect(renderToStaticMarkup(<PythonCode code="print(1)" />)).not.toContain("tabindex");
-  });
-  it("makes a block that may scroll sideways focusable and named", () => {
+  // Any block may scroll sideways on a phone, so every block is a named region
+  // a keyboard can reach (the Pitfalls fix block had no label and failed axe).
+  it("makes every block focusable and named", () => {
     const html = renderToStaticMarkup(<PythonCode code="print(1)" label="Code, row 3" />);
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('aria-label="Code, row 3"');
@@ -233,7 +233,7 @@ describe("PythonCode scroll label", () => {
 
 describe("line numbers on static code (owner, 2026-12-12)", () => {
   it("numbers every line of a PythonCode block, outside the copied code", () => {
-    const html = renderToStaticMarkup(<PythonCode code={"items = [1, 2, 3]\nitems[0]\nitems.sort()\n"} />);
+    const html = renderToStaticMarkup(<PythonCode code={"items = [1, 2, 3]\nitems[0]\nitems.sort()\n"} label="Code" />);
     expect(html).toContain("code-numbered");
     expect(html).toContain('<span aria-hidden="true" class="code-gutter">1\n2\n3</span>');
     expect(html).toMatch(/<code>[\s\S]*items/);

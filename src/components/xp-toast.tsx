@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/link";
-import { TrendingUp, X } from "lucide-react";
+import { X, Zap } from "lucide-react";
 import { levelProgress } from "@/lib/xp/levels";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { achievementIcon } from "@/components/achievement-icon";
@@ -149,61 +149,57 @@ export function XpToastContainer() {
 
   // The live region stays mounted, so the first announcement is not lost.
   return (
-    <div className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
+    <div className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
       {levelUp ? <LevelUpCard event={levelUp} onClose={() => setLevelUp(null)} /> : null}
       {badges.map((badge) => (
         <BadgeCard key={badge.id} event={badge} onClose={() => setBadges((list) => list.filter((item) => item.id !== badge.id))} />
       ))}
       {toasts.map((toast) => (
-        <div
-          key={toast.id}
-          data-testid="xp-toast"
-          className="pop-in field pointer-events-auto flex items-center gap-2 rounded-md px-4 py-3 text-base font-medium shadow-card"
-        >
-          <span className="font-semibold tabular-nums">+{toast.amount} XP</span>
-          <span>{toast.reason}</span>
+        <div key={toast.id} data-testid="xp-toast" className={`${CARD} items-center border-border`}>
+          <span className={`${TILE} bg-primary text-primary-foreground`} aria-hidden="true">
+            <Zap size={19} />
+          </span>
+          <p className="min-w-0 flex-1">
+            <span className="block text-item tabular-nums text-foreground">+{toast.amount} XP</span>
+            <span className="block text-sm text-muted-foreground">{toast.reason}</span>
+          </p>
         </div>
       ))}
     </div>
   );
 }
 
+/*
+ * One look for every card in the stack (a toast is a message: docs/DESIGN_SYSTEM.md,
+ * Radius and Shadow): the same opaque surface, width, corner and 40px icon column,
+ * so the titles line up whatever mix of cards is showing. Each card adds its own
+ * border colour and vertical alignment.
+ */
+const CARD = "pop-in pointer-events-auto flex w-full gap-3 rounded-md border bg-popover px-4 py-3 shadow-card";
+const TILE = "relative flex size-10 shrink-0 items-center justify-center rounded-md";
+const DISMISS =
+  "press -mr-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground";
+
 function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => void }) {
   const progress = levelProgress(event.xp);
   return (
-    <div
-      data-testid="level-up"
-      className="pop-in pointer-events-auto w-72 max-w-full overflow-hidden rounded-lg border border-highlight-border bg-popover shadow-card"
-    >
-      <div className="flex items-center gap-3 border-b border-border-subtle bg-highlight-subtle px-4 py-3">
-        <span
-          className="flex size-12 shrink-0 items-center justify-center rounded-md bg-highlight text-figure tabular-nums text-highlight-foreground"
-          aria-hidden="true"
-        >
-          {event.level}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-note text-highlight-text">Level up</p>
-          <p className="text-item text-foreground">Level {event.level} reached</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="press -mr-1 flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
-          aria-label="Dismiss level up"
-        >
-          <X size={15} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="space-y-2 px-4 py-3 text-sm">
-        <p className="text-muted-foreground">
-          <span className="font-mono tabular-nums text-foreground">{event.xp.toLocaleString()}</span> lifetime XP.{" "}
+    <div data-testid="level-up" className={`${CARD} items-start border-highlight-border`}>
+      <span className={`${TILE} bg-highlight text-item tabular-nums text-highlight-foreground`} aria-hidden="true">
+        {event.level}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-item text-foreground">Level {event.level} reached</p>
+        <p className="text-sm text-muted-foreground">
+          <span className="tabular-nums text-foreground">{event.xp.toLocaleString()}</span> lifetime XP.{" "}
           {progress.toNext.toLocaleString()} XP to level {event.level + 1}.
         </p>
-        <Link href="/xp" className="inline-flex items-center gap-1.5 font-medium text-link text-primary-text">
-          <TrendingUp size={14} aria-hidden="true" /> See your level
+        <Link href="/xp" className="text-sm text-link text-primary-text">
+          See your level
         </Link>
       </div>
+      <button type="button" onClick={onClose} className={DISMISS} aria-label="Dismiss level up">
+        <X size={15} aria-hidden="true" />
+      </button>
     </div>
   );
 }
@@ -217,29 +213,19 @@ function BadgeCard({ event, onClose }: { event: BadgeEvent; onClose: () => void 
     return () => window.cancelAnimationFrame(frame);
   }, []);
   return (
-    <div
-      data-testid="badge-earned"
-      data-badge={event.code}
-      className="pop-in field pointer-events-auto flex w-72 max-w-full items-start gap-3 rounded-md px-4 py-3 shadow-card"
-    >
-      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground" aria-hidden="true">
+    <div data-testid="badge-earned" data-badge={event.code} className={`${CARD} items-start border-border`}>
+      <span className={`${TILE} bg-primary text-primary-foreground`} aria-hidden="true">
         <Icon size={19} />
         <CheckDraw checked={drawn} className="absolute -right-1 -bottom-1 size-4 rounded-full bg-success-subtle text-success-text" />
       </span>
-      <div className="min-w-0 flex-1 text-base">
-        <p className="text-foreground">
-          Badge earned: <span className="font-semibold">{event.title}</span>.
-        </p>
-        <Link href="/achievements" className="font-medium text-link text-primary-text">
+      <div className="min-w-0 flex-1">
+        <p className="text-item text-foreground">{event.title}</p>
+        <p className="text-sm text-muted-foreground">Badge earned.</p>
+        <Link href="/achievements" className="text-sm text-link text-primary-text">
           See all your badges.
         </Link>
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="press -mr-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:bg-muted hover:text-foreground"
-        aria-label="Dismiss badge"
-      >
+      <button type="button" onClick={onClose} className={DISMISS} aria-label="Dismiss badge">
         <X size={15} aria-hidden="true" />
       </button>
     </div>

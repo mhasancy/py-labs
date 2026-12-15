@@ -1,4 +1,4 @@
-import { MAX_INPUT_WAIT_MS, MAX_PREPARE_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_TIMEOUT_MS, PREPARED_IDLE_MS, librariesNeeded, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, record, runnerUrl, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse, type InputPrompt, type ExecuteRequest, type ExecuteResponse } from "../../runner/src/protocol";
+import { MAX_INPUT_WAIT_MS, MAX_PREPARE_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_TIMEOUT_MS, PREPARED_IDLE_MS, librariesNeeded, needsCharts, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, record, runnerUrl, validChartColors, validInputAnswer, validInputPrompt, validOutputChunk, validRequest, validResponse, type ChartColors, type InputPrompt, type ExecuteRequest, type ExecuteResponse } from "../../runner/src/protocol";
 export type { ExecuteRequest, ExecuteResponse } from "../../runner/src/protocol";
 export { runnerUrl } from "../../runner/src/protocol";
 
@@ -330,10 +330,30 @@ export function submitInputInWorker(input: InputPrompt, value: string): boolean 
 }
 /** Explicit Stop tears down the coordinator and its Worker; Run creates a fresh realm. */
 export function stopPython(): void { coordinator?.close("Execution stopped. Run again to start a fresh interpreter."); }
+/** Token names a chart is drawn with: the code ground, its text, and one series colour per family. */
+const CHART_SERIES_TOKENS = ["primary", "info", "highlight", "warning", "danger"];
+/**
+ * The page's chart colours, read from its design tokens at Run time, so a chart
+ * matches the current theme. Anything but hex values (or no styles) sends none,
+ * and Matplotlib keeps its own colours.
+ */
+function themeChartColors(): ChartColors | undefined {
+  if (typeof getComputedStyle !== "function" || !document.documentElement) return undefined;
+  const style = getComputedStyle(document.documentElement);
+  // The CSS build shortens #ffffff to #fff; the runner takes only the long forms.
+  const token = (name: string) => {
+    const value = style.getPropertyValue(`--${name}`).trim().toLowerCase();
+    return /^#[0-9a-f]{3,4}$/.test(value) ? `#${[...value.slice(1)].map((digit) => digit + digit).join("")}` : value;
+  };
+  const colors = { ground: token("code-ground"), ink: token("foreground"), muted: token("muted-foreground"), grid: token("border"), series: CHART_SERIES_TOKENS.map(token) };
+  return validChartColors(colors) ? colors : undefined;
+}
 export function executeInWorker(input: Omit<ExecuteRequest, "runId">, options: BridgeOptions = {}): Promise<ExecuteResponse> {
   if (typeof window === "undefined") return Promise.reject(new Error("Python runs only in the browser."));
   const secure = window.isSecureContext !== false && typeof crypto.randomUUID === "function";
-  const request: ExecuteRequest = { ...input, runId: secure ? crypto.randomUUID() : "00000000-0000-4000-8000-000000000000", timeoutMs: Math.min(input.timeoutMs, MAX_TIMEOUT_MS) };
+  const charts = needsCharts(input.code) || (input.followUp !== undefined && needsCharts(input.followUp));
+  const chartColors = input.chartColors ?? (charts ? themeChartColors() : undefined);
+  const request: ExecuteRequest = { ...input, ...(chartColors ? { chartColors } : {}), runId: secure ? crypto.randomUUID() : "00000000-0000-4000-8000-000000000000", timeoutMs: Math.min(input.timeoutMs, MAX_TIMEOUT_MS) };
   if (!validRequest(request)) return Promise.reject(new Error("Code or input exceeds the runner limits."));
   if (options.signal?.aborted) return Promise.resolve({ runId: request.runId, stdout: "", stderr: "Execution stopped.", exitCode: 130, timedOut: false, cancelled: true });
   const unavailable = (stderr: string): Promise<ExecuteResponse> => {

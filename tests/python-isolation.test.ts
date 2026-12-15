@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { MAX_CODE_BYTES, MAX_INPUT_WAIT_MS, MAX_PREPARE_MS,MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, PREPARED_IDLE_MS, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, runnerUrl, validInputPrompt, validInputAnswer, validOutputChunk, validRequest, validResponse } from "../runner/src/protocol";
+import { MAX_CHART_SERIES, MAX_CODE_BYTES, MAX_INPUT_WAIT_MS, MAX_PREPARE_MS,MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, PREPARED_IDLE_MS, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, chartStyleSource, runnerUrl, validInputPrompt, validInputAnswer, validOutputChunk, validRequest, validResponse } from "../runner/src/protocol";
 import runner from "../runner/src/worker";
 
 const APP = "https://mahadi.net";
@@ -183,6 +183,51 @@ describe("Python execution isolation", () => {
     await vi.advanceTimersByTimeAsync(1251);
     expect(await pending).toMatchObject({ timedOut: true, exitCode: 124 });
     expect(onStarted).toHaveBeenCalledOnce(); expect(frame.removed).toBe(true);
+  });
+
+  it("accepts chart colours only as hex design-token values", () => {
+    const request = { runId: ID, code: "import matplotlib", timeoutMs: 5000 };
+    const colors = { ground: "#0f1f10", ink: "#ffffff", muted: "#adb6ad", grid: "#ffffff24", series: ["#c6f19d", "#8fd3e8"] };
+    expect(validRequest({ ...request, chartColors: colors })).toBe(true);
+    for (const bad of [
+      { ...colors, ink: "white" },
+      { ...colors, ground: '#fff")\nimport os#' },
+      { ...colors, grid: "#12345" },
+      { ...colors, series: [] },
+      { ...colors, series: Array(MAX_CHART_SERIES + 1).fill("#ffffff") },
+      { ...colors, series: ["#ffffff", 1] },
+      { ...colors, extra: "#ffffff" },
+      { ground: "#ffffff", ink: "#ffffff", muted: "#ffffff", grid: "#ffffff" },
+      "#ffffff",
+    ]) expect(validRequest({ ...request, chartColors: bad })).toBe(false);
+  });
+
+  it("builds the chart style from the colours alone", () => {
+    const colors = { ground: "#ffffff", ink: "#0f1f10", muted: "#4c574c", grid: "#0f1f101f", series: ["#2f6a12", "#0b6178", "#8a5a00"] };
+    const source = chartStyleSource(colors);
+    for (const key of ["figure.facecolor", "axes.facecolor", "text.color", "axes.labelcolor", "axes.edgecolor", "xtick.color", "ytick.color", "grid.color", "axes.prop_cycle"]) expect(source).toContain(`"${key}"`);
+    for (const value of [colors.ground, colors.ink, colors.muted, colors.grid, ...colors.series]) expect(source).toContain(value);
+    expect(source).toContain("_pq_mpl.cycler(color=");
+  });
+
+  it("sends the page's token colours with a chart Run, and none with plain code", async () => {
+    const fake = browser();
+    // The CSS build shortens #ffffff to #fff; the bridge sends the long form.
+    const tokens: Record<string, string> = { "--code-ground": "#0f1f10", "--foreground": "#fFf", "--muted-foreground": "#adb6ad", "--border": "#fff2", "--primary": "#c6f19d", "--info": "#8fd3e8", "--highlight": "#f2c46d", "--warning": "#ff9f5a", "--danger": "#ffb4a8" };
+    Object.assign(document, { documentElement: {} });
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: (name: string) => ` ${tokens[name] ?? ""}` }));
+    void bridge.executeInWorker({ code: "import matplotlib.pyplot as plt\nplt.show()", timeoutMs: 5000 });
+    fake.handshake();
+    expect((fake.active().request as Sent).chartColors).toEqual({ ground: "#0f1f10", ink: "#ffffff", muted: "#adb6ad", grid: "#ffffff22", series: ["#c6f19d", "#8fd3e8", "#f2c46d", "#ff9f5a", "#ffb4a8"] });
+    bridge.stopPython();
+    void bridge.executeInWorker({ code: "print(1)", timeoutMs: 5000 });
+    fake.handshake();
+    expect((fake.active().request as Sent).chartColors).toBeUndefined();
+    bridge.stopPython();
+    tokens["--primary"] = "oklch(0.5 0.1 120)";
+    void bridge.executeInWorker({ code: "import matplotlib", timeoutMs: 5000 });
+    fake.handshake();
+    expect((fake.active().request as Sent).chartColors).toBeUndefined();
   });
 
   it("pauses the active limit once while a chart Run loads its pinned libraries, with its own bound", async () => {

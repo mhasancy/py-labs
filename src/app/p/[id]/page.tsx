@@ -57,7 +57,7 @@ export default async function PublicCodePage({ params }: { params: Promise<{ id:
         }
       />
       <section aria-label="Code" data-testid="public-code">
-        <PythonCode code={code} />
+        <PythonCode code={code} label="Shared code" />
       </section>
       <p className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         {user ? (
