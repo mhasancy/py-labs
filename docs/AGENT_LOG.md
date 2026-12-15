@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Data and databases content plan (plan V16, step 1)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/data-module` (cut from `claude/testing-module`).
+- **Goal:** Write the V16 content plan for owner approval, after a runner spike.
+- **Task list:**
+  - [x] Spike `sqlite3`, NumPy and Matplotlib in the pinned Pyodide
+  - [x] Write `2026-12-15-data-databases-module-content-plan.md`
+  - [ ] Owner approval (F1 to F5)
+  - [ ] Lessons, extras, PR
+- **Files changed:** the new plan file and this log. No content, runner or app code.
+- **Rationale:** `sqlite3` needs no new asset. NumPy needs one self-hosted wheel. Matplotlib needs about a dozen wheels and an image channel the runner does not have, so the plan splits it out.
+- **Risks:** Wheel sizes and sandbox loading are unmeasured.
+- **Rollback:** Delete the plan file.
+- **Evidence:** the spike table inside the plan. No test run, no code changed.
+
 ## 2026-12-15: Testing and tidy code module (plan V15)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/testing-module`.
