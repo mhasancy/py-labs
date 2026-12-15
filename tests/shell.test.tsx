@@ -202,7 +202,7 @@ describe("course catalog", () => {
     ]);
     const [foundations, practical, depth] = catalog;
     expect(foundations.href).toBe(courseHref("python-foundations-v1"));
-    expect(catalog.map((summary) => summary.modules.length)).toEqual([7, 7, 7]);
+    expect(catalog.map((summary) => summary.modules.length)).toEqual([7, 8, 7]);
     expect(catalog.reduce((total, summary) => total + summary.modules.length, 0)).toBe(MODULES.length);
     expect(foundations.completed).toBe(0);
     expect(foundations.prerequisite).toBeUndefined();

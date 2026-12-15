@@ -1,5 +1,23 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Data and databases module and NumPy wheel (local, plan V16)
+
+Run on `claude/data-module` on Windows 11 with Node 26.13.0, before deploy.
+
+| Command | Result |
+| --- | --- |
+| Spike in pinned Pyodide v314.0.5 (Node) | `sqlite3` works from the shipped standard library (SQLite 3.39.0). NumPy 2.4.6 wheel: 2,918,760 bytes, SHA-256 matches the lock file; `loadPackage` from local files about 0.26 s, first import and run about 0.35 s. Default integer dtype is `int32` in Pyodide, `int64` in CPython 3.14 with NumPy 2.5.4 |
+| `pnpm runner:assets`, `pnpm runner:build` | Pass; the wheel verifies against the manifest |
+| `node script/test-runner-input.mjs` (the `test:runner:input` script's `--experimental-wasm-jspi` flag is rejected by Node 26, so run without it) | Pass, 11 checks, including the new one: `import numpy` loads the pinned wheel and prints `[2, 4, 6] 2.4.6`; `import matplotlib` gives `ModuleNotFoundError` |
+| `pnpm test:runner:assets` | Pass (Node loader only) |
+| All programs of the five lessons in Pyodide with NumPy (concept blocks, examples, pitfall fixes, Lab solutions and checks, exercise, quiz predict, fill, order and match code) | 171 of 172 match; the one difference is the harness appending the exercise check's own print, not a lesson error |
+| `pnpm content` | Pass: 22 modules, 81 lessons, 1404 quiz questions, 588 Lab tasks, 287 cheat sheet rows |
+| `validate-lessons`, `validate-quiz`, `validate-labs`, `validate-cheatsheets` | Pass on CPython |
+| `pnpm test` on 18 scoped files (the 16 from V15 plus `runner-assets`, `theme-tokens`); earlier also `python-isolation`, `runner-frame`, `runner-output` | Pass (316 tests; 58 tests) |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, `pnpm test:runner` (browser), `pnpm build:cf`, hosted checks. NumPy has not been run in a real browser, on a slow connection or on a school Chromebook.
+
 ## 2026-12-15 Testing and tidy code module (local, plan V15)
 
 Run on `claude/testing-module` on Windows 11, before deploy.

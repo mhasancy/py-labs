@@ -1655,6 +1655,108 @@
           ]
         }
       ]
+    },
+    {
+      "moduleId": "data-databases",
+      "title": "Data and databases, cheat sheet",
+      "intro": "Keep rows in SQLite, ask it questions, chart the answers and do sums on whole NumPy arrays.",
+      "sections": [
+        {
+          "heading": "sqlite3 basics",
+          "rows": [
+            {
+              "code": "db = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (name TEXT, n INTEGER)\")",
+              "note": "Open a database and make a table.",
+              "fragment": true
+            },
+            {
+              "code": "db.execute(\"INSERT INTO t VALUES (?, ?)\", (name, n))\ndb.executemany(\"INSERT INTO t VALUES (?, ?)\", rows)",
+              "note": "Insert with ? placeholders, never by joining strings.",
+              "fragment": true
+            },
+            {
+              "code": "db.execute(\"SELECT name, n FROM t ORDER BY name\").fetchall()",
+              "note": "A sorted list of row tuples; fetchone() gives one row or None.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Asking questions",
+          "rows": [
+            {
+              "code": "WHERE form = ? AND score >= ?",
+              "note": "Keep matching rows; SQL compares with a single =.",
+              "fragment": true
+            },
+            {
+              "code": "ORDER BY score DESC LIMIT 3",
+              "note": "Largest first, then keep three rows.",
+              "fragment": true
+            },
+            {
+              "code": "SELECT COUNT(*), SUM(n), AVG(n) FROM t\nSELECT form, COUNT(*) FROM t GROUP BY form",
+              "note": "One answer, or one answer per group. SUM of no rows is None.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Text charts",
+          "rows": [
+            {
+              "code": "width = max(len(k) for k in data)\nprint(k.ljust(width), \"#\" * v)",
+              "note": "Line the bars up and draw one per value.",
+              "fragment": true
+            },
+            {
+              "code": "bar = round(v / biggest * 20)",
+              "note": "Scale big values so the longest bar is 20.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "NumPy arrays",
+          "rows": [
+            {
+              "code": "import numpy as np\na = np.array([1, 2, 3])",
+              "note": "One type for every item.",
+              "fragment": true
+            },
+            {
+              "code": "a.shape, a[0], a[1:3], grid[row, col]",
+              "note": "Shape, indexing and slicing.",
+              "fragment": true
+            },
+            {
+              "code": "np.arange(5), np.zeros(3), a.tolist()",
+              "note": "Ready-made arrays and back to a list.",
+              "fragment": true
+            }
+          ]
+        },
+        {
+          "heading": "Whole-array maths",
+          "rows": [
+            {
+              "code": "a * 2, a + b",
+              "note": "Every item at once; b must be the same length.",
+              "fragment": true
+            },
+            {
+              "code": "a.sum(), a.mean(), a.max(), a.argmax()",
+              "note": "Summaries and the position of the largest.",
+              "fragment": true
+            },
+            {
+              "code": "a[a > 10]\n(a > 10).sum()\na[(a > 5) & (a < 10)]",
+              "note": "Pick and count with a mask; join masks with & and |.",
+              "fragment": true
+            }
+          ]
+        }
+      ]
     }
   ]
 }
