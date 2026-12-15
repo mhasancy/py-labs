@@ -67,7 +67,7 @@ export default async function ModuleExamPage({ params }: { params: Params }) {
       unit: ["lesson quiz", "lesson quizzes"],
     },
     ...(exerciseIds.length
-      ? [{ label: "Lab tasks passed", done: progress ? exerciseIds.filter((exId) => progress.exercises[exId]?.passed).length : 0, total: exerciseIds.length, unit: ["Lab task", "Lab tasks"] }]
+      ? [{ label: "Lab tasks passed", done: progress ? exerciseIds.filter((exId) => progress.exercises[exId]?.passed).length : 0, total: exerciseIds.length, unit: ["Lab task", "Lab tasks"] } satisfies ExamCheck]
       : []),
   ];
 
