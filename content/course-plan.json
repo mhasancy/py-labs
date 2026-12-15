@@ -82,7 +82,8 @@
         "random-module",
         "assert-tests",
         "unittest-basics",
-        "doctest-examples"
+        "doctest-examples",
+        "dataclasses-intro"
       ],
       "projects": [
         "project-word-stats",
