@@ -1,0 +1,264 @@
+{
+  "lessonId": "sqlite-questions",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does WHERE do in a SELECT?",
+      "options": [
+        "Keeps only the rows that match a condition",
+        "Sorts the rows",
+        "Counts the rows",
+        "Adds a new row"
+      ],
+      "answer": 0,
+      "explain": "WHERE filters rows. ORDER BY sorts and COUNT counts.",
+      "id": "sqlite-questions-q1"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which WHERE tests that form equals 7A, the SQL way?",
+      "options": [
+        "WHERE form := '7A'",
+        "WHERE form = '7A'",
+        "WHERE form equals '7A'",
+        "WHERE (form, '7A')"
+      ],
+      "answer": 1,
+      "explain": "SQL compares with a single =.",
+      "id": "sqlite-questions-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: ORDER BY score DESC puts the highest score first.",
+      "answer": true,
+      "explain": "DESC means descending, largest first.",
+      "id": "sqlite-questions-q3"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which function adds up the values in a column?",
+      "options": [
+        "COUNT",
+        "MAX",
+        "SUM",
+        "LIMIT"
+      ],
+      "answer": 2,
+      "explain": "SUM adds. COUNT counts rows, MAX finds the largest, LIMIT keeps a number of rows.",
+      "id": "sqlite-questions-q4"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: COUNT(*) gives None when no rows match.",
+      "answer": false,
+      "explain": "COUNT gives 0. SUM, AVG, MIN and MAX give None when nothing matches.",
+      "id": "sqlite-questions-q5"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does LIMIT 3 do?",
+      "options": [
+        "Keeps only the first three rows",
+        "Keeps rows with a value under 3",
+        "Sorts by the third column",
+        "Keeps the last three rows"
+      ],
+      "answer": 0,
+      "explain": "LIMIT stops after that many rows, so pair it with ORDER BY for a top list.",
+      "id": "sqlite-questions-q6"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT MAX(score) FROM pupils\").fetchone()[0])</pre>",
+      "options": [
+        "12",
+        "15",
+        "(15,)",
+        "Cy"
+      ],
+      "answer": 1,
+      "explain": "MAX gives the largest score, and [0] takes it out of its row.",
+      "id": "sqlite-questions-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT name FROM pupils WHERE score < 12 ORDER BY name\").fetchall())</pre>",
+      "options": [
+        "[('Ben',), ('Dee',)]",
+        "['Ben', 'Dee']",
+        "[('Ana',), ('Ben',), ('Dee',)]",
+        "[('Ben',)]"
+      ],
+      "answer": 0,
+      "explain": "Only Ben (9) and Dee (11) scored under 12.",
+      "id": "sqlite-questions-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT COUNT(*) FROM pupils WHERE form = ? AND score > ?\", (\"7A\", 12)).fetchone()[0])</pre>",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "In 7A, only Cy has more than 12.",
+      "id": "sqlite-questions-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT SUM(score) FROM pupils WHERE form = ?\", (\"8X\",)).fetchone()[0])</pre>",
+      "options": [
+        "0",
+        "[]",
+        "None",
+        "(None,)"
+      ],
+      "answer": 2,
+      "explain": "Nothing matches 8X, so SUM has nothing to add and gives None.",
+      "id": "sqlite-questions-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This query should give the two lowest scores. Which line is the bug?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\ndb.executemany(\"INSERT INTO t VALUES (?)\", [(5,), (1,), (3,)])\nprint(db.execute(\"SELECT n FROM t LIMIT 2 ORDER BY n\").fetchall())</pre>",
+      "options": [
+        "db = sqlite3.connect(\":memory:\")",
+        "db.execute(\"CREATE TABLE t (n INTEGER)\")",
+        "db.executemany(\"INSERT INTO t VALUES (?)\", [(5,), (1,), (3,)])",
+        "print(db.execute(\"SELECT n FROM t LIMIT 2 ORDER BY n\").fetchall())"
+      ],
+      "answer": 3,
+      "explain": "LIMIT must come after ORDER BY, or SQLite reports a syntax error.",
+      "id": "sqlite-questions-q11"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the highest score comes first.",
+      "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT name FROM pupils ORDER BY score ____ LIMIT 1\").fetchone()[0])",
+      "answer": [
+        "DESC",
+        "desc"
+      ],
+      "explain": "DESC sorts largest first, so the top scorer is the one row kept.",
+      "output": "Cy",
+      "id": "sqlite-questions-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank to get one total for each form.",
+      "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nfor form, total in db.execute(\"SELECT form, SUM(score) FROM pupils ____ form ORDER BY form\"):\n    print(form, total)",
+      "answer": [
+        "GROUP BY",
+        "group by"
+      ],
+      "explain": "GROUP BY form gives one SUM for each form.",
+      "output": "7A 27\n7B 20",
+      "id": "sqlite-questions-q13"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints 9.",
+      "lines": [
+        "import sqlite3",
+        "db = sqlite3.connect(\":memory:\")",
+        "db.execute(\"CREATE TABLE t (n INTEGER)\")",
+        "db.executemany(\"INSERT INTO t VALUES (?)\", [(4,), (9,)])",
+        "print(db.execute(\"SELECT MAX(n) FROM t\").fetchone()[0])"
+      ],
+      "explain": "The table must exist before rows go in, and the rows must be in before MAX can find 9.",
+      "output": "9",
+      "id": "sqlite-questions-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these give None when no rows match? Choose all that apply.",
+      "options": [
+        "SUM(score)",
+        "AVG(score)",
+        "MAX(score)",
+        "COUNT(*)",
+        "MIN(score)"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "COUNT gives 0. The others have nothing to work on and give None.",
+      "id": "sqlite-questions-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which are safe ways to look up a name held in the variable who? Choose all that apply.",
+      "options": [
+        "db.execute(\"SELECT * FROM t WHERE name = ?\", (who,))",
+        "db.execute(\"SELECT * FROM t WHERE name = '\" + who + \"'\")",
+        "db.execute(\"SELECT * FROM t WHERE name = ? AND form = ?\", (who, \"7A\"))",
+        "db.execute(\"SELECT * FROM t WHERE name = %s\" % who)"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explain": "Only placeholders keep the value as data. Joining or % formatting puts the text into the SQL itself.",
+      "id": "sqlite-questions-q16"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint([f + str(c) for f, c in db.execute(\"SELECT form, COUNT(*) FROM pupils WHERE score > 9 GROUP BY form ORDER BY form\")])</pre>",
+      "options": [
+        "['7A2', '7B2']",
+        "['7A2', '7B1']",
+        "['7A2', '7B1', '9C0']",
+        "['7A', '7B']"
+      ],
+      "answer": 1,
+      "explain": "WHERE removes Ben first, so 7B has one pupil left. Forms with no rows do not appear.",
+      "id": "sqlite-questions-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each query on the pupils table (scores 12, 9, 15, 11) with its answer.",
+      "pairs": [
+        {
+          "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT MIN(score) FROM pupils\").fetchone()[0])",
+          "output": "9"
+        },
+        {
+          "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT COUNT(*) FROM pupils WHERE form = '7B'\").fetchone()[0])",
+          "output": "2"
+        },
+        {
+          "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT AVG(score) FROM pupils\").fetchone()[0])",
+          "output": "11.75"
+        },
+        {
+          "code": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pupils (name TEXT, form TEXT, score INTEGER)\")\ndb.executemany(\"INSERT INTO pupils VALUES (?, ?, ?)\", [\n    (\"Ana\", \"7A\", 12),\n    (\"Ben\", \"7B\", 9),\n    (\"Cy\", \"7A\", 15),\n    (\"Dee\", \"7B\", 11),\n])\nprint(db.execute(\"SELECT SUM(score) FROM pupils\").fetchone()[0])",
+          "output": "47"
+        }
+      ],
+      "explain": "MIN is 9, 7B has 2 pupils, the average is 11.75 and the sum is 47.",
+      "id": "sqlite-questions-q18"
+    }
+  ]
+}
