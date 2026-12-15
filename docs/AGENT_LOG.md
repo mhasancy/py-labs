@@ -41,6 +41,21 @@ Template:
 - **Rollback:** Revert the commit. For charts alone, redeploying the previous runner is enough; the app's extra field is then ignored.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-15 UI audit fixes](TESTING_EVIDENCE.md#2026-12-15-ui-audit-fixes-toast-stack-lesson-shift-code-labels-chart-colours).
 
+## 2026-12-15: Judge Lighthouse on the median of three runs, and close the visibility plan
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/lighthouse-home` from `main`.
+- **Goal:** The owner sent V11 (it worked) and reads V17 informally; tick both. Then fix the Home Lighthouse budget failures that hit several PRs.
+- **Task list:**
+  - [x] Tick V11 and V17 in the feature visibility plan, with notes
+  - [x] Read the Lighthouse reports of recent CI runs to find the cause
+  - [x] Run each page three times and judge the median run, budget unchanged
+  - [x] Evidence and this entry
+- **Files changed:** `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md`, `tests/verification/lighthouse.spec.ts`, `docs/TESTING_EVIDENCE.md`, this log.
+- **Rationale:** Unchanged code scored Home 0.85 to 0.98, so a single run failed at random. Lighthouse's documented answer is the median of several runs; the 0.88 budget stays. Home's real cost (hydration and layout of its interactive demos) is left alone: changing Home needs the owner.
+- **Risks:** The median hides a slow regression only until the median itself drops below 0.88. The job takes a few minutes longer.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Lighthouse Home variance.
+
 ## 2026-12-15: Restore the subagent model policy
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/subagent-model-policy` from `main`.
