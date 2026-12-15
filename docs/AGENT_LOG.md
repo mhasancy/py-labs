@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Testing and tidy code content plan (plan V15, step 1)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/testing-module`.
+- **Goal:** Write the content plan for the Testing and tidy code module (assert, unittest, doctest, dataclasses, enum) and wait for the owner's approval before any lesson is written.
+- **Task list:**
+  - [x] Content plan `2026-12-15-testing-tidy-code-module-content-plan.md`
+  - [ ] Owner approval of E1 to E5
+  - [ ] Runner spike for `unittest` and `doctest`
+  - [ ] Write the five lessons, banks, Labs, cheat sheet and references
+- **Files changed:** the new plan file only; no code, no content.
+- **Rationale:** Same shape as the Data structures and algorithms plan. The module sits in Practical Python before its projects and stays out of the final exam for one season.
+- **Risks:** None to the product; a plan only. `unittest` or `doctest` may not run cleanly in the runner (the spike decides).
+- **Rollback:** Delete the file.
+- **Evidence:** Documents only, no tests run.
+
 ## 2026-12-15: Larger quiz pools, 12 drawn from 18 (plan V13)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/quiz-pools` (stacked on `claude/dsa-module`).
