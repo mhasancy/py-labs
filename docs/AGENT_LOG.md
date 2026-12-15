@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Let the app's watchdog wait while chart libraries load
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/chart-loading-window` from `main`.
+- **Goal:** The owner deployed V16b and asked for a recheck. Pages and counts were live, but a Playground chart Run ended with "Execution exceeded its active time limit." Fix it.
+- **Task list:**
+  - [x] Find the cause: the app bridge's own 5-second watchdog did not know about the frame's loading window
+  - [x] Frame tells the app when the one loading window opens and closes
+  - [x] App bridge pauses its active watchdog for that window, with the same 60 s bound and the same once-a-Run rules
+  - [x] Tests for the bridge and frame; split two frame tests whose second half never ran a fresh program
+  - [x] Evidence and this entry
+- **Files changed:** `runner/src/protocol.ts` (shared `librariesNeeded`), `runner/src/frame.ts`, `runner/public/frame.mjs`, `runner/public/protocol.mjs`, `src/lib/python-worker-bridge.ts`, `tests/python-isolation.test.ts`, `tests/runner-frame.test.ts`, `docs/IMPLEMENTATION_RUNNER.md`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Both watchdogs must agree, so the app applies the same window under the same rules: once a Run, before any output or prompt, only for code that imports numpy or matplotlib, at most 60 s, with the absolute lifetime still running. The Node harness and frame tests covered the runner alone, which is why the fault reached production.
+- **Risks:** The fix works only once both the runner and the app are deployed; either order is safe, since each side ignores a message it does not know. A forged window from learner code is still refused by the frame's checks.
+- **Rollback:** Revert the commit and redeploy the runner and the app.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Live recheck after the V16b deploy, and the chart loading fix.
+
 ## 2026-12-15: Fix the V16b search title and runner build after merge
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/fix-chart-seo-title` from `main`.

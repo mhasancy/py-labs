@@ -25,6 +25,10 @@ const NUMPY_IMPORT = /^[ \t]*(?:import|from)[ \t]+numpy\b/m;
 const CHART_IMPORT = /^[ \t]*(?:import|from)[ \t]+matplotlib\b/m;
 function needsNumpy(code) { return NUMPY_IMPORT.test(code); }
 function needsCharts(code) { return CHART_IMPORT.test(code); }
+/** True when a Run loads pinned libraries first, so the frame and the app each grant one loading window. */
+function librariesNeeded(request) {
+    return needsNumpy(request.code) || needsCharts(request.code) || (request.followUp !== undefined && (needsNumpy(request.followUp) || needsCharts(request.followUp)));
+}
 /** Width and height from a base64 PNG's IHDR header, or null when it is not a PNG. */
 function imageSize(value) {
     let head;

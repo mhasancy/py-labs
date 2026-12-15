@@ -209,33 +209,46 @@ describe("trusted runner coordinator input state and watchdogs", () => {
     await vi.advanceTimersByTimeAsync(50000);
     expect(worker.terminated).toBe(false);
     worker.emit({ kind: "libraries-loaded", runId: ID });
+    // The app keeps its own watchdog, so the frame tells it about the one window.
+    expect(fake.sent.filter((item) => item.kind === "libraries-loading" || item.kind === "libraries-loaded").map((item) => [item.kind, item.runId]))
+      .toEqual([["libraries-loading", ID], ["libraries-loaded", ID]]);
     await vi.advanceTimersByTimeAsync(3999);
     expect(worker.terminated).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(fake.result()).toMatchObject({ timedOut: true, exitCode: 124 });
   });
 
-  it("gives no loading window to a program that imports no library, or a second window to one that does", async () => {
+  it("gives no loading window to a program that imports no library", async () => {
     const plain = fake.start(false, "print(1)");
     plain.emit({ kind: "libraries-loading", runId: ID });
     await vi.advanceTimersByTimeAsync(5000);
     expect(plain.terminated).toBe(true);
+    expect(fake.sent.filter((item) => item.kind === "libraries-loading")).toHaveLength(0);
+  });
+
+  it("gives no second loading window to a program that imports a library", async () => {
     const charts = fake.start(false, CHART);
     charts.emit({ kind: "libraries-loading", runId: ID });
     charts.emit({ kind: "libraries-loaded", runId: ID });
     charts.emit({ kind: "libraries-loading", runId: ID });
     await vi.advanceTimersByTimeAsync(5000);
     expect(charts.terminated).toBe(true);
+    // Only the one accepted window reaches the app.
+    expect(fake.sent.filter((item) => item.kind === "libraries-loading")).toHaveLength(1);
   });
 
-  it("bounds the loading window and refuses it after output has started", async () => {
+  it("bounds the loading window", async () => {
     const worker = fake.start(false, CHART);
     worker.emit({ kind: "libraries-loading", runId: ID });
     await vi.advanceTimersByTimeAsync(MAX_PREPARE_MS);
     expect(fake.result()?.stderr).toMatch(/took too long/);
+  });
+
+  it("refuses the loading window after output has started", async () => {
     const late = fake.start(false, CHART);
     late.emit({ kind: "output", chunk: { runId: ID, sequence: 0, stream: "stdout", text: "x" } });
     late.emit({ kind: "libraries-loading", runId: ID });
+    expect(fake.sent.filter((item) => item.kind === "libraries-loading")).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(5000);
     expect(late.terminated).toBe(true);
   });
