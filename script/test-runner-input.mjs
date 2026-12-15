@@ -224,6 +224,24 @@ async function main() {
       assert.equal(result.exitCode, 0); assert.ok(result.stdout.includes("RESULT:Learner"));
       await client.stop();
     });
+    await check("plt.show() returns bounded PNG charts with no library warnings, after one preparing window", async () => {
+      const client = await createClient();
+      const code = "import matplotlib.pyplot as plt\nplt.bar(['a', 'b'], [3, 5])\nplt.title('Votes')\nplt.show()\nfor n in range(5):\n    plt.figure(figsize=(40, 40))\n    plt.plot([1, 2], [n, n])\nplt.show()\nprint('done')";
+      client.send({ runId: randomUUID(), code, timeoutMs: 5000 });
+      const { result } = await client.result();
+      assert.equal(result.exitCode, 0, result.stderr);
+      assert.equal(result.stdout, "done\n");
+      assert.equal(result.images.length, protocol.MAX_IMAGES);
+      assert.ok(result.images.every(protocol.validImage));
+      assert.match(result.stderr, /Only the first 4 charts are shown\./);
+      assert.equal(/Deprecation/.test(result.stderr), false, result.stderr);
+      const kinds = client.messages.map((message) => message.kind);
+      assert.equal(kinds.filter((kind) => kind === "libraries-loading").length, 1);
+      assert.equal(kinds.filter((kind) => kind === "libraries-loaded").length, 1);
+      assert.ok(kinds.indexOf("libraries-loaded") < kinds.indexOf("output"));
+      assert.ok(protocol.validResponse(result));
+      await client.stop();
+    });
     await check("a program that imports numpy loads the pinned wheel; other packages stay unavailable", async () => {
       const client = await createClient();
       client.send({ runId: randomUUID(), code: "import numpy as np\na = np.array([1, 2, 3])\nprint((a * 2).tolist(), np.__version__)", timeoutMs: 5000 });
@@ -232,7 +250,7 @@ async function main() {
       assert.equal(result.stdout.includes("Loading"), false);
       await client.stop();
       const other = await createClient();
-      other.send({ runId: randomUUID(), code: "import matplotlib", timeoutMs: 5000 });
+      other.send({ runId: randomUUID(), code: "import scipy", timeoutMs: 5000 });
       const missing = (await other.result()).result;
       assert.equal(missing.exitCode, 1); assert.match(missing.stderr, /ModuleNotFoundError/);
       await other.stop();

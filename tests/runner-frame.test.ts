@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { MAX_INPUT_WAIT_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, PROTOCOL } from "../runner/src/protocol";
+import { MAX_INPUT_WAIT_MS, MAX_PREPARE_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, PROTOCOL } from "../runner/src/protocol";
 
 const APP = "https://app.example.com";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -29,9 +29,9 @@ function harness() {
   vi.stubGlobal("window", { parent, addEventListener: (name: string, callback: (event: MessageEvent<unknown>) => void) => listeners.set(name, callback) });
   vi.stubGlobal("Worker", FakeWorker);
   const message = (kind: string, fields: Message = {}, origin = APP, source: unknown = parent) => listeners.get("message")?.({ data: { protocol: PROTOCOL, sessionId: SESSION, token: TOKEN, kind, ...fields }, origin, source } as MessageEvent<unknown>);
-  const start = (interactive = true) => {
+  const start = (interactive = true, code = "input('name')") => {
     message("init");
-    message("execute", { runId: ID, request: { runId: ID, code: "input('name')", timeoutMs: 5000, interactive } });
+    message("execute", { runId: ID, request: { runId: ID, code, timeoutMs: 5000, interactive } });
     const worker = FakeWorker.instances.at(-1)!;
     worker.emit({ kind: "ready", interactiveInput: true });
     return worker;
@@ -197,5 +197,75 @@ describe("trusted runner coordinator input state and watchdogs", () => {
     expect(worker.terminated).toBe(true);
     expect(fake.FakeWorker.instances).toHaveLength(1);
     expect(fake.result()).toBeUndefined();
+  });
+
+  const CHART = "import matplotlib.pyplot as plt\nplt.plot([1, 2])\nplt.show()";
+  const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==";
+
+  it("pauses the active budget once while pinned libraries load, then resumes what is left", async () => {
+    const worker = fake.start(false, CHART);
+    await vi.advanceTimersByTimeAsync(1000);
+    worker.emit({ kind: "libraries-loading", runId: ID });
+    await vi.advanceTimersByTimeAsync(50000);
+    expect(worker.terminated).toBe(false);
+    worker.emit({ kind: "libraries-loaded", runId: ID });
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(worker.terminated).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fake.result()).toMatchObject({ timedOut: true, exitCode: 124 });
+  });
+
+  it("gives no loading window to a program that imports no library, or a second window to one that does", async () => {
+    const plain = fake.start(false, "print(1)");
+    plain.emit({ kind: "libraries-loading", runId: ID });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(plain.terminated).toBe(true);
+    const charts = fake.start(false, CHART);
+    charts.emit({ kind: "libraries-loading", runId: ID });
+    charts.emit({ kind: "libraries-loaded", runId: ID });
+    charts.emit({ kind: "libraries-loading", runId: ID });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(charts.terminated).toBe(true);
+  });
+
+  it("bounds the loading window and refuses it after output has started", async () => {
+    const worker = fake.start(false, CHART);
+    worker.emit({ kind: "libraries-loading", runId: ID });
+    await vi.advanceTimersByTimeAsync(MAX_PREPARE_MS);
+    expect(fake.result()?.stderr).toMatch(/took too long/);
+    const late = fake.start(false, CHART);
+    late.emit({ kind: "output", chunk: { runId: ID, sequence: 0, stream: "stdout", text: "x" } });
+    late.emit({ kind: "libraries-loading", runId: ID });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(late.terminated).toBe(true);
+  });
+
+  it("passes valid PNG charts through and drops a result whose image is not a bounded PNG", () => {
+    const worker = fake.start(false, CHART);
+    worker.emit({ kind: "result", result: { runId: ID, stdout: "", stderr: "", exitCode: 0, timedOut: false, images: ["PHN2Zz48L3N2Zz4="] } });
+    expect(fake.result()).toBeUndefined();
+    worker.emit({ kind: "result", result: { runId: ID, stdout: "", stderr: "", exitCode: 0, timedOut: false, images: [PNG] } });
+    expect(fake.result()?.images).toEqual([PNG]);
+  });
+});
+
+describe("chart image validation", () => {
+  const header = (width: number, height: number, padding = 0) => {
+    const bytes = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
+      width >>> 24, (width >>> 16) & 255, (width >>> 8) & 255, width & 255,
+      height >>> 24, (height >>> 16) & 255, (height >>> 8) & 255, height & 255, 8, 6, 0, 0, 0, ...new Array(padding).fill(0)];
+    return btoa(String.fromCharCode(...bytes.slice(0, bytes.length - (bytes.length % 3))));
+  };
+  it("accepts a PNG within the pixel limits and refuses anything else", async () => {
+    const { validImage, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT, MAX_IMAGE_BYTES } = await import("../runner/src/protocol");
+    expect(validImage(header(640, 480, 10))).toBe(true);
+    expect(validImage(header(MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT, 10))).toBe(true);
+    expect(validImage(header(MAX_IMAGE_WIDTH + 1, 10, 10))).toBe(false);
+    expect(validImage(header(10, MAX_IMAGE_HEIGHT + 1, 10))).toBe(false);
+    expect(validImage(header(0, 10, 10))).toBe(false);
+    expect(validImage(btoa("GIF89a" + "x".repeat(60)))).toBe(false);
+    expect(validImage(header(10, 10, 10).replace(/.$/, "!"))).toBe(false);
+    expect(validImage(header(10, 10, 10) + "A".repeat(Math.ceil(MAX_IMAGE_BYTES / 3) * 4))).toBe(false);
+    expect(validImage(42)).toBe(false);
   });
 });

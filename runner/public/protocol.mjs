@@ -13,6 +13,36 @@ export const MAX_OUTPUT_CHUNK_BYTES = 4096;
 export const MAX_OUTPUT_MESSAGES = 512;
 export const PREPARED_IDLE_MS = 120000;
 export const REPLENISH_DELAY_MS = 250;
+/** Library loading before learner code runs: once a Run, never inside the active budget. */
+export const MAX_PREPARE_MS = 60000;
+export const MAX_IMAGES = 4;
+export const MAX_IMAGE_BYTES = 256 * 1024;
+export const MAX_IMAGE_WIDTH = 1600;
+export const MAX_IMAGE_HEIGHT = 1200;
+const MAX_IMAGE_BASE64 = Math.ceil(MAX_IMAGE_BYTES / 3) * 4;
+const NUMPY_IMPORT = /^[ \t]*(?:import|from)[ \t]+numpy\b/m;
+const CHART_IMPORT = /^[ \t]*(?:import|from)[ \t]+matplotlib\b/m;
+export function needsNumpy(code) { return NUMPY_IMPORT.test(code); }
+export function needsCharts(code) { return CHART_IMPORT.test(code); }
+/** A chart is a base64 PNG within the byte and pixel limits. Nothing else is shown. */
+export function validImage(value) {
+    if (typeof value !== "string" || value.length < 44 || value.length > MAX_IMAGE_BASE64 || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value))
+        return false;
+    let head;
+    try {
+        head = atob(value.slice(0, 32));
+    }
+    catch {
+        return false;
+    }
+    const byte = (index) => head.charCodeAt(index);
+    const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+    if (signature.some((expected, index) => byte(index) !== expected) || head.slice(12, 16) !== "IHDR")
+        return false;
+    const width = (byte(16) << 24 >>> 0) + (byte(17) << 16) + (byte(18) << 8) + byte(19);
+    const height = (byte(20) << 24 >>> 0) + (byte(21) << 16) + (byte(22) << 8) + byte(23);
+    return width > 0 && height > 0 && width <= MAX_IMAGE_WIDTH && height <= MAX_IMAGE_HEIGHT;
+}
 export function validOutputChunk(value) {
     return record(value) && validId(value.runId) && Number.isInteger(value.sequence) && Number(value.sequence) >= 0 &&
         Number(value.sequence) < MAX_OUTPUT_MESSAGES && (value.stream === "stdout" || value.stream === "stderr") &&
@@ -60,6 +90,8 @@ export function validResponse(value) {
     if (value.needsInput !== undefined)
         return false; // Input is a non-final protocol event.
     if (value.inputUnavailable !== undefined && typeof value.inputUnavailable !== "boolean")
+        return false;
+    if (value.images !== undefined && (!Array.isArray(value.images) || value.images.length === 0 || value.images.length > MAX_IMAGES || !value.images.every(validImage)))
         return false;
     return true;
 }

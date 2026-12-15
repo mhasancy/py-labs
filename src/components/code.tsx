@@ -42,6 +42,7 @@ import { parseTierHeading } from "@/lib/level-tiers";
 import { normalizeOutput as normalizePrediction } from "@/lib/lab-tasks";
 import { explainError, type ErrorHelp } from "@/lib/error-help";
 import { ErrorHelpDetails } from "@/components/error-help";
+import { RunCharts } from "@/components/run-charts";
 
 /* --------------------------------------------------------------- editor */
 
@@ -235,6 +236,7 @@ export function CodeCard({
   const code = rawCode.replace(/\s+$/, "");
   const [source, setSource] = useState(code);
   const [output, setOutput] = useState<string | null>(null);
+  const [charts, setCharts] = useState<string[]>([]);
   const [previousOutput, setPreviousOutput] = useState(false);
   const [concluded, setConcluded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -313,6 +315,7 @@ export function CodeCard({
     // for genuinely cold starts, warm re-runs must look exactly like the
     // first run instead of flashing the note.
     setPreviousOutput(!isPythonPrepared());
+    setCharts([]);
     try {
       const result = await runPython(source, {
         stdin,
@@ -326,9 +329,10 @@ export function CodeCard({
       setStopped(result.cancelled === true);
       setFailed(!result.ok && !result.cancelled);
       setHelp(result.ok || result.cancelled ? null : explainError(result.error, result));
+      setCharts(result.images ?? []);
       setOutput(
         result.ok
-          ? result.output || "(no output)"
+          ? result.output || (result.images?.length ? "" : "(no output)")
           : `${result.output}${result.error}`,
       );
       setLine(result.errorLine);
@@ -524,6 +528,7 @@ export function CodeCard({
               <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
             )}
           </pre>
+          {busy ? null : <RunCharts images={charts} />}
           {help && failed && !busy && output !== null ? (
             <ErrorHelpDetails help={help} className="px-4 pb-2" />
           ) : null}
@@ -609,6 +614,7 @@ export function ExerciseCard({
   const [hintsShown, setHintsShown] = useState(0);
   const [busy, setBusy] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
+  const [charts, setCharts] = useState<string[]>([]);
   const [previousOutput, setPreviousOutput] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [pendingSaves, setPendingSaves] = useState(0);
@@ -752,6 +758,7 @@ export function ExerciseCard({
     // frame and must not flash the retention note.
     setPreviousOutput(!isPythonPrepared());
     setLine(null);
+    setCharts([]);
     try {
       const result = await gradeExercise(source, {
         tests: exercise.tests,
@@ -774,7 +781,8 @@ export function ExerciseCard({
         }
         return;
       }
-      setOutput(result.output || "(no output)");
+      setCharts(result.images ?? []);
+      setOutput(result.output || (result.images?.length ? "" : "(no output)"));
       setPreviousOutput(false);
       const predictionMatches = normalizePrediction(prediction) === normalizePrediction(result.output);
       const passedHere = predict ? result.passed && predictionMatches : result.passed;
@@ -1125,6 +1133,7 @@ export function ExerciseCard({
           <pre className="m-0 max-h-40 overflow-auto whitespace-pre-wrap px-3 pb-2 font-mono text-xs [overflow-anchor:none]" tabIndex={0} aria-label="Practice output" data-testid="text-output">
             <TerminalText text={output === null ? "" : output.replace(/\n+$/, "")} />
           </pre>
+          {busy ? null : <RunCharts images={charts} />}
         </div>
       )}
 

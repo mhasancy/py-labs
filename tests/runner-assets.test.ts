@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vite-plus/test";
 import worker from "../runner/src/worker";
 
@@ -57,17 +58,21 @@ describe("isolated standard-library resource", () => {
     expect(env.ASSETS.fetch).not.toHaveBeenCalled();
   });
 
-  it("serves only the pinned NumPy wheel among package wheels", async () => {
+  it("serves exactly the pinned wheels in the manifest and no other package", async () => {
     const env = environment();
-    const wheel = "/pyodide/v314.0.5/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
-    const response = await worker.fetch(new Request(origin + wheel), env);
-    expect(response.status).toBe(200);
-    expect(env.ASSETS.fetch.mock.calls[0][0].url).toBe(origin + wheel);
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
-    for (const other of ["/pyodide/v314.0.5/matplotlib-3.10.8-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "/pyodide/v314.0.5/numpy-2.4.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "/pyodide/v314.0.5/micropip-0.11.0-py3-none-any.whl"]) {
+    const manifest = JSON.parse(readFileSync("runner/pyodide-manifest.json", "utf8")) as { files: Record<string, unknown> };
+    const wheels = Object.keys(manifest.files).filter((name) => name.endsWith(".whl"));
+    expect(wheels).toHaveLength(12);
+    for (const name of wheels) {
+      const wheel = `/pyodide/v314.0.5/${name}`;
+      const response = await worker.fetch(new Request(origin + wheel), env);
+      expect(response.status, name).toBe(200);
+      expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000, immutable");
+    }
+    for (const other of ["/pyodide/v314.0.5/matplotlib-3.10.7-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "/pyodide/v314.0.5/numpy-2.4.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl", "/pyodide/v314.0.5/micropip-0.11.0-py3-none-any.whl", "/pyodide/v314.0.5/scipy-1.16.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl"]) {
       expect((await worker.fetch(new Request(origin + other), env)).status).toBe(404);
     }
-    expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
+    expect(env.ASSETS.fetch).toHaveBeenCalledTimes(wheels.length);
   });
 
   it("keeps missing assets uncached and reports failure", async () => {
