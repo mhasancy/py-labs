@@ -1,6 +1,6 @@
 {
   "id": "project-guessing-game",
-  "title": "Project: Number Guessing Game",
+  "title": "Project: number guessing game",
   "summary": "Build a number guessing game step by step: pick a secret with random, loop until the player wins or runs out of attempts, give higher or lower hints, and check the input.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "foundations-projects",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Project: Number Guessing Game - Random Numbers and User Input",
+    "title": "Project: number guessing game - random numbers and user input",
     "prerequisites": [
       "random-module",
       "while-break-continue",

@@ -1,9 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { Loader2, ShieldQuestion } from "lucide-react";
+import { ShieldQuestion } from "lucide-react";
 import { updateMySecurityQuestions } from "@/app/actions/auth";
-import { Button, Field, Input } from "@/components/ui";
+import { Button, Field, Input, Callout } from "@/components/ui";
 import { Select } from "@/components/ui-select";
 import { PasswordInput } from "@/components/password-input";
 import { SECURITY_QUESTIONS } from "@/lib/security-questions";
@@ -27,11 +27,10 @@ export function SecurityQuestionsForm({
 
   return (
     <form action={submit} className="space-y-4">
-      <p className="flex items-start gap-2 rounded-lg border border-primary-border bg-accent px-3 py-2 text-base text-muted-foreground">
-        <ShieldQuestion size={16} className="mt-0.5 shrink-0 text-primary-text" />
+      <Callout icon={ShieldQuestion}>
         Answers are stored as one-way hashes. Choose facts you will remember but
         other people are unlikely to know.
-      </p>
+      </Callout>
       <QuestionField index={1} defaultKey={first} />
       <QuestionField index={2} defaultKey={second} />
       {passwordEnabled ? (
@@ -64,12 +63,12 @@ export function SecurityQuestionsForm({
 
       <div className="flex flex-wrap gap-2">
         <Button
+          pending={pending}
           type="submit"
           size="sm"
           disabled={pending}
           data-testid="button-save-security-questions"
         >
-          {pending ? <Loader2 size={14} className="animate-spin" /> : null}
           {configuredKeys.length ? "Replace questions" : "Save questions"}
         </Button>
         {configuredKeys.length ? (

@@ -7,7 +7,7 @@
  * the existing file actions; nothing here grants access on its own.
  */
 import { useState } from "react";
-import { Loader2, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 import {
   Dialog,
@@ -120,6 +120,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
   return (
     <>
       <Button
+        pending={pending && step === "closed"}
         size="sm"
         variant="outline"
         onClick={() => void start()}
@@ -129,7 +130,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
         className="px-2"
         data-testid="button-share-file"
       >
-        {pending && step === "closed" ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />}
+        <Share2 className="size-3.5" />
       </Button>
 
       <Dialog open={step === "name"} onOpenChange={(open) => !open && setStep("closed")}>
@@ -162,8 +163,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
               <Button type="button" variant="outline" onClick={() => setStep("closed")}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending || !nameInput.trim()} data-testid="button-share-save">
-                {pending ? <Loader2 size={14} className="animate-spin" /> : null}
+              <Button pending={pending} type="submit" disabled={pending || !nameInput.trim()} data-testid="button-share-save">
                 Save and share
               </Button>
             </DialogFooter>

@@ -1,6 +1,6 @@
 {
   "id": "custom-exceptions",
-  "title": "Raising and Defining Your Own Exceptions",
+  "title": "Raising and defining your own exceptions",
   "summary": "Make your functions report problems clearly: raise built-in exceptions with good messages, define your own exception classes, group them in a small family, and chain them with raise from.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "errors",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Custom Exceptions: raise, Exception Subclasses, Families and raise from",
+    "title": "Custom exceptions: raise, Exception subclasses, families and raise from",
     "prerequisites": [
       "errors-exceptions",
       "try-except-blocks",

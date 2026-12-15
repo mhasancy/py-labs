@@ -47,7 +47,7 @@ export function SeasonBadges({ badges }: { badges: readonly SeasonBadgeView[] })
               }`}
               aria-hidden="true"
             >
-              <Icon size={18} />
+              <Icon className="size-5" />
             </span>
             <div className="min-w-0 space-y-0.5">
               <p className="text-item text-foreground">

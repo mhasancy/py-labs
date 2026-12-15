@@ -149,7 +149,7 @@ export function XpToastContainer() {
 
   // The live region stays mounted, so the first announcement is not lost.
   return (
-    <div className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
+    <div className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-(--layer-overlay) flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
       {levelUp ? <LevelUpCard event={levelUp} onClose={() => setLevelUp(null)} /> : null}
       {badges.map((badge) => (
         <BadgeCard key={badge.id} event={badge} onClose={() => setBadges((list) => list.filter((item) => item.id !== badge.id))} />
@@ -157,7 +157,7 @@ export function XpToastContainer() {
       {toasts.map((toast) => (
         <div key={toast.id} data-testid="xp-toast" className={`${CARD} items-center border-border`}>
           <span className={`${TILE} bg-primary text-primary-foreground`} aria-hidden="true">
-            <Zap size={19} />
+            <Zap className="size-5" />
           </span>
           <p className="min-w-0 flex-1">
             <span className="block text-item tabular-nums text-foreground">+{toast.amount} XP</span>
@@ -198,7 +198,7 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
         </Link>
       </div>
       <button type="button" onClick={onClose} className={DISMISS} aria-label="Dismiss level up">
-        <X size={15} aria-hidden="true" />
+        <X aria-hidden="true" className="size-3.5" />
       </button>
     </div>
   );
@@ -215,7 +215,7 @@ function BadgeCard({ event, onClose }: { event: BadgeEvent; onClose: () => void 
   return (
     <div data-testid="badge-earned" data-badge={event.code} className={`${CARD} items-start border-border`}>
       <span className={`${TILE} bg-primary text-primary-foreground`} aria-hidden="true">
-        <Icon size={19} />
+        <Icon className="size-5" />
         <CheckDraw checked={drawn} className="absolute -right-1 -bottom-1 size-4 rounded-full bg-success-subtle text-success-text" />
       </span>
       <div className="min-w-0 flex-1">
@@ -226,7 +226,7 @@ function BadgeCard({ event, onClose }: { event: BadgeEvent; onClose: () => void 
         </Link>
       </div>
       <button type="button" onClick={onClose} className={DISMISS} aria-label="Dismiss badge">
-        <X size={15} aria-hidden="true" />
+        <X aria-hidden="true" className="size-3.5" />
       </button>
     </div>
   );

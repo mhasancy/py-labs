@@ -244,13 +244,13 @@ export default async function RootLayout({
         >
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--layer-skip) focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
           >
             Skip to content
           </a>
           <a
             href="#navigation"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--layer-skip) focus:rounded-md focus:bg-foreground focus:px-4 focus:py-3 focus:font-semibold focus:text-background"
           >
             Skip to navigation
           </a>

@@ -1,6 +1,6 @@
 {
   "id": "json-handling",
-  "title": "JSON Files and Data",
+  "title": "JSON files and data",
   "summary": "Save and load whole lists and dictionaries as JSON: convert with dumps and loads, read and write files with dump and load, format the output, and know which Python values change on the way.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "files-data",
   "readingTime": 8,
   "enriched_content": {
-    "title": "JSON: dumps, loads, dump, load and How Python Values Map to JSON",
+    "title": "JSON: dumps, loads, dump, load and how Python values map to JSON",
     "prerequisites": [
       "dictionaries",
       "nested-data-structures",

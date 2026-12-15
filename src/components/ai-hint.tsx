@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, MessageCircleQuestion } from "lucide-react";
+import { MessageCircleQuestion } from "lucide-react";
 import { requestAiHint } from "@/app/actions/ai-hint";
 import { Button } from "@/components/ui";
 
@@ -57,8 +57,8 @@ export function AiHint({ exerciseId, code, error, shown, onWrittenHint }: AiHint
   return (
     <div className="mt-3 space-y-2" data-testid="ai-hint">
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" onClick={() => void ask()} disabled={pending} data-testid="button-ai-hint">
-          {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />}
+        <Button pending={pending} type="button" variant="outline" onClick={() => void ask()} disabled={pending} data-testid="button-ai-hint">
+          <MessageCircleQuestion className="size-4" aria-hidden="true" />
           {pending ? "Thinking..." : "Ask AI for a hint"}
         </Button>
         {left !== null ? (

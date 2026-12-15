@@ -1,6 +1,6 @@
 {
   "id": "test-data",
-  "title": "Test Data",
+  "title": "Test data",
   "summary": "Choose normal, abnormal, extreme and boundary data, lay tests out in a test table, check them automatically with assert and catch off-by-one errors at the limits.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "exam-skills",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Test Data: Normal, Abnormal, Extreme and Boundary Values, Test Tables and assert",
+    "title": "Test data: normal, abnormal, extreme and boundary values, test tables and assert",
     "prerequisites": [
       "validation-checks",
       "functions"

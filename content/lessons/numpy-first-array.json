@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Your First NumPy Array: Making, Shaping and Reading Arrays",
+    "title": "Your first NumPy array: making, shaping and reading arrays",
     "prerequisites": [
       "lists",
       "two-d-lists",

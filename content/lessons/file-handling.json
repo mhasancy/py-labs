@@ -1,6 +1,6 @@
 {
   "id": "file-handling",
-  "title": "Reading and Writing Text Files",
+  "title": "Reading and writing text files",
   "summary": "Keep data after a program ends: open text files with the right mode, read them whole or line by line, write and append safely, and let with close the file for you.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "files-data",
   "readingTime": 9,
   "enriched_content": {
-    "title": "File Handling: open, Modes, with, Reading and Writing Lines",
+    "title": "File handling: open, modes, with, reading and writing lines",
     "prerequisites": [
       "strings",
       "string-methods",

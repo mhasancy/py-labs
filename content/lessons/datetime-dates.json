@@ -1,6 +1,6 @@
 {
   "id": "datetime-dates",
-  "title": "Dates and Times",
+  "title": "Dates and times",
   "summary": "Work with calendars and clocks: create dates and datetimes, do arithmetic with timedelta, compare them, and turn them into text and back with strftime, strptime and ISO format.",
   "minutes": 8,
   "exercise": {
@@ -19,7 +19,7 @@
   "module": "stdlib",
   "readingTime": 8,
   "enriched_content": {
-    "title": "datetime: date, datetime, timedelta, Formatting and Parsing",
+    "title": "datetime: date, datetime, timedelta, formatting and parsing",
     "prerequisites": [
       "modules-packages",
       "string-methods",

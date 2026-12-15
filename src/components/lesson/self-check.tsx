@@ -73,12 +73,12 @@ function Question({
                 onClick={() => onChoose(index)}
                 className={`flex w-full items-center gap-3 rounded-md border p-4 text-left text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border disabled:cursor-default ${optionClass(state)}`}
               >
-                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs text-muted-foreground">
+                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border bg-card font-mono text-xs text-muted-foreground">
                   {LETTERS[index] ?? index + 1}
                 </span>
                 <span className="flex-1">{inlineCode(option)}</span>
-                {state === "correct" ? <CheckCircle2 size={18} className="shrink-0" aria-label="Correct answer" /> : null}
-                {state === "wrong" ? <XCircle size={18} className="shrink-0" aria-label="Your answer" /> : null}
+                {state === "correct" ? <CheckCircle2 className="size-5 shrink-0" aria-label="Correct answer" /> : null}
+                {state === "wrong" ? <XCircle className="size-5 shrink-0" aria-label="Your answer" /> : null}
               </button>
             </li>
           );

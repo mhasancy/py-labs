@@ -19,7 +19,7 @@
   "module": "data-structures-algorithms",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Queues: First In, First Out, with deque and a Queue Class",
+    "title": "Queues: first in, first out, with deque and a Queue class",
     "prerequisites": [
       "big-o-plain-words",
       "stacks",

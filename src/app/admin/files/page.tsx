@@ -5,15 +5,11 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
-import { AdminFileActions } from "@/components/admin-file-actions";
+import { AdminFileActions } from "@/components/admin/admin-file-actions";
 import { Crumbs } from "@/components/crumbs";
-import {
-  Badge,
-  EmptyState,
-  Progress,
-} from "@/components/ui";
+import { Badge, EmptyState, Progress, Callout } from "@/components/ui";
 import { PageHero, StatStrip } from "@/components/run-it";
-import { adminDenied } from "@/components/admin-denied";
+import { adminDenied } from "@/components/admin/admin-denied";
 import { adminFiles } from "@/db/queries/admin";
 import {
   adminStorageTotals,
@@ -21,7 +17,7 @@ import {
   listGalleryQueue,
   storageBackendLabel,
 } from "@/db/queries/files";
-import { AdminGalleryActions } from "@/components/admin-gallery-actions";
+import { AdminGalleryActions } from "@/components/admin/admin-gallery-actions";
 import { publicLinkPath } from "@/lib/public-links";
 import { requireAdmin, signInPath } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
@@ -89,17 +85,17 @@ export default async function AdminFilesPage() {
             </span>
             {globalStatus.isExceeded ? (
               <span className="inline-flex items-center gap-1.5 font-semibold text-danger-text">
-                <AlertTriangle size={16} aria-hidden="true" />
+                <AlertTriangle aria-hidden="true" className="size-4" />
                 {globalStatus.isEmergencyPaused ? "Locked" : "Paused"}
               </span>
             ) : globalStatus.percentUsed > 85 ? (
               <span className="inline-flex items-center gap-1.5 font-semibold text-warning-text">
-                <AlertTriangle size={16} aria-hidden="true" />
+                <AlertTriangle aria-hidden="true" className="size-4" />
                 Warning
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 font-semibold text-success-text">
-                <CheckCircle2 size={16} aria-hidden="true" />
+                <CheckCircle2 aria-hidden="true" className="size-4" />
                 Healthy
               </span>
             )}
@@ -120,10 +116,9 @@ export default async function AdminFilesPage() {
         </div>
 
         {globalStatus.pauseReason ? (
-          <div className="rounded-md border border-danger-border bg-danger-subtle p-4 text-base text-danger-text">
-            <p className="font-semibold">Upload protection active</p>
-            <p className="mt-0.5">{globalStatus.pauseReason}</p>
-          </div>
+          <Callout tone="danger" title="Upload protection active">
+            {globalStatus.pauseReason}
+          </Callout>
         ) : null}
       </section>
 

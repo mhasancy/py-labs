@@ -84,7 +84,7 @@ export function OrderLines({
                 disabled={disabled || position === 0}
                 onClick={() => move(position, -1)}
               >
-                <ArrowUp aria-hidden="true" className="h-4 w-4" />
+                <ArrowUp aria-hidden="true" className="size-4" />
               </Button>
               <Button
                 ref={(node: HTMLButtonElement | null) => {
@@ -98,7 +98,7 @@ export function OrderLines({
                 disabled={disabled || position === order.length - 1}
                 onClick={() => move(position, 1)}
               >
-                <ArrowDown aria-hidden="true" className="h-4 w-4" />
+                <ArrowDown aria-hidden="true" className="size-4" />
               </Button>
             </li>
           );

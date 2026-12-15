@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   approveRecovery,
   rejectRecovery,
@@ -56,13 +56,14 @@ export function AdminRecoveryActions({
         </Field>
         <div className="flex flex-wrap gap-2">
           <Button
+            pending={pending}
             type="button"
             size="sm"
             onClick={() => executeDecision("approve")}
             disabled={pending || reference.trim().length === 0}
             data-testid={`button-approve-recovery-${requestId}`}
           >
-            {pending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+            <Check className="size-3.5" />
             Approve reset request
           </Button>
           <Button
@@ -73,7 +74,7 @@ export function AdminRecoveryActions({
             disabled={pending}
             data-testid={`button-reject-recovery-${requestId}`}
           >
-            <X size={14} /> Reject
+            <X className="size-3.5" /> Reject
           </Button>
         </div>
         </div>

@@ -19,7 +19,7 @@
   "module": "data-databases",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Your First Database: Tables, Rows and Queries with sqlite3",
+    "title": "Your first database: tables, rows and queries with sqlite3",
     "prerequisites": [
       "lists",
       "tuples",

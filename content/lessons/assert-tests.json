@@ -19,7 +19,7 @@
   "module": "testing-tidy-code",
   "readingTime": 11,
   "enriched_content": {
-    "title": "Testing with assert: Checking Your Functions Against Answers You Know",
+    "title": "Testing with assert: checking your functions against answers you know",
     "prerequisites": [
       "functions",
       "test-data",

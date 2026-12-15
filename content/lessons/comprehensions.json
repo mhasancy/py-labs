@@ -1,6 +1,6 @@
 {
   "id": "comprehensions",
-  "title": "List Comprehensions",
+  "title": "List comprehensions",
   "summary": "Build new lists, dictionaries and sets in one readable line: transform every item, keep only the ones you want, and know when a plain loop is clearer.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functional-tools",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Comprehensions: Building Lists, Dictionaries and Sets in One Line",
+    "title": "Comprehensions: building lists, dictionaries and sets in one line",
     "prerequisites": [
       "for-loop",
       "lists",

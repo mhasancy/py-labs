@@ -5,7 +5,6 @@
  * passes plain option lists, so no curriculum reaches the browser bundle.
  */
 import { useActionState, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { Select, type SelectOption } from "@/components/ui-select";
 import { addClassAssignmentAction, type ClassFormState } from "@/app/actions/classes";
@@ -47,8 +46,7 @@ export function ClassAssignmentForm({
           <Input name="note" maxLength={noteMax} autoComplete="off" data-testid="input-assignment-note" />
         </Field>
       </div>
-      <Button type="submit" size="sm" disabled={pending} data-testid="button-add-assignment">
-        {pending ? <Loader2 size={14} className="animate-spin" /> : null}
+      <Button pending={pending} type="submit" size="sm" disabled={pending} data-testid="button-add-assignment">
         Set work
       </Button>
       {state ? (

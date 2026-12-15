@@ -8,7 +8,6 @@
  * hidden `name` value rather than changing the persistence contract.
  */
 import { useActionState, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { Button, Field, Input } from "@/components/ui";
 import { UserHandle } from "@/components/user-handle";
 import { useAutoDismiss } from "@/lib/use-auto-dismiss";
@@ -121,12 +120,12 @@ export function ProfileNameForm({
       ) : null}
 
       <Button
+        pending={pending}
         type="submit"
         size="sm"
         disabled={pending}
         data-testid="button-save-profile"
       >
-        {pending ? <Loader2 size={14} className="animate-spin" /> : null}
         Save profile
       </Button>
     </form>

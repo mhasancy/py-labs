@@ -10,7 +10,7 @@ export function ErrorHelpDetails({ help, said, className = "" }: { help: ErrorHe
   return (
     <details className={`group ${className}`} data-testid="error-help" data-kind={help.kind}>
       <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border [&::-webkit-details-marker]:hidden">
-        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
         What does this mean?
       </summary>
       <div className="slide-up space-y-1 pt-2 text-sm">

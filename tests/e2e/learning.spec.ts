@@ -429,7 +429,7 @@ test("a lesson links range() to its reference entry, and the entry lists the les
   await expect(page).toHaveURL(/\/reference\/builtin\/builtin-range$/);
   const usedIn = page.getByTestId("reference-used-in");
   await expect(usedIn.getByRole("heading", { name: "Used in these lessons" })).toBeVisible();
-  await expect(usedIn.getByRole("link", { name: "Definite Iteration & for Loops" })).toHaveAttribute("href", pagesOf("for-loop").read);
+  await expect(usedIn.getByRole("link", { name: "Definite iteration and for loops" })).toHaveAttribute("href", pagesOf("for-loop").read);
 });
 
 test("a module cheat sheet lists its sections", async ({ page }) => {

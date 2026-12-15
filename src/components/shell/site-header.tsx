@@ -68,7 +68,7 @@ export async function SiteHeader() {
         data-signed-in={user ? "" : undefined}
         tabIndex={-1}
         aria-label="Site navigation"
-        className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border nav-glass nav-scroll-hide"
+        className="fixed top-0 left-0 right-0 z-(--layer-overlay) w-full border-b border-border nav-glass nav-scroll-hide"
       >
         <div className="shell-container flex h-14 items-center gap-2 sm:gap-3">
           <HomeLogoLink />
@@ -126,7 +126,7 @@ export async function SiteHeader() {
                 <X size={20} aria-hidden="true" className="hidden group-open:block" />
               </summary>
               <div
-                className="fixed inset-x-0 top-14 z-50 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto group-open:block overscroll-contain border-t border-border bg-background text-left"
+                className="fixed inset-x-0 top-14 z-(--layer-overlay) hidden h-[calc(100dvh-3.5rem)] overflow-y-auto group-open:block overscroll-contain border-t border-border bg-background text-left"
                 data-testid="menu-panel"
               >
                 <div className="menu-sheet shell-container space-y-5 pt-5 pb-10">

@@ -278,7 +278,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <HardDrive size={16} className="text-primary-text" />
+                    <HardDrive className="size-4 text-primary-text" />
                     Save to your Drive
                   </h3>
                 </div>
@@ -290,7 +290,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <ShieldCheck size={16} className="text-primary-text" />
+                    <ShieldCheck className="size-4 text-primary-text" />
                     Saving twice never loses work
                   </h3>
                 </div>
@@ -302,7 +302,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Keyboard size={16} className="text-primary-text" />
+                    <Keyboard className="size-4 text-primary-text" />
                     Programs can ask questions
                   </h3>
                 </div>
@@ -314,7 +314,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Code2 size={16} className="text-primary-text" />
+                    <Code2 className="size-4 text-primary-text" />
                     Change how the editor looks
                   </h3>
                 </div>
@@ -352,7 +352,7 @@ export function GuideClient({
                 <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     <div className="text-success-text">
-                      <CheckCircle2 size={18} />
+                      <CheckCircle2 className="size-5" />
                     </div>
                     <div>
                       <h3 className="text-foreground text-item">{facts.lessons} Lesson quizzes</h3>
@@ -408,7 +408,7 @@ export function GuideClient({
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     <div className="text-primary-text">
-                      <GraduationCap size={18} />
+                      <GraduationCap className="size-5" />
                     </div>
                     <div>
                       <h3 className="text-foreground text-item">Course final exam</h3>
@@ -435,15 +435,15 @@ export function GuideClient({
                   <span className="text-sm font-semibold text-muted-foreground block">The certificate includes</span>
                   <div className="border-t border-border-subtle pt-4 space-y-2 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2 text-foreground">
-                      <CheckCircle2 size={13} className="text-primary-text shrink-0" />
+                      <CheckCircle2 className="size-3.5 text-primary-text shrink-0" />
                       <span>A random Verification ID with a fixed name and issue date</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground">
-                      <CheckCircle2 size={13} className="text-primary-text shrink-0" />
+                      <CheckCircle2 className="size-3.5 text-primary-text shrink-0" />
                       <span>A public verify page that shows only the essentials</span>
                     </div>
                     <div className="flex items-center gap-2 text-foreground">
-                      <CheckCircle2 size={13} className="text-primary-text shrink-0" />
+                      <CheckCircle2 className="size-3.5 text-primary-text shrink-0" />
                       <span>Print it, or save it as a PDF from the print dialog</span>
                     </div>
                   </div>
@@ -483,7 +483,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <HardDrive size={16} className="text-primary-text" />
+                    <HardDrive className="size-4 text-primary-text" />
                     {limits.storageMb} MB of storage
                   </h3>
                   <Badge tone="neutral" className="text-sm">10 files, 25 MB at a time</Badge>
@@ -496,7 +496,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Play size={16} className="text-success-text" />
+                    <Play className="size-4 text-success-text" />
                     Open in the playground
                   </h3>
                 </div>
@@ -508,7 +508,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <ShieldCheck size={16} className="text-primary-text" />
+                    <ShieldCheck className="size-4 text-primary-text" />
                     Sharing files
                   </h3>
                 </div>
@@ -520,7 +520,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <CheckCircle2 size={16} className="text-primary-text" />
+                    <CheckCircle2 className="size-4 text-primary-text" />
                     Your files are yours
                   </h3>
                 </div>
@@ -551,7 +551,7 @@ export function GuideClient({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                   <div className="flex items-center gap-2">
                     <div className="text-primary-text">
-                      <Code2 size={18} />
+                      <Code2 className="size-5" />
                     </div>
                     <div>
                       <h3 className="text-foreground text-item">{facts.labTasks} Lab tasks</h3>
@@ -586,7 +586,7 @@ export function GuideClient({
                   <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2">
                       <div className="text-success-text">
-                        <BookOpen size={18} />
+                        <BookOpen className="size-5" />
                       </div>
                       <div>
                         <h3 className="text-foreground text-item">Worked examples</h3>
@@ -616,7 +616,7 @@ export function GuideClient({
                   <div className="flex items-center justify-between border-b border-border-subtle pb-3">
                     <div className="flex items-center gap-2">
                       <div className="text-warning-text">
-                        <Zap size={18} />
+                        <Zap className="size-5" />
                       </div>
                       <div>
                         <h3 className="text-foreground text-item">Flashcards and spaced review</h3>
@@ -670,7 +670,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Clock size={14} className="text-primary-text" /> Lessons
+                    <Clock className="size-3.5 text-primary-text" /> Lessons
                   </span>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
@@ -684,7 +684,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <HelpCircle size={14} className="text-highlight-text" /> Quizzes &amp; Exams
+                    <HelpCircle className="size-3.5 text-highlight-text" /> Quizzes &amp; Exams
                   </span>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
@@ -710,7 +710,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Code2 size={14} className="text-success-text" /> Coding &amp; Exercises
+                    <Code2 className="size-3.5 text-success-text" /> Coding &amp; Exercises
                   </span>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
@@ -728,7 +728,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Trophy size={14} className="text-warning-text" /> Account &amp; Discovery
+                    <Trophy className="size-3.5 text-warning-text" /> Account &amp; Discovery
                   </span>
                 </div>
                 <div className="space-y-1.5 text-muted-foreground">
@@ -809,7 +809,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <ShieldCheck size={16} className="text-primary-text" />
+                    <ShieldCheck className="size-4 text-primary-text" />
                     Security questions
                   </h3>
                 </div>
@@ -822,7 +822,7 @@ export function GuideClient({
                 <div className="space-y-4 border-t border-border pt-4">
                   <div className="flex items-center justify-between">
                     <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                      <Smartphone size={16} className="text-primary-text" />
+                      <Smartphone className="size-4 text-primary-text" />
                       Verified mobile phone
                     </h3>
                   </div>
@@ -835,7 +835,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <CheckCircle2 size={16} className="text-success-text" />
+                    <CheckCircle2 className="size-4 text-success-text" />
                     Google account link
                   </h3>
                 </div>
@@ -847,7 +847,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <HelpCircle size={16} className="text-muted-foreground" />
+                    <HelpCircle className="size-4 text-muted-foreground" />
                     Supervised admin help
                   </h3>
                 </div>
@@ -929,7 +929,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Type size={16} className="text-primary-text" />
+                    <Type className="size-4 text-primary-text" />
                     Two scope modes
                   </h3>
                 </div>
@@ -941,7 +941,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Database size={16} className="text-success-text" />
+                    <Database className="size-4 text-success-text" />
                     Dual-layer persistence
                   </h3>
                 </div>
@@ -980,7 +980,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <MessageSquare size={16} className="text-primary-text" />
+                    <MessageSquare className="size-4 text-primary-text" />
                     The feedback button
                   </h3>
                 </div>
@@ -992,7 +992,7 @@ export function GuideClient({
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
-                    <Camera size={16} className="text-primary-text" />
+                    <Camera className="size-4 text-primary-text" />
                     Screenshot attachment
                   </h3>
                 </div>
@@ -1036,9 +1036,8 @@ export function GuideClient({
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      size={16}
                       aria-hidden="true"
-                      className={cn("shrink-0 text-muted-foreground transition-transform", isOpen ? "rotate-180" : null)}
+                      className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isOpen ? "rotate-180" : null)}
                     />
                   </button>
                   {isOpen ? (
@@ -1100,9 +1099,8 @@ export function GuideClient({
             </label>
             <div className="relative">
               <Search
-                size={17}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                className="size-4 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
               <input
                 id="docs-search"

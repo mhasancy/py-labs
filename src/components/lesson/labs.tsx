@@ -54,7 +54,7 @@ function Reveal({
           setOpen(!open);
         }}
       >
-        {icon ?? (open ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />)}
+        {icon ?? (open ? <EyeOff aria-hidden="true" className="size-3.5" /> : <Eye aria-hidden="true" className="size-3.5" />)}
         {open ? hide : show}
       </Button>
       <div id={id} hidden={!open}>
@@ -94,7 +94,7 @@ function GuidedLab({ lab, secrets }: { lab: EnrichedGuidedExercise; secrets: Sec
             paths={[lab.hintsPath]}
             show={lab.hintCount === 1 ? "Show the hint" : `Show ${lab.hintCount} hints`}
             hide="Hide hints"
-            icon={<Lightbulb size={14} aria-hidden="true" />}
+            icon={<Lightbulb aria-hidden="true" className="size-3.5" />}
           >
             <ol className="list-decimal space-y-1.5 rounded-md border border-warning-border bg-warning-subtle py-3 pr-4 pl-affix text-base text-foreground">
               {hints.map((hint, index) => (

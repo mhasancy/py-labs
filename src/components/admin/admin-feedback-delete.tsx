@@ -27,7 +27,7 @@ export function AdminFeedbackDelete({ id }: { id: number }) {
         onClick={() => setConfirmOpen(true)}
         data-testid={`button-delete-feedback-${id}`}
       >
-        <Trash2 size={14} />
+        <Trash2 className="size-3.5" />
         Delete
       </Button>
 

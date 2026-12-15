@@ -33,9 +33,9 @@ export function PasswordChecklist({
             }`}
           >
             {pass ? (
-              <CheckCircle2 size={13} className="shrink-0" />
+              <CheckCircle2 className="size-3.5 shrink-0" />
             ) : (
-              <XCircle size={13} className="shrink-0" />
+              <XCircle className="size-3.5 shrink-0" />
             )}
             {rule.label}
           </li>
@@ -50,9 +50,9 @@ export function PasswordChecklist({
           data-testid="text-confirm-status"
         >
           {matchState === "match" ? (
-            <CheckCircle2 size={13} className="shrink-0" />
+            <CheckCircle2 className="size-3.5 shrink-0" />
           ) : (
-            <XCircle size={13} className="shrink-0" />
+            <XCircle className="size-3.5 shrink-0" />
           )}
           {matchState === "match" ? "Passwords match" : "Passwords do not match yet"}
         </li>

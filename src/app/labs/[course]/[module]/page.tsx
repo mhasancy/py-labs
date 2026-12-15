@@ -143,7 +143,7 @@ export default async function ModuleLabPage({ params }: { params: Params }) {
                   </span>
                   <span className="flex items-center gap-2 text-sm tabular-nums text-muted-foreground">
                     {user ? `${done}/${total} passed` : `${total} ${total === 1 ? "task" : "tasks"}`}
-                    {finished ? <Check size={17} className="text-success-text" aria-hidden="true" /> : null}
+                    {finished ? <Check className="size-4 text-success-text" aria-hidden="true" /> : null}
                   </span>
                 </Link>
               </li>

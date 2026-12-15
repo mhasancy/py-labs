@@ -1,6 +1,6 @@
 {
   "id": "project-word-stats",
-  "title": "Project: Text Word Statistics",
+  "title": "Project: text word statistics",
   "summary": "Build a text analyser: read a document from a file, clean and split it into words, count them, rank the most common, and print a tidy report of its statistics.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "practical-projects",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Project: A Word Statistics Report",
+    "title": "Project: a word statistics report",
     "prerequisites": [
       "file-handling",
       "pathlib-files",

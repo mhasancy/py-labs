@@ -95,7 +95,7 @@ export function LessonJumpNav({
     <nav
       aria-label="Lesson sections navigation"
       className={cn(
-        "lesson-jump sticky z-30 -mx-(--gutter) bg-background px-(--gutter)",
+        "lesson-jump sticky z-(--layer-sticky) -mx-(--gutter) bg-background px-(--gutter)",
         "xl:z-0 xl:mx-0 xl:max-h-[calc(100dvh-var(--nav-h)-2rem)] xl:overflow-y-auto xl:px-0",
         className,
       )}
@@ -122,7 +122,7 @@ export function LessonJumpNav({
           {progress ? (
             <li className="shrink-0 xl:mt-3 xl:pl-4">
               <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite" data-testid="activity-progress">
-                {doneCount === progress.ids.length ? "All done!" : `${doneCount}/${progress.ids.length} done`}
+                {doneCount === progress.ids.length ? "All done" : `${doneCount}/${progress.ids.length} done`}
               </span>
             </li>
           ) : null}

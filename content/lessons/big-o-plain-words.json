@@ -1,6 +1,6 @@
 {
   "id": "big-o-plain-words",
-  "title": "How Fast Does It Grow?",
+  "title": "How fast does it grow?",
   "summary": "Count the steps a loop takes, and name how the work grows: flat, log n, n and n squared, without any maths.",
   "minutes": 12,
   "exercise": {

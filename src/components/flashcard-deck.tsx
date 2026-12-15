@@ -391,7 +391,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
             )}
           </div>
 
-          <div className={cn("sticky bottom-0 z-10 grid grid-cols-2 items-center gap-2 border-t bg-inherit py-3 sm:flex sm:justify-between", flipped ? "border-primary-foreground" : "border-border-subtle")}>
+          <div className={cn("sticky bottom-0 z-(--layer-raised) grid grid-cols-2 items-center gap-2 border-t bg-inherit py-3 sm:flex sm:justify-between", flipped ? "border-primary-foreground" : "border-border-subtle")}>
             <Button type="button" variant={flipped ? "inverse-outline" : "outline"} onClick={() => moveCard(-1)} aria-label="Previous card">
               Previous
             </Button>

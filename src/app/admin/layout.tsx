@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AdminSidebar } from "@/components/admin-sidebar";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { adminFeedbackCount } from "@/db/queries/admin";
 import {
   globalStorageStatus,

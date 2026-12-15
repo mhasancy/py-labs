@@ -68,46 +68,6 @@ export function PageHero({
   );
 }
 
-/**
- * A window: a label bar and a body. Used for things that are windows (a form, an
- * editor, a list the learner works in), never as a wrapper for text.
- * `tone="primary"` lights the border for the learner's own panel.
- */
-export function Window({
-  label,
-  status,
-  children,
-  tone = "neutral",
-  className,
-  bodyClassName,
-  testId,
-}: {
-  label: ReactNode;
-  status?: ReactNode;
-  children: ReactNode;
-  tone?: "neutral" | "primary";
-  className?: string;
-  bodyClassName?: string;
-  testId?: string;
-}) {
-  return (
-    <div
-      data-testid={testId}
-      className={cn(
-        "overflow-hidden rounded-lg border bg-popover",
-        tone === "primary" ? "border-primary-border" : "border-border",
-        className,
-      )}
-    >
-      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-4 text-sm">
-        <span className="truncate font-semibold text-foreground">{label}</span>
-        {status ? <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">{status}</span> : null}
-      </div>
-      <div className={cn("p-panel", bodyClassName)}>{children}</div>
-    </div>
-  );
-}
-
 export type StripStat = { label: string; value: ReactNode; hint?: ReactNode };
 
 /** A row of figures between two rules, in reading order. Figures sit on the page, not in boxes. */

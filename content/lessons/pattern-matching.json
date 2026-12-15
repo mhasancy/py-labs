@@ -1,6 +1,6 @@
 {
   "id": "pattern-matching",
-  "title": "Structural Pattern Matching",
+  "title": "Structural pattern matching",
   "summary": "Pick data apart by its shape with match and case: literal, wildcard and or-patterns, capturing values, sequence and mapping patterns, class patterns, guards, and the traps of bare names and case order.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "robust-code",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Pattern Matching: match, case, Sequence, Mapping and Class Patterns, Guards and as",
+    "title": "Pattern matching: match, case, sequence, mapping and class patterns, guards and as",
     "prerequisites": [
       "if-else",
       "dictionaries",

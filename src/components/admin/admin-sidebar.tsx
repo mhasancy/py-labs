@@ -229,7 +229,7 @@ export function AdminSidebar({
             aria-controls="mobile-admin-navigation"
             className="press flex size-11 items-center justify-center rounded-md border border-border text-foreground hover:bg-muted"
           >
-            <Menu size={20} aria-hidden="true" />
+            <Menu aria-hidden="true" className="size-5" />
           </button>
           <span className="text-base font-semibold">Admin</span>
         </div>
@@ -238,7 +238,7 @@ export function AdminSidebar({
           href="/dashboard"
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft aria-hidden="true" className="size-4" />
           <span>Back to the site</span>
         </Link>
       </div>
@@ -246,7 +246,7 @@ export function AdminSidebar({
       {/* Mobile Slide-over Drawer Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 bg-scrim/60 lg:hidden"
+          className="fixed inset-0 z-(--layer-overlay) bg-scrim/60 lg:hidden"
           onClick={closeMobileMenu}
           aria-hidden="true"
         />
@@ -256,7 +256,7 @@ export function AdminSidebar({
       <aside
         id="mobile-admin-navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-border bg-popover p-4 transition-transform duration-(--motion-base) ease-settle lg:hidden",
+          "fixed inset-y-0 left-0 z-(--layer-overlay) flex w-72 max-w-[85vw] flex-col border-r border-border bg-popover p-4 transition-transform duration-(--motion-base) ease-settle lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Mobile admin navigation"
@@ -271,7 +271,7 @@ export function AdminSidebar({
             aria-label="Close admin menu"
             className="press flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <X size={20} aria-hidden="true" />
+            <X aria-hidden="true" className="size-5" />
           </button>
         </div>
 
@@ -291,7 +291,7 @@ export function AdminSidebar({
           href="/dashboard"
           className="flex min-h-11 items-center gap-2 border-t border-border px-3 pt-4 text-sm font-medium text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft aria-hidden="true" className="size-4" />
           <span>Back to the site</span>
         </Link>
       </aside>
@@ -302,7 +302,7 @@ export function AdminSidebar({
       {/* Desktop Sidebar (Collapsible, Full-Height Top to Bottom) */}
       <aside
         className={cn(
-          "admin-dashboard-sidebar fixed top-(--nav-h) bottom-0 left-0 z-40 hidden h-[calc(100dvh-var(--nav-h))] flex-col overflow-x-hidden border-r border-border bg-background select-none lg:flex",
+          "admin-dashboard-sidebar fixed top-(--nav-h) bottom-0 left-0 z-(--layer-dock) hidden h-[calc(100dvh-var(--nav-h))] flex-col overflow-x-hidden border-r border-border bg-background select-none lg:flex",
           collapsed ? "w-18 p-3" : "w-60 p-4",
         )}
         aria-label="Admin sidebar"
@@ -325,7 +325,7 @@ export function AdminSidebar({
               data-testid="button-collapse-sidebar"
               className="press flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+              {collapsed ? <PanelLeftOpen aria-hidden="true" className="size-5" /> : <PanelLeftClose aria-hidden="true" className="size-5" />}
             </button>
           </NavTooltip>
         </div>
@@ -367,7 +367,7 @@ export function AdminSidebar({
                               : "text-muted-foreground hover:bg-muted hover:text-foreground",
                           )}
                         >
-                          <Icon size={18} aria-hidden="true" />
+                          <Icon aria-hidden="true" className="size-5" />
                           {item.badge !== undefined && (
                             <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-xs font-semibold text-danger-foreground">
                               {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
@@ -404,7 +404,7 @@ export function AdminSidebar({
               </div>
               <p className="flex items-center justify-between">
                 <Link href="/dashboard" className="inline-flex min-h-8 items-center gap-1.5 hover:text-foreground">
-                  <ArrowLeft size={16} aria-hidden="true" />
+                  <ArrowLeft aria-hidden="true" className="size-4" />
                   <span>Back to the site</span>
                 </Link>
                 {version ? <span className="text-xs tabular-nums">{version}</span> : null}
@@ -418,7 +418,7 @@ export function AdminSidebar({
                   aria-label="Back to the site"
                   className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  <ArrowLeft size={18} aria-hidden="true" />
+                  <ArrowLeft aria-hidden="true" className="size-5" />
                 </Link>
               </NavTooltip>
             </div>
@@ -454,7 +454,7 @@ function SidebarLink({ item, active, onClick }: { item: NavItem; active: boolean
     >
       <span className="flex min-w-0 items-center gap-3">
         {active ? <span className="pointer -ml-1 shrink-0" aria-hidden="true" /> : null}
-        <Icon size={18} className="shrink-0" aria-hidden="true" />
+        <Icon className="size-5 shrink-0" aria-hidden="true" />
         <span className="truncate">{item.label}</span>
       </span>
       {item.badge !== undefined && (

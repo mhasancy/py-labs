@@ -1,6 +1,6 @@
 {
   "id": "regex-basics",
-  "title": "Regular Expressions",
+  "title": "Regular expressions",
   "summary": "Find and check patterns in text with the re module: character classes, repetition and anchors, search versus fullmatch, findall, groups and sub, always written as raw strings.",
   "minutes": 8,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "stdlib",
   "readingTime": 8,
   "enriched_content": {
-    "title": "Regular Expressions: Patterns, search, fullmatch, findall, Groups and sub",
+    "title": "Regular expressions: patterns, search, fullmatch, findall, groups and sub",
     "prerequisites": [
       "strings",
       "string-methods",

@@ -1,12 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Info,
-  Loader2,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Info } from "lucide-react";
 import {
   checkUsernameAvailability,
   updateUserUsername,
@@ -20,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, Spinner } from "@/components/ui";
 import { USERNAME_PATTERN, normalizeUsername } from "@/lib/account-rules";
 
 export type AdminEditUsernameModalProps = {
@@ -196,12 +191,12 @@ function EditUsernameForm({
         <div className="min-h-6 pt-1 text-sm">
           {checking ? (
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Loader2 size={13} className="animate-spin text-primary-text" />
+              <Spinner className="size-3.5 text-primary-text" />
               <span>Checking whether it is free</span>
             </div>
           ) : availability?.isCurrent ? (
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <Info size={13} />
+              <Info className="size-3.5" />
               <span>{availability.message}</span>
             </div>
           ) : availability && !availability.available ? (
@@ -209,7 +204,7 @@ function EditUsernameForm({
               className="flex items-center gap-1.5 text-danger-text"
               data-testid="status-username-taken"
             >
-              <AlertCircle size={13} className="shrink-0" />
+              <AlertCircle className="size-3.5 shrink-0" />
               <span>{availability.message}</span>
             </div>
           ) : availability?.available && !availability.isCurrent ? (
@@ -217,7 +212,7 @@ function EditUsernameForm({
               className="flex items-center gap-1.5 text-success-text"
               data-testid="status-username-available"
             >
-              <CheckCircle2 size={13} className="shrink-0" />
+              <CheckCircle2 className="size-3.5 shrink-0" />
               <span>{availability.message}</span>
             </div>
           ) : (
@@ -234,7 +229,7 @@ function EditUsernameForm({
           className="flex items-start gap-2 rounded-md border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-text"
           data-testid="alert-edit-username-error"
         >
-          <AlertCircle size={15} className="shrink-0 mt-0.5" />
+          <AlertCircle className="size-3.5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       ) : null}
@@ -256,7 +251,7 @@ function EditUsernameForm({
         >
           {isPending ? (
             <>
-              <Loader2 size={16} className="animate-spin" />
+              <Spinner />
               Saving
             </>
           ) : (

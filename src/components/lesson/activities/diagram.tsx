@@ -157,13 +157,13 @@ export function DiagramStepper({ activity }: { activity: DiagramActivity }) {
         </p>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="ghost" onClick={() => setStep(-1)} disabled={step < 0}>
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Restart
+            <RotateCcw className="size-3.5" aria-hidden="true" /> Restart
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={() => move(step - 1)} disabled={step < 0} data-testid="button-diagram-back">
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back
+            <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
           </Button>
           <Button type="button" size="sm" onClick={() => move(step + 1)} disabled={step === last} data-testid="button-diagram-next">
-            <StepForward className="h-3.5 w-3.5" aria-hidden="true" /> Next
+            <StepForward className="size-3.5" aria-hidden="true" /> Next
           </Button>
         </div>
       </div>

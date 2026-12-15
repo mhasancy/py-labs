@@ -1,6 +1,6 @@
 {
   "id": "recursion",
-  "title": "Recursion & the Call Stack",
+  "title": "Recursion and the call stack",
   "summary": "Understand where variables live, local or global, and solve problems with functions that call themselves: base cases, recursive cases, the call stack and RecursionError.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "functions",
   "readingTime": 9,
   "enriched_content": {
-    "title": "Recursion & Call Stack: Base Cases, Recursive Cases, and Stack Frames",
+    "title": "Recursion and the call stack: base cases, recursive cases and stack frames",
     "prerequisites": [
       "scope-recursion"
     ],

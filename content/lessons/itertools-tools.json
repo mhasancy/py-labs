@@ -1,6 +1,6 @@
 {
   "id": "itertools-tools",
-  "title": "itertools: Building Blocks for Iterators",
+  "title": "itertools: building blocks for iterators",
   "summary": "Use the itertools module's fast, lazy tools: endless count and cycle, islice, chain, accumulate, pairwise and batched, grouping with groupby, and combinations, permutations and product.",
   "minutes": 9,
   "exercise": {
@@ -20,7 +20,7 @@
   "module": "iteration",
   "readingTime": 9,
   "enriched_content": {
-    "title": "itertools: count, cycle, islice, chain, accumulate, groupby, batched and Combinatorics",
+    "title": "itertools: count, cycle, islice, chain, accumulate, groupby, batched and combinatorics",
     "prerequisites": [
       "generators-yield",
       "generator-expressions",

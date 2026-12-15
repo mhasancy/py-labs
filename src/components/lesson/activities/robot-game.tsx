@@ -6,7 +6,18 @@
  * time, the way Python runs lines. Nothing is recorded or scored.
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Bot, BrickWall, CheckCircle2, Lightbulb, Play, RotateCcw, ShieldAlert, Star, Undo2 } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  BrickWall,
+  CheckCircle2,
+  Lightbulb,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  Star,
+  Undo2,
+} from "lucide-react";
 import { Button } from "@/components/ui";
 import { motionPaused } from "@/components/motion/preferences";
 import type { RobotActivity } from "@/content";
@@ -72,7 +83,7 @@ function Stars({ count, label }: { count: number; label?: boolean }) {
   return (
     <span className="inline-flex items-center gap-0.5" aria-label={label ? `${count} of 3 stars` : undefined} role={label ? "img" : undefined}>
       {[0, 1, 2].map((at) => (
-        <Star key={at} aria-hidden="true" className={`h-3.5 w-3.5 ${at < count ? "fill-current text-highlight-text" : "text-muted-foreground"}`} />
+        <Star key={at} aria-hidden="true" className={`size-3.5 ${at < count ? "fill-current text-highlight-text" : "text-muted-foreground"}`} />
       ))}
     </span>
   );
@@ -223,19 +234,19 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                   >
                     {here ? (
                       <>
-                        <Bot className="h-5 w-5" aria-hidden="true" />
+                        <Bot className="size-5" aria-hidden="true" />
                         <span
                           aria-hidden="true"
                           className="absolute inset-0 flex items-center justify-end transition-transform duration-(--motion-quick) ease-crisp"
                           style={{ transform: `rotate(${robot.d * 90}deg)` }}
                         >
-                          <Play className="mr-0.5 h-2.5 w-2.5 fill-current" />
+                          <Play className="mr-0.5 size-2.5 fill-current" />
                         </span>
                       </>
                     ) : goal ? (
-                      <Star className="h-5 w-5 fill-current text-highlight-text" aria-hidden="true" />
+                      <Star className="size-5 fill-current text-highlight-text" aria-hidden="true" />
                     ) : wall ? (
-                      <BrickWall className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                      <BrickWall className="size-5 text-muted-foreground" aria-hidden="true" />
                     ) : null}
                   </div>
                 </Fragment>
@@ -270,10 +281,10 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
               </p>
               <div className="flex gap-1">
                 <Button type="button" size="sm" variant="ghost" disabled={running || !program.length} onClick={() => setProgram((previous) => previous.slice(0, -1))}>
-                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Undo
+                  <Undo2 className="size-3.5" aria-hidden="true" /> Undo
                 </Button>
                 <Button type="button" size="sm" variant="ghost" disabled={running || !program.length} onClick={() => reset()}>
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Clear
+                  <RotateCcw className="size-3.5" aria-hidden="true" /> Clear
                 </Button>
               </div>
             </div>
@@ -303,10 +314,10 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-4">
             <Button type="button" onClick={run} disabled={running || !program.length} data-testid="button-robot-run">
-              <Play className="h-4 w-4" aria-hidden="true" /> {running ? "Running" : "3. Run it"}
+              <Play className="size-4" aria-hidden="true" /> {running ? "Running" : "3. Run it"}
             </Button>
             <Button type="button" variant="outline" onClick={() => setHint((shown) => !shown)} aria-expanded={hint}>
-              <Lightbulb className="h-4 w-4" aria-hidden="true" /> {hint ? "Hide hint" : "Hint"}
+              <Lightbulb className="size-4" aria-hidden="true" /> {hint ? "Hide hint" : "Hint"}
             </Button>
           </div>
           {hint ? (
@@ -321,7 +332,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                 }`}
                 data-testid="text-robot-outcome"
               >
-                {outcome.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+                {outcome.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> : <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
                 <span className="flex-1 font-semibold">
                   {outcome.stars ? (
                     <span className="pop-in mr-2 inline-flex align-middle">
@@ -332,7 +343,7 @@ export function RobotGame({ activity }: { activity: RobotActivity }) {
                 </span>
                 {outcome.ok && level < activity.levels.length - 1 ? (
                   <Button type="button" size="sm" onClick={() => reset(level + 1)}>
-                    Next level <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    Next level <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Button>
                 ) : null}
               </div>
