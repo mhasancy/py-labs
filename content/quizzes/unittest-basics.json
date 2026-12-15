@@ -1,0 +1,265 @@
+{
+  "lessonId": "unittest-basics",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What must a test method's name start with so unittest runs it?",
+      "options": [
+        "test",
+        "run",
+        "check",
+        "assert"
+      ],
+      "answer": 0,
+      "explain": "The loader only picks up methods whose names begin with test.",
+      "id": "unittest-basics-q1"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which class does a unittest test class inherit from?",
+      "options": [
+        "unittest.Test",
+        "unittest.TestCase",
+        "unittest.Suite",
+        "unittest.Case"
+      ],
+      "answer": 1,
+      "explain": "Test classes inherit from unittest.TestCase.",
+      "id": "unittest-basics-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: setUp runs once, before the first test only.",
+      "answer": false,
+      "explain": "setUp runs before each test, so every test starts fresh.",
+      "id": "unittest-basics-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line checks that 2 + 2 equals 4 inside a test method?",
+      "options": [
+        "self.assertEqual(2 + 2, 4)",
+        "assertEqual(self, 2 + 2, 4)",
+        "self.assertEquals = (2 + 2, 4)",
+        "self.assert(2 + 2 == 4)"
+      ],
+      "answer": 0,
+      "explain": "assertEqual is a method of the test case and takes the two values to compare.",
+      "id": "unittest-basics-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a dot in a test report stand for?",
+      "options": [
+        "A test that failed",
+        "A test that crashed",
+        "A test that passed",
+        "A test that was skipped"
+      ],
+      "answer": 2,
+      "explain": "A dot is a pass, F is a failure and E is an error.",
+      "id": "unittest-basics-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: assertAlmostEqual is the better check for decimal results like 0.1 + 0.2.",
+      "answer": true,
+      "explain": "Decimals are stored approximately, so a tiny difference should not fail the test.",
+      "id": "unittest-basics-q6"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which check passes only if the code raises the named error?",
+      "options": [
+        "assertTrue",
+        "assertRaises",
+        "assertIn",
+        "assertNotEqual"
+      ],
+      "answer": 1,
+      "explain": "with self.assertRaises(ErrorType): checks the block raises that error.",
+      "id": "unittest-basics-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import io\nimport unittest\n\n\ndef run_case(case):\n    suite = unittest.defaultTestLoader.loadTestsFromTestCase(case)\n    result = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\n    print(result.testsRun, \"run,\", len(result.failures), \"failed,\", len(result.errors), \"errors\")\n    return result\n\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(1, 1)\n\n    def check_b(self):\n        self.assertEqual(1, 2)\n\n\nrun_case(T)</pre>",
+      "options": [
+        "0 run, 0 failed, 0 errors",
+        "2 run, 1 failed, 0 errors",
+        "1 run, 0 failed, 0 errors",
+        "2 run, 0 failed, 0 errors"
+      ],
+      "answer": 2,
+      "explain": "check_b does not start with test, so only one test runs.",
+      "id": "unittest-basics-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import io\nimport unittest\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(2 * 2, 5)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(T)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(result.wasSuccessful())</pre>",
+      "options": [
+        "True",
+        "False",
+        "None",
+        "0"
+      ],
+      "answer": 1,
+      "explain": "The check is false, so the run was not successful.",
+      "id": "unittest-basics-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import unittest\n\nclass T(unittest.TestCase):\n    def setUp(self):\n        self.items = []\n\n    def test_one(self):\n        self.items.append(1)\n        self.items.append(2)\n\nt = T(\"test_one\")\nt.setUp()\nt.test_one()\nprint(len(t.items))</pre>",
+      "options": [
+        "2",
+        "0",
+        "1",
+        "3"
+      ],
+      "answer": 0,
+      "explain": "Two items were appended after setUp built the empty list.",
+      "id": "unittest-basics-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This test never fails even though the check is wrong. Which line is the bug?<pre>import unittest\n\nclass T(unittest.TestCase):\n    def check_total(self):\n        self.assertEqual(1 + 1, 3)</pre>",
+      "options": [
+        "import unittest",
+        "def check_total(self):",
+        "class T(unittest.TestCase):",
+        "self.assertEqual(1 + 1, 3)"
+      ],
+      "answer": 1,
+      "explain": "The name must start with test or the test is never run.",
+      "id": "unittest-basics-q11"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This test shares a list between tests. Which line causes the trouble?<pre>import unittest\n\nshared = []\n\nclass T(unittest.TestCase):\n    def test_a(self):\n        shared.append(1)\n\n    def test_b(self):\n        shared.append(2)</pre>",
+      "options": [
+        "import unittest",
+        "class T(unittest.TestCase):",
+        "shared = []",
+        "def test_a(self):"
+      ],
+      "answer": 2,
+      "explain": "A list defined outside the tests carries state from one test to the next. Build it in setUp instead.",
+      "id": "unittest-basics-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the test passes when the call raises ValueError.",
+      "code": "import unittest\n\nclass T(unittest.TestCase):\n    def test_bad(self):\n        with self.____(ValueError):\n            int(\"abc\")\n\nT(\"test_bad\").test_bad()\nprint(\"passed\")",
+      "answer": [
+        "assertRaises"
+      ],
+      "explain": "int(\"abc\") raises ValueError, and assertRaises passes when that happens.",
+      "output": "passed",
+      "id": "unittest-basics-q13"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the method that runs before every test.",
+      "code": "import unittest\n\nclass T(unittest.TestCase):\n    def ____(self):\n        self.value = 10\n\n    def test_value(self):\n        self.assertEqual(self.value, 10)\n\nt = T(\"test_value\")\nt.setUp()\nt.test_value()\nprint(\"ok\")",
+      "answer": [
+        "setUp"
+      ],
+      "explain": "setUp is the special method that runs before each test.",
+      "output": "ok",
+      "id": "unittest-basics-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are good habits for unit tests? Choose all that apply.",
+      "options": [
+        "Give each test one behaviour",
+        "Let a test rely on another test running first",
+        "Build fresh objects in setUp",
+        "Use names that say what is tested",
+        "Share one list between all tests"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explain": "Tests should be independent, small and clearly named.",
+      "id": "unittest-basics-q15"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "hard",
+      "q": "Put the lines in order so the program builds a test case, runs setUp and prints 5.",
+      "lines": [
+        "import unittest",
+        "class T(unittest.TestCase):",
+        "    def setUp(self):",
+        "        self.n = 5",
+        "t = T()",
+        "t.setUp()",
+        "print(t.n)"
+      ],
+      "explain": "The import comes first, then the class with setUp inside it. The object must exist before setUp is called, and the print needs the value setUp creates.",
+      "output": "5",
+      "id": "unittest-basics-q16"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about unittest results are true? Choose all that apply.",
+      "options": [
+        "A failure means a check was false",
+        "An error means a test crashed",
+        "A passing run proves the code is perfect",
+        "The result tells you how many tests ran",
+        "A method not named test is run anyway"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "Passing tests only cover the cases tried, and methods not named test are ignored.",
+      "id": "unittest-basics-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import unittest\nt = unittest.TestCase()\nt.assertEqual(3, 3)\nprint(\"equal\")",
+          "output": "equal"
+        },
+        {
+          "code": "import unittest\nt = unittest.TestCase()\nprint(t.assertAlmostEqual(0.1 + 0.2, 0.3))",
+          "output": "None"
+        },
+        {
+          "code": "import unittest\nt = unittest.TestCase()\ntry:\n    t.assertEqual(1, 2)\nexcept AssertionError:\n    print(\"failed\")",
+          "output": "failed"
+        },
+        {
+          "code": "import unittest\nprint(issubclass(unittest.TestCase, object))",
+          "output": "True"
+        }
+      ],
+      "explain": "A true check prints nothing itself. assertAlmostEqual returns None. A false check raises AssertionError. TestCase is a class like any other.",
+      "id": "unittest-basics-q18"
+    }
+  ]
+}

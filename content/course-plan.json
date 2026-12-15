@@ -80,7 +80,8 @@
         "regex-basics",
         "datetime-dates",
         "random-module",
-        "assert-tests"
+        "assert-tests",
+        "unittest-basics"
       ],
       "projects": [
         "project-word-stats",
