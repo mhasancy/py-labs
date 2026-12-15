@@ -23,20 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-12-15: Matplotlib charts plan (V16b)
+## 2026-12-15: Matplotlib charts (V16b)
 
-- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/matplotlib-plan` from `main`.
-- **Goal:** Write the plan for Matplotlib charts that V16 deferred, with a spike, for the owner's approval. Also tick the V12 boxes, which shipped earlier but were left unticked.
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/matplotlib-plan`, PR 144.
+- **Goal:** Plan, then build (owner approved G1 to G6 as proposed) Matplotlib charts: self-hosted wheels, charts shown under the output, two lessons. Also tick the V12 boxes, which shipped earlier.
 - **Task list:**
-  - [x] Spike: fetch the 11 Matplotlib wheels from the pinned path into a scratch folder, check hashes, load, chart, measure
-  - [x] Write `docs/superpowers/plans/2026-12-15-matplotlib-charts-plan.md` with owner questions G1 to G6
-  - [x] Tick V12 steps and add a V16b line in the feature visibility plan
-  - [ ] Owner answers G1 to G6
-- **Files changed:** the new plan, `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md`, this log, `docs/TESTING_EVIDENCE.md`. No code, content or runner asset.
-- **Rationale:** Charts need a new image message across the runner boundary, so the plan puts that protocol change and its tests before any lesson, and asks the owner where charts show and how they are graded.
-- **Risks:** None from this change. The plan's own risks (download size, per-Run import time, memory) are listed in it.
-- **Rollback:** Revert the commit.
-- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Matplotlib spike.
+  - [x] Spike and plan `docs/superpowers/plans/2026-12-15-matplotlib-charts-plan.md`; tick V12 and add V16b to the feature visibility plan
+  - [x] Serve the 11 Matplotlib wheels from the manifest with their licenses; allowlist exact names
+  - [x] Runtime: load on `import matplotlib`, Agg backend, hide only `MatplotlibDeprecationWarning`, `plt.show()` returns bounded PNGs in the result
+  - [x] Frame: one bounded library-loading window a Run; protocol `validImage`; tests in `tests/runner-frame.test.ts`, `tests/runner-assets.test.ts` and the Node harness
+  - [x] App: `RunCharts` under the output in the Playground, lesson snippets and Labs; guide entry
+  - [x] CI and local validators use Matplotlib 3.10.8 with `MPLBACKEND=Agg`
+  - [x] Lessons `matplotlib-first-chart` and `matplotlib-chart-from-data` (quiz banks, Labs), a module Lab, cheat sheet rows, titles, What's new, counts
+- **Files changed:** `runner/` (manifest, worker allowlist, protocol, frame, runtime, built modules, licenses, notices), `script/test-runner-input.mjs`, `script/validate-*.mjs`, `.github/workflows/ci.yml`, `src/lib/python.ts`, `src/components/run-charts.tsx`, `src/components/code.tsx`, `src/components/playground-client.tsx`, `src/lib/guide/`, `src/lib/lesson-seo.ts`, `content/` (two lessons, two quizzes, m23, course plan, cheat sheet, module Lab), `public/llms.txt`, count pins in two tests, the plans, `docs/IMPLEMENTATION_RUNNER.md`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** Charts cross the runner boundary only as validated PNG strings in the final result, one way, so there is one check and no new ordering. Loading gets its own bounded window because the first import alone is about 2 s and the active budget is 5 s. Both rulings are recorded in the plan.
+- **Risks:** Download size (about 13 MB with NumPy) and memory on low-end devices are not measured in a browser. Each Run uses a fresh interpreter, so every chart Run pays the import again. The UI was not checked in a browser or with `pnpm audit:ui`. The runner Worker must be deployed before the app, or chart lessons fail with "Charts could not load".
+- **Rollback:** Revert the PR, then redeploy the runner Worker.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Matplotlib charts and 2026-12-15 Matplotlib spike.
 
 ## 2026-12-15: Lessons link to PyLabs pages instead of web searches (owner answer R6)
 

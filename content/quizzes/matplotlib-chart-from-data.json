@@ -1,0 +1,259 @@
+{
+  "lessonId": "matplotlib-chart-from-data",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What two things does every bar chart need?",
+      "options": [
+        "Labels and heights of the same length",
+        "A title and a legend",
+        "A database and a query",
+        "An array and a file"
+      ],
+      "answer": 0,
+      "explain": "Each label is paired with one height.",
+      "id": "matplotlib-chart-from-data-q1"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "For a dictionary of counts, which gives the heights of the bars?",
+      "options": [
+        "d.keys()",
+        "d.items()",
+        "d.values()",
+        "len(d)"
+      ],
+      "answer": 2,
+      "explain": "The values are the numbers; the keys are the labels.",
+      "id": "matplotlib-chart-from-data-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: Matplotlib can draw a NumPy array directly.",
+      "answer": true,
+      "explain": "Arrays go straight into ax.plot and ax.bar.",
+      "id": "matplotlib-chart-from-data-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which call draws bars across instead of up?",
+      "options": [
+        "ax.bar(values, labels)",
+        "ax.barh(labels, values)",
+        "ax.across(labels, values)",
+        "ax.hbar(labels, values)"
+      ],
+      "answer": 1,
+      "explain": "barh means horizontal bars.",
+      "id": "matplotlib-chart-from-data-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why should a query for a chart use ORDER BY?",
+      "options": [
+        "Without it the query fails",
+        "It makes the bars taller",
+        "It adds a title",
+        "Without it the order of the rows is not promised"
+      ],
+      "answer": 3,
+      "explain": "A database may return rows in any order unless ORDER BY sets one.",
+      "id": "matplotlib-chart-from-data-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: ax.legend() shows a line in the legend even if it was drawn without a label.",
+      "answer": false,
+      "explain": "Only lines given a label appear in the legend.",
+      "id": "matplotlib-chart-from-data-q6"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>rows = [(\"a\", 4), (\"b\", 9)]\nprint([row[1] for row in rows])</pre>",
+      "options": [
+        "['a', 'b']",
+        "[4, 9]",
+        "[4, 9, 'a', 'b']",
+        "(4, 9)"
+      ],
+      "answer": 1,
+      "explain": "row[1] is the second item of each row.",
+      "id": "matplotlib-chart-from-data-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>rows = [(\"x\", 1), (\"y\", 2)]\nnames, counts = zip(*rows)\nprint(names)</pre>",
+      "options": [
+        "('x', 'y')",
+        "['x', 'y']",
+        "('x', 1)",
+        "(1, 2)"
+      ],
+      "answer": 0,
+      "explain": "zip(*rows) groups the first items into one tuple, so names is ('x', 'y').",
+      "id": "matplotlib-chart-from-data-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>d = {\"b\": 2, \"a\": 5, \"c\": 1}\npairs = sorted(d.items(), key=lambda i: i[1], reverse=True)\nprint(pairs[0][0])</pre>",
+      "options": [
+        "b",
+        "c",
+        "5",
+        "a"
+      ],
+      "answer": 3,
+      "explain": "Sorted by value from largest, a with 5 comes first, and pairs[0][0] is its name.",
+      "id": "matplotlib-chart-from-data-q9"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "The bars come out with heights 0 and 1. Which line is the bug?<pre>import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nheights = [\"8\", \"3\"]\nax.bar([\"a\", \"b\"], heights)</pre>",
+      "options": [
+        "import matplotlib.pyplot as plt",
+        "fig, ax = plt.subplots()",
+        "heights = [\"8\", \"3\"]",
+        "ax.bar([\"a\", \"b\"], heights)"
+      ],
+      "answer": 2,
+      "explain": "The heights are strings, which Matplotlib places in order as names. Use [8, 3].",
+      "id": "matplotlib-chart-from-data-q10"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the line appears in the legend.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2], [2, 4], ____=\"double\")\nax.legend()\nprint(ax.get_legend_handles_labels()[1])",
+      "answer": [
+        "label"
+      ],
+      "explain": "label= names the line for the legend.",
+      "output": "['double']",
+      "id": "matplotlib-chart-from-data-q11"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program counts the lines on the axes.",
+      "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2], [1, 2])\nax.plot([1, 2], [2, 1])\nprint(len(ax.____))",
+      "answer": [
+        "lines"
+      ],
+      "explain": "ax.lines holds one entry per line, like ax.patches for bars.",
+      "output": "2",
+      "id": "matplotlib-chart-from-data-q12"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints the names from the rows.",
+      "lines": [
+        "rows = [(\"Mia\", 3), (\"Leo\", 4)]",
+        "names = [rows[0][0]]",
+        "for row in rows[1:]:",
+        "    names.append(row[0])",
+        "print(names)"
+      ],
+      "explain": "Make the rows, start the list with the first name, add the rest in the loop, then print.",
+      "output": "['Mia', 'Leo']",
+      "id": "matplotlib-chart-from-data-q13"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "medium",
+      "q": "Match each program to what it prints.",
+      "pairs": [
+        {
+          "code": "d = {\"a\": 1, \"b\": 2}\nprint(list(d.keys()))",
+          "output": "['a', 'b']"
+        },
+        {
+          "code": "d = {\"a\": 1, \"b\": 2}\nprint(list(d.values()))",
+          "output": "[1, 2]"
+        },
+        {
+          "code": "d = {\"a\": 1, \"b\": 2}\nprint(len(d))",
+          "output": "2"
+        }
+      ],
+      "explain": "keys gives the labels, values the numbers, and len counts the pairs.",
+      "id": "matplotlib-chart-from-data-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these can go straight into ax.bar as the heights? Choose all that apply.",
+      "options": [
+        "[3, 5, 2]",
+        "np.array([3, 5, 2])",
+        "(3, 5, 2)",
+        "[\"3\", \"5\", \"2\"]",
+        "\"352\""
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Lists, tuples and arrays of numbers work. Strings are treated as names, not amounts.",
+      "id": "matplotlib-chart-from-data-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about zip(*rows) are true? Choose all that apply.",
+      "options": [
+        "It groups the first items of every row together",
+        "It groups the second items of every row together",
+        "It gives tuples, which Matplotlib accepts",
+        "It sorts the rows",
+        "It only works on dictionaries"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "zip(*rows) splits columns; it neither sorts nor needs a dictionary.",
+      "id": "matplotlib-chart-from-data-q16"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>import numpy as np\nx = np.arange(1, 5)\na = x * 2\nb = x + 2\nprint(x[a == b].tolist())</pre>",
+      "options": [
+        "[1, 2, 3, 4]",
+        "[2]",
+        "[4]",
+        "[]"
+      ],
+      "answer": 1,
+      "explain": "x * 2 and x + 2 are equal only where x is 2, so the mask keeps [2].",
+      "id": "matplotlib-chart-from-data-q17"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "hard",
+      "q": "A chart from a query looks right, but you suspect the wrong column was used. What is the quickest check?",
+      "options": [
+        "Print the labels and heights before drawing",
+        "Make the chart bigger",
+        "Add a legend",
+        "Run the program twice"
+      ],
+      "answer": 0,
+      "explain": "Printing the lists shows the exact values the chart was built from.",
+      "id": "matplotlib-chart-from-data-q18"
+    }
+  ]
+}

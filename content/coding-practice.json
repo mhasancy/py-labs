@@ -1478,6 +1478,18 @@
           "argmax gives the position; (marks >= 15).sum() counts."
         ],
         "expectedOutput": "13.8\nBen\n3"
+      },
+      {
+        "id": "data-databases-lab-chart-from-query",
+        "title": "Chart a query",
+        "prompt": "<p>A table <code>trips</code> holds one vote per row for a school trip place: museum, zoo, museum, beach, museum, zoo. Count the votes per place with SQL, most votes first (ties by name). Print the rows, draw them as a bar chart titled <code>School trip votes</code>, print the number of bars and the title, then show the chart.</p>",
+        "starter": "import sqlite3\nimport matplotlib.pyplot as plt\n\n# Make the table, count with SQL, then chart\n",
+        "solution": "import sqlite3\nimport matplotlib.pyplot as plt\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE trips (place TEXT)\")\ndb.executemany(\"INSERT INTO trips VALUES (?)\", [(\"museum\",), (\"zoo\",), (\"museum\",), (\"beach\",), (\"museum\",), (\"zoo\",)])\nrows = db.execute(\"SELECT place, COUNT(*) FROM trips GROUP BY place ORDER BY COUNT(*) DESC, place\").fetchall()\nprint(rows)\nplaces, votes = zip(*rows)\nfig, ax = plt.subplots()\nax.bar(places, votes)\nax.set_title(\"School trip votes\")\nax.set_ylabel(\"Votes\")\nprint(len(ax.patches), ax.get_title())\nplt.show()\n",
+        "hints": [
+          "GROUP BY place with COUNT(*), then ORDER BY COUNT(*) DESC, place.",
+          "zip(*rows) splits the rows into places and votes."
+        ],
+        "expectedOutput": "[('museum', 3), ('zoo', 2), ('beach', 1)]\n3 School trip votes"
       }
     ]
   }

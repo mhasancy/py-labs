@@ -108,7 +108,7 @@ function runner(python) {
       input: JSON.stringify({ code, tests, columns }),
       encoding: "utf8",
       timeout: RUN_TIMEOUT_MS,
-      env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+      env: { ...process.env, PYTHONIOENCODING: "utf-8", MPLBACKEND: "Agg" },
     });
     if (result.error || result.status !== 0) {
       return { output: "", error: `harness failed: ${result.error?.message ?? result.stderr.trim()}`, rows: [] };

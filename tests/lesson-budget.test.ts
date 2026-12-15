@@ -187,8 +187,8 @@ describe("Foundations content (P8)", () => {
 describe("Practical Python content (P9)", () => {
   const ids = [...practical.lessons, ...practical.projects];
 
-  it("plans 26 lessons and 3 projects, with datetime-parsing merged into datetime-dates", () => {
-    expect(practical.lessons).toHaveLength(26);
+  it("plans 28 lessons and 3 projects, with datetime-parsing merged into datetime-dates", () => {
+    expect(practical.lessons).toHaveLength(28);
     expect(practical.projects).toHaveLength(3);
     expect(practical.merges).toEqual({ "datetime-dates": ["datetime-parsing"] });
     expect(practical.budget).toEqual({ minWords: 1200, maxWords: 2000 });

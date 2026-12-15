@@ -89,7 +89,9 @@
         "sqlite-questions",
         "text-bar-chart",
         "numpy-first-array",
-        "numpy-whole-array-math"
+        "numpy-whole-array-math",
+        "matplotlib-first-chart",
+        "matplotlib-chart-from-data"
       ],
       "projects": [
         "project-word-stats",
