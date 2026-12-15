@@ -23,20 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-12-15: Testing and tidy code content plan (plan V15, step 1)
+## 2026-12-15: Testing and tidy code module (plan V15)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/testing-module`.
-- **Goal:** Write the content plan for the Testing and tidy code module (assert, unittest, doctest, dataclasses, enum) and wait for the owner's approval before any lesson is written.
+- **Goal:** Write the Testing and tidy code module in Practical Python (owner approved E1 to E5): assert, unittest, doctest, dataclasses and enums.
 - **Task list:**
-  - [x] Content plan `2026-12-15-testing-tidy-code-module-content-plan.md`
-  - [ ] Owner approval of E1 to E5
-  - [ ] Runner spike for `unittest` and `doctest`
-  - [ ] Write the five lessons, banks, Labs, cheat sheet and references
-- **Files changed:** the new plan file only; no code, no content.
-- **Rationale:** Same shape as the Data structures and algorithms plan. The module sits in Practical Python before its projects and stays out of the final exam for one season.
-- **Risks:** None to the product; a plan only. `unittest` or `doctest` may not run cleanly in the runner (the spike decides).
-- **Rollback:** Delete the file.
-- **Evidence:** Documents only, no tests run.
+  - [x] Content plan `2026-12-15-testing-tidy-code-module-content-plan.md` and owner approval
+  - [x] Runner spike for `unittest` and `doctest`
+  - [x] Five lessons, five banks of 18, 40 Lab tasks
+  - [x] Cheat sheet, module Labs, further reading
+  - [x] Search titles, What's new, `llms.txt` counts, count-pinning tests
+  - [ ] Open the PR and read CI
+- **Files changed:** `content/m22.json` (new module), `content/m12.json` renamed `content/m23.json` (projects, so the new module sits before them), five `content/lessons/*.json` and `content/quizzes/*.json`, `content/course-plan.json`, `content/cheatsheets.json`, `content/coding-practice.json`, `content/related-references.json`, generated `src/content/*`, `src/lib/lesson-seo.ts`, `src/lib/guide/whats-new.ts`, `public/llms.txt`, tests that pin counts.
+- **Rationale:** The spike found that `unittest.main()` and `doctest.testmod()` look in `sys.modules["__main__"]`, not the runner's own namespace, so they find nothing. The lessons load tests with `defaultTestLoader.loadTestsFromTestCase` and find doctest examples with `DocTestFinder`, and print counts, never timings, so every output is the same everywhere. All 82 runnable programs also give the stated output in the pinned Pyodide. The module stays out of the Practical final exam for one season (`inCertificate: false`).
+- **Risks:** The standard `unittest.main()` form is only described in the lessons, not run. Home counts now read 76 lessons.
+- **Rollback:** Revert the PR; the module, lessons and counts go together.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 testing and tidy code.
 
 ## 2026-12-15: Larger quiz pools, 12 drawn from 18 (plan V13)
 

@@ -187,8 +187,8 @@ describe("Foundations content (P8)", () => {
 describe("Practical Python content (P9)", () => {
   const ids = [...practical.lessons, ...practical.projects];
 
-  it("plans 16 lessons and 3 projects, with datetime-parsing merged into datetime-dates", () => {
-    expect(practical.lessons).toHaveLength(16);
+  it("plans 21 lessons and 3 projects, with datetime-parsing merged into datetime-dates", () => {
+    expect(practical.lessons).toHaveLength(21);
     expect(practical.projects).toHaveLength(3);
     expect(practical.merges).toEqual({ "datetime-dates": ["datetime-parsing"] });
     expect(practical.budget).toEqual({ minWords: 1200, maxWords: 2000 });
@@ -235,7 +235,7 @@ describe("Python in Depth content (P10)", () => {
 });
 
 describe("a playful visual activity in every Foundations module (WI-5)", () => {
-  const modules = Array.from({ length: 17 }, (_, index) => read(`m${index + 1}.json`) as { module: { id: string; course: string }; lessons: string[] })
+  const modules = Array.from({ length: 17 }, (_, index) => index + 1).filter((number) => number !== 12).map((number) => read(`m${number}.json`) as { module: { id: string; course: string }; lessons: string[] })
     .filter(({ module }) => module.course === "python-foundations-v1");
 
   it("finds the six Foundations modules", () => {

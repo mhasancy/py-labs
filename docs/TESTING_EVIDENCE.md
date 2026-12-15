@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Testing and tidy code module (local, plan V15)
+
+Run on `claude/testing-module` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| Spike in the pinned Pyodide (v314.0.5, Node), runner-style namespace | `unittest.main()` ran 0 tests and `doctest.testmod()` attempted 0 (they read `__main__`); `loadTestsFromTestCase` and `DocTestFinder` ran 2 and 2 as expected |
+| All 82 lesson programs (examples, Lab solutions, concept blocks) in Pyodide | Every one ran, and every stated output matched |
+| `pnpm content` | Pass: 21 modules, 76 lessons, 1314 quiz questions, 548 Lab tasks, 273 cheat sheet rows |
+| `validate-lessons`, `validate-quiz`, `validate-labs`, `validate-cheatsheets` | Pass on CPython |
+| `pnpm test` on `shell`, `lesson-budget`, `content-pipeline`, `lesson-seo`, `search-no-answers`, `practice-content`, `reference-links`, `certificate-modules`, `guide-coverage`, `whats-new`, `flashcard-cards`, `cheatsheet-validator`, `lesson-cheat-sheet`, `quiz-draw`, `home-page`, `assessment-security` | Pass (294 tests) |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, hosted checks.
+
 ## 2026-12-15 Quiz pools (local, plan V13)
 
 Run on `claude/quiz-pools` on Windows 11, before deploy.

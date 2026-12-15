@@ -1400,5 +1400,45 @@
         "expectedOutput": "['a', 'b']\n1 [2, 3]"
       }
     ]
+  },
+  "testing-tidy-code": {
+    "labs": [
+      {
+        "id": "testing-tidy-code-lab-tested-function",
+        "title": "A function with tests",
+        "prompt": "<p>Write <code>is_leap(year)</code>: a year is a leap year if it is divisible by 4, except years divisible by 100 that are not divisible by 400. Add asserts for 2024, 1900 and 2000, then print <code>leap checks passed</code>.</p>",
+        "starter": "# Write is_leap(year)\n# Assert 2024 is a leap year, 1900 is not, 2000 is\n# Print \"leap checks passed\"\n",
+        "solution": "def is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\nassert is_leap(2024)\nassert not is_leap(1900)\nassert is_leap(2000)\nprint(\"leap checks passed\")\n",
+        "hints": [
+          "Test the 100 and 400 rules, they are the edge cases.",
+          "Use assert not ... for years that are not leap years."
+        ],
+        "expectedOutput": "leap checks passed"
+      },
+      {
+        "id": "testing-tidy-code-lab-test-class",
+        "title": "A test class",
+        "prompt": "<p>Write a <code>TestCounter</code> test class with two tests for the <code>Counter</code> class: one that a new counter is 0 and one that after <code>add</code> it is 1. Run it with the loader and print <code>2 tests, passed: True</code>.</p>",
+        "starter": "import io\nimport unittest\n\n\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        self.count = self.count + 1\n\n\n# Write TestCounter, run it, print the result\n",
+        "solution": "import io\nimport unittest\n\n\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        self.count = self.count + 1\n\n\nclass TestCounter(unittest.TestCase):\n    def test_starts_at_zero(self):\n        self.assertEqual(Counter().count, 0)\n\n    def test_add(self):\n        c = Counter()\n        c.add()\n        self.assertEqual(c.count, 1)\n\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestCounter)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(str(result.testsRun) + \" tests, passed: \" + str(result.wasSuccessful()))\n",
+        "hints": [
+          "Each test method starts with test.",
+          "result.testsRun and result.wasSuccessful() hold the answers."
+        ],
+        "expectedOutput": "2 tests, passed: True"
+      },
+      {
+        "id": "testing-tidy-code-lab-dataclass-enum",
+        "title": "A dataclass with an enum",
+        "prompt": "<p>Write an enum <code>Priority</code> (LOW = 1, HIGH = 2) and a dataclass <code>Task</code> with a <code>title</code> and a <code>priority</code> (default LOW). Create a LOW task and a HIGH task, then print the HIGH task's title and the priority's name.</p>",
+        "starter": "from dataclasses import dataclass\nfrom enum import Enum\n\n# Write Priority and Task\n# Create two tasks, print the HIGH task's title and priority name\n",
+        "solution": "from dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Priority(Enum):\n    LOW = 1\n    HIGH = 2\n\n\n@dataclass\nclass Task:\n    title: str\n    priority: Priority = Priority.LOW\n\n\ntasks = [Task(\"tidy desk\"), Task(\"hand in project\", Priority.HIGH)]\nfor task in tasks:\n    if task.priority is Priority.HIGH:\n        print(task.title)\n        print(task.priority.name)\n",
+        "hints": [
+          "The enum member goes in the dataclass field's default.",
+          "Compare the priority with Priority.HIGH."
+        ],
+        "expectedOutput": "hand in project\nHIGH"
+      }
+    ]
   }
 }
