@@ -23,14 +23,15 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
-## 2026-12-15: Tick two plan boxes for work already merged
+## 2026-12-15: Tick three plan boxes for work already merged
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/tick-plan-boxes` from `main`.
 - **Goal:** The owner asked what is left; two boxes were open for work already done.
 - **Task list:**
   - [x] Tick the Phase B PR box (PR 133) in the feature visibility plan
   - [x] Tick the review, merge and deploy box in the Matplotlib plan
-- **Files changed:** both plan files, this log.
+  - [x] Tick the PR box (PR 140) in the data and databases content plan
+- **Files changed:** the three plan files, this log.
 - **Rationale:** Plan boxes are ticked as work lands. V11 and V17 stay open for the owner.
 - **Risks:** None; documentation only.
 - **Rollback:** Revert the commit.
