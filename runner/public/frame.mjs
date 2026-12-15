@@ -91,17 +91,17 @@ function prepare() {
                     send("prepared", { interactiveInput: current.interactiveInput });
                 }
             }
-            else if (reply.kind === "preparing" && current.request && current.started && current.preparing === undefined && current.sequence === 0 && current.prompts === 0 && reply.runId === current.request.runId && librariesNeeded(current.request)) {
+            else if (reply.kind === "libraries-loading" && current.request && current.started && current.loading === undefined && current.sequence === 0 && current.prompts === 0 && reply.runId === current.request.runId && librariesNeeded(current.request)) {
                 // Loading pinned wheels happens before any learner code, outside the
                 // active budget, once a Run and bounded; the absolute lifetime still applies.
                 current.remainingMs = Math.max(0, current.remainingMs - (performance.now() - (current.activeAt ?? performance.now())));
                 clearTimeout(current.timer);
                 current.activeAt = undefined;
-                current.preparing = "open";
+                current.loading = "open";
                 current.timer = setTimeout(() => fail(current, "Loading Python libraries took too long. Check your connection, then run again.", true), MAX_PREPARE_MS);
             }
-            else if (reply.kind === "prepared" && current.preparing === "open" && reply.runId === current.request?.runId) {
-                current.preparing = "used";
+            else if (reply.kind === "libraries-loaded" && current.loading === "open" && reply.runId === current.request?.runId) {
+                current.loading = "used";
                 if (current.remainingMs <= 0) {
                     fail(current, "Execution timed out (5 second active execution limit).", true);
                     return;

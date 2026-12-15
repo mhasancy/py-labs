@@ -23,6 +23,19 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Fix the V16b search title and runner build after merge
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/fix-chart-seo-title` from `main`.
+- **Goal:** PR 144 merged with `verify` failing on one search title longer than 62 characters; fix it and bring the committed runner build in line with its source.
+- **Task list:**
+  - [x] Shorten the `matplotlib-chart-from-data` title in `src/lib/lesson-seo.ts`
+  - [x] Rebuild and commit `runner/public/*.mjs`
+- **Files changed:** `src/lib/lesson-seo.ts`, `runner/public/frame.mjs`, `runner/public/protocol.mjs`, `runner/public/runtime.mjs`, this log, `docs/TESTING_EVIDENCE.md`.
+- **Rationale:** The smallest wording change that fits the limit. The rebuilt modules match what was deployed to the runner.
+- **Risks:** None new.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Fix after PR 144 merge.
+
 ## 2026-12-15: Matplotlib charts (V16b)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/matplotlib-plan`, PR 144.
