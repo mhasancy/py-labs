@@ -41,9 +41,6 @@ export const LESSON_LOADERS: Record<string, () => Promise<LessonBody>> = {
   "regex-basics": () => import("./lessons/regex-basics.json").then((m) => m.default as unknown as LessonBody),
   "datetime-dates": () => import("./lessons/datetime-dates.json").then((m) => m.default as unknown as LessonBody),
   "random-module": () => import("./lessons/random-module.json").then((m) => m.default as unknown as LessonBody),
-  "project-word-stats": () => import("./lessons/project-word-stats.json").then((m) => m.default as unknown as LessonBody),
-  "project-expense-tracker": () => import("./lessons/project-expense-tracker.json").then((m) => m.default as unknown as LessonBody),
-  "project-bank-account": () => import("./lessons/project-bank-account.json").then((m) => m.default as unknown as LessonBody),
   "iterators-generators": () => import("./lessons/iterators-generators.json").then((m) => m.default as unknown as LessonBody),
   "generator-expressions": () => import("./lessons/generator-expressions.json").then((m) => m.default as unknown as LessonBody),
   "generators-yield": () => import("./lessons/generators-yield.json").then((m) => m.default as unknown as LessonBody),
@@ -73,4 +70,8 @@ export const LESSON_LOADERS: Record<string, () => Promise<LessonBody>> = {
   "project-log-analyzer": () => import("./lessons/project-log-analyzer.json").then((m) => m.default as unknown as LessonBody),
   "project-caesar-cipher": () => import("./lessons/project-caesar-cipher.json").then((m) => m.default as unknown as LessonBody),
   "project-password-generator": () => import("./lessons/project-password-generator.json").then((m) => m.default as unknown as LessonBody),
+  "assert-tests": () => import("./lessons/assert-tests.json").then((m) => m.default as unknown as LessonBody),
+  "project-word-stats": () => import("./lessons/project-word-stats.json").then((m) => m.default as unknown as LessonBody),
+  "project-expense-tracker": () => import("./lessons/project-expense-tracker.json").then((m) => m.default as unknown as LessonBody),
+  "project-bank-account": () => import("./lessons/project-bank-account.json").then((m) => m.default as unknown as LessonBody),
 };
