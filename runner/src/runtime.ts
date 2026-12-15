@@ -8,6 +8,7 @@ type Pyodide = {
   setStderr: (options: { write: (buffer: Uint8Array) => number }) => void;
   setStdin: (options: { stdin: () => Uint8Array | undefined }) => void;
   globals: { set: (key: string, value: unknown) => void };
+  loadPackage: (names: string, options: { checkIntegrity: boolean; messageCallback: (message: string) => void; errorCallback: (message: string) => void }) => Promise<unknown>;
 };
 type WorkerRealm = {
   postMessage: (message: unknown) => void;
@@ -18,13 +19,16 @@ const realm = globalThis as unknown as WorkerRealm;
 const PYODIDE_PATH = "/pyodide/v314.0.5/";
 const send = realm.postMessage.bind(realm);
 const moduleUrl = `${PYODIDE_PATH}pyodide.mjs`;
-const { loadPyodide } = await import(/* webpackIgnore: true */ moduleUrl) as { loadPyodide: (options: { indexURL: string; stdLibURL: string }) => Promise<Pyodide> };
+const { loadPyodide } = await import(/* webpackIgnore: true */ moduleUrl) as { loadPyodide: (options: { indexURL: string; stdLibURL: string; packageBaseUrl: string }) => Promise<Pyodide> };
+// The only package a program may load, from this origin's pinned, hash-checked
+// wheel. Never derive a package name or URL from learner code.
+const NUMPY_IMPORT = /^[ \t]*(?:import|from)[ \t]+numpy\b/m;
 let python: Pyodide;
 let interactiveInput = false;
 try {
   // The bytes remain the integrity-pinned upstream standard library. A runtime
   // resource URL avoids advertising a ZIP download to browser download managers.
-  python = await loadPyodide({ indexURL: PYODIDE_PATH, stdLibURL: `${PYODIDE_PATH}stdlib` });
+  python = await loadPyodide({ indexURL: PYODIDE_PATH, stdLibURL: `${PYODIDE_PATH}stdlib`, packageBaseUrl: new URL(PYODIDE_PATH, (globalThis as unknown as { location: { href: string } }).location.href).href });
   // Exercise the pinned runtime's actual stack-switching path. A browser name
   // or the existence of a WebAssembly property alone is not a capability test.
   python.globals.set("_pq_probe", () => Promise.resolve("pylabs-input-probe"));
@@ -163,6 +167,12 @@ async function execute(request: ExecuteRequest): Promise<void> {
   let lastDropAt = 0;
   let floodAborted = false;
   try {
+    if (NUMPY_IMPORT.test(request.code) || (request.followUp !== undefined && NUMPY_IMPORT.test(request.followUp))) {
+      // Lock-file sha256 is enforced by checkIntegrity; the Worker serves only this exact wheel.
+      await python.loadPackage("numpy", { checkIntegrity: true, messageCallback: () => {}, errorCallback: () => {} }).catch(() => {
+        throw new Error("NumPy could not load. Check your connection, then run again.");
+      });
+    }
     python.runPython(`import sys\nsys.stdout.reconfigure(line_buffering=True, write_through=True)\nsys.stderr.reconfigure(line_buffering=True, write_through=True)\nimport builtins as _pq_builtins\n` +
       `_pq_real_input = _pq_builtins.input\n` +
       `def _pq_input(prompt='', /):\n` +
