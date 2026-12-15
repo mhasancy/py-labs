@@ -7,6 +7,7 @@
  * returned element tree is inspected without rendering child components.
  */
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { FINAL_EXAM_SIZE } from "../src/content";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -108,7 +109,7 @@ describe("placement exam page", () => {
     state.user = { id: 1 };
     const runner = runnerOf(await placement("python-foundations-v1"));
     expect(runner.signedIn).toBe(true);
-    expect((runner.questions as unknown[]).length).toBe(12);
+    expect((runner.questions as unknown[]).length).toBe(Math.min(18, FINAL_EXAM_SIZE));
     // Answer keys never reach the page: questions are projected with publicQuestion.
     expect(JSON.stringify(runner.questions)).not.toMatch(/"explain"|"answer"/);
   });
