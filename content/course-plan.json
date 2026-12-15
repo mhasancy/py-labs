@@ -81,7 +81,8 @@
         "datetime-dates",
         "random-module",
         "assert-tests",
-        "unittest-basics"
+        "unittest-basics",
+        "doctest-examples"
       ],
       "projects": [
         "project-word-stats",

@@ -8,6 +8,7 @@
   },
   "lessons": [
     "assert-tests",
-    "unittest-basics"
+    "unittest-basics",
+    "doctest-examples"
   ]
 }
