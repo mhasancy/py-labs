@@ -310,7 +310,7 @@ function runAll(python, programs) {
     encoding: "utf8",
     timeout: RUN_TIMEOUT_MS,
     maxBuffer: 64 * 1024 * 1024,
-    env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+    env: { ...process.env, PYTHONIOENCODING: "utf-8", MPLBACKEND: "Agg" },
   });
   if (result.error || result.status !== 0) throw new Error(`[validate-lessons] harness failed: ${result.error?.message ?? result.stderr.trim()}`);
   return JSON.parse(result.stdout);

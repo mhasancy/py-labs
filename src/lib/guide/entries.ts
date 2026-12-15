@@ -411,7 +411,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-code",
       title: "The playground",
       who: "anyone",
-      what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. Turtle drawings show up as pictures. You can use import numpy too; the first run that uses it takes a moment longer while NumPy loads. Other add-on libraries are not available.",
+      what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. Turtle drawings show up as pictures. You can use import numpy and import matplotlib too; the first run that uses one takes a moment longer while it loads. A chart you show with plt.show() appears under the output, here and in lessons and Labs, up to 4 charts a run. Charts are not saved. Other add-on libraries are not available.",
       steps: [
         "Open Playground, type your code and press Run. Press Stop to end it.",
         "Use the A buttons to change the code size, and drag the line between the panes to resize them.",

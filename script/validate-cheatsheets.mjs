@@ -52,7 +52,7 @@ export function runSnippet(python, code) {
     input: JSON.stringify({ code }),
     encoding: "utf8",
     timeout: RUN_TIMEOUT_MS,
-    env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+    env: { ...process.env, PYTHONIOENCODING: "utf-8", MPLBACKEND: "Agg" },
   });
   if (result.error) return `could not run: ${result.error.message}`;
   if (result.status !== 0) return `interpreter exited ${result.status}: ${result.stderr.trim().split("\n").pop()}`;

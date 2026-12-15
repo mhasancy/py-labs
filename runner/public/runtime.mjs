@@ -14,6 +14,36 @@ const MAX_OUTPUT_CHUNK_BYTES = 4096;
 const MAX_OUTPUT_MESSAGES = 512;
 const PREPARED_IDLE_MS = 120000;
 const REPLENISH_DELAY_MS = 250;
+/** Library loading before learner code runs: once a Run, never inside the active budget. */
+const MAX_PREPARE_MS = 60000;
+const MAX_IMAGES = 4;
+const MAX_IMAGE_BYTES = 256 * 1024;
+const MAX_IMAGE_WIDTH = 1600;
+const MAX_IMAGE_HEIGHT = 1200;
+const MAX_IMAGE_BASE64 = Math.ceil(MAX_IMAGE_BYTES / 3) * 4;
+const NUMPY_IMPORT = /^[ \t]*(?:import|from)[ \t]+numpy\b/m;
+const CHART_IMPORT = /^[ \t]*(?:import|from)[ \t]+matplotlib\b/m;
+function needsNumpy(code) { return NUMPY_IMPORT.test(code); }
+function needsCharts(code) { return CHART_IMPORT.test(code); }
+/** A chart is a base64 PNG within the byte and pixel limits. Nothing else is shown. */
+function validImage(value) {
+    if (typeof value !== "string" || value.length < 44 || value.length > MAX_IMAGE_BASE64 || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value))
+        return false;
+    let head;
+    try {
+        head = atob(value.slice(0, 32));
+    }
+    catch {
+        return false;
+    }
+    const byte = (index) => head.charCodeAt(index);
+    const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+    if (signature.some((expected, index) => byte(index) !== expected) || head.slice(12, 16) !== "IHDR")
+        return false;
+    const width = (byte(16) << 24 >>> 0) + (byte(17) << 16) + (byte(18) << 8) + byte(19);
+    const height = (byte(20) << 24 >>> 0) + (byte(21) << 16) + (byte(22) << 8) + byte(23);
+    return width > 0 && height > 0 && width <= MAX_IMAGE_WIDTH && height <= MAX_IMAGE_HEIGHT;
+}
 function validOutputChunk(value) {
     return record(value) && validId(value.runId) && Number.isInteger(value.sequence) && Number(value.sequence) >= 0 &&
         Number(value.sequence) < MAX_OUTPUT_MESSAGES && (value.stream === "stdout" || value.stream === "stderr") &&
@@ -61,6 +91,8 @@ function validResponse(value) {
     if (value.needsInput !== undefined)
         return false; // Input is a non-final protocol event.
     if (value.inputUnavailable !== undefined && typeof value.inputUnavailable !== "boolean")
+        return false;
+    if (value.images !== undefined && (!Array.isArray(value.images) || value.images.length === 0 || value.images.length > MAX_IMAGES || !value.images.every(validImage)))
         return false;
     return true;
 }
@@ -145,9 +177,8 @@ const PYODIDE_PATH = "/pyodide/v314.0.5/";
 const send = realm.postMessage.bind(realm);
 const moduleUrl = `${PYODIDE_PATH}pyodide.mjs`;
 const { loadPyodide } = await import(/* webpackIgnore: true */ moduleUrl);
-// The only package a program may load, from this origin's pinned, hash-checked
-// wheel. Never derive a package name or URL from learner code.
-const NUMPY_IMPORT = /^[ \t]*(?:import|from)[ \t]+numpy\b/m;
+// The only packages a program may load come from this origin's pinned,
+// hash-checked wheels. Never derive a package name or URL from learner code.
 let python;
 let interactiveInput = false;
 try {
@@ -201,6 +232,42 @@ realm.addEventListener("message", (event) => {
     consumed = true; // A runtime may receive answers, but never another program.
     void execute(event.data);
 });
+// Matplotlib draws off-screen (Agg). plt.show() saves each open figure as a
+// bounded PNG, base64 encoded, for the final result; nothing else leaves.
+// The library's own deprecation warnings are hidden; the learner's are not.
+const CHART_SETUP = `import os as _pq_os\n_pq_os.environ["MPLBACKEND"] = "Agg"\n` +
+    `import warnings as _pq_warnings, io as _pq_io, base64 as _pq_base64, sys as _pq_sys\n` +
+    `import matplotlib as _pq_mpl\n_pq_mpl.use("Agg")\n` +
+    `_pq_warnings.filterwarnings("ignore", category=_pq_mpl.MatplotlibDeprecationWarning)\n` +
+    `import matplotlib.pyplot as _pq_plt\n` +
+    `_pq_images = []\n_pq_dropped = False\n` +
+    `def _pq_show(*args, **kwargs):\n` +
+    `    global _pq_dropped\n` +
+    `    for _pq_num in _pq_plt.get_fignums():\n` +
+    `        _pq_fig = _pq_plt.figure(_pq_num)\n` +
+    `        _pq_w, _pq_h = _pq_fig.get_size_inches()\n` +
+    `        _pq_dpi = min(100, ${MAX_IMAGE_WIDTH - 1} / max(_pq_w, 0.01), ${MAX_IMAGE_HEIGHT - 1} / max(_pq_h, 0.01))\n` +
+    `        _pq_buf = _pq_io.BytesIO()\n` +
+    `        _pq_fig.savefig(_pq_buf, format="png", dpi=_pq_dpi)\n` +
+    `        _pq_plt.close(_pq_fig)\n` +
+    `        _pq_data = _pq_buf.getvalue()\n` +
+    `        if len(_pq_images) >= ${MAX_IMAGES}:\n` +
+    `            if not _pq_dropped: print("Only the first ${MAX_IMAGES} charts are shown.", file=_pq_sys.stderr)\n` +
+    `            _pq_dropped = True\n` +
+    `        elif len(_pq_data) > ${MAX_IMAGE_BYTES}:\n` +
+    `            print("Chart too big to show.", file=_pq_sys.stderr)\n` +
+    `        else:\n` +
+    `            _pq_images.append(_pq_base64.b64encode(_pq_data).decode("ascii"))\n` +
+    `_pq_plt.show = _pq_show\n`;
+function collectImages() {
+    try {
+        const value = python.runPython("'\\n'.join(_pq_images[:" + MAX_IMAGES + "])");
+        return typeof value === "string" && value ? value.split("\n").filter(validImage).slice(0, MAX_IMAGES) : [];
+    }
+    catch {
+        return [];
+    }
+}
 async function execute(request) {
     let used = 0;
     const stdout = [];
@@ -299,12 +366,22 @@ async function execute(request) {
     let dropStreakStart = 0;
     let lastDropAt = 0;
     let floodAborted = false;
+    let charts = false;
     try {
-        if (NUMPY_IMPORT.test(request.code) || (request.followUp !== undefined && NUMPY_IMPORT.test(request.followUp))) {
-            // Lock-file sha256 is enforced by checkIntegrity; the Worker serves only this exact wheel.
-            await python.loadPackage("numpy", { checkIntegrity: true, messageCallback: () => { }, errorCallback: () => { } }).catch(() => {
-                throw new Error("NumPy could not load. Check your connection, then run again.");
+        charts = needsCharts(request.code) || (request.followUp !== undefined && needsCharts(request.followUp));
+        const numpy = charts || needsNumpy(request.code) || (request.followUp !== undefined && needsNumpy(request.followUp));
+        if (numpy) {
+            // Loading and the first import run in the frame's bounded preparing
+            // window, not the learner's active budget. No learner code has run yet.
+            send({ kind: "preparing", runId: request.runId });
+            // Lock-file sha256 is enforced by checkIntegrity; the Worker serves only the pinned wheels.
+            await python.loadPackage(charts ? "matplotlib" : "numpy", { checkIntegrity: true, messageCallback: () => { }, errorCallback: () => { } }).catch(() => {
+                send({ kind: "prepared", runId: request.runId });
+                throw new Error(charts ? "Charts could not load. Check your connection, then run again." : "NumPy could not load. Check your connection, then run again.");
             });
+            if (charts)
+                python.runPython(CHART_SETUP);
+            send({ kind: "prepared", runId: request.runId });
         }
         python.runPython(`import sys\nsys.stdout.reconfigure(line_buffering=True, write_through=True)\nsys.stderr.reconfigure(line_buffering=True, write_through=True)\nimport builtins as _pq_builtins\n` +
             `_pq_real_input = _pq_builtins.input\n` +
@@ -353,10 +430,11 @@ async function execute(request) {
         buffered.push("stderr", errTail);
     }
     flushOutput();
+    const images = charts ? collectImages() : [];
     const bounded = (text) => new TextDecoder().decode(encoder.encode(text).subarray(0, MAX_OUTPUT_BYTES - 4));
     send({ kind: "result", result: {
             runId: request.runId, stdout: bounded(output), stderr: bounded(stderr.join("") + error),
-            exitCode, timedOut: false, ...(inputUnavailable ? { inputUnavailable: true } : {}),
+            exitCode, timedOut: false, ...(inputUnavailable ? { inputUnavailable: true } : {}), ...(images.length ? { images } : {}),
         } });
     waiting = undefined;
 }

@@ -1,5 +1,35 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Matplotlib charts (local, plan V16b)
+
+Run on `claude/matplotlib-plan` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm runner:assets`, `pnpm runner:build` | Pass; all 12 wheels verified against the manifest |
+| `node script/test-runner-input.mjs` (direct; `pnpm test:runner:input` passes a flag Node 26 rejects) | 12 checks pass, including the new chart check: 4 PNGs kept of 6, a plain message for the rest, no deprecation text, one loading window before output |
+| Both new lessons in the pinned Pyodide with the runner's chart setup (60 programs: examples, blocks, Labs, exercise, quiz code) | Same output as CPython, no stderr |
+| `pnpm content` | 22 modules, 83 lessons, 1440 quiz questions, 604 Lab tasks, 291 cheat sheet rows |
+| `validate-lessons` (both lessons), `validate-quiz`, `validate-labs`, `validate-cheatsheets` | Pass |
+| `pnpm test` on 15 files (runner frame, assets, isolation, output, lesson budget, search, shell, seo, lesson body, guide, content pipeline, quiz economy, theme tokens, ui rules) | Pass (357 tests) |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, `pnpm test:runner` in a browser, charts in a real browser, slow connection or low-end device.
+
+## 2026-12-15 Matplotlib spike (local, plan V16b)
+
+Run on `claude/matplotlib-plan` on Windows 11 with Node and the pinned Pyodide v314.0.5. Wheels were fetched into a scratch folder, not the repository.
+
+| Check | Result |
+| --- | --- |
+| 11 Matplotlib wheels from the pinned jsDelivr path, sha256 against `pyodide-lock.json` | All match; 10,306,363 bytes in total |
+| `loadPackage("matplotlib")` with `checkIntegrity: true` from local files | About 0.5 s |
+| First `import matplotlib.pyplot` (`Agg`) | About 1.9 s |
+| Bar chart 6 x 4 in at 100 dpi to PNG; then a line chart | 0.18 s and 7,776 bytes; 0.08 s and 17,018 bytes |
+| stderr during `savefig` | Two `MatplotlibDeprecationWarning` lines per chart, from inside the library |
+
+Not run: a browser, a slow connection, a low-end device, any runner or app code (none changed).
+
 ## 2026-12-15 R6 lesson links (local)
 
 Run on `claude/r6-pylabs-links` on Windows 11, before deploy.
