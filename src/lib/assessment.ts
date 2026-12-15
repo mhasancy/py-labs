@@ -121,7 +121,29 @@ export async function finalizeQuizAttempt(userId:number,input:unknown):Promise<A
       key: award.bonus ? xpKeys.attemptBonus(userId, issued.id) : xpKeys.attempt(userId, issued.id),
       earned: award.earned, cap: award.cap, at: stamp, guard: open,
     }));
+  // A lesson quiz draws part of a bigger bank, so a question can sit at a
+  // different position in each attempt. The finalize trigger (migration 0008)
+  // queues a miss under its position and also needs the question id to be
+  // unique per learner and lesson. Park the learner's other review cards at
+  // positions no attempt uses and drop the cards this attempt re-queues, so
+  // the trigger never collides and no waiting card is lost.
+  const missed = issued.scope === "lesson" ? scored.answers.filter((answer) => !answer.correct).map((answer) => answer.questionId) : [];
+  const reviewPrep: { sql: string; params: unknown[] }[] = issued.scope === "lesson" ? [
+    {
+      sql: `UPDATE review_items SET question_index = 1000000 + id
+        WHERE user_id = ? AND lesson_id = ? AND question_index < 1000000
+          AND (question_id IS NULL OR question_id NOT IN (SELECT value FROM json_each(?)))
+          AND ${open.sql}`,
+      params: [userId, issued.target_id, JSON.stringify(missed), ...open.params],
+    },
+    {
+      sql: `DELETE FROM review_items WHERE user_id = ? AND lesson_id = ?
+          AND question_id IN (SELECT value FROM json_each(?)) AND ${open.sql}`,
+      params: [userId, issued.target_id, JSON.stringify(missed), ...open.params],
+    },
+  ] : [];
   await rawBatch([
+    ...reviewPrep,
     ...awards,
     {
       sql: `INSERT INTO quiz_attempts(user_id,scope,target_id,score,total,seconds,answers,created_at,verified,issued_attempt_id,xp_earned,xp_in_ledger)
@@ -256,10 +278,10 @@ async function queueExamReviewCards(userId:number, answers:{questionId:string;co
   if (!seeds.length) return;
   const stamp = Date.now();
   await rawRun(`INSERT INTO review_items(user_id,lesson_id,question_index,question_id,curriculum_revision,box,due_at,lapses,reviews,last_result,created_at,updated_at,revision)
-    SELECT ?,json_extract(value,'$.lessonId'),CAST(json_extract(value,'$.questionIndex') AS INTEGER),json_extract(value,'$.questionId'),json_extract(value,'$.curriculumRevision'),0,?,0,0,0,?,?,0
+    SELECT ?,json_extract(value,'$.lessonId'),1000000000+CAST(json_extract(value,'$.questionIndex') AS INTEGER),json_extract(value,'$.questionId'),json_extract(value,'$.curriculumRevision'),0,?,0,0,0,?,?,0
     FROM json_each(?)
     WHERE 1
-    ON CONFLICT(user_id,lesson_id,question_index) DO UPDATE SET
+    ON CONFLICT(user_id,lesson_id,question_id) DO UPDATE SET
       question_id=excluded.question_id,curriculum_revision=excluded.curriculum_revision,
       box=0,due_at=excluded.due_at,updated_at=excluded.updated_at,revision=review_items.revision+1`,
     userId,stamp,stamp,stamp,JSON.stringify(seeds));
@@ -281,8 +303,8 @@ export async function queueFlashcardReview(userId:number, questionId:string):Pro
     if (questionIndex < 0) continue;
     const stamp = Date.now();
     await rawRun(`INSERT INTO review_items(user_id,lesson_id,question_index,question_id,curriculum_revision,box,due_at,lapses,reviews,last_result,created_at,updated_at,revision)
-      VALUES (?,?,?,?,?,0,?,0,0,0,?,?,0)
-      ON CONFLICT(user_id,lesson_id,question_index) DO UPDATE SET
+      VALUES (?,?,1000000000+?,?,?,0,?,0,0,0,?,?,0)
+      ON CONFLICT(user_id,lesson_id,question_id) DO UPDATE SET
         question_id=excluded.question_id,curriculum_revision=excluded.curriculum_revision,
         box=0,due_at=excluded.due_at,updated_at=excluded.updated_at,revision=review_items.revision+1`,
       userId,meta.id,questionIndex,questionId,meta.quizRevision,stamp,stamp,stamp);

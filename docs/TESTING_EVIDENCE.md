@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Quiz pools (local, plan V13)
+
+Run on `claude/quiz-pools` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass: 20 modules, 71 lessons, 1224 quiz questions |
+| `node script/validate-lessons.mjs`, `validate-quiz.mjs` | Pass on CPython: 71 lessons meet the budget; 796 quiz programs run |
+| `pnpm test` on `assessment-security`, `flashcard-grade-action`, `review-due-count`, `quiz-draw`, `guest-practice-quiz`, `guest-practice-runner`, `quiz-economy`, `lesson-budget`, `content-pipeline`, `guide-coverage`, `shell`, `flashcard-cards` | Pass |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, hosted checks.
+
 ## 2026-12-14 Phase E data structures and algorithms (local, plan V14)
 
 Run on `claude/dsa-module` (stacked on `claude/guest-quiz-practice`) on Windows 11, before deploy.

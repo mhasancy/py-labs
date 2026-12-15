@@ -5,6 +5,7 @@ import Database from "better-sqlite3";
 import { beforeAll, afterAll, describe, expect, it, vi } from "vite-plus/test";
 import { applyLocalMigrations } from "../script/migrations";
 import { MODULES, MODULE_EXAM_SIZE } from "../src/content";
+import { QUIZ_ATTEMPT_SIZE } from "../src/lib/quiz-draw";
 import { FULL_LESSONS as LESSONS } from "./helpers/lessons";
 import type { QuizQuestion } from "../src/content";
 import { correctResponse, selectionFor } from "./helpers/quiz";
@@ -48,18 +49,18 @@ describe("server-issued assessment integrity",()=>{
  it("computes scores from stored keys and treats unanswered questions as wrong",async()=>{
   const issued=await assessment.createQuizAttempt(3,"lesson",first.id);
   const result=await assessment.finalizeQuizAttempt(3,{attemptId:issued.attemptId,selections:selections(issued.attemptId).slice(0,2)});
-  expect(result.score).toBe(2);expect(result.total).toBe(first.quiz.length);expect(result.answers.filter(a=>a.chosen===-1)).toHaveLength(first.quiz.length-2);
+  expect(result.score).toBe(2);expect(result.total).toBe(Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE));expect(result.answers.filter(a=>a.chosen===-1)).toHaveLength(Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE)-2);
   // X2: 2 XP per correct answer of the best score; wrong answers cost nothing.
   expect(result.xpEarned).toBe(4);
  });
  it("finalizes once under concurrent replay and returns the original committed result",async()=>{
   const issued=await assessment.createQuizAttempt(4,"lesson",first.id);const input={attemptId:issued.attemptId,selections:selections(issued.attemptId)};
   const results=await Promise.all(Array.from({length:8},()=>assessment.finalizeQuizAttempt(4,input)));
-  expect(results.every(r=>r.score===first.quiz.length)).toBe(true);
-  expect(results.every(r=>r.xpEarned===first.quiz.length*2+6)).toBe(true);
-  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=4").get()).toEqual({xp:first.quiz.length*2+6});
+  expect(results.every(r=>r.score===Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE))).toBe(true);
+  expect(results.every(r=>r.xpEarned===Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE)*2+6)).toBe(true);
+  expect(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=4").get()).toEqual({xp:Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE)*2+6});
   expect(db.prepare("SELECT COUNT(*) AS c FROM quiz_attempts WHERE issued_attempt_id=?").get(issued.attemptId)).toEqual({c:1});
-  const replay=await assessment.finalizeQuizAttempt(4,{attemptId:issued.attemptId,selections:[]});expect(replay.score).toBe(first.quiz.length);
+  const replay=await assessment.finalizeQuizAttempt(4,{attemptId:issued.attemptId,selections:[]});expect(replay.score).toBe(Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE));
   expect(db.prepare("SELECT finalized_at FROM issued_assessment_attempts WHERE id=?").get(issued.attemptId)).toMatchObject({finalized_at:expect.any(Number)});
  });
  it("grades every question kind from the stored snapshot, stores each validated answer and reviews a missed one",async()=>{
@@ -94,7 +95,7 @@ describe("server-issued assessment integrity",()=>{
  });
 });
 describe("X2 assessment XP through the ledger",()=>{
- const T=first.quiz.length;
+ const T=Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE);
  const xpOf=(userId:number)=>(db.prepare("SELECT xp FROM user_learning_stats WHERE user_id=?").get(userId) as {xp:number}).xp;
  async function finish(userId:number,correctCount:number,targetId=first.id,scope:"lesson"|"module"="lesson"){
   const issued=await assessment.createQuizAttempt(userId,scope,targetId);
@@ -141,13 +142,13 @@ describe("X2 assessment XP through the ledger",()=>{
  it("keeps awards scoped to their target",async()=>{
   const targets=[first,LESSONS[1]];
   for(const lesson of targets){
-   const strong=Math.min(8,lesson.quiz.length);
+   const strong=Math.min(8,Math.min(lesson.quiz.length,QUIZ_ATTEMPT_SIZE));
    const partial=await finish(16,strong,lesson.id);
-   const perfect=await finish(16,lesson.quiz.length,lesson.id);
+   const perfect=await finish(16,Math.min(lesson.quiz.length,QUIZ_ATTEMPT_SIZE),lesson.id);
    expect(partial.xpEarned).toBe(2*strong);
-   expect(perfect.xpEarned).toBe(2*(lesson.quiz.length-strong)+6);
+   expect(perfect.xpEarned).toBe(2*(Math.min(lesson.quiz.length,QUIZ_ATTEMPT_SIZE)-strong)+6);
   }
-  expect(xpOf(16)).toBe(targets.reduce((sum,l)=>sum+2*l.quiz.length+6,0));
+  expect(xpOf(16)).toBe(targets.reduce((sum,l)=>sum+2*Math.min(l.quiz.length,QUIZ_ATTEMPT_SIZE)+6,0));
  });
  it("a module exam pays 40 for a pass and +20 for a perfect score, each once, and nothing below 80%",async()=>{
   const moduleId=MODULES[0].id;
@@ -214,7 +215,7 @@ describe("practice and review integrity",()=>{
  it("queues stable missed IDs atomically and rejects review replays and revision tampering",async()=>{
   const issued=await assessment.createQuizAttempt(7,"lesson",first.id);
   await assessment.finalizeQuizAttempt(7,{attemptId:issued.attemptId,selections:[]});
-  const cards=await assessment.dueAssessmentReviews(7);expect(cards).toHaveLength(first.quiz.length);
+  const cards=await assessment.dueAssessmentReviews(7);expect(cards).toHaveLength(Math.min(first.quiz.length,QUIZ_ATTEMPT_SIZE));
   const card=cards[0],q=first.quiz.find(q=>q.id===card.questionId)!;
   const input={id:card.id,questionId:card.questionId,...correctResponse(q),revision:card.revision,curriculumRevision:card.curriculumRevision};
   await expect(assessment.finalizeReview(8,input)).rejects.toThrow("no longer due");

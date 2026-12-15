@@ -362,7 +362,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open Quizzes, then pick a course, a module and a lesson, or press Quiz on a lesson.",
         "Answer the questions. There is no countdown; submit within one hour of starting.",
-        "See your score and the explanations. Retake any time to improve your best score.",
+        "See your score and the explanations. Retake any time to improve your best score. Each lesson has more questions than one quiz shows, so a retake brings a different mix.",
         "Without an ID, press Practise this quiz. You see your score and the explanations, but nothing is saved and no XP is earned.",
         "Or press Practise these questions as flashcards to try the same questions one card at a time.",
       ],

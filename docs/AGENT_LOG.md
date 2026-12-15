@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Larger quiz pools, 12 drawn from 18 (plan V13)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/quiz-pools` (stacked on `claude/dsa-module`).
+- **Goal:** Give every one of the 62 course-plan lessons a bank of 18 questions, and draw 12 of them for each lesson quiz attempt (owner answers R4 and Q1 to Q5).
+- **Task list:**
+  - [x] Draw helper `src/lib/quiz-draw.ts` and its tests
+  - [x] Wire the draw into issuing, guest practice and the question counts
+  - [x] Validator accepts 12 or a bank of 18
+  - [x] 372 new questions in four batches (Python in Depth, Practical Python, Foundations, Exam Skills)
+  - [x] Review cards survive a draw (see Risks)
+  - [x] Guide entry, what's new, `public/llms.txt` count
+- **Files changed:** `content/quizzes/*.json` (62 lessons), `src/lib/quiz-draw.ts`, `src/lib/assessment.ts`, `src/components/quiz-runner.tsx`, `src/app/actions/guest-practice-quiz.ts`, `script/validate-lessons.mjs`, guide entries, tests, API docs.
+- **Rationale:** Drawing exactly 12 keeps XP amounts unchanged. No migration: because a question can sit at a different position each attempt, `assessment.ts` parks a learner's other review cards at positions no attempt uses and drops the cards being re-queued before the 0008 finalize trigger runs. Exam and flashcard review cards now conflict on the question id and use positions from 1000000000.
+- **Risks:** Review-card positions no longer mean the bank position; nothing else reads them. Module and final exams keep their sizes but draw from larger pools.
+- **Rollback:** Revert the PR. Content falls back to 12-question banks only after reverting the content commits too.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 quiz pools.
+
 ## 2026-12-14: Quiz pools content plan (plan V13, step 1)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/dsa-module` (PR 136).
