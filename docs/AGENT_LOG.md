@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Data and databases module and the NumPy wheel (plan V16)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/data-module` (stacked on `claude/testing-module`, PR 139).
+- **Goal:** The owner approved F1 to F5. Serve NumPy from the runner and write the five lessons.
+- **Task list:**
+  - [x] Serve the pinned NumPy wheel and load it on `import numpy` (F3)
+  - [x] Lessons `sqlite-first-database`, `sqlite-questions`, `text-bar-chart`, `numpy-first-array`, `numpy-whole-array-math`
+  - [x] Cheat sheet, three module Labs, further reading, search titles, What's new, guide line, `llms.txt`, count-pinning tests
+  - [ ] Open the PR and read CI
+  - [ ] Owner: deploy the runner Worker (`pnpm runner:deploy`) before or with the app, or NumPy lessons fail in the browser
+- **Files changed:** `runner/pyodide-manifest.json`, `runner/src/worker.ts`, `runner/src/runtime.ts`, `runner/public/*.mjs` (built), `runner/licenses/NUMPY_LICENSE.txt`, `runner/THIRD_PARTY_NOTICES.md`, `script/test-runner-input.mjs`, `tests/runner-assets.test.ts`, `docs/IMPLEMENTATION_RUNNER.md`; `content/m23.json` (new), `content/m23.json` renamed `content/m24.json` (projects), five lesson and quiz files, `content/course-plan.json`, `content/cheatsheets.json`, `content/coding-practice.json`, `content/related-references.json`, generated `src/content/*`, `src/lib/lesson-seo.ts`, `src/lib/guide/whats-new.ts`, `src/lib/guide/entries.ts` (Playground line), `public/llms.txt`, tests that pin counts.
+- **Rationale:** The wheel already listed in the pinned lock is served by exact name from the runner origin and checked against the lock's SHA-256, so no new egress or CSP change is needed. Loading is triggered only by an `import numpy` line, never by a name from learner code. In the runner, NumPy's default integer is `int32` (CPython: `int64`), so lessons never print an integer dtype and use `dtype.kind` instead.
+- **Risks:** First NumPy run downloads 2.9 MB and counts against the 5 second watchdog; on a slow connection the first run may time out. Browser memory use is unmeasured. The app and runner must deploy together.
+- **Rollback:** Revert the PR. Redeploying the old runner removes the wheel route; lessons that import NumPy then fail with the load message.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 data and databases.
+
 ## 2026-12-15: Data and databases content plan (plan V16, step 1)
 
 - **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/data-module` (cut from `claude/testing-module`).

@@ -338,6 +338,13 @@
       "builtin-isinstance",
       "builtin-len",
       "builtin-round"
+    ],
+    "data-databases": [
+      "string-ljust",
+      "builtin-sum",
+      "builtin-max",
+      "builtin-sorted",
+      "builtin-zip"
     ]
   }
 }
