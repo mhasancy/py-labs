@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Lighthouse Home variance (CI browser-checks reports)
+
+Read from the `browser-checks` artifacts of eleven pull request runs on 2026-12-15 (runs 49463726089 to 49526761895). Home's code barely changed between them.
+
+| Page | Performance | Total Blocking Time | LCP |
+| --- | --- | --- | --- |
+| Home `/` | 0.85 to 0.98 | 97 to 589 ms | 1.21 s, once 3.37 s |
+| Lesson `/courses/python-foundations/basics/first-program` | 0.94 to 1.00 | 32 to 265 ms | 1.36 to 1.37 s |
+
+In the 0.85 run, Home's long tasks were in the shared framework chunk (hydration, 686 ms of script) and the document (Style and Layout 831 ms). The 0.88 budget misses come from run-to-run Total Blocking Time noise on top of that cost. The test now judges each page on the median of three runs (`computeMedianRun`); the budget is unchanged. Not yet measured: a CI run of the changed spec (it runs on the PR's `browser-checks` job).
+
 ## 2026-12-15 Live chart check after the loading fix (PR 146)
 
 | Check | Result |
