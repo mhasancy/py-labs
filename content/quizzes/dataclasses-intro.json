@@ -1,0 +1,265 @@
+{
+  "lessonId": "dataclasses-intro",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does the @dataclass decorator write for you?",
+      "options": [
+        "Methods such as __init__, __repr__ and __eq__",
+        "A database table",
+        "A test file",
+        "A copy of the class"
+      ],
+      "answer": 0,
+      "explain": "The decorator builds the boilerplate methods from the fields you list.",
+      "id": "dataclasses-intro-q1"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line is a dataclass field?",
+      "options": [
+        "title = str",
+        "title: str",
+        "title str",
+        "def title(str)"
+      ],
+      "answer": 1,
+      "explain": "A field is a name, a colon and a type.",
+      "id": "dataclasses-intro-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: two dataclass objects with equal fields compare equal with ==.",
+      "answer": true,
+      "explain": "The generated __eq__ compares the fields one by one.",
+      "id": "dataclasses-intro-q3"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why can't a dataclass use [] as a field's default?",
+      "options": [
+        "Lists cannot be stored in classes",
+        "[] is slower than list()",
+        "One list would be shared by every object",
+        "Python only allows numbers as defaults"
+      ],
+      "answer": 2,
+      "explain": "A shared list would let one object change another, so Python refuses and asks for default_factory.",
+      "id": "dataclasses-intro-q4"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line gives a field a fresh empty list for each object?",
+      "options": [
+        "songs: list = list",
+        "songs: list = []",
+        "songs: list = field([])",
+        "songs: list = field(default_factory=list)"
+      ],
+      "answer": 3,
+      "explain": "default_factory is called to build a new list for every object.",
+      "id": "dataclasses-intro-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: the type hints in a dataclass are enforced and a wrong type raises an error.",
+      "answer": false,
+      "explain": "Type hints are for readers and tools. Python does not check them at runtime.",
+      "id": "dataclasses-intro-q6"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does frozen=True do?",
+      "options": [
+        "It stops fields being reassigned",
+        "It makes the object load faster",
+        "It deletes the object",
+        "It stops the class being printed"
+      ],
+      "answer": 0,
+      "explain": "A frozen dataclass raises an error if you assign to a field.",
+      "id": "dataclasses-intro-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from dataclasses import dataclass\n\n@dataclass\nclass P:\n    x: int\n    y: int\n\nprint(P(1, 2))</pre>",
+      "options": [
+        "P(x=1, y=2)",
+        "P(1, 2)",
+        "(1, 2)",
+        "P(x=1)"
+      ],
+      "answer": 0,
+      "explain": "The generated repr shows the class name and each field name with its value.",
+      "id": "dataclasses-intro-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from dataclasses import dataclass\n\n@dataclass\nclass P:\n    x: int\n    y: int\n\nprint(P(1, 2) == P(1, 2))</pre>",
+      "options": [
+        "False",
+        "None",
+        "True",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Equality compares the fields, which are the same.",
+      "id": "dataclasses-intro-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from dataclasses import dataclass\n\n@dataclass\nclass B:\n    t: str\n    n: int = 3\n\nprint(B(\"a\").n)</pre>",
+      "options": [
+        "0",
+        "3",
+        "a",
+        "None"
+      ],
+      "answer": 1,
+      "explain": "n was not given, so it takes its default of 3.",
+      "id": "dataclasses-intro-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This dataclass fails when the class is defined. Which line is the bug?<pre>from dataclasses import dataclass\n\n@dataclass\nclass Bag:\n    items: list = []\n\nprint(Bag())</pre>",
+      "options": [
+        "from dataclasses import dataclass",
+        "@dataclass",
+        "print(Bag())",
+        "items: list = []"
+      ],
+      "answer": 3,
+      "explain": "A mutable default is refused. Use field(default_factory=list).",
+      "id": "dataclasses-intro-q11"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This prints Point() with no fields. Which line is the bug?<pre>from dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x = 0\n    y = 0\n\nprint(Point())</pre>",
+      "options": [
+        "from dataclasses import dataclass",
+        "x = 0",
+        "@dataclass",
+        "print(Point())"
+      ],
+      "answer": 1,
+      "explain": "Without a colon and a type, x is a class attribute and not a field.",
+      "id": "dataclasses-intro-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the dataclass has a field called score that is a whole number.",
+      "code": "from dataclasses import dataclass\n\n@dataclass\nclass S:\n    score: ____\n\nprint(S(5))",
+      "answer": [
+        "int"
+      ],
+      "explain": "The field's type goes after the colon.",
+      "output": "S(score=5)",
+      "id": "dataclasses-intro-q13"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the decorator that creates a dataclass.",
+      "code": "from dataclasses import dataclass\n\n____\nclass S:\n    v: int\n\nprint(S(1))",
+      "answer": [
+        "@dataclass"
+      ],
+      "explain": "The decorator sits on the line above the class.",
+      "output": "S(v=1)",
+      "id": "dataclasses-intro-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which are good reasons to use a dataclass? Choose all that apply.",
+      "options": [
+        "The class mostly holds a few fields",
+        "You want a readable print for free",
+        "You want == to compare the fields",
+        "The keys are not known until the program runs",
+        "You want less repeated __init__ code"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "A dictionary is better when the keys are data that is not known in advance.",
+      "id": "dataclasses-intro-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about frozen dataclasses are true? Choose all that apply.",
+      "options": [
+        "Assigning to a field raises an error",
+        "They can be used as dictionary keys",
+        "A list stored inside cannot be changed",
+        "dataclasses.replace makes a changed copy",
+        "They have no repr"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "frozen only blocks reassigning fields. A list inside can still be changed with append.",
+      "id": "dataclasses-intro-q16"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "hard",
+      "q": "Put the lines in order to define a frozen dataclass, make a copy with a changed field, and print the copy.",
+      "lines": [
+        "from dataclasses import dataclass, replace",
+        "@dataclass(frozen=True)",
+        "class P:",
+        "    x: int",
+        "a = P(1)",
+        "print(replace(a, x=5))"
+      ],
+      "explain": "The import first, then the decorator and class, then an object, then the copy printed.",
+      "output": "P(x=5)",
+      "id": "dataclasses-intro-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from dataclasses import dataclass\n@dataclass\nclass A:\n    n: int\nprint(A(2).n)",
+          "output": "2"
+        },
+        {
+          "code": "from dataclasses import dataclass\n@dataclass\nclass A:\n    n: int\nprint(A(2) == A(3))",
+          "output": "False"
+        },
+        {
+          "code": "from dataclasses import dataclass\n@dataclass\nclass A:\n    n: int\nprint(A(2))",
+          "output": "A(n=2)"
+        },
+        {
+          "code": "from dataclasses import dataclass, field\n@dataclass\nclass A:\n    n: list = field(default_factory=list)\nprint(A().n)",
+          "output": "[]"
+        }
+      ],
+      "explain": "Reading a field gives its value. Different fields are not equal. The repr shows the field name. A fresh list is empty.",
+      "id": "dataclasses-intro-q18"
+    }
+  ]
+}
