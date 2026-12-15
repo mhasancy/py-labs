@@ -267,7 +267,7 @@ export function QuizRunner({
           <QuizReview questions={result.questions} answers={result.answers} />
         </section>
       ) : question ? (
-        <section ref={quizTop} className="w-full scroll-mt-20 space-y-3" data-testid="quiz" aria-busy={busy}>
+        <section ref={quizTop} className="w-full scroll-mt-20 space-y-3" data-testid="quiz" data-question-id={question.id} aria-busy={busy}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-block gap-y-1">
             <h1 className="text-item">{title}</h1>
             <p className="flex flex-wrap gap-x-4 text-base tabular-nums text-muted-foreground">
