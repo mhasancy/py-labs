@@ -1,0 +1,13 @@
+{
+  "module": {
+    "id": "practical-projects",
+    "course": "practical-python-v1",
+    "title": "Practical Projects",
+    "blurb": "Build three programs that read data, handle bad input and keep state in classes."
+  },
+  "lessons": [
+    "project-word-stats",
+    "project-expense-tracker",
+    "project-bank-account"
+  ]
+}

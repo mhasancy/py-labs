@@ -84,7 +84,8 @@
         "unittest-basics",
         "doctest-examples",
         "dataclasses-intro",
-        "enum-choices"
+        "enum-choices",
+        "sqlite-first-database"
       ],
       "projects": [
         "project-word-stats",
