@@ -78,4 +78,4 @@ Each step lands with its tests in the same commit.
 - [x] Spike: fetch and hash-check the wheels, load, chart, measure (above)
 - [x] Owner answers G1 to G6 (approved as proposed)
 - [x] Steps after approval, in order
-- [ ] PR review, merge, then the owner deploys the runner Worker before the app
+- [x] PR review, merge, then the owner deploys the runner Worker before the app (PRs 144, 145 and 146 merged; runner and app deployed; live chart check in `docs/TESTING_EVIDENCE.md`)
