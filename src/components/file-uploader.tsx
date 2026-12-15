@@ -13,6 +13,7 @@ import {
   Plus,
   UploadCloud,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
