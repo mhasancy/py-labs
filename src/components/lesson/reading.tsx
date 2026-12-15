@@ -83,7 +83,7 @@ export function ConceptSection({ html, folded = false, glossary = [] }: { html: 
   const body = glossary.length ? <GlossaryTerms terms={glossary}>{segments}</GlossaryTerms> : segments;
   if (!folded) {
     return (
-      <LessonSection id="foundations" title="Concept">
+      <LessonSection id="foundations" title="Concept" eager>
         {body}
       </LessonSection>
     );
@@ -215,7 +215,7 @@ export function PitfallsSection({ pitfalls }: { pitfalls: EnrichedPitfall[] }) {
                     {pitfall.how_to_fix?.trim() ? (
                       <div className="space-y-2">
                         <BlockLabel tone="success">Write this instead</BlockLabel>
-                        <PythonCode code={pitfall.how_to_fix} />
+                        <PythonCode code={pitfall.how_to_fix} label="Fixed code" />
                       </div>
                     ) : null}
                     {pitfall.why_it_happens ? (

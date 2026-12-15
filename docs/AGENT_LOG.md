@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: UI audit fixes: toast stack, lesson load shift, code block labels, audit paths, chart colours
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/ui-audit-fixes` from `main`.
+- **Goal:** The owner ran the taste skill audit and asked to check the toast design, fix it if it was off, then fix the four audit findings: the layout shift on lessons without activities, unlabeled static code blocks (axe scrollable-region-focusable), the stale editor paths in the UI audit script, and Matplotlib charts that ignore the theme.
+- **Task list:**
+  - [x] Check the toast stack in both themes (found: invisible badge link and icon tile on the lime card, low-contrast dismiss, two widths, two radii, two surfaces, `font-note` used as a label)
+  - [x] One card style for XP, badge and level-up toasts (`src/components/xp-toast.tsx`)
+  - [x] `eager` LessonSection for the open Concept section (`src/components/lesson/section.tsx`, `reading.tsx`)
+  - [x] `PythonCode` `label` required; labels at the five call sites
+  - [x] Section-first editor paths in `script/ui-audit.mjs`
+  - [x] Optional `chartColors` in the runner protocol, set from design tokens by the bridge and applied by the runtime
+  - [x] Scoped tests, typecheck, lint, live chart check, UI audit on the changed pages
+- **Files changed:** `src/components/xp-toast.tsx`, `src/components/lesson/section.tsx`, `src/components/lesson/reading.tsx`, `src/components/python-code.tsx`, `src/components/lesson/activities/play.tsx`, `src/components/lesson/cheat-sheet-dialog.tsx`, `src/app/p/[id]/page.tsx`, `script/ui-audit.mjs`, `runner/src/protocol.ts`, `runner/src/runtime.ts`, `runner/public/{protocol,runtime}.mjs` (rebuilt), `src/lib/python-worker-bridge.ts`, `src/lib/guide/entries.ts` (Playground: charts follow the theme), `docs/IMPLEMENTATION_RUNNER.md`, tests (`badge-moment`, `python-code`, `python-isolation`), this log.
+- **Rationale:** Toasts are messages, so `rounded-md` on the opaque popover surface with `shadow-card` (DESIGN_SYSTEM Radius and Shadow); a shared 40px icon column lines the titles up, and the lime fill went because the badge card's link, tile and dismiss used colours meant for a neutral card. The Concept section shifted because React streams a large finished Suspense boundary after the shell and swaps it in; dropping only that section's boundary keeps the per-section slicing everywhere else. `label` is required rather than added at one site, so TypeScript catches the next unlabeled block; every block becomes a named, focusable region (ruling: a non-scrolling block is now one extra tab stop, accepted over an axe failure on any phone-width overflow). Chart colours come from the tokens at Run time instead of a palette in the runner, so colour values stay only in `globals.css`; the field is optional, so the app and runner deploy in either order. Rejected: a CSS invert filter on dark charts (wrong colours), and a theme flag with a hex palette in the runner (a second colour source).
+- **Risks:** A learner's chart now has a dark ground in the dark theme; a downloaded screenshot looks different from Matplotlib's documentation. If a token ever stops being hex the bridge sends no colours and charts fall back to Matplotlib's defaults. The Concept section now hydrates with the shell, so that slice of hydration is one longer task.
+- **Rollback:** Revert the commit. For charts alone, redeploying the previous runner is enough; the app's extra field is then ignored.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-15 UI audit fixes](TESTING_EVIDENCE.md#2026-12-15-ui-audit-fixes-toast-stack-lesson-shift-code-labels-chart-colours).
+
 ## 2026-12-15: Judge Lighthouse on the median of three runs, and close the visibility plan
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/lighthouse-home` from `main`.
