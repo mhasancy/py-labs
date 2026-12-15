@@ -177,6 +177,86 @@
       "explain": "floor rounds down to -3, trunc drops the fraction to -2, the mean of 1 and 2 is 1.5, and a file run directly has the name __main__.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does import math do?",
+      "options": [
+        "Copies every math function into your file as plain names",
+        "Loads the math module so you can write math.something",
+        "Installs math from the internet",
+        "Makes your file named math"
+      ],
+      "answer": 1,
+      "explain": "The module's names stay behind the prefix math.",
+      "id": "modules-packages-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: code under if __name__ == '__main__': runs when another file imports this one.",
+      "answer": false,
+      "explain": "That block runs only when the file is run directly.",
+      "id": "modules-packages-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from math import floor, ceil\nprint(floor(2.7) + ceil(2.1))</pre>",
+      "options": [
+        "4",
+        "6",
+        "2.7",
+        "5"
+      ],
+      "answer": 3,
+      "explain": "floor(2.7) is 2 and ceil(2.1) is 3, so the sum is 5.",
+      "id": "modules-packages-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 4.0 but fails with NameError: name 'math' is not defined. Which line is the bug?<pre>import math as m\nn = 16\nprint(math.sqrt(n))</pre>",
+      "options": [
+        "print(math.sqrt(n))",
+        "import math as m",
+        "n = 16",
+        "None of them"
+      ],
+      "answer": 0,
+      "explain": "After import math as m, the module is called m. Write m.sqrt(n).",
+      "id": "modules-packages-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 4.0.",
+      "code": "import math\nprint(math.____(16))",
+      "answer": [
+        "sqrt"
+      ],
+      "explain": "sqrt gives the square root, as a float.",
+      "output": "4.0",
+      "id": "modules-packages-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which imports let you write the name floor with no prefix? Choose all that apply.",
+      "options": [
+        "from math import floor",
+        "from math import *",
+        "import math",
+        "import math as m",
+        "from math import floor as f"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "The other forms keep a prefix, or rename the function to f.",
+      "id": "modules-packages-q18"
     }
   ]
 }

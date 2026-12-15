@@ -23,6 +23,118 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Larger quiz pools, 12 drawn from 18 (plan V13)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/quiz-pools` (stacked on `claude/dsa-module`).
+- **Goal:** Give every one of the 62 course-plan lessons a bank of 18 questions, and draw 12 of them for each lesson quiz attempt (owner answers R4 and Q1 to Q5).
+- **Task list:**
+  - [x] Draw helper `src/lib/quiz-draw.ts` and its tests
+  - [x] Wire the draw into issuing, guest practice and the question counts
+  - [x] Validator accepts 12 or a bank of 18
+  - [x] 372 new questions in four batches (Python in Depth, Practical Python, Foundations, Exam Skills)
+  - [x] Review cards survive a draw (see Risks)
+  - [x] Guide entry, what's new, `public/llms.txt` count
+- **Files changed:** `content/quizzes/*.json` (62 lessons), `src/lib/quiz-draw.ts`, `src/lib/assessment.ts`, `src/components/quiz-runner.tsx`, `src/app/actions/guest-practice-quiz.ts`, `script/validate-lessons.mjs`, guide entries, tests, API docs.
+- **Rationale:** Drawing exactly 12 keeps XP amounts unchanged. No migration: because a question can sit at a different position each attempt, `assessment.ts` parks a learner's other review cards at positions no attempt uses and drops the cards being re-queued before the 0008 finalize trigger runs. Exam and flashcard review cards now conflict on the question id and use positions from 1000000000.
+- **Risks:** Review-card positions no longer mean the bank position; nothing else reads them. Module and final exams keep their sizes but draw from larger pools.
+- **Rollback:** Revert the PR. Content falls back to 12-question banks only after reverting the content commits too.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 quiz pools.
+
+## 2026-12-14: Quiz pools content plan (plan V13, step 1)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/dsa-module` (PR 136).
+- **Goal:** Write the content plan for 18-question pools with 12 drawn per attempt (owner answer R4) and wait for the owner's approval before any question is written.
+- **Task list:**
+  - [x] Content plan `2026-12-14-quiz-pools-content-plan.md`
+  - [ ] Owner approval of Q1 to Q5
+  - [ ] Write the questions in four batches (own branch, after approval)
+  - [ ] Plan and build the draw (step 2 of V13, own plan file)
+- **Files changed:** the new plan file only; no code, no content.
+- **Rationale:** The issuing code already stores drawn ids on the attempt and marks only those, so the draw needs no migration. The plan keeps XP amounts unchanged by drawing exactly 12.
+- **Risks:** None to the product; a plan only.
+- **Rollback:** Delete the file.
+- **Evidence:** Documents only, no tests run.
+
+## 2026-12-14: Phase E data structures and algorithms lessons (plan V14)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/dsa-module` (stacked on `claude/guest-quiz-practice`, PR 135).
+- **Goal:** Write the approved Data structures and algorithms module (owner approved D1 to D4): six lessons with a quiz of 12 and a Lab of 8 each, a cheat sheet, module Labs and further reading.
+- **Task list:**
+  - [x] Lessons `big-o-plain-words`, `binary-search`, `insertion-sort`, `merge-sort`, `stacks`, `queues`
+  - [x] Module `data-structures-algorithms` in `content/m20.json` (`inCertificate: false`), course plan entries
+  - [x] Cheat sheet, three module Labs, further reading ids
+  - [x] `content/m18.json` renamed to `m21.json` so the new module sorts before the projects module
+  - [ ] V15, V16, V13 and the R6 link task: each starts with a content plan for owner approval
+- **Files changed:** `content/m20.json`, `content/m21.json` (renamed from `m18.json`), `content/course-plan.json`, `content/lessons/*` and `content/quizzes/*` for the six lessons, `content/cheatsheets.json`, `content/coding-practice.json`, `content/related-references.json`, regenerated `src/content/*`, `public/llms.txt` counts, What's new, and three tests that pin counts (`shell`, `lesson-budget`).
+- **Rationale:** Every code answer, expected output and trace row was produced by running real Python, and the validators were run on CPython after each lesson. Big-O is taught by counting steps, never by a clock. The module stays out of the final exam pool for a season, as approved. The `shell` test also needed the Projects menu item from V10, which that phase had missed.
+- **Risks:** Lesson wording has not had an owner read-through. Nothing was checked in a browser. The new module changes Python in Depth from 6 to 7 modules and the lesson count from 15 to 21.
+- **Rollback:** Revert the branch commits; the module is data only.
+- **Evidence:** TESTING_EVIDENCE.md, "2026-12-14 Phase E data structures and algorithms".
+
+## 2026-12-14: Data structures and algorithms content plan (plan V14, step 1)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/guest-quiz-practice` (PR 135).
+- **Goal:** Write the content plan for the first new module (owner answer R7) and wait for the owner's approval before any lesson content.
+- **Task list:**
+  - [x] Content plan `2026-12-14-data-structures-algorithms-module-content-plan.md`
+  - [ ] Owner approval of D1 to D4
+  - [ ] Write the six lessons (own branch, after approval)
+- **Files changed:** the new plan file only; no code, no content.
+- **Rationale:** Same shape as the Exam skills plan. Proposals: Python in Depth after m17, kept out of the final exam for a season, Big-O in plain words with step counts (no clocks), six lessons.
+- **Risks:** None to the product; a plan only.
+- **Rollback:** Delete the file.
+- **Evidence:** Documents only, no tests run.
+
+## 2026-12-14: Phase D guest quiz practice (plan V12)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/guest-quiz-practice` (stacked on `claude/owner-surfaces`, PR 134).
+- **Goal:** Let a visitor without an ID practise a lesson quiz, marked on the server and never saved (owner answer R3, lesson quizzes only). V13 waits for R4 (after V14 ships).
+- **Task list:**
+  - [x] V12 failing test, action `markGuestPractice`, QuizRunner guest mode, guide entry, What's new, `test:security` list
+  - [x] Fix found on the way: the Projects More link reused the `courses` icon (V10 defect, see rulings)
+  - [ ] V13 quiz pools: deferred, content plan comes after V14 per R4
+- **Files changed:** `src/app/actions/guest-practice-quiz.ts`, `src/components/quiz-runner.tsx`, `tests/guest-practice-quiz.test.ts`, `tests/guest-practice-runner.test.tsx`, small mock additions in four existing QuizRunner tests, `tests/feedback-fixes.test.ts`, `package.json` (`test:security`), `docs/API_REFERENCE.md`, guide entry `lesson-quizzes`, What's new.
+- **Rationale:** The lesson quiz page already hands guests the public questions, so it needed no change. The browser builds its practice attempt locally (no server call to start), and one action marks it with `scoreSelections`, the marker finalization uses. Rulings: the action returns the keyed questions and graded answers after marking (beyond the plan's `perQuestion`) so the existing `QuizReview` is reused; `feedback-fixes.test.ts` sniffed the old `if (!signedIn) {` guard, so it now checks the new lesson-and-practice-only guard; exams stay a sign-in card.
+- **Risks:** A visitor can fetch the answers of any lesson quiz by marking it (an empty submission returns every key). That is the owner's R3 decision and is limited per connection (1,200 an hour). Nothing was checked in a browser.
+- **Rollback:** Revert the Phase D PR; no migration.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Phase D guest quiz practice](TESTING_EVIDENCE.md).
+
+## 2026-12-14: Phase C owner surfaces (plan V9 to V11)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/owner-surfaces` (stacked on `claude/findability`, PR 133).
+- **Goal:** Execute Phase C after owner answers R1 (Home text), R2 (Projects in More) and R5 (announce each batch), recorded 2026-12-14 in the plan.
+- **Task list:**
+  - [x] V9 Home names teachers, AI hints and flashcards
+  - [x] V10 Projects in the More menu
+  - [ ] V11 Announce each batch: owner action, not done by an agent
+  - [x] Phase C close: typecheck, lint, PR
+- **Files changed:** V9 `src/app/page.tsx`, `src/components/signup-benefits.tsx`, `tests/home-showcase.test.tsx`; V10 `src/components/shell/nav-items.ts`, `tests/more-nav.test.ts`; guide entries and What's new.
+- **Rationale:** Text-only Home change, no restyle. Rulings: the 12-item list lives in `signup-benefits.tsx` (not `page.tsx` as the plan said), so that file changed; the "I teach a class" link uses the same underline style as the other link on Home's dark hero instead of `text-link`, so it keeps contrast on that ground; the V10 test was written together with the one-line change, so it was not seen failing first. The branch is stacked on Phase B because both edit the guide entries and What's new.
+- **Risks:** The Home and header text changed without a browser check. The Home ID list grows to 12 items.
+- **Rollback:** Revert the Phase C PR; no migration.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Phase C owner surfaces](TESTING_EVIDENCE.md).
+
+## 2026-12-14: Phase B findability (plan V1 to V8)
+
+- **Agent:** Claude Code (Claude Sonnet 5.5), branch `claude/findability`.
+- **Goal:** Execute Phase B of `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md` so each feature can be found by the people it is for.
+- **Task list:**
+  - [x] V0 closed: PR 132 merged, deployed, live `data-dgst` count 0.
+  - [x] V1 search finds parts of PyLabs
+  - [x] V2 "How this works" links
+  - [x] V3 plain-words guide and "What's new"
+  - [x] V4 guest explainers on Review and Files
+  - [x] V6 flashcard defaults and card kinds (before V5)
+  - [x] V5 flashcards linked where learning happens
+  - [x] V7 dashboard challenge card and first-week checklist
+  - [x] V8 page copy
+  - [x] Phase B close: typecheck, lint, PR
+- **Files changed:** V1 `src/lib/guide/feature-search.ts`, `src/app/search/page.tsx`; V2 `src/components/guide-link.tsx` and 14 feature pages; V3 `src/components/guide-client.tsx`, `src/lib/guide/whats-new.ts`, `src/app/guide/page.tsx`; V4 `src/app/review/page.tsx`, `src/app/files/page.tsx`; V6 `src/lib/flashcard-cards.ts`, `src/components/flashcard-deck.tsx`, `src/app/flashcards/page.tsx`; V5 `src/lib/course-url.ts`, `src/components/lesson-outro.tsx`, `src/components/quiz-runner.tsx`, the module, lesson and lesson-quiz pages; V7 `src/lib/first-week.ts`, `src/db/queries/files.ts`, `src/db/queries/classes.ts`, `src/app/dashboard/page.tsx`; V8 playground, Lab hub and courses copy; guide entries throughout; new tests under `tests/`; one commit per task.
+- **Rationale:** Follows the plan. V7 ruling: `userHasAnyFile` and `userInAnyClass` use `rawGet` (primary), not `rawReadGet` as the plan said, because `tests/db/queries/architecture.test.ts` keeps the files and classes domains on primary helpers; the reads still run only inside a learner's first 14 days. V7: the daily challenge now has its own section for every learner including a new one (it was inside the warm-up card, hidden for new learners); the two checklist reads use `rawReadGet`, run only inside 14 days, and the checklist reads `reviews.total` the dashboard already loads. V5: `flashcardModuleIds` is memoised per isolate (content is fixed per deploy) so lesson pages do not reload every module for each render; the guest quiz link sits in the sign-in card in `QuizRunner` and reads as plain underlined text so it stays readable on the inverse ground. V6: the flashcards page also drops a deck with zero cards after filtering and reads its card count from the built decks; the page description no longer states a count (it was a static `STATS.questions`). V4 ruling: a guest with a stale session cookie still redirects to sign-in with the session-expired reason (existing behaviour and smoke test); only a true guest sees the new view. Two page-smoke assertions changed from "redirects a guest" to "shows the guest view". V3: rewrote the guide overview titles, the seven jargon headings and the paragraphs that claimed things the code no longer does (auto-save in the playground description, Cloudflare R2, optimistic version checking); storage size now comes from `limits.storageMb`. Wide paragraph-by-paragraph rewrite of sections the code backs and that had no jargon was left as is. V2 ruling: the quizzes link lives in `quiz-hub.tsx` (the route file is a 13-line shell around it), and the dashboard, flashcards and playground (no `PageHero`) carry it under the heading or the about text. V1 ruling: a title match replaces the "what" match in the score (plan said add both), so "share" finds "Share a program with a link" before "Share with a class", as the plan's own test requires. The V1 test uses literal limits because `src/lib/guide/limits.ts` imports `server-only`.
+- **Risks:** Feature hits show for any query that matches a guide title or sentence, so some searches gain a short extra list above lessons.
+- **Rollback:** Revert the phase's PR; no migration or data change.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-14 Phase B findability](TESTING_EVIDENCE.md).
+
 ## 2026-12-14: Editor indent trapped by a string with mismatched quotes
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/fix-guest-playground-prerender` (same deploy as V0).

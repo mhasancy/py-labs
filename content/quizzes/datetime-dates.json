@@ -175,6 +175,87 @@
       "explain": "February has 28 days in 2023 and 29 in 2024, 36 hours is one whole day plus 12 hours, and %I %p shows a 12-hour clock with AM or PM.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does date(2024, 3, 9) + timedelta(days=1) give?",
+      "options": [
+        "A number of days",
+        "A string",
+        "A new date one day later",
+        "An error, because dates cannot be added to"
+      ],
+      "answer": 2,
+      "explain": "Adding a timedelta moves a date forward.",
+      "id": "datetime-dates-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: weekday() returns 0 for Monday.",
+      "answer": true,
+      "explain": "Monday is 0 and Sunday is 6.",
+      "id": "datetime-dates-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from datetime import date\nprint((date(2024, 3, 1) - date(2024, 2, 1)).days)</pre>",
+      "options": [
+        "28",
+        "30",
+        "1",
+        "29"
+      ],
+      "answer": 3,
+      "explain": "2024 is a leap year, so February has 29 days.",
+      "id": "datetime-dates-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with ValueError: month must be in 1..12. Which line is the bug?<pre>from datetime import date\nyear = 2024\nd = date(year, 15, 3)\nprint(d)</pre>",
+      "options": [
+        "from datetime import date",
+        "d = date(year, 15, 3)",
+        "year = 2024",
+        "print(d)"
+      ],
+      "answer": 1,
+      "explain": "The arguments go year, month, day, so 15 is not a month.",
+      "id": "datetime-dates-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 15/05/2024.",
+      "code": "from datetime import date\nd = date(2024, 5, 15)\nprint(d.____(\"%d/%m/%Y\"))",
+      "answer": [
+        "strftime"
+      ],
+      "explain": "strftime turns a date into text using a format.",
+      "output": "15/05/2024",
+      "id": "datetime-dates-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about strftime and strptime are true? Choose all that apply.",
+      "options": [
+        "strftime turns a date into text",
+        "strptime parses text into a date",
+        "The strptime format must match the text exactly",
+        "strftime parses text",
+        "strptime ignores the format you give it"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "f is for format, and p is for parse.",
+      "id": "datetime-dates-q18"
     }
   ]
 }

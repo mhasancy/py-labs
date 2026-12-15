@@ -179,6 +179,87 @@
       "explain": "\"0\" is digits but below 1, so range. \"-1\" fails isdigit, so type. \"9\" passes every check.",
       "id": "validation-checks-q12",
       "answer": 0
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which check makes sure a mark is between 0 and 100?",
+      "options": [
+        "A range check",
+        "A presence check",
+        "A format check",
+        "A length check"
+      ],
+      "answer": 0,
+      "explain": "A range check compares a value with its lowest and highest allowed values.",
+      "id": "validation-checks-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: text.strip() == \"\" catches a name made only of spaces.",
+      "answer": true,
+      "explain": "strip removes the spaces, leaving empty text.",
+      "id": "validation-checks-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>code = \"AB12\"\nprint(len(code) == 4 and code[:2].isalpha() and code[2:].isdigit())</pre>",
+      "options": [
+        "False",
+        "AB",
+        "4",
+        "True"
+      ],
+      "answer": 3,
+      "explain": "The code is 4 long, has two letters and then two digits.",
+      "id": "validation-checks-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with ValueError. Which line is the bug?<pre>age = \"abc\"\nlimit = 11\nif int(age) >= limit:\n    print(\"ok\")</pre>",
+      "options": [
+        "age = \"abc\"",
+        "limit = 11",
+        "if int(age) >= limit:",
+        "print(\"ok\")"
+      ],
+      "answer": 2,
+      "explain": "Check age.isdigit() first, so int never crashes.",
+      "id": "validation-checks-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program checks the text is 3 to 10 characters long and prints True.",
+      "code": "text = \"hello\"\nprint(3 <= ____(text) <= 10)",
+      "answer": [
+        "len"
+      ],
+      "explain": "len gives the number of characters.",
+      "output": "True",
+      "id": "validation-checks-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which values pass a range check of 1 to 10, both ends included? Choose all that apply.",
+      "options": [
+        "1",
+        "10",
+        "5",
+        "0",
+        "11"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Both limits are allowed values.",
+      "id": "validation-checks-q18"
     }
   ]
 }

@@ -174,6 +174,86 @@
       "explain": "A string skips the sequence pattern; extra keys are ignored; the guard fails so the second case runs; a bare name captures 7.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does the | symbol do in case 401 | 403:?",
+      "options": [
+        "Matches if either value fits",
+        "Joins the two numbers into 401403",
+        "Matches only when both are true",
+        "Compares the two numbers"
+      ],
+      "answer": 0,
+      "explain": "| separates alternatives in a pattern.",
+      "id": "pattern-matching-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: in a case, a bare name such as colour is compared with an existing variable called colour.",
+      "answer": false,
+      "explain": "A bare name captures the value into that name. Use a literal or a dotted name to compare.",
+      "id": "pattern-matching-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>point = (3, 4)\nmatch point:\n    case (0, 0):\n        print(\"origin\")\n    case (x, 0):\n        print(\"x axis\")\n    case (x, y):\n        print(x * y)</pre>",
+      "options": [
+        "origin",
+        "x axis",
+        "7",
+        "12"
+      ],
+      "answer": 3,
+      "explain": "The first two patterns do not fit, so (x, y) captures 3 and 4 and the program prints 12.",
+      "id": "pattern-matching-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "grade(95) should return distinction but returns pass. Which line is the bug?<pre>def grade(n):\n    match n:\n        case n if n >= 50:\n            return \"pass\"\n        case n if n >= 90:\n            return \"distinction\"\n        case _:\n            return \"fail\"\nprint(grade(95))</pre>",
+      "options": [
+        "case n if n >= 90:",
+        "case _:",
+        "case n if n >= 50:",
+        "return \"fail\""
+      ],
+      "answer": 2,
+      "explain": "The first matching case wins, so the stricter case must come first.",
+      "id": "pattern-matching-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints going north.",
+      "code": "cmd = [\"go\", \"north\"]\nmatch cmd:\n    case [\"go\", direction]:\n        print(\"going\", ____)",
+      "answer": [
+        "direction"
+      ],
+      "explain": "The pattern captured the second item into the name direction.",
+      "output": "going north",
+      "id": "pattern-matching-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which subjects does case {\"type\": \"dog\"}: match? Choose all that apply.",
+      "options": [
+        "{\"type\": \"dog\"}",
+        "{\"type\": \"dog\", \"age\": 3}",
+        "{\"type\": \"cat\"}",
+        "{\"age\": 3}",
+        "[\"type\", \"dog\"]"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "A mapping pattern needs its keys to fit and ignores extra keys.",
+      "id": "pattern-matching-q18"
     }
   ]
 }

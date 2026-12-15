@@ -176,6 +176,87 @@
       "explain": "A returned value can be printed, a function that only prints returns None, two returned values form a tuple, and nothing after return runs.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a function return if it has no return statement?",
+      "options": [
+        "None",
+        "0",
+        "An empty string",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "It still runs, and the result is None.",
+      "id": "functions-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: return ends the function immediately.",
+      "answer": true,
+      "explain": "Nothing after return in that path runs.",
+      "id": "functions-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def square(n):\n    return n * n\nprint(square(3) + square(2))</pre>",
+      "options": [
+        "25",
+        "5",
+        "10",
+        "13"
+      ],
+      "answer": 3,
+      "explain": "9 plus 4 is 13.",
+      "id": "functions-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'. Which line is the bug?<pre>def add(a, b):\n    print(a + b)\nresult = add(2, 3)\nprint(result + 1)</pre>",
+      "options": [
+        "print(a + b)",
+        "def add(a, b):",
+        "result = add(2, 3)",
+        "print(result + 1)"
+      ],
+      "answer": 0,
+      "explain": "The function prints but returns nothing. Use return a + b.",
+      "id": "functions-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the function gives back its result and the program prints 8.",
+      "code": "def double(n):\n    ____ n * 2\nprint(double(4))",
+      "answer": [
+        "return"
+      ],
+      "explain": "return hands the value to the caller.",
+      "output": "8",
+      "id": "functions-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these are true about functions? Choose all that apply.",
+      "options": [
+        "Parameters are names in the definition",
+        "Arguments are the values in the call",
+        "A function must always return a value",
+        "A function can call another function",
+        "Code after return in the same path still runs"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "A function with no return gives None.",
+      "id": "functions-q26"
     }
   ]
 }

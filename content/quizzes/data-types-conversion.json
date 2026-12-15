@@ -180,6 +180,87 @@
       "explain": "Strings join, converted numbers add, / always gives a float, int() cuts the decimals and round() goes to the nearest whole number.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does str(42) produce?",
+      "options": [
+        "The text 42",
+        "The number 42",
+        "The number 4.2",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "str turns a value into text.",
+      "id": "data-types-conversion-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: 3 + \"4\" raises a TypeError.",
+      "answer": true,
+      "explain": "A number and text cannot be added. Convert one of them first.",
+      "id": "data-types-conversion-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(int(7.9) + int(\"2\"))</pre>",
+      "options": [
+        "10",
+        "9.9",
+        "7.92",
+        "9"
+      ],
+      "answer": 3,
+      "explain": "int cuts 7.9 down to 7, so the sum is 9.",
+      "id": "data-types-conversion-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 15 but prints 555. Which line should change?<pre>price = \"5\"\nquantity = 3\ntotal = 0\nprint(price * quantity)</pre>",
+      "options": [
+        "quantity = 3",
+        "price = \"5\"",
+        "total = 0",
+        "print(price * quantity)"
+      ],
+      "answer": 1,
+      "explain": "The price is text, and text times 3 repeats it. Make it a number: price = 5.",
+      "id": "data-types-conversion-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 4.5.",
+      "code": "print(____(\"3.5\") + 1)",
+      "answer": [
+        "float"
+      ],
+      "explain": "float turns the text 3.5 into a number.",
+      "output": "4.5",
+      "id": "data-types-conversion-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these give True? Choose all that apply.",
+      "options": [
+        "bool(1)",
+        "bool(\"False\")",
+        "bool(\"\")",
+        "bool(0.0)",
+        "bool([0])"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explain": "Only empty or zero values are False. A non-empty text or list is True.",
+      "id": "data-types-conversion-q26"
     }
   ]
 }

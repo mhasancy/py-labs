@@ -202,15 +202,27 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/dashboard",
     "/admin",
     "/account",
-    "/review",
     "/notes",
     "/certificates",
-    "/files",
   ]) {
     await page.goto(path);
     // The path is carried as an encoded query value, so a learner lands where
     // they meant to go once they have signed in.
     await expect(page).toHaveURL(`/signin?next=${encodeURIComponent(path)}`);
+  }
+});
+
+test("review and the drive show a visitor what they are, with a sign-in link that remembers the page", async ({
+  page,
+}) => {
+  // Plan V4: these two explain themselves instead of redirecting.
+  for (const path of ["/review", "/files"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      new RegExp(`/signin\\?next=${encodeURIComponent(path)}`),
+    );
   }
 });
 

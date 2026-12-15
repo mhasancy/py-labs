@@ -134,6 +134,11 @@ export function cheatSheetHref(courseId: string, moduleId: string): string {
   return `${CHEATSHEETS_PATH}/${courseSlug(courseId)}/${moduleId}`;
 }
 
+/** The flashcard deck of one module (`FlashcardDeck` opens it by module id). */
+export function flashcardsDeckHref(moduleId: string): string {
+  return `/flashcards?deck=${encodeURIComponent(moduleId)}`;
+}
+
 /** The three pages of one lesson, for the Read, Lab, Quiz switch and the outro. */
 export function lessonPages(courseId: string, moduleId: string, lessonId: string) {
   return {

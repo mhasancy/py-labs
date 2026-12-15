@@ -1,0 +1,264 @@
+{
+  "lessonId": "queues",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does first in, first out mean for a queue?",
+      "options": [
+        "The item added earliest is the first one served",
+        "The item added most recently is served first",
+        "Items are served in alphabetical order",
+        "Only the longest item is served"
+      ],
+      "answer": 0,
+      "explain": "A queue serves from the front and adds at the back, like a line of people.",
+      "id": "queues-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>line = [\"Ana\", \"Ben\", \"Cal\"]\nprint(line.pop(0))</pre>",
+      "options": [
+        "Cal",
+        "Ben",
+        "[\"Ben\", \"Cal\"]",
+        "Ana"
+      ],
+      "answer": 3,
+      "explain": "pop(0) removes the first item, which is Ana, the first to have joined.",
+      "id": "queues-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a queue serves the newest item first.",
+      "answer": false,
+      "explain": "That is a stack. A queue serves the oldest item first.",
+      "id": "queues-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line removes and returns the front item of a deque called line?",
+      "options": [
+        "line.pop(0)",
+        "line.dequeue()",
+        "line.popleft()",
+        "line.remove()"
+      ],
+      "answer": 2,
+      "explain": "A deque has popleft for the front. Its pop takes no position, and it has no dequeue method.",
+      "id": "queues-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which job is best done with a queue?",
+      "options": [
+        "Undoing the last change in an editor",
+        "Printing documents in the order they were sent",
+        "Going back to the previous web page",
+        "Matching brackets in an expression"
+      ],
+      "answer": 1,
+      "explain": "Print jobs should be done oldest first, which is first in, first out.",
+      "id": "queues-q5"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from collections import deque\nline = deque([1, 2, 3])\nline.append(4)\nline.popleft()\nprint(list(line))</pre>",
+      "options": [
+        "[2, 3, 4]",
+        "[1, 2, 3, 4]",
+        "[1, 2, 3]",
+        "[3, 4]"
+      ],
+      "answer": 0,
+      "explain": "4 joins the back and the front item 1 is removed, leaving 2, 3 and 4.",
+      "id": "queues-q6"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This dequeue should serve the oldest item but serves the newest. Which line is the bug?<pre>from collections import deque\n\nclass Queue:\n    def __init__(self):\n        self.items = deque()\n\n    def enqueue(self, item):\n        self.items.append(item)\n\n    def dequeue(self):\n        return self.items.pop()</pre>",
+      "options": [
+        "self.items = deque()",
+        "self.items.append(item)",
+        "def dequeue(self):",
+        "return self.items.pop()"
+      ],
+      "answer": 3,
+      "explain": "pop() takes from the back. A queue must take from the front with popleft().",
+      "id": "queues-q7"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which of these are true about queues? Choose all that apply.",
+      "options": [
+        "They are first in, first out",
+        "deque.popleft is quick however long the queue is",
+        "list.pop(0) shuffles every other item",
+        "A stack and a queue behave the same",
+        "Dequeuing from an empty queue raises an error"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "A stack is last in, first out, so it behaves differently from a queue.",
+      "id": "queues-q8"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the first person in the line.",
+      "code": "from collections import deque\nline = deque([\"Ana\", \"Ben\"])\nprint(line.____())",
+      "answer": [
+        "popleft"
+      ],
+      "explain": "popleft removes and returns the front item, which is Ana.",
+      "output": "Ana",
+      "id": "queues-q9"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints the customers in the order they joined.",
+      "lines": [
+        "from collections import deque",
+        "line = deque()",
+        "line.append(\"Ana\")",
+        "line.append(\"Ben\")",
+        "print(line.popleft(), line.popleft())"
+      ],
+      "explain": "The deque must be imported and created before it is used, and Ana must be added before Ben to be served first.",
+      "output": "Ana Ben",
+      "id": "queues-q10"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "from collections import deque\nq = deque([\"a\", \"b\"])\nq.append(\"c\")\nprint(q.popleft())",
+          "output": "a"
+        },
+        {
+          "code": "from collections import deque\nq = deque([\"a\", \"b\"])\nprint(q.pop())",
+          "output": "b"
+        },
+        {
+          "code": "from collections import deque\nq = deque([1, 2, 3])\nq.popleft()\nprint(len(q))",
+          "output": "2"
+        },
+        {
+          "code": "from collections import deque\nq = deque([7, 8, 9])\nprint(q[0])",
+          "output": "7"
+        }
+      ],
+      "explain": "popleft takes the front, pop takes the back, removing one item leaves two, and an index of 0 reads the front without removing it.",
+      "id": "queues-q11"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>from collections import deque\njobs = deque([3, 1, 2])\norder = []\nwhile jobs:\n    job = jobs.popleft()\n    order.append(job)\n    if job > 1:\n        jobs.append(job - 1)\nprint(order)</pre>",
+      "options": [
+        "[3, 1, 2, 2, 1, 1]",
+        "[3, 1, 2]",
+        "[3, 2, 1, 2, 1, 1]",
+        "[3, 1, 2, 2, 1]"
+      ],
+      "answer": 0,
+      "explain": "Each job greater than 1 goes to the back with one unit less, so the order of service is 3, 1, 2, 2, 1, 1.",
+      "id": "queues-q12"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the name for removing the item at the front of a queue?",
+      "options": [
+        "Push",
+        "Pop from the back",
+        "Dequeue",
+        "Enqueue"
+      ],
+      "answer": 2,
+      "explain": "Enqueue adds at the back, and dequeue takes from the front.",
+      "id": "queues-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: popleft() on a deque and pop(0) on a list both remove the first item, but popleft is quicker for a long queue.",
+      "answer": true,
+      "explain": "pop(0) shifts every other item, while popleft does not.",
+      "id": "queues-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from collections import deque\nline = deque([\"a\", \"b\"])\nline.append(\"c\")\nline.popleft()\nline.popleft()\nprint(line[0])</pre>",
+      "options": [
+        "a",
+        "b",
+        "None",
+        "c"
+      ],
+      "answer": 3,
+      "explain": "a and b were served, so c is left at the front.",
+      "id": "queues-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print Ana, the first person in line, but prints Cal. Which line is the bug?<pre>line = [\"Ana\", \"Ben\"]\nline.append(\"Cal\")\nprint(line.pop())</pre>",
+      "options": [
+        "print(line.pop())",
+        "line = [\"Ana\", \"Ben\"]",
+        "line.append(\"Cal\")",
+        "None of them"
+      ],
+      "answer": 0,
+      "explain": "pop() takes from the back. A queue serves the front, with pop(0) or a deque's popleft().",
+      "id": "queues-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the front item is served and the program prints b.",
+      "code": "from collections import deque\nline = deque([\"a\", \"b\", \"c\"])\nline.____()\nprint(line[0])",
+      "answer": [
+        "popleft"
+      ],
+      "explain": "popleft removes a, so b is now at the front.",
+      "output": "b",
+      "id": "queues-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these tasks suit a queue? Choose all that apply.",
+      "options": [
+        "Print jobs in arrival order",
+        "Customers at a till",
+        "Messages waiting to be sent",
+        "Undo in a text editor",
+        "Going back one page"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A queue serves the oldest item first. Undo and back need the newest first.",
+      "id": "queues-q18"
+    }
+  ]
+}

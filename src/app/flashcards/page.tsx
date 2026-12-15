@@ -1,8 +1,10 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { FlashcardDeck } from "@/components/flashcard-deck";
 import Link from "@/components/link";
-import { COURSES, MODULES, REFERENCE, STATS, lessonPosition, moduleQuestions } from "@/content";
+import { COURSES, MODULES, REFERENCE, lessonPosition, moduleQuestions } from "@/content";
 import { glossaryCards } from "@/lib/glossary-cards";
+import { flashcardQuestions } from "@/lib/flashcard-cards";
 
 /** The Python words deck's id; `?deck=words` opens it. */
 const WORDS_DECK_ID = "words";
@@ -12,7 +14,7 @@ import { publicQuestion } from "@/lib/assessment-contract";
 
 export const metadata: Metadata = {
   title: "Python flashcards",
-  description: `Free Python flashcards built from ${STATS.questions} real quiz questions: flip a card, check the answer and learn syntax, output and common bugs at your own pace.`,
+  description: `Free Python flashcards built from real quiz questions: flip a card, check the answer and learn syntax, output and common bugs at your own pace.`,
 };
 
 const KEYS: { keys: string[]; does: string }[] = [
@@ -24,14 +26,17 @@ const KEYS: { keys: string[]; does: string }[] = [
 
 export default async function FlashcardsPage({ searchParams }: { searchParams?: Promise<{ deck?: string | string[] }> } = {}) {
   const [user, { deck }] = await Promise.all([currentUser(), searchParams ?? Promise.resolve({ deck: undefined })]);
-  const decks = await Promise.all(MODULES.map(async (courseModule) => ({
+  const builtDecks = await Promise.all(MODULES.map(async (courseModule) => ({
     id: courseModule.id,
     title: courseModule.title,
     // Answers are revealed per flipped card by a server action; the exam
     // question bank is never shipped with its keys.
-    questions: (await moduleQuestions(courseModule.id)).map(publicQuestion),
+    questions: flashcardQuestions(await moduleQuestions(courseModule.id)).map(publicQuestion),
   })));
+  // A module with no card left after filtering has no deck, so nothing links to an empty one.
+  const decks = builtDecks.filter((item) => item.questions.length > 0);
 
+  const cardTotal = decks.reduce((total, item) => total + item.questions.length, 0);
   const counts = new Map(decks.map((item) => [item.id, item.questions.length]));
   // Python words (plan T14): the reference entries the lessons use, word on the front, meaning on the back.
   const words = glossaryCards(REFERENCE.flatMap((group) => group.entries), lessonPosition);
@@ -64,9 +69,10 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
       </h2>
       <p className="text-base text-muted-foreground">
         Every card is a question from a PyLabs lesson quiz: what a short program prints, which line has the bug, what a built-in
-        returns or which word fills a gap. There are {STATS.questions} cards in {MODULES.length} decks, one deck for each course
+        returns or which word fills a gap. There are {cardTotal} cards in {decks.length} decks, one deck for each course
         module, so you can study the topic you are working on or mix them all.
       </p>
+      <GuideLink id="flashcards" label="How flashcards work" />
       <h3 className="text-item font-semibold text-foreground">How to study with them</h3>
       <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
         <li>Pick a deck, read the question and answer it in your head before you flip the card.</li>

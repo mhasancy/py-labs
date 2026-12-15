@@ -171,6 +171,87 @@
       "explain": "nums[1:] starts at index 1, nums[:1] stops before index 1, and a step of -1 walks the list backwards.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does len() tell you about a list?",
+      "options": [
+        "How many items it holds",
+        "The position of its last item",
+        "The largest item",
+        "Whether it is sorted"
+      ],
+      "answer": 0,
+      "explain": "len counts the items, so the last index is len(items) - 1.",
+      "id": "lists-q22"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: items[1:3] changes the original list.",
+      "answer": false,
+      "explain": "A slice makes a new list and leaves the original alone.",
+      "id": "lists-q23"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>items = [1, 2, 3, 4, 5]\nprint(items[1:4])</pre>",
+      "options": [
+        "[1, 2, 3, 4]",
+        "[2, 3]",
+        "[1, 2, 3]",
+        "[2, 3, 4]"
+      ],
+      "answer": 3,
+      "explain": "The slice starts at index 1 and stops before index 4.",
+      "id": "lists-q24"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "Only b was meant to change, but this prints [1, 2, 3] for a. Which line is the bug?<pre>a = [1, 2]\nb = a\nb.append(3)\nprint(a)</pre>",
+      "options": [
+        "b = a",
+        "a = [1, 2]",
+        "b.append(3)",
+        "print(a)"
+      ],
+      "answer": 0,
+      "explain": "b = a makes two names for one list. Use b = a.copy() for a separate list.",
+      "id": "lists-q25"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints [5, 7, 9].",
+      "code": "items = [5, 7]\nitems.____(9)\nprint(items)",
+      "answer": [
+        "append"
+      ],
+      "explain": "append adds one item at the end.",
+      "output": "[5, 7, 9]",
+      "id": "lists-q26"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these change the list in place? Choose all that apply.",
+      "options": [
+        "items.append(1)",
+        "items.sort()",
+        "items.pop()",
+        "sorted(items)",
+        "items[1:]"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "sorted and a slice both make new lists.",
+      "id": "lists-q27"
     }
   ]
 }

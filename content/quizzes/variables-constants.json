@@ -177,6 +177,87 @@
       "explain": "Augmented operators update in place, m kept the value it was given before n changed, and the swap gives a the old value of b.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What happens to the old value when you assign a new value to the same name?",
+      "options": [
+        "The name now holds the new value and the old one is no longer reachable by that name",
+        "Both values are kept in the name",
+        "Python raises an error",
+        "The new value is added to the old one"
+      ],
+      "answer": 0,
+      "explain": "A name points to one value at a time.",
+      "id": "variables-constants-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: Score and score are the same variable in Python.",
+      "answer": false,
+      "explain": "Names are case sensitive.",
+      "id": "variables-constants-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>a = 3\nb = a\na = 10\nprint(b)</pre>",
+      "options": [
+        "3",
+        "10",
+        "13",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "b took a's value when it was 3. Changing a later does not change b.",
+      "id": "variables-constants-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with NameError: name 'count' is not defined. Which line is the bug?<pre>total = 0\ntotal += 5\ncount += 1\nprint(total, count)</pre>",
+      "options": [
+        "total = 0",
+        "total += 5",
+        "count += 1",
+        "print(total, count)"
+      ],
+      "answer": 2,
+      "explain": "+= needs the variable to exist already. Give count a starting value first.",
+      "id": "variables-constants-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the values swap and the program prints 2 1.",
+      "code": "x = 1\ny = 2\nx, y = ____, x\nprint(x, y)",
+      "answer": [
+        "y"
+      ],
+      "explain": "The right side is worked out first, as the pair (2, 1).",
+      "output": "2 1",
+      "id": "variables-constants-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about = are true? Choose all that apply.",
+      "options": [
+        "It assigns the value on the right to the name on the left",
+        "The right side is worked out first",
+        "x = x + 1 is an error",
+        "a, b = 1, 2 gives a the value 1 and b the value 2",
+        "It compares two values"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "x = x + 1 is fine: Python works out x + 1 first and then stores it.",
+      "id": "variables-constants-q26"
     }
   ]
 }

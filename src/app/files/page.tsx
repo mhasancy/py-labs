@@ -1,6 +1,7 @@
+import { GuideLink } from "@/components/guide-link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { Progress } from "@/components/ui";
+import { ButtonLink, Progress } from "@/components/ui";
 import { PageHero, SectionHead } from "@/components/run-it";
 import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/storage";
 import type { FileKind } from "@/lib/storage";
 import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "@/lib/upload-limits";
+import { guideLimits } from "@/lib/guide/limits";
 
 export const metadata: Metadata = {
   title: "PyLabs Drive",
@@ -35,7 +37,12 @@ export default async function FilesPage() {
   // A banned or expired account can arrive with a cookie and no user, so the
   // page redirects with a useful status rather than throwing.
   const user = await currentUser();
-  if (!user) redirect(await signInPath("/files"));
+  if (!user) {
+    const signIn = await signInPath("/files");
+    // A stale cookie still goes to sign-in with its reason; a guest sees what the Drive is.
+    if (new URL(signIn, "http://pylabs.invalid").searchParams.has("reason")) redirect(signIn);
+    return <GuestFiles signIn={signIn} storageMb={guideLimits().storageMb} />;
+  }
   const [shares, ownedFiles, sharedFiles, used, globalStatus, publicLinks, classShares, classes] = await Promise.all([
     listFileSharesForOwner(user.id),
     listFiles(user.id),
@@ -110,7 +117,9 @@ export default async function FilesPage() {
             </dl>
           </div>
         }
-      />
+      >
+        <GuideLink id="drive" label="How your Drive works" />
+      </PageHero>
 
       {/* One column, as on the live Drive: add a file, then your files, then what is shared with you. */}
       <section aria-labelledby="files-upload" className="space-y-4">
@@ -146,6 +155,29 @@ export default async function FilesPage() {
         />
         <SharedFileList files={sharedWithMe} />
       </section>
+    </div>
+  );
+}
+
+/** A guest sees what the Drive is and how to start, not a silent redirect (plan V4). */
+function GuestFiles({ signIn, storageMb }: { signIn: string; storageMb: number }) {
+  return (
+    <div className="page-stack">
+      <PageHero
+        id="files-title"
+        title="Your Drive"
+        lede={`A private place for your Python programs and project files. Every ID gets ${storageMb} MB. Save from the playground, download again anytime, or share a file with a class you are in. A free ID needs no email address.`}
+      >
+        <GuideLink id="drive" label="How your Drive works" />
+      </PageHero>
+      <div className="flex flex-wrap items-center gap-3">
+        <ButtonLink href={signIn} size="lg">
+          Sign in
+        </ButtonLink>
+        <ButtonLink href="/signup" size="lg" variant="outline">
+          Create a free ID
+        </ButtonLink>
+      </div>
     </div>
   );
 }

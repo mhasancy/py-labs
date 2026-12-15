@@ -71,9 +71,11 @@ async function download(page: Page, id: string) {
   }, id);
 }
 
-test("the drive is closed to visitors", async ({ page }) => {
+test("the drive is closed to visitors, who see what it is and a way to sign in", async ({ page }) => {
   await page.goto("/files");
-  await expect(page).toHaveURL(/\/signin\?next=%2Ffiles/);
+  await expect(page).toHaveURL(/\/files$/);
+  await expect(page.getByRole("heading", { name: "Your Drive", level: 1 })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveAttribute("href", /\/signin\?next=%2Ffiles/);
 });
 
 test("an empty drive says so and shows the quota", async ({ page }) => {

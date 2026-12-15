@@ -179,6 +179,87 @@
       "explain": "An assignment inside a function is local unless declared global, adding 2 three times gives 6, and counting one per character recursively gives the length.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does the base case do?",
+      "options": [
+        "Stops the recursion by returning without a further call",
+        "Makes the function call itself again",
+        "Doubles the input",
+        "Prints the result"
+      ],
+      "answer": 0,
+      "explain": "Without a base case the calls never stop.",
+      "id": "recursion-q22"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a recursive function with no base case runs until Python raises RecursionError.",
+      "answer": true,
+      "explain": "Python limits how deep the calls can go.",
+      "id": "recursion-q23"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def p(b, e):\n    if e == 0:\n        return 1\n    return b * p(b, e - 1)\nprint(p(2, 5))</pre>",
+      "options": [
+        "10",
+        "25",
+        "16",
+        "32"
+      ],
+      "answer": 3,
+      "explain": "p multiplies b, e times: 2 * 2 * 2 * 2 * 2 is 32.",
+      "id": "recursion-q24"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with UnboundLocalError. Which line is the bug?<pre>total = 0\ndef add(n):\n    total = total + n\nadd(5)\nprint(total)</pre>",
+      "options": [
+        "total = total + n",
+        "total = 0",
+        "def add(n):",
+        "add(5)"
+      ],
+      "answer": 0,
+      "explain": "Assigning inside the function makes total local. Pass it in and return the result, or use global.",
+      "id": "recursion-q25"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so each call works on a smaller number and the program prints 24.",
+      "code": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(____)\nprint(fact(4))",
+      "answer": [
+        "n - 1"
+      ],
+      "explain": "Each call must move towards the base case.",
+      "output": "24",
+      "id": "recursion-q26"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about local and global variables are true? Choose all that apply.",
+      "options": [
+        "A variable made inside a function is local",
+        "A local variable disappears when the call ends",
+        "Python looks locally first and then globally",
+        "Assigning to a name inside a function changes the global one of the same name",
+        "Locals of one call are shared with other calls"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Each call has its own locals. Assigning makes a new local unless global is used.",
+      "id": "recursion-q27"
     }
   ]
 }

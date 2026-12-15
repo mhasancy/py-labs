@@ -177,6 +177,87 @@
       "explain": "write returns how many characters it wrote, print to a file adds a newline, readline reads only the first line, and the file is closed once the with block ends.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does mode \"a\" do when the file already exists?",
+      "options": [
+        "Empties the file first",
+        "Raises an error",
+        "Adds new text at the end and keeps what was there",
+        "Reads the file instead"
+      ],
+      "answer": 2,
+      "explain": "\"a\" is for append. \"w\" is the one that empties.",
+      "id": "file-handling-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: f.write(\"hi\") adds a newline after hi.",
+      "answer": false,
+      "explain": "write adds nothing. Put \\n in the text yourself, or use print(..., file=f).",
+      "id": "file-handling-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>with open(\"one.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"a\")\n    f.write(\"b\")\nwith open(\"one.txt\", encoding=\"utf-8\") as f:\n    print(f.read())</pre>",
+      "options": [
+        "a",
+        "ba",
+        "a b",
+        "ab"
+      ],
+      "answer": 3,
+      "explain": "write adds no newline, so the two letters sit side by side.",
+      "id": "file-handling-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with ValueError: I/O operation on closed file. Which line is the bug?<pre>f = open(\"two.txt\", \"w\", encoding=\"utf-8\")\nf.write(\"x\")\nf.close()\nf.write(\"y\")</pre>",
+      "options": [
+        "f = open(\"two.txt\", \"w\", encoding=\"utf-8\")",
+        "f.write(\"y\")",
+        "f.write(\"x\")",
+        "f.close()"
+      ],
+      "answer": 1,
+      "explain": "The file was closed on the line before. A with block would close it only at the end.",
+      "id": "file-handling-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the word is written into the file and the program prints hi.",
+      "code": "with open(\"three.txt\", \"w\", encoding=\"utf-8\") as f:\n    print(\"hi\", ____=f)\nwith open(\"three.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())",
+      "answer": [
+        "file"
+      ],
+      "explain": "print(..., file=f) sends the text to the file instead of the screen.",
+      "output": "hi",
+      "id": "file-handling-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about open() modes are true? Choose all that apply.",
+      "options": [
+        "\"w\" empties an existing file",
+        "\"a\" keeps existing content",
+        "\"x\" fails if the file already exists",
+        "\"r\" creates a missing file",
+        "\"w\" needs the file to exist already"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Reading with \"r\" a missing file raises FileNotFoundError.",
+      "id": "file-handling-q18"
     }
   ]
 }

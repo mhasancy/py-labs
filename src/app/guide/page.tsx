@@ -4,6 +4,8 @@ import { GuideClient } from "@/components/guide-client";
 import { FAQ_ITEMS } from "@/lib/faq";
 import { docsFacts } from "@/lib/docs-facts";
 import { guideLimits } from "@/lib/guide/limits";
+import { WHATS_NEW } from "@/lib/guide/whats-new";
+import Link from "@/components/link";
 
 export const metadata: Metadata = {
   title: "Guide: how to use PyLabs",
@@ -45,6 +47,21 @@ export default async function GuidePage() {
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
+      <section aria-labelledby="whats-new" className="mb-section space-y-3" data-testid="whats-new">
+        <h2 id="whats-new" className="text-title">
+          What&apos;s new
+        </h2>
+        <ul className="border-b border-border-subtle">
+          {WHATS_NEW.map((item) => (
+            <li key={`${item.date}-${item.entryId}`} className="border-t border-border-subtle">
+              <Link href={`/guide#f-${item.entryId}`} className="row-link flex flex-wrap items-baseline gap-x-4 py-3 hover:bg-muted">
+                <span className="text-sm tabular-nums text-muted-foreground">{item.date}</span>
+                <span className="min-w-0 flex-1 text-base">{item.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <GuideClient facts={docsFacts()} faq={FAQ_ITEMS} limits={guideLimits()} />
     </>
   );

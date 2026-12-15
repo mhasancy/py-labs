@@ -6,6 +6,7 @@ import { publicQuestion } from "../src/lib/assessment-contract";
 import type { QuizQuestion } from "../src/content";
 
 vi.mock("../src/actions/quiz-submit", () => ({ beginQuiz: vi.fn(), submitQuiz: vi.fn() }));
+vi.mock("../src/app/actions/guest-practice-quiz", () => ({ markGuestPractice: vi.fn() }));
 
 const questions: QuizQuestion[] = [
   { id: "first", q: 'What does <code>print("Hi")</code> do?', options: ["Shows Hi", "Stores Hi"], answer: 0, explain: "The text is sent to output.", difficulty: "easy", kind: "concept" },

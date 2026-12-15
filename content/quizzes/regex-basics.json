@@ -174,6 +174,87 @@
       "explain": "Two groups make findall return tuples, four digits do not fit {2,3}, \\b counts only the whole word on, and \\2 \\1 in a replacement swaps the two groups.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why write patterns as raw strings, such as r'\\d+'?",
+      "options": [
+        "So backslashes reach the regex engine unchanged",
+        "So the pattern runs faster",
+        "So the pattern ignores case",
+        "Because patterns must be bytes"
+      ],
+      "answer": 0,
+      "explain": "In a normal string a backslash starts an escape. A raw string leaves it alone.",
+      "id": "regex-basics-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: re.findall returns a list of all the non-overlapping matches.",
+      "answer": true,
+      "explain": "With no groups it is a list of the matched strings.",
+      "id": "regex-basics-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import re\nprint(re.findall(r\"\\d+\", \"a12b3c456\"))</pre>",
+      "options": [
+        "['1', '2', '3', '4', '5', '6']",
+        "['12']",
+        "['a', 'b', 'c']",
+        "['12', '3', '456']"
+      ],
+      "answer": 3,
+      "explain": "\\d+ matches each run of digits: 12, 3 and 456.",
+      "id": "regex-basics-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with AttributeError: 'NoneType' object has no attribute 'group'. Which line is the bug?<pre>import re\ntext = \"abc\"\nm = re.search(r\"\\d+\", text)\nprint(m.group())</pre>",
+      "options": [
+        "print(m.group())",
+        "import re",
+        "text = \"abc\"",
+        "m = re.search(r\"\\d+\", text)"
+      ],
+      "answer": 0,
+      "explain": "search returns None when nothing matches. Check m before calling group().",
+      "id": "regex-basics-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so runs of spaces become a single space and the program prints a b c.",
+      "code": "import re\nprint(re.sub(r\"\\s+\", ____, \"a  b   c\"))",
+      "answer": [
+        "\" \"",
+        "' '"
+      ],
+      "explain": "The replacement is one space.",
+      "output": "a b c",
+      "id": "regex-basics-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which strings does re.fullmatch(r\"[a-c]{2}\\d\", s) match? Choose all that apply.",
+      "options": [
+        "ab1",
+        "cc9",
+        "abc",
+        "ab12",
+        "dd1"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explain": "It needs two letters from a to c and then exactly one digit.",
+      "id": "regex-basics-q18"
     }
   ]
 }

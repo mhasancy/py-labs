@@ -145,18 +145,17 @@ export function GuideClient({
     () => [
       {
         id: "getting-started",
-        title: "Getting started and account creation",
+        title: "Make your free ID",
         icon: Rocket,
         badge: "Basics",
         keywords: "account ID username password Google sign up sign in profile email",
         description:
-          "Learn how PyLabs works, how to create an ID without mandatory email, and how to configure your profile.",
+          "Make an ID with just a username, and set up your profile.",
         content: (
           <div className="space-y-block text-base text-muted-foreground">
             <p>
-              PyLabs is a modern, interactive platform designed to teach Python by
-              actually writing and running code directly in your browser. No
-              installation, complex terminal setups, or compilers are required.
+              PyLabs teaches Python by letting you write and run code in your browser.
+              You do not need to install anything.
             </p>
             <div className="grid gap-x-column gap-y-block sm:grid-cols-2 pt-2">
               <div className="space-y-2 border-t border-border pt-4">
@@ -164,13 +163,13 @@ export function GuideClient({
                   <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-semibold">
                     1
                   </span>
-                  Username-first account
+                  A username is enough
                 </h3>
                 <p className="text-base text-muted-foreground">
-                  You can register with just a unique username (4–15 characters:
+                  You can make an ID with just a username (4 to 15 characters:
                   small letters, digits, dots, hyphens and underscores,
                   starting with a letter) and a password. An email address is
-                  entirely optional, putting your privacy and simplicity first.
+                  optional.
                 </p>
               </div>
               <div className="space-y-2 border-t border-border pt-4">
@@ -178,11 +177,11 @@ export function GuideClient({
                   <span className="flex size-6 items-center justify-center rounded-sm bg-primary-subtle text-primary-text text-sm font-semibold">
                     2
                   </span>
-                  Personalized learning profile
+                  It remembers where you are
                 </h3>
                 <p className="text-base text-muted-foreground">
-                  Set your display name and optional institute, manage your recovery
-                  methods, or delete your account and its data in your{" "}
+                  Your ID keeps your progress, quiz marks and files. Set your display name
+                  and optional institute, set up ways back in, or delete your account in your{" "}
                   <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
                     Account Settings
                   </Link>
@@ -201,7 +200,7 @@ export function GuideClient({
       },
       {
         id: "curriculum-lessons",
-        title: "Curriculum and interactive lessons",
+        title: "Courses and lessons",
         icon: BookOpen,
         badge: "Course",
         keywords: "courses modules lessons curriculum Python run Pyodide browser",
@@ -246,13 +245,12 @@ export function GuideClient({
               ))}
             </div>
             <div className="space-y-2 pt-2">
-              <h3 className="text-foreground text-item">Client-side WebAssembly execution</h3>
+              <h3 className="text-foreground text-item">Python runs in your browser</h3>
               <p>
-                Every code editor runs on <strong>Pyodide (Python compiled to WebAssembly)</strong>.
-                When you press Run, Python executes in a disposable browser worker on a separate
-                execution origin. Use Stop to end a run. Submitting practice or saving a file sends
-                that work to PyLabs; running code alone does not save it. Startup, execution time
-                and available memory depend on your device.
+                When you press Run, your Python runs in your browser, in a separate safe space
+                that cannot reach your account. Press Stop to end a run. Running code does not
+                save it: save a file or submit practice to keep your work. How fast it runs
+                depends on your device.
               </p>
             </div>
           </div>
@@ -260,12 +258,12 @@ export function GuideClient({
       },
       {
         id: "playground",
-        title: "In-browser Python playground and cloud save",
+        title: "The playground and saving",
         icon: Play,
         badge: "Playground",
         keywords: "playground editor run save Drive Ctrl+S input font size panes copy conflict",
         description:
-          "Write any script, adjust font size, auto-save to PyLabs Drive, and resize code/output panes.",
+          "Write any script, change the text size, save it to your Drive, and resize the code and output panes.",
         content: (
           <div className="space-y-block text-base text-muted-foreground">
             <p>
@@ -273,7 +271,7 @@ export function GuideClient({
               <Link href="/playground" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
                 Python playground
               </Link>{" "}
-              is a full in-browser IDE for running Python code, testing algorithms, and saving scripts to your personal cloud drive.
+              lets you write, run and save Python scripts in your browser.
             </p>
 
             <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
@@ -281,11 +279,11 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <HardDrive size={16} className="text-primary-text" />
-                    Cloud saving
+                    Save to your Drive
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Click <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">Save</kbd> (or press Ctrl+S) to store scripts in PyLabs Drive. The Playground saves only when you ask, never while you type.
+                  Click <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">Save</kbd> (or press Ctrl+S) to keep a script in your Drive. The Playground saves only when you ask, never while you type.
                 </p>
               </div>
 
@@ -293,11 +291,11 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <ShieldCheck size={16} className="text-primary-text" />
-                    Conflict and duplicate protection
+                    Saving twice never loses work
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  When saving an existing file, choose to overwrite with optimistic version checking or click <strong>Save a copy</strong> to create a new script branch without losing changes.
+                  If a file changed since you opened it, you can overwrite it or press <strong>Save a copy</strong> to make a new file and keep both.
                 </p>
               </div>
 
@@ -305,7 +303,7 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <Keyboard size={16} className="text-primary-text" />
-                    Interactive console (input)
+                    Programs can ask questions
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
@@ -317,11 +315,11 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <Code2 size={16} className="text-primary-text" />
-                    Customizable editor
+                    Change how the editor looks
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Scale editor typography with <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">- 14px +</kbd> controls, and drag the central split divider to balance editor and console pane sizes.
+                  Make the text bigger or smaller with the <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">-</kbd> and <kbd className="rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-sm text-foreground">+</kbd> buttons, and drag the middle divider to give the editor or the output more room.
                 </p>
               </div>
             </div>
@@ -330,7 +328,7 @@ export function GuideClient({
       },
       {
         id: "quizzes-exams-certificates",
-        title: "Quizzes, exams and verifiable certificates",
+        title: "Quizzes, exams and certificates",
         icon: GraduationCap,
         badge: "Credentials",
         keywords: "quiz quizzes exam exams final module placement certificate score pass 80% retake XP",
@@ -469,7 +467,7 @@ export function GuideClient({
       },
       {
         id: "drive-storage",
-        title: "PyLabs cloud Drive and file sharing",
+        title: "Your Drive and sharing files",
         icon: HardDrive,
         badge: "Storage",
         keywords: "Drive files upload storage share download rename folder",
@@ -478,7 +476,7 @@ export function GuideClient({
         content: (
           <div className="space-y-block text-base text-muted-foreground">
             <p>
-              Every registered learner receives a private Drive, backed by Cloudflare R2 storage, for saving scripts and project files:
+              Everyone with an ID gets a private Drive for scripts and project files:
             </p>
 
             <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
@@ -486,12 +484,12 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <HardDrive size={16} className="text-primary-text" />
-                    100 MiB cloud storage
+                    {limits.storageMb} MB of storage
                   </h3>
                   <Badge tone="neutral" className="text-sm">10 files, 25 MB at a time</Badge>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives. Upload up to 10 files and 25 MB at a time; each learner has 100 MB of storage.
+                  Store Python scripts (<code>.py</code>), data files such as CSV and JSON, documents, images, web files and archives. Upload up to 10 files and 25 MB at a time; each ID has {limits.storageMb} MB of storage.
                 </p>
               </div>
 
@@ -499,11 +497,11 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <Play size={16} className="text-success-text" />
-                    1-click playground launch
+                    Open in the playground
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Open any saved <code>.py</code> file directly into the Playground editor with one click to test, run, and continue coding without manual downloads.
+                  Open a saved <code>.py</code> file in the playground with one click, then run it and keep coding.
                 </p>
               </div>
 
@@ -511,11 +509,11 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <ShieldCheck size={16} className="text-primary-text" />
-                    Controlled file sharing
+                    Sharing files
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Grant access to specific learners or share with the administrator. Shared files open in read-only mode, and recipients can clone them to their own Drive via <em>Save a copy</em>.
+                  Share a file with a class you are in, with specific learners, or with the administrator. A shared file opens read-only, and the person who opens it can press <em>Save a copy</em> to keep their own.
                 </p>
               </div>
 
@@ -523,11 +521,11 @@ export function GuideClient({
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-2 text-subtitle text-foreground">
                     <CheckCircle2 size={16} className="text-primary-text" />
-                    Data ownership and privacy
+                    Your files are yours
                   </h3>
                 </div>
                 <p className="text-base text-muted-foreground">
-                  Download or delete your files at any time. File deletion instantly revokes access and queues underlying storage for automated garbage collection.
+                  Download or delete your files at any time. When you delete a file, nobody can open it any more, and PyLabs removes the stored copy soon after.
                 </p>
               </div>
             </div>
@@ -536,7 +534,7 @@ export function GuideClient({
       },
       {
         id: "practice-flashcards",
-        title: "Practice exercises, worked examples and flashcards",
+        title: "Practice: Labs, examples and flashcards",
         icon: Layers,
         badge: "Practice",
         keywords: "Lab tasks practice flashcards review spaced examples hints",
@@ -652,7 +650,7 @@ export function GuideClient({
       },
       {
         id: "xp-leaderboard",
-        title: "XP, levels, seasons and leaderboards",
+        title: "XP, levels, seasons and boards",
         icon: Trophy,
         badge: "XP & Seasons",
         keywords: "XP points level season leaderboard rank badges streak",
@@ -789,7 +787,7 @@ export function GuideClient({
       },
       {
         id: "security-recovery",
-        title: "Account security and recovery methods",
+        title: "Keeping your account safe",
         icon: ShieldCheck,
         badge: "Security",
         keywords: "password recovery security questions Google phone sessions delete account privacy",
@@ -869,12 +867,12 @@ export function GuideClient({
       },
       {
         id: "shortcuts-tips",
-        title: "Pro tips and keyboard shortcuts",
+        title: "Shortcuts",
         icon: Keyboard,
         badge: "Shortcuts",
         keywords: "keyboard keys shortcuts Ctrl+Enter search tips",
         description:
-          "Boost your learning speed with keyboard navigation and editor commands.",
+          "Keyboard keys for the editor and for search.",
         content: (
           <div className="space-y-block text-base text-muted-foreground">
             <p>Use these keyboard shortcuts inside any PyLabs code editor:</p>
@@ -915,7 +913,7 @@ export function GuideClient({
       },
       {
         id: "accessibility-font-size",
-        title: "Text size and accessibility zoom",
+        title: "Text size and easier reading",
         icon: Type,
         badge: "Accessibility",
         keywords: "accessibility text size font size dark mode motion screen reader",
@@ -966,7 +964,7 @@ export function GuideClient({
       },
       {
         id: "feedback-support",
-        title: "Feedback, bug reporting and support",
+        title: "Feedback and help",
         icon: MessageSquare,
         badge: "Support",
         keywords: "feedback bug report help contact screenshot",
@@ -1015,7 +1013,7 @@ export function GuideClient({
       },
       {
         id: "faq",
-        title: "Frequently asked questions (FAQ)",
+        title: "Questions people ask",
         icon: HelpCircle,
         badge: "FAQ",
         keywords: "questions answers frequently asked",
@@ -1058,7 +1056,7 @@ export function GuideClient({
         ),
       },
     ],
-    [expandedFaq, facts, faq],
+    [expandedFaq, facts, faq, limits.storageMb],
   );
 
   const query = search.trim().toLowerCase();

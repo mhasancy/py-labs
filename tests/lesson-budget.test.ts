@@ -86,7 +86,7 @@ describe("budget rules", () => {
     expect(problems).toMatch(/Level 3 tier/);
     expect(problems).toMatch(/minutes, readingTime and time_estimate_minutes differ/);
     expect(problems).toMatch(/Lab misses task kinds: write/);
-    expect(problems).toMatch(/needs 12 quiz questions, has 11/);
+    expect(problems).toMatch(/needs 12 quiz questions \(or a bank of 18\), has 11/);
   });
 
   it("rejects too few or too many words and a challenge that is not last", () => {
@@ -213,8 +213,8 @@ describe("Practical Python content (P9)", () => {
 describe("Python in Depth content (P10)", () => {
   const ids = [...inDepth.lessons, ...inDepth.projects];
 
-  it("plans 15 lessons and 3 projects with no merges", () => {
-    expect(inDepth.lessons).toHaveLength(15);
+  it("plans 21 lessons (6 in the data structures and algorithms module) and 3 projects with no merges", () => {
+    expect(inDepth.lessons).toHaveLength(21);
     expect(inDepth.projects).toEqual(["project-log-analyzer", "project-caesar-cipher", "project-password-generator"]);
     expect(inDepth.merges).toEqual({});
     expect(inDepth.budget).toEqual({ minWords: 1200, maxWords: 2500 });
@@ -235,7 +235,7 @@ describe("Python in Depth content (P10)", () => {
 });
 
 describe("a playful visual activity in every Foundations module (WI-5)", () => {
-  const modules = Array.from({ length: 18 }, (_, index) => read(`m${index + 1}.json`) as { module: { id: string; course: string }; lessons: string[] })
+  const modules = Array.from({ length: 17 }, (_, index) => read(`m${index + 1}.json`) as { module: { id: string; course: string }; lessons: string[] })
     .filter(({ module }) => module.course === "python-foundations-v1");
 
   it("finds the six Foundations modules", () => {

@@ -178,6 +178,87 @@
       "explain": "Chained indexes go row then column, one index gives a whole row, a shallow copy shares the inner lists, and -1 picks the last row and its last item.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does records[1]['name'] do?",
+      "options": [
+        "Takes the second record and then reads its name",
+        "Reads the name of the first record",
+        "Reads the second letter of name",
+        "Creates a new record"
+      ],
+      "answer": 0,
+      "explain": "Chain the indexes from the outside in.",
+      "id": "nested-data-structures-q22"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: copy.deepcopy copies every level of a nested structure.",
+      "answer": true,
+      "explain": "A shallow copy only copies the outer level.",
+      "id": "nested-data-structures-q23"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>grid = [[1, 2], [3, 4]]\nprint(grid[1][0] + grid[0][1])</pre>",
+      "options": [
+        "4",
+        "3",
+        "6",
+        "5"
+      ],
+      "answer": 3,
+      "explain": "grid[1][0] is 3 and grid[0][1] is 2.",
+      "id": "nested-data-structures-q24"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "a should stay [[1], [2]] but this prints [[1, 9], [2]]. Which line is the bug?<pre>a = [[1], [2]]\nb = a.copy()\nb[0].append(9)\nprint(a)</pre>",
+      "options": [
+        "b = a.copy()",
+        "a = [[1], [2]]",
+        "b[0].append(9)",
+        "print(a)"
+      ],
+      "answer": 0,
+      "explain": "copy is shallow: the inner lists are shared. Use copy.deepcopy(a).",
+      "id": "nested-data-structures-q25"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so a is left alone and the program prints [[1], [2]].",
+      "code": "import copy\na = [[1], [2]]\nb = copy.____(a)\nb[0].append(9)\nprint(a)",
+      "answer": [
+        "deepcopy"
+      ],
+      "explain": "deepcopy copies the inner lists too.",
+      "output": "[[1], [2]]",
+      "id": "nested-data-structures-q26"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "With shop = {\"drinks\": [\"tea\", \"milk\"], \"food\": {\"snack\": \"bun\"}}, which expressions give \"tea\"? Choose all that apply.",
+      "options": [
+        "shop[\"drinks\"][0]",
+        "shop[\"drinks\"][-2]",
+        "shop[\"food\"][\"snack\"]",
+        "shop[\"drinks\"][1]",
+        "shop.get(\"drinks\")[0]"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explain": "Index 0 and -2 are both the first of the two drinks.",
+      "id": "nested-data-structures-q27"
     }
   ]
 }

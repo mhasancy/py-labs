@@ -178,6 +178,88 @@
       "explain": "None is written as null, a string keeps its double quotes, an array loads as a list, and a JSON number with a point loads as a float.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which Python value does JSON true become when it is loaded?",
+      "options": [
+        "True",
+        "The string 'true'",
+        "The number 1",
+        "None"
+      ],
+      "answer": 0,
+      "explain": "JSON true and false become the Python bools.",
+      "id": "json-handling-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: json.dumps({'a': 1}) returns a string.",
+      "answer": true,
+      "explain": "dumps means dump to string.",
+      "id": "json-handling-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import json\nprint(json.loads(\"[4, 5, 6]\")[2])</pre>",
+      "options": [
+        "4",
+        "5",
+        "[4, 5, 6]",
+        "6"
+      ],
+      "answer": 3,
+      "explain": "loads gives a list, and position 2 is the number 6.",
+      "id": "json-handling-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with JSONDecodeError. Which line is the bug?<pre>import json\ntext = \"{'a': 1}\"\ndata = json.loads(text)\nprint(data)</pre>",
+      "options": [
+        "import json",
+        "data = json.loads(text)",
+        "text = \"{'a': 1}\"",
+        "print(data)"
+      ],
+      "answer": 2,
+      "explain": "JSON strings use double quotes, never single quotes.",
+      "id": "json-handling-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints {\"a\": 2, \"b\": 1}.",
+      "code": "import json\nprint(json.____({\"b\": 1, \"a\": 2}, sort_keys=True))",
+      "answer": [
+        "dumps"
+      ],
+      "explain": "dumps turns the dictionary into JSON text, with the keys in order.",
+      "output": "{\"a\": 2, \"b\": 1}",
+      "id": "json-handling-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about JSON and Python are true? Choose all that apply.",
+      "options": [
+        "A tuple is saved as a JSON array",
+        "Dictionary keys come back as strings",
+        "A set can be saved directly",
+        "None is saved as null",
+        "loads reads from a string and load from an open file"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explain": "A set has no JSON form. Turn it into a list first.",
+      "id": "json-handling-q18"
     }
   ]
 }

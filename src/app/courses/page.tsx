@@ -35,7 +35,7 @@ export default async function CoursesPage() {
         title="Choose a course"
         lede={
           <p>
-            Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a certificate.
+            Every course is open from the start. Each lesson has a Lab and a quiz, and each course ends with a final exam and a free certificate.
             Want something to build? See the{" "}
             <Link href="/projects" className="text-link" data-testid="link-courses-projects">
               Python projects

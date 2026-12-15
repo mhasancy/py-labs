@@ -169,6 +169,87 @@
       "explain": "Without quotes Python calculates, and multiplication comes before addition. With quotes the text prints exactly as written.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does it mean that Python runs a program from top to bottom?",
+      "options": [
+        "It runs the first line, then the next, in order",
+        "It runs the longest line first",
+        "It runs the lines in alphabetical order",
+        "It runs every line at the same moment"
+      ],
+      "answer": 0,
+      "explain": "Order matters: a name must be set before a later line uses it.",
+      "id": "what-is-python-q26"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: print(7) and print(\"7\") show the same thing on the screen.",
+      "answer": true,
+      "explain": "Both show 7. The quotes mark text but are not shown.",
+      "id": "what-is-python-q27"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(\"7\" + \"8\")</pre>",
+      "options": [
+        "15",
+        "7 8",
+        "Error",
+        "78"
+      ],
+      "answer": 3,
+      "explain": "Two pieces of text are joined, not added.",
+      "id": "what-is-python-q28"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with a SyntaxError. Which line is the bug?<pre>name = \"Ana\"\nage = 12\nprint(\"Hello, \" + name)\nprint(\"Bye)</pre>",
+      "options": [
+        "name = \"Ana\"",
+        "age = 12",
+        "print(\"Hello, \" + name)",
+        "print(\"Bye)"
+      ],
+      "answer": 3,
+      "explain": "The text is missing its closing quote.",
+      "id": "what-is-python-q29"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 25.",
+      "code": "total = 20\nprint(total + ____)",
+      "answer": [
+        "5"
+      ],
+      "explain": "20 plus 5 is 25.",
+      "output": "25",
+      "id": "what-is-python-q30"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "What happens when a line of your program raises an error? Choose all that apply.",
+      "options": [
+        "Python stops running at that line",
+        "Python shows a traceback",
+        "Python runs the lines after it anyway",
+        "The last line of the traceback names the type of the problem",
+        "Python fixes the line by itself"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "A traceback is read from the bottom.",
+      "id": "what-is-python-q31"
     }
   ]
 }

@@ -43,7 +43,9 @@ describe("feedback fixes regression test suite", () => {
       path.resolve(__dirname, "../src/components/quiz-runner.tsx"),
       "utf-8",
     );
-    expect(runner).toContain("if (!signedIn) {");
+    // Only a lesson quiz in practice mode is open to a guest (plan V12, owner answer R3); exams stay a sign-in card.
+    expect(runner).toContain('const guestPractice = !signedIn && scope === "lesson" && mode === "practice";');
+    expect(runner).toContain("if (!signedIn && !guestPractice) return signInCard;");
     expect(runner).toContain('data-testid="quiz-signin"');
     expect(runner).toContain('Sign in to start {mode === "exam" ? "exam" : "quiz"}');
   });

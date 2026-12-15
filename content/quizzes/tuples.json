@@ -178,6 +178,87 @@
       "explain": "The comma makes a one-item tuple, brackets alone only group, + joins tuples into a new one, and tuples compare from their first item.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the main difference between a tuple and a list?",
+      "options": [
+        "A tuple cannot be changed after it is created",
+        "A tuple can hold only numbers",
+        "A tuple is always shorter",
+        "A tuple has no order"
+      ],
+      "answer": 0,
+      "explain": "Tuples are immutable. Lists are not.",
+      "id": "tuples-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: (5) is a one-item tuple.",
+      "answer": false,
+      "explain": "It is just the number 5 in brackets. A one-item tuple needs a comma: (5,).",
+      "id": "tuples-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>a, b = (1, 2)\na, b = b, a\nprint(a, b)</pre>",
+      "options": [
+        "1 2",
+        "2 2",
+        "1 1",
+        "2 1"
+      ],
+      "answer": 3,
+      "explain": "The values swap, so a is 2 and b is 1.",
+      "id": "tuples-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with AttributeError: 'tuple' object has no attribute 'append'. Which line is the bug?<pre>t = (1, 2, 3)\nu = 0\nt.append(4)\nprint(t)</pre>",
+      "options": [
+        "t = (1, 2, 3)",
+        "u = 0",
+        "t.append(4)",
+        "print(t)"
+      ],
+      "answer": 2,
+      "explain": "A tuple cannot grow. Use a list, or build a new tuple.",
+      "id": "tuples-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints [2, 3].",
+      "code": "first, *____ = (1, 2, 3)\nprint(rest)",
+      "answer": [
+        "rest"
+      ],
+      "explain": "The starred name collects the leftover items into a list.",
+      "output": "[2, 3]",
+      "id": "tuples-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about unpacking are true? Choose all that apply.",
+      "options": [
+        "The number of names must match, unless one name has a star",
+        "a, b = (1, 2) gives a the value 1",
+        "first, *rest = [1, 2, 3] makes rest a list",
+        "You can unpack a tuple into more names than it has items",
+        "Unpacking changes the tuple"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Unpacking only copies the items out.",
+      "id": "tuples-q26"
     }
   ]
 }

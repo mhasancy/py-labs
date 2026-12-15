@@ -176,6 +176,87 @@
       "explain": "The first loop runs until n is 3, the second never runs, break leaves n at 2, and with no break the else runs.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does break do inside a loop?",
+      "options": [
+        "Leaves the loop at once",
+        "Skips to the next iteration",
+        "Pauses the loop",
+        "Restarts the loop"
+      ],
+      "answer": 0,
+      "explain": "continue is the one that skips to the next round.",
+      "id": "while-break-continue-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a while True loop needs a break or a return to ever stop.",
+      "answer": true,
+      "explain": "The condition is always true, so only something inside can end it.",
+      "id": "while-break-continue-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>n = 10\nwhile n > 0:\n    n -= 4\nprint(n)</pre>",
+      "options": [
+        "0",
+        "2",
+        "-4",
+        "-2"
+      ],
+      "answer": 3,
+      "explain": "n goes 10, 6, 2, -2 and the loop stops once it is not above 0.",
+      "id": "while-break-continue-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 3 but prints 4. Which line is the bug?<pre>count = 0\nwhile count <= 3:\n    count += 1\nprint(count)</pre>",
+      "options": [
+        "count = 0",
+        "while count <= 3:",
+        "count += 1",
+        "print(count)"
+      ],
+      "answer": 1,
+      "explain": "<= lets the loop run one time too many. Use < 3.",
+      "id": "while-break-continue-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with a keyword so the loop stops at 3 and the program prints 3.",
+      "code": "n = 0\nwhile True:\n    n += 1\n    if n == 3:\n        ____\nprint(n)",
+      "answer": [
+        "break"
+      ],
+      "explain": "break leaves the loop at once.",
+      "output": "3",
+      "id": "while-break-continue-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "What can end a while True loop? Choose all that apply.",
+      "options": [
+        "break",
+        "return inside a function",
+        "continue",
+        "An exception that is raised",
+        "A comment line"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "continue only jumps to the next round.",
+      "id": "while-break-continue-q26"
     }
   ]
 }

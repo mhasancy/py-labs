@@ -177,6 +177,87 @@
       "explain": "One item was taken before list(); a default replaces StopIteration; a list is not its own iterator, but an iterator is.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which of these is an iterable but not an iterator?",
+      "options": [
+        "The result of iter([1, 2])",
+        "A list",
+        "The result of map(abs, [1])",
+        "An open file"
+      ],
+      "answer": 1,
+      "explain": "A list can be looped over, but it does not remember a place. iter() makes an iterator from it.",
+      "id": "iterators-generators-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: calling iter() on an iterator gives back that same iterator.",
+      "answer": true,
+      "explain": "An iterator is its own iterator, which is why __iter__ returns self.",
+      "id": "iterators-generators-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>it = iter(range(3))\nnext(it)\nprint(next(it), next(it))</pre>",
+      "options": [
+        "0 1",
+        "0 1 2",
+        "1 2",
+        "1"
+      ],
+      "answer": 2,
+      "explain": "The first next() takes 0 and is thrown away, so the print shows 1 and 2.",
+      "id": "iterators-generators-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 6 twice, but the second line prints 0. Which line is the bug?<pre>squares = map(lambda n: n * 2, [1, 2, 3])\nprint(\"first\", sum(squares))\nprint(\"second\", sum(squares))</pre>",
+      "options": [
+        "squares = map(lambda n: n * 2, [1, 2, 3])",
+        "print(\"first\", sum(squares))",
+        "print(\"second\", sum(squares))",
+        "None of them"
+      ],
+      "answer": 0,
+      "explain": "map gives a one-shot iterator that the first sum uses up. Wrap it in list() to use it again.",
+      "id": "iterators-generators-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 10, 20 and then None.",
+      "code": "it = iter([10, 20])\nprint(next(it))\nprint(next(it))\nprint(next(it, ____))",
+      "answer": [
+        "None"
+      ],
+      "explain": "next() with a second argument returns it instead of raising StopIteration.",
+      "output": "10\n20\nNone",
+      "id": "iterators-generators-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "A class defines __iter__ (returning self) and __next__ (raising StopIteration at the end). Which statements are true? Choose all that apply.",
+      "options": [
+        "It is an iterator",
+        "It can be used in a for loop",
+        "The for loop calls __next__ until StopIteration",
+        "After one full loop, a second loop starts again from the beginning",
+        "__iter__ must return a brand new object each time"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Such an object is a one-shot iterator: once used up it stays empty unless you reset it.",
+      "id": "iterators-generators-q18"
     }
   ]
 }

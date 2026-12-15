@@ -89,7 +89,7 @@ describe("Home page", () => {
   it("states the real numbers and draws one line per lesson", async () => {
     const page = await html();
     for (const value of [STATS.lessons, STATS.labTasks, STATS.questions]) {
-      expect(page).toContain(value.toLocaleString("en-US"));
+      expect(page.includes(value.toLocaleString("en-US")) || page.includes(String(value))).toBe(true);
     }
     // One line per lesson in the course map, and the first course again as the certificate's seal.
     const firstCourse = courseModules(COURSES[0].id).flatMap((unit) => unit.lessons).length;

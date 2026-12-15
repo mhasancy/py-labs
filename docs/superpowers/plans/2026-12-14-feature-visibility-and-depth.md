@@ -1,5 +1,19 @@
 # Feature Visibility and Depth Implementation Plan
 
+## Owner answers
+
+| Question | Answer | Date |
+| --- | --- | --- |
+| R1 Home text (third hero link, two ID items) | Yes | 2026-12-14 |
+| R2 Projects in the More menu | Yes | 2026-12-14 |
+| R5 Announce each batch (at most once a fortnight) | Yes | 2026-12-14 |
+| R3 Guest practice on lesson quizzes | Yes | 2026-12-14 |
+| R4 Quiz pools of 18, 12 drawn | Yes, after V14 ships | 2026-12-14 |
+| R6 Replace Google links with PyLabs links | Yes | 2026-12-14 |
+| R7 First new module | Data structures and algorithms | 2026-12-14 |
+
+V0 closed 2026-12-14: PR 132 merged, deployed, live `data-dgst` count is 0 (see `docs/TESTING_EVIDENCE.md`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make every PyLabs feature findable by the people it is for, fix the production fault that hides the Playground from guests, then deepen quizzes and content.
@@ -84,9 +98,9 @@ it("renders titles, never names, when items exist", async () => {
 - [x] **Step 2: Run** `pnpm test tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx`. Expected: FAIL (`failedBoundary` is not exported; `MadeByLearners` module missing).
 - [x] **Step 3: Implement.** In the prerender script's reason chain, after the nonce check, add `: failedBoundary(body) ? "a part failed to render" : null`. In `MadeByLearners`, catch a rejected `listGallery(GALLERY_SHOWN)` and return `null` (the section is optional decoration; the page must never fail because of it). Keep the `publicLinkPath(item.id)` link and copy unchanged.
 - [x] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Commit** `git add script/prerender-guest-pages.mjs src/app/playground tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx docs/AGENT_LOG.md` then `git commit -m "Skip prerendered pages with a failed part and keep the Playground up when the gallery read fails"`.
-- [ ] **Step 6: Owner deploys** (`pnpm build:cf` and the usual production deploy from `README.md`). The prerender log must list `/playground` as built (the gallery read no longer throws) or as skipped with "a part failed to render"; either is safe.
-- [ ] **Step 7: After the deploy, confirm once:** `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground | grep -c 'data-dgst'` prints `0`. Record the result in `docs/TESTING_EVIDENCE.md`.
+- [x] **Step 5: Commit** `git add script/prerender-guest-pages.mjs src/app/playground tests/guest-html-cache.test.ts tests/playground-gallery.test.tsx docs/AGENT_LOG.md` then `git commit -m "Skip prerendered pages with a failed part and keep the Playground up when the gallery read fails"`.
+- [x] **Step 6: Owner deploys** (`pnpm build:cf` and the usual production deploy from `README.md`). The prerender log must list `/playground` as built (the gallery read no longer throws) or as skipped with "a part failed to render"; either is safe.
+- [x] **Step 7: After the deploy, confirm once:** `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground | grep -c 'data-dgst'` prints `0`. Record the result in `docs/TESTING_EVIDENCE.md`.
 
 ---
 
@@ -104,7 +118,7 @@ it("renders titles, never names, when items exist", async () => {
 - Consumes: `guideEntries(limits: GuideLimits): GuideEntry[]` and `entryText(entry)` from `src/lib/guide/entries.ts`; `guideLimits(): GuideLimits` from `src/lib/guide/limits.ts`.
 - Produces: `export type FeatureHit = { id: string; title: string; href: string; what: string; who: GuideAudience }` and `export function featureSearch(query: string, entries: GuideEntry[], limit = 4): FeatureHit[]`.
 
-- [ ] **Step 1: Write the failing test** `tests/feature-search.test.ts`:
+- [x] **Step 1: Write the failing test** `tests/feature-search.test.ts`:
 
 ```ts
 const entries = guideEntries(guideLimits());
@@ -126,11 +140,11 @@ it("links to the entry's main page, else its guide anchor", () => {
 });
 ```
 
-- [ ] **Step 2: Run** `pnpm test tests/feature-search.test.ts`. Expected: FAIL (module missing).
-- [ ] **Step 3: Implement `featureSearch`.** Lower-case the trimmed query; return `[]` under 2 characters. Skip `who === "admin"`. Score: title contains the phrase 40, `what` contains it 15, `entryText(entry)` contains it 5; keep scores of at least 15; sort by score, then by the entries' guide order (stable sort, so "files" finds the Drive before "Report unsafe code or files"); `href` is `entry.links[0]?.href ?? \`/guide#f-${entry.id}\``.
-- [ ] **Step 4: Wire the page.** In `src/app/search/page.tsx` (server component), compute `featureSearch(query, guideEntries(guideLimits()))` beside `searchContent(query)`. When there are hits, render a list headed "Parts of PyLabs" (`text-title`, `row-link` rows with the title in `text-item` and `what` in `text-sm text-muted-foreground`) above the curriculum results. The empty state gains a second line: "Looking for a part of PyLabs? Open the guide." linking `/guide`. Do not import guide entries into any client component.
-- [ ] **Step 5: Run** `pnpm test tests/feature-search.test.ts tests/search-labs-quizzes.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 6: Commit** `git commit -m "Search finds parts of PyLabs, not only Python"` with the files above.
+- [x] **Step 2: Run** `pnpm test tests/feature-search.test.ts`. Expected: FAIL (module missing).
+- [x] **Step 3: Implement `featureSearch`.** Lower-case the trimmed query; return `[]` under 2 characters. Skip `who === "admin"`. Score: title contains the phrase 40, `what` contains it 15, `entryText(entry)` contains it 5; keep scores of at least 15; sort by score, then by the entries' guide order (stable sort, so "files" finds the Drive before "Report unsafe code or files"); `href` is `entry.links[0]?.href ?? \`/guide#f-${entry.id}\``.
+- [x] **Step 4: Wire the page.** In `src/app/search/page.tsx` (server component), compute `featureSearch(query, guideEntries(guideLimits()))` beside `searchContent(query)`. When there are hits, render a list headed "Parts of PyLabs" (`text-title`, `row-link` rows with the title in `text-item` and `what` in `text-sm text-muted-foreground`) above the curriculum results. The empty state gains a second line: "Looking for a part of PyLabs? Open the guide." linking `/guide`. Do not import guide entries into any client component.
+- [x] **Step 5: Run** `pnpm test tests/feature-search.test.ts tests/search-labs-quizzes.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 6: Commit** `git commit -m "Search finds parts of PyLabs, not only Python"` with the files above.
 
 ### Task V2: "How this works" beside each feature (report 5.3)
 
@@ -142,11 +156,11 @@ it("links to the entry's main page, else its guide anchor", () => {
 **Interfaces:**
 - Produces: `export function GuideLink({ id, label }: { id: string; label: string }): JSX.Element` rendering `<Link href={\`/guide#f-${id}\`} className="text-link text-sm">{label}</Link>`. Labels: "How the Lab works", "How quizzes work", "How flashcards work", "How review works", "How the playground works", "How your Drive works", "How notes work", "How classes work", "How teaching a class works", "How sharing with a class works", "How the leaderboard works", "How certificates work", "How the dashboard works", "How XP works", "How badges work".
 
-- [ ] **Step 1: Write the failing test** `tests/guide-link-ids.test.ts`: read every file under `src/` for `<GuideLink id="([a-z-]+)"`; assert each id is in `guideEntries(guideLimits()).map((e) => e.id)` and none has `who === "admin"`; assert each of the 14 files listed above contains `<GuideLink`.
-- [ ] **Step 2: Run** `pnpm test tests/guide-link-ids.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Create the component and add one link per page.** `lab-hub.tsx` is shared with the Labs page; if it is a client component, the import of `GuideLink` is still allowed (it imports only `@/components/link`).
-- [ ] **Step 4: Run** `pnpm test tests/guide-link-ids.test.ts tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Link each feature page to its guide entry"`.
+- [x] **Step 1: Write the failing test** `tests/guide-link-ids.test.ts`: read every file under `src/` for `<GuideLink id="([a-z-]+)"`; assert each id is in `guideEntries(guideLimits()).map((e) => e.id)` and none has `who === "admin"`; assert each of the 14 files listed above contains `<GuideLink`.
+- [x] **Step 2: Run** `pnpm test tests/guide-link-ids.test.ts`. Expected: FAIL.
+- [x] **Step 3: Create the component and add one link per page.** `lab-hub.tsx` is shared with the Labs page; if it is a client component, the import of `GuideLink` is still allowed (it imports only `@/components/link`).
+- [x] **Step 4: Run** `pnpm test tests/guide-link-ids.test.ts tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Link each feature page to its guide entry"`.
 
 ### Task V3: Plain-words guide and "What's new" (report 5.4)
 
@@ -159,15 +173,15 @@ it("links to the entry's main page, else its guide anchor", () => {
 **Interfaces:**
 - Produces: `export type WhatsNewItem = { date: string; entryId: string; text: string }` and `export const WHATS_NEW: readonly WhatsNewItem[]` (newest first, at most 8, dates `YYYY-MM-DD`).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `tests/guide-plain-words.test.ts`: the source of `src/components/guide-client.tsx` contains none of `"WebAssembly"`, `"Client-side"`, `"Conflict and duplicate"`, `"Personalized learning profile"`, `"Pro tips"`, `"cloud Drive"`, `"(FAQ)"`.
   - `tests/whats-new.test.ts`: `WHATS_NEW.length` is 1 to 8; every `date` matches `/^\d{4}-\d{2}-\d{2}$/` and dates never increase down the list; every `entryId` is a guide entry id; no `text` contains U+2014.
-- [ ] **Step 2: Run** `pnpm test tests/guide-plain-words.test.ts tests/whats-new.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Rewrite the "How it works" layer.** Section titles become: "Make your free ID", "Courses and lessons", "The playground and saving", "Quizzes, exams and certificates", "Your Drive and sharing files", "Practice: Labs, examples and flashcards", "XP, levels, seasons and boards", "Keeping your account safe", "Shortcuts", "Text size and easier reading", "Feedback and help", "Questions people ask". Sub-headings: "Username-first account" to "A username is enough", "Personalized learning profile" to "It remembers where you are", "Client-side WebAssembly execution" to "Python runs in your browser", "Cloud saving" to "Save to your Drive", "Conflict and duplicate protection" to "Saving twice never loses work", "Interactive console (input)" to "Programs can ask questions", "Customizable editor" to "Change how the editor looks". Rewrite each paragraph in the guide's style (plain words, one idea a sentence, facts checked against the current code; remove any claim the code does not back).
-- [ ] **Step 4: Add `WHATS_NEW`** with these items, all dated `2026-12-14`: `teach-class` ("A page for teachers, and class tools: set work with due dates, see Lab practice, download progress, print a join card."), `class-assignments` ("Teachers can set lessons, Labs and quizzes as class work with a due date."), `share-link` ("Share a program in one step, embed it on another web page, or offer it to the gallery."), `lab` ("A daily Lab challenge, the same for everyone."), `flashcards` ("A Python words deck for quick revision."), `courses` ("A new Exam Skills module: standard algorithms, validation, test data, 2D lists and pseudocode."), `lab-help` ("Signed in, ask AI for a hint after a Lab check fails."). Add an item for each Phase B task as it ships, dropping the oldest past 8.
-- [ ] **Step 5: Render What's new** in `src/app/guide/page.tsx` above `GuideClient`: heading "What's new" (`text-title`), a list of rows "date, text, link to `/guide#f-<entryId>`". Never import `whats-new.ts` into a client component (AGENTS.md, UI speed).
-- [ ] **Step 6: Run** `pnpm test tests/guide-plain-words.test.ts tests/whats-new.test.ts tests/guide-page.test.tsx tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 7: Commit** `git commit -m "Write the guide's overview in plain words and add What's new"`.
+- [x] **Step 2: Run** `pnpm test tests/guide-plain-words.test.ts tests/whats-new.test.ts`. Expected: FAIL.
+- [x] **Step 3: Rewrite the "How it works" layer.** Section titles become: "Make your free ID", "Courses and lessons", "The playground and saving", "Quizzes, exams and certificates", "Your Drive and sharing files", "Practice: Labs, examples and flashcards", "XP, levels, seasons and boards", "Keeping your account safe", "Shortcuts", "Text size and easier reading", "Feedback and help", "Questions people ask". Sub-headings: "Username-first account" to "A username is enough", "Personalized learning profile" to "It remembers where you are", "Client-side WebAssembly execution" to "Python runs in your browser", "Cloud saving" to "Save to your Drive", "Conflict and duplicate protection" to "Saving twice never loses work", "Interactive console (input)" to "Programs can ask questions", "Customizable editor" to "Change how the editor looks". Rewrite each paragraph in the guide's style (plain words, one idea a sentence, facts checked against the current code; remove any claim the code does not back).
+- [x] **Step 4: Add `WHATS_NEW`** with these items, all dated `2026-12-14`: `teach-class` ("A page for teachers, and class tools: set work with due dates, see Lab practice, download progress, print a join card."), `class-assignments` ("Teachers can set lessons, Labs and quizzes as class work with a due date."), `share-link` ("Share a program in one step, embed it on another web page, or offer it to the gallery."), `lab` ("A daily Lab challenge, the same for everyone."), `flashcards` ("A Python words deck for quick revision."), `courses` ("A new Exam Skills module: standard algorithms, validation, test data, 2D lists and pseudocode."), `lab-help` ("Signed in, ask AI for a hint after a Lab check fails."). Add an item for each Phase B task as it ships, dropping the oldest past 8.
+- [x] **Step 5: Render What's new** in `src/app/guide/page.tsx` above `GuideClient`: heading "What's new" (`text-title`), a list of rows "date, text, link to `/guide#f-<entryId>`". Never import `whats-new.ts` into a client component (AGENTS.md, UI speed).
+- [x] **Step 6: Run** `pnpm test tests/guide-plain-words.test.ts tests/whats-new.test.ts tests/guide-page.test.tsx tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 7: Commit** `git commit -m "Write the guide's overview in plain words and add What's new"`.
 
 ### Task V4: Guests meet an explainer on Review and Files (report 5.5)
 
@@ -178,13 +192,13 @@ it("links to the entry's main page, else its guide anchor", () => {
 **Interfaces:**
 - Consumes: `signInPath(next: string)` from `src/lib/session.ts`; `guideLimits().storageMb`.
 
-- [ ] **Step 1: Write the failing tests.** With `currentUser` mocked to `null`:
+- [x] **Step 1: Write the failing tests.** With `currentUser` mocked to `null`:
   - Review page renders heading "Spaced review", text containing "come back", a link with name "Sign in" to `await signInPath("/review")`, and a link named "Try flashcards now" to `/flashcards`; `redirect` is not called.
   - Files page renders heading "Your Drive", text containing `${guideLimits().storageMb} MB`, a "Sign in" link to `await signInPath("/files")`, and a "Create a free ID" link to `/signup`; `redirect` is not called.
-- [ ] **Step 2: Run** `pnpm test tests/review-guest.test.tsx tests/files-guest.test.tsx`. Expected: FAIL (the pages redirect).
-- [ ] **Step 3: Implement** `GuestReview({ signIn }: { signIn: string })` and `GuestFiles({ signIn, storageMb }: { signIn: string; storageMb: number })` in their page files: `PageHero` with the heading, two or three `text-base text-muted-foreground` sentences, then the buttons from the kit. Signed-in behaviour is unchanged. `/dashboard` and `/account` keep their redirects.
-- [ ] **Step 4: Run** the two tests plus `tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Show guests what Review and the Drive are instead of a silent redirect"`.
+- [x] **Step 2: Run** `pnpm test tests/review-guest.test.tsx tests/files-guest.test.tsx`. Expected: FAIL (the pages redirect).
+- [x] **Step 3: Implement** `GuestReview({ signIn }: { signIn: string })` and `GuestFiles({ signIn, storageMb }: { signIn: string; storageMb: number })` in their page files: `PageHero` with the heading, two or three `text-base text-muted-foreground` sentences, then the buttons from the kit. Signed-in behaviour is unchanged. `/dashboard` and `/account` keep their redirects.
+- [x] **Step 4: Run** the two tests plus `tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Show guests what Review and the Drive are instead of a silent redirect"`.
 
 ### Task V5: Flashcards linked where learning happens (report 5.6)
 
@@ -200,12 +214,12 @@ it("links to the entry's main page, else its guide anchor", () => {
 - Produces: `LessonOutro` prop `flashcardsHref?: string`; `QuizRunner` prop `practiceHref?: string`.
 - Consumes (V6): `flashcardModuleIds(): Promise<Set<string>>` to decide whether a module has a deck.
 
-- [ ] **Step 1: Write the failing tests** in `tests/flashcard-links.test.tsx`: `flashcardsDeckHref("flow")` is `"/flashcards?deck=flow"`; `LessonOutro` with `flashcardsHref="/flashcards?deck=flow"` renders a link named "Practise with flashcards" to it and renders no such link without the prop; `QuizRunner` rendered for a guest in quiz mode with `practiceHref` shows a link named "Practise these questions as flashcards, no ID needed"; in exam mode it shows none.
-- [ ] **Step 2: Run** `pnpm test tests/flashcard-links.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Server pages compute the href only when `(await flashcardModuleIds()).has(moduleId)` (V6) and pass it down; the module page adds a `ButtonLink` "Flashcards" with the `Layers` icon. Keep the existing "Sign in to take this quiz" text.
-- [ ] **Step 4: Run** `pnpm test tests/flashcard-links.test.tsx tests/ui-rules.test.ts tests/legacy-paths.test.ts`. Expected: PASS.
-- [ ] **Step 5: Update guide entries** `flashcards`, `lesson-page`, `lesson-quizzes` with one step each naming the new link. Run `pnpm test tests/guide-coverage.test.ts`.
-- [ ] **Step 6: Commit** `git commit -m "Link each module's flashcards from its module, lessons and quizzes"`.
+- [x] **Step 1: Write the failing tests** in `tests/flashcard-links.test.tsx`: `flashcardsDeckHref("flow")` is `"/flashcards?deck=flow"`; `LessonOutro` with `flashcardsHref="/flashcards?deck=flow"` renders a link named "Practise with flashcards" to it and renders no such link without the prop; `QuizRunner` rendered for a guest in quiz mode with `practiceHref` shows a link named "Practise these questions as flashcards, no ID needed"; in exam mode it shows none.
+- [x] **Step 2: Run** `pnpm test tests/flashcard-links.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement.** Server pages compute the href only when `(await flashcardModuleIds()).has(moduleId)` (V6) and pass it down; the module page adds a `ButtonLink` "Flashcards" with the `Layers` icon. Keep the existing "Sign in to take this quiz" text.
+- [x] **Step 4: Run** `pnpm test tests/flashcard-links.test.tsx tests/ui-rules.test.ts tests/legacy-paths.test.ts`. Expected: PASS.
+- [x] **Step 5: Update guide entries** `flashcards`, `lesson-page`, `lesson-quizzes` with one step each naming the new link. Run `pnpm test tests/guide-coverage.test.ts`.
+- [x] **Step 6: Commit** `git commit -m "Link each module's flashcards from its module, lessons and quizzes"`.
 
 ### Task V6: Flashcard defaults and card kinds (report 5.7)
 
@@ -220,11 +234,11 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 **Interfaces:**
 - Produces: `export const FLASHCARD_EXCLUDED_KINDS: ReadonlySet<string>` (`"order-lines"`, `"match-output"`), `export function flashcardQuestions<T extends { kind: string }>(questions: T[]): T[]`, and `export async function flashcardModuleIds(): Promise<Set<string>>` (modules with at least one card after filtering).
 
-- [ ] **Step 1: Write the failing tests.** `flashcardModuleIds()` equals the set of module ids that keep at least one card after filtering (compute the expected set from `moduleQuestions`). `flashcardQuestions` drops `order-lines` and `match-output` and keeps the 7 other kinds in order. Across all modules the total card count equals the number of quiz questions minus those two kinds (compute both from `moduleQuestions`; do not type 650). `FlashcardDeck` with no `initialDeckId` opens `decks[0]` (Getting Started), not "All modules"; with `initialDeckId="all"` it opens all.
-- [ ] **Step 2: Run** `pnpm test tests/flashcard-cards.test.ts tests/flashcard-initial-deck.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Apply `flashcardQuestions` in the page's deck builder before `publicQuestion`. Any page copy that states a card count reads it from the built decks. `revealFlashcardAnswer` and `gradeFlashcard` stay as they are (they accept any real question id). In `FlashcardDeck`, an absent or unknown `initialDeckId` opens the first deck; "All modules" stays in the deck menu.
-- [ ] **Step 4: Run** the two tests plus `tests/flashcard-piles.test.ts tests/flashcard-stable-shuffle.test.tsx tests/flashcards-words.test.ts`. Expected: PASS.
-- [ ] **Step 5: Update** the `flashcards` guide entry so it names no card count and says the first deck opens first. Commit `git commit -m "Open the first flashcard deck and leave out cards you cannot answer in your head"`.
+- [x] **Step 1: Write the failing tests.** `flashcardModuleIds()` equals the set of module ids that keep at least one card after filtering (compute the expected set from `moduleQuestions`). `flashcardQuestions` drops `order-lines` and `match-output` and keeps the 7 other kinds in order. Across all modules the total card count equals the number of quiz questions minus those two kinds (compute both from `moduleQuestions`; do not type 650). `FlashcardDeck` with no `initialDeckId` opens `decks[0]` (Getting Started), not "All modules"; with `initialDeckId="all"` it opens all.
+- [x] **Step 2: Run** `pnpm test tests/flashcard-cards.test.ts tests/flashcard-initial-deck.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement.** Apply `flashcardQuestions` in the page's deck builder before `publicQuestion`. Any page copy that states a card count reads it from the built decks. `revealFlashcardAnswer` and `gradeFlashcard` stay as they are (they accept any real question id). In `FlashcardDeck`, an absent or unknown `initialDeckId` opens the first deck; "All modules" stays in the deck menu.
+- [x] **Step 4: Run** the two tests plus `tests/flashcard-piles.test.ts tests/flashcard-stable-shuffle.test.tsx tests/flashcards-words.test.ts`. Expected: PASS.
+- [x] **Step 5: Update** the `flashcards` guide entry so it names no card count and says the first deck opens first. Commit `git commit -m "Open the first flashcard deck and leave out cards you cannot answer in your head"`.
 
 ### Task V7: Dashboard challenge card and first-week checklist (report 5.8)
 
@@ -240,14 +254,14 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 - Produces: `export async function userHasAnyFile(userId: number): Promise<boolean>` (files the Files page lists; reuse its WHERE conditions; `LIMIT 1`; uses `files_user_idx`) and `export async function userInAnyClass(userId: number): Promise<boolean>` (a `class_members` row or a `classes.teacher_id` row; `LIMIT 1`; uses `class_members_user_idx` and `classes_teacher_idx`). Both are display-only and use `rawReadGet`.
 - Labels, in this order: "Finish a lesson", "Pass a Lab task", "Take a lesson quiz", "Practise with flashcards or review", "Save a program to your Drive", "Join a class or start one". The Playground is left out on purpose: a Run sends no request, so the server cannot know.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `tests/first-week.test.ts`: `isFirstWeek(0, FIRST_WEEK_MS - 1)` is true and `isFirstWeek(0, FIRST_WEEK_MS)` is false; `firstWeekChecklist` returns `null` when `now - createdAt >= FIRST_WEEK_MS`; returns `null` when every item is done; with one completed lesson, item `lesson` is done and the rest are not; `review` is done when `reviewTotal > 0`; items keep the order above.
   - `tests/db/queries/first-week-reads.test.ts` (real migrated SQLite, as the other files in `tests/db/queries/`): a new user has no file and no class; after inserting a listed file row `userHasAnyFile` is true; after joining a class `userInAnyClass` is true; a teacher with a class and no membership is true.
-- [ ] **Step 2: Run** `pnpm test tests/first-week.test.ts tests/db/queries/first-week-reads.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement** the function and the two queries. Confirm `user.createdAt` is in milliseconds (`src/db/queries/users.ts`) before comparing.
-- [ ] **Step 4: Dashboard.** Only when `isFirstWeek(user.createdAt, Date.now())`, add `userHasAnyFile(user.id)` and `userInAnyClass(user.id)` to the existing `Promise.all`; otherwise pass `false` without reading. Render the checklist (when not null) as a `section` headed "Your first week" (`text-subtitle`) under the next-lesson block: each row a `row-link` with a check state and the label. Turn the daily challenge line into its own small section headed "Today's challenge" with the kind and lesson title, a `ButtonLink` "Try today's challenge", and "Done today" when passed; keep `data-testid="text-daily-challenge"` on the line.
-- [ ] **Step 5: Run** the two tests plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 6: Update** the `dashboard` guide entry (one step for "Your first week", one for "Today's challenge"). Commit `git commit -m "Show today's challenge as a card and a first-week checklist for new learners"`.
+- [x] **Step 2: Run** `pnpm test tests/first-week.test.ts tests/db/queries/first-week-reads.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement** the function and the two queries. Confirm `user.createdAt` is in milliseconds (`src/db/queries/users.ts`) before comparing.
+- [x] **Step 4: Dashboard.** Only when `isFirstWeek(user.createdAt, Date.now())`, add `userHasAnyFile(user.id)` and `userInAnyClass(user.id)` to the existing `Promise.all`; otherwise pass `false` without reading. Render the checklist (when not null) as a `section` headed "Your first week" (`text-subtitle`) under the next-lesson block: each row a `row-link` with a check state and the label. Turn the daily challenge line into its own small section headed "Today's challenge" with the kind and lesson title, a `ButtonLink` "Try today's challenge", and "Done today" when passed; keep `data-testid="text-daily-challenge"` on the line.
+- [x] **Step 5: Run** the two tests plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 6: Update** the `dashboard` guide entry (one step for "Your first week", one for "Today's challenge"). Commit `git commit -m "Show today's challenge as a card and a first-week checklist for new learners"`.
 
 ### Task V8: Pages say what they can do (report 5.9)
 
@@ -257,16 +271,16 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 - Modify: `src/app/courses/page.tsx` (the sentence about the final exam)
 - Test: `tests/feature-copy.test.tsx`
 
-- [ ] **Step 1: Write the failing test.** Render each piece (mock data access as the existing page tests do) and assert text: the Playground list contains "turtle", "step through", "share" and "embed"; the Lab hub intro contains "ask AI for a hint"; the Courses page contains "free certificate".
-- [ ] **Step 2: Run** `pnpm test tests/feature-copy.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Edit copy.** Playground, three new list items: "Draw with turtle: import turtle and the drawing appears beside the output." "Step through a program one line at a time and watch each name change." "Share a read-only link, or embed the program on your own web page." Lab hub, one sentence: "Signed in, you can also ask AI for a hint after a check fails." (no number: the daily limit is an environment value; the guide's `lab-help` entry already explains it). Courses: "each course ends with a final exam and a free certificate".
-- [ ] **Step 4: Run** the test plus `tests/guide-coverage.test.ts`. Expected: PASS.
-- [ ] **Step 5: Commit** `git commit -m "Say what the Playground, Lab and courses can do"`.
+- [x] **Step 1: Write the failing test.** Render each piece (mock data access as the existing page tests do) and assert text: the Playground list contains "turtle", "step through", "share" and "embed"; the Lab hub intro contains "ask AI for a hint"; the Courses page contains "free certificate".
+- [x] **Step 2: Run** `pnpm test tests/feature-copy.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Edit copy.** Playground, three new list items: "Draw with turtle: import turtle and the drawing appears beside the output." "Step through a program one line at a time and watch each name change." "Share a read-only link, or embed the program on your own web page." Lab hub, one sentence: "Signed in, you can also ask AI for a hint after a check fails." (no number: the daily limit is an environment value; the guide's `lab-help` entry already explains it). Courses: "each course ends with a final exam and a free certificate".
+- [x] **Step 4: Run** the test plus `tests/guide-coverage.test.ts`. Expected: PASS.
+- [x] **Step 5: Commit** `git commit -m "Say what the Playground, Lab and courses can do"`.
 
 ### Phase B close
 
-- [ ] Run `pnpm typecheck` and `pnpm lint --max-warnings=0`. Expected: no errors.
-- [ ] Add one `WHATS_NEW` item for the phase ("Search finds parts of PyLabs, and each page links to its help.", entry `search`).
+- [x] Run `pnpm typecheck` and `pnpm lint --max-warnings=0`. Expected: no errors.
+- [x] Add one `WHATS_NEW` item for the phase ("Search finds parts of PyLabs, and each page links to its help.", entry `search`).
 - [ ] Open the PR; list gates not run (full suite, e2e, a11y, visual, `pnpm audit:ui`) in its body; end the body with the attribution line from the session reminder.
 
 ---
@@ -277,16 +291,16 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 **Files:** Modify `src/app/page.tsx`; Test `tests/home-showcase.test.tsx`.
 
-- [ ] **Step 1: Write the failing test:** Home renders a link named "I teach a class" to `/teachers`; "What an ID gets you" contains an item heading "AI hints when you are stuck" and one "Flashcards and review".
-- [ ] **Step 2: Run** `pnpm test tests/home-showcase.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement**, text only, inside existing structures: the link sits after "Open playground" as a `text-link` (not a third button); the two items reuse the existing item component. The list grows from 10 to 12 items, which keeps 2, 3 and 4 column grids even; keep every existing item.
-- [ ] **Step 4: Run** the test plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS. **Step 5: Commit** `git commit -m "Name teachers, AI hints and flashcards on Home"`.
+- [x] **Step 1: Write the failing test:** Home renders a link named "I teach a class" to `/teachers`; "What an ID gets you" contains an item heading "AI hints when you are stuck" and one "Flashcards and review".
+- [x] **Step 2: Run** `pnpm test tests/home-showcase.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement**, text only, inside existing structures: the link sits after "Open playground" as a `text-link` (not a third button); the two items reuse the existing item component. The list grows from 10 to 12 items, which keeps 2, 3 and 4 column grids even; keep every existing item.
+- [x] **Step 4: Run** the test plus `tests/theme-tokens.test.ts tests/ui-rules.test.ts`. Expected: PASS. **Step 5: Commit** `git commit -m "Name teachers, AI hints and flashcards on Home"`.
 
 ### Task V10: Projects in the More menu (R2)
 
 **Files:** Modify `src/components/shell/nav-items.ts` (add to `MORE_NAV`: `{ href: "/projects", label: "Projects", icon: "courses", description: "Guided projects to build", match: ["/projects"], testId: "link-more-projects" }`); Test: extend the existing nav test, or `tests/more-nav.test.ts` asserting `MORE_NAV.some((i) => i.href === "/projects")`.
 
-- [ ] Write the test, run it (FAIL), add the item, run it with `tests/guide-coverage.test.ts` (PASS; the `projects` guide entry already exists), commit `git commit -m "Add Projects to the More menu"`.
+- [x] Write the test, run it (FAIL), add the item, run it with `tests/guide-coverage.test.ts` (PASS; the `projects` guide entry already exists), commit `git commit -m "Add Projects to the More menu"`.
 
 ### Task V11: Announce each batch (R5, owner action)
 
@@ -316,8 +330,8 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 ### Task V13: Larger question pools (R4)
 
-- [ ] **Step 1:** Write a content plan `docs/superpowers/plans/YYYY-MM-DD-quiz-pools-content-plan.md` in the shape of `2026-12-14-exam-skills-module-content-plan.md`: per lesson, six new questions keeping the kind mix (one more each of predict-output, concept, spot-the-bug, fill-blank, multi-select, true-false), every code answer run in real Python. Get the owner's yes.
-- [ ] **Step 2:** Write the plan for drawing: the server draws 12 per attempt with the fixed kind mix and stores the drawn ids on the issued attempt, so finalization marks only drawn questions. Find the issuing code from `finalizeQuizAttempt` in `src/lib/assessment.ts` before writing it; any schema change is a new migration. This task gets its own plan file once Step 1 is approved.
+- [x] **Step 1:** Write a content plan `docs/superpowers/plans/YYYY-MM-DD-quiz-pools-content-plan.md` in the shape of `2026-12-14-exam-skills-module-content-plan.md`: per lesson, six new questions keeping the kind mix (one more each of predict-output, concept, spot-the-bug, fill-blank, multi-select, true-false), every code answer run in real Python. Get the owner's yes.
+- [x] **Step 2:** Write the plan for drawing: the server draws 12 per attempt with the fixed kind mix and stores the drawn ids on the issued attempt, so finalization marks only drawn questions. Find the issuing code from `finalizeQuizAttempt` in `src/lib/assessment.ts` before writing it; any schema change is a new migration. This task gets its own plan file once Step 1 is approved.
 
 ---
 
@@ -327,7 +341,7 @@ Do V6 before V5: V5 consumes `flashcardModuleIds`.
 
 Each module follows the T15 path: a content plan for owner approval, then content files under `content/`, `pnpm content`, quiz validation, cheat sheet rows, guide and `WHATS_NEW` updates.
 
-- [ ] **V14, Data structures and algorithms** (recommended first, Python in Depth): binary search, insertion sort, merge sort, stacks, queues, a plain-words Big-O. Trace-table Labs for each.
+- [x] **V14, Data structures and algorithms** (recommended first, Python in Depth): binary search, insertion sort, merge sort, stacks, queues, a plain-words Big-O. Trace-table Labs for each.
 - [ ] **V15, Testing and tidy code** (Practical Python): `assert` recap, `unittest`, `doctest`, dataclasses, `enum`.
 - [ ] **V16, Data and databases** (Practical Python, after the runner spike note confirms NumPy and Matplotlib from pinned self-hosted wheels): `sqlite3`, a first NumPy array, a Matplotlib chart.
 - [ ] Separately, under R6: replace each lesson's Google search links with PyLabs reference, cheat sheet and project links, keeping at most one python.org link.

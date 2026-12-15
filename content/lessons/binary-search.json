@@ -1,0 +1,296 @@
+{
+  "id": "binary-search",
+  "title": "Binary Search",
+  "summary": "Find an item in a sorted list by looking at the middle and halving, in about log n steps.",
+  "minutes": 10,
+  "exercise": {
+    "prompt": "<p>Write a function <code>binary_search(items, target)</code> that returns the position of <code>target</code> in a sorted list, or <code>-1</code>. Print <code>binary_search([2, 4, 6, 8, 10], 8)</code> and <code>binary_search([2, 4, 6, 8, 10], 5)</code>.</p>",
+    "starter": "# Write binary_search(items, target) with low, high and middle\n# Print the two results\n",
+    "solution": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([2, 4, 6, 8, 10], 8))\nprint(binary_search([2, 4, 6, 8, 10], 5))\n",
+    "hints": [
+      "Start low at 0 and high at the last position.",
+      "Move low to middle + 1 or high to middle - 1 after each comparison."
+    ],
+    "tests": "assert binary_search([1, 3, 5], 5) == 2\nassert binary_search([], 1) == -1\n",
+    "expectedOutput": "3\n-1"
+  },
+  "lesson_id": "binary-search",
+  "module_id": "data-structures-algorithms",
+  "module": "data-structures-algorithms",
+  "readingTime": 10,
+  "enriched_content": {
+    "title": "Binary Search: Finding an Item in a Sorted List by Halving",
+    "prerequisites": [
+      "big-o-plain-words",
+      "lists",
+      "while-break-continue",
+      "functions"
+    ],
+    "learning_objectives": [
+      "Explain why binary search needs a sorted list.",
+      "Write the loop with low, high and middle, and return an index or -1.",
+      "Count how few steps it takes compared with a linear search.",
+      "Use bisect_left and say what it returns."
+    ],
+    "why_this_matters": "Finding things quickly is one of the oldest jobs in computing, and halving is the idea behind it. Binary search is a favourite in exams because it needs careful thinking about loops and boundaries, and in real programs the same idea sits inside databases, dictionaries of words and version tools.",
+    "concept_explanation": "## Binary search\n\nIn the last lesson you saw that halving is very cheap: a million items halve only nineteen times. Binary search is the algorithm that turns that fact into a way of finding things. It finds an item in a sorted list by looking at the middle, throwing away the half that cannot hold the answer, and repeating.\n\n### The guessing game\n\nYou may have played this game. A friend thinks of a number from 1 to 100 and you try to find it. After each guess your friend says \"higher\" or \"lower\". The best plan is to guess the middle number every time, because whatever your friend says, half of the numbers are gone.\n\n```python\nsecret = 37\nlow = 1\nhigh = 100\nguesses = 0\nwhile True:\n    guess = (low + high) // 2\n    guesses = guesses + 1\n    print(\"Guess\", guess)\n    if guess == secret:\n        break\n    if guess < secret:\n        low = guess + 1\n    else:\n        high = guess - 1\nprint(\"Found in\", guesses, \"guesses\")\n```\n\nFifty is too high, so the secret must be between 1 and 49. Twenty-five is too low, so it is between 26 and 49. The third guess lands on 37. Two variables, `low` and `high`, always mark the part of the range that could still hold the secret. Binary search is exactly this game played on a list.\n\n### The rule: the list must be sorted\n\nThe game works because the numbers are in order. \"Higher\" and \"lower\" only mean something when the numbers are lined up. A list is the same. Binary search looks at the middle item and compares it with the target. If the list is sorted, then when the middle item is too small, everything to its left is too small as well, so all of that half can be skipped. If the list is not sorted this reasoning is false, and the search can give a wrong answer without any error message. Sort first, or keep the data sorted as you go.\n\n### Three pointers\n\nOn a list we do not have numbers to guess, we have positions. The search keeps three:\n\n- `low`, the first position that could still hold the target.\n- `high`, the last position that could still hold the target.\n- `middle`, the position halfway between them, which is the one we look at.\n\nAt the start `low` is 0 and `high` is the last position, so the whole list is still possible.\n\n### The loop\n\nHere is the whole search as a function. It returns the position of the target, or -1 when the target is not there.\n\n```python\ndef binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\nnumbers = [3, 8, 12, 19, 23, 31, 40, 52]\nprint(binary_search(numbers, 23))\nprint(binary_search(numbers, 5))\n```\n\nRead the three branches slowly. If the middle item is the target, we are done. If the middle item is smaller than the target, the target can only be to the right, so `low` moves to just past the middle. Otherwise the target can only be to the left, so `high` moves to just before the middle. The `+ 1` and `- 1` matter. We have already looked at the middle item and it was wrong, so there is no reason to keep it in the range.\n\n### When does it stop?\n\nThe loop runs while `low <= high`, which means \"at least one position is still possible\". Each pass either finds the target or shrinks the range. When the range is empty, `low` has moved past `high`, the loop ends, and the function returns -1 to say \"not found\". The condition has to be `<=` and not `<`. With `<` the loop stops while one position is still left to check, and a target sitting in that last position is missed.\n\n### Why it takes so few steps\n\nEach pass throws away half of what is left, so the number of passes is the number of halvings from the lesson before. We can count them.\n\n```python\ndef binary_steps(items, target):\n    low = 0\n    high = len(items) - 1\n    steps = 0\n    while low <= high:\n        steps = steps + 1\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return steps\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return steps\n\nfor n in (10, 100, 1000, 100000):\n    data = list(range(n))\n    print(n, binary_steps(data, -1))\n```\n\nA missing target is the worst case, because the search has to narrow all the way down. Even for a hundred thousand items the answer is about seventeen steps. A linear search through the same list could need a hundred thousand. This is the log n shape from the last lesson put to work.\n\n### Off-by-one traps\n\nAlmost every mistake in binary search is a mistake of one position. Watch for these three.\n\n- Using `low < high` instead of `low <= high`, which skips the last position.\n- Setting `low = middle` or `high = middle` instead of `middle + 1` and `middle - 1`. The range may then never shrink, and the loop never ends.\n- Writing `(low + high) / 2`. A single slash gives a float such as 3.5, and a list cannot be indexed by a float.\n\nWhen a search misbehaves, write the values of `low`, `high` and `middle` on paper for a list of three or four items. The mistake shows itself within a pass or two. The Lab asks you to do exactly this with trace tables.\n\n### The standard library: bisect\n\nPython ships a tested binary search in the `bisect` module. The function `bisect_left` returns the position where a value is, or where it would be inserted to keep the list sorted.\n\n```python\nfrom bisect import bisect_left\n\nnumbers = [3, 8, 12, 19, 23, 31, 40, 52]\nposition = bisect_left(numbers, 23)\nprint(position, numbers[position] == 23)\nposition = bisect_left(numbers, 20)\nprint(position)\n```\n\nFor 23 it returns the position 4, and the check confirms the value really is there. For 20 it returns 3, which is where 20 would go. Real programs use `bisect` because it is fast and already correct. Writing the loop yourself is how you learn what it does, and exams ask you to write it.\n\n### Sorted data is a promise\n\nBinary search pays off when you search the same data many times. Sorting a list costs work, but you pay it once, and every search afterwards is nearly free. If you only search once, a linear search is simpler and just as quick. Keep that trade in mind when you choose.\n",
+    "syntax_reference": "low = 0\nhigh = len(items) - 1\nwhile low <= high:\n    middle = (low + high) // 2\nlow = middle + 1\nhigh = middle - 1\nreturn -1\nfrom bisect import bisect_left",
+    "worked_examples": [
+      {
+        "title": "Follow a search round by round",
+        "difficulty": "Intermediate",
+        "problem": "Search for 23 in a sorted list of eleven numbers and print low, high and middle at the start of every round.",
+        "solution": "numbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99]\ntarget = 23\nlow = 0\nhigh = len(numbers) - 1\nwhile low <= high:\n    middle = (low + high) // 2\n    print(\"low\", low, \"high\", high, \"middle\", middle, \"item\", numbers[middle])\n    if numbers[middle] == target:\n        print(\"Found at\", middle)\n        break\n    if numbers[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1\nelse:\n    print(\"Not found\")\n",
+        "explanation": "The first middle is position 5, which holds 23, so this target is found at once. Change the target to 72 or 5 and watch low and high close in. Each round prints the range that is still possible, and the range roughly halves every time. The else on the while loop runs only when the loop ends without a break, which is the not-found case.",
+        "output": "low 0 high 10 middle 5 item 23\nFound at 5"
+      },
+      {
+        "title": "Binary search against linear search",
+        "difficulty": "Intermediate",
+        "problem": "Count the steps binary search and linear search need for four targets in a sorted list of 1000 numbers, including one that is missing.",
+        "solution": "def binary_steps(items, target):\n    low = 0\n    high = len(items) - 1\n    steps = 0\n    while low <= high:\n        steps = steps + 1\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return steps\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return steps\n\n\ndef linear_steps(items, target):\n    steps = 0\n    for item in items:\n        steps = steps + 1\n        if item == target:\n            return steps\n    return steps\n\n\ndata = list(range(1000))\nfor target in (0, 499, 999, 1000):\n    print(target, \"binary:\", binary_steps(data, target), \"linear:\", linear_steps(data, target))\n",
+        "explanation": "Both functions count one step per item looked at. The linear search takes as many steps as the target's position, up to 1000 for a missing value. Binary search never takes more than ten, because 1000 halves ten times before nothing is left. The gap widens as the list grows, which is the difference between the n shape and the log n shape.",
+        "output": "0 binary: 9 linear: 1\n499 binary: 1 linear: 500\n999 binary: 10 linear: 1000\n1000 binary: 10 linear: 1000"
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "Using binary search on an unsorted list",
+        "buggy_code": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([5, 1, 9, 3, 7], 3))\n",
+        "error_behavior": "Prints -1 even though 3 is in the list at position 3.",
+        "why_it_happens": "The search assumes everything to the left of the middle is smaller. In an unsorted list that is not true, so it throws away the half that holds the target.",
+        "how_to_fix": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search(sorted([5, 1, 9, 3, 7]), 3))\n"
+      },
+      {
+        "name": "Stopping one position too early",
+        "buggy_code": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low < high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([1, 2, 3], 3))\n",
+        "error_behavior": "Prints -1 although 3 is the last item.",
+        "why_it_happens": "With low < high the loop ends when low and high meet on the same position, before that last position has been checked.",
+        "how_to_fix": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([1, 2, 3], 3))\n"
+      },
+      {
+        "name": "A middle that is a float",
+        "buggy_code": "items = [4, 8, 15, 16]\nmiddle = (0 + 3) / 2\nprint(items[middle])\n",
+        "error_behavior": "TypeError: list indices must be integers or slices, not float.",
+        "why_it_happens": "A single slash always gives a float, even when the answer is a whole number or looks like one.",
+        "how_to_fix": "items = [4, 8, 15, 16]\nmiddle = (0 + 3) // 2\nprint(items[middle])\n"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "Looking a word up in a dictionary",
+        "industry": "Everyday life",
+        "company_context": "A word list for a spelling checker is kept in alphabetical order. The checker opens it in the middle, compares, and keeps halving, so it can check a word among thousands in a handful of looks.",
+        "code": "words = [\"apple\", \"bridge\", \"cloud\", \"dragon\", \"engine\", \"forest\", \"garden\", \"harbour\", \"island\", \"jungle\", \"kettle\", \"lemon\"]\n\n\ndef find_word(sorted_words, word):\n    low = 0\n    high = len(sorted_words) - 1\n    looks = 0\n    while low <= high:\n        middle = (low + high) // 2\n        looks = looks + 1\n        if sorted_words[middle] == word:\n            return middle, looks\n        if sorted_words[middle] < word:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1, looks\n\n\nprint(find_word(words, \"garden\"))\nprint(find_word(words, \"lemon\"))\nprint(find_word(words, \"zebra\"))\n",
+        "output": "(6, 3)\n(11, 4)\n(-1, 4)"
+      }
+    ],
+    "key_takeaways": [
+      "Binary search needs a sorted list: it throws away half of the items each time by comparing with the middle.",
+      "Keep low and high as the range that could still hold the target, and look at the middle.",
+      "Move low to middle + 1 or high to middle - 1, never to middle, so the range always shrinks.",
+      "Loop while low <= high, and return -1 after the loop when the target was not found.",
+      "It takes about log n steps: ten for a thousand items and seventeen for a hundred thousand.",
+      "bisect_left in the standard library does the same job and is the tool to use in real programs."
+    ],
+    "faq": [
+      {
+        "question": "What if the list has repeated values?",
+        "answer": "The search still finds one of them, but not necessarily the first. If you need the first, keep searching left after a match, which the Lab challenge asks you to do. The standard library function bisect_left also returns the first position."
+      },
+      {
+        "question": "Is it worth sorting a list just to search it once?",
+        "answer": "No. Sorting takes more work than one linear search. Binary search pays off when you search the same list many times, so the cost of sorting is shared across all the searches."
+      },
+      {
+        "question": "Can binary search work on a string or a list of words?",
+        "answer": "Yes. Any items that can be compared with < and == work, as long as the list is sorted in that same order. Words sort alphabetically."
+      }
+    ],
+    "summary_next_steps": "You can now find an item in a sorted list in a handful of steps. Next, Insertion sort shows one way to put a list in order so that a search like this can be used.",
+    "cheat_sheet_reference": [
+      "low = 0; high = len(items) - 1",
+      "middle = (low + high) // 2",
+      "low = middle + 1 or high = middle - 1",
+      "loop while low <= high; return -1 after",
+      "from bisect import bisect_left"
+    ],
+    "time_estimate_minutes": 10,
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "write-search",
+      "kind": "write",
+      "title": "Write binary search",
+      "prompt": "<p>Write <code>binary_search(items, target)</code> for a sorted list. Return the position of the target, or -1. Print <code>binary_search([3, 8, 12, 19, 23], 19)</code> and <code>binary_search([3, 8, 12, 19, 23], 4)</code>.</p>",
+      "starter": "# Write binary_search(items, target)\n# Print the two results\n",
+      "solution": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([3, 8, 12, 19, 23], 19))\nprint(binary_search([3, 8, 12, 19, 23], 4))\n",
+      "hints": [
+        "Keep low and high as the range that could still hold the target.",
+        "Return -1 after the loop ends."
+      ],
+      "tests": "assert binary_search([1, 2, 3, 4], 1) == 0\nassert binary_search([1, 2, 3, 4], 4) == 3\nassert binary_search([1], 2) == -1\n",
+      "expectedOutput": "3\n-1"
+    },
+    {
+      "id": "complete-update",
+      "kind": "complete",
+      "title": "Complete the range update",
+      "prompt": "<p>Replace each <code>___</code> so the search finds 40 and prints <code>Found at 6</code>.</p>",
+      "starter": "numbers = [3, 8, 12, 19, 23, 31, 40, 52]\ntarget = 40\nlow = 0\nhigh = len(numbers) - 1\nposition = -1\nwhile low <= high:\n    middle = (___ + high) // 2\n    if numbers[middle] == target:\n        position = middle\n        break\n    if numbers[middle] < target:\n        low = ___ + 1\n    else:\n        high = ___ - 1\nprint(\"Found at\", position)\n",
+      "solution": "numbers = [3, 8, 12, 19, 23, 31, 40, 52]\ntarget = 40\nlow = 0\nhigh = len(numbers) - 1\nposition = -1\nwhile low <= high:\n    middle = (low + high) // 2\n    if numbers[middle] == target:\n        position = middle\n        break\n    if numbers[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1\nprint(\"Found at\", position)\n",
+      "hints": [
+        "The middle is halfway between low and high.",
+        "After comparing, move past the middle, never onto it."
+      ],
+      "expectedOutput": "Found at 6"
+    },
+    {
+      "id": "fix-last-item",
+      "kind": "fix",
+      "title": "Fix the search that misses the last item",
+      "prompt": "<p>This search should find 9 in the list at position 4, but it prints -1. Fix it.</p>",
+      "starter": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low < high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([1, 3, 5, 7, 9], 9))\n",
+      "solution": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nprint(binary_search([1, 3, 5, 7, 9], 9))\n",
+      "hints": [
+        "Trace the values of low and high on paper.",
+        "The loop must also run when low and high are the same position."
+      ],
+      "tests": "assert binary_search([1, 2, 3], 3) == 2\nassert binary_search([1, 2, 3], 1) == 0\nassert binary_search([5], 5) == 0\n",
+      "expectedOutput": "4"
+    },
+    {
+      "id": "predict-search",
+      "kind": "predict",
+      "title": "Predict the results",
+      "prompt": "<p>Type exactly what this program prints, one result per line.</p>",
+      "starter": "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            return middle\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\n\n\nnumbers = [2, 4, 6, 8, 10, 12]\nprint(binary_search(numbers, 10))\nprint(binary_search(numbers, 7))\n",
+      "hints": [
+        "10 is at position 4 in the list.",
+        "7 is not in the list."
+      ],
+      "expectedOutput": "4\n-1"
+    },
+    {
+      "id": "trace-found",
+      "kind": "trace",
+      "title": "Trace a successful search",
+      "prompt": "<p>Fill in the table for <code>low</code>, <code>high</code> and <code>middle</code>. Add a row each time any value changes, once all three exist.</p>",
+      "starter": "items = [2, 4, 6, 8, 10, 12, 14]\ntarget = 12\nlow = 0\nhigh = len(items) - 1\nwhile low <= high:\n    middle = (low + high) // 2\n    if items[middle] == target:\n        break\n    if items[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1\n",
+      "hints": [
+        "The first middle is (0 + 6) // 2.",
+        "The loop stops on the row where the middle item equals the target."
+      ],
+      "trace": {
+        "columns": [
+          "low",
+          "high",
+          "middle"
+        ],
+        "rows": [
+          [
+            "0",
+            "6",
+            "3"
+          ],
+          [
+            "4",
+            "6",
+            "3"
+          ],
+          [
+            "4",
+            "6",
+            "5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trace-missing",
+      "kind": "trace",
+      "title": "Trace a search that fails",
+      "prompt": "<p>Fill in the table for <code>low</code>, <code>high</code> and <code>middle</code> while searching for a value that is missing. Add a row each time any value changes, once all three exist.</p>",
+      "starter": "items = [2, 4, 6, 8, 10, 12, 14]\ntarget = 5\nlow = 0\nhigh = len(items) - 1\nwhile low <= high:\n    middle = (low + high) // 2\n    if items[middle] == target:\n        break\n    if items[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1\n",
+      "hints": [
+        "Compare 5 with the middle item each time.",
+        "The loop ends when low is greater than high."
+      ],
+      "trace": {
+        "columns": [
+          "low",
+          "high",
+          "middle"
+        ],
+        "rows": [
+          [
+            "0",
+            "6",
+            "3"
+          ],
+          [
+            "0",
+            "2",
+            "3"
+          ],
+          [
+            "0",
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "2",
+            "1"
+          ],
+          [
+            "2",
+            "2",
+            "2"
+          ],
+          [
+            "2",
+            "1",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-bisect",
+      "kind": "refactor",
+      "title": "Replace the loop with bisect",
+      "prompt": "<p>This program finds a value in a sorted list with a linear loop. Rewrite it with <code>bisect_left</code> and no loop. The output must stay the same.</p>",
+      "starter": "numbers = [3, 8, 12, 19, 23, 31, 40, 52]\ntarget = 40\nposition = -1\nfor i in range(len(numbers)):\n    if numbers[i] == target:\n        position = i\n        break\nprint(position)\n",
+      "solution": "from bisect import bisect_left\n\nnumbers = [3, 8, 12, 19, 23, 31, 40, 52]\ntarget = 40\nposition = bisect_left(numbers, target)\nif position == len(numbers) or numbers[position] != target:\n    position = -1\nprint(position)\n",
+      "hints": [
+        "bisect_left gives the position where the target is, or would go.",
+        "Check that the item at that position really is the target."
+      ],
+      "rule": "Use bisect_left instead of a loop.",
+      "requires": [
+        "\\bbisect_left\\("
+      ],
+      "forbids": [
+        "\\bfor\\b",
+        "\\bwhile\\b"
+      ],
+      "expectedOutput": "6"
+    },
+    {
+      "id": "challenge-first",
+      "kind": "challenge",
+      "title": "Find the first match",
+      "prompt": "<p>A sorted list may repeat a value. Write <code>first_position(items, target)</code> that returns the position of the first copy of the target, or -1, using binary search. After a match keep searching to the left. Print <code>first_position([1, 2, 2, 2, 3, 5], 2)</code> and <code>first_position([1, 2, 2, 2, 3, 5], 4)</code>.</p>",
+      "starter": "# Write first_position(items, target) with binary search\n# Print the two results\n",
+      "solution": "def first_position(items, target):\n    low = 0\n    high = len(items) - 1\n    found = -1\n    while low <= high:\n        middle = (low + high) // 2\n        if items[middle] == target:\n            found = middle\n            high = middle - 1\n        elif items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return found\n\n\nprint(first_position([1, 2, 2, 2, 3, 5], 2))\nprint(first_position([1, 2, 2, 2, 3, 5], 4))\n",
+      "hints": [
+        "When you find the target, remember the position but keep looking to the left.",
+        "Move high to middle - 1 after a match."
+      ],
+      "tests": "assert first_position([2, 2, 2, 2], 2) == 0\nassert first_position([1, 2, 3], 3) == 2\nassert first_position([], 1) == -1\nassert first_position([1, 1, 2, 2], 2) == 2\n",
+      "expectedOutput": "1\n-1"
+    }
+  ]
+}

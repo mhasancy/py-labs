@@ -175,6 +175,87 @@
       "explain": "ord gives the code point 65; chr(97) is a; the hex 4f 4b are the bytes of OK; a Japanese character takes three bytes in UTF-8.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a bytes object hold?",
+      "options": [
+        "Numbers from 0 to 255",
+        "Characters of any alphabet",
+        "Floating point numbers",
+        "Lists of strings"
+      ],
+      "answer": 0,
+      "explain": "bytes is a sequence of small integers. Text is a str.",
+      "id": "encodings-binary-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: len('é') and len('é'.encode('utf-8')) give the same number.",
+      "answer": false,
+      "explain": "The character is one str item but takes two bytes in UTF-8.",
+      "id": "encodings-binary-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(bytes([72, 105]).decode(\"ascii\"))</pre>",
+      "options": [
+        "72105",
+        "[72, 105]",
+        "b'Hi'",
+        "Hi"
+      ],
+      "answer": 3,
+      "explain": "Codes 72 and 105 are the letters H and i.",
+      "id": "encodings-binary-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should join the two pieces, but fails with TypeError. Which line is the bug?<pre>data = b\"abc\"\nextra = \"d\"\ncombined = data + extra\nprint(combined)</pre>",
+      "options": [
+        "data = b\"abc\"",
+        "extra = \"d\"",
+        "combined = data + extra",
+        "print(combined)"
+      ],
+      "answer": 2,
+      "explain": "bytes and str cannot be added. Encode the str, or decode the bytes.",
+      "id": "encodings-binary-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 65.",
+      "code": "print(ord(\"____\"))",
+      "answer": [
+        "A"
+      ],
+      "explain": "ord gives the code of a character, and A is 65.",
+      "output": "65",
+      "id": "encodings-binary-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about bytes and text are true? Choose all that apply.",
+      "options": [
+        "encode() turns a str into bytes",
+        "decode() turns bytes into a str",
+        "bytes can be changed in place",
+        "A bytearray can be changed in place",
+        "UTF-8 always uses exactly two bytes per character"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "bytes are immutable, and UTF-8 uses between one and four bytes.",
+      "id": "encodings-binary-q18"
     }
   ]
 }

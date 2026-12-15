@@ -175,6 +175,88 @@
       "explain": "sum adds 1 and 2; a return before any yield ends the generator with no items; yield from a string hands out its characters; yield of a list hands out the whole list as one item.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does the yield keyword do?",
+      "options": [
+        "Ends the function for good",
+        "Prints the value",
+        "Hands a value to the caller and pauses the function at that point",
+        "Repeats the loop from the top"
+      ],
+      "answer": 2,
+      "explain": "The function stays paused, with its variables kept, until the next value is asked for.",
+      "id": "generators-yield-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: when the body of a generator function finishes, the generator raises StopIteration.",
+      "answer": true,
+      "explain": "That is how a for loop knows the generator has no more items.",
+      "id": "generators-yield-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\nprint(list(countdown(3)))</pre>",
+      "options": [
+        "[1, 2, 3]",
+        "[3, 2, 1]",
+        "[3, 2, 1, 0]",
+        "[3]"
+      ],
+      "answer": 1,
+      "explain": "n counts 3, 2, 1 and the loop stops before it reaches 0.",
+      "id": "generators-yield-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "The second line should show [0, 2, 4] again but shows an empty list. Which line is the bug?<pre>def evens(limit):\n    for n in range(limit):\n        if n % 2 == 0:\n            yield n\ngen = evens(6)\nprint(\"one\", list(gen))\nprint(\"two\", list(gen))</pre>",
+      "options": [
+        "gen = evens(6)",
+        "def evens(limit):",
+        "yield n",
+        "print(\"two\", list(gen))"
+      ],
+      "answer": 0,
+      "explain": "A generator is used up after one pass. Call evens(6) again, or keep the items in a list.",
+      "id": "generators-yield-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints ['a', 'b', 'c'].",
+      "code": "def letters():\n    yield \"a\"\n    ____ [\"b\", \"c\"]\nprint(list(letters()))",
+      "answer": [
+        "yield from"
+      ],
+      "explain": "yield from passes on every item of another iterable.",
+      "output": "['a', 'b', 'c']",
+      "id": "generators-yield-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Here is def g(): print('start'); yield 1; yield 2. Which statements are true? Choose all that apply.",
+      "options": [
+        "Calling g() on its own prints nothing",
+        "The first next() on it prints start and returns 1",
+        "Calling g() a second time makes a new generator that starts from the beginning",
+        "A third next() on one generator raises StopIteration",
+        "Calling g() runs the body up to the first yield"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "Calling a generator function only creates the generator. The body runs as items are asked for.",
+      "id": "generators-yield-q18"
     }
   ]
 }
