@@ -1,0 +1,264 @@
+{
+  "lessonId": "numpy-whole-array-math",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a * 2 do when a is a NumPy array?",
+      "options": [
+        "Doubles every item",
+        "Repeats the array twice",
+        "Doubles only the first item",
+        "Gives an error"
+      ],
+      "answer": 0,
+      "explain": "Arithmetic with a number applies to every item of an array.",
+      "id": "numpy-whole-array-math-q1"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does [1, 2] * 2 give for a plain list?",
+      "options": [
+        "[2, 4]",
+        "[1, 2, 1, 2]",
+        "4",
+        "An error"
+      ],
+      "answer": 1,
+      "explain": "On a list, * repeats the list. Only arrays double each number.",
+      "id": "numpy-whole-array-math-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: marks > 10 gives an array of True and False.",
+      "answer": true,
+      "explain": "A comparison is worked out for every item, giving a mask.",
+      "id": "numpy-whole-array-math-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line keeps only the items of a that are above 10?",
+      "options": [
+        "a.where > 10",
+        "a(a > 10)",
+        "a[a > 10]",
+        "a[> 10]"
+      ],
+      "answer": 2,
+      "explain": "A mask inside square brackets picks the items where it is True.",
+      "id": "numpy-whole-array-math-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does argmax give?",
+      "options": [
+        "The position of the largest item",
+        "The largest item",
+        "The number of items",
+        "The average"
+      ],
+      "answer": 0,
+      "explain": "max gives the value; argmax gives where it is.",
+      "id": "numpy-whole-array-math-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: and joins two masks.",
+      "answer": false,
+      "explain": "Use & for and and | for or, with brackets round each condition.",
+      "id": "numpy-whole-array-math-q6"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>import numpy as np\nprint(np.array([3, 4, 5]).sum())</pre>",
+      "options": [
+        "345",
+        "12",
+        "[3, 4, 5]",
+        "60"
+      ],
+      "answer": 1,
+      "explain": "sum adds 3, 4 and 5 to make 12.",
+      "id": "numpy-whole-array-math-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import numpy as np\na = np.array([1, 2, 3])\nb = np.array([10, 20, 30])\nprint((a + b).tolist())</pre>",
+      "options": [
+        "[1, 2, 3, 10, 20, 30]",
+        "[11, 22]",
+        "[11, 22, 33]",
+        "66"
+      ],
+      "answer": 2,
+      "explain": "The arrays add item by item: 1 + 10, 2 + 20, 3 + 30.",
+      "id": "numpy-whole-array-math-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import numpy as np\nprint(np.array([2, 4, 9]).mean())</pre>",
+      "options": [
+        "5.0",
+        "5",
+        "15",
+        "5.5"
+      ],
+      "answer": 0,
+      "explain": "The total is 15, and 15 divided by 3 is 5.0.",
+      "id": "numpy-whole-array-math-q9"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import numpy as np\na = np.array([6, 1, 8, 3])\nprint((a > 2).sum())</pre>",
+      "options": [
+        "4",
+        "2",
+        "17",
+        "3"
+      ],
+      "answer": 3,
+      "explain": "6, 8 and 3 are above 2, so three items pass.",
+      "id": "numpy-whole-array-math-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This program should add the two arrays but crashes. Which line is the bug?<pre>import numpy as np\na = np.array([1, 2, 3])\nb = np.array([4, 5])\nprint((a + b).tolist())</pre>",
+      "options": [
+        "import numpy as np",
+        "b = np.array([4, 5])",
+        "a = np.array([1, 2, 3])",
+        "print((a + b).tolist())"
+      ],
+      "answer": 1,
+      "explain": "b has two items and a has three, so they cannot be paired up.",
+      "id": "numpy-whole-array-math-q11"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program counts the items above 5.",
+      "code": "import numpy as np\na = np.array([3, 7, 9])\nprint((a > 5).____())",
+      "answer": [
+        "sum"
+      ],
+      "explain": "True counts as 1, so the sum of the mask is the count.",
+      "output": "2",
+      "id": "numpy-whole-array-math-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank to join the two conditions so only 7 is kept.",
+      "code": "import numpy as np\na = np.array([3, 7, 9])\nprint(a[(a > 5) ____ (a < 8)].tolist())",
+      "answer": [
+        "&"
+      ],
+      "explain": "& keeps the items where both conditions are True.",
+      "output": "[7]",
+      "id": "numpy-whole-array-math-q13"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints [16, 10].",
+      "lines": [
+        "import numpy as np",
+        "a = np.array([3, 8, 5])",
+        "b = a * 2",
+        "c = b[b > 8]",
+        "print(c.tolist())"
+      ],
+      "explain": "Each line uses the one before: a is doubled into b, then b is masked into c.",
+      "output": "[16, 10]",
+      "id": "numpy-whole-array-math-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "For a = np.array([5, 10, 15]), which print 10? Choose all that apply.",
+      "options": [
+        "print(a.mean())",
+        "print(a[1])",
+        "print(a.max())",
+        "print(a.argmax() * 5)",
+        "print(a.min() * 2)"
+      ],
+      "answer": [
+        1,
+        3,
+        4
+      ],
+      "explain": "a.mean() prints 10.0 and a.max() prints 15.",
+      "id": "numpy-whole-array-math-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements are true? Choose all that apply.",
+      "options": [
+        "a[a < 0] = 0 sets every negative item to 0",
+        "~mask flips every True and False",
+        "Two arrays must have the same length to add item by item",
+        "a.mean() of whole numbers is always a whole number",
+        "(a > 1) & (a < 5) needs brackets round each condition"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "A mean is often a decimal, such as the mean of 1 and 2.",
+      "id": "numpy-whole-array-math-q16"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>import numpy as np\na = np.array([4, 9, 1, 7])\nprint(a[(a < 3) | (a > 8)].tolist())</pre>",
+      "options": [
+        "[9, 1]",
+        "[1, 9]",
+        "[4, 7]",
+        "[1, 4, 7, 9]"
+      ],
+      "answer": 0,
+      "explain": "1 is below 3 and 9 is above 8; they keep their places in the array, so the order is 9 then 1.",
+      "id": "numpy-whole-array-math-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import numpy as np\nprint(np.array([2, 8, 5]).argmin())",
+          "output": "0"
+        },
+        {
+          "code": "import numpy as np\nprint(np.array([2, 8, 5]).max())",
+          "output": "8"
+        },
+        {
+          "code": "import numpy as np\nprint((np.array([2, 8, 5]) > 4).sum())",
+          "output": "2"
+        },
+        {
+          "code": "import numpy as np\nprint((np.array([2, 8, 5]) - 1).tolist())",
+          "output": "[1, 7, 4]"
+        }
+      ],
+      "explain": "The smallest is at position 0, the largest is 8, two items are above 4, and taking 1 from each gives 1, 7 and 4.",
+      "id": "numpy-whole-array-math-q18"
+    }
+  ]
+}
