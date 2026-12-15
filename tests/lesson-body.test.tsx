@@ -252,6 +252,28 @@ describe("lesson activities", () => {
     expect(none).not.toContain("Cheat sheet");
   });
 
+  it("sends learners to PyLabs pages, never to a web search, with at most one python.org link", async () => {
+    const { LessonOutro } = await import("@/components/lesson-outro");
+    const html = renderToStaticMarkup(
+      <LessonOutro
+        quizHref="/quizzes/python-foundations/basics/introduction-to-python"
+        labHref="/labs/python-foundations/basics/introduction-to-python"
+        quizCount={12}
+        labTasks={7}
+        extras={{
+          explore: [{ query: "python print tutorial", desc: "More on print" }],
+          docs: [{ label: "The Python Tutorial", url: "https://docs.python.org/3/tutorial/" }, { label: "Built-in Functions", url: "https://docs.python.org/3/library/functions.html" }],
+        }}
+        references={[]}
+      />,
+    );
+    expect(html).not.toMatch(/google\./i);
+    expect(html).not.toContain("python print tutorial");
+    for (const href of ["/reference", "/projects", "/playground", "/cheatsheets"]) expect(html).toContain(`href="${href}"`);
+    expect(html.match(/https:\/\/docs\.python\.org/g)).toHaveLength(1);
+    expect(html).toContain("The Python Tutorial");
+  });
+
   it("checks the optional lead line of a cards block's second row", async () => {
     const { checkedActivities } = await import("../script/content/activities.mjs");
     const cards = (intro: unknown) => [

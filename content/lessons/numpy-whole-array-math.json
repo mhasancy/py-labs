@@ -1,0 +1,290 @@
+{
+  "id": "numpy-whole-array-math",
+  "title": "Maths on a whole array",
+  "summary": "Do arithmetic on whole NumPy arrays, find totals and averages, and count or pick items with a mask.",
+  "minutes": 8,
+  "exercise": {
+    "prompt": "<p>The array <code>marks</code> holds five marks. Print how many marks are 12 or more, then the average of just those marks.</p>",
+    "starter": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\n# Count the marks of 12 or more, then print their average\n",
+    "solution": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nprint((marks >= 12).sum())\nprint(marks[marks >= 12].mean())\n",
+    "hints": [
+      "(marks >= 12).sum() counts them.",
+      "marks[marks >= 12] keeps only those marks."
+    ],
+    "tests": "assert marks.tolist() == [12, 15, 9, 18, 11]\n",
+    "expectedOutput": "3\n15.0"
+  },
+  "lesson_id": "numpy-whole-array-math",
+  "module_id": "data-databases",
+  "module": "data-databases",
+  "readingTime": 8,
+  "enriched_content": {
+    "title": "Maths on a Whole Array: Vectorised Sums, Masks and Statistics",
+    "prerequisites": [
+      "numpy-first-array",
+      "operators",
+      "lists"
+    ],
+    "learning_objectives": [
+      "Do arithmetic on a whole array with a number or with another array of the same length.",
+      "Find totals and averages with sum, mean, min and max, and positions with argmax and argmin.",
+      "Build a mask with a comparison, and count with it using sum.",
+      "Pick items with boolean indexing, joining conditions with & and |."
+    ],
+    "why_this_matters": "Real data comes in thousands of numbers: readings from a sensor, scores in a league, pixels in a photo. Working on the whole array at once is how data scientists and engineers answer questions about all of it in a line or two, and it is fast enough for very large data.",
+    "concept_explanation": "## Maths on a whole array\n\nThe last lesson showed how to make and read arrays. This lesson shows why people use them. With a list, doubling every number means a loop or a list comprehension. With an array, you write `a * 2` and NumPy doubles every item at once. Totals, averages and \"which items are above ten?\" are just as short. Code like this is called vectorised: it works on the whole array, not one item at a time.\n\n### Arithmetic with one number\n\nWhen you combine an array with a single number, NumPy applies the sum to every item.\n\n```python\nimport numpy as np\n\nprices = np.array([2, 5, 8])\nprint(prices * 2)\nprint(prices + 1)\nprint(prices / 2)\n```\n\nCompare that with a list. `[2, 5, 8] * 2` does not double the numbers at all: it repeats the list, giving six items. Arrays and lists look alike but follow different rules for `*` and `+`, so always know which one you have.\n\n```python\nimport numpy as np\n\nprint([2, 5, 8] * 2)\nprint((np.array([2, 5, 8]) * 2).tolist())\n```\n\n### Arithmetic between two arrays\n\nTwo arrays of the same length combine item by item: the first with the first, the second with the second, and so on.\n\n```python\nimport numpy as np\n\ntests = np.array([12, 15, 9])\nhomework = np.array([5, 3, 6])\nprint(tests + homework)\nprint(tests - homework)\n```\n\nIf the lengths do not match, NumPy cannot pair the items up and stops with an error. Lining up two arrays like this is the everyday way to combine columns of data, such as test marks and homework marks for the same pupils.\n\n### Totals and averages\n\nArrays have methods that sum up all their items in one call. `sum` adds them, `mean` finds the average, and `min` and `max` find the smallest and largest.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks.sum())\nprint(marks.mean())\nprint(marks.min(), marks.max())\n```\n\nThe mean is a decimal, 13.5, even though every mark is a whole number.\n\n### Where is the biggest?\n\n`max` tells you the largest value. `argmax` tells you where it is: its position in the array. `argmin` does the same for the smallest. Position is often what you want, because you can use it to look up a name in a list that runs alongside the array.\n\n```python\nimport numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\"]\nmarks = np.array([12, 15, 9, 18])\nbest = marks.argmax()\nprint(best, names[best])\nprint(names[marks.argmin()])\n```\n\n### Comparisons give True and False\n\nA comparison such as `marks > 12` is worked out for every item. The answer is an array of `True` and `False`, one for each item.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks > 12)\n```\n\nThat array of answers is called a mask, and it is the key to the next two tricks.\n\n### Counting with a mask\n\n`True` counts as 1 and `False` as 0, so the sum of a mask is the number of items that passed the test.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint((marks > 12).sum())\n```\n\nThe brackets matter: without them, Python would try to work out `12.sum()` first.\n\n### Picking items with a mask\n\nPut a mask inside square brackets, and you get only the items where the mask is `True`. This is called boolean indexing.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nhigh = marks[marks > 12]\nprint(high)\nprint(high.mean())\n```\n\n`marks[marks > 12]` reads as \"the marks where the mark is above 12\". The result is a new, shorter array, and you can use every array method on it.\n\n### Two conditions: & and |\n\nTo join two conditions, NumPy uses `&` for and and `|` for or. Each condition needs its own brackets, because `&` and `|` are worked out before `>` and `<`.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks[(marks > 10) & (marks < 16)])\nprint(marks[(marks < 10) | (marks > 16)])\n```\n\nThe words `and` and `or` do not work here. They expect one `True` or `False`, and an array holds many.\n\n### Changing items with a mask\n\nA mask can also choose which items to change. Put the mask on the left of an `=`, and only the matching items get the new value. Here every mark below 10 is raised to 10, and the rest stay as they are.\n\n```python\nimport numpy as np\n\nmarks = np.array([12, 15, 9, 18, 7])\nmarks[marks < 10] = 10\nprint(marks.tolist())\n```\n\n### Rounding\n\nResults such as averages and percentages often have many decimal places. `np.round(a, 1)` rounds every item to one decimal place.\n\n```python\nimport numpy as np\n\nshares = np.array([1, 2, 4]) / 3\nprint(np.round(shares, 2))\n```\n\n### Loop or array?\n\nYou can always solve these problems with a loop over a list, and for a handful of numbers the loop is fine. The array version is shorter to write and much faster when there are thousands of numbers, because NumPy does the work in fast compiled code instead of one Python step per item. A good habit is to reach for array maths whenever you find yourself writing a loop that does the same sum to every number.\n",
+    "syntax_reference": "a * 2, a + b, a / 3\na.sum(), a.mean(), a.min(), a.max()\na.argmax(), a.argmin()\nmask = a > 10\n(a > 10).sum()\na[a > 10]\na[(a > 5) & (a < 10)]\nnp.round(a, 1)",
+    "worked_examples": [
+      {
+        "title": "Total marks and the top pupil",
+        "difficulty": "Intermediate",
+        "problem": "Two arrays hold test marks and homework marks for the same five pupils. Add them, then print each pupil's total, the class average and the name of the top pupil.",
+        "solution": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\ntests = np.array([12, 15, 9, 18, 11])\nhomework = np.array([5, 3, 6, 4, 7])\ntotals = tests + homework\nprint(\"totals:\", totals.tolist())\nprint(\"average:\", totals.mean())\nprint(\"top:\", names[totals.argmax()])\n",
+        "explanation": "tests + homework adds the two arrays item by item, so each pupil keeps their own total. mean gives the class average. argmax gives the position of the largest total, and that position looks up the name.",
+        "output": "totals: [17, 18, 15, 22, 18]\naverage: 18.0\ntop: Dee"
+      },
+      {
+        "title": "Hot days in a fortnight",
+        "difficulty": "Advanced",
+        "problem": "An array holds fourteen daily high temperatures. Count the days above 20 degrees, print those temperatures, and give the average of the other days to one decimal place.",
+        "solution": "import numpy as np\n\nhighs = np.array([18, 21, 23, 19, 17, 22, 25, 20, 16, 24, 19, 21, 18, 22])\nhot = highs > 20\nprint(\"hot days:\", hot.sum())\nprint(\"hot temps:\", highs[hot].tolist())\nprint(\"other average:\", np.round(highs[~hot].mean(), 1))\n",
+        "explanation": "The mask hot is worked out once and used three times. Its sum counts the hot days. highs[hot] picks them out. The ~ sign flips every True and False, so highs[~hot] gives the other days, and np.round tidies their mean to one decimal place.",
+        "output": "hot days: 7\nhot temps: [21, 23, 22, 25, 24, 21, 22]\nother average: 18.1"
+      }
+    ],
+    "common_pitfalls": [
+      {
+        "name": "Doubling a list instead of an array",
+        "buggy_code": "prices = [2, 5, 8]\nprint(prices * 2)\n",
+        "error_behavior": "It prints [2, 5, 8, 2, 5, 8]: the list is repeated, not the numbers doubled.",
+        "why_it_happens": "* on a list repeats the list. Only an array does arithmetic on each item.",
+        "how_to_fix": "import numpy as np\n\nprices = np.array([2, 5, 8])\nprint((prices * 2).tolist())\n"
+      },
+      {
+        "name": "Using and between two masks",
+        "buggy_code": "import numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks[(marks > 10) and (marks < 16)])\n",
+        "error_behavior": "ValueError: The truth value of an array with more than one element is ambiguous.",
+        "why_it_happens": "and needs a single True or False, but each comparison gives a whole array of them.",
+        "how_to_fix": "import numpy as np\n\nmarks = np.array([12, 15, 9, 18])\nprint(marks[(marks > 10) & (marks < 16)].tolist())\n"
+      },
+      {
+        "name": "Adding arrays of different lengths",
+        "buggy_code": "import numpy as np\n\na = np.array([1, 2, 3])\nb = np.array([10, 20])\nprint(a + b)\n",
+        "error_behavior": "ValueError: operands could not be broadcast together with shapes (3,) (2,).",
+        "why_it_happens": "Item-by-item maths needs one item from each array, so both must have the same length.",
+        "how_to_fix": "import numpy as np\n\na = np.array([1, 2, 3])\nb = np.array([10, 20, 30])\nprint((a + b).tolist())\n"
+      }
+    ],
+    "real_world_examples": [
+      {
+        "title": "Prices in a sale",
+        "industry": "Retail",
+        "company_context": "A shop takes 20 percent off every item in its sale and wants to know the new prices, how many items now cost under 10 pounds and what the whole range is worth.",
+        "code": "import numpy as np\n\nprices = np.array([12.0, 8.5, 25.0, 9.0, 15.5])\nsale = np.round(prices * 0.8, 2)\nprint(\"sale prices:\", sale.tolist())\nprint(\"under 10:\", (sale < 10).sum())\nprint(\"range worth:\", np.round(sale.sum(), 2))\n",
+        "output": "sale prices: [9.6, 6.8, 20.0, 7.2, 12.4]\nunder 10: 3\nrange worth: 56.0"
+      }
+    ],
+    "key_takeaways": [
+      "a * 2 and a + 1 work on every item; a + b pairs up two arrays of the same length.",
+      "sum, mean, min and max summarise an array; argmax and argmin give positions.",
+      "A comparison such as a > 10 gives a mask of True and False, one per item.",
+      "mask.sum() counts the True items; a[mask] keeps only those items.",
+      "Join masks with & and |, with brackets round each condition; and and or do not work.",
+      "On a list, * and + repeat and join; on an array they do arithmetic."
+    ],
+    "faq": [
+      {
+        "question": "Why is NumPy faster than a loop?",
+        "answer": "The loop inside NumPy is written in a compiled language and runs on numbers stored side by side, so it skips most of the work Python does for each step of an ordinary loop."
+      },
+      {
+        "question": "What does ~ do to a mask?",
+        "answer": "It flips every value: True becomes False and False becomes True, so a[~mask] gives the items the mask left out."
+      },
+      {
+        "question": "Can I use a mask to change items?",
+        "answer": "Yes. a[a < 0] = 0 sets every negative item to 0 in one line."
+      }
+    ],
+    "summary_next_steps": "You can now do maths on whole arrays, summarise them, and pick or count items with a mask. Together with SQLite and text charts, that is a complete small toolkit: keep data in a database, crunch it with NumPy, and show it as a chart.",
+    "cheat_sheet_reference": [
+      "a * 2, a + b",
+      "a.sum(), a.mean(), a.argmax()",
+      "(a > 10).sum()",
+      "a[(a > 5) & (a < 10)]"
+    ],
+    "time_estimate_minutes": 8,
+    "related_reference_entries": []
+  },
+  "labTasks": [
+    {
+      "id": "write-scale",
+      "kind": "write",
+      "title": "Scale a whole array",
+      "prompt": "<p>The array <code>cm</code> holds lengths in centimetres. Make an array <code>mm</code> with every length in millimetres (times 10), then print it as a list and print its total.</p>",
+      "starter": "import numpy as np\n\ncm = np.array([3, 12, 7, 20])\n# Make mm, print it as a list, then print its total\n",
+      "solution": "import numpy as np\n\ncm = np.array([3, 12, 7, 20])\nmm = cm * 10\nprint(mm.tolist())\nprint(mm.sum())\n",
+      "hints": [
+        "Multiply the whole array by 10.",
+        "sum adds every item."
+      ],
+      "tests": "assert mm.tolist() == [30, 120, 70, 200]\n",
+      "expectedOutput": "[30, 120, 70, 200]\n420"
+    },
+    {
+      "id": "complete-stats",
+      "kind": "complete",
+      "title": "Complete the statistics",
+      "prompt": "<p>Replace each <code>___</code> so the program prints the total, the average and the position of the highest mark.</p>",
+      "starter": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nprint(marks.___())\nprint(marks.___())\nprint(marks.___())\n",
+      "solution": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nprint(marks.sum())\nprint(marks.mean())\nprint(marks.argmax())\n",
+      "hints": [
+        "Total, average, position of the largest.",
+        "The position method starts with arg."
+      ],
+      "expectedOutput": "65\n13.0\n3"
+    },
+    {
+      "id": "fix-and-mask",
+      "kind": "fix",
+      "title": "Fix the joined condition",
+      "prompt": "<p>The program should print the marks between 10 and 16, but it crashes. Fix the condition.</p>",
+      "starter": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nmiddle = marks[(marks > 10) and (marks < 16)]\nprint(middle.tolist())\n",
+      "solution": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nmiddle = marks[(marks > 10) & (marks < 16)]\nprint(middle.tolist())\n",
+      "hints": [
+        "and needs one True or False.",
+        "Use & between masks."
+      ],
+      "tests": "assert middle.tolist() == [12, 15, 11]\n",
+      "expectedOutput": "[12, 15, 11]"
+    },
+    {
+      "id": "predict-masks",
+      "kind": "predict",
+      "title": "Predict mask results",
+      "prompt": "<p>Type exactly what this program prints.</p>",
+      "starter": "import numpy as np\n\na = np.array([4, 9, 2, 7])\nprint((a > 5).sum())\nprint(a[a > 5].tolist())\nprint((a * 2 - 1).tolist())\n",
+      "hints": [
+        "9 and 7 are above 5.",
+        "Double each item, then take 1 away."
+      ],
+      "expectedOutput": "2\n[9, 7]\n[7, 17, 3, 13]"
+    },
+    {
+      "id": "trace-mean-loop",
+      "kind": "trace",
+      "title": "Trace what mean does",
+      "prompt": "<p>This loop works out an average the long way, as <code>mean</code> does in one call. Fill in the table for <code>mark</code> and <code>total</code>. Add a row each time either value changes, once both exist.</p>",
+      "starter": "total = 0\nfor mark in [12, 15, 9]:\n    total = total + mark\naverage = total / 3\n",
+      "hints": [
+        "total starts at 0.",
+        "Add each mark in turn."
+      ],
+      "trace": {
+        "columns": [
+          "mark",
+          "total"
+        ],
+        "rows": [
+          [
+            "12",
+            "0"
+          ],
+          [
+            "12",
+            "12"
+          ],
+          [
+            "15",
+            "12"
+          ],
+          [
+            "15",
+            "27"
+          ],
+          [
+            "9",
+            "27"
+          ],
+          [
+            "9",
+            "36"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "trace-mask-loop",
+      "kind": "trace",
+      "title": "Trace what a mask does",
+      "prompt": "<p>This loop builds the same answer as <code>a[a &gt; 10]</code>. Fill in the table for <code>x</code> and <code>kept</code>. Add a row each time either value changes, once both exist.</p>",
+      "starter": "kept = []\nfor x in [12, 7, 15]:\n    if x > 10:\n        kept = kept + [x]\n",
+      "hints": [
+        "kept only grows when x is above 10.",
+        "7 is left out."
+      ],
+      "trace": {
+        "columns": [
+          "x",
+          "kept"
+        ],
+        "rows": [
+          [
+            "12",
+            "[]"
+          ],
+          [
+            "12",
+            "[12]"
+          ],
+          [
+            "7",
+            "[12]"
+          ],
+          [
+            "15",
+            "[12]"
+          ],
+          [
+            "15",
+            "[12, 15]"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "refactor-vectorise",
+      "kind": "refactor",
+      "title": "Replace the loop with array maths",
+      "prompt": "<p>This loop adds 5 to every mark. Rewrite it as one line of array maths, keeping the output the same.</p>",
+      "starter": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nbonus = []\nfor mark in marks:\n    bonus.append(int(mark) + 5)\nprint(bonus)\n",
+      "solution": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nbonus = marks + 5\nprint(bonus.tolist())\n",
+      "hints": [
+        "marks + 5 adds 5 to every item.",
+        "tolist prints it with commas."
+      ],
+      "rule": "Add to the whole array without a loop.",
+      "requires": [
+        "marks \\+ 5"
+      ],
+      "forbids": [
+        "for mark in"
+      ],
+      "expectedOutput": "[17, 20, 14, 23, 16]"
+    },
+    {
+      "id": "challenge-above-average",
+      "kind": "challenge",
+      "title": "Who beat the average?",
+      "prompt": "<p>Print the names of the pupils whose mark is above the class average, as a list. Use a mask, not a loop over the marks.</p>",
+      "starter": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\n# Print the names of pupils above the average\n",
+      "solution": "import numpy as np\n\nnames = [\"Ana\", \"Ben\", \"Cy\", \"Dee\", \"Eli\"]\nmarks = np.array([12, 15, 9, 18, 11])\n\nabove = marks > marks.mean()\nprint([name for name, keep in zip(names, above) if keep])\n",
+      "hints": [
+        "marks > marks.mean() is a mask.",
+        "zip the names with the mask and keep the True ones."
+      ],
+      "tests": "assert LINES == [\"['Ben', 'Dee']\"]\n",
+      "expectedOutput": "['Ben', 'Dee']"
+    }
+  ]
+}

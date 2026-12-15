@@ -1,0 +1,266 @@
+{
+  "lessonId": "assert-tests",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does an assert statement do when its condition is false?",
+      "options": [
+        "It stops the program with an AssertionError",
+        "It prints a warning and carries on",
+        "It returns False",
+        "It ignores the line"
+      ],
+      "answer": 0,
+      "explain": "A false assert raises AssertionError. A true one does nothing.",
+      "id": "assert-tests-q1"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>assert 2 + 2 == 4\nprint(\"ok\")</pre>",
+      "options": [
+        "Nothing",
+        "ok",
+        "AssertionError",
+        "True"
+      ],
+      "answer": 1,
+      "explain": "The assert is true, so nothing happens and the program goes on to print ok.",
+      "id": "assert-tests-q2"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: passing tests prove a function is correct for every possible input.",
+      "answer": false,
+      "explain": "They show it works for the cases tried. A bug can hide in a case that was not tested.",
+      "id": "assert-tests-q3"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line asserts that total equals 10 with a message?",
+      "options": [
+        "assert(total == 10; \"total should be 10\")",
+        "assert total = 10, \"total should be 10\"",
+        "assert total == 10, \"total should be 10\"",
+        "assert total == 10 -> \"total should be 10\""
+      ],
+      "answer": 2,
+      "explain": "The message follows a comma. A comparison uses ==, not =.",
+      "id": "assert-tests-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which input is an edge case for a function that averages a list?",
+      "options": [
+        "A list of three typical marks",
+        "A list of ten marks",
+        "A list that is long and varied",
+        "An empty list"
+      ],
+      "answer": 3,
+      "explain": "An empty list sits at the limit of what is allowed and can crash a careless average.",
+      "id": "assert-tests-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: you should change a failing test so it matches what the code prints.",
+      "answer": false,
+      "explain": "First work the right answer out by hand. If the code is wrong, fix the code, not the test.",
+      "id": "assert-tests-q6"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Why does a message after the comma in an assert help?",
+      "options": [
+        "It says which case failed and what was expected",
+        "It makes the test run faster",
+        "It stops the assert from failing",
+        "It changes the answer being checked"
+      ],
+      "answer": 0,
+      "explain": "A short message points straight to the failing case among many asserts.",
+      "id": "assert-tests-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def f(n):\n    return n + 1\n\ncases = [(1, 2), (2, 4), (3, 4)]\nfailed = 0\nfor n, expected in cases:\n    if f(n) != expected:\n        failed += 1\nprint(failed)</pre>",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "f(2) gives 3 but 4 is expected. The other two cases pass, so one failed.",
+      "id": "assert-tests-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def f(n):\n    return n * 2\n\ntry:\n    assert f(3) == 7, \"f(3) is wrong\"\nexcept AssertionError as error:\n    print(error)</pre>",
+      "options": [
+        "f(3) is 6",
+        "6",
+        "f(3) is wrong",
+        "AssertionError"
+      ],
+      "answer": 2,
+      "explain": "The assert fails and the message after the comma is what the error carries.",
+      "id": "assert-tests-q9"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This test should pass for a correct is_even but crashes. Which line is the bug?<pre>def is_even(n):\n    return n % 2 == 0\n\nassert is_even(4)\nassert is_even(7)\nprint(\"ok\")</pre>",
+      "options": [
+        "assert is_even(7)",
+        "def is_even(n):",
+        "return n % 2 == 0",
+        "assert is_even(4)"
+      ],
+      "answer": 0,
+      "explain": "7 is odd, so is_even(7) is False. The test should use assert not is_even(7).",
+      "id": "assert-tests-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This test table never checks the empty list. Which line leaves that case out?<pre>def total(items):\n    return sum(items)\n\ncases = [([1, 2], 3), ([5], 5)]\nfor items, expected in cases:\n    assert total(items) == expected\nprint(\"ok\")</pre>",
+      "options": [
+        "def total(items):",
+        "cases = [([1, 2], 3), ([5], 5)]",
+        "for items, expected in cases:",
+        "assert total(items) == expected"
+      ],
+      "answer": 1,
+      "explain": "The cases hold no empty list, which is the usual edge. Add ([], 0).",
+      "id": "assert-tests-q11"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the assert passes and the program prints ok.",
+      "code": "def half(n):\n    return n / 2\n\nassert half(10) == ____\nprint(\"ok\")",
+      "answer": [
+        "5",
+        "5.0"
+      ],
+      "explain": "Ten divided by two is 5, and 5 equals 5.0 in Python.",
+      "output": "ok",
+      "id": "assert-tests-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the keyword that checks the condition, so the program prints done.",
+      "code": "x = 3\n____ x > 0\nprint(\"done\")",
+      "answer": [
+        "assert"
+      ],
+      "explain": "assert checks that the condition is true and stops the program if it is not.",
+      "output": "done",
+      "id": "assert-tests-q13"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the assert checks the total before it is doubled, and the program prints 10.",
+      "lines": [
+        "total = 0",
+        "total = total + 5",
+        "assert total == 5",
+        "total = total * 2",
+        "print(total)"
+      ],
+      "explain": "The assert must come right after the total reaches 5. If it ran after the doubling, the total would be 10 and the assert would fail.",
+      "output": "10",
+      "id": "assert-tests-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which cases belong in tests for a function that returns the largest item of a list? Choose all that apply.",
+      "options": [
+        "A list with the largest item first",
+        "A list with the largest item last",
+        "A list with one item",
+        "The same case copied five times",
+        "A list where all items are equal"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "Different positions and a single item cover real differences. Copies of one case add nothing.",
+      "id": "assert-tests-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about assert are true? Choose all that apply.",
+      "options": [
+        "It raises AssertionError when the condition is false",
+        "A message can follow a comma",
+        "It is the right way to check what a user types",
+        "Python can be run with asserts switched off",
+        "It does nothing when the condition is true"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explain": "User input should be checked with if and a helpful message, because asserts can be switched off.",
+      "id": "assert-tests-q16"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>def clamp(n):\n    return max(0, min(n, 10))\n\ncases = [-1, 0, 5, 10, 11]\nprint([clamp(n) for n in cases])</pre>",
+      "options": [
+        "[0, 0, 5, 10, 10]",
+        "[-1, 0, 5, 10, 11]",
+        "[0, 0, 5, 10, 11]",
+        "[-1, 0, 5, 10, 10]"
+      ],
+      "answer": 0,
+      "explain": "Values below 0 become 0 and values above 10 become 10. The middle values stay.",
+      "id": "assert-tests-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "print(sum([2, 4]) / 2 == 3)",
+          "output": "True"
+        },
+        {
+          "code": "cases = [(1, 1), (2, 3)]\nprint(len([n for n, e in cases if n == e]))",
+          "output": "1"
+        },
+        {
+          "code": "try:\n    assert False, \"bad\"\nexcept AssertionError as e:\n    print(e)",
+          "output": "bad"
+        },
+        {
+          "code": "assert True\nprint(\"fine\")",
+          "output": "fine"
+        }
+      ],
+      "explain": "The average of 2 and 4 is 3. One case matches. The failing assert carries its message. A true assert does nothing.",
+      "id": "assert-tests-q18"
+    }
+  ]
+}

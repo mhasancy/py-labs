@@ -202,6 +202,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Switch to Lab to practise, then Quiz to check yourself.",
         "At the end, press Mark complete to save it and earn XP. A few lessons are completed by passing their quiz instead.",
         "At the end, press Practise with flashcards to flip through the quiz questions of the whole module.",
+        "Under Explore more on PyLabs, open the reference, projects, the playground or all cheat sheets to go further.",
         "The lesson ends with the list of lessons in its module, so the next one is one tap away.",
       ],
       links: [{ href: "/courses", label: "Pick a lesson" }],
@@ -410,7 +411,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-code",
       title: "The playground",
       who: "anyone",
-      what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. Turtle drawings show up as pictures.",
+      what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. Turtle drawings show up as pictures. You can use import numpy too; the first run that uses it takes a moment longer while NumPy loads. Other add-on libraries are not available.",
       steps: [
         "Open Playground, type your code and press Run. Press Stop to end it.",
         "Use the A buttons to change the code size, and drag the line between the panes to resize them.",

@@ -1,0 +1,16 @@
+{
+  "module": {
+    "id": "data-databases",
+    "course": "practical-python-v1",
+    "title": "Data and Databases",
+    "blurb": "Keep data in a small database and do sums on whole lists of numbers at once.",
+    "inCertificate": false
+  },
+  "lessons": [
+    "sqlite-first-database",
+    "sqlite-questions",
+    "text-bar-chart",
+    "numpy-first-array",
+    "numpy-whole-array-math"
+  ]
+}

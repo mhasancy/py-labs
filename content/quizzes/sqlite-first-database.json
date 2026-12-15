@@ -1,0 +1,265 @@
+{
+  "lessonId": "sqlite-first-database",
+  "questions": [
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does sqlite3.connect(\":memory:\") give you?",
+      "options": [
+        "A database that lives only while the program runs",
+        "A file called memory on the disk",
+        "A list of rows",
+        "A table called memory"
+      ],
+      "answer": 0,
+      "explain": ":memory: keeps the database in memory, so it is empty again on the next run.",
+      "id": "sqlite-first-database-q1"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "In a database table, what is a row?",
+      "options": [
+        "The name of a column",
+        "One record, with a value for each column",
+        "The whole table",
+        "A type such as TEXT"
+      ],
+      "answer": 1,
+      "explain": "Columns are the named fields. Each row is one record with a value in every column.",
+      "id": "sqlite-first-database-q2"
+    },
+    {
+      "kind": "syntax",
+      "difficulty": "easy",
+      "q": "Which line adds a row safely from two variables name and age?",
+      "options": [
+        "db.execute(\"INSERT INTO t VALUES (\" + name + \", \" + age + \")\")",
+        "db.execute(\"INSERT INTO t VALUES (name, age)\")",
+        "db.execute(\"INSERT INTO t VALUES (?, ?)\", (name, age))",
+        "db.execute(\"INSERT INTO t VALUES ?\", name, age)"
+      ],
+      "answer": 2,
+      "explain": "Each ? is a placeholder, and the values go in a tuple after the SQL.",
+      "id": "sqlite-first-database-q3"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: SELECT always returns rows in the order they were inserted.",
+      "answer": false,
+      "explain": "No order is promised unless the SQL says ORDER BY.",
+      "id": "sqlite-first-database-q4"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "Which SQLite type fits a whole number such as a score?",
+      "options": [
+        "INTEGER",
+        "TEXT",
+        "REAL",
+        "NAME"
+      ],
+      "answer": 0,
+      "explain": "INTEGER holds whole numbers, REAL holds decimals, TEXT holds words.",
+      "id": "sqlite-first-database-q5"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: the sqlite3 module comes with Python.",
+      "answer": true,
+      "explain": "It is part of the standard library, so nothing needs installing.",
+      "id": "sqlite-first-database-q6"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "easy",
+      "q": "What does this print?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\ndb.executemany(\"INSERT INTO t VALUES (?)\", [(1,), (2,), (3,)])\nprint(db.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])</pre>",
+      "options": [
+        "1",
+        "6",
+        "3",
+        "(3,)"
+      ],
+      "answer": 2,
+      "explain": "Three rows went in, and [0] takes the count out of its one-item row.",
+      "id": "sqlite-first-database-q7"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (name TEXT)\")\ndb.executemany(\"INSERT INTO t VALUES (?)\", [(\"Cy\",), (\"Ana\",)])\nprint(db.execute(\"SELECT name FROM t ORDER BY name\").fetchall())</pre>",
+      "options": [
+        "['Ana', 'Cy']",
+        "[('Ana',), ('Cy',)]",
+        "[('Cy',), ('Ana',)]",
+        "('Ana', 'Cy')"
+      ],
+      "answer": 1,
+      "explain": "fetchall gives a list of rows, each row a tuple, sorted by name.",
+      "id": "sqlite-first-database-q8"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\nprint(db.execute(\"SELECT n FROM t\").fetchone())</pre>",
+      "options": [
+        "None",
+        "0",
+        "[]",
+        "()"
+      ],
+      "answer": 0,
+      "explain": "The table is empty, so fetchone has no row to give and returns None.",
+      "id": "sqlite-first-database-q9"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This program should add one note but crashes. Which line is the bug?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE notes (text TEXT)\")\ndb.execute(\"INSERT INTO notes VALUES (?)\", (\"tidy room\"))\nprint(\"added\")</pre>",
+      "options": [
+        "import sqlite3",
+        "db.execute(\"INSERT INTO notes VALUES (?)\", (\"tidy room\"))",
+        "db.execute(\"CREATE TABLE notes (text TEXT)\")",
+        "print(\"added\")"
+      ],
+      "answer": 1,
+      "explain": "(\"tidy room\") is a string, not a tuple, so sqlite3 sees nine values. Add a comma.",
+      "id": "sqlite-first-database-q10"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "Which line is unsafe because it joins a value into the SQL?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (name TEXT)\")\nname = \"Ana\"\ndb.execute(\"INSERT INTO t VALUES ('\" + name + \"')\")</pre>",
+      "options": [
+        "db = sqlite3.connect(\":memory:\")",
+        "db.execute(\"CREATE TABLE t (name TEXT)\")",
+        "name = \"Ana\"",
+        "db.execute(\"INSERT INTO t VALUES ('\" + name + \"')\")"
+      ],
+      "answer": 3,
+      "explain": "Joining text into SQL breaks on a quote mark and lets text change the SQL. Use a ? placeholder.",
+      "id": "sqlite-first-database-q11"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with the method that inserts every tuple in the list.",
+      "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\ndb.____(\"INSERT INTO t VALUES (?)\", [(1,), (2,)])\nprint(db.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])",
+      "answer": [
+        "executemany"
+      ],
+      "explain": "executemany runs the same SQL once for each item in the list.",
+      "output": "2",
+      "id": "sqlite-first-database-q12"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the rows come back sorted by name.",
+      "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (name TEXT)\")\ndb.executemany(\"INSERT INTO t VALUES (?)\", [(\"b\",), (\"a\",)])\nprint(db.execute(\"SELECT name FROM t ____ name\").fetchall())",
+      "answer": [
+        "ORDER BY",
+        "order by"
+      ],
+      "explain": "ORDER BY name sorts the rows by the name column.",
+      "output": "[('a',), ('b',)]",
+      "id": "sqlite-first-database-q13"
+    },
+    {
+      "kind": "order-lines",
+      "difficulty": "medium",
+      "q": "Put the lines in order so the program prints [('Ana', 12)].",
+      "lines": [
+        "import sqlite3",
+        "db = sqlite3.connect(\":memory:\")",
+        "db.execute(\"CREATE TABLE t (name TEXT, n INTEGER)\")",
+        "db.execute(\"INSERT INTO t VALUES (?, ?)\", (\"Ana\", 12))",
+        "print(db.execute(\"SELECT name, n FROM t\").fetchall())"
+      ],
+      "explain": "Import, connect, create the table, add the row, then read it back.",
+      "output": "[('Ana', 12)]",
+      "id": "sqlite-first-database-q14"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "medium",
+      "q": "Which are SQLite column types? Choose all that apply.",
+      "options": [
+        "TEXT",
+        "INTEGER",
+        "REAL",
+        "LIST",
+        "DICT"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "TEXT, INTEGER and REAL are SQLite types. Lists and dictionaries are Python types.",
+      "id": "sqlite-first-database-q15"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements are true? Choose all that apply.",
+      "options": [
+        "fetchall returns a list of tuples",
+        "fetchone returns None when no rows are left",
+        "A one-item tuple needs a trailing comma",
+        "Placeholders are only needed for numbers",
+        "commit keeps changes in a file database"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "Placeholders are for every value from a variable, text included.",
+      "id": "sqlite-first-database-q16"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "hard",
+      "q": "What does this print?<pre>import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (w TEXT)\")\ndb.executemany(\"INSERT INTO t VALUES (?)\", [(\"hi\",), (\"yo\",)])\nprint(\"-\".join(w for (w,) in db.execute(\"SELECT w FROM t ORDER BY w DESC\")))</pre>",
+      "options": [
+        "yo-hi",
+        "hi-yo",
+        "('yo',)-('hi',)",
+        "hiyo"
+      ],
+      "answer": 0,
+      "explain": "DESC sorts from the end of the alphabet, and each row unpacks into its one word.",
+      "id": "sqlite-first-database-q17"
+    },
+    {
+      "kind": "match-output",
+      "difficulty": "hard",
+      "q": "Match each program with what it prints.",
+      "pairs": [
+        {
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\nprint(db.execute(\"SELECT COUNT(*) FROM t\").fetchone())",
+          "output": "(0,)"
+        },
+        {
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\ndb.execute(\"INSERT INTO t VALUES (?)\", (5,))\nprint(db.execute(\"SELECT n FROM t\").fetchall())",
+          "output": "[(5,)]"
+        },
+        {
+          "code": "print(type((\"a\",)).__name__)",
+          "output": "tuple"
+        },
+        {
+          "code": "print(type((\"a\")).__name__)",
+          "output": "str"
+        }
+      ],
+      "explain": "COUNT of an empty table is a row holding 0. One row comes back in a list. The comma makes a tuple; brackets alone keep a string.",
+      "id": "sqlite-first-database-q18"
+    }
+  ]
+}

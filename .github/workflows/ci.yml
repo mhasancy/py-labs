@@ -41,6 +41,10 @@ jobs:
       - run: pnpm test:coverage:check
       - run: pnpm test:security
       - run: pnpm test:integration
+      # The content validators run every lesson program on CPython with -I, which
+      # ignores user site-packages, so NumPy (the version the runner serves) is
+      # installed system-wide for the Data and databases lessons.
+      - run: sudo python3 -m pip install --break-system-packages numpy==2.4.6
       - run: pnpm verify
       - run: pnpm docs:validate
       - run: pnpm audit:deps
