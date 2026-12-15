@@ -2,13 +2,13 @@
  * How every lesson ends, after its own content: where to go next (mark the
  * lesson complete, take the quiz on its own page, keep going in the Lab,
  * spaced review of missed questions, the cheat sheet as a bar under them),
- * then PyLabs pages and references for going further. The lesson page holds no
+ * then searches and references for going further. The lesson page holds no
  * practice or scored quiz of its own; these cards say where they live. Plain
  * links, rendered on the server; `completion` is the client completion panel.
  */
 import type { ReactNode } from "react";
 import Link from "@/components/link";
-import { BookOpen, CircleCheck, ExternalLink, FlaskConical, Hammer, Layers, ListChecks, ScrollText, SquareTerminal } from "lucide-react";
+import { CircleCheck, ExternalLink, FlaskConical, Layers, ListChecks, ScrollText, Search } from "lucide-react";
 import type { LessonExtras, LessonReference } from "@/content";
 import { Pointer } from "@/components/run-it/section-head";
 import { ButtonLink } from "@/components/ui";
@@ -42,18 +42,6 @@ function QuizCompletesLesson({ quizHref }: { quizHref: string }) {
 }
 
 const h2 = "text-title text-foreground";
-
-/**
- * Where to go further, all on PyLabs (owner answer R6, 2026-12-15): learners
- * are school students, so the lesson sends them to the site's own reference,
- * projects, playground and cheat sheets, not to web searches.
- */
-const EXPLORE = [
-  { href: "/reference", icon: BookOpen, title: "Python reference", text: "Every built-in function and method, with an example you can run." },
-  { href: "/projects", icon: Hammer, title: "Projects", text: "Build a whole program from start to finish with what you know." },
-  { href: "/playground", icon: SquareTerminal, title: "Playground", text: "Try the ideas from this lesson in a program of your own." },
-  { href: "/cheatsheets", icon: ScrollText, title: "All cheat sheets", text: "The code of every module on one page each." },
-] as const;
 const lead = "measure mt-1.5 text-base text-muted-foreground";
 
 export function LessonOutro({
@@ -89,10 +77,10 @@ export function LessonOutro({
   extras?: LessonExtras;
   references: LessonReference[];
 }) {
+  const explore = extras?.explore ?? [];
   // An official doc with the same label as a reference entry (print() and print()) would show twice.
-  // At most one outside link per lesson (owner answer R6): the first remaining python.org page.
   const referenceLabels = new Set(references.map((reference) => reference.label));
-  const docs = (extras?.docs ?? []).filter((doc) => !referenceLabels.has(doc.label)).slice(0, 1);
+  const docs = (extras?.docs ?? []).filter((doc) => !referenceLabels.has(doc.label));
   const cheatCard = cheatRows.length > 0 || Boolean(cheatSheetHref);
 
   return (
@@ -170,27 +158,31 @@ export function LessonOutro({
         ) : null}
       </section>
 
-      <section id="explore" aria-labelledby="explore-title" className="space-y-4">
-        <div>
-          <h2 id="explore-title" className={h2}>
-            Explore more on PyLabs
-          </h2>
-          <p className={lead}>Curious to go further? These pages are part of PyLabs.</p>
-        </div>
-        <ul className="grid grid-cols-1 gap-x-column sm:grid-cols-2" data-testid="lesson-explore">
-          {EXPLORE.map(({ href, icon: Icon, title, text }) => (
-            <li key={href} className="border-t border-border-subtle">
-              <Link href={href} className="row-link flex h-full items-start gap-4 py-4 hover:bg-muted">
-                <Icon size={17} className="mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
+      {explore.length > 0 ? (
+        <section id="explore" className="space-y-4">
+          <div>
+            <h2 className={h2}>What else you can search for and explore</h2>
+            <p className={lead}>Curious to go further? Each one opens a web search in a new tab.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-x-column sm:grid-cols-2">
+            {explore.map((item) => (
+              <a
+                key={item.query}
+                href={`https://www.google.com/search?q=${encodeURIComponent(item.query)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-start gap-4 border-t border-border-subtle py-4"
+              >
+                <Search size={17} className="mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>
-                  <span className="block text-base font-semibold text-link">{title}</span>
-                  <span className="block text-base text-muted-foreground">{text}</span>
+                  <span className="block text-base font-semibold text-link">{item.query}</span>
+                  <span className="block text-base text-muted-foreground">{item.desc}</span>
                 </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {references.length + docs.length > 0 ? (
         <section id="references" className="space-y-4">
