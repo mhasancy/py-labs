@@ -1,13 +1,12 @@
 {
   "module": {
-    "id": "practical-projects",
+    "id": "data-databases",
     "course": "practical-python-v1",
-    "title": "Practical Projects",
-    "blurb": "Build three programs that read data, handle bad input and keep state in classes."
+    "title": "Data and Databases",
+    "blurb": "Keep data in a small database and do sums on whole lists of numbers at once.",
+    "inCertificate": false
   },
   "lessons": [
-    "project-word-stats",
-    "project-expense-tracker",
-    "project-bank-account"
+    "sqlite-first-database"
   ]
 }
