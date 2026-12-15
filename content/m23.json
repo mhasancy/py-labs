@@ -8,6 +8,7 @@
   },
   "lessons": [
     "sqlite-first-database",
-    "sqlite-questions"
+    "sqlite-questions",
+    "text-bar-chart"
   ]
 }
