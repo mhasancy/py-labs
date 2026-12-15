@@ -7,6 +7,7 @@
     "inCertificate": false
   },
   "lessons": [
-    "sqlite-first-database"
+    "sqlite-first-database",
+    "sqlite-questions"
   ]
 }
