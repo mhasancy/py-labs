@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Live recheck after the V16b deploy, and the chart loading fix
+
+Live checks of `https://pylabs.mahadi.net` after the owner's app deploy, then local checks of the fix on `claude/chart-loading-window`, Windows 11.
+
+| Check | Result |
+| --- | --- |
+| Live `/llms.txt` | 83 lessons, 604 Lab tasks, 1440 quiz questions |
+| Live `/courses/practical-python/data-databases`, `/courses/practical-python/testing-tidy-code`, `/courses/python-in-depth/data-structures-algorithms` and all 7 data-databases lesson pages | 200 |
+| Live Playground, a bar chart with `plt.show()` in the built-in browser | Fail: "Execution exceeded its active time limit." and no chart. Cause: the app's own watchdog in `src/lib/python-worker-bridge.ts` was armed at `started` and knew nothing of the frame's library-loading window, so it ended the Run 5.25 s after start while the wheels loaded |
+| `vitest run tests/python-isolation.test.ts` with the two new bridge tests, before the fix | 2 fail (reproduces the live fault) |
+| `vitest run tests/python-isolation.test.ts tests/runner-frame.test.ts tests/runner-assets.test.ts tests/python-client.test.ts`, after the fix | 81 pass |
+| `node script/test-runner-input.mjs` | 12 checks pass |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm runner:build` | Pass |
+
+Not run: the full suite, e2e, a11y, visual and `pnpm audit:ui` (owner rule). The live chart run is not yet rechecked: the fix needs a runner deploy and an app deploy.
+
 ## 2026-12-15 Matplotlib charts (local, plan V16b)
 
 Run on `claude/matplotlib-plan` on Windows 11, before deploy.

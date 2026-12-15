@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { MAX_CODE_BYTES, MAX_INPUT_WAIT_MS, MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, PREPARED_IDLE_MS, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, runnerUrl, validInputPrompt, validInputAnswer, validOutputChunk, validRequest, validResponse } from "../runner/src/protocol";
+import { MAX_CODE_BYTES, MAX_INPUT_WAIT_MS, MAX_PREPARE_MS,MAX_RUN_LIFETIME_MS, MAX_STDIN_BYTES, MAX_OUTPUT_BYTES, MAX_OUTPUT_CHUNK_BYTES, MAX_OUTPUT_MESSAGES, PREPARED_IDLE_MS, PROTOCOL, REPLENISH_DELAY_MS, STARTUP_TIMEOUT_MS, runnerUrl, validInputPrompt, validInputAnswer, validOutputChunk, validRequest, validResponse } from "../runner/src/protocol";
 import runner from "../runner/src/worker";
 
 const APP = "https://mahadi.net";
@@ -183,6 +183,39 @@ describe("Python execution isolation", () => {
     await vi.advanceTimersByTimeAsync(1251);
     expect(await pending).toMatchObject({ timedOut: true, exitCode: 124 });
     expect(onStarted).toHaveBeenCalledOnce(); expect(frame.removed).toBe(true);
+  });
+
+  it("pauses the active limit once while a chart Run loads its pinned libraries, with its own bound", async () => {
+    const fake = browser();
+    const code = "import matplotlib.pyplot as plt\nplt.show()";
+    const pending = bridge.executeInWorker({ code, timeoutMs: 5000 });
+    const frame = fake.frames[0]; fake.handshake(); fake.start();
+    const runId = fake.active(frame).runId;
+    await vi.advanceTimersByTimeAsync(1000);
+    fake.send(frame, "libraries-loading", { runId });
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(frame.removed).toBe(false);
+    fake.send(frame, "libraries-loaded", { runId });
+    // A second window is refused: the remaining budget keeps counting.
+    fake.send(frame, "libraries-loading", { runId });
+    await vi.advanceTimersByTimeAsync(3900);
+    expect(frame.removed).toBe(false);
+    fake.finish(frame);
+    expect(await pending).toMatchObject({ exitCode: 0, timedOut: false });
+  });
+
+  it("ends a chart Run whose libraries never finish loading, and refuses a window for plain code", async () => {
+    const fake = browser();
+    const pending = bridge.executeInWorker({ code: "import matplotlib.pyplot as plt", timeoutMs: 5000 });
+    const frame = fake.frames[0]; fake.handshake(); fake.start();
+    fake.send(frame, "libraries-loading", { runId: fake.active(frame).runId });
+    await vi.advanceTimersByTimeAsync(MAX_PREPARE_MS + 251);
+    expect(await pending).toMatchObject({ timedOut: true, exitCode: 124, stderr: expect.stringContaining("Loading Python libraries took too long") });
+    const plain = bridge.executeInWorker({ code: "while True: pass", timeoutMs: 5000 });
+    const next = fake.frames.at(-1)!; fake.handshake(next); fake.start(next);
+    fake.send(next, "libraries-loading", { runId: fake.active(next).runId });
+    await vi.advanceTimersByTimeAsync(5251);
+    expect(await plain).toMatchObject({ timedOut: true, stderr: "Execution exceeded its active time limit." });
   });
 
   it("Stop and AbortSignal tear down the realm; the next run gets a fresh identity", async () => {
