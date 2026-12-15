@@ -1,6 +1,6 @@
 # Data and databases module: content plan (plan V16)
 
-Status: **waiting for the owner's approval.** No lesson content or runner change is written until this plan is approved (plan V16, Step 1). Written on branch `claude/data-module`, cut from `claude/testing-module` (PR 139) because the module numbering builds on it.
+Status: **approved by the owner on 2026-12-15 (F1 to F5 as proposed).** Written on branch `claude/data-module`, cut from `claude/testing-module` (PR 139) because the module numbering builds on it.
 
 Read with: `content/CONTENT_SPEC.md`, `content/course-plan.json`, and the model for this plan, `2026-12-15-testing-tidy-code-module-content-plan.md`.
 
@@ -46,8 +46,8 @@ Not measured here: the exact wheel sizes (the lock file records none), browser l
 
 ## Task list
 
-- [ ] Owner approves F1 to F5 (or changes them)
-- [ ] Self-host the NumPy wheel, measure, record in `docs/TESTING_EVIDENCE.md` (F3)
+- [x] Owner approves F1 to F5 (or changes them)
+- [x] Self-host the NumPy wheel, measure, record in `docs/TESTING_EVIDENCE.md` (F3): 2,918,760 bytes, hash from the lock file; loads in about 0.3 s from local files in Node. Browser download time on a slow connection is not measured.
 - [ ] Lessons 1 to 3 (no NumPy needed), then 4 and 5 if F3 passes
 - [ ] Cheat sheet, Labs, references, titles, counts, What's new
 - [ ] PR, with the not-run list

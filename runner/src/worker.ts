@@ -32,7 +32,7 @@ const runnerWorker = {
       return new Response(request.method === "HEAD" ? null : html, { headers });
     }
     const stdlib = url.pathname === "/pyodide/v314.0.5/stdlib";
-    if (!stdlib && !/^\/(?:frame|protocol|runtime|output-buffer)\.mjs$/.test(url.pathname) && !/^\/pyodide\/v314\.0\.5\/(?:pyodide\.mjs|pyodide\.asm\.mjs|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json)$/.test(url.pathname)) return new Response(null, { status: 404, headers });
+    if (!stdlib && !/^\/(?:frame|protocol|runtime|output-buffer)\.mjs$/.test(url.pathname) && !/^\/pyodide\/v314\.0\.5\/(?:pyodide\.mjs|pyodide\.asm\.mjs|pyodide\.asm\.wasm|python_stdlib\.zip|pyodide-lock\.json|numpy-2\.4\.6-cp314-cp314-pyemscripten_2026_0_wasm32\.whl)$/.test(url.pathname)) return new Response(null, { status: 404, headers });
     // Resolve internally: an HTTP redirect would expose the ZIP URL again.
     // Retain the legacy path for already-open clients during a coordinated rollout.
     let assetRequest = request;
