@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 R6 lesson links (local)
+
+Run on `claude/r6-pylabs-links` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm test` on `lesson-body` (new test: no Google link, the four PyLabs links, one python.org link), `flashcard-links`, `guide-coverage`, `ui-rules`, `theme-tokens`, `legacy-paths` | Pass (69 tests). The first run failed on a V16 text bar chart Lab hint that repeated lesson text; it was reworded on `claude/data-module` and the run passed |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, both themes in a browser.
+
 ## 2026-12-15 Data and databases module and NumPy wheel (local, plan V16)
 
 Run on `claude/data-module` on Windows 11 with Node 26.13.0, before deploy.
