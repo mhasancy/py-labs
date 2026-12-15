@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Lessons link to PyLabs pages instead of web searches (owner answer R6)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/r6-pylabs-links` (stacked on `claude/data-module`, PR 140).
+- **Goal:** Replace each lesson's Google search links with links to PyLabs' own reference, cheat sheets and projects, keeping at most one python.org link (owner answer R6: yes).
+- **Task list:**
+  - [x] Replace the "What else you can search for and explore" section in `src/components/lesson-outro.tsx` with "Explore more on PyLabs" (reference, projects, playground, all cheat sheets)
+  - [x] Show at most one python.org link per lesson
+  - [x] Guide step for the lesson page; test in `tests/lesson-body.test.tsx`
+  - [ ] Open the PR and read CI
+- **Files changed:** `src/components/lesson-outro.tsx`, `src/content/types.ts` (comment), `src/lib/guide/entries.ts`, `tests/lesson-body.test.tsx`, this log, `docs/TESTING_EVIDENCE.md`, the plan's R6 box.
+- **Rationale:** Learners are school students, so every lesson now points to pages inside PyLabs. The same four links show on every lesson and are plain server-rendered links through `@/components/link`. The `explore` search ideas stay in the content files but are no longer shown, so no content changes.
+- **Risks:** The four links are the same on every lesson, not chosen per lesson. The UI was not checked in a browser or with `pnpm audit:ui`.
+- **Rollback:** Revert the PR.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 R6 links.
+
 ## 2026-12-15: Data and databases module and the NumPy wheel (plan V16)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/data-module` (stacked on `claude/testing-module`, PR 139).
