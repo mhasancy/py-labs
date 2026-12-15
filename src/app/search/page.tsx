@@ -5,6 +5,9 @@ import { inlineCode } from "@/components/lesson/text";
 import { Button, EmptyState, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { searchContent, type SearchResult } from "@/content";
+import { guideEntries } from "@/lib/guide/entries";
+import { featureSearch } from "@/lib/guide/feature-search";
+import { guideLimits } from "@/lib/guide/limits";
 
 export const metadata: Metadata = {
   title: "Search",
@@ -38,6 +41,7 @@ export default async function SearchPage({
   const query = typeof value === "string" ? value.trim() : "";
 
   const results = query ? await searchContent(query) : [];
+  const features = query ? featureSearch(query, guideEntries(guideLimits())) : [];
   const groups = new Map<SearchResult["kind"], SearchResult[]>();
   for (const result of results) {
     groups.set(result.kind, [...(groups.get(result.kind) ?? []), result]);
@@ -81,10 +85,29 @@ export default async function SearchPage({
         <EmptyState title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, Labs, quizzes, reference entries and cheat sheets are searched together." />
       ) : null}
 
+      {features.length > 0 ? (
+        <section aria-labelledby="search-features" className="space-y-2">
+          <h2 id="search-features" className="text-title">
+            Parts of PyLabs
+          </h2>
+          <ul className="border-b border-border-subtle">
+            {features.map((hit) => (
+              <li key={hit.id} className="border-t border-border-subtle">
+                <Link href={hit.href} className="row-link block py-4 hover:bg-muted">
+                  <span className="text-item">{hit.title}</span>
+                  <span className="measure mt-0.5 block text-sm text-muted-foreground">{hit.what}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {query && results.length === 0 ? (
         <EmptyState
           title="No matches found"
           body={`Nothing matched “${query}”. Try a method name such as append or a topic such as dictionaries.`}
+          action={<Link href="/guide" className="text-link">Looking for a part of PyLabs? Open the guide.</Link>}
         />
       ) : null}
 

@@ -179,14 +179,15 @@ describe("native D1 integration",()=>{
    if(sql.startsWith("INSERT INTO quiz_attempts"))inserts.push({rowsRead:result.meta.rows_read,changes:result.meta.changes});
   });
   const lesson=LESSONS[0];
-  const answers=(count:number)=>lesson.quiz.map((q,i)=>selectionFor(q,i<count));
+  const drawn=Math.min(lesson.quiz.length,12);
+  const answers=(attempt:{questions:{id:string}[]},count:number)=>lesson.quiz.filter(q=>attempt.questions.some(a=>a.id===q.id)).map((q,i)=>selectionFor(q,i<count));
   await runWithDatabaseBinding(binding,async()=>{
    const initial=await createQuizAttempt(201,"lesson",lesson.id);
-   const first=await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:answers(lesson.quiz.length)});
+   const first=await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:answers(initial,drawn)});
    // X2: perfect score → 2 per correct + 6 perfect bonus, through the ledger.
-   expect(first.xpEarned).toBe(lesson.quiz.length*2+6);
+   expect(first.xpEarned).toBe(drawn*2+6);
    const issued=await Promise.all(Array.from({length:6},()=>createQuizAttempt(201,"lesson",lesson.id)));
-   const results=await Promise.all(issued.map(a=>finalizeQuizAttempt(201,{attemptId:a.attemptId,selections:answers(2)})));
+   const results=await Promise.all(issued.map(a=>finalizeQuizAttempt(201,{attemptId:a.attemptId,selections:answers(a,2)})));
    // Lower retakes earn nothing and take nothing back.
    expect(results.every(r=>r.xpEarned===0)).toBe(true);
    expect(await finalizeQuizAttempt(201,{attemptId:initial.attemptId,selections:[]})).toEqual(first);
@@ -199,8 +200,8 @@ describe("native D1 integration",()=>{
   expect(inserts.every(r=>r.changes>0&&r.rowsRead>0),JSON.stringify(inserts)).toBe(true);
   expect(await query("SELECT COUNT(*) AS attempts FROM quiz_attempts WHERE user_id=201")).toEqual([{attempts:7}]);
   expect(await query("SELECT COUNT(*) AS n FROM quiz_attempts WHERE user_id=201 AND xp_in_ledger=1 AND xp_earned IS NULL")).toEqual([{n:7}]);
-  expect(await query("SELECT SUM(amount) AS awarded FROM xp_ledger WHERE user_id=201")).toEqual([{awarded:lesson.quiz.length*2+6}]);
-  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=201")).toEqual([{xp:lesson.quiz.length*2+6}]);
+  expect(await query("SELECT SUM(amount) AS awarded FROM xp_ledger WHERE user_id=201")).toEqual([{awarded:drawn*2+6}]);
+  expect(await query("SELECT xp FROM user_learning_stats WHERE user_id=201")).toEqual([{xp:drawn*2+6}]);
   await expect(query("UPDATE quiz_attempts SET xp_earned=999 WHERE user_id=201")).rejects.toThrow("immutable");
   // The award's credit read is two indexed point lookups, never a history scan.
   const plan=await query<{detail:string}>(`EXPLAIN QUERY PLAN SELECT

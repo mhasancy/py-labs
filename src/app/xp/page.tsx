@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { Trophy } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
@@ -106,7 +107,9 @@ export default async function XpPage() {
             )}
           </div>
         }
-      />
+      >
+        <GuideLink id="xp" label="How XP works" />
+      </PageHero>
 
       {data ? (
         <>

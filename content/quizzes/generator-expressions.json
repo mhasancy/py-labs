@@ -176,6 +176,89 @@
       "explain": "0+1+2+3 is 6; all() of nothing is True; no item is over 5 so next returns the default; the remainders 1, 2, 0 sort to [2, 1, 0].",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the main saving of sum(n * n for n in nums) over sum([n * n for n in nums])?",
+      "options": [
+        "It does not build the whole list of squares in memory",
+        "It runs on several processor cores",
+        "It sorts the squares first",
+        "It always returns a float"
+      ],
+      "answer": 0,
+      "explain": "The generator hands the squares to sum one at a time, so no list is stored.",
+      "id": "generator-expressions-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a generator expression can be looped over twice, and both loops see every item.",
+      "answer": false,
+      "explain": "A generator expression is one-shot. After the first loop it is used up.",
+      "id": "generator-expressions-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>words = [\"hi\", \"there\"]\nprint(sum(len(w) for w in words))</pre>",
+      "options": [
+        "2",
+        "5",
+        "[2, 5]",
+        "7"
+      ],
+      "answer": 3,
+      "explain": "len gives 2 and 5, and sum adds them to 7.",
+      "id": "generator-expressions-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 5 but fails with TypeError: object of type 'generator' has no len(). Which line is the bug?<pre>limit = 10\nevens = (n for n in range(limit) if n % 2 == 0)\ncount = len(evens)\nprint(count)</pre>",
+      "options": [
+        "limit = 10",
+        "count = len(evens)",
+        "evens = (n for n in range(limit) if n % 2 == 0)",
+        "print(count)"
+      ],
+      "answer": 1,
+      "explain": "A generator has no length. Count its items with sum(1 for _ in evens) or build a list first.",
+      "id": "generator-expressions-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints the largest double, 18.",
+      "code": "nums = [3, 9, 1]\nprint(max(____ for n in nums))",
+      "answer": [
+        "n * 2",
+        "2 * n",
+        "n + n"
+      ],
+      "explain": "Each n is doubled, and max picks the biggest, 9 doubled.",
+      "output": "18",
+      "id": "generator-expressions-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these calls can stop early, before the generator is used up? Choose all that apply.",
+      "options": [
+        "any(n > 3 for n in nums)",
+        "all(n > 0 for n in nums)",
+        "sum(n for n in nums)",
+        "next(n for n in nums if n > 3)",
+        "list(n for n in nums)"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "any stops at the first True, all at the first False, and next at the first match. sum and list always need every item.",
+      "id": "generator-expressions-q18"
     }
   ]
 }

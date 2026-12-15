@@ -142,6 +142,12 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 |---|---|
 | `saveFontPreferencesAction` | `({globalScale,localScales})`: signed-in learners only (a guest gets `{ok:false}` and the browser never calls it); stores `globalScale` clamped to 0.85–1.30 in 0.05 steps and `localScales` on the account. The browser writes the one-year `pylabs_font_scale` cookie itself. The root layout reads the cookie and the account copy through `src/lib/font-preferences.ts`, which is server-only and not an action. `{ok}` |
 
+### src/app/actions/guest-practice-quiz.ts
+
+| Action | Contract |
+| --- | --- |
+| `markGuestPractice` | `({scope:"lesson",targetId,questionIds,selections})`: no account needed; marks only the `questionIds` the browser drew from the lesson bank; marks a lesson quiz with the same marker as `submitQuiz` and returns `correct`, `total`, `perQuestion`, and the keyed `questions` and `answers` for the review, only after marking; writes no row, no XP, no review card; module exams, finals and placement exams are refused; limited per connection (`guestPractice`) |
+
 ### src/app/actions/learn.ts
 
 | Action | Arguments |

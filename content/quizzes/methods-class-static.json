@@ -176,6 +176,87 @@
       "explain": "Assigning through a creates an instance attribute and leaves A.x at 1; a.x finds its own 2; a static method needs no arguments; cls.__name__ is B when called on B.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a static method receive automatically?",
+      "options": [
+        "Nothing extra: no self and no cls",
+        "The object as self",
+        "The class as cls",
+        "The module it was written in"
+      ],
+      "answer": 0,
+      "explain": "A static method is an ordinary function that lives inside the class for tidiness.",
+      "id": "methods-class-static-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: self.count += 1, where count is a number held as a class attribute, changes count for every object.",
+      "answer": false,
+      "explain": "It reads the shared number, adds 1, and stores the result as a new attribute on that one object.",
+      "id": "methods-class-static-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>class C:\n    n = 0\n    @classmethod\n    def bump(cls):\n        cls.n += 1\nC.bump()\nC.bump()\nprint(C.n)</pre>",
+      "options": [
+        "0",
+        "1",
+        "None",
+        "2"
+      ],
+      "answer": 3,
+      "explain": "Each call changes the class attribute, so it ends at 2.",
+      "id": "methods-class-static-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 8 but fails with TypeError: double() missing 1 required positional argument: 'n'. Which line is the bug?<pre>class Calc:\n    @staticmethod\n    def double(self, n):\n        return n * 2\nprint(Calc.double(4))</pre>",
+      "options": [
+        "@staticmethod",
+        "def double(self, n):",
+        "return n * 2",
+        "print(Calc.double(4))"
+      ],
+      "answer": 1,
+      "explain": "A static method gets no self, so the 4 went to self. Remove self from the parameters.",
+      "id": "methods-class-static-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 100.0.",
+      "code": "class Temp:\n    def __init__(self, c):\n        self.c = c\n    @____\n    def from_f(cls, f):\n        return cls((f - 32) * 5 / 9)\nprint(Temp.from_f(212).c)",
+      "answer": [
+        "classmethod"
+      ],
+      "explain": "A class method receives cls, so it can build and return a new object.",
+      "output": "100.0",
+      "id": "methods-class-static-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements are true? Choose all that apply.",
+      "options": [
+        "A class method can change a class attribute for every object",
+        "A static method cannot read self or cls",
+        "Both can be called on the class itself, with no object",
+        "An instance method can be called on the class with no object and no arguments",
+        "A static method must take cls as its first parameter"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "An instance method needs an object to supply self.",
+      "id": "methods-class-static-q18"
     }
   ]
 }

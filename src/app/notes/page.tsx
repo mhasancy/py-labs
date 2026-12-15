@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
@@ -51,7 +52,9 @@ export default async function NotesPage() {
             </Button>
           ) : null
         }
-      />
+      >
+        <GuideLink id="notes" label="How notes work" />
+      </PageHero>
       <NotesList owner={user.id} notes={notes} classes={classes.map(({ id, name }) => ({ id, name }))} />
     </div>
   );

@@ -13,10 +13,15 @@ const quizPath = pagesOf(lesson.id).quiz;
  */
 const bestScoreXp = (correct: number) => 2 * correct;
 
+/** An attempt draws 12 of the lesson's bank (plan V13); the first `correctCount` shown are answered right. */
+const ATTEMPT = Math.min(lesson.quiz.length, 12);
+
 async function finishWithCorrectCount(page: Page, correctCount: number) {
-  for (const [index, item] of lesson.quiz.entries()) {
+  for (let index = 0; index < ATTEMPT; index += 1) {
+    const id = await page.getByTestId("quiz").getAttribute("data-question-id");
+    const item = lesson.quiz.find((question) => question.id === id)!;
     await answerQuestion(page, item, index < correctCount);
-    if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
+    if (index < ATTEMPT - 1) await page.getByTestId("button-next-question").click();
     else await page.getByTestId("button-finish-quiz").click();
   }
   await expect(page.getByTestId("quiz-results")).toBeVisible();
@@ -43,15 +48,15 @@ test("selected quiz colors persist through navigation and review shows authorita
   await expect(page.getByTestId("option-1")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("quiz").getByText("Correct answer:")).toHaveCount(0);
 
-  const total = lesson.quiz.length;
+  const total = ATTEMPT;
   const firstCorrect = total - 2;
   await finishWithCorrectCount(page, firstCorrect);
   const result = page.getByTestId("quiz-results");
   await expect(result.getByTestId("quiz-xp")).toContainText(`+${bestScoreXp(firstCorrect)} XP earned`);
   await expect(result.locator('li[data-answer-state="correct"]')).toHaveCount(firstCorrect);
   await expect(result.locator('li[data-answer-state="incorrect"]')).toHaveCount(total - firstCorrect);
-  // The two wrong ones are the last two (order-lines, match-output), left unanswered.
-  await expect(result.getByText("You answered:", { exact: true })).toHaveCount(firstCorrect);
+  // Every right answer shows what was answered; a wrong one may too.
+  expect(await result.getByText("You answered:", { exact: true }).count()).toBeGreaterThanOrEqual(firstCorrect);
   const greenBackground = await result.locator('li[data-answer-state="correct"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   const redBackground = await result.locator('li[data-answer-state="incorrect"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
   expect(greenBackground).not.toBe(redBackground);
@@ -85,7 +90,7 @@ test("missed quiz questions show as a header review count that opens /review (WI
   await expect(page.getByTestId("link-review-due")).toHaveCount(0);
   await page.goto(quizPath);
   await page.getByTestId("button-start-quiz").click();
-  await finishWithCorrectCount(page, lesson.quiz.length - 2);
+  await finishWithCorrectCount(page, ATTEMPT - 2);
   await expect(page.getByTestId("review-due-count")).toHaveText("2");
   await expect(page.getByTestId("button-practise-review")).toHaveAttribute("href", "/review");
   await page.reload();

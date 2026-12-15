@@ -1360,5 +1360,45 @@
         "expectedOutput": "Tom is at position 4"
       }
     ]
+  },
+  "data-structures-algorithms": {
+    "labs": [
+      {
+        "id": "data-structures-algorithms-lab-count-steps",
+        "title": "Count the steps",
+        "prompt": "<p>Write <code>linear_steps(items, target)</code> that returns how many items it looks at before finding <code>target</code> (or all of them if it is missing). Print the steps for finding 7 and for finding 99 in <code>[3, 9, 7, 1, 5]</code>.</p>",
+        "starter": "def linear_steps(items, target):\n    pass\n\n\ndata = [3, 9, 7, 1, 5]\nprint(linear_steps(data, 7))\nprint(linear_steps(data, 99))\n",
+        "solution": "def linear_steps(items, target):\n    steps = 0\n    for item in items:\n        steps = steps + 1\n        if item == target:\n            return steps\n    return steps\n\n\ndata = [3, 9, 7, 1, 5]\nprint(linear_steps(data, 7))\nprint(linear_steps(data, 99))\n",
+        "hints": [
+          "Count one step each time you look at an item.",
+          "Return as soon as the item matches."
+        ],
+        "expectedOutput": "3\n5"
+      },
+      {
+        "id": "data-structures-algorithms-lab-sort-and-search",
+        "title": "Sort, then binary search",
+        "prompt": "<p>Sort the list with insertion sort, then use binary search to report the index of 22 and of 50 (print <code>-1</code> when missing). Print the sorted list first.</p>",
+        "starter": "numbers = [31, 8, 22, 15, 40]\n# Insertion sort, then binary search for 22 and 50\n",
+        "solution": "numbers = [31, 8, 22, 15, 40]\nfor i in range(1, len(numbers)):\n    key = numbers[i]\n    j = i - 1\n    while j >= 0 and numbers[j] > key:\n        numbers[j + 1] = numbers[j]\n        j = j - 1\n    numbers[j + 1] = key\nprint(numbers)\n\n\ndef search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\n\nprint(search(numbers, 22))\nprint(search(numbers, 50))\n",
+        "hints": [
+          "Sort first: binary search only works on a sorted list.",
+          "Move low up or high down after each look at the middle."
+        ],
+        "expectedOutput": "[8, 15, 22, 31, 40]\n2\n-1"
+      },
+      {
+        "id": "data-structures-algorithms-lab-undo-and-line",
+        "title": "Undo and a ticket line",
+        "prompt": "<p>Use a stack for undo and a queue for tickets. Push the edits <code>a</code>, <code>b</code>, <code>c</code>, then undo once and print what is left. Then queue tickets 1, 2, 3, serve one and print the ticket served and the tickets still waiting.</p>",
+        "starter": "from collections import deque\n\n# Stack of edits, then a queue of tickets\n",
+        "solution": "from collections import deque\n\nedits = []\nfor edit in [\"a\", \"b\", \"c\"]:\n    edits.append(edit)\nedits.pop()\nprint(edits)\n\ntickets = deque()\nfor number in [1, 2, 3]:\n    tickets.append(number)\nserved = tickets.popleft()\nprint(served, list(tickets))\n",
+        "hints": [
+          "Undo takes the newest edit, so use pop().",
+          "A queue serves the oldest ticket, so use popleft()."
+        ],
+        "expectedOutput": "['a', 'b']\n1 [2, 3]"
+      }
+    ]
   }
 }

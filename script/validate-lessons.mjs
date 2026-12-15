@@ -11,8 +11,9 @@
  *   are within 25% of words / 150
  * - text: no emoji and no em dash anywhere in the lesson or its quiz
  * - Lab: 6 to 8 tasks, every task kind at least once, a challenge last
- * - quiz: 12 questions, every question kind at least once, 3 predict-output,
- *   5 easy / 5 medium / 2 hard
+ * - quiz: 12 questions (5 easy / 5 medium / 2 hard) or a bank of 18 (7 easy /
+ *   8 medium / 3 hard) from which the server draws 12 per attempt (plan V13);
+ *   every question kind at least once and 3 predict-output either way
  * - every worked and real-world example prints its stated output on CPython
  * - every runnable concept block and every playground preset but "Fix the bug"
  *   runs on its own (a fresh interpreter, like the page's Run), unless its
@@ -39,6 +40,9 @@ const CONTENT = "content";
 export const WORDS_PER_MINUTE = 150;
 export const QUIZ_SIZE = 12;
 export const DIFFICULTY_MIX = { easy: 5, medium: 5, hard: 2 };
+/** A lesson bank: one attempt draws QUIZ_SIZE of these with DIFFICULTY_MIX. */
+export const QUIZ_BANK_SIZE = 18;
+export const BANK_DIFFICULTY_MIX = { easy: 7, medium: 8, hard: 3 };
 export const SECTION_COUNTS = { worked_examples: 2, common_pitfalls: 3, real_world_examples: 1 };
 const LAB_RANGE = [6, 8];
 /** STEP_LIMITS.lines in src/lib/step-through.ts. */
@@ -151,13 +155,14 @@ export function lessonProblems(lesson, bank, budget) {
   if (tasks.length && tasks.at(-1).kind !== "challenge") problems.push("the last Lab task must be the challenge");
 
   const questions = bank?.questions ?? [];
-  if (questions.length !== QUIZ_SIZE) problems.push(`needs ${QUIZ_SIZE} quiz questions, has ${questions.length}`);
+  const bankSize = questions.length === QUIZ_BANK_SIZE ? QUIZ_BANK_SIZE : QUIZ_SIZE;
+  if (questions.length !== bankSize) problems.push(`needs ${QUIZ_SIZE} quiz questions (or a bank of ${QUIZ_BANK_SIZE}), has ${questions.length}`);
   const kinds = countBy(questions, "kind");
   const missingKinds = QUIZ_KINDS.filter((kind) => !kinds[kind]);
   if (missingKinds.length) problems.push(`quiz misses kinds: ${missingKinds.join(", ")}`);
   if ((kinds["predict-output"] ?? 0) < 3) problems.push("quiz needs at least 3 predict-output questions");
   const difficulty = countBy(questions, "difficulty");
-  for (const [level, count] of Object.entries(DIFFICULTY_MIX)) {
+  for (const [level, count] of Object.entries(bankSize === QUIZ_BANK_SIZE ? BANK_DIFFICULTY_MIX : DIFFICULTY_MIX)) {
     if ((difficulty[level] ?? 0) !== count) problems.push(`quiz needs ${count} ${level} questions, has ${difficulty[level] ?? 0}`);
   }
   return problems;

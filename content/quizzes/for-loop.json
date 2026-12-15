@@ -172,6 +172,88 @@
       "explain": "range(2) gives 0 and 1, a string loop gives one character at a time, and a negative step counts down and stops before 0.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "How many times does the block of for i in range(5): run?",
+      "options": [
+        "4 times",
+        "6 times",
+        "Once",
+        "5 times"
+      ],
+      "answer": 3,
+      "explain": "range(5) has five values: 0 to 4.",
+      "id": "for-loop-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: zip() stops when the shortest sequence runs out.",
+      "answer": true,
+      "explain": "Extra items in the longer sequence are ignored.",
+      "id": "for-loop-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>total = 0\nfor n in [2, 4, 6]:\n    total += n\nprint(total)</pre>",
+      "options": [
+        "6",
+        "24",
+        "0",
+        "12"
+      ],
+      "answer": 3,
+      "explain": "The loop adds each item to the running total: 2, 6, 12.",
+      "id": "for-loop-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with a SyntaxError. Which line is the bug?<pre>total = 0\nfor i in range(3)\n    print(i)\nprint(\"done\")</pre>",
+      "options": [
+        "total = 0",
+        "print(i)",
+        "for i in range(3)",
+        "print(\"done\")"
+      ],
+      "answer": 2,
+      "explain": "A for line ends with a colon.",
+      "id": "for-loop-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints [2, 4].",
+      "code": "print(list(range(2, ____, 2)))",
+      "answer": [
+        "6",
+        "5"
+      ],
+      "explain": "range stops before its stop value.",
+      "output": "[2, 4]",
+      "id": "for-loop-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which loop headers run the block exactly 4 times? Choose all that apply.",
+      "options": [
+        "for i in range(4):",
+        "for i in range(1, 5):",
+        "for i in range(0, 8, 2):",
+        "for i in range(5):",
+        "for i in range(4, 0):"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "range(0, 8, 2) gives 0, 2, 4, 6. range(4, 0) is empty.",
+      "id": "for-loop-q26"
     }
   ]
 }

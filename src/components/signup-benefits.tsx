@@ -35,6 +35,14 @@ export const ACCOUNT_BENEFITS: Item[] = [
     body: "Questions you miss return in a review queue, spaced out over days.",
   },
   {
+    title: "Flashcards and review",
+    body: "Flip cards for each module. Cards you are still learning join your review queue.",
+  },
+  {
+    title: "AI hints when you are stuck",
+    body: "Signed in, ask for a hint after a Lab check fails. You still write the answer.",
+  },
+  {
     title: "Streak, XP and a leaderboard place",
     body: "Verified learning earns XP and a season board place; Lab practice earns none.",
   },

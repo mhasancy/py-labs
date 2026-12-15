@@ -178,6 +178,90 @@
       "explain": "range(1, 10) stops before 10, so it gives 1 to 9: an off-by-one error. range(1, 11) would count 10 items.",
       "id": "test-data-q12",
       "answer": 0
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is abnormal test data?",
+      "options": [
+        "Data that should be rejected, such as text where a number is needed",
+        "Data in the middle of the allowed range",
+        "Data at the edge of the allowed range",
+        "Data that the program has seen before"
+      ],
+      "answer": 0,
+      "explain": "Abnormal data checks that bad input is refused.",
+      "id": "test-data-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: boundary tests check each edge value and its rejected neighbour.",
+      "answer": true,
+      "explain": "For 1 to 5, the boundary values are 0, 1, 5 and 6.",
+      "id": "test-data-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def ok(n):\n    return 1 <= n <= 5\nprint(ok(0), ok(1), ok(5), ok(6))</pre>",
+      "options": [
+        "True True True True",
+        "False False True True",
+        "True False False True",
+        "False True True False"
+      ],
+      "answer": 3,
+      "explain": "Only 1 and 5 are inside the allowed range.",
+      "id": "test-data-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "ok(1) should be True, but prints False. Which line is the bug?<pre>limit = 5\ndef ok(n):\n    return 1 < n < limit\nprint(ok(1))</pre>",
+      "options": [
+        "limit = 5",
+        "return 1 < n < limit",
+        "def ok(n):",
+        "print(ok(1))"
+      ],
+      "answer": 1,
+      "explain": "The rule includes 1 and 5, so use <= on both sides.",
+      "id": "test-data-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with a value just outside the range so the test passes and the program prints passed.",
+      "code": "def ok(n):\n    return 1 <= n <= 5\nassert ok(____) == False\nprint(\"passed\")",
+      "answer": [
+        "0",
+        "6",
+        "-1"
+      ],
+      "explain": "A value outside 1 to 5 must be rejected.",
+      "output": "passed",
+      "id": "test-data-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which values are boundary test data for the rule accept 0 to 100? Choose all that apply.",
+      "options": [
+        "-1",
+        "0",
+        "100",
+        "101",
+        "50"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "50 is normal data. The others are the edges and their rejected neighbours.",
+      "id": "test-data-q18"
     }
   ]
 }

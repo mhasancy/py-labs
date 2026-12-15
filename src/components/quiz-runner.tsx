@@ -1,10 +1,13 @@
 "use client";
 
+import { drawLessonQuestions } from "@/lib/quiz-draw";
+import Link from "@/components/link";
 import { StaleSession } from "@/components/stale-session";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { beginQuiz, submitQuiz } from "@/actions/quiz-submit";
+import { markGuestPractice } from "@/app/actions/guest-practice-quiz";
 import { withTimeout } from "@/lib/with-timeout";
 import { QuizReview, QuizXpAward } from "@/components/quiz";
 import { AnswerInput, QuestionPrompt } from "@/components/quiz-answer";
@@ -30,6 +33,8 @@ type QuizRunnerProps = {
   /** Where sign-in returns to; defaults to this quiz's own page. */
   signInHref?: string;
   lessonUrl?: string;
+  /** A guest on a lesson quiz can practise the same questions as flashcards (plan V5). */
+  practiceHref?: string;
   /** Where a pass leads, and where a miss leads back to: the one main action of the result. */
   after: { pass: { href: string; label: string }; miss: { href: string; label: string } };
 };
@@ -45,6 +50,7 @@ export function QuizRunner({
   signedIn,
   signInHref,
   lessonUrl,
+  practiceHref,
   after,
 }: QuizRunnerProps) {
   const here = usePathname();
@@ -57,6 +63,8 @@ export function QuizRunner({
   const requestPending = useRef(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const questionLabelId = useId();
+  // A visitor can practise a lesson quiz: marked on the server, never saved, no XP (plan V12).
+  const guestPractice = !signedIn && scope === "lesson" && mode === "practice";
 
   const quizTop = useRef<HTMLElement>(null);
 
@@ -78,6 +86,17 @@ export function QuizRunner({
     requestPending.current = true;
     setBusy(true);
     setMessage(null);
+    if (guestPractice) {
+      // No server call: the questions are already the public copy. Marking happens on Finish.
+      // The same draw the server makes: a bank larger than one attempt gives a different set each time.
+      setAttempt({ attemptId: "guest-practice", expiresAt: 0, questions: drawLessonQuestions(questions) });
+      setPicked({});
+      setIndex(0);
+      setResult(null);
+      requestPending.current = false;
+      setBusy(false);
+      return;
+    }
     try {
       const response = await withTimeout(beginQuiz(scope, targetId));
       if (response.ok) {
@@ -99,6 +118,25 @@ export function QuizRunner({
     requestPending.current = true;
     setBusy(true);
     setMessage(null);
+    if (guestPractice) {
+      try {
+        const response = await withTimeout(markGuestPractice({
+          scope,
+          targetId,
+          questionIds: attempt.questions.map((question) => question.id),
+          selections: Object.entries(picked).map(([questionId, response]) => ({ questionId, ...response })),
+        }));
+        if (response.ok) {
+          setResult({ attemptId: "guest-practice", score: response.data.correct, total: response.data.total, seconds: 0, xpEarned: null, answers: response.data.answers, questions: response.data.questions });
+        } else setMessage(response.message);
+      } catch {
+        setMessage("Could not mark this practice in time. Press Finish again.");
+      } finally {
+        requestPending.current = false;
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const response = await withTimeout(submitQuiz({
         attemptId: attempt.attemptId,
@@ -121,30 +159,36 @@ export function QuizRunner({
     }
   }
 
-  if (!signedIn) {
-    const nextPath = lessonUrl || here || "/quizzes";
-    const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
-    const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
-    return (
-      <section className="field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel" data-testid="quiz-signin">
-        <StaleSession />
-        <div className="max-w-2xl space-y-1">
-          <h2 className="text-subtitle">{title}</h2>
-          <p className="text-base">
-            Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ButtonLink href={signinUrl} variant="inverse">
-            <Pointer /> Sign in to start {mode === "exam" ? "exam" : "quiz"}
-          </ButtonLink>
-          <ButtonLink href={signupUrl} variant="inverse-outline">
-            Create a free ID
-          </ButtonLink>
-        </div>
-      </section>
-    );
-  }
+  const nextPath = lessonUrl || here || "/quizzes";
+  const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
+  const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
+  const signInCard = (
+  <section className="field flex flex-wrap items-center justify-between gap-x-column gap-y-4 rounded-lg p-panel" data-testid="quiz-signin">
+    <StaleSession />
+    <div className="max-w-2xl space-y-1">
+      <h2 className="text-subtitle">{title}</h2>
+      <p className="text-base">
+        Sign in to take this {mode === "exam" ? "exam" : "quiz"}. Your answers are graded on the server, saved to your progress and earn XP.
+      </p>
+      {practiceHref && mode === "practice" ? (
+        <p className="text-base">
+          <Link href={practiceHref} className="underline underline-offset-4 hover:no-underline" data-testid="link-quiz-flashcards">
+            Practise these questions as flashcards, no ID needed
+          </Link>
+        </p>
+      ) : null}
+    </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <ButtonLink href={signinUrl} variant="inverse">
+        <Pointer /> Sign in to start {mode === "exam" ? "exam" : "quiz"}
+      </ButtonLink>
+      <ButtonLink href={signupUrl} variant="inverse-outline">
+        Create a free ID
+      </ButtonLink>
+    </div>
+  </section>
+  );
+  if (!signedIn && !guestPractice) return signInCard;
 
   const noun = mode === "exam" ? "exam" : "quiz";
   const question = attempt?.questions[index];
@@ -159,14 +203,29 @@ export function QuizRunner({
       {message ? <p role="alert" className="rounded-md border border-danger-border bg-danger-subtle p-3 text-base">{message}</p> : null}
       {!attempt ? (
         <section className="space-y-4" data-testid="quiz-start">
-          {/* The page head says what this is, how long it is and your best; here is what it pays and by when, then Start. */}
-          <p className="measure text-base text-muted-foreground" data-testid="quiz-xp-rule">
-            {assessmentXpRule(scope, targetId.endsWith(":placement"))} Finish {ATTEMPT_LIMIT}; there is no timer on the page.
-          </p>
-          <Button size="lg" onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
-            <Pointer />
-            {busy ? "Preparing…" : best ? `Retake ${noun}` : `Start ${noun}`}
-          </Button>
+          {guestPractice ? (
+            <>
+              <p className="measure text-base text-muted-foreground" data-testid="quiz-guest-rule">
+                Practice only: nothing is saved and no XP is earned. Answers are marked when you finish.
+              </p>
+              <Button size="lg" onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
+                <Pointer />
+                Practise this quiz
+              </Button>
+              {signInCard}
+            </>
+          ) : (
+            <>
+              {/* The page head says what this is, how long it is and your best; here is what it pays and by when, then Start. */}
+              <p className="measure text-base text-muted-foreground" data-testid="quiz-xp-rule">
+                {assessmentXpRule(scope, targetId.endsWith(":placement"))} Finish {ATTEMPT_LIMIT}; there is no timer on the page.
+              </p>
+              <Button size="lg" onClick={start} disabled={busy || questions.length === 0} data-testid="button-start-quiz">
+                <Pointer />
+                {busy ? "Preparing…" : best ? `Retake ${noun}` : `Start ${noun}`}
+              </Button>
+            </>
+          )}
         </section>
       ) : result ? (
         <section className="space-y-block" data-testid="quiz-results">
@@ -177,32 +236,43 @@ export function QuizRunner({
             <p className="mt-2 text-base text-muted-foreground">
               {title}. {passed ? "Passed." : `${Math.round(FINAL_PASS_RATIO * 100)}% is a pass.`}
             </p>
-            <div className="mt-1">
-              <QuizXpAward earnedXp={result.xpEarned} />
-            </div>
+            {guestPractice ? (
+              <p className="mt-1 text-base" data-testid="quiz-guest-result-note">
+                Practice only: nothing was saved and no XP was earned. Sign in to keep your score.
+              </p>
+            ) : (
+              <div className="mt-1">
+                <QuizXpAward earnedXp={result.xpEarned} />
+              </div>
+            )}
           </div>
           <Progress value={percent} label="Assessment score" />
           <div className="flex flex-wrap gap-2">
             <ButtonLink href={next.href} size="lg" data-testid="button-quiz-next">
               <Pointer /> {next.label}
             </ButtonLink>
-            {result.score < result.total ? (
+            {guestPractice ? (
+              <ButtonLink href={signinUrl} variant="outline" size="lg" data-testid="button-guest-signin">
+                Sign in to keep your score
+              </ButtonLink>
+            ) : null}
+            {result.score < result.total && !guestPractice ? (
               // Missed questions are already queued for spaced review (WI-16); this is only the way there.
               <ButtonLink href="/review" variant="outline" size="lg" data-testid="button-practise-review">
                 Practise these in review
               </ButtonLink>
             ) : null}
-            <Button variant="outline" size="lg" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="h-4 w-4" />{busy ? "Preparing…" : `Retake ${noun}`}</Button>
+            <Button variant="outline" size="lg" onClick={start} disabled={busy} data-testid="button-retry-quiz"><RotateCcw aria-hidden="true" className="h-4 w-4" />{busy ? "Preparing…" : guestPractice ? "Practise again" : `Retake ${noun}`}</Button>
           </div>
           <QuizReview questions={result.questions} answers={result.answers} />
         </section>
       ) : question ? (
-        <section ref={quizTop} className="w-full scroll-mt-20 space-y-3" data-testid="quiz" aria-busy={busy}>
+        <section ref={quizTop} className="w-full scroll-mt-20 space-y-3" data-testid="quiz" data-question-id={question.id} aria-busy={busy}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-block gap-y-1">
             <h1 className="text-item">{title}</h1>
             <p className="flex flex-wrap gap-x-4 text-base tabular-nums text-muted-foreground">
               {/* The server stops taking this attempt then; the page runs no countdown. */}
-              <span>Finish by {new Date(attempt.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+              {guestPractice ? null : <span>Finish by {new Date(attempt.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>}
               <span role="status" aria-live="polite">Question {index + 1} of {attempt.questions.length}</span>
             </p>
           </div>

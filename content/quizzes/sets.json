@@ -178,6 +178,88 @@
       "explain": "Duplicates are dropped, | joins both sets, ^ keeps items in exactly one, and {} is a dictionary.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does set([1, 2, 2, 3]) contain?",
+      "options": [
+        "1, 2 and 3, each once",
+        "1, 2, 2 and 3",
+        "Only the number 2",
+        "The list itself"
+      ],
+      "answer": 0,
+      "explain": "A set keeps each value once.",
+      "id": "sets-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a set keeps its items in the order you added them.",
+      "answer": false,
+      "explain": "A set has no order.",
+      "id": "sets-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>a = {1, 2, 3}\nb = {3, 4}\nprint(sorted(a | b))</pre>",
+      "options": [
+        "[3]",
+        "[1, 2]",
+        "[1, 2, 3, 3, 4]",
+        "[1, 2, 3, 4]"
+      ],
+      "answer": 3,
+      "explain": "| joins the sets and the shared 3 appears once.",
+      "id": "sets-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should ignore a missing item, but raises KeyError. Which line is the bug?<pre>s = set()\ns.add(1)\ns.remove(2)\nprint(s)</pre>",
+      "options": [
+        "s.remove(2)",
+        "s = set()",
+        "s.add(1)",
+        "print(s)"
+      ],
+      "answer": 0,
+      "explain": "remove raises KeyError for a missing item. discard ignores it.",
+      "id": "sets-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with an operator so the program prints [2, 3].",
+      "code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a ____ b))",
+      "answer": [
+        "&"
+      ],
+      "explain": "& keeps only the items in both sets.",
+      "output": "[2, 3]",
+      "id": "sets-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about set operations are true? Choose all that apply.",
+      "options": [
+        "a & b keeps the items in both",
+        "a | b keeps the items in either",
+        "a - b keeps the items only in a",
+        "a ^ b keeps the items in both",
+        "a <= b tests whether a is a subset of b"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "^ keeps the items in exactly one of the sets.",
+      "id": "sets-q26"
     }
   ]
 }

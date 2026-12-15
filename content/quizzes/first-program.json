@@ -176,6 +176,88 @@
       "explain": "Separate values get a space, + joins with nothing between, a new-line separator puts each value on its own line, and * repeats the whole string.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does end=\"\" do in print(\"a\", end=\"\")?",
+      "options": [
+        "Stops print from starting a new line afterwards",
+        "Prints an empty line first",
+        "Hides the text a",
+        "Adds a space between values"
+      ],
+      "answer": 0,
+      "explain": "end replaces the new line that print normally adds.",
+      "id": "first-program-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: \\n inside a string starts a new line when it is printed.",
+      "answer": true,
+      "explain": "\\n is an escape sequence for a new line.",
+      "id": "first-program-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(\"a\", \"b\", \"c\", sep=\"\")</pre>",
+      "options": [
+        "a b c",
+        "a,b,c",
+        "a-b-c",
+        "abc"
+      ],
+      "answer": 3,
+      "explain": "sep is empty, so the values are stuck together.",
+      "id": "first-program-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with a SyntaxError. Which line is the bug?<pre>print(\"Start\")\nprint(\"She said \"hi\"\")\nprint(\"Done\")\nprint(\"Extra\")</pre>",
+      "options": [
+        "print(\"Start\")",
+        "print(\"She said \"hi\"\")",
+        "print(\"Done\")",
+        "print(\"Extra\")"
+      ],
+      "answer": 1,
+      "explain": "The quotes inside the text end it early. Use single quotes outside, or write \\\" inside.",
+      "id": "first-program-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints one-two.",
+      "code": "print(\"one\", \"two\", ____=\"-\")",
+      "answer": [
+        "sep"
+      ],
+      "explain": "sep sets what goes between the values.",
+      "output": "one-two",
+      "id": "first-program-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about print are true? Choose all that apply.",
+      "options": [
+        "It adds a new line at the end by default",
+        "sep changes what goes between values",
+        "end changes what goes after the last value",
+        "It can only print one value at a time",
+        "It can print numbers and text together"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explain": "print(a, b, c) prints several values, separated by a space.",
+      "id": "first-program-q26"
     }
   ]
 }

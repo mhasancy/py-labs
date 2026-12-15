@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ReviewSession } from "@/components/review-session";
@@ -7,7 +8,7 @@ import { dueAssessmentReviews } from "@/lib/assessment";
 import { reviewStats } from "@/db/queries/learning";
 import { formatDateTime } from "@/lib/date";
 import { intervalLabel, MASTERED_BOX } from "@/lib/review";
-import { requireUser, signInPath } from "@/lib/session";
+import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Spaced memory review",
@@ -18,14 +19,12 @@ export const metadata: Metadata = {
 const formatDue = (stamp: number | null) => formatDateTime(stamp, "-");
 
 export default async function ReviewPage() {
-  let user;
-  try {
-    user = await requireUser();
-  } catch (error) {
-    if (error instanceof Error && error.message === "UNAUTHENTICATED") {
-      redirect(await signInPath("/review"));
-    }
-    throw error;
+  const user = await currentUser();
+  if (!user) {
+    const signIn = await signInPath("/review");
+    // A stale cookie still goes to sign-in with its reason; a guest sees what Review is.
+    if (new URL(signIn, "http://pylabs.invalid").searchParams.has("reason")) redirect(signIn);
+    return <GuestReview signIn={signIn} />;
   }
 
   const [stats, cards] = await Promise.all([reviewStats(user.id), dueAssessmentReviews(user.id)]);
@@ -43,7 +42,9 @@ export default async function ReviewPage() {
           id="review-title"
           title="Spaced memory review"
           lede="Questions you missed in a quiz or an exam come back here, just before you would forget them."
-        />
+        >
+          <GuideLink id="review" label="How review works" />
+        </PageHero>
         {cards.length ? (
           <section id="review-session" aria-label="Review session" className="max-w-4xl scroll-mt-20">
             <ReviewSession cards={cards} />
@@ -109,6 +110,29 @@ export default async function ReviewPage() {
           ))}
         </ol>
       </section>
+    </div>
+  );
+}
+
+/** A guest sees what Review is and how to start, not a silent redirect (plan V4). */
+function GuestReview({ signIn }: { signIn: string }) {
+  return (
+    <div className="page-stack">
+      <PageHero
+        id="review-title"
+        title="Spaced review"
+        lede="Questions you miss in a quiz or an exam come back here, just before you would forget them. Sign in with a free ID so PyLabs can remember which ones you missed."
+      >
+        <GuideLink id="review" label="How review works" />
+      </PageHero>
+      <div className="flex flex-wrap items-center gap-3">
+        <ButtonLink href={signIn} size="lg">
+          Sign in
+        </ButtonLink>
+        <ButtonLink href="/flashcards" size="lg" variant="outline">
+          Try flashcards now
+        </ButtonLink>
+      </div>
     </div>
   );
 }

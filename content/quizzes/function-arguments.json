@@ -176,6 +176,87 @@
       "explain": "*a is a tuple and **k a dictionary, keywords match by name whatever the order, and a list default is shared between calls.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a default value do?",
+      "options": [
+        "Gives a parameter a value when the caller leaves it out",
+        "Stops the caller changing it",
+        "Makes the parameter required",
+        "Converts it to a number"
+      ],
+      "answer": 0,
+      "explain": "def f(x=5) lets f() mean f(5).",
+      "id": "function-arguments-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: **kwargs collects extra keyword arguments into a dictionary.",
+      "answer": true,
+      "explain": "The keys are the argument names.",
+      "id": "function-arguments-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>def power(base, exp=2):\n    return base ** exp\nprint(power(3), power(2, 3))</pre>",
+      "options": [
+        "6 6",
+        "9 9",
+        "3 2",
+        "9 8"
+      ],
+      "answer": 3,
+      "explain": "power(3) uses the default exponent 2, giving 9. power(2, 3) is 8.",
+      "id": "function-arguments-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "The second call should print [2], but prints [1, 2]. Which line is the bug?<pre>def add_item(item, items=[]):\n    items.append(item)\n    return items\nprint(add_item(1))\nprint(add_item(2))</pre>",
+      "options": [
+        "items.append(item)",
+        "return items",
+        "print(add_item(2))",
+        "def add_item(item, items=[]):"
+      ],
+      "answer": 3,
+      "explain": "A default list is made once and shared. Use items=None and create the list inside.",
+      "id": "function-arguments-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the function adds up all its arguments and the program prints 6.",
+      "code": "def total(*nums):\n    return sum(____)\nprint(total(1, 2, 3))",
+      "answer": [
+        "nums"
+      ],
+      "explain": "*nums collects the extra arguments into a tuple called nums.",
+      "output": "6",
+      "id": "function-arguments-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which calls are valid for def f(a, b=2):? Choose all that apply.",
+      "options": [
+        "f(1)",
+        "f(1, 3)",
+        "f(b=5, a=1)",
+        "f()",
+        "f(1, 2, 3)"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "a is required, and there are only two parameters.",
+      "id": "function-arguments-q26"
     }
   ]
 }

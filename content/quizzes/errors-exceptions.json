@@ -175,6 +175,87 @@
       "explain": "True division gives a float, multiplying a string repeats it, -1 is the last position, and get returns None for a missing key.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does a traceback show?",
+      "options": [
+        "The calls that led to the error, ending with the exception type and message",
+        "Only the line number",
+        "A list of all your variables",
+        "How to fix the program"
+      ],
+      "answer": 0,
+      "explain": "Read it from the bottom to find the type and message first.",
+      "id": "errors-exceptions-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: a NameError means a name was used that has not been defined.",
+      "answer": true,
+      "explain": "Often it is a typo, or the name was never assigned.",
+      "id": "errors-exceptions-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(\"5\" * 2)</pre>",
+      "options": [
+        "10",
+        "Error",
+        "TypeError",
+        "55"
+      ],
+      "answer": 3,
+      "explain": "Text times a number repeats the text, so this prints 55.",
+      "id": "errors-exceptions-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print 0 for a missing name but raises KeyError. Which line raises it?<pre>scores = {\"ana\": 5}\nname = \"ben\"\ntotal = 0\nprint(scores[name])</pre>",
+      "options": [
+        "print(scores[name])",
+        "scores = {\"ana\": 5}",
+        "name = \"ben\"",
+        "total = 0"
+      ],
+      "answer": 0,
+      "explain": "Reading a missing key raises KeyError. scores.get(name, 0) gives 0 instead.",
+      "id": "errors-exceptions-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints False without raising an error.",
+      "code": "text = \"12a\"\nprint(text.____())",
+      "answer": [
+        "isdigit"
+      ],
+      "explain": "isdigit answers whether every character is a digit.",
+      "output": "False",
+      "id": "errors-exceptions-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these raise a ZeroDivisionError? Choose all that apply.",
+      "options": [
+        "1 / 0",
+        "5 // 0",
+        "5 % 0",
+        "0 / 5",
+        "2 ** 0"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Dividing by zero fails for /, // and %. Dividing zero by 5 is fine.",
+      "id": "errors-exceptions-q18"
     }
   ]
 }

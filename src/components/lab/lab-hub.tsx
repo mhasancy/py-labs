@@ -3,6 +3,7 @@
  * course): lesson Labs grouped by course and module, each module with its
  * Module Labs. Optional filter by task kind.
  */
+import { GuideLink } from "@/components/guide-link";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
 import { Check } from "lucide-react";
@@ -66,7 +67,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
             </>
           )
         }
-        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in Module Labs that bring its lessons together. Hints come one at a time and you can see each answer. Lab work is saved as practice and earns no XP."
+        lede="Every lesson has its own Lab, from writing code to tracing it by hand, and every module ends in Module Labs that bring its lessons together. Hints come one at a time and you can see each answer. Signed in, you can also ask AI for a hint after a check fails. Lab work is saved as practice and earns no XP."
         panel={
           <FactList
             label="Lab statistics"
@@ -77,7 +78,9 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
             ]}
           />
         }
-      />
+      >
+        <GuideLink id="lab" label="How the Lab works" />
+      </PageHero>
 
       {challenge ? (
         <section aria-labelledby="lab-challenge" className="flex flex-col gap-3 border-t-2 border-foreground pt-4 sm:flex-row sm:items-center sm:justify-between" data-testid="card-daily-challenge">

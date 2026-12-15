@@ -179,6 +179,87 @@
       "explain": "0 is falsy; separate ifs are each checked, while elif is skipped after a match; 3 % 2 is 1, which is truthy.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does else do?",
+      "options": [
+        "Runs when none of the earlier conditions were true",
+        "Runs before the if",
+        "Runs every time",
+        "Checks one more condition"
+      ],
+      "answer": 0,
+      "explain": "else is the fallback branch.",
+      "id": "if-else-q22"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: the number 0 counts as falsy.",
+      "answer": true,
+      "explain": "Zero, empty text and empty collections are falsy.",
+      "id": "if-else-q23"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>n = 15\nif n > 10:\n    print(\"big\")\nelif n > 5:\n    print(\"medium\")\nelse:\n    print(\"small\")</pre>",
+      "options": [
+        "medium",
+        "small",
+        "big medium",
+        "big"
+      ],
+      "answer": 3,
+      "explain": "The first true branch runs, and the rest are skipped.",
+      "id": "if-else-q24"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "A score of 70 should print only pass, but it prints pass and fail. Which line is the bug?<pre>score = 70\nif score >= 50:\n    print(\"pass\")\nif score >= 90:\n    print(\"distinction\")\nelse:\n    print(\"fail\")</pre>",
+      "options": [
+        "if score >= 90:",
+        "score = 70",
+        "if score >= 50:",
+        "else:"
+      ],
+      "answer": 0,
+      "explain": "The second if starts a new chain. Use elif so only one branch runs.",
+      "id": "if-else-q25"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints cold.",
+      "code": "temp = 5\nif temp < 10:\n    print(\"cold\")\n____:\n    print(\"warm\")",
+      "answer": [
+        "else"
+      ],
+      "explain": "else is the branch for when the condition is false.",
+      "output": "cold",
+      "id": "if-else-q26"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which conditions are True when x = 8? Choose all that apply.",
+      "options": [
+        "x > 5",
+        "x % 2 == 0",
+        "x == 9",
+        "not x < 5",
+        "x >= 10"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explain": "not x < 5 means x is not below 5.",
+      "id": "if-else-q27"
     }
   ]
 }

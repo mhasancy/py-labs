@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { pathForLesson } from "@/lib/routes";
@@ -102,7 +103,7 @@ export default async function PlaygroundPage({
       />
       <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <p className="text-sm text-muted-foreground">
-          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane.
+          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane. <GuideLink id="playground" label="How the playground works" />
         </p>
         <ul className="flex flex-wrap gap-x-block gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
           {KEYS.map((item) => (
@@ -131,7 +132,10 @@ export default async function PlaygroundPage({
         <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground">
           <li>Type on the left and press Run. Output, error messages and input() questions appear on the right.</li>
           <li>The standard library is there, including math, random, datetime, json, re and collections.</li>
+          <li>Draw with turtle: import turtle and the drawing appears beside the output.</li>
+          <li>Step through a program one line at a time and watch each name change.</li>
           <li>Running code needs no account. Sign in free to save programs to your Drive and share them with a link or a class.</li>
+          <li>Share a read-only link, or embed the program on your own web page.</li>
         </ul>
         <p className="text-base text-muted-foreground">
           New to Python?{" "}

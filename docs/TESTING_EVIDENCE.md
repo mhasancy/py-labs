@@ -1,5 +1,81 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Quiz pools (local, plan V13)
+
+Run on `claude/quiz-pools` on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` | Pass: 20 modules, 71 lessons, 1224 quiz questions |
+| `node script/validate-lessons.mjs`, `validate-quiz.mjs` | Pass on CPython: 71 lessons meet the budget; 796 quiz programs run |
+| `pnpm test` on `assessment-security`, `flashcard-grade-action`, `review-due-count`, `quiz-draw`, `guest-practice-quiz`, `guest-practice-runner`, `quiz-economy`, `lesson-budget`, `content-pipeline`, `guide-coverage`, `shell`, `flashcard-cards` | Pass |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+
+Not run: full suite, e2e, a11y, visual, `pnpm audit:ui`, hosted checks.
+
+## 2026-12-14 Phase E data structures and algorithms (local, plan V14)
+
+Run on `claude/dsa-module` (stacked on `claude/guest-quiz-practice`) on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm content` after each lesson | Pass; final: 20 modules, 71 lessons, 852 quiz questions, 508 Lab tasks |
+| `node script/validate-lessons.mjs`, `validate-quiz.mjs`, `validate-labs.mjs`, `validate-cheatsheets.mjs` | Pass on CPython: 71 lessons meet the budget, 658 quiz programs run, 508 Lab tasks run, 259 cheat sheet rows run |
+| `pnpm test` on `shell`, `lesson-budget`, `content-pipeline`, `cheatsheet-validator`, `lesson-cheat-sheet`, `reference-links`, `practice-content`, `certificate-modules`, `guide-coverage`, `whats-new` | Pass after three count fixes: `shell` pinned 6 In Depth modules and the old More menu, `lesson-budget` read the renamed `m18.json` and pinned 15 lessons |
+
+Not run (owner rule): the full suite, e2e, a11y, visual, `pnpm audit:ui`. Not checked in a browser: the new lesson pages.
+
+## 2026-12-14 Phase D guest quiz practice (local, plan V12)
+
+Run on `claude/guest-quiz-practice` (stacked on `claude/owner-surfaces`) on Windows 11, before deploy. Owner answer R3 (lesson quizzes only) was recorded in the plan the same day.
+
+| Command | Result |
+| --- | --- |
+| `tests/guest-practice-quiz.test.ts` before the action existed | Failed (no module), as expected |
+| `pnpm test` on `guest-practice-quiz`, `guest-practice-runner`, `flashcard-links`, `quiz-feedback`, `quiz-question-map`, `review-due-link`, `quiz-economy`, `ui-rules`, `feedback-fixes`, `guide-coverage`, `whats-new`, `guide-plain-words`, `page-smoke` | 13 files, 193 tests pass after the fixes below |
+| First run of those files | `feedback-fixes` failed twice: it sniffed the old `if (!signedIn) {` guard (test updated), and it found the Projects More link reused the `courses` icon, a V10 defect (fixed on `claude/owner-surfaces`, commit 9ecdcd4, then merged here) |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Pass |
+
+Not run (owner rule): the full suite, e2e, a11y, visual, `pnpm audit:ui`, `pnpm test:security` as a whole (only the new file was run; it is added to that list). Not checked in a browser: the guest practice flow.
+
+## 2026-12-14 Phase C owner surfaces (local, plan V9 and V10)
+
+Run on `claude/owner-surfaces` (stacked on `claude/findability`) on Windows 11, before deploy. Owner answers R1, R2 and R5 were recorded in the plan the same day.
+
+| Command | Result |
+| --- | --- |
+| `tests/home-showcase.test.tsx` before the Home change | 3 tests fail, as expected |
+| `pnpm test` on `home-showcase`, `home-page`, `more-nav`, `guide-coverage`, `whats-new`, `guide-page`, `theme-tokens`, `ui-rules`, `page-smoke` | 9 files, 156 tests pass |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Pass |
+
+Not run (owner rule): the full suite, e2e, a11y, visual, `pnpm audit:ui`. Not checked in a browser: the Home link and ID list, and the More menu item.
+
+## 2026-12-14 Phase B findability (local, plan V1 to V8)
+
+Run on `claude/findability` (from `main` after PR 132) on Windows 11, before deploy.
+
+| Command | Result |
+| --- | --- |
+| `pnpm test` on the 23 files the V1 to V8 tasks name (`feature-search`, `guide-link-ids`, `guide-plain-words`, `whats-new`, `guide-page`, `guide-coverage`, `review-guest`, `files-guest`, `flashcard-cards`, `flashcard-initial-deck`, `flashcard-piles`, `flashcard-stable-shuffle`, `flashcards-words`, `flashcard-links`, `first-week`, `db/queries/first-week-reads`, `db/queries/architecture`, `feature-copy`, `search-labs-quizzes`, `page-smoke`, `theme-tokens`, `ui-rules`, `legacy-paths`) | 23 files, 226 tests pass |
+| Each new test before its implementation | Failed, as expected |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass (one react-hooks warning in `guide-client.tsx` fixed first) |
+| `graphify update .` | Code graph updated |
+
+Not run (owner rule): the full suite, coverage gate, security and integration lists, e2e, a11y, visual, `pnpm audit:ui`, `pnpm build:cf`. Not checked in a browser: the new Search "Parts of PyLabs" list, the guide's What's new list, the dashboard first-week and challenge sections, the guest Review and Drive views, and the flashcard links.
+
+## 2026-12-14 Production check after the V0 deploy
+
+Owner deployed `main` (PR 132 merged). Run from Windows 11 after the deploy.
+
+| Command | Result |
+| --- | --- |
+| `curl -s -H "accept: text/html" https://pylabs.mahadi.net/playground \| grep -c data-dgst` before the deploy | `1` (fault still live) |
+| Same command after the deploy | `0` |
+| `curl -s -o /dev/null -w "%{http_code}" https://pylabs.mahadi.net/playground` | `200` |
+
+Scope: one signed-out request. Browser rendering was not re-checked.
+
 ## 2026-12-14 Editor indent after mismatched quotes (local)
 
 Live before the fix (`/playground?fresh=1`, CodeMirror `newlineAndIndent` after the owner's program ending `else :`): 10 spaces with `print("Comes later')`, 4 spaces with matching quotes. Local, same branch as the V0 fix, Windows 11:

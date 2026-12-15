@@ -176,6 +176,87 @@
       "explain": "* runs before +, parentheses go first, ** runs right to left so 3 ** 2 is first, and and binds tighter than or.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is the difference between / and //?",
+      "options": [
+        "/ gives the remainder and // gives the result",
+        "They are the same",
+        "/ gives a float and // gives the whole number of times",
+        "// gives a float and / gives the whole number"
+      ],
+      "answer": 2,
+      "explain": "7 / 2 is 3.5, and 7 // 2 is 3.",
+      "id": "operators-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: 'a' in 'cat' is True.",
+      "answer": true,
+      "explain": "in checks whether one piece of text appears inside another.",
+      "id": "operators-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>print(2 + 3 * 4)</pre>",
+      "options": [
+        "20",
+        "24",
+        "9",
+        "14"
+      ],
+      "answer": 3,
+      "explain": "Multiplication comes first: 3 * 4 is 12, plus 2 is 14.",
+      "id": "operators-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with a SyntaxError. Which line is the bug?<pre>x = 5\ny = 0\nif x = 5:\n    print(\"five\")</pre>",
+      "options": [
+        "x = 5",
+        "y = 0",
+        "if x = 5:",
+        "print(\"five\")"
+      ],
+      "answer": 2,
+      "explain": "= assigns. Use == to compare.",
+      "id": "operators-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank with an operator so the program prints True.",
+      "code": "print(7 ____ 2 == 1)",
+      "answer": [
+        "%"
+      ],
+      "explain": "7 % 2 is the remainder 1.",
+      "output": "True",
+      "id": "operators-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which of these expressions give 2? Choose all that apply.",
+      "options": [
+        "7 // 3",
+        "8 % 3",
+        "10 // 5",
+        "9 // 2",
+        "3 ** 2"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "9 // 2 is 4 and 3 ** 2 is 9.",
+      "id": "operators-q26"
     }
   ]
 }

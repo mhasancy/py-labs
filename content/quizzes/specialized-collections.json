@@ -177,6 +177,87 @@
       "explain": "Counter counts two a letters, rotate(1) moves the last item to the front, maxlen drops the oldest item, and a named tuple prints its field names.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What does Counter('banana') count?",
+      "options": [
+        "How many times each character appears",
+        "How many words there are",
+        "The length of the text",
+        "Only the vowels"
+      ],
+      "answer": 0,
+      "explain": "Counter makes a dictionary-like count of every item.",
+      "id": "specialized-collections-q21"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: reading a missing key of a defaultdict(list) raises KeyError.",
+      "answer": false,
+      "explain": "It creates the key with an empty list instead.",
+      "id": "specialized-collections-q22"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>from collections import Counter\nprint(Counter(\"aab\").most_common(1))</pre>",
+      "options": [
+        "[('b', 1)]",
+        "[('a', 1)]",
+        "['a']",
+        "[('a', 2)]"
+      ],
+      "answer": 3,
+      "explain": "a appears twice, and most_common(1) gives the top pair.",
+      "id": "specialized-collections-q23"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This fails with AttributeError: 'collections.deque' object has no attribute 'push'. Which line is the bug?<pre>from collections import deque\nq = deque([1, 2])\nq.push(3)\nprint(q)</pre>",
+      "options": [
+        "from collections import deque",
+        "q = deque([1, 2])",
+        "q.push(3)",
+        "print(q)"
+      ],
+      "answer": 2,
+      "explain": "A deque adds with append (right) or appendleft (left).",
+      "id": "specialized-collections-q24"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the program prints 2.",
+      "code": "from collections import namedtuple\nPoint = namedtuple(\"Point\", [\"x\", \"y\"])\np = Point(1, 2)\nprint(p.____)",
+      "answer": [
+        "y"
+      ],
+      "explain": "A namedtuple's fields are read by name.",
+      "output": "2",
+      "id": "specialized-collections-q25"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Which statements about deque are true? Choose all that apply.",
+      "options": [
+        "append adds at the right end",
+        "appendleft adds at the left end",
+        "popleft removes from the left end",
+        "It is slow at both ends",
+        "It cannot be looped over"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explain": "A deque is fast at both ends.",
+      "id": "specialized-collections-q26"
     }
   ]
 }

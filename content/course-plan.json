@@ -112,7 +112,13 @@
         "assert-defensive",
         "regex-advanced",
         "encodings-binary",
-        "data-pipeline"
+        "data-pipeline",
+        "big-o-plain-words",
+        "binary-search",
+        "insertion-sort",
+        "merge-sort",
+        "stacks",
+        "queues"
       ],
       "projects": [
         "project-log-analyzer",

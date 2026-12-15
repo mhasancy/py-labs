@@ -1,3 +1,4 @@
+import { GuideLink } from "@/components/guide-link";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
@@ -469,7 +470,9 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
             </div>
           ) : null
         }
-      />
+      >
+        {roster ? <GuideLink id="teach-class" label="How teaching a class works" /> : <GuideLink id="share-with-class" label="How sharing with a class works" />}
+      </PageHero>
 
       <ClassAssignments rows={rows} classId={space.id} roster={roster} />
 

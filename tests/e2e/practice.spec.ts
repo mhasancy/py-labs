@@ -23,9 +23,11 @@ async function completeModule(page: Page, moduleId: string): Promise<void> {
     }
     await page.goto(pagesOf(lesson.id).quiz);
     await page.getByTestId("button-start-quiz").click();
-    for (let index = 0; index < lesson.quiz.length; index++) {
-      await answerQuestion(page, lesson.quiz[index], true);
-      if (index < lesson.quiz.length - 1) await page.getByTestId("button-next-question").click();
+    const drawn = Math.min(lesson.quiz.length, 12);
+    for (let index = 0; index < drawn; index++) {
+      const id = await page.getByTestId("quiz").getAttribute("data-question-id");
+      await answerQuestion(page, lesson.quiz.find((item) => item.id === id)!, true);
+      if (index < drawn - 1) await page.getByTestId("button-next-question").click();
       else await page.getByTestId("button-finish-quiz").click();
     }
     await expect(page.getByTestId("quiz-results")).toBeVisible();

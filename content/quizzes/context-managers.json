@@ -179,6 +179,88 @@
       "explain": "Returning True suppresses the ZeroDivisionError; as receives the value __enter__ returns; a normal exit passes None; a failing int() passes ValueError, which True then suppresses.",
       "difficulty": "hard",
       "kind": "match-output"
+    },
+    {
+      "kind": "concept",
+      "difficulty": "easy",
+      "q": "What is a context manager used for?",
+      "options": [
+        "Setting something up and always cleaning it up afterwards",
+        "Making a function run faster",
+        "Storing a list of values",
+        "Repeating a block of code"
+      ],
+      "answer": 0,
+      "explain": "Files, locks and connections are typical: open them, use them, always close them.",
+      "id": "context-managers-q13"
+    },
+    {
+      "kind": "true-false",
+      "difficulty": "easy",
+      "q": "True or false: the clean-up in __exit__ runs even if the with block raises an error.",
+      "answer": true,
+      "explain": "That guarantee is the whole point of the with statement.",
+      "id": "context-managers-q14"
+    },
+    {
+      "kind": "predict-output",
+      "difficulty": "medium",
+      "q": "What does this print?<pre>log = []\nclass Tag:\n    def __enter__(self):\n        log.append(\"open\")\n        return self\n    def __exit__(self, *details):\n        log.append(\"close\")\n        return False\nwith Tag():\n    log.append(\"work\")\nprint(log)</pre>",
+      "options": [
+        "['open', 'work', 'close']",
+        "['work']",
+        "['open', 'close', 'work']",
+        "['open', 'work']"
+      ],
+      "answer": 0,
+      "explain": "__enter__ runs first, then the block, then __exit__.",
+      "id": "context-managers-q15"
+    },
+    {
+      "kind": "spot-the-bug",
+      "difficulty": "medium",
+      "q": "This should print hi and then bye, but raises TypeError: __exit__() takes 1 positional argument but 4 were given. Which line is the bug?<pre>class M:\n    def __enter__(self):\n        return self\n    def __exit__(self):\n        print(\"bye\")\nwith M() as m:\n    print(\"hi\")</pre>",
+      "options": [
+        "def __enter__(self):",
+        "return self",
+        "def __exit__(self):",
+        "with M() as m:"
+      ],
+      "answer": 2,
+      "explain": "__exit__ is always called with three extra arguments about any exception, so it must accept them.",
+      "id": "context-managers-q16"
+    },
+    {
+      "kind": "fill-blank",
+      "difficulty": "medium",
+      "q": "Fill the blank so the error is ignored and the program prints done.",
+      "code": "from contextlib import suppress\nwith suppress(____):\n    print(1 / 0)\nprint(\"done\")",
+      "answer": [
+        "ZeroDivisionError"
+      ],
+      "explain": "suppress ignores the named exception inside its block.",
+      "output": "done",
+      "id": "context-managers-q17"
+    },
+    {
+      "kind": "multi-select",
+      "difficulty": "hard",
+      "q": "Here is with A() as a, B() as b: ... Which statements are true? Choose all that apply.",
+      "options": [
+        "A is entered first",
+        "B is exited first",
+        "Both are exited even if the block raises",
+        "If B's __enter__ raises, A is still exited",
+        "A and B run at the same time"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "Managers behave like nested with statements: last in, first out.",
+      "id": "context-managers-q18"
     }
   ]
 }

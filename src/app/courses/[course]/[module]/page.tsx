@@ -1,7 +1,8 @@
+import { flashcardModuleIds } from "@/lib/flashcard-cards";
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Link from "@/components/link";
-import { Check, FileText, FlaskConical, GraduationCap, ListChecks } from "lucide-react";
+import { Check, FileText, FlaskConical, GraduationCap, Layers, ListChecks } from "lucide-react";
 import { Badge, ButtonLink } from "@/components/ui";
 import { PageHero, Pointer } from "@/components/run-it";
 import { FurtherReading } from "@/components/practice";
@@ -23,6 +24,7 @@ import {
   COURSES_PATH,
   courseHref,
   finalExamHref,
+  flashcardsDeckHref,
   lessonHref,
   moduleExamHref,
   moduleHref,
@@ -77,6 +79,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
   const questions = courseModule.lessons.reduce((total, lesson) => total + lesson.quizCount, 0);
   const minutes = courseModule.lessons.reduce((total, lesson) => total + lesson.minutes, 0);
   const sheet = getCheatSheet(courseModule.id);
+  const hasDeck = (await flashcardModuleIds()).has(courseModule.id);
   const examBest = progress.quizzes[`module:${courseModule.id}`];
   const examPassed = Boolean(examBest && passesAt80(examBest.best, examBest.total));
   // Previous and next stay inside the course; the last module leads to the course final.
@@ -159,6 +162,11 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
             {sheet ? (
               <ButtonLink href={cheatSheetHref(course.id, courseModule.id)} variant="ghost">
                 <FileText aria-hidden="true" /> Cheat sheet
+              </ButtonLink>
+            ) : null}
+            {hasDeck ? (
+              <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="ghost" data-testid="button-module-flashcards">
+                <Layers aria-hidden="true" /> Flashcards
               </ButtonLink>
             ) : null}
           </>
