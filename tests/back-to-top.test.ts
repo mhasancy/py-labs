@@ -22,7 +22,7 @@ describe("back-to-top button", () => {
     expect(island).toContain("window.scrollTo({ top: 0");
     expect(island).toContain("prefers-reduced-motion");
     expect(island).toContain("requestAnimationFrame");
-    expect(island).toContain("transition-all duration-300");
+    expect(island).toContain("duration-(--motion-quick) ease-crisp");
     expect(island).toContain("opacity-0");
     // Hidden state stays out of the keyboard tab order.
     expect(island).toContain("tabIndex={visible ? 0 : -1}");
