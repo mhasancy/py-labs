@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-15 Matplotlib spike (local, plan V16b)
+
+Run on `claude/matplotlib-plan` on Windows 11 with Node and the pinned Pyodide v314.0.5. Wheels were fetched into a scratch folder, not the repository.
+
+| Check | Result |
+| --- | --- |
+| 11 Matplotlib wheels from the pinned jsDelivr path, sha256 against `pyodide-lock.json` | All match; 10,306,363 bytes in total |
+| `loadPackage("matplotlib")` with `checkIntegrity: true` from local files | About 0.5 s |
+| First `import matplotlib.pyplot` (`Agg`) | About 1.9 s |
+| Bar chart 6 x 4 in at 100 dpi to PNG; then a line chart | 0.18 s and 7,776 bytes; 0.08 s and 17,018 bytes |
+| stderr during `savefig` | Two `MatplotlibDeprecationWarning` lines per chart, from inside the library |
+
+Not run: a browser, a slow connection, a low-end device, any runner or app code (none changed).
+
 ## 2026-12-15 R6 lesson links (local)
 
 Run on `claude/r6-pylabs-links` on Windows 11, before deploy.

@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-15: Matplotlib charts plan (V16b)
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `claude/matplotlib-plan` from `main`.
+- **Goal:** Write the plan for Matplotlib charts that V16 deferred, with a spike, for the owner's approval. Also tick the V12 boxes, which shipped earlier but were left unticked.
+- **Task list:**
+  - [x] Spike: fetch the 11 Matplotlib wheels from the pinned path into a scratch folder, check hashes, load, chart, measure
+  - [x] Write `docs/superpowers/plans/2026-12-15-matplotlib-charts-plan.md` with owner questions G1 to G6
+  - [x] Tick V12 steps and add a V16b line in the feature visibility plan
+  - [ ] Owner answers G1 to G6
+- **Files changed:** the new plan, `docs/superpowers/plans/2026-12-14-feature-visibility-and-depth.md`, this log, `docs/TESTING_EVIDENCE.md`. No code, content or runner asset.
+- **Rationale:** Charts need a new image message across the runner boundary, so the plan puts that protocol change and its tests before any lesson, and asks the owner where charts show and how they are graded.
+- **Risks:** None from this change. The plan's own risks (download size, per-Run import time, memory) are listed in it.
+- **Rollback:** Revert the commit.
+- **Evidence:** [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md) 2026-12-15 Matplotlib spike.
+
 ## 2026-12-15: Lessons link to PyLabs pages instead of web searches (owner answer R6)
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `claude/r6-pylabs-links` (stacked on `claude/data-module`, PR 140).
