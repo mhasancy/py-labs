@@ -33,6 +33,8 @@ type QuizRunnerProps = {
   signedIn: boolean;
   /** Where sign-in returns to; defaults to this quiz's own page. */
   signInHref?: string;
+  /** Where a guest returns after signing in from a lesson quiz: the lesson (pinned by tests/e2e/learning.spec.ts). */
+  lessonUrl?: string;
   /** A guest on a lesson quiz can practise the same questions as flashcards (plan V5). */
   practiceHref?: string;
   /** Where a pass leads, and where a miss leads back to: the one main action of the result. */
@@ -49,6 +51,7 @@ export function QuizRunner({
   best = null,
   signedIn,
   signInHref,
+  lessonUrl,
   practiceHref,
   after,
 }: QuizRunnerProps) {
@@ -158,8 +161,7 @@ export function QuizRunner({
     }
   }
 
-  // Sign-in returns to this quiz, so a guest lands back where they pressed it.
-  const nextPath = here || "/quizzes";
+  const nextPath = lessonUrl || here || "/quizzes";
   const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
   const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
   const signInCard = (

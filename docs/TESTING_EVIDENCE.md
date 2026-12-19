@@ -23,6 +23,8 @@ Not checked: e2e, a11y, verification and visual suites, `pnpm audit:ui` and the 
 
 Owner's `pnpm deploy:cf:staging` on Windows (2026-12-19) stopped at its test step: 2 of 2170 failed, both in files this branch does not touch. `glossary-terms-render` "opens the definition..." waited the default 1 s for the first, cold load of the lazy popover module (the same file's later tests passed in under 250 ms); `p2-database-summaries` "rejects an oversized day..." inserts 100,001 real rows and passed its 30 s limit here at 10.9 s but not there. The first wait is now 10 s and the slow test's limit 180 s; both files pass here (14 tests).
 
+CI `e2e` on the pull request (run 50453161477) failed one test twice: `learning.spec.ts` "signed out, the quiz asks for an account and sign-in returns to the lesson" expected `/signin?next=` the lesson and got the quiz, because the B-10 change made sign-in return to the quiz. That test states the intended behaviour, so the change was reverted: the lesson quiz passes `lessonUrl` again. The other 75 e2e tests passed.
+
 ## 2026-12-15 UI audit fixes: toast stack, lesson shift, code labels, chart colours
 
 Branch `claude/ui-audit-fixes`, local only.
