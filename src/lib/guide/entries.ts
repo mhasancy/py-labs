@@ -275,7 +275,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       title: "Python interview questions",
       who: "anyone",
       what: "Common Python questions with short answers. Each answer links to the lesson that teaches it.",
-      steps: ["Open Interview questions.", "Read a question and its short answer.", "Follow the link to the lesson to learn more."],
+      steps: [
+        "Open Interview questions, and jump to a course with the buttons at the top.",
+        "Read a question and its short answer, or press Hide the answers to test yourself and open each answer after you say it.",
+        "Follow the link to the lesson to learn more.",
+      ],
       links: [{ href: "/interview-questions", label: "Interview questions" }],
       routes: ["/interview-questions"],
     },
