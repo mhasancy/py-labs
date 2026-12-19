@@ -20,7 +20,7 @@ export function RunCharts({ images }: { images?: string[] }) {
               alt={`Chart ${index + 1} from your program`}
               width={size?.width}
               height={size?.height}
-              className="block h-auto max-w-full rounded-sm border border-border-subtle bg-code-ground"
+              className="mx-auto block h-auto max-w-full rounded-sm border border-border-subtle bg-code-ground"
             />
           </li>
         );
