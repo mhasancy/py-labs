@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Files panel folders and opening
+
+Branch `claude/playground-files-nav-1797676741`, Node 24, pnpm 12.29.0, Linux cloud session.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint` | Pass |
+| `pnpm test` | 253 files, 2207 tests passed, including the new jsdom test of folder browsing (`tests/playground-files-panel.test.tsx`) and the save-sync tests |
+| Not run | Signed-in browser check on staging (no account in the cloud session); browser, e2e and Lighthouse suites run in CI |
+
 ## 2026-12-19 package updates
 
 Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud session.
