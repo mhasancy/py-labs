@@ -10,10 +10,13 @@ Branch `feat/phase-3-curriculum`, stacked on `feat/phase-2-shell`, cloud session
 | `interview-questions`, `ui-rules`, `theme-tokens`, `accessibility-tokens`, `page-smoke` after WP-15 | First run: `ui-rules` rejected `pl-6` outside the spacing scale; replaced by a grid column, then 5 files, 136 passed |
 | `tests/interview-practice` (new) | 1 passed |
 | `page-smoke`, `ui-rules` after WP-16 | 121 passed |
-| Full `pnpm test` | 246 files, 2178 passed |
+| `pnpm content` after the WP-14 tours | 22 modules, 83 lessons, counts unchanged |
+| `node script/validate-lessons.mjs` | 20 problems, all `ModuleNotFoundError: No module named 'matplotlib'` in the two Matplotlib lessons (this cloud session has no matplotlib); no tour problems |
+| `content-pipeline`, `lesson-body`, `lesson-budget`, `lesson-public`, `guide-coverage`, `whats-new`, `guide-plain-words` | 7 files, 232 passed |
+| Full `pnpm test` (twice, before and after the tours) | 246 files, 2178 passed |
 | `pnpm typecheck`; `pnpm lint` | Passed |
 
-Not checked: the changed pages in a browser in either theme; `pnpm audit:ui`; e2e suites (CI runs them).
+Not checked: the changed pages and the new tours in a browser in either theme; `pnpm audit:ui`; e2e suites (CI runs them).
 
 ## 2026-12-19 Phase 2 shell, menu, command palette and Home (WP-08 to WP-11; gate G5)
 
