@@ -460,7 +460,7 @@ Catppuccin Latte (light) / Mocha (dark): `syn-fg`, `syn-keyword`, `syn-string`, 
 2. Family by meaning, step by job.
 3. Code text uses `text-syn-*` only.
 4. Reuse kit components and effects catalog before adding new styles.
-5. Do not restyle allowlisted literals (Google/WhatsApp marks, `global-error.tsx`, `theme-color` meta).
+5. Do not restyle allowlisted literals (the Google mark, `global-error.tsx`, `theme-color` meta).
 
 ---
 

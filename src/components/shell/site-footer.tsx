@@ -5,7 +5,6 @@ import { DISPLAY_VERSION } from "@/lib/version";
 import { FooterFrame, FooterWordmark } from "./footer-frame";
 import { EXPLORE_PRACTICE_NAV, EXPLORE_REFERENCE_NAV, GUIDE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
 import { PauseMotionButton } from "./pause-motion";
-import { WhatsAppMark } from "./whatsapp-mark";
 
 const FOOT_LINK =
   "text-link inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:text-foreground sm:min-h-9";
@@ -72,6 +71,11 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
               </Link>
             </li>
             <li>
+              <Link href="/contact" className={FOOT_LINK} data-testid="link-footer-contact">
+                Contact
+              </Link>
+            </li>
+            <li>
               <Link href="/privacy" className={FOOT_LINK} data-testid="link-footer-privacy">
                 Privacy
               </Link>
@@ -89,17 +93,14 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
             &copy; {new Date().getFullYear()} PyLabs <span className="font-mono text-xs">{DISPLAY_VERSION}</span>
           </span>
           <PauseMotionButton initialPaused={motionPaused} />
-          <a
-            href="https://wa.me/+8801621737078"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/contact"
             className="group inline-flex min-h-11 items-center gap-1.5 text-sm sm:ml-auto"
+            data-testid="link-footer-maker"
           >
             Crafted with care by
-            <WhatsAppMark className="shrink-0" />
             <span className="text-link font-semibold text-primary-text">Mahadi</span>
-            <span className="sr-only">(WhatsApp, opens in a new tab)</span>
-          </a>
+          </Link>
         </div>
       </div>
       <FooterWordmark />

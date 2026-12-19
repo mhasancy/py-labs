@@ -541,6 +541,15 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
     });
   });
 
+  describe("/contact", () => {
+    it("gives the owner's email address as a mailto link, with no WhatsApp", async () => {
+      const { default: ContactPage } = await import("@/app/contact/page");
+      const tree = inspect(ContactPage());
+      expect(tree.elements.some((props) => props.href === "mailto:mhasancy@gmail.com")).toBe(true);
+      expect(tree.text).not.toContain("wa.me");
+    });
+  });
+
   describe("/achievements (R5)", () => {
     const render = async () => {
       const { default: AchievementsPage } = await import("@/app/achievements/page");

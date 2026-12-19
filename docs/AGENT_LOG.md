@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Email replaces WhatsApp as the contact point, and a Contact page
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-template` (same pull request as the Playground fix).
+- **Goal:** The owner asked to keep his email, mhasancy@gmail.com, as the contact point instead of WhatsApp, and to add a contact page.
+- **Files changed:** new `src/lib/contact.ts` (the address) and `src/app/contact/page.tsx`; `src/components/shell/site-footer.tsx` ("Crafted with care by Mahadi" links to /contact, Contact added to the About column); `src/components/privacy-contact.tsx` (email, with `PRIVACY_CONTACT_EMAIL` still able to replace it); `src/app/privacy/page.tsx` (the processor line names email support instead of WhatsApp); `src/app/about/page.tsx` (Get in touch links the contact page); `src/lib/guide/entries.ts` (the About, contact, privacy and terms entry); `src/app/sitemap.ts`; `src/components/shell/whatsapp-mark.tsx` deleted with its theme-token allowlist line; README, DATA_RETENTION, PRIVACY_IMPACT_ASSESSMENT, DESIGN_SYSTEM and SYSTEM_DESIGN wording; tests in `page-smoke`, `legal-pages`, `theme-tokens`.
+- **Rationale:** WhatsApp showed his phone number on every page. One constant now holds the address, so the footer, Contact, Privacy and Terms agree.
+- **Risks:** The address is public on every page and may draw spam.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 contact email](TESTING_EVIDENCE.md#2026-12-19-contact-email).
+
 ## 2026-12-19: Playground examples load when picked from the Playground
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-template` from `main`.

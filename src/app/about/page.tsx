@@ -94,7 +94,11 @@ export default function AboutPage() {
           Get in touch
         </h2>
         <p className="text-base">
-          Found a mistake or have an idea? Use the Feedback button on any page. How everything works is in{" "}
+          Email Mahadi through the{" "}
+          <Link href="/contact" className="text-link">
+            contact page
+          </Link>
+          , or use the Feedback button on any page for a mistake or an idea. How everything works is in{" "}
           <Link href="/guide" className="text-link">
             the guide
           </Link>
