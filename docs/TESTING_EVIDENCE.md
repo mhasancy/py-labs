@@ -7,7 +7,9 @@ Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud s
 | Check | Result |
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Pass; "Lockfile passes supply-chain policies", no new `minimumReleaseAgeExclude` entries |
+| `pnpm cf:types` then `pnpm cf:types:check` | Wrangler 4.176.0 ships workerd 1.20261216.1 runtime types, so `cloudflare-env.d.ts` was regenerated; check passes |
 | `pnpm typecheck` (TypeScript 7.1.2) | Pass |
+| `pnpm test:coverage:check` | Pass: lines 86.12%, functions 91.78%, branches 77.02%, statements 83.14%; password module above 95% |
 | `pnpm lint --max-warnings=0` | Pass |
 | `pnpm test` | 250 files, 2198 tests passed |
 | `pnpm test:security` | 36 files, 549 tests passed |
@@ -19,7 +21,7 @@ Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud s
 | `pnpm test:worker` | Every smoke check passed; dry run 19367.59 KiB, gzip 4579.07 KiB |
 | Same dry run built from `main` 7273bd4 | 20524.07 KiB, gzip 4826.74 KiB (the update is 248 KiB gzip smaller) |
 | `pnpm audit:deps` | No high or critical; 2 moderate `semver` advisories (via miniflare > sharp and next > styled-jsx), the same 2 as on `main` |
-| Not run | Browser, e2e, accessibility, Lighthouse, runner Playwright, coverage gate, Windows build of the patched OpenNext step |
+| Not run | Browser, e2e, accessibility, Lighthouse, runner Playwright, secret scans, Windows build of the patched OpenNext step |
 
 ## 2026-12-19 turtle animation
 
