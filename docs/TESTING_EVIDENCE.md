@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 playground example key
+
+Branch `fix/playground-template`.
+
+| Check | Result |
+| --- | --- |
+| `pnpm exec vp test run tests/page-smoke.test.tsx -t playground` without the page change | The new key test fails (same key for every example) |
+| Same, with the change | 2 passed |
+| `pnpm exec vp test run tests/page-smoke.test.tsx tests/playground-templates.test.ts tests/seo.test.ts` | 3 files, 103 tests passed |
+| `pnpm lint`, `pnpm typecheck` | Pass |
+
 ## 2026-12-19 health readiness step
 
 Branch `fix/health-readiness-step`.
