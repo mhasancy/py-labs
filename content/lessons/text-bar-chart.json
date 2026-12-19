@@ -115,7 +115,88 @@
       "sorted(d.items(), key=lambda i: i[1], reverse=True)"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a bar chart drawn line by line",
+        "intro": "Press Step to run one line at a time. A string times a number repeats it.",
+        "code": "sales = {\"Mon\": 3, \"Tue\": 6, \"Wed\": 4}\nfor day, count in sales.items():\n    bar = \"#\" * count\n    print(day.ljust(4), bar, count)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Sales for three days.",
+            "vars": {
+              "sales": "{'Mon': 3, 'Tue': 6, 'Wed': 4}"
+            }
+          },
+          {
+            "line": 2,
+            "note": "items() hands over each day with its count.",
+            "vars": {
+              "day": "'Mon'",
+              "count": "3"
+            }
+          },
+          {
+            "line": 3,
+            "note": "\"#\" * 3 is \"###\": one mark for each sale.",
+            "vars": {
+              "day": "'Mon'",
+              "count": "3",
+              "bar": "'###'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "ljust(4) pads the day to 4 characters, so the bars line up.",
+            "output": "Mon  ### 3",
+            "vars": {
+              "day": "'Mon'",
+              "bar": "'###'"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Tuesday sold 6, so its bar is twice as long.",
+            "vars": {
+              "day": "'Tue'",
+              "count": "6",
+              "bar": "'######'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "The padding keeps Tuesday's bar in line with Monday's.",
+            "output": "Tue  ###### 6",
+            "vars": {
+              "day": "'Tue'",
+              "bar": "'######'"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Wednesday: 4 marks.",
+            "vars": {
+              "day": "'Wed'",
+              "count": "4",
+              "bar": "'####'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Three lines of text make a chart you can read at a glance.",
+            "output": "Wed  #### 4",
+            "vars": {
+              "day": "'Wed'",
+              "bar": "'####'"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

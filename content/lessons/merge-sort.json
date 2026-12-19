@@ -117,7 +117,112 @@
       "n log n steps, extra memory"
     ],
     "time_estimate_minutes": 10,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch two sorted halves merge",
+        "intro": "Press Step to run one line at a time. Each round takes the smaller front item from the two halves.",
+        "code": "left = [3, 8]\nright = [5, 9]\nmerged = []\ni = 0\nj = 0\nwhile i < len(left) and j < len(right):\n    if left[i] <= right[j]:\n        merged.append(left[i])\n        i = i + 1\n    else:\n        merged.append(right[j])\n        j = j + 1\nmerged.extend(left[i:])\nmerged.extend(right[j:])\nprint(merged)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Two halves, each already sorted.",
+            "vars": {
+              "left": "[3, 8]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "The other half, also sorted.",
+            "vars": {
+              "left": "[3, 8]",
+              "right": "[5, 9]"
+            }
+          },
+          {
+            "line": 5,
+            "note": "merged starts empty. i and j point at the front of each half.",
+            "vars": {
+              "merged": "[]",
+              "i": "0",
+              "j": "0"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Compare the fronts: 3 and 5.",
+            "vars": {
+              "merged": "[]",
+              "i": "0",
+              "j": "0"
+            }
+          },
+          {
+            "line": 9,
+            "note": "3 is smaller, so take it and move i on.",
+            "vars": {
+              "merged": "[3]",
+              "i": "1",
+              "j": "0"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Now compare 8 and 5.",
+            "vars": {
+              "merged": "[3]",
+              "i": "1",
+              "j": "0"
+            }
+          },
+          {
+            "line": 12,
+            "note": "5 is smaller, so take it from the right half and move j on.",
+            "vars": {
+              "merged": "[3, 5]",
+              "i": "1",
+              "j": "1"
+            }
+          },
+          {
+            "line": 9,
+            "note": "8 against 9: take 8. The left half is now used up.",
+            "vars": {
+              "merged": "[3, 5, 8]",
+              "i": "2",
+              "j": "1"
+            }
+          },
+          {
+            "line": 6,
+            "note": "i has reached the end of left, so the loop stops.",
+            "vars": {
+              "merged": "[3, 5, 8]",
+              "i": "2",
+              "j": "1"
+            }
+          },
+          {
+            "line": 14,
+            "note": "Add whatever is left. left[2:] is empty and right[1:] is [9].",
+            "vars": {
+              "merged": "[3, 5, 8, 9]"
+            }
+          },
+          {
+            "line": 15,
+            "note": "One sorted list, built in a single walk through both halves.",
+            "output": "[3, 5, 8, 9]",
+            "vars": {
+              "merged": "[3, 5, 8, 9]"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
