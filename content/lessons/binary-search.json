@@ -116,7 +116,143 @@
       "from bisect import bisect_left"
     ],
     "time_estimate_minutes": 10,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch the search halve the list",
+        "intro": "Press Step to run one line at a time. Watch low, high and middle close in on 14.",
+        "code": "numbers = [3, 9, 14, 20, 27, 35, 41]\ntarget = 14\nlow = 0\nhigh = len(numbers) - 1\nwhile low <= high:\n    middle = (low + high) // 2\n    if numbers[middle] == target:\n        print(\"found at\", middle)\n        break\n    if numbers[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1",
+        "steps": [
+          {
+            "line": 1,
+            "note": "A sorted list of seven numbers. Binary search only works on sorted data.",
+            "vars": {
+              "numbers": "[3, 9, 14, 20, 27, 35, 41]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "The number we want to find.",
+            "vars": {
+              "target": "14"
+            }
+          },
+          {
+            "line": 3,
+            "note": "low is the first index still worth checking.",
+            "vars": {
+              "low": "0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "high is the last index still worth checking: index 6.",
+            "vars": {
+              "low": "0",
+              "high": "6"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Look at the middle of indexes 0 to 6: (0 + 6) // 2 is 3.",
+            "vars": {
+              "low": "0",
+              "high": "6",
+              "middle": "3"
+            }
+          },
+          {
+            "line": 7,
+            "note": "numbers[3] is 20, not 14.",
+            "vars": {
+              "low": "0",
+              "high": "6",
+              "middle": "3"
+            }
+          },
+          {
+            "line": 10,
+            "note": "20 is bigger than 14, so 14 can only be to the left.",
+            "vars": {
+              "low": "0",
+              "high": "6",
+              "middle": "3"
+            }
+          },
+          {
+            "line": 13,
+            "note": "Throw away the right half: high moves to 2.",
+            "vars": {
+              "low": "0",
+              "high": "2",
+              "middle": "3"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Middle of 0 to 2 is 1.",
+            "vars": {
+              "low": "0",
+              "high": "2",
+              "middle": "1"
+            }
+          },
+          {
+            "line": 10,
+            "note": "numbers[1] is 9, smaller than 14, so 14 is to the right.",
+            "vars": {
+              "low": "0",
+              "high": "2",
+              "middle": "1"
+            }
+          },
+          {
+            "line": 11,
+            "note": "Throw away the left part: low moves to 2.",
+            "vars": {
+              "low": "2",
+              "high": "2",
+              "middle": "1"
+            }
+          },
+          {
+            "line": 6,
+            "note": "low and high meet at 2, so the middle is 2.",
+            "vars": {
+              "low": "2",
+              "high": "2",
+              "middle": "2"
+            }
+          },
+          {
+            "line": 7,
+            "note": "numbers[2] is 14. Found it.",
+            "vars": {
+              "low": "2",
+              "high": "2",
+              "middle": "2"
+            }
+          },
+          {
+            "line": 8,
+            "note": "Found in three looks. On a sorted list of a million items it takes about 20.",
+            "output": "found at 2",
+            "vars": {
+              "low": "2",
+              "high": "2",
+              "middle": "2"
+            }
+          },
+          {
+            "line": 9,
+            "note": "break ends the loop. The search is done."
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

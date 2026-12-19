@@ -117,7 +117,73 @@
       "last in, first out"
     ],
     "time_estimate_minutes": 9,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a stack grow and shrink",
+        "intro": "Press Step to run one line at a time. The end of the list is the top of the stack.",
+        "code": "stack = []\nstack.append(\"a\")\nstack.append(\"b\")\nstack.append(\"c\")\ntop = stack.pop()\nprint(top, stack)\nprint(stack[-1])",
+        "steps": [
+          {
+            "line": 1,
+            "note": "An empty list is an empty stack.",
+            "vars": {
+              "stack": "[]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Push: append puts \"a\" on top.",
+            "vars": {
+              "stack": "['a']"
+            }
+          },
+          {
+            "line": 3,
+            "note": "\"b\" goes on top of \"a\".",
+            "vars": {
+              "stack": "['a', 'b']"
+            }
+          },
+          {
+            "line": 4,
+            "note": "\"c\" is now the top.",
+            "vars": {
+              "stack": "['a', 'b', 'c']"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Pop: the last item in is the first out. pop() removes \"c\" and hands it back.",
+            "vars": {
+              "stack": "['a', 'b']",
+              "top": "'c'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "The popped item, then what is left.",
+            "output": "c ['a', 'b']",
+            "vars": {
+              "stack": "['a', 'b']",
+              "top": "'c'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Peek: stack[-1] reads the top without removing it.",
+            "output": "b",
+            "vars": {
+              "stack": "['a', 'b']",
+              "top": "'c'"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
