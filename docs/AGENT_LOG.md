@@ -23,6 +23,26 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Email replaces WhatsApp as the contact point, and a Contact page
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-template` (same pull request as the Playground fix).
+- **Goal:** The owner asked to keep his email, mhasancy@gmail.com, as the contact point instead of WhatsApp, and to add a contact page.
+- **Files changed:** new `src/lib/contact.ts` (the address) and `src/app/contact/page.tsx`; `src/components/shell/site-footer.tsx` ("Crafted with care by Mahadi" links to /contact, Contact added to the About column); `src/components/privacy-contact.tsx` (email, with `PRIVACY_CONTACT_EMAIL` still able to replace it); `src/app/privacy/page.tsx` (the processor line names email support instead of WhatsApp); `src/app/about/page.tsx` (Get in touch links the contact page); `src/lib/guide/entries.ts` (the About, contact, privacy and terms entry); `src/app/sitemap.ts`; `src/components/shell/whatsapp-mark.tsx` deleted with its theme-token allowlist line; README, DATA_RETENTION, PRIVACY_IMPACT_ASSESSMENT, DESIGN_SYSTEM and SYSTEM_DESIGN wording; tests in `page-smoke`, `legal-pages`, `theme-tokens`.
+- **Rationale:** WhatsApp showed his phone number on every page. One constant now holds the address, so the footer, Contact, Privacy and Terms agree.
+- **Risks:** The address is public on every page and may draw spam.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 contact email](TESTING_EVIDENCE.md#2026-12-19-contact-email).
+
+## 2026-12-19: Playground examples load when picked from the Playground
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-template` from `main`.
+- **Goal:** The owner reported on staging that the "Start from an example" cards (design elevation WP-19, PR #162) leave the editor unchanged.
+- **Files changed:** `src/app/playground/page.tsx` (the editor gets a React key per opened item: the file id, the example or cheat sheet snippet name, or `blank`), `tests/page-smoke.test.tsx` (each example and the blank file get different keys). Also `src/app/about/page.tsx`: the owner asked that the About page say he teaches IAL IT and Computer Science as well as IGCSE ICT and Computer Science (sentence and the `knowsAbout` list). No other page names his subjects.
+- **Rationale:** `PlaygroundClient` reads its starting code into state once. A card is a link to the same page, so the client-side navigation kept the mounted editor and its old code; only a full page load showed the example. A new key remounts the editor with the example's code. `playground-client.tsx` is untouched, because another branch is changing it.
+- **Risks:** Picking an example replaces unsaved code in the editor, as a full page load of the same link always did.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 playground example key](TESTING_EVIDENCE.md#2026-12-19-playground-example-key).
+
 ## 2026-12-19: Health readiness log names the failed check
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `fix/health-readiness-step` from `main`.

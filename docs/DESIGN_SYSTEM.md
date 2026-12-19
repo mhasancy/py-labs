@@ -32,7 +32,7 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 6. **Code text uses `text-syn-*`,** never a family colour, so code looks the same in a lesson, the editor and the terminal.
 7. **Text, space, radius, weight and shadow come from the scales below,** with no exception for a page ([Type](#type), [Space](#space)). A size or a space is a role picked by its name, never a number picked by eye.
 8. **Reuse before adding:** kit components in `src/components/ui.tsx`, then the effects catalog. Do not write a new keyframe or a one-off card style.
-9. **Do not restyle** the allowlisted literals: the Google and WhatsApp marks, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
+9. **Do not restyle** the allowlisted literals: the Google mark, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
 10. **No `Sparkles` icon** (nor any sparkle/stars/magic-wand glyph). Choose an icon that names the thing (`Rocket`, `Zap`, `Target`, `Layers`, `GraduationCap`, `Search`).
 11. **No em dashes** (U+2014) anywhere: use a comma, colon, period or parentheses, and `-` for an empty cell.
 12. **Links come from `@/components/link`,** never from `next/link`. It prefetches when a reader reaches for it ([Speed](#speed)).

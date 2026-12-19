@@ -767,16 +767,17 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
     {
       id: "privacy-terms",
       area: "area-account",
-      title: "About, privacy and terms",
+      title: "About, contact, privacy and terms",
       who: "anyone",
-      what: "Who made PyLabs, what data it keeps and why, and the rules for using it.",
-      steps: ["Open About to read who made PyLabs.", "Open Privacy to see what is stored and how to ask about it.", "Open Terms for the rules of use."],
+      what: "Who made PyLabs, how to email him, what data it keeps and why, and the rules for using it.",
+      steps: ["Open About to read who made PyLabs.", "Open Contact for the email address.", "Open Privacy to see what is stored and how to ask about it.", "Open Terms for the rules of use."],
       links: [
         { href: "/about", label: "About" },
+        { href: "/contact", label: "Contact" },
         { href: "/privacy", label: "Privacy" },
         { href: "/terms", label: "Terms" },
       ],
-      routes: ["/about", "/privacy", "/terms"],
+      routes: ["/about", "/contact", "/privacy", "/terms"],
     },
 
     // Comfort and help

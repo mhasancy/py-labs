@@ -522,6 +522,32 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("playground-keys");
       expect(find(tree, "user", "initialFile")).toMatchObject({ user: null, initialFile: undefined });
     });
+
+    it("gives the editor a new key for each example, so a link from one example to another loads its code", async () => {
+      const { default: PlaygroundPage } = await import("@/app/playground/page");
+      asGuest();
+      // The editor element is the one that receives initialSnippet; its React key decides whether it remounts.
+      const editorKey = async (template?: string) => {
+        const page = (await PlaygroundPage({ searchParams: Promise.resolve(template ? { template } : {}) })) as {
+          props: { children: { key: string | null; props: Record<string, unknown> }[] };
+        };
+        return page.props.children.find((child) => child && typeof child === "object" && "initialSnippet" in (child.props ?? {}))?.key;
+      };
+      const star = await editorKey("turtle-star");
+      const chart = await editorKey("matplotlib-chart");
+      const blank = await editorKey();
+      expect(star).toBeTruthy();
+      expect(new Set([star, chart, blank]).size).toBe(3);
+    });
+  });
+
+  describe("/contact", () => {
+    it("gives the owner's email address as a mailto link, with no WhatsApp", async () => {
+      const { default: ContactPage } = await import("@/app/contact/page");
+      const tree = inspect(ContactPage());
+      expect(tree.elements.some((props) => props.href === "mailto:mhasancy@gmail.com")).toBe(true);
+      expect(tree.text).not.toContain("wa.me");
+    });
   });
 
   describe("/achievements (R5)", () => {
