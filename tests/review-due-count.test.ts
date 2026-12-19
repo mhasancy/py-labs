@@ -53,6 +53,24 @@ describe("countDueReviews", () => {
     expect((await assessment.assessmentReviewStats(1)).due).toBe(1);
   });
 
+  it("counts the cards in each Leitner box in the same read, mastered cards in the last box", async () => {
+    const { MASTERED_BOX } = await import("../src/lib/review");
+    const now = Date.now();
+    card(1, 0, now);
+    card(1, 1, now);
+    card(1, 2, now);
+    card(2, 3, now);
+    fixture.sqlite.prepare("UPDATE review_items SET box=1 WHERE question_index=1").run();
+    fixture.sqlite.prepare("UPDATE review_items SET box=? WHERE question_index=2").run(MASTERED_BOX + 2);
+    const stats = await assessment.assessmentReviewStats(1);
+    expect(stats.boxCounts).toHaveLength(MASTERED_BOX + 1);
+    expect(stats.boxCounts[0]).toBe(1);
+    expect(stats.boxCounts[1]).toBe(1);
+    expect(stats.boxCounts[MASTERED_BOX]).toBe(1);
+    expect(stats.boxCounts.reduce((sum, count) => sum + count, 0)).toBe(stats.total);
+    expect(stats.mastered).toBe(1);
+  });
+
   it("reads through review_due_idx, so the header adds one index range read per page", () => {
     const plan = fixture.sqlite
       .prepare(`EXPLAIN QUERY PLAN SELECT COUNT(*) AS due FROM review_items r

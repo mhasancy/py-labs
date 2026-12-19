@@ -215,15 +215,23 @@ function currentRevisionMap(): Promise<string> {
  */
 const CURRENT_REVISION_SQL = `r.curriculum_revision=json_extract(?,'$."'||r.lesson_id||'"')`;
 /** Retired/positional and changed curriculum rows remain historical, never due. */
-export async function assessmentReviewStats(userId: number): Promise<{total:number;due:number;mastered:number;reviewsCleared:number;nextDueAt:number|null}> {
+/** One SUM column per Leitner box (the last counts every mastered card), built from a constant, never from input. */
+const BOX_COLUMNS = Array.from({ length: MASTERED_BOX + 1 }, (_, box) =>
+  `COALESCE(SUM(CASE WHEN r.box${box === MASTERED_BOX ? ">=" : "="}${box} THEN 1 ELSE 0 END),0) AS b${box}`).join(",\n    ");
+export type ReviewStats = {total:number;due:number;mastered:number;reviewsCleared:number;nextDueAt:number|null;boxCounts:number[]};
+export async function assessmentReviewStats(userId: number): Promise<ReviewStats> {
   const stamp=Date.now();
-  const row=await rawGet<{total:number;due:number;mastered:number;reviewsCleared:number;nextDueAt:number|null}>(`SELECT COUNT(*) AS total,
+  // The box counts ride on the same single read of the learner's cards, so the ladder costs no extra query.
+  const row=await rawGet<Record<string, number|null>>(`SELECT COUNT(*) AS total,
     COALESCE(SUM(CASE WHEN r.due_at<=? THEN 1 ELSE 0 END),0) AS due,
     COALESCE(SUM(CASE WHEN r.box>=? THEN 1 ELSE 0 END),0) AS mastered,
-    COALESCE(SUM(r.reviews),0) AS reviewsCleared, MIN(CASE WHEN r.due_at>? THEN r.due_at ELSE NULL END) AS nextDueAt
+    COALESCE(SUM(r.reviews),0) AS reviewsCleared, MIN(CASE WHEN r.due_at>? THEN r.due_at ELSE NULL END) AS nextDueAt,
+    ${BOX_COLUMNS}
     FROM review_items r
     WHERE r.user_id=? AND r.question_id IS NOT NULL AND ${CURRENT_REVISION_SQL}`,stamp,MASTERED_BOX,stamp,userId,await currentRevisionMap());
-  return row ?? {total:0,due:0,mastered:0,reviewsCleared:0,nextDueAt:null};
+  const boxCounts = Array.from({ length: MASTERED_BOX + 1 }, (_, box) => Number(row?.[`b${box}`] ?? 0));
+  if (!row) return {total:0,due:0,mastered:0,reviewsCleared:0,nextDueAt:null,boxCounts};
+  return {total:Number(row.total ?? 0),due:Number(row.due ?? 0),mastered:Number(row.mastered ?? 0),reviewsCleared:Number(row.reviewsCleared ?? 0),nextDueAt:row.nextDueAt ?? null,boxCounts};
 }
 /**
  * Due-card count for the header link (WI-16). The same filter as the "Due now"

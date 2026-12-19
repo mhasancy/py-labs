@@ -97,7 +97,7 @@ export default async function ReviewPage() {
           {boxes.map((label, box) => (
             <li key={box} className="line items-center" data-state={box === MASTERED_BOX ? "done" : undefined}>
               <span className="line-no">{box + 1}</span>
-              <div className="flex items-center gap-4 py-3">
+              <div className="flex min-w-0 flex-1 items-center gap-4 py-3">
                 <span className="w-20 shrink-0 text-base font-semibold tabular-nums">{label}</span>
                 <span
                   className={box === MASTERED_BOX ? "h-2 rounded-xs bg-primary" : "h-2 rounded-xs bg-border"}
@@ -105,6 +105,9 @@ export default async function ReviewPage() {
                   aria-hidden="true"
                 />
                 {box === MASTERED_BOX ? <span className="text-base font-semibold text-primary-text">Mastered</span> : null}
+                <span className="ml-auto shrink-0 pr-3 text-sm tabular-nums text-muted-foreground" data-testid={`review-box-count-${box}`}>
+                  {stats.boxCounts[box] === 1 ? "1 card" : `${stats.boxCounts[box] ?? 0} cards`}
+                </span>
               </div>
             </li>
           ))}

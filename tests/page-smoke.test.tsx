@@ -620,10 +620,12 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(find(tree, "kindParam")).toMatchObject({ kindParam: "trace" });
     });
 
-    it("locks the Lab behind a sign-in card for a guest", async () => {
+    it("tells a guest that Lesson Labs work without an ID and what an ID adds (B-27)", async () => {
       asGuest();
       const tree = await render();
-      expect(tree.text).toContain("Sign in to use the Lab");
+      expect(tree.text).toContain("Sign in to keep your Lab progress");
+      expect(tree.text).toContain("Every Lesson Lab task works without an ID");
+      expect(tree.text).not.toContain("Lab tasks need a free ID");
       expect(tree.text).toContain("earns no XP");
       expect(find(tree, "href")).toBeDefined();
       expect(tree.elements.some((props) => props.href === "/signup?next=%2Flabs")).toBe(true);
@@ -646,7 +648,7 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain("You have done");
       const forLoop = await labOf("for-loop");
       expect(tree.elements.some((props) => props.href === forLoop)).toBe(true);
-      expect(tree.text).not.toContain("Sign in to use the Lab");
+      expect(tree.text).not.toContain("Sign in to keep your Lab progress");
       const { pathForModuleLab } = await import("@/lib/routes");
       expect(tree.elements.some((props) => props.href === pathForModuleLab(MODULES[0].id))).toBe(true);
       expect(tree.elements.some((props) => typeof props.href === "string" && props.href.startsWith("/practice"))).toBe(false);
@@ -726,6 +728,19 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(at("lesson-quizzes")).toBeGreaterThan(-1);
       expect(at("lesson-quizzes")).toBeLessThan(at("module-exams"));
       expect(at("module-exams")).toBeLessThan(at("final-exams"));
+    });
+
+    it("lists the placement exams before the finals, and counts finals passed per course (B-28)", async () => {
+      asGuest();
+      const tree = await render(undefined);
+      const at = (id: string) => tree.elements.findIndex((props) => props.id === id);
+      expect(at("placement-exams")).toBeGreaterThan(at("module-exams"));
+      expect(at("placement-exams")).toBeLessThan(at("final-exams"));
+      expect(tree.elements.some((props) => props.href === "/quizzes/python-foundations/placement-exam")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/quizzes/practical-python/placement-exam")).toBe(true);
+      // Nothing builds on Python in Depth, so it has no placement exam.
+      expect(tree.elements.some((props) => props.href === "/quizzes/python-in-depth/placement-exam")).toBe(false);
+      expect(tree.elements.some((props) => props.href === "#placement-exams")).toBe(true);
     });
   });
 

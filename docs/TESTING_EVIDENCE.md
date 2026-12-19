@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 4 Labs, quizzes and review (WP-17 to WP-20)
+
+Branch `feat/phase-4-practice`, stacked on `feat/phase-3-curriculum`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `page-smoke`, `ui-rules`, `guide-link-ids`, `theme-tokens` after B-27 and B-28 | 4 files, 145 passed, with the new placement-exam order test |
+| `review-due-count` with the new box-count test (real migrated SQLite) | 5 passed |
+| `review-due-count`, `page-smoke`, `review-guest`, `tests/db` | 15 files, 158 passed |
+| Full `pnpm test` | 246 files, 2180 passed |
+| `pnpm test:security` | 36 files, 547 passed |
+| `pnpm typecheck`; `pnpm lint` | Passed |
+
+Not checked: the changed pages in a browser; e2e suites (CI runs them, including the renamed Lab hub heading).
+
 ## 2026-12-19 Phase 3 courses, lessons, interview questions, cheat sheets and reference (WP-12 to WP-16)
 
 Branch `feat/phase-3-curriculum`, stacked on `feat/phase-2-shell`, cloud session.
