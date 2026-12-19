@@ -58,13 +58,13 @@ The palette is Run it (R1 pick, applied in R2): forest ground and lime accent in
 | Family | Use for | Light solid / text | Dark |
 |---|---|---|---|
 | `primary` | Actions, links, the main idea, brand | `#2f6a12` / `#2f6a12` | `#c6f19d` |
-| `success` | Correct, passed, output, "do this" | `#2f6a12` / `#2f6a12` | `#c6f19d` |
+| `success` | Correct, passed, output, "do this" | `#0a6e45` / `#0a6e45` | `#7ee2b8` |
 | `warning` | Caution, tips that prevent mistakes | `#a34700` / `#9a4300` | `#ff9f5a` |
 | `danger` | Errors, failed, "avoid this", destructive actions | `#b3261e` / `#b3261e` | `#ffb4a8` |
 | `highlight` | Concepts, a second emphasis beside primary (warm amber) | `#8a5a00` / `#7f5300` | `#f2c46d` |
 | `info` | Neutral notes, a third category | `#0b6178` / `#0b6178` | `#8fd3e8` |
 
-`success` shares the brand green on purpose (a Lab pass is the brand colour), so tell a success state apart by its icon and words, never by colour alone.
+`success` is an emerald a step bluer than the brand green (gate G1, owner 2026-12-19), so a pass, a chart series and a link no longer share one colour. Still tell a success state apart by its icon and words, never by colour alone.
 
 ### Steps: pick by job
 
@@ -129,7 +129,7 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | Margin note | `font-note` | The casual cut, for short human remarks beside the work. Never a label, a button or data |
 | Field | `field`, `bleed` | A full-bleed `primary` ground that opens a public page. Everything on it is `primary-foreground`; buttons are `inverse` and `inverse-outline`. `data-course-tone="1\|2\|3"` gives a course its own ground (`primary`, `highlight`, `info`) |
 
-**A box is for a window.** An editor, its output, a dialog, a form the learner fills, a board. Text, figures and lists sit on the page between rules (`border-t border-border-subtle`). No card inside a card, no shadow on a resting surface, no hover lift. The one exception is the pinned story's stage on Home, which is a place things stand on, not a card.
+**A box is for a window.** An editor, its output, a dialog, a form the learner fills, a board. Text, figures and lists sit on the page between rules (`border-t border-border-subtle`). No card inside a card, no shadow on a resting surface, no hover lift. The one exception is the pinned story's stage on Home, which is a place things stand on, not a card. Gate G3 (owner, 2026-12-19) adds one more: on a hub or gallery (Projects, Achievements, the flashcard decks, the Guide, the daily challenge, a class workspace) each item may be a flat kit `Card`: `bg-card`, one `border-border`, `rounded-lg`, `p-panel`, no shadow and no lift. On a fine pointer it may answer hover with `hover:border-primary-border` only. Still no card inside a card.
 
 **Five densities.** Choose the family before the layout.
 
@@ -236,8 +236,8 @@ Pages import from `@/components/ui` (the kit), not from `@/components/ui/button`
 |---|---|---|
 | `Button variant` | `primary`, `secondary`, `outline`, `ghost`, `danger`, `danger-outline`, `warn`, `link`, `inverse`, `inverse-outline` | The last two are for a `field` only. `press` is built in. `buttonClass()` gives the same look to an `<a>` or `<label>` |
 | `Button size` | `xs`, `sm`, `md`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` | Icon buttons grow to 44px on touch screens |
-| `Badge tone` | `neutral`, `primary`, `good`, `warn`, `bad` | Tones are grading meaning, not decoration |
-| `Card` |, | Padding `p-panel`, one border, no shadow and no hover. For windows only (Trace) |
+| `Badge tone` | `neutral`, `primary`, `good`, `warn`, `bad`, `info`, `highlight` | Tones are grading meaning, not decoration; `info` is a third category and `highlight` a second emphasis (gate G2) |
+| `Card` |, | Padding `p-panel`, one border, no shadow. For windows (Trace), and for the items of a hub or gallery (gate G3), where a fine pointer may show `hover:border-primary-border` |
 | `EmptyState` | `title`, `body`, `action` | A `scope`, not a dashed box |
 | `Progress` | `value`, `label` | Server-rendered, no JavaScript (the course page draws one per module) |
 | `Button pending` | `true` while its action runs | Disables the button, sets `aria-busy`, puts a `Spinner` in place of its icon. Never draw a spinner of your own |
@@ -268,7 +268,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `data-table` (+ `row-head`, `data-dense`) | Dense ruled table; the `row-head` column stays in view while the rest scrolls. Wrap it in `overflow-x-auto`, and give the wrapper `role="region" tabIndex={0}` and a name when no cell holds a control |
 | `mm-draw`, `mm-enter` | The minimap draws its lines, on scroll or once on load |
 | `text-link`, `row-link`, `go-mark` | What can be pressed (Links) |
-| `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head` |
+| `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head`; its title and what follows arrive in `--motion-base` from 72% opacity (`arrive-soft`, gate G4), so a heading never looks dimmed |
 | `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
 | `lesson-lines`, `ll-line` | Signed-in Home hero: the three courses as larger minimap lines with a running crest; a mouse names a lesson line and opens it (`LessonLines`) || `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
 | `sheets`, `sheet`, `sheet-in`, `sheet-row` | Course sheets that stack (Home, courses); a row fills from the left when pointed at |
@@ -280,7 +280,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `flood` (+ `flood-stage`, `flood-layer`, `flood-over`) | The wedge grows until it is the screen |
 | `scroll-cue` | A shade on the side of a row or table that goes on past its edge |
 | `bench-fit`, `quiz-page` | A bench that is one screen; a quiz whose head steps aside while it runs and on its result |
-| `page-guide`, `next-band`, `wordmark`, `run-line` | The way through: a bar that names every section of Home, the next page above the footer, the name at the end, how far the page has been read |
+| `page-guide`, `next-band`, `wordmark`, `run-line` | The way through: a bar that names every section of Home, the next page above the footer (`src/lib/flow.ts`: a course leads to its own Labs, a module to its own cheat sheet; gate G4 added Projects, Interview questions, Teachers, Classes, Flashcards, Review and About), the name at the end, how far the page has been read |
 | `page-center` | Vertically centered sparse pages (errors, admin denied) |
 
 `prefers-reduced-motion: reduce` and paused motion shorten every animation to near zero, remove every transition and stop the cursors blinking. A new animation needs nothing extra to respect it.

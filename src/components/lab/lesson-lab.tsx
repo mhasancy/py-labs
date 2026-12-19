@@ -22,11 +22,14 @@ import { markLearningDirty } from "@/lib/learning-refresh";
 import { readGuestPractice, rememberGuestPass } from "@/lib/guest-practice";
 import type { ClientLabTask } from "@/lib/exercise-projection";
 import { LAB_KIND_INFO, type LabTaskKind } from "@/lib/lab-tasks";
+import { LAB_KIND_META } from "@/lib/lab-kind-meta";
 import { TraceTask } from "./trace-task";
 
 export function LabKindBadge({ kind }: { kind: LabTaskKind }) {
+  const { icon: Icon, tone } = LAB_KIND_META[kind];
   return (
-    <Badge tone="primary" data-testid={`lab-kind-${kind}`}>
+    <Badge tone={tone} className="gap-1" data-testid={`lab-kind-${kind}`}>
+      <Icon aria-hidden="true" className="size-3.5" />
       {LAB_KIND_INFO[kind].label}
     </Badge>
   );
