@@ -48,6 +48,8 @@ export function PlaygroundFiles({
   onClose,
   savingPath,
   message,
+  onOpen,
+  isOpen,
 }: {
   workspace: Workspace;
   signedIn: boolean;
@@ -62,6 +64,10 @@ export function PlaygroundFiles({
   onClose: () => void;
   savingPath: string | null;
   message: string | null;
+  /** Opens a Python file in the editor. */
+  onOpen: (path: string) => void;
+  /** The file open in the editor, to mark it. */
+  isOpen: (entry: WorkspaceEntry) => boolean;
 }) {
   const filesRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
@@ -175,10 +181,26 @@ export function PlaygroundFiles({
               const extension = entry.path.includes(".") ? entry.path.slice(entry.path.lastIndexOf(".") + 1).toLowerCase() : "";
               const Icon = fileExtensionIcon(extension);
               const state = entry.source === "program" ? "New" : entry.unsaved && entry.source === "drive" ? "Changed" : null;
+              const program = entry.path.toLowerCase().endsWith(".py");
+              const open = isOpen(entry);
               return (
-                <li key={`f:${entry.path}`} className="group flex min-h-8 items-center gap-1.5 rounded-sm pr-1 text-sm hover:bg-muted" style={{ paddingLeft: `${0.375 + depthOf(entry.path) * 0.875}rem` }} data-testid={`workspace-file-${entry.path}`}>
-                  <Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate font-mono text-xs" title={`${entry.path}, ${formatSize(entry.data.byteLength)}`}>{baseName(entry.path)}</span>
+                <li key={`f:${entry.path}`} className={`group flex min-h-8 items-center gap-1.5 rounded-sm pr-1 text-sm hover:bg-muted ${open ? "bg-primary-subtle" : ""}`} style={{ paddingLeft: `${0.375 + depthOf(entry.path) * 0.875}rem` }} data-testid={`workspace-file-${entry.path}`}>
+                  <Icon aria-hidden="true" className={`size-3.5 shrink-0 ${open ? "text-primary-text" : "text-muted-foreground"}`} />
+                  {program ? (
+                    // A Python file opens in the editor, as on a computer.
+                    <button
+                      type="button"
+                      onClick={() => onOpen(entry.path)}
+                      className={`tap min-w-0 flex-1 truncate text-left font-mono text-xs hover:underline ${open ? "font-semibold text-primary-text" : "text-foreground"}`}
+                      title={`Open ${entry.path} in the editor`}
+                      aria-current={open ? "true" : undefined}
+                      data-testid={`button-workspace-open-${entry.path}`}
+                    >
+                      {baseName(entry.path)}
+                    </button>
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs" title={`${entry.path}, ${formatSize(entry.data.byteLength)}`}>{baseName(entry.path)}</span>
+                  )}
                   {state ? <span className="shrink-0 rounded-sm bg-warning-subtle px-1 text-xs text-warning-text">{state}</span> : null}
                   {signedIn && entry.unsaved ? (
                     <button type="button" className="tap inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-primary-text hover:bg-primary-subtle" title={`Save ${entry.path} to your Drive`} aria-label={`Save ${entry.path} to your Drive`} disabled={savingPath !== null} onClick={() => onSave(entry.path)} data-testid={`button-workspace-save-${entry.path}`}>
