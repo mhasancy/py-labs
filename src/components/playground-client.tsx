@@ -74,6 +74,7 @@ import { PlaygroundFiles, type DriveLoadState } from "@/components/playground-fi
 import { loadWorkspaceFiles } from "@/app/actions/playground";
 import { joinFolder, normalizeFolder } from "@/lib/drive-folders";
 import { NavTooltip } from "@/components/nav-tooltip";
+import { ConfirmModal } from "@/components/confirm-modal";
 import {
   EMPTY_WORKSPACE,
   addFiles,
@@ -185,7 +186,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const [editorFontSize, setEditorFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
   /** Where the caret is, for the status bar under the code. */
-  const [cursor, setCursor] = useState({ line: 1, ch: 0 });
+  const [cursor, setCursor] = useState({ line: 1, ch: 1 });
 
   // The Files panel: the working folder each Run copies into Python (lib/playground-workspace.ts).
   const [workspace, setWorkspaceState] = useState<Workspace>(EMPTY_WORKSPACE);
@@ -203,6 +204,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const driveGeneration = useRef(0);
   const [savingPath, setSavingPath] = useState<string | null>(null);
   const [workspaceMessage, setWorkspaceMessage] = useState<string | null>(null);
+  /** A Files panel program waiting on "open it and lose the unsaved changes?". */
+  const [pendingOpen, setPendingOpen] = useState<string | null>(null);
 
   // File identity & Cloud saving state
   const [fileId, setFileId] = useState<number | null>(initialFile?.readOnly ? null : initialFile?.id ?? null);
@@ -960,6 +963,39 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     }
   };
 
+  /** Opens a Python file from the Files panel; unsaved changes in the editor are confirmed first. */
+  const requestOpenWorkspaceFile = (path: string) => {
+    if (saveStatus === "unsaved" || saveStatus === "error") setPendingOpen(path);
+    else openWorkspaceFile(path);
+  };
+
+  const openWorkspaceFile = (path: string) => {
+    setPendingOpen(null);
+    const entry = workspaceRef.current.entries.find((item) => item.path === path);
+    if (!entry) return;
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    if (entry.source === "drive" && !entry.unsaved && entry.driveId !== undefined && user) {
+      // A Drive file as it is saved: load it, so Save keeps writing to the same file.
+      void handleSelectDriveFile(entry.driveId);
+      return;
+    }
+    // A file from the computer or one the program wrote: its text, as a new file (or its Drive file when it has one).
+    const code = new TextDecoder().decode(entry.data);
+    invalidateDocument();
+    fileIdentity.current = { id: entry.driveId ?? null, version: entry.driveVersion ?? 1, name };
+    setFileId(entry.driveId ?? null);
+    setSharedSource(false);
+    setFilename(name);
+    setFilenameInput(name);
+    lastSavedCode.current = entry.unsaved ? "" : code;
+    lastSavedName.current = name;
+    load(code);
+    setSaveStatus(entry.unsaved && user ? "unsaved" : "saved");
+    setSaveMessage(null);
+    setOutput("");
+    setDrawing(null); setCharts([]);
+  };
+
   const handleSelectDriveFile = async (targetFileId: number) => {
     const generation = ++fileLoadGeneration.current;
     setLoadingDriveFiles(true);
@@ -1021,7 +1057,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1.5 border-b border-border px-2 py-1.5 sm:px-3" data-testid="editor-toolbar">
             {/* Filename & Status, min-w-0 lets the truncate span absorb
                 narrow panes so the toolbar never wraps on desktop widths. */}
-            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            {/* Basis 11rem: when the name, the mark and the buttons do not fit on one row, the row wraps instead of overlapping. */}
+            <div className="flex min-w-0 flex-[1_1_11rem] items-center gap-1.5">
               <Button
                 type="button"
                 size="sm"
@@ -1070,11 +1107,11 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                     setFilenameInput(filename);
                     setEditingFilename(true);
                   }}
-                  className="tap group flex min-h-8 items-center gap-1 rounded-sm border border-input px-1.5 font-mono text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  className="tap group flex min-h-8 min-w-0 items-center gap-1 rounded-sm border border-input px-1.5 font-mono text-sm font-medium text-foreground transition-colors hover:bg-muted"
                   title="Click to rename file"
                   data-testid="button-filename"
                 >
-                  <span className="max-w-[5.5rem] truncate sm:max-w-[12.5rem]">
+                  <span className="min-w-0 max-w-[5.5rem] truncate sm:max-w-[12.5rem]">
                     {filename}
                   </span>
                   <Pencil className="size-3 text-muted-foreground" aria-hidden="true" />
@@ -1089,42 +1126,32 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 </span>
               )}
 
-              {/* Save Status Badge */}
+              {/* Save status: one small mark beside the name, its word for screen readers and on hover,
+                  so it never pushes into the buttons beside it (owner, 2026-12-19). */}
               {user ? (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ${
                     saveStatus === "saving"
-                      ? "text-warning-text bg-warning-subtle"
+                      ? "text-warning-text"
                       : saveStatus === "saved"
-                        ? "text-success-text bg-success-subtle"
+                        ? "text-success-text"
                         : saveStatus === "error"
-                          ? "text-danger-text bg-danger-subtle"
-                          : "text-muted-foreground bg-background"
+                          ? "text-danger-text"
+                          : "text-warning-text"
                   }`}
-                  title={saveMessage ?? undefined}
+                  title={saveMessage ?? (saveStatus === "saving" ? "Saving" : saveStatus === "saved" ? "Saved" : saveStatus === "error" ? "Not saved: an error" : "Unsaved changes")}
                   data-testid="badge-save-status"
                 >
                   {saveStatus === "saving" ? (
-                    <>
-                      <Spinner className="size-3" />
-                      <span className="hidden xl:inline">Saving</span>
-                    </>
+                    <Spinner className="size-3.5" />
                   ) : saveStatus === "saved" ? (
-                    <>
-                      <Check className="size-3" />
-                      <span className="hidden xl:inline">Saved</span>
-                    </>
+                    <Check aria-hidden="true" className="size-4" />
                   ) : saveStatus === "error" ? (
-                    <>
-                      <AlertCircle className="size-3" />
-                      <span className="hidden xl:inline">Error</span>
-                    </>
+                    <AlertCircle aria-hidden="true" className="size-4" />
                   ) : (
-                    <>
-                      <span className="size-1.5 rounded-full bg-warning" />
-                      <span className="hidden xl:inline">Unsaved</span>
-                    </>
+                    <span aria-hidden="true" className="size-2 rounded-full bg-warning" />
                   )}
+                  <span className="sr-only">{saveStatus === "saving" ? "Saving" : saveStatus === "saved" ? "Saved" : saveStatus === "error" ? "Error" : "Unsaved"}</span>
                 </span>
               ) : null}
             </div>
@@ -1208,7 +1235,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               <Trash2 className="size-3.5" />
             </Button>
             </div>
-            <div className="ml-auto flex min-w-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
             <Button
               size="sm"
               variant="ghost"
@@ -1218,7 +1245,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               title="Run once and watch each line, with its variables"
               data-testid="button-step-through"
             >
-              <Footprints aria-hidden="true" className="size-3.5" /> Step through
+              <Footprints aria-hidden="true" className="size-3.5" /> <span className="max-2xl:sr-only">Step through</span>
             </Button>
             <Button
               size="sm"
@@ -1288,6 +1315,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 }}
                 savingPath={savingPath}
                 message={workspaceMessage}
+                onOpen={(path) => requestOpenWorkspaceFile(path)}
+                isOpen={(entry) => (fileId !== null ? entry.driveId === fileId : entry.driveId === undefined && entry.path.slice(entry.path.lastIndexOf("/") + 1) === filename)}
               />
             ) : null}
             <div className="relative min-h-0 min-w-0 flex-1">
@@ -1312,7 +1341,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           </div>
 
           {/* Status bar: where the caret is, and the text size, out of the busy toolbar. */}
-          <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-border px-3 text-xs text-muted-foreground" data-testid="editor-status-bar">
+          {/* The same height and border as the Output pane's bottom row beside it, so the two line up. */}
+          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-1.5 text-xs text-muted-foreground" data-testid="editor-status-bar">
             <span className="tabular-nums" aria-live="off" data-testid="text-cursor-position">
               Line {cursor.line}, column {cursor.ch}
             </span>
@@ -1583,6 +1613,17 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           </p>
         </section>
       </div>
+
+      <ConfirmModal
+        open={pendingOpen !== null}
+        onOpenChange={(open) => { if (!open) setPendingOpen(null); }}
+        title="Open another file?"
+        description={pendingOpen ? <>Your changes to <span className="font-mono font-semibold text-foreground">{filename}</span> are not saved. Open <span className="font-mono font-semibold text-foreground">{pendingOpen}</span> anyway?</> : null}
+        tone="warn"
+        confirmText="Open without saving"
+        cancelText="Keep editing"
+        onConfirm={() => { if (pendingOpen) openWorkspaceFile(pendingOpen); }}
+      />
 
       {/* ----------------------------------- Duplicate Resolution Dialog */}
       <Dialog

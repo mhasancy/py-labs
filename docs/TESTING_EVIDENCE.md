@@ -23,6 +23,16 @@ Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud s
 | `pnpm audit:deps` | No high or critical; 2 moderate `semver` advisories (via miniflare > sharp and next > styled-jsx), the same 2 as on `main` |
 | Not run | Browser, e2e, accessibility, Lighthouse, runner Playwright, secret scans, Windows build of the patched OpenNext step |
 
+## 2026-12-19 Playground editor start fix
+
+Branch `fix/playground-editor-start`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `tests/editor-real-start.test.ts` on the vendored CodeMirror 5.65.16 in jsdom | Fails with "Overlays may not be stateful." on the #167 overlay; passes with the fix |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 252 files, 2201 passed |
+
 ## 2026-12-19 turtle animation
 
 Branch `fix/playground-packages`.
