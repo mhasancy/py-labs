@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 3 courses, lessons, interview questions, cheat sheets and reference (design elevation WP-12 to WP-16)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-3-curriculum` stacked on `feat/phase-2-shell`, draft pull request.
+- **Goal:** The playbook's Phase 3, checked against the pages as they are. Owner decisions written in the code (the 5 / 7 course card and course page of 2026-12-01, the first course under the header of 2026-12-12, the resting scroll between course sheets) are kept.
+- **Task list:**
+  - [x] WP-12: Courses page links the second placement exam (Practical Python, for those ready for Python in Depth); progress bars on course cards and on the course and module headers for signed-in learners; a Flashcards button on each module of the course page
+  - [x] WP-13: lesson summaries on the module page wrap to two lines on wide screens instead of being cut
+  - [x] WP-15: Interview questions get course jump buttons with counts and a practice mode that hides every answer, each answer a native disclosure that stays open without script
+  - [x] WP-16: module cheat sheets lead on to the module's flashcards and exam; the reference A to Z is indexed and sorted once at load, with no search across groups per entry
+  - [ ] WP-12 track badges, certificate specimen, roadmap; WP-13 reading bar, lesson switcher, deck pills, flip cards; WP-15 projects gallery; WP-16 filters and rails: left for a browser look, or because they add a per-request D1 read (projects completion) on a page that is static now
+  - [ ] WP-14 visualisers for the newest lessons: not started in this branch
+- **Files changed:** `src/app/courses/page.tsx`, `src/components/course-card.tsx`, `src/app/courses/[course]/page.tsx`, `src/app/courses/[course]/[module]/page.tsx`, `src/app/interview-questions/page.tsx`, `src/components/interview-practice.tsx` (new), `src/app/cheatsheets/[course]/[module]/page.tsx`, `src/app/reference/page.tsx`, `src/lib/guide/entries.ts`, `tests/page-smoke.test.tsx`, `tests/interview-practice.test.tsx` (new).
+- **Rationale:** Each change uses the existing kit (`Progress`, `ButtonLink`, the `details` pattern of the error help). The practice toggle is one small client island that only opens and closes the server-rendered answers, so the FAQ text and its structured data stay in the page. `/cheatsheets/all` gets no copy buttons: several hundred client islands on one page cost more than they give, and Ctrl+F already works there.
+- **Risks:** No browser look: progress bars on the coloured course fields and the interview disclosures are unchecked in both themes.
+- **Rollback:** Revert the branch's merge commit, or one commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 3](TESTING_EVIDENCE.md#2026-12-19-phase-3-courses-lessons-interview-questions-cheat-sheets-and-reference-wp-12-to-wp-16)
+
 ## 2026-12-19: Phase 2 shell, menu, command palette and Home (design elevation WP-08 to WP-11, gate G5)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-2-shell` stacked on `feat/phase-1-foundations`, draft pull request.
