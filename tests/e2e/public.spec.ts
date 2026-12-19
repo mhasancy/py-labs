@@ -202,8 +202,6 @@ test("every private route sends a visitor to sign in and remembers where they we
     "/dashboard",
     "/admin",
     "/account",
-    "/notes",
-    "/certificates",
   ]) {
     await page.goto(path);
     // The path is carried as an encoded query value, so a learner lands where
@@ -212,11 +210,11 @@ test("every private route sends a visitor to sign in and remembers where they we
   }
 });
 
-test("review and the drive show a visitor what they are, with a sign-in link that remembers the page", async ({
+test("review, the drive, notes and certificates show a visitor what they are, with a sign-in link that remembers the page", async ({
   page,
 }) => {
-  // Plan V4: these two explain themselves instead of redirecting.
-  for (const path of ["/review", "/files"]) {
+  // Plan V4, and gate G6 for notes and certificates: these explain themselves instead of redirecting.
+  for (const path of ["/review", "/files", "/notes", "/certificates"]) {
     await page.goto(path);
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveAttribute(

@@ -431,10 +431,15 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   });
 
   describe("/notes (R5)", () => {
-    it("sends a guest to sign in", async () => {
+    it("shows a guest what notes are, with a sign-in link back here (gate G6)", async () => {
       const { default: NotesPage } = await import("@/app/notes/page");
       asGuest();
-      await expect(NotesPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fnotes");
+      // The page returns its guest view as one element; render that function once to see inside it.
+      const guest = (await NotesPage()) as { type: (props: unknown) => unknown; props: unknown };
+      const tree = inspect(guest.type(guest.props));
+      expect(tree.text).toContain("Your notes");
+      expect(tree.elements.some((props) => props.href === "/signin?next=%2Fnotes")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/signup?next=%2Fnotes")).toBe(true);
     });
 
     it("shows a learner their notebook", async () => {
@@ -546,11 +551,16 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
   describe("/certificates (R5, one per course since 2.0)", () => {
     const course = async (courseId: string) => ({ params: Promise.resolve(await courseSegments(courseId)) });
 
-    it("sends a guest to sign in", async () => {
+    it("shows a guest the three certificates and what each takes, and sends a guest on a course page to sign in (gate G6)", async () => {
       const { default: CertificatesPage } = await import("@/app/certificates/page");
       const { default: CertificatePage } = await import("@/app/certificates/[course]/page");
       asGuest();
-      await expect(CertificatesPage()).rejects.toThrow("REDIRECT:/signin?next=%2Fcertificates");
+      const guest = (await CertificatesPage()) as { type: (props: unknown) => unknown; props: unknown };
+      const tree = inspect(guest.type(guest.props));
+      expect(tree.elements.some((props) => props["data-testid"] === "certificate-preview")).toBe(true);
+      for (const name of ["Python Foundations", "Practical Python", "Python in Depth"]) expect(tree.text).toContain(name);
+      expect(tree.elements.some((props) => props.href === "/signin?next=%2Fcertificates")).toBe(true);
+      expect(tree.elements.some((props) => props.href === "/certificate/verify")).toBe(true);
       await expect(CertificatePage(await course("python-foundations-v1"))).rejects.toThrow("REDIRECT:/signin?next=%2Fcertificates%2Fpython-foundations");
     });
 

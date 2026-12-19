@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 6 guest previews, guide admin area and leaderboard (design elevation WP-24 to WP-28, gate G6)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-6-progress` stacked on `feat/phase-5-playground`, draft pull request.
+- **Goal:** Gate G6, which the owner approved on 2026-12-19 (guest previews on /certificates and /notes, the admin part of the guide hidden from learners), and the leaderboard bug B-15.
+- **Task list:**
+  - [x] G6: a guest on `/certificates` sees the three free certificates with the lessons and pass mark each takes, Sign in, Create a free ID and Check a certificate, instead of a redirect; `/notes` explains notes with the same two buttons. A stale cookie still goes to sign-in with its reason, as `/review` does. The achievements page's certificate links now land on the preview for guests (B-31's last part)
+  - [x] G6: the guide's "For the site admin" area leaves the contents rail and sits closed at the end of the page; a search that finds an admin feature opens it. The page stays one static page for everyone, with no per-user read
+  - [x] WP-25 (B-15): the All courses season view keeps the three champion cards and now shows the overall board under them ("All courses together"), which the page already read for "Your rank" and then threw away
+  - [ ] WP-24 dashboard, WP-25 XP page, WP-26 medal gallery and diploma, WP-27 teachers and classes, WP-28 Drive, search, account and error pages: left for a browser look
+- **Files changed:** `src/app/certificates/page.tsx`, `src/app/notes/page.tsx`, `src/components/guide-client.tsx`, `src/app/leaderboard/page.tsx`, `tests/page-smoke.test.tsx`, `tests/guide-page.test.tsx`, `tests/e2e/public.spec.ts` (`/notes` and `/certificates` move from the redirect list to the explainer list).
+- **Rationale:** The guest pages follow the existing `/review` and `/files` explainers (plan V4), so behaviour and tests stay in one pattern. The admin area was not made role-aware because the guide is a static page; a per-user read would cost CPU on every visit for a section learners rarely reach. The certificate course pages (`/certificates/[course]`) still send a guest to sign in.
+- **Risks:** No browser look at the two guest pages, the closed admin disclosure or the leaderboard's second block. A fragment link straight to an admin feature lands inside a closed disclosure; current browsers open it, older ones may not.
+- **Rollback:** Revert the branch's merge commit, or one commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 6](TESTING_EVIDENCE.md#2026-12-19-phase-6-guest-previews-guide-admin-area-and-leaderboard-wp-24-to-wp-28-gate-g6)
+
 ## 2026-12-19: Phase 5 Playground, step-through and sharing (design elevation WP-21 to WP-23)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-5-playground` stacked on `feat/phase-4-practice`, draft pull request.

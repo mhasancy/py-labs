@@ -74,6 +74,7 @@ describe("/guide (R6)", () => {
   it("lists every feature area in the contents and every feature with its steps", () => {
     for (const area of GUIDE_AREAS) {
       expect(html).toContain(`id="${area.id}"`);
+      if (area.id === "area-admin") continue;
       expect(html).toContain(`href="#${area.id}"`);
       expect(html).toContain(`aria-labelledby="${area.id}-title"`);
     }
@@ -82,6 +83,13 @@ describe("/guide (R6)", () => {
       expect(html).toContain(`id="f-${entry.id}-title"`);
     }
     expect(html).toContain("How to use it");
+  });
+
+  it("keeps the admin area out of the contents and closed at the end of the page (gate G6)", () => {
+    expect(html).not.toContain('href="#area-admin"');
+    expect(html).toMatch(/<details[^>]*id="area-admin"/);
+    expect(html).not.toMatch(/<details[^>]*id="area-admin"[^>]*open/);
+    expect(html.indexOf('id="area-admin"')).toBeGreaterThan(html.indexOf('id="area-comfort"'));
   });
 
   it("closes every FAQ answer and names its toggle state", () => {

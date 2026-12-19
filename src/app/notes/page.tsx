@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
 import { PageHero } from "@/components/run-it";
-import { Button } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui";
 import { NotesList } from "@/components/notes-list";
 import { listNotes } from "@/db/queries/learning";
 import { describeNoteKey } from "@/lib/note-context";
@@ -17,7 +17,12 @@ export const metadata: Metadata = {
 
 export default async function NotesPage() {
   const user = await currentUser();
-  if (!user) redirect(await signInPath("/notes"));
+  if (!user) {
+    const signIn = await signInPath("/notes");
+    // A stale cookie still goes to sign-in with its reason; a guest sees what notes are (gate G6).
+    if (new URL(signIn, "http://pylabs.invalid").searchParams.has("reason")) redirect(signIn);
+    return <GuestNotes signIn={signIn} />;
+  }
 
   const [rows, classShares, classes] = await Promise.all([
     listNotes(user.id),
@@ -56,6 +61,29 @@ export default async function NotesPage() {
         <GuideLink id="notes" label="How notes work" />
       </PageHero>
       <NotesList owner={user.id} notes={notes} classes={classes.map(({ id, name }) => ({ id, name }))} />
+    </div>
+  );
+}
+
+/** A guest sees what notes do and how to start, not a silent redirect (gate G6). */
+function GuestNotes({ signIn }: { signIn: string }) {
+  return (
+    <div className="page-stack">
+      <PageHero
+        id="notes-title"
+        title="Your notes"
+        lede="Write your own notes on any lesson, module or course, then read them all here, download them or share one with a class. Notes are saved to your ID, so sign in with a free ID to start."
+      >
+        <GuideLink id="notes" label="How notes work" />
+      </PageHero>
+      <div className="flex flex-wrap items-center gap-3">
+        <ButtonLink href={signIn} size="lg">
+          Sign in
+        </ButtonLink>
+        <ButtonLink href="/signup?next=%2Fnotes" size="lg" variant="outline">
+          Create a free ID
+        </ButtonLink>
+      </div>
     </div>
   );
 }
