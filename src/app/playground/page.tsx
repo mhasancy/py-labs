@@ -90,6 +90,10 @@ export default async function PlaygroundPage({
   }
   // A cheat sheet row or a starter template, looked up by id; an unknown id opens the usual blank file.
   const initialSnippet = initialFile ? null : (cheatSheetSnippet(params?.snippet) ?? playgroundTemplate(params?.template));
+  // The editor keeps its code in state, so a link from one example or file to
+  // another on this page would otherwise leave the old code in place. A new key
+  // per opened item gives the editor a fresh start.
+  const editorKey = initialFile ? `file-${initialFile.id}` : initialSnippet ? `snippet-${initialSnippet.name}` : "blank";
 
   return (
     <div className="bench-wide">
@@ -98,6 +102,7 @@ export default async function PlaygroundPage({
         {TITLE}
       </h1>
       <PlaygroundClient
+        key={editorKey}
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
         initialFile={initialFile}
         initialSnippet={initialSnippet}

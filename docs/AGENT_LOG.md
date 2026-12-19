@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Playground examples load when picked from the Playground
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-template` from `main`.
+- **Goal:** The owner reported on staging that the "Start from an example" cards (design elevation WP-19, PR #162) leave the editor unchanged.
+- **Files changed:** `src/app/playground/page.tsx` (the editor gets a React key per opened item: the file id, the example or cheat sheet snippet name, or `blank`), `tests/page-smoke.test.tsx` (each example and the blank file get different keys).
+- **Rationale:** `PlaygroundClient` reads its starting code into state once. A card is a link to the same page, so the client-side navigation kept the mounted editor and its old code; only a full page load showed the example. A new key remounts the editor with the example's code. `playground-client.tsx` is untouched, because another branch is changing it.
+- **Risks:** Picking an example replaces unsaved code in the editor, as a full page load of the same link always did.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 playground example key](TESTING_EVIDENCE.md#2026-12-19-playground-example-key).
+
 ## 2026-12-19: Health readiness log names the failed check
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `fix/health-readiness-step` from `main`.
