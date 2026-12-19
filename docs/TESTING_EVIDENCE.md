@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 3 courses, lessons, interview questions, cheat sheets and reference (WP-12 to WP-16)
+
+Branch `feat/phase-3-curriculum`, stacked on `feat/phase-2-shell`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `page-smoke`, `feature-copy`, `seo-descriptions`, `placement-page`, `ui-rules`, `shell`, `theme-tokens` after WP-12 | 7 files, 187 passed; the new placement-link test first failed on the props name, then passed (90 in `page-smoke`) |
+| `interview-questions`, `ui-rules`, `theme-tokens`, `accessibility-tokens`, `page-smoke` after WP-15 | First run: `ui-rules` rejected `pl-6` outside the spacing scale; replaced by a grid column, then 5 files, 136 passed |
+| `tests/interview-practice` (new) | 1 passed |
+| `page-smoke`, `ui-rules` after WP-16 | 121 passed |
+| Full `pnpm test` | 246 files, 2178 passed |
+| `pnpm typecheck`; `pnpm lint` | Passed |
+
+Not checked: the changed pages in a browser in either theme; `pnpm audit:ui`; e2e suites (CI runs them).
+
 ## 2026-12-19 Phase 2 shell, menu, command palette and Home (WP-08 to WP-11; gate G5)
 
 Branch `feat/phase-2-shell`, stacked on `feat/phase-1-foundations`, cloud session.
