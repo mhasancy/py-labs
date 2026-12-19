@@ -164,6 +164,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "When signed in, open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
         "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
         "Press Continue in the header to go back to the last lesson you opened in this browser.",
+        "Signed in, Home has quick links under the welcome: Dashboard, Flashcards, Review, Your files and Classes.",
+        "On a phone or tablet, open the menu button for Text size too.",
         "When questions are due, a Review link with the number appears in the header.",
         "Open this guide and read What's new at the top to see what changed lately.",
       ],
