@@ -1,7 +1,8 @@
 /** Server-only files data access. See docs/ARCHITECTURE.md for consistency boundaries. */
 import "server-only";
 import { cache } from "react";
-import { getDb, rawGet, rawAll, rawRun } from "@/db/client";
+import { getDb, rawGet, rawAll, rawRun, rawBatch } from "@/db/client";
+import { MAX_FOLDERS, folderAncestry } from "@/lib/drive-folders";
 import { files, fileShares } from "@/db/schema";
 import { eq, desc, and, or, like } from "drizzle-orm";
 import { getMonthlyResetInfo, isEmergencyStoragePaused, MAX_GLOBAL_MONTHLY_BYTES, MAX_GLOBAL_MONTHLY_CLASS_A_OPS, formatBytes, getStorageBackendName } from "@/lib/storage";
@@ -12,7 +13,7 @@ import { fileSharedWithClassOf } from "./classes";
 /* ----------------------------------------------------------------- files */
 
 /** Optional bounds for file listings; bounded by default so no caller can page full history. */
-export type FileListOptions = { limit?: number; offset?: number };
+export type FileListOptions = { limit?: number; offset?: number; /** One Drive folder only ('' is the top). */ folder?: string };
 const DEFAULT_LIST_LIMIT = 100;
 const MAX_LIST_LIMIT = 1000;
 function listBounds(options?: FileListOptions): { limit: number; offset: number } {
@@ -25,7 +26,7 @@ export async function listFiles(userId: number, options?: FileListOptions) {
   const { limit, offset } = listBounds(options);
   return await (await getDb()).select()
     .from(files)
-    .where(eq(files.userId, userId))
+    .where(options?.folder === undefined ? eq(files.userId, userId) : and(eq(files.userId, userId), eq(files.folder, options.folder)))
     .orderBy(desc(files.createdAt))
     .limit(limit)
     .offset(offset)
@@ -72,13 +73,83 @@ export async function renameFile(id: number, name: string): Promise<void> {
   await (await getDb()).update(files).set({ name }).where(eq(files.id, id)).run();
 }
 
-/** Finds an existing file by user ID and exact filename. */
-export async function findUserFileByName(userId: number, name: string) {
+/** Finds an existing file by user ID and exact filename, in one Drive folder ('' is the top). */
+export async function findUserFileByName(userId: number, name: string, folder = "") {
   return await (await getDb())
     .select()
     .from(files)
-    .where(and(eq(files.userId, userId), eq(files.name, name)))
+    .where(and(eq(files.userId, userId), eq(files.name, name), eq(files.folder, folder)))
     .get();
+}
+
+/* --------------------------------------------------------------- folders */
+
+/** SQL that is true when the column is the folder or inside it ('' is the whole Drive); bind with within(folder). No LIKE, so % and _ in names stay literal. */
+const WITHIN = (column: string) => `(?='' OR ${column}=? OR substr(${column},1,length(?)+1)=?||'/')`;
+const within = (folder: string) => [folder, folder, folder, folder];
+
+/**
+ * Every folder one learner has: the ones they made (file_folders) and the ones
+ * their files sit in. Primary, like every files read. Bounded by MAX_FOLDERS
+ * made folders and the file listing bound.
+ */
+export async function listFolders(userId: number): Promise<string[]> {
+  const rows = await rawAll<{ path: string }>(
+    `SELECT path FROM file_folders WHERE user_id=?
+     UNION SELECT DISTINCT folder AS path FROM files WHERE user_id=? AND folder!=''
+     ORDER BY path LIMIT ?`,
+    userId, userId, MAX_FOLDERS + MAX_LIST_LIMIT,
+  );
+  return rows.map((row) => row.path);
+}
+
+/**
+ * Makes a folder and the folders on its way. Refused ("limit") when the learner
+ * already has MAX_FOLDERS made folders; each insert checks the count itself.
+ */
+export async function createFolder(userId: number, path: string): Promise<"ok" | "limit"> {
+  const at = Date.now();
+  await rawBatch(folderAncestry(path).map((folder) => ({
+    sql: `INSERT OR IGNORE INTO file_folders(user_id,path,created_at)
+          SELECT ?,?,? WHERE (SELECT COUNT(*) FROM file_folders WHERE user_id=?) < ?`,
+    params: [userId, folder, at, userId, MAX_FOLDERS],
+  })));
+  const made = await rawGet<{ found: number }>(`SELECT 1 AS found FROM file_folders WHERE user_id=? AND path=?`, userId, path);
+  return made ? "ok" : "limit";
+}
+
+/** Removes an empty folder and the empty folders inside it. False when any file is still inside. */
+export async function deleteEmptyFolder(userId: number, path: string): Promise<boolean> {
+  const deleted = await rawAll<{ path: string }>(
+    `DELETE FROM file_folders WHERE user_id=? AND ${WITHIN("path")}
+     AND NOT EXISTS (SELECT 1 FROM files WHERE user_id=? AND ${WITHIN("folder")}) RETURNING path`,
+    userId, ...within(path), userId, ...within(path),
+  );
+  if (deleted.length) return true;
+  const inside = await rawGet<{ found: number }>(`SELECT 1 AS found FROM files WHERE user_id=? AND ${WITHIN("folder")} LIMIT 1`, userId, ...within(path));
+  return !inside;
+}
+
+/** Moves one owned file to a folder. False when it is not the learner's file. */
+export async function moveFileToFolder(userId: number, fileId: number, folder: string): Promise<boolean> {
+  const moved = await rawGet<{ id: number }>(`UPDATE files SET folder=? WHERE id=? AND user_id=? RETURNING id`, folder, fileId, userId);
+  return Boolean(moved);
+}
+
+export type WorkspaceFileRow = { id: number; name: string; folder: string; size: number; version: number; storageKey: string };
+
+/**
+ * The learner's files in one folder and the folders inside it, for the
+ * Playground's Files panel: not quarantined, smallest first so the most fit
+ * the Run limits. Primary (file grants stay on primary).
+ */
+export async function listFolderTreeFiles(userId: number, folder: string, limit: number): Promise<WorkspaceFileRow[]> {
+  return await rawAll<WorkspaceFileRow>(
+    `SELECT id, name, folder, size, version, storage_key AS storageKey FROM files
+     WHERE user_id=? AND quarantined=0 AND ${WITHIN("folder")}
+     ORDER BY size, id LIMIT ?`,
+    userId, ...within(folder), Math.max(1, Math.min(MAX_LIST_LIMIT, Math.trunc(limit))),
+  );
 }
 
 /** Updates a file's storage key, size, and optionally its name. */

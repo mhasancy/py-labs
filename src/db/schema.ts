@@ -282,6 +282,8 @@ export const files = sqliteTable(
     quarantined: integer("quarantined").notNull().default(0),
     kind: text("kind").notNull().default("other"),
     createdAt: integer("created_at").notNull(),
+    /** Migration 0051: the folder the file sits in ('' at the top), see src/lib/drive-folders.ts. */
+    folder: text("folder").notNull().default(""),
   },
   (table) => [
     index("files_user_idx").on(table.userId, table.createdAt),

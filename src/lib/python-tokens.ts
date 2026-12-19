@@ -20,6 +20,11 @@ const STRING_PREFIX = /^(?:[rRbBuUfF]{1,2})$/;
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*/;
 const NUMBER = /^(?:\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?|\.\d[\d_]*)/;
 /** Operators do something; brackets, commas, colons and dots are plain text, as in the editor. */
+const BRACKET_CLASS: Record<string, string> = {
+  "(": "cm-bracket-round", ")": "cm-bracket-round",
+  "[": "cm-bracket-square", "]": "cm-bracket-square",
+  "{": "cm-bracket-curly", "}": "cm-bracket-curly",
+};
 const OPERATOR = /[+\-*/%=<>!&|^~]/;
 
 /** Finds the end index of a string literal that starts at `start` (a quote). */
@@ -154,6 +159,13 @@ export function tokenizePython(code: string): PythonToken[] {
         i += match[0].length;
         continue;
       }
+    }
+
+    // Each kind of bracket has its own colour, as in the editor (lib/editor.ts).
+    if (char in BRACKET_CLASS) {
+      add(BRACKET_CLASS[char], char);
+      i += 1;
+      continue;
     }
 
     if (OPERATOR.test(char)) {
