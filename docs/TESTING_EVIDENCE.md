@@ -1,5 +1,15 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Playground editor start fix
+
+Branch `fix/playground-editor-start`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `tests/editor-real-start.test.ts` on the vendored CodeMirror 5.65.16 in jsdom | Fails with "Overlays may not be stateful." on the #167 overlay; passes with the fix |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 252 files, 2201 passed |
+
 ## 2026-12-19 turtle animation
 
 Branch `fix/playground-packages`.
