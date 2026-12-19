@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 contact email
+
+Branch `fix/playground-template`.
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` | 247 files, 2184 tests passed (before the new /contact smoke test) |
+| `pnpm exec vp test run tests/page-smoke.test.tsx tests/legal-pages.test.tsx tests/theme-tokens.test.ts tests/sitemap.test.ts` | All pass, including the new /contact test |
+| `pnpm test:security` | 548 passed |
+| `pnpm lint`, `pnpm typecheck`, `pnpm docs:validate` | Pass |
+| `grep -rn "wa.me\|WhatsApp" src tests` outside lesson content | Only the test that checks it is gone |
+
 ## 2026-12-19 playground example key
 
 Branch `fix/playground-template`.

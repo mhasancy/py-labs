@@ -39,7 +39,8 @@ describe.each(pages)("$name (R6)", ({ Page, title, heroId, updated, sections }) 
   });
 
   it("keeps the support channel and drops the kit header's prompt and cursor", () => {
-    expect(html).toContain("WhatsApp support");
+    expect(html).toContain("mailto:mhasancy@gmail.com");
+    expect(html).not.toContain("wa.me");
     expect(html).not.toContain("terminal-cursor");
     expect(html).not.toContain("gradient-heading");
     expect(html).not.toContain("bg-gradient-to-b");

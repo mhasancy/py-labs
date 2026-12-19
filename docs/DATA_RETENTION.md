@@ -19,7 +19,7 @@ Audit reference: original production audit §10, “Student privacy, deletion, a
 | Daily platform aggregates | No automatic expiry currently; counts only, without user IDs/names/code/free text | Per-account source summaries cascade on erasure. Published operational aggregate counts do not identify a deleted learner. Do not expose tiny cohorts or combine aggregates with identifiable rosters without review. |
 | Storage ledger, operation-month totals and cleanup/inventory records | Retained for metering and reconciliation; no blanket automatic ledger expiry | Account foreign keys become null; reservation filenames are erased. Object keys and operational timestamps remain restricted and may remain linkable through other records. Retain unresolved cleanup records until confirmed removal. Review closed-period records and a documented expiry/archive decision before expanding retention. Never delete records that enforce active quota windows or pending cleanup. |
 | Hosting logs, traces, source maps and D1/R2 recovery copies | Operator-defined provider settings, not established by app source | Record actual provider retention, access and destruction settings in the deployment record. Recovery copies are restricted, expire under that policy and require deletion replay before restoration becomes live. |
-| Support conversations, external incident records and institutional contracts | Separate operator/provider policies | Review each system receiving a request. The in-app delete button cannot erase a conversation held by WhatsApp, a school, or another independent recipient. |
+| Support conversations, external incident records and institutional contracts | Separate operator/provider policies | Review each system receiving a request. The in-app delete button cannot erase a conversation held by a mailbox, a school, or another independent recipient. |
 
 ## Self-service deletion sequence
 
@@ -36,7 +36,7 @@ Previously shared downloads already saved on another person's device are outside
 
 Before a deployment is described as meeting an institution's retention requirements, record: accountable operator; privacy contact; deployment regions and processors; exact native log/trace retention; D1 Time Travel/export retention; R2 backup expiry; support-system retention; handling of unresolved objects; retention of closed storage ledgers; request identity verification; response deadlines applicable to the service; deletion-replay owner and most recent drill. The repository does not supply these account-specific facts.
 
-The optional server setting `PRIVACY_CONTACT_EMAIL` displays a valid operator-chosen contact address. If absent or malformed, the existing WhatsApp Support channel remains visible and usable after account deletion. Do not populate an unmonitored placeholder mailbox.
+The optional server setting `PRIVACY_CONTACT_EMAIL` displays a valid operator-chosen contact address. If absent or malformed, the site contact address in `src/lib/contact.ts` is shown instead, and it remains usable after account deletion. Do not populate an unmonitored placeholder mailbox.
 
 ## Legal and institutional scope
 
