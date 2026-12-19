@@ -73,7 +73,14 @@ export function ShareModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // A "Link copied." line from last time would read as news when the dialog opens again.
+        if (!next) setCopied(null);
+        onOpenChange(next);
+      }}
+    >
       <DialogContent
         className="sm:max-w-md"
         data-testid={`share-panel-${file.id}`}
