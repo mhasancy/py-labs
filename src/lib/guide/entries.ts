@@ -421,6 +421,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. If your browser cannot pause a program for input, a box for input lines opens instead: type one answer per line and press Run again. Turtle drawings show up as pictures. You can use import numpy and import matplotlib too; the first run that uses one takes a moment longer while it loads. A chart you show with plt.show() appears under the output, here and in lessons and Labs, up to 4 charts a run, in the colours of the theme you are using. Charts are not saved. Other add-on libraries are not available.",
       steps: [
         "Open Playground, type your code and press Run. Press Stop to end it.",
+        "Or pick one of the examples under the editor, such as a chart or a turtle star: it opens as a new file you can change.",
         "Use the A buttons to change the code size, and drag the line between the panes to resize them.",
         "Press Full view or Fullscreen for more space.",
         "Press New for a blank file, or Reset to go back to the starter code.",

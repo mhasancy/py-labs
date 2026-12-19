@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
+import { highlightPython } from "@/components/python-code";
 import { runPython } from "@/lib/python";
 import {
   STEP_MESSAGES,
@@ -135,18 +136,19 @@ export function StepThrough({
             </label>
           </div>
 
-          <ol className="overflow-x-auto rounded-md border border-border bg-code-ground py-1 font-mono text-sm" aria-label="Your code">
+          {/* cm-s-PyLabs colours the tokens like the editor, so the code reads the same as where it was written (WP-22). */}
+          <ol className="cm-s-PyLabs overflow-x-auto rounded-md border border-border bg-code-ground py-1 font-mono text-sm" aria-label="Your code">
             {lines.map((text, at) => {
               const current = step.line === at + 1;
               return (
                 <li
                   key={at}
                   aria-current={current ? "step" : undefined}
-                  className={`flex gap-3 px-2 whitespace-pre ${current ? "bg-primary-subtle text-foreground" : "text-muted-foreground"}`}
+                  className={`flex gap-3 border-l-2 px-2 whitespace-pre ${current ? "border-primary bg-primary-subtle text-syn-fg" : "border-transparent text-syn-fg"}`}
                   data-testid={current ? "step-current-line" : undefined}
                 >
-                  <span className="w-6 shrink-0 text-right tabular-nums" aria-hidden="true">{at + 1}</span>
-                  <span>{text || " "}</span>
+                  <span className={`w-6 shrink-0 text-right tabular-nums ${current ? "font-semibold text-primary-text" : "text-muted-foreground"}`} aria-hidden="true">{at + 1}</span>
+                  <span>{text ? highlightPython(text) : " "}</span>
                 </li>
               );
             })}

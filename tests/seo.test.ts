@@ -90,6 +90,7 @@ describe("noindex boundaries", () => {
     expect(isNoIndexUrl("/playground", "?")).toBe(false);
     expect(isNoIndexUrl("/playground", "?fileId=12")).toBe(true);
     expect(isNoIndexUrl("/playground", "?snippet=lists-1")).toBe(true);
+    expect(isNoIndexUrl("/playground", "?template=turtle-star")).toBe(true);
     expect(isNoIndexUrl("/playground?link=abc")).toBe(true);
     // Querystrings elsewhere change nothing.
     expect(isNoIndexUrl("/courses", "?tab=all")).toBe(false);

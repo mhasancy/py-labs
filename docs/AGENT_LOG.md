@@ -23,6 +23,21 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 5 Playground, step-through and sharing (design elevation WP-21 to WP-23)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-5-playground` stacked on `feat/phase-4-practice`, draft pull request.
+- **Goal:** The playbook's Phase 5, in the parts that need no browser look to get right.
+- **Task list:**
+  - [x] WP-21: five starter programs (`src/lib/playground-templates.ts`: input(), a turtle star, a Matplotlib chart, a binary search to step through, NumPy arrays), opened with `/playground?template=<id>` as a new unsaved file and listed under the editor; the page copy now says NumPy and Matplotlib work
+  - [x] WP-22: Step through colours the code with the editor's token classes and marks the current line with a left rule and a bold line number
+  - [x] WP-23: the share dialog clears its "Link copied." note when it closes
+  - [ ] WP-21 mobile toolbar (B-21), Examples popover, capabilities strip, Reset/Clear undo; WP-22 inline value pills, auto-play, call stack; WP-23 gallery cards, guest share teaser, embed highlighting: left for a browser look
+- **Files changed:** `src/lib/playground-templates.ts` (new), `src/app/playground/page.tsx`, `src/components/step-through.tsx`, `src/components/share-modal.tsx`, `src/lib/guide/entries.ts`, `tests/playground-templates.test.ts` (new), `tests/seo.test.ts`, `tests/step-through.test.tsx`.
+- **Rationale:** Templates follow the cheat sheet snippet pattern: the address names an id, the server looks the code up, so a link can never make the Playground show arbitrary text, and a template address is noindex like any other query on /playground. The input, search and NumPy templates were run on CPython 3 here, the turtle one against the Playground's turtle stand-in; the Matplotlib one follows the Matplotlib lesson's own code (this session has no matplotlib).
+- **Risks:** No browser look at the examples grid or the coloured step-through in either theme. The Matplotlib template is unrun here.
+- **Rollback:** Revert the branch's merge commit, or one commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 5](TESTING_EVIDENCE.md#2026-12-19-phase-5-playground-step-through-and-sharing-wp-21-to-wp-23)
+
 ## 2026-12-19: Phase 4 Labs, quizzes and review (design elevation WP-17 to WP-20)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-4-practice` stacked on `feat/phase-3-curriculum`, draft pull request.
