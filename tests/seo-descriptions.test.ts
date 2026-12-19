@@ -55,9 +55,9 @@ describe("pages kept out of search say so in both signals", () => {
 });
 
 describe("the flashcards page", () => {
-  it("has server-rendered text about the decks, with a link to each module", () => {
+  it("has server-rendered text about the decks, with a link to each module deck", () => {
     const source = read("src/app/flashcards/page.tsx");
     expect(source).toContain('data-testid="flashcards-about"');
-    expect(source).toContain("moduleHref(course.id, courseModule.id)");
+    expect(source).toContain("flashcardsDeckHref(courseModule.id)");
   });
 });
