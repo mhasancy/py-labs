@@ -116,7 +116,104 @@
       "swap neighbours in a bubble sort"
     ],
     "related_reference_entries": [],
-    "time_estimate_minutes": 9
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a maximum and a count in one loop",
+        "intro": "Press Step to run one line at a time. Watch highest and passed change as each mark is checked.",
+        "code": "marks = [62, 48, 91, 55]\nhighest = marks[0]\npassed = 0\nfor mark in marks:\n    if mark > highest:\n        highest = mark\n    if mark >= 50:\n        passed = passed + 1\nprint(\"highest\", highest, \"passed\", passed)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Four marks.",
+            "vars": {
+              "marks": "[62, 48, 91, 55]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Start highest at the first mark, not at 0, so it works for any marks.",
+            "vars": {
+              "highest": "62"
+            }
+          },
+          {
+            "line": 3,
+            "note": "A counter starts at 0.",
+            "vars": {
+              "highest": "62",
+              "passed": "0"
+            }
+          },
+          {
+            "line": 4,
+            "note": "First mark: 62.",
+            "vars": {
+              "highest": "62",
+              "passed": "0",
+              "mark": "62"
+            }
+          },
+          {
+            "line": 8,
+            "note": "62 is not bigger than 62, but it is 50 or more, so count it.",
+            "vars": {
+              "highest": "62",
+              "passed": "1",
+              "mark": "62"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Next, 48: not bigger than 62, and below 50, so nothing changes.",
+            "vars": {
+              "highest": "62",
+              "passed": "1",
+              "mark": "48"
+            }
+          },
+          {
+            "line": 6,
+            "note": "91 is bigger than 62, so it becomes the new highest.",
+            "vars": {
+              "highest": "91",
+              "passed": "1",
+              "mark": "91"
+            }
+          },
+          {
+            "line": 8,
+            "note": "91 passes too.",
+            "vars": {
+              "highest": "91",
+              "passed": "2",
+              "mark": "91"
+            }
+          },
+          {
+            "line": 8,
+            "note": "55 is not a new highest, but it passes.",
+            "vars": {
+              "highest": "91",
+              "passed": "3",
+              "mark": "55"
+            }
+          },
+          {
+            "line": 9,
+            "note": "One pass through the list found both answers.",
+            "output": "highest 91 passed 3",
+            "vars": {
+              "highest": "91",
+              "passed": "3"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

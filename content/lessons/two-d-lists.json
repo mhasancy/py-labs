@@ -115,7 +115,81 @@
       "[[0] * c for _ in range(r)]"
     ],
     "related_reference_entries": [],
-    "time_estimate_minutes": 8
+    "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch rows and columns at work",
+        "intro": "Press Step to run one line at a time. grid[row][col] picks the row first, then the place in that row.",
+        "code": "grid = [\n    [5, 1],\n    [2, 7],\n]\nprint(grid[1][0])\ntotal = 0\nfor row in grid:\n    total = total + row[1]\nprint(\"column 1 total:\", total)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "A list of two rows. Each row is a list of two numbers.",
+            "vars": {
+              "grid": "[[5, 1], [2, 7]]"
+            }
+          },
+          {
+            "line": 5,
+            "note": "grid[1] is the second row, [2, 7]. Then [0] is its first number.",
+            "output": "2",
+            "vars": {
+              "grid": "[[5, 1], [2, 7]]"
+            }
+          },
+          {
+            "line": 6,
+            "note": "To add up a column, start a total at 0.",
+            "vars": {
+              "total": "0"
+            }
+          },
+          {
+            "line": 7,
+            "note": "The loop hands over one whole row at a time.",
+            "vars": {
+              "total": "0",
+              "row": "[5, 1]"
+            }
+          },
+          {
+            "line": 8,
+            "note": "row[1] is this row's number in column 1.",
+            "vars": {
+              "total": "1",
+              "row": "[5, 1]"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Next row.",
+            "vars": {
+              "total": "1",
+              "row": "[2, 7]"
+            }
+          },
+          {
+            "line": 8,
+            "note": "Add its column 1 number: 1 + 7.",
+            "vars": {
+              "total": "8",
+              "row": "[2, 7]"
+            }
+          },
+          {
+            "line": 9,
+            "note": "Every row gave one number, so this is the column's total.",
+            "output": "column 1 total: 8",
+            "vars": {
+              "total": "8"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
