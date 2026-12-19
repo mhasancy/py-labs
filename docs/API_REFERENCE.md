@@ -134,6 +134,7 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 | `requestGalleryAction` | `(linkId,title:1..80characters)` |
 | `withdrawGalleryAction` | `(linkId)` |
 | `adminSetGalleryState` | `(linkId,state:approved-or-rejected,fileVersion)` |
+| `dismissFileReport` | `(fileId)` |
 | `setFileQuarantine` | `(fileId,quarantined:boolean)` |
 
 ### src/app/actions/font-size.ts

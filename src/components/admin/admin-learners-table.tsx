@@ -189,7 +189,7 @@ export function AdminLearnersTable({
   }
 
   // Searching waits until the operator pauses, then asks the server.
-  const debouncedSearch = useDebouncedValue(search, 300);
+  const debouncedSearch = useDebouncedValue(search, 200);
   useEffect(() => {
     if (debouncedSearch.trim() === initialSearch.trim()) return;
     router.replace(directoryHref({ q: debouncedSearch }));
