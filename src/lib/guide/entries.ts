@@ -444,7 +444,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: `Press Files in the playground to see the files your program can open, like on a computer: open("passwords.txt"), open("data/scores.csv"), os.listdir() and with blocks all work. Signed in, a program opened from your Drive brings the other files of its Drive folder (and the folders inside it) along: up to ${WORKSPACE_LOAD.files} files, ${WORKSPACE_LOAD.fileKb} KB each and ${WORKSPACE_LOAD.totalMb} MB in all. You can also add files or a whole folder from your computer, up to ${MAX_WORKSPACE_FILES} files and ${MAX_WORKSPACE_BYTES / (1024 * 1024)} MB. Files your program writes or changes appear in the list and stay until you leave the page.`,
       steps: [
         "Open Playground and press Files above the code.",
-        "Press the add file button to add files from your computer, or the folder button to add a whole folder. Press the new folder button to make a folder.",
+        "Click a folder to open it. The path above the list shows where you are: press Up or a folder name in the path to go back. Click a .py file to open it in the editor.",
+        "Press the add file button to add files from your computer, or the folder button to add a whole folder, into the folder you have open. Press the new folder button to make a folder there.",
         "In your code, open a file by its name, with its folder in front if it is in one, for example open(\"data/scores.csv\").",
         "Press Run. A file your program writes shows in the list with New, a file it changes shows Changed.",
         "Signed in? Press the save button beside a file to keep it in your Drive, in the same folder. Anyone can press Download.",

@@ -6,10 +6,11 @@
  * in lib/playground-workspace.ts; this is only the list and its buttons.
  */
 import { useEffect, useRef, useState } from "react";
-import { CloudUpload, Download, FilePlus2, Folder, FolderPlus, FolderUp, RefreshCw, Trash2, X } from "lucide-react";
+import { ArrowUp, ChevronRight, CloudUpload, Download, FilePlus2, Folder, FolderPlus, FolderUp, RefreshCw, Trash2, X } from "lucide-react";
 import { Button, Input, Spinner } from "@/components/ui";
 import { fileExtensionIcon } from "@/lib/file-kind-meta";
-import { WORKSPACE_LOAD, workspaceBytes, workspaceFolders, type Workspace, type WorkspaceEntry } from "@/lib/playground-workspace";
+import { WORKSPACE_LOAD, folderListing, workspaceBytes, workspaceFolders, type Workspace, type WorkspaceEntry } from "@/lib/playground-workspace";
+import { folderAncestry, joinFolder, parentFolder } from "@/lib/drive-folders";
 import { MAX_WORKSPACE_BYTES, MAX_WORKSPACE_FILES } from "../../runner/src/protocol";
 
 export type DriveLoadState =
@@ -22,19 +23,6 @@ const formatSize = (bytes: number) =>
   bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
 const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
-const depthOf = (path: string) => path.split("/").length - 1;
-
-/** Folders and files in one list, each folder followed by what is inside it. */
-function rows(workspace: Workspace): ({ kind: "folder"; path: string } | { kind: "file"; entry: WorkspaceEntry })[] {
-  const items: ({ kind: "folder"; path: string } | { kind: "file"; entry: WorkspaceEntry })[] = [
-    ...workspaceFolders(workspace).map((path) => ({ kind: "folder" as const, path })),
-    ...workspace.entries.map((entry) => ({ kind: "file" as const, entry })),
-  ];
-  // Sort by path parts, a folder before the files beside it.
-  const key = (item: (typeof items)[number]) => (item.kind === "folder" ? `${item.path}/` : item.entry.path);
-  return items.sort((a, b) => key(a).localeCompare(key(b)));
-}
-
 export function PlaygroundFiles({
   workspace,
   signedIn,
@@ -74,6 +62,11 @@ export function PlaygroundFiles({
   const [target, setTarget] = useState("");
   const [creating, setCreating] = useState(false);
   const [folderName, setFolderName] = useState("");
+  /** The folder the panel is showing, as in a file browser ('' is the top). */
+  const [cwd, setCwd] = useState("");
+  // A folder that is gone (its last file removed) sends the panel back to the top.
+  const folders = workspaceFolders(workspace);
+  const here = cwd && !folders.includes(cwd) ? "" : cwd;
   // React has no prop for a folder picker; the attribute is set once on the element.
   useEffect(() => {
     folderRef.current?.setAttribute("webkitdirectory", "");
@@ -95,7 +88,8 @@ export function PlaygroundFiles({
   };
 
   const used = workspaceBytes(workspace);
-  const list = rows(workspace);
+  const listing = folderListing(workspace, here);
+  const empty = !listing.folders.length && !listing.files.length;
 
   return (
     <aside
@@ -106,10 +100,10 @@ export function PlaygroundFiles({
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
         <span className="text-sm font-semibold text-foreground">Files</span>
         <div className="flex items-center gap-0.5">
-          <Button type="button" size="sm" variant="ghost" className="px-2" title="Add files from your computer" aria-label="Add files from your computer" onClick={() => pick("", false)} data-testid="button-files-add">
+          <Button type="button" size="sm" variant="ghost" className="px-2" title="Add files from your computer" aria-label="Add files from your computer" onClick={() => pick(here, false)} data-testid="button-files-add">
             <FilePlus2 aria-hidden="true" className="size-4" />
           </Button>
-          <Button type="button" size="sm" variant="ghost" className="px-2" title="Add a whole folder from your computer" aria-label="Add a whole folder from your computer" onClick={() => pick("", true)} data-testid="button-files-add-folder">
+          <Button type="button" size="sm" variant="ghost" className="px-2" title="Add a whole folder from your computer" aria-label="Add a whole folder from your computer" onClick={() => pick(here, true)} data-testid="button-files-add-folder">
             <FolderUp aria-hidden="true" className="size-4" />
           </Button>
           <Button type="button" size="sm" variant="ghost" className="px-2" title="New folder" aria-label="New folder" aria-expanded={creating} onClick={() => setCreating((open) => !open)} data-testid="button-files-new-folder">
@@ -128,7 +122,7 @@ export function PlaygroundFiles({
             event.preventDefault();
             const name = folderName.trim().replace(/^\/+|\/+$/g, "");
             if (!name) return;
-            onNewFolder(name);
+            onNewFolder(joinFolder(here, name));
             setFolderName("");
             setCreating(false);
           }}
@@ -140,6 +134,36 @@ export function PlaygroundFiles({
           <Button type="submit" size="sm" disabled={!folderName.trim()}>Make</Button>
         </form>
       ) : null}
+
+      {/* Where you are, as in a file browser: Up, then each folder on the way. */}
+      <nav aria-label="Folder you are in" className="flex min-h-9 shrink-0 items-center gap-1 border-b border-border px-1.5 text-xs" data-testid="files-path">
+        <button
+          type="button"
+          onClick={() => setCwd(parentFolder(here))}
+          disabled={!here}
+          className="tap inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+          title="Up one folder"
+          aria-label="Up one folder"
+          data-testid="button-files-up"
+        >
+          <ArrowUp aria-hidden="true" className="size-3.5" />
+        </button>
+        <ol className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto whitespace-nowrap">
+          <li>
+            <button type="button" onClick={() => setCwd("")} aria-current={here ? undefined : "location"} className={`tap rounded-sm px-1 py-0.5 hover:bg-muted ${here ? "text-muted-foreground hover:text-foreground" : "font-semibold text-foreground"}`} data-testid="button-files-crumb-top">
+              Files
+            </button>
+          </li>
+          {folderAncestry(here).map((path) => (
+            <li key={path} className="flex items-center gap-0.5">
+              <ChevronRight aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
+              <button type="button" onClick={() => setCwd(path)} aria-current={path === here ? "location" : undefined} className={`tap rounded-sm px-1 py-0.5 font-mono hover:bg-muted ${path === here ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`} data-testid={`button-files-crumb-${path}`}>
+                {baseName(path)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1.5">
         {signedIn ? (
@@ -163,28 +187,32 @@ export function PlaygroundFiles({
           <p className="px-1.5 pb-1 text-xs text-muted-foreground">{drive.skipped} big file{drive.skipped === 1 ? "" : "s"} left out (over {WORKSPACE_LOAD.fileKb} KB, or past {WORKSPACE_LOAD.totalMb} MB in all).</p>
         ) : null}
 
-        {list.length ? (
+        {!empty ? (
           <ul className="space-y-0.5" data-testid="list-workspace">
-            {list.map((item) => {
-              if (item.kind === "folder") {
-                return (
-                  <li key={`d:${item.path}`} className="group flex min-h-8 items-center gap-1.5 rounded-sm pr-1 text-sm hover:bg-muted" style={{ paddingLeft: `${0.375 + depthOf(item.path) * 0.875}rem` }}>
-                    <Folder aria-hidden="true" className="size-3.5 shrink-0 text-primary-text" />
-                    <span className="min-w-0 flex-1 truncate font-medium" title={item.path}>{baseName(item.path)}</span>
-                    <button type="button" className="tap inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-foreground" title={`Add files to ${item.path}`} aria-label={`Add files to ${item.path}`} onClick={() => pick(item.path, false)}>
-                      <FilePlus2 aria-hidden="true" className="size-3.5" />
-                    </button>
-                  </li>
-                );
-              }
-              const entry = item.entry;
+            {listing.folders.map((path) => (
+              <li key={`d:${path}`}>
+                {/* A folder opens, as on a computer. */}
+                <button
+                  type="button"
+                  onClick={() => setCwd(path)}
+                  className="tap flex min-h-8 w-full items-center gap-1.5 rounded-sm px-1.5 text-left text-sm hover:bg-muted"
+                  title={`Open the folder ${path}`}
+                  data-testid={`button-workspace-folder-${path}`}
+                >
+                  <Folder aria-hidden="true" className="size-3.5 shrink-0 text-primary-text" />
+                  <span className="min-w-0 flex-1 truncate font-medium">{baseName(path)}</span>
+                  <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                </button>
+              </li>
+            ))}
+            {listing.files.map((entry) => {
               const extension = entry.path.includes(".") ? entry.path.slice(entry.path.lastIndexOf(".") + 1).toLowerCase() : "";
               const Icon = fileExtensionIcon(extension);
               const state = entry.source === "program" ? "New" : entry.unsaved && entry.source === "drive" ? "Changed" : null;
               const program = entry.path.toLowerCase().endsWith(".py");
               const open = isOpen(entry);
               return (
-                <li key={`f:${entry.path}`} className={`group flex min-h-8 items-center gap-1.5 rounded-sm pr-1 text-sm hover:bg-muted ${open ? "bg-primary-subtle" : ""}`} style={{ paddingLeft: `${0.375 + depthOf(entry.path) * 0.875}rem` }} data-testid={`workspace-file-${entry.path}`}>
+                <li key={`f:${entry.path}`} className={`group flex min-h-8 items-center gap-1.5 rounded-sm pl-1.5 pr-1 text-sm hover:bg-muted ${open ? "bg-primary-subtle" : ""}`} data-testid={`workspace-file-${entry.path}`}>
                   <Icon aria-hidden="true" className={`size-3.5 shrink-0 ${open ? "text-primary-text" : "text-muted-foreground"}`} />
                   {program ? (
                     // A Python file opens in the editor, as on a computer.
@@ -219,6 +247,8 @@ export function PlaygroundFiles({
           </ul>
         ) : drive.status === "loading" ? (
           <p className="flex items-center gap-2 px-1.5 py-2 text-sm text-muted-foreground"><Spinner className="size-3.5" /> Loading your Drive files</p>
+        ) : here ? (
+          <p className="px-1.5 py-2 text-sm text-muted-foreground" data-testid="text-files-folder-empty">This folder is empty. Add files to it with the buttons above, or let your program write here.</p>
         ) : (
           <p className="px-1.5 py-2 text-sm text-muted-foreground">
             No files yet. Add a text or CSV file, then open it in your code, for example <code className="font-mono text-xs text-foreground">open(&quot;passwords.txt&quot;)</code>.

@@ -72,7 +72,7 @@ import { ClientDate } from "@/components/client-date";
 import { PlaygroundShare } from "@/components/playground-share";
 import { PlaygroundFiles, type DriveLoadState } from "@/components/playground-files";
 import { loadWorkspaceFiles } from "@/app/actions/playground";
-import { joinFolder, normalizeFolder } from "@/lib/drive-folders";
+import { isWithin, joinFolder, normalizeFolder, parentFolder, relativeTo } from "@/lib/drive-folders";
 import { NavTooltip } from "@/components/nav-tooltip";
 import { ConfirmModal } from "@/components/confirm-modal";
 import {
@@ -85,6 +85,7 @@ import {
   removeEntry,
   replaceDriveFiles,
   runFiles,
+  upsertSavedFile,
   usesFiles,
   type Workspace,
 } from "@/lib/playground-workspace";
@@ -206,6 +207,10 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const [workspaceMessage, setWorkspaceMessage] = useState<string | null>(null);
   /** A Files panel program waiting on "open it and lose the unsaved changes?". */
   const [pendingOpen, setPendingOpen] = useState<string | null>(null);
+  /** Drive folder a new save of the open program goes to, when it came from a folder in the Files panel. */
+  const saveFolderRef = useRef<string | null>(null);
+  /** Why a program could not open, in words (a silent failure looked like a broken click). */
+  const [openError, setOpenError] = useState<string | null>(null);
 
   // File identity & Cloud saving state
   const [fileId, setFileId] = useState<number | null>(initialFile?.readOnly ? null : initialFile?.id ?? null);
@@ -594,11 +599,21 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             code: savingCode,
             overwrite: opts?.overwrite,
             expectedVersion: targetId ? opts?.targetVersion ?? identity.version : undefined,
-            folder: driveFolderRef.current,
+            folder: saveFolderRef.current ?? driveFolderRef.current,
           });
           if (res.ok) markDriveDirty(); // Even a stale editor response represents a real saved file.
           if (!isCurrent()) return;
           if (res.ok) {
+            // The Files panel shows the saved program as it now is, with no reload request.
+            const savedIn = saveFolderRef.current ?? driveFolderRef.current;
+            if (driveLoadRef.current && isWithin(savedIn, driveFolderRef.current)) {
+              setWorkspace(upsertSavedFile(workspaceRef.current, {
+                path: joinFolder(relativeTo(savedIn, driveFolderRef.current), res.filename),
+                data: new TextEncoder().encode(savingCode),
+                driveId: res.fileId,
+                driveVersion: res.version,
+              }));
+            }
             fileIdentity.current = { id: res.fileId, version: res.version, name: res.filename };
             setFileId(res.fileId);
             setSharedSource(false);
@@ -633,7 +648,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         }
       });
     },
-    [user, saveQueue],
+    [user, saveQueue, setWorkspace],
   );
 
   /** Saves for Share: the file as saved, or null when the save did not go through (WI-19). */
@@ -903,6 +918,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
 
   const loadFileIntoEditor = (file: { id: number; name: string; code: string; version: number; readOnly: boolean; folder?: string }) => {
     invalidateDocument();
+    saveFolderRef.current = null;
+    setOpenError(null);
     if (!file.readOnly && (file.folder ?? "") !== driveFolderRef.current) {
       // Another folder: its files replace the Drive files of the old one.
       driveFolderRef.current = file.folder ?? "";
@@ -932,6 +949,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
 
   const startNewFile = () => {
     invalidateDocument();
+    saveFolderRef.current = null;
+    setOpenError(null);
     fileIdentity.current = { id: null, version: 1, name: "main.py" };
     setFileId(null);
     setSharedSource(false);
@@ -969,19 +988,21 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     else openWorkspaceFile(path);
   };
 
+  /**
+   * Opens a program from the Files panel. Its text is already here (the Drive
+   * load brought it), so opening sends no request: clicking through files can
+   * never run into the Playground request limit.
+   */
   const openWorkspaceFile = (path: string) => {
     setPendingOpen(null);
     const entry = workspaceRef.current.entries.find((item) => item.path === path);
     if (!entry) return;
     const name = path.slice(path.lastIndexOf("/") + 1);
-    if (entry.source === "drive" && !entry.unsaved && entry.driveId !== undefined && user) {
-      // A Drive file as it is saved: load it, so Save keeps writing to the same file.
-      void handleSelectDriveFile(entry.driveId);
-      return;
-    }
-    // A file from the computer or one the program wrote: its text, as a new file (or its Drive file when it has one).
     const code = new TextDecoder().decode(entry.data);
     invalidateDocument();
+    setOpenError(null);
+    // A new save goes to the folder the file sits in; a Drive file keeps its own place.
+    saveFolderRef.current = normalizeFolder(joinFolder(driveFolderRef.current, parentFolder(path))) ?? driveFolderRef.current;
     fileIdentity.current = { id: entry.driveId ?? null, version: entry.driveVersion ?? 1, name };
     setFileId(entry.driveId ?? null);
     setSharedSource(false);
@@ -991,7 +1012,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     lastSavedName.current = name;
     load(code);
     setSaveStatus(entry.unsaved && user ? "unsaved" : "saved");
-    setSaveMessage(null);
+    setSaveMessage(entry.source === "drive" && !entry.unsaved ? "Opened from Drive" : null);
     setOutput("");
     setDrawing(null); setCharts([]);
   };
@@ -1010,9 +1031,11 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           readOnly: res.readOnly,
           folder: res.folder,
         });
+      } else if (!res.ok && generation === fileLoadGeneration.current) {
+        setOpenError(res.message);
       }
     } catch {
-      // Ignore
+      if (generation === fileLoadGeneration.current) setOpenError("That file could not open. Check your connection and try again.");
     } finally {
       if (generation === fileLoadGeneration.current) setLoadingDriveFiles(false);
     }
@@ -1269,6 +1292,13 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             </div>
           </div>
 
+          {openError ? (
+            <div role="alert" className="flex items-center gap-2 border-b border-danger-border bg-danger-subtle px-3 py-1.5 text-sm text-danger-text" data-testid="text-open-error">
+              <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">{openError}</span>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setOpenError(null)}>Dismiss</Button>
+            </div>
+          ) : null}
           {/* A failed save says why in words, not only in the badge's tooltip. */}
           {saveStatus === "error" && saveMessage ? (
             <div
