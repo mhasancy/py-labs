@@ -76,10 +76,10 @@ export default async function PlaygroundPage({
   const params = searchParams ? await searchParams : undefined;
   const rawFileId = params?.fileId ? Number(params.fileId) : undefined;
 
-  let initialFile: { id: number; name: string; code: string; version: number; readOnly: boolean } | undefined;
+  let initialFile: { id: number; name: string; code: string; version: number; readOnly: boolean; folder?: string } | undefined;
   if (user && rawFileId && Number.isSafeInteger(rawFileId)) {
     const result = await loadPlaygroundFile(rawFileId);
-    if (result.ok) initialFile = { id: result.fileId, name: result.filename, code: result.code, version: result.version, readOnly: result.readOnly };
+    if (result.ok) initialFile = { id: result.fileId, name: result.filename, code: result.code, version: result.version, readOnly: result.readOnly, folder: result.folder };
   }
   // "Open a copy" from a public code link (WI-19): the code arrives as a
   // read-only original, so Save makes the reader's own copy and never touches
@@ -160,6 +160,7 @@ export default async function PlaygroundPage({
           <li>The standard library is there, including math, random, datetime, json, re and collections.</li>
           <li>Draw with turtle: import turtle and the drawing appears beside the output.</li>
           <li>NumPy and Matplotlib are there too: work on whole arrays, and plt.show() draws a chart under the output.</li>
+          <li>Open, read and write files with open(), as on a computer: press Files to add text or CSV files, or a whole folder.</li>
           <li>Step through a program one line at a time and watch each name change.</li>
           <li>Running code needs no account. Sign in free to save programs to your Drive and share them with a link or a class.</li>
           <li>Share a read-only link, or embed the program on your own web page.</li>

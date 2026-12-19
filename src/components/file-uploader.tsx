@@ -5,10 +5,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  FolderUp,
   Plus,
   UploadCloud,
   X,
 } from "lucide-react";
+import { joinFolder, normalizeFolder } from "@/lib/drive-folders";
 import { Button, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "@/lib/upload-limits";
@@ -16,6 +18,8 @@ import { formatUploadSize, queueSummary, runUploadQueue, selectionProblem, type 
 
 type FileUploaderProps = {
   extensions: string[];
+  /** The Drive folder new files go into ('' is the top). */
+  folder?: string;
   isGlobalLimitReached?: boolean;
   globalResetDate?: string;
 };
@@ -53,9 +57,17 @@ function FileTile({ name, size, children, action }: { name: string; size: number
   );
 }
 
-/** One raw-body request per file. */
-async function sendFile(file: File): Promise<UploadOutcome> {
-  const result = await fetch("/api/files/upload", { method: "POST", headers: { "X-File-Name": encodeURIComponent(file.name) }, body: file, credentials: "same-origin" });
+/** The folders a file came from when a whole folder was chosen: "trip/data" for trip/data/a.csv, '' otherwise. */
+export function pickedFolder(file: File): string {
+  const relative = file.webkitRelativePath ?? "";
+  const slash = relative.lastIndexOf("/");
+  return slash > 0 ? relative.slice(0, slash) : "";
+}
+
+/** One raw-body request per file, into `folder` and the folders it was chosen with. */
+async function sendFile(file: File, folder: string): Promise<UploadOutcome> {
+  const target = normalizeFolder(joinFolder(folder, pickedFolder(file))) ?? folder;
+  const result = await fetch("/api/files/upload", { method: "POST", headers: { "X-File-Name": encodeURIComponent(file.name), "X-File-Folder": encodeURIComponent(target) }, body: file, credentials: "same-origin" });
   const body: unknown = await result.json();
   if (!body || typeof body !== "object" || !("ok" in body) || !("message" in body) || typeof body.message !== "string") throw new Error("Invalid upload response");
   return { ok: body.ok === true && result.ok, message: body.message, status: result.status, stop: "stop" in body && body.stop === true };
@@ -68,6 +80,7 @@ async function sendFile(file: File): Promise<UploadOutcome> {
  */
 export function FileUploader({
   extensions,
+  folder = "",
   isGlobalLimitReached = false,
   globalResetDate,
 }: FileUploaderProps) {
@@ -76,7 +89,13 @@ export function FileUploader({
   const router=useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
+  // React has no prop for a folder picker; the attribute is set once on the element.
+  useEffect(() => {
+    folderInputRef.current?.setAttribute("webkitdirectory", "");
+    folderInputRef.current?.setAttribute("directory", "");
+  }, []);
   const [chosen, setChosen] = useState<File[]>([]);
   const [rows, setRows] = useState<QueueItem[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -97,20 +116,33 @@ export function FileUploader({
 
   // New picks join the files already chosen (the same file twice counts once),
   // so a learner can build a batch from several folders and drop any of them.
-  const accept = (files: FileList | null) => {
+  const accept = (files: FileList | null, wholeFolder = false) => {
     if (!files?.length) return;
-    const key = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
+    const key = (file: File) => `${pickedFolder(file)}/${file.name}:${file.size}:${file.lastModified}`;
     const have = new Set(chosen.map(key));
-    const joined = [...chosen, ...Array.from(files).filter((file) => !have.has(key(file)))];
+    let picked = Array.from(files).filter((file) => !have.has(key(file)));
+    // A folder brings everything in it; files of other types and empty files stay behind instead of refusing the batch.
+    let skipped = 0;
+    if (wholeFolder) {
+      const usable = picked.filter((file) => file.size > 0 && extensions.includes(file.name.slice(file.name.lastIndexOf(".")).toLowerCase()) && file.name.includes("."));
+      skipped = picked.length - usable.length;
+      picked = usable;
+    }
+    const joined = [...chosen, ...picked];
     // The batch holds MAX_FILES_PER_BATCH; extra picks are left out, not refused as a whole.
     const next = joined.slice(0, MAX_FILES_PER_BATCH);
     const left = joined.length - next.length;
     setChosen(next);
     setRows([]);
-    setState(left ? { ok: false, message: `Only ${MAX_FILES_PER_BATCH} files fit in one upload: ${left} left out.` } : { ok: false });
+    const notes = [
+      left ? `Only ${MAX_FILES_PER_BATCH} files fit in one upload: ${left} left out. Upload again for the rest.` : "",
+      skipped ? `${skipped} file${skipped === 1 ? "" : "s"} of other types left out.` : "",
+    ].filter(Boolean).join(" ");
+    setState(notes ? { ok: false, message: notes } : { ok: false });
     setLocalError(selectionProblem(next, extensions));
     // Let the picker offer the same file again after it is removed.
     if (inputRef.current) inputRef.current.value = "";
+    if (folderInputRef.current) folderInputRef.current.value = "";
   };
 
   const remove = (index: number) => {
@@ -131,7 +163,7 @@ export function FileUploader({
     setLocalError(null);
     setPending(true);
     setState({ ok: true, message: "Uploading…" });
-    const items = await runUploadQueue(chosen, sendFile, (next, finished) => {
+    const items = await runUploadQueue(chosen, (file) => sendFile(file, folder), (next, finished) => {
       setRows(next);
       // One announcement per finished file; the summary replaces the last one.
       if (finished) setState({ ok: finished.state === "done", message: finished.state === "done" ? `${finished.name} uploaded.` : `${finished.name}: ${finished.message}` });
@@ -249,7 +281,7 @@ export function FileUploader({
                   {chosen.map((file, index) => (
                     <FileTile
                       key={`${index}-${file.name}`}
-                      name={file.name}
+                      name={pickedFolder(file) ? `${pickedFolder(file)}/${file.name}` : file.name}
                       size={file.size}
                       action={
                         <button
@@ -320,6 +352,17 @@ export function FileUploader({
               className="sr-only"
               data-testid="input-file"
             />
+            <input
+              ref={folderInputRef}
+              type="file"
+              multiple
+              disabled={locked || full}
+              onChange={(event) => accept(event.target.files, true)}
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-testid="input-folder"
+            />
           </div>
           <div className="flex items-center gap-3 w-full">
             <Button
@@ -330,6 +373,17 @@ export function FileUploader({
               data-testid="button-upload"
             >
               {isPending ? "Uploading…" : "Upload"}
+            </Button>
+            <Button
+              type="button"
+              size="md"
+              variant="outline"
+              className="shrink-0"
+              disabled={locked || full}
+              onClick={() => folderInputRef.current?.click()}
+              data-testid="button-choose-folder"
+            >
+              <FolderUp aria-hidden="true" className="size-4" /> Upload a folder
             </Button>
             {chosen.length && !locked ? (
               <Button type="button" size="md" variant="ghost" className="shrink-0" onClick={clear}>

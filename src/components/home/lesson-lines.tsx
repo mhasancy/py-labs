@@ -47,7 +47,14 @@ export function LessonLines({ courses, nextId }: { courses: readonly LessonLines
   }, [paused]);
 
   return (
-    <div ref={box} className="lesson-lines grid grid-cols-3 gap-5" data-live={live || undefined} aria-hidden="true">
+    <div
+      ref={box}
+      className="lesson-lines grid grid-cols-3 gap-5"
+      // The longest course in rows (a module name and each lesson), so the lines fit the screen's height.
+      style={{ "--rows": Math.max(1, ...courses.map((course) => course.modules.reduce((sum, unit) => sum + 1 + unit.lessons.length, 0))) } as CSSProperties}
+      data-live={live || undefined}
+      aria-hidden="true"
+    >
       {courses.map((course, c) => {
         let row = OFFSET[c % OFFSET.length];
         return (

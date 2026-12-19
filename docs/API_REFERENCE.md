@@ -134,6 +134,9 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 | `requestGalleryAction` | `(linkId,title:1..80characters)` |
 | `withdrawGalleryAction` | `(linkId)` |
 | `adminSetGalleryState` | `(linkId,state:approved-or-rejected,fileVersion)` |
+| `createOwnFolder` | `(parent,name)`: makes a Drive folder and the folders on its way; at most 200 made folders, 6 deep (migration 0051) |
+| `deleteOwnFolder` | `(path)`: removes an empty folder and the empty folders inside it |
+| `moveOwnFile` | `(fileId,path)`: moves an owned file to one of the owner's folders, `''` for the top |
 | `dismissFileReport` | `(fileId)` |
 | `setFileQuarantine` | `(fileId,quarantined:boolean)` |
 
@@ -193,9 +196,10 @@ Signed in for every action, with the `classes` budget (D1 exact: 120 an hour per
 
 | Action | Arguments |
 |---|---|
-| `savePlaygroundFile` | `({filename,code,fileId?,overwrite?,expectedVersion?})` |
-| `loadPlaygroundFile` | `(fileId)` |
+| `savePlaygroundFile` | `({filename,code,fileId?,overwrite?,expectedVersion?,folder?})`: a new file goes into `folder` (the open program's Drive folder) |
+| `loadPlaygroundFile` | `(fileId)`: also returns the file's `folder` for its owner |
 | `listPlaygroundFiles` | `()` |
+| `loadWorkspaceFiles` | `(folder)`: the owner's own files in that folder and the folders inside it for the Files panel, in one request: at most 40 files, 512 KB each and 1 MB in all, smallest first; UTF-8 text as text, other bytes as base64; one `playground` rate count and one storage-read count for the batch |
 
 ## Validation, results and safe retries
 

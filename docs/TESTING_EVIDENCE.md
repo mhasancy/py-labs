@@ -11,6 +11,17 @@ Branch `fix/playground-packages`.
 | `pnpm test` | 247 files, 2187 tests passed |
 | `pnpm lint`, `pnpm typecheck` | Pass |
 
+## 2026-12-19 Playground files, Drive folders and editor
+
+Branch `feat/playground-files-folders-editor`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm docs:validate` | Pass |
+| `pnpm test` | 250 files, 2194 passed, including the new `drive-folders`, `playground-workspace` and `db/queries/files-folders` tests and the 3 new bracket roles in `ui-rules` contrast |
+| `script/test-runner-input.mjs`, the two new workspace checks only, on real pinned Pyodide 314.0.5 (core files from the npm package, hashes matched the manifest) under Node 22 without JSPI | 2 passed: open/read, `os.listdir`, write into a folder, append, `os.remove`, importing a learner module, `os.getcwd()`; a missing file raises FileNotFoundError; a Run without files returns none. The full script (input checks, wheels) was not run here: this Node has no JSPI and the wheel host is not reachable from the session |
+| `pnpm audit:ui`, both themes at 1366x610 and 390x844 | Not run: no browser could be installed in the session. To check on staging after deploy |
+
 ## 2026-12-19 contact email
 
 Branch `fix/playground-template`.
