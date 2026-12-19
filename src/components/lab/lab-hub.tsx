@@ -106,11 +106,11 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
         >
           <div>
             <h2 id="lab-sign-in" className="text-xl font-bold tracking-tight">
-              Sign in to use the Lab
+              Sign in to keep your Lab progress
             </h2>
             <p className="mt-1 max-w-2xl text-base">
-              Lab tasks need a free ID, which keeps your progress on every device. Lessons, worked examples and the playground stay
-              open without one.
+              Every Lesson Lab task works without an ID, and your ticks stay in this browser. A free ID keeps your progress on every
+              device and opens Module Labs, hints and answers.
             </p>
           </div>
           <ButtonLink href={`/signup?next=${encodeURIComponent(base)}`} variant="inverse" className="sm:shrink-0">
