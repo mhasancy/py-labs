@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "@/components/link";
 import { X, Zap } from "lucide-react";
 import { levelProgress } from "@/lib/xp/levels";
@@ -38,6 +38,8 @@ export const XP_CHANNEL = "pylabs_xp";
 const TOAST_MS = 3000;
 const LEVEL_UP_MS = 6000;
 const BADGE_MS = 6000;
+/** How long a held card stays after the pointer or focus leaves it. */
+const RESUME_MS = 1500;
 const MAX_TOASTS = 3;
 
 /** This tab's id on the channel; a module value, so every island in the tab shares it. */
@@ -108,15 +110,25 @@ export function XpToastContainer() {
   const [toasts, setToasts] = useState<XpToastEvent[]>([]);
   const [levelUp, setLevelUp] = useState<LevelUpEvent | null>(null);
   const [badges, setBadges] = useState<BadgeEvent[]>([]);
+  // While a card is pointed at or focused, nothing leaves (B-36): its timer
+  // waits, and runs a moment after the pointer or focus moves away.
+  const held = useRef(false);
+  const waiting = useRef<Array<() => void>>([]);
+  const resume = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const timers = new Set<number>();
     const later = (run: () => void, ms: number) => {
       const timer = window.setTimeout(() => {
         timers.delete(timer);
-        run();
+        if (held.current) waiting.current.push(run);
+        else run();
       }, ms);
       timers.add(timer);
+    };
+    resume.current = () => {
+      const due = waiting.current.splice(0);
+      if (due.length) later(() => due.forEach((run) => run()), RESUME_MS);
     };
     const onToast = (event: Event) => {
       const toast = (event as CustomEvent<XpToastEvent>).detail;
@@ -144,12 +156,30 @@ export function XpToastContainer() {
       window.removeEventListener(LEVEL_UP_EVENT_NAME, onLevelUp);
       window.removeEventListener(BADGE_EVENT_NAME, onBadge);
       timers.forEach((timer) => window.clearTimeout(timer));
+      resume.current = null;
     };
   }, []);
 
+  const hold = () => {
+    held.current = true;
+  };
+  const release = (event: { currentTarget: HTMLElement; relatedTarget: EventTarget | null }) => {
+    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+    held.current = false;
+    resume.current?.();
+  };
+
   // The live region stays mounted, so the first announcement is not lost.
   return (
-    <div className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-(--layer-overlay) flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite" role="status">
+    <div
+      className="xp-toasts pointer-events-none fixed bottom-4 left-4 z-(--layer-overlay) flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"
+      aria-live="polite"
+      role="status"
+      onPointerEnter={hold}
+      onPointerLeave={release}
+      onFocus={hold}
+      onBlur={release}
+    >
       {levelUp ? <LevelUpCard event={levelUp} onClose={() => setLevelUp(null)} /> : null}
       {badges.map((badge) => (
         <BadgeCard key={badge.id} event={badge} onClose={() => setBadges((list) => list.filter((item) => item.id !== badge.id))} />

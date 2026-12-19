@@ -268,7 +268,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `data-table` (+ `row-head`, `data-dense`) | Dense ruled table; the `row-head` column stays in view while the rest scrolls. Wrap it in `overflow-x-auto`, and give the wrapper `role="region" tabIndex={0}` and a name when no cell holds a control |
 | `mm-draw`, `mm-enter` | The minimap draws its lines, on scroll or once on load |
 | `text-link`, `row-link`, `go-mark` | What can be pressed (Links) |
-| `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head` |
+| `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head`; its title and what follows arrive in `--motion-base` from 72% opacity (`arrive-soft`, gate G4), so a heading never looks dimmed |
 | `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
 | `lesson-lines`, `ll-line` | Signed-in Home hero: the three courses as larger minimap lines with a running crest; a mouse names a lesson line and opens it (`LessonLines`) || `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
 | `sheets`, `sheet`, `sheet-in`, `sheet-row` | Course sheets that stack (Home, courses); a row fills from the left when pointed at |
@@ -280,7 +280,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `flood` (+ `flood-stage`, `flood-layer`, `flood-over`) | The wedge grows until it is the screen |
 | `scroll-cue` | A shade on the side of a row or table that goes on past its edge |
 | `bench-fit`, `quiz-page` | A bench that is one screen; a quiz whose head steps aside while it runs and on its result |
-| `page-guide`, `next-band`, `wordmark`, `run-line` | The way through: a bar that names every section of Home, the next page above the footer, the name at the end, how far the page has been read |
+| `page-guide`, `next-band`, `wordmark`, `run-line` | The way through: a bar that names every section of Home, the next page above the footer (`src/lib/flow.ts`: a course leads to its own Labs, a module to its own cheat sheet; gate G4 added Projects, Interview questions, Teachers, Classes, Flashcards, Review and About), the name at the end, how far the page has been read |
 | `page-center` | Vertically centered sparse pages (errors, admin denied) |
 
 `prefers-reduced-motion: reduce` and paused motion shorten every animation to near zero, remove every transition and stop the cursors blinking. A new animation needs nothing extra to respect it.
