@@ -1,4 +1,5 @@
 import { activityHeatmap } from "@/db/queries/analytics";
+import { heatmapWindowStart } from "@/lib/heatmap-window";
 
 /** Five days per column keeps the block short while filling the card width. */
 const HEATMAP_ROWS = 5;
@@ -12,21 +13,17 @@ export async function ActivityHeatmap({
   userId: number;
   createdAt: number;
 }) {
-  // Anchor the first square on the account-creation day (UTC), then 120 days on.
-  const created = new Date(createdAt);
-  const startMs = Date.UTC(
-    created.getUTCFullYear(),
-    created.getUTCMonth(),
-    created.getUTCDate(),
-  );
+  // The first 120 days fill in from the joining day; after that the window ends today.
+  const startMs = heatmapWindowStart(createdAt, HEATMAP_DAYS);
   const heatmap = await activityHeatmap(userId, HEATMAP_DAYS, startMs);
   const columns = Math.ceil(heatmap.length / HEATMAP_ROWS);
   return (
         <section data-testid="heatmap" aria-labelledby="heatmap-title">
           <h2 id="heatmap-title" className="text-title">Learning activity</h2>
           <p className="max-w-2xl text-base text-muted-foreground">
-            Completed lessons, saved coding practice, and finished quizzes over
-            your first 120 days, starting the day you joined.
+            Completed lessons, saved coding practice, and finished quizzes, day
+            by day. Your first 120 days fill in from the day you joined; after
+            that it shows your latest 120 days.
           </p>
           {/* Filling row-wise keeps consecutive days running left to right. */}
           <div

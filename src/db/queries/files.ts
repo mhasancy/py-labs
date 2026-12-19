@@ -537,6 +537,14 @@ export async function moderateReportedFile(fileId: number, quarantined: boolean)
   await rawRun("UPDATE file_reports SET resolved_at=? WHERE file_id=?", now(), fileId);
 }
 
+/**
+ * Marks a file's open reports reviewed without changing the file: for a report
+ * that turns out to be a false alarm. Returns how many reports it closed.
+ */
+export async function dismissFileReports(fileId: number): Promise<number> {
+  return rawRun("UPDATE file_reports SET resolved_at=? WHERE file_id=? AND resolved_at IS NULL", now(), fileId);
+}
+
 /** Admin release of any quarantined file, reported or not. */
 export async function liftFileQuarantine(fileId: number): Promise<void> {
   await rawRun("UPDATE files SET quarantined = 0, version = version + 1 WHERE id = ?", fileId);

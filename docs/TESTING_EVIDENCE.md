@@ -1,5 +1,30 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 0 trust and function fixes (WP-01 to WP-04)
+
+Branch `feat/phase-0-trust-fixes`, cloud session, from `main` at `24f22b5`.
+
+| Check | Result |
+| --- | --- |
+| `pnpm test` on `main` before any change | 241 files, 2161 passed |
+| `pnpm typecheck` after each work package | Passed |
+| Scoped tests after WP-01 (`heatmap-window` new, `badge-streak-moments`, `page-smoke`, `linkedin-certificate`) | 4 files, 104 passed |
+| Scoped tests after WP-02 (`quiz-answered` new, `quiz-kinds`, `lesson-body`, `lesson-public`, `guest-practice-quiz`, `page-smoke`, `ui-rules`, `theme-tokens`) | 8 files, 185 passed |
+| Scoped tests after WP-03 (`guide-coverage`, `guide-link-ids`, `guide-plain-words`, `python-isolation`, `runner-output`, `error-help`, `error-help-render`, `whats-new`, `page-smoke`, `ui-rules`, `theme-tokens`) | 11 files, 245 passed |
+| `tests/db/queries/admin.test.ts`, `tests/db/queries/files.test.ts` with the new filter and Mark reviewed cases | 2 files, 11 passed |
+| First full `pnpm test` after WP-04 | 3 failed: `api-catalog` (new action not catalogued), `debounce` (pinned the 200 ms search delay), `seo-descriptions` (pinned the old module link on the flashcards page). Fixed by cataloguing `dismissFileReport` in `openapi.yaml` and `docs/API_REFERENCE.md`, keeping 200 ms, and pinning the deck link |
+| Full `pnpm test` after those fixes | 243 files, 2170 passed |
+| `pnpm test:security` | 36 files, 545 passed |
+| `pnpm lint --max-warnings=0` | Passed |
+| `pnpm docs:validate` | `openapi.yaml` valid |
+| `pnpm verify` | Stopped in `validate-labs`: the 10 Matplotlib Lab solutions raise `ModuleNotFoundError: No module named 'matplotlib'` because this machine's Python has no Matplotlib; unrelated to this change, which edits no content. The checks before it passed |
+
+Not checked: e2e, a11y, verification and visual suites, `pnpm audit:ui` and the two-theme browser look (no browser run in this session), a deploy.
+
+Owner's `pnpm deploy:cf:staging` on Windows (2026-12-19) stopped at its test step: 2 of 2170 failed, both in files this branch does not touch. `glossary-terms-render` "opens the definition..." waited the default 1 s for the first, cold load of the lazy popover module (the same file's later tests passed in under 250 ms); `p2-database-summaries` "rejects an oversized day..." inserts 100,001 real rows and passed its 30 s limit here at 10.9 s but not there. The first wait is now 10 s and the slow test's limit 180 s; both files pass here (14 tests).
+
+CI `e2e` on the pull request (run 50453161477) failed one test twice: `learning.spec.ts` "signed out, the quiz asks for an account and sign-in returns to the lesson" expected `/signin?next=` the lesson and got the quiz, because the B-10 change made sign-in return to the quiz. That test states the intended behaviour, so the change was reverted: the lesson quiz passes `lessonUrl` again. The other 75 e2e tests passed.
+
 ## 2026-12-15 UI audit fixes: toast stack, lesson shift, code labels, chart colours
 
 Branch `claude/ui-audit-fixes`, local only.

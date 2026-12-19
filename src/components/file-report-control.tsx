@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { Flag } from "lucide-react";
-import { adminRevokePublicLinks, reportFile, setFileQuarantine } from "@/app/actions/files";
+import { adminRevokePublicLinks, dismissFileReport, reportFile, setFileQuarantine } from "@/app/actions/files";
 import { Button, Textarea } from "@/components/ui";
 import {
   Dialog,
@@ -103,6 +103,37 @@ export function FileReportControl({fileId}:{fileId:number}) {
 export function FileModerationControl({fileId,quarantined}:{fileId:number;quarantined:boolean}) {
  const [message,setMessage]=useState("");const [pending,startTransition]=useTransition();
  return <div><Button variant="outline" size="sm" disabled={pending} onClick={()=>startTransition(async()=>{try{const result=await setFileQuarantine(fileId,!quarantined);setMessage(result.message??"");}catch{setMessage("Moderation unavailable.");}})}>{quarantined?"Lift quarantine":"Quarantine file"}</Button><p role="status" className="text-sm">{message}</p></div>;
+}
+
+/** Closes a false-alarm report as reviewed without quarantining the file (B-17). */
+export function FileReportDismissControl({ fileId }: { fileId: number }) {
+  const [message, setMessage] = useState("");
+  const [done, setDone] = useState(false);
+  const [pending, startTransition] = useTransition();
+  return (
+    <div>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={pending || done}
+        onClick={() =>
+          startTransition(async () => {
+            try {
+              const result = await dismissFileReport(fileId);
+              setMessage(result.message ?? "");
+              if (result.ok) setDone(true);
+            } catch {
+              setMessage("That did not work. Please try again.");
+            }
+          })
+        }
+        data-testid={`button-dismiss-report-${fileId}`}
+      >
+        Mark reviewed
+      </Button>
+      <p role="status" className="text-sm">{message}</p>
+    </div>
+  );
 }
 
 /** Turns off a reported file's public read-only link (WI-19 step 2); the file and its grants stay. */

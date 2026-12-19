@@ -7,6 +7,7 @@
  * takeaway ticks stay in this browser only (localStorage, best effort).
  */
 import { useEffect, useId, useState, type ReactNode } from "react";
+import Link from "@/components/link";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -298,6 +299,8 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
   const finished = step === tour.steps.length - 1;
   useMarkWhen(activityId, finished);
   const ran = new Set(tour.steps.slice(0, step).map((entry) => entry.line));
+  // A loop, branch or call revisits or skips lines; only a straight run gets the "once, top to bottom" line.
+  const straightThrough = tour.steps.every((entry, index) => index === 0 || entry.line > tour.steps[index - 1].line);
   const output = tour.steps
     .slice(0, step + 1)
     .flatMap((entry) => (entry.output ? [entry.output] : []))
@@ -399,7 +402,7 @@ export function CodeTourStepper({ tour, activityId }: { tour: { code: string; st
       </div>
       {finished ? (
         <p className="pop-in text-base font-semibold text-success-text">
-          Program finished. Every line ran once, top to bottom.
+          {straightThrough ? "Program finished. Every line ran once, top to bottom." : "Program finished."}
         </p>
       ) : null}
     </div>
@@ -488,9 +491,9 @@ export function TakeawayChecklist({ lessonId, points, quizHref }: { lessonId: st
         {allDone ? (
           <div className="pop-in flex flex-wrap items-center justify-between gap-3 rounded-md border border-success-border bg-success-subtle p-4">
             <p className="text-base font-semibold text-success-text">All ticked. You are ready for the lesson quiz.</p>
-            <a href={quizHref} className={buttonClass({ size: "sm" })}>
+            <Link href={quizHref} className={buttonClass({ size: "sm" })}>
               Take the quiz
-            </a>
+            </Link>
           </div>
         ) : null}
       </div>

@@ -9,6 +9,7 @@ import { getUserById, toAuthUser } from "./users";
 import { fileStorageSummary } from "./files";
 import { listAchievements, reviewStats, countNotes } from "./learning";
 import { linkedProviders } from "./auth";
+import { LEGACY_PLACEHOLDER_EMAIL_SUFFIX, PLACEHOLDER_EMAIL_SUFFIX } from "@/lib/account-rules";
 
 /**
  * Sets leaderboard visibility override for a user (1 = shown, 0 = hidden).
@@ -111,23 +112,44 @@ export type AdminUserSortField =
 export type AdminUserSortOrder = "asc" | "desc";
 
 /** Server-side admin pagination; search, aggregation, ordering, and slicing run in SQL. */
+/** Directory filters, applied in SQL before the page is cut. */
+export type AdminUserFilters = {
+  role?: "learner" | "admin";
+  status?: "active" | "banned";
+  board?: "shown" | "off" | "hidden";
+};
+
 export async function adminUsers(
   search = "",
   requestedPage = 1,
   requestedPageSize = 25,
   sortField: AdminUserSortField = "lastSeen",
   sortOrder: AdminUserSortOrder = "desc",
+  filters: AdminUserFilters = {},
 ): Promise<AdminUsersPage> {
   const pageSize = Math.min(100, Math.max(10, Math.trunc(requestedPageSize)));
   const term = search.trim().toLowerCase();
   const pattern = `%${term}%`;
+  // Search and filters apply to every learner, then the page is cut (B-03).
+  // "unlinked" finds accounts still on a reserved placeholder address.
+  const conditions = [
+    `(? = '' OR lower(u.name) LIKE ? OR lower(u.email) LIKE ? OR lower(COALESCE(u.username, '')) LIKE ?
+      OR (? = 'unlinked' AND (lower(u.email) LIKE ? OR lower(u.email) LIKE ?)))`,
+  ];
+  const params: unknown[] = [term, pattern, pattern, pattern, term, `%${PLACEHOLDER_EMAIL_SUFFIX}`, `%${LEGACY_PLACEHOLDER_EMAIL_SUFFIX}`];
+  if (filters.role === "learner" || filters.role === "admin") {
+    conditions.push("u.role = ?");
+    params.push(filters.role);
+  }
+  if (filters.status === "active") conditions.push("u.active = 1");
+  if (filters.status === "banned") conditions.push("u.active = 0");
+  if (filters.board === "shown") conditions.push("COALESCE(s.included, 0) = 1 AND COALESCE(s.xp, 0) > 0");
+  if (filters.board === "off") conditions.push("COALESCE(s.included, 0) = 1 AND COALESCE(s.xp, 0) = 0");
+  if (filters.board === "hidden") conditions.push("COALESCE(s.included, 0) = 0");
+  const where = conditions.join(" AND ");
   const totalRow = await rawGet<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM users
-     WHERE ? = '' OR lower(name) LIKE ? OR lower(email) LIKE ? OR lower(COALESCE(username, '')) LIKE ?`,
-    term,
-    pattern,
-    pattern,
-    pattern,
+    `SELECT COUNT(*) AS n FROM users u JOIN user_learning_stats s ON s.user_id=u.id WHERE ${where}`,
+    ...params,
   );
   const total = totalRow?.n ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -180,12 +202,9 @@ export async function adminUsers(
             s.answered AS answered,s.quiz_points AS correct,s.perfect_quizzes AS perfect,
             s.xp AS xp
      FROM users u JOIN user_learning_stats s ON s.user_id=u.id
-     WHERE ? = '' OR lower(u.name) LIKE ? OR lower(u.email) LIKE ? OR lower(COALESCE(u.username, '')) LIKE ?
+     WHERE ${where}
      ORDER BY ${orderClause} LIMIT ? OFFSET ?`,
-    term,
-    pattern,
-    pattern,
-    pattern,
+    ...params,
     pageSize,
     offset,
   );

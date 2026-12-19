@@ -37,6 +37,11 @@ import { ClientDate } from "@/components/client-date";
 import { FileReportControl } from "@/components/file-report-control";
 import type { FileKind } from "@/lib/storage";
 
+/** The Sharing cell's name for an open public link, with the gallery when it shows there. */
+function publicLinkLabel(gallery: GalleryInfo | null | undefined) {
+  return gallery?.state === "approved" && gallery.current ? "Public link, in the gallery" : "Public link";
+}
+
 export type FileListItem = {
   id: number;
   name: string;
@@ -213,8 +218,13 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                     <ClientDate stamp={normalizedStamp} twoLine />
                   </td>
                   <td className="py-3 pr-panel max-sm:hidden">
-                    {file.shares.length ? (
+                    {file.shares.length || file.publicLinkId ? (
                       <ul className="flex flex-wrap items-center gap-1.5">
+                        {file.publicLinkId ? (
+                          <li className="inline-flex items-center rounded-sm bg-info-subtle px-1.5 py-0.5 text-sm font-medium text-info-text" data-testid={`text-public-link-${file.id}`}>
+                            {publicLinkLabel(file.publicLinkGallery)}
+                          </li>
+                        ) : null}
                         {file.shares.map((share) => {
                           const label = shareLabel(share);
                           return (

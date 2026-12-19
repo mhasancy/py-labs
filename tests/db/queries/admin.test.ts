@@ -22,6 +22,19 @@ describe("admin domain visibility and aggregate contracts", () => {
     await admin.setLeaderboardOverride(1, 1);
     expect((await admin.adminUsers("learner1")).items[0].showOnLeaderboard).toBe(true);
   });
+  it("filters the whole directory in SQL before cutting the page", async () => {
+    fixture.sqlite.prepare("UPDATE users SET active = 0 WHERE id = 5").run();
+    const banned = await admin.adminUsers("", 1, 10, "lastSeen", "desc", { status: "banned" });
+    expect(banned.items.map((row) => row.id)).toEqual([5]);
+    expect(banned.total).toBe(1);
+    const active = await admin.adminUsers("", 1, 10, "lastSeen", "desc", { status: "active", role: "learner" });
+    expect(active.items.some((row) => row.id === 5)).toBe(false);
+    expect((await admin.adminUsers("", 1, 10, "lastSeen", "desc", { role: "admin" })).total).toBe(0);
+    fixture.sqlite.prepare("UPDATE users SET email = 'learner6@accounts.invalid' WHERE id = 6").run();
+    expect((await admin.adminUsers("unlinked")).items.map((row) => row.id)).toEqual([6]);
+    fixture.sqlite.prepare("UPDATE users SET active = 1, email = 'learner5@example.com' WHERE id = 5").run();
+    fixture.sqlite.prepare("UPDATE users SET email = 'learner6@example.com' WHERE id = 6").run();
+  });
   it("returns bounded learner history and omits password hash in the basic detail DTO", async () => {
     await learning.logActivity(1, "lesson", "what-is-python");
     const detail = await admin.adminUserDetail(1);
