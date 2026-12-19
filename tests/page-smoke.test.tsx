@@ -809,6 +809,13 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
         ["python-in-depth-v1", "open", "/courses/python-in-depth"],
       ]);
     });
+
+    it("links both placement exams, one for each course something builds on (WP-12)", async () => {
+      asGuest();
+      const tree = await render();
+      expect(tree.elements.some((props) => props.href === "/quizzes/python-foundations/placement-exam")).toBe(true);
+      expect(tree.elements.some((props) => props["data-testid"] === "link-courses-placement-2" && props.href === "/quizzes/practical-python/placement-exam")).toBe(true);
+    });
   });
 
   describe("/courses/[course]", () => {

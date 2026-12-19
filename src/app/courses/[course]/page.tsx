@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
-import { Check, FileText, FlaskConical, GraduationCap } from "lucide-react";
+import { Check, FileText, FlaskConical, GraduationCap, Layers } from "lucide-react";
 import { Crumbs } from "@/components/crumbs";
 import { Minimap, Pointer } from "@/components/run-it";
-import { Badge, ButtonLink } from "@/components/ui";
+import { Badge, ButtonLink, Progress } from "@/components/ui";
 import { COURSES, getCheatSheet } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { formatStudyTime, releasedCourse, summarizeCourse } from "@/lib/course-catalog";
@@ -17,6 +17,7 @@ import {
   courseHref,
   courseSlug,
   finalExamHref,
+  flashcardsDeckHref,
   lessonHref,
   moduleExamHref,
   moduleHref,
@@ -170,6 +171,7 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
                 <p className="text-base font-semibold">
                   Your progress: {summary.completed}/{summary.lessons} lessons, {percent}%
                 </p>
+                <Progress value={percent} label={`Lessons done in ${course.name}`} className="mt-2 max-w-sm" />
               </div>
             ) : null}
           </div>
@@ -244,6 +246,13 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
                         : `${courseModule.lessons.length} lessons of ${eachMinutes} min, ${moduleQuestions} questions`}
                       {complete ? <Check className="size-3.5 ml-1.5 inline text-success-text" aria-label="Module complete" /> : null}
                     </p>
+                    {user ? (
+                      <Progress
+                        value={courseModule.lessons.length ? (done / courseModule.lessons.length) * 100 : 0}
+                        label={`Lessons done in ${courseModule.title}`}
+                        className="max-w-xs"
+                      />
+                    ) : null}
                     <div className="flex flex-wrap gap-2">
                       <ButtonLink href={moduleLabHref(course.id, courseModule.id)} variant="outline" size="sm">
                         <FlaskConical aria-hidden="true" /> Lab<span className="sr-only">: {courseModule.title}</span>
@@ -260,6 +269,9 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
                         data-testid={`button-module-exam-${courseModule.id}`}
                       >
                         <GraduationCap aria-hidden="true" /> Module exam<span className="sr-only">: {courseModule.title}</span>
+                      </ButtonLink>
+                      <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="outline" size="sm">
+                        <Layers aria-hidden="true" /> Flashcards<span className="sr-only">: {courseModule.title}</span>
                       </ButtonLink>
                     </div>
                   </div>
