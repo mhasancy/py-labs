@@ -27,7 +27,7 @@ The runner executes on the learner's device. Its separate origin supplies verifi
 | Certificate lookup | Random verification ID, recorded recipient name, course, issue time, validity | Public minimal fields; no grades, email or account ID. Account erasure removes the issuance. Explain the public name disclosure before using the certificate. |
 | Feedback | Free-text message, optional screenshot, optional account association, minimized diagnostic fields | Thirty-day expiry, input/image bounds and metadata removal. Warning to avoid sensitive information. Linked feedback is erased; removing only the identifier would not make free text safe to retain. |
 | Operations | Safe event types, request UUIDs, timings, fixed-cardinality metrics; provider-level request metadata | Log allowlists exclude learner code, tokens, bodies and arbitrary stacks. Native provider invocation logs require separate redaction/access/retention review; code-only allowlists do not govern every provider field. |
-| Recovery and support | Restricted backups, deletion journal, optional WhatsApp/email support | Separate policies and access controls. Verify contact ownership and restrict identity evidence. Recovery is never allowed to re-expose erased records or revive exposed credentials. |
+| Recovery and support | Restricted backups, deletion journal, email support | Separate policies and access controls. Verify contact ownership and restrict identity evidence. Recovery is never allowed to re-expose erased records or revive exposed credentials. |
 
 ## Risks and mitigations
 

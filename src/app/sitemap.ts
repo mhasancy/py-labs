@@ -41,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}${GUIDE_PATH}`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/teachers`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     { url: `${baseUrl}/about`, lastModified, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/contact`, lastModified, changeFrequency: "yearly", priority: 0.4 },
     { url: `${baseUrl}/privacy`, lastModified, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/terms`, lastModified, changeFrequency: "monthly", priority: 0.6 },
   ];

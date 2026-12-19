@@ -231,7 +231,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Cloudflare Workers AI (when AI hints are on):</strong> When you press Ask AI for a hint, the task, your code and its error are sent to an AI model that Cloudflare runs. Your name, email and account are not sent.</li>
               <li><strong>Google OAuth (Optional):</strong> Only when you choose to connect Google sign-in.</li>
               <li><strong>SMS gateway (optional):</strong> Receives phone numbers solely to transmit password reset OTPs. Phone recovery is paused, so no numbers are sent to it now.</li>
-              <li><strong>WhatsApp support:</strong> Directly handles learner inquiries when initiated.</li>
+              <li><strong>Email support (Google Gmail):</strong> Receives the messages you choose to send to the contact address.</li>
             </LegalList>
           </LegalBox>
           <LegalBox title="Supported learner ages">

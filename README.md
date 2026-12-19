@@ -79,7 +79,7 @@ Local values go in `.env.local` (from `.env.example`). On Workers, non-secret va
 | `ALIAS_HOSTS` | Optional | Comma-separated extra hostnames that redirect to the canonical origin. Every non-canonical route must be listed. |
 | `HOME_WEEKLY_COUNT_MIN` | Optional | Weekly lesson count on Home (WI-9c). Empty (the default) keeps it off and reads nothing; a whole number, such as 500, shows "N lessons completed on PyLabs in the last 7 days" once the count reaches it. The owner chose 500 (2026-12-12), set in `wrangler.jsonc` for staging and production. |
 | `PUBLIC_EMBED_ORIGINS` | Optional | Exact HTTPS parent origins allowed to embed `/playground`, `/reference` and `/cheatsheets`; empty means same origin only. |
-| `PRIVACY_CONTACT_EMAIL` | Optional | Privacy contact shown beside the existing support channel; an empty or invalid value is omitted. |
+| `PRIVACY_CONTACT_EMAIL` | Optional | Privacy contact email shown on Privacy and Terms in place of the site contact address (`src/lib/contact.ts`); an empty or invalid value falls back to that address. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (secret), `GOOGLE_REDIRECT_URI` | Optional | Google sign-in, enabled only when the ID and secret are both set. The redirect defaults to `<origin>/api/auth/google/callback`. |
 | `SMS_GATEWAY_URL`, `SMS_API_KEY` (secret) | Optional | HTTPS JSON SMS gateway; SMS is disabled without it. `SMS_API_URL`/`SMS_API_TOKEN` are accepted aliases. |
 | `DB_LOG_SAMPLE_RATE` | Optional | Fraction of D1 operations logged with timing and row counts (default `0.05`); operations of 250 ms or more are always logged. |
