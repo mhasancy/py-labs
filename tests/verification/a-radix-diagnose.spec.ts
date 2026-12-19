@@ -4,8 +4,8 @@ import { learnerCookies, openRoute } from "./routes";
 // TEMPORARY diagnostic for radix-ui 1.9.1 (removed before review).
 test.skip(({ isMobile }) => isMobile, "desktop only");
 
-async function trace(page: Page) {
-  await page.evaluate(() => {
+function installTrace() {
+  {
     const w = window as unknown as { __f: string[] };
     w.__f = [];
     const t0 = performance.now();
@@ -19,7 +19,12 @@ async function trace(page: Page) {
         w.__f.push(`${Math.round(performance.now() - t0)}ms ${type} target=${d(ev.target)} related=${d((ev as FocusEvent).relatedTarget ?? null)} key=${(ev as KeyboardEvent).key ?? ""} detail=${(ev as MouseEvent).detail ?? ""}`);
       }, true);
     }
-  });
+    document.addEventListener("DOMContentLoaded", () => w.__f.push(`${Math.round(performance.now() - t0)}ms DOMContentLoaded`));
+    window.addEventListener("load", () => w.__f.push(`${Math.round(performance.now() - t0)}ms load`));
+  }
+}
+async function trace(page: Page) {
+  await page.evaluate(installTrace);
 }
 
 async function dump(page: Page, label: string) {
@@ -32,6 +37,18 @@ async function dump(page: Page, label: string) {
   });
   console.log(`\n===== ${label} =====\nactive: ${out.active}\nmenu: ${out.menu}\nitems: ${out.items.join(" | ")}\n${out.log.join("\n")}\n`);
 }
+
+test("diag E: Explore on a cold server, exactly as the keyboard pass", async ({ page, baseURL }) => {
+  await page.addInitScript(installTrace);
+  await openRoute(page, baseURL!, "/", "dark");
+  const trigger = page.getByTestId("button-more-menu");
+  await trigger.focus();
+  const state = await trigger.getAttribute("data-state");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(3000);
+  console.log(`E trigger data-state at Enter: ${state}`);
+  await dump(page, "E explore cold");
+});
 
 for (const [name, id, signedIn] of [["profile", "link-account", true], ["explore", "button-more-menu", false]] as const) {
   test(`diag D: ${name}, Enter before the menu code arrives`, async ({ page, baseURL, browser }, testInfo) => {
