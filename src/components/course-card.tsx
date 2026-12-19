@@ -1,7 +1,7 @@
 import { ViewTransition } from "react";
 import Link from "@/components/link";
 import { Minimap, Pointer } from "@/components/run-it";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, Progress } from "@/components/ui";
 import { formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
 import { moduleHref } from "@/lib/course-url";
 import type { ProgressSnapshot } from "@/lib/scoring";
@@ -62,9 +62,12 @@ export function CourseCard({
           {open ? null : " Opens to everyone when it is released."}
         </p>
         {open && signedIn ? (
-          <p className="text-base font-semibold">
-            Your progress: {completed} of {lessons} lessons
-          </p>
+          <div className="w-full max-w-md space-y-2">
+            <p className="text-base font-semibold">
+              Your progress: {completed} of {lessons} lessons
+            </p>
+            <Progress value={lessons ? (completed / lessons) * 100 : 0} label={`Lessons done in ${course.name}`} />
+          </div>
         ) : null}
         {open ? (
           <ButtonLink href={href} size="lg" variant="inverse" data-testid={`button-open-course-${course.id}`}>

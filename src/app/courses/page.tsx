@@ -88,6 +88,26 @@ export default async function CoursesPage() {
                 </>
               ),
             },
+            ...(catalog[1]
+              ? [
+                  {
+                    term: "You know the basics well",
+                    body: (
+                      <>
+                        Take the {catalog[1].course.name}{" "}
+                        <Link
+                          href={placementHref(catalog[1].course.id)}
+                          className="font-semibold text-foreground underline underline-offset-4"
+                          data-testid="link-courses-placement-2"
+                        >
+                          placement exam
+                        </Link>{" "}
+                        to see whether {catalog[2]?.course.name ?? "the next course"} is the right place to start.
+                      </>
+                    ),
+                  },
+                ]
+              : []),
             {
               term: "You want the certificate",
               body: <>Each course has its own. Score {passPercent}% or more on that course&apos;s final exam and it is issued in your name.</>,
