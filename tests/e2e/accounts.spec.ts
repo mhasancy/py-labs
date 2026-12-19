@@ -244,12 +244,14 @@ test("sign-in honours the page it was sent from", async ({ page }) => {
 
   // The proxy adds ?next= when it bounces a guest, and the form has to send it
   // back or every protected link lands on the dashboard instead.
-  await page.goto("/notes");
-  await expect(page).toHaveURL(/\/signin\?next=%2Fnotes/);
+  // /notes now shows guests a preview, so this uses /account, which the proxy
+  // still guards.
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/signin\?next=%2Faccount/);
   await page.getByTestId("input-identity").fill(username);
   await page.getByTestId("input-password").fill(GOOD_PASSWORD);
   await page.getByTestId("button-submit-auth").click();
-  await expect(page).toHaveURL(/\/notes$/);
+  await expect(page).toHaveURL(/\/account$/);
 });
 
 phoneTest("a recovery number can be saved, masked and removed again", async ({
