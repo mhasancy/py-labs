@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BookOpen, FlaskConical, Play } from "lucide-react";
+import { BookOpen, FlaskConical, GraduationCap, Layers, Play } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { PageHero, SectionHead } from "@/components/run-it";
 import { PythonCode } from "@/components/python-code";
 import { getCheatSheet, getModule } from "@/content";
 import { Crumbs } from "@/components/crumbs";
-import { cheatSheetHref, CHEATSHEETS_PATH, moduleHref, moduleLabHref } from "@/lib/course-url";
+import { cheatSheetHref, CHEATSHEETS_PATH, flashcardsDeckHref, moduleExamHref, moduleHref, moduleLabHref } from "@/lib/course-url";
 import { CopyCodeButton } from "@/components/copy-code-button";
 import { PrintPageButton } from "@/components/print-page-button";
 import { cheatSheetSnippetId } from "@/lib/cheatsheet-snippet";
@@ -53,6 +53,12 @@ export default async function CheatSheetPage({ params }: { params: Params }) {
               </ButtonLink>
               <ButtonLink href={moduleHref(course.id, courseModule.id)} variant="outline" size="sm">
                 <BookOpen aria-hidden="true" /> Open module: {courseModule.title}
+              </ButtonLink>
+              <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="outline" size="sm" data-testid="link-sheet-flashcards">
+                <Layers aria-hidden="true" /> Flashcards
+              </ButtonLink>
+              <ButtonLink href={moduleExamHref(course.id, courseModule.id)} variant="outline" size="sm" data-testid="link-sheet-exam">
+                <GraduationCap aria-hidden="true" /> Module exam
               </ButtonLink>
               <PrintPageButton testId="button-print-sheet" />
             </div>
