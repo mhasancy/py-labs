@@ -117,7 +117,132 @@
       "items.sort() changes the list and returns None"
     ],
     "time_estimate_minutes": 11,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch each item slide into place",
+        "intro": "Press Step to run one line at a time. Watch key move left until it sits in order.",
+        "code": "items = [7, 3, 5]\nfor i in range(1, len(items)):\n    key = items[i]\n    j = i - 1\n    while j >= 0 and items[j] > key:\n        items[j + 1] = items[j]\n        j = j - 1\n    items[j + 1] = key\nprint(items)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "Three numbers, out of order.",
+            "vars": {
+              "items": "[7, 3, 5]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Start at index 1. Everything to the left of i is already sorted: just [7].",
+            "vars": {
+              "items": "[7, 3, 5]",
+              "i": "1"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Pick up the item at i. key is 3.",
+            "vars": {
+              "items": "[7, 3, 5]",
+              "i": "1",
+              "key": "3"
+            }
+          },
+          {
+            "line": 4,
+            "note": "j points at the item just left of key.",
+            "vars": {
+              "items": "[7, 3, 5]",
+              "key": "3",
+              "j": "0"
+            }
+          },
+          {
+            "line": 6,
+            "note": "7 is bigger than 3, so copy 7 one place to the right.",
+            "vars": {
+              "items": "[7, 7, 5]",
+              "key": "3",
+              "j": "0"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Step j left. It falls off the start, so the while loop stops.",
+            "vars": {
+              "items": "[7, 7, 5]",
+              "key": "3",
+              "j": "-1"
+            }
+          },
+          {
+            "line": 8,
+            "note": "Drop key into the gap at j + 1, index 0.",
+            "vars": {
+              "items": "[3, 7, 5]",
+              "key": "3",
+              "j": "-1"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Next pass, i is 2. Pick up 5.",
+            "vars": {
+              "items": "[3, 7, 5]",
+              "i": "2",
+              "key": "5"
+            }
+          },
+          {
+            "line": 4,
+            "note": "j starts just left of it, at index 1.",
+            "vars": {
+              "items": "[3, 7, 5]",
+              "key": "5",
+              "j": "1"
+            }
+          },
+          {
+            "line": 6,
+            "note": "7 is bigger than 5, so 7 moves right.",
+            "vars": {
+              "items": "[3, 7, 7]",
+              "key": "5",
+              "j": "1"
+            }
+          },
+          {
+            "line": 7,
+            "note": "j moves to 0. items[0] is 3, which is not bigger than 5, so the while loop stops.",
+            "vars": {
+              "items": "[3, 7, 7]",
+              "key": "5",
+              "j": "0"
+            }
+          },
+          {
+            "line": 8,
+            "note": "5 goes into the gap at index 1.",
+            "vars": {
+              "items": "[3, 5, 7]",
+              "key": "5",
+              "j": "0"
+            }
+          },
+          {
+            "line": 9,
+            "note": "Every item has been placed, so the list is sorted.",
+            "output": "[3, 5, 7]",
+            "vars": {
+              "items": "[3, 5, 7]"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

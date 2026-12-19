@@ -118,7 +118,95 @@
       "index or dictionary lookup: flat"
     ],
     "time_estimate_minutes": 12,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Count the steps of a loop in a loop",
+        "intro": "Press Step to run one line at a time. Watch steps grow faster than the list.",
+        "code": "items = [4, 8]\nsteps = 0\nfor a in items:\n    for b in items:\n        steps = steps + 1\nprint(len(items), \"items,\", steps, \"steps\")",
+        "steps": [
+          {
+            "line": 1,
+            "note": "A list of n = 2 items.",
+            "vars": {
+              "items": "[4, 8]"
+            }
+          },
+          {
+            "line": 2,
+            "note": "We count how many times the inner line runs.",
+            "vars": {
+              "items": "[4, 8]",
+              "steps": "0"
+            }
+          },
+          {
+            "line": 3,
+            "note": "The outer loop takes the first item.",
+            "vars": {
+              "steps": "0",
+              "a": "4"
+            }
+          },
+          {
+            "line": 5,
+            "note": "The inner loop pairs it with the first item: one step.",
+            "vars": {
+              "steps": "1",
+              "a": "4",
+              "b": "4"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Then with the second item: two steps.",
+            "vars": {
+              "steps": "2",
+              "a": "4",
+              "b": "8"
+            }
+          },
+          {
+            "line": 3,
+            "note": "The outer loop moves on to the second item.",
+            "vars": {
+              "steps": "2",
+              "a": "8",
+              "b": "8"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Paired with the first item: three steps.",
+            "vars": {
+              "steps": "3",
+              "a": "8",
+              "b": "4"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Paired with the second item: four steps.",
+            "vars": {
+              "steps": "4",
+              "a": "8",
+              "b": "8"
+            }
+          },
+          {
+            "line": 6,
+            "note": "2 items took 4 steps, which is n times n. With 10 items it would be 100, and with 1000 items a million: O(n squared).",
+            "output": "2 items, 4 steps",
+            "vars": {
+              "steps": "4"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

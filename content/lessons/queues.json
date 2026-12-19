@@ -116,7 +116,68 @@
       "first in, first out"
     ],
     "time_estimate_minutes": 9,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a queue serve in order",
+        "intro": "Press Step to run one line at a time. People join at the right and leave from the left.",
+        "code": "from collections import deque\nline = deque()\nline.append(\"Ana\")\nline.append(\"Ben\")\nline.append(\"Cal\")\nfirst = line.popleft()\nprint(first, list(line))",
+        "steps": [
+          {
+            "line": 1,
+            "note": "deque is a list built for adding and removing at both ends quickly."
+          },
+          {
+            "line": 2,
+            "note": "An empty queue.",
+            "vars": {
+              "line": "deque([])"
+            }
+          },
+          {
+            "line": 3,
+            "note": "Enqueue: Ana joins at the back.",
+            "vars": {
+              "line": "deque(['Ana'])"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Ben joins behind Ana.",
+            "vars": {
+              "line": "deque(['Ana', 'Ben'])"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Cal joins at the back.",
+            "vars": {
+              "line": "deque(['Ana', 'Ben', 'Cal'])"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Dequeue: popleft() takes the first person who joined. First in, first out.",
+            "vars": {
+              "line": "deque(['Ben', 'Cal'])",
+              "first": "'Ana'"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Ana is served, and Ben is next.",
+            "output": "Ana ['Ben', 'Cal']",
+            "vars": {
+              "line": "deque(['Ben', 'Cal'])",
+              "first": "'Ana'"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
