@@ -12,6 +12,7 @@ import { STATS, getLesson, getModule } from "@/content";
 import { ACHIEVEMENT_BY_CODE } from "@/lib/achievements";
 import { adminLearnerProfile } from "@/db/queries/admin";
 import { activityHeatmap } from "@/db/queries/analytics";
+import { heatmapWindowStart } from "@/lib/heatmap-window";
 import { requireAdmin } from "@/lib/session";
 import { formatBytes } from "@/lib/storage";
 import { ClientDate } from "@/components/client-date";
@@ -82,12 +83,7 @@ export default async function AdminLearnerPage({
 
   const HEATMAP_ROWS = 5;
   const HEATMAP_DAYS = 120;
-  const created = new Date(user.createdAt);
-  const startMs = Date.UTC(
-    created.getUTCFullYear(),
-    created.getUTCMonth(),
-    created.getUTCDate(),
-  );
+  const startMs = heatmapWindowStart(user.createdAt, HEATMAP_DAYS);
   const heatmap = await activityHeatmap(user.id, HEATMAP_DAYS, startMs);
   const heatmapColumns = Math.ceil(heatmap.length / HEATMAP_ROWS);
 
@@ -192,7 +188,7 @@ export default async function AdminLearnerPage({
           as="h2"
           id="admin-heatmap-title"
           title="Learning activity"
-          lede="Completed lessons, saved coding practice, and finished quizzes over this learner's first 120 days."
+          lede="Completed lessons, saved coding practice, and finished quizzes: this learner's first 120 days, or their latest 120 once the account is older."
         />
         <div
           className="mt-4 grid w-full gap-1"

@@ -30,7 +30,7 @@ describe("explainError (WI-11)", () => {
 
   it("gives the EOFError help with the input tip from the copy bank", () => {
     const help = explainError(traceback("EOFError: EOF when reading a line"));
-    expect(`${help?.title}. ${help?.tip}`).toBe("This program asks for input. Type a line in the box above the code, then press Run.");
+    expect(`${help?.title}. ${help?.tip}`).toBe("This program asks for input. Type one answer per line in the Input for input() box, then press Run again.");
   });
 
   it("puts Python's suggested name in the NameError tip", () => {

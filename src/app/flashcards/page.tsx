@@ -8,7 +8,7 @@ import { flashcardQuestions } from "@/lib/flashcard-cards";
 
 /** The Python words deck's id; `?deck=words` opens it. */
 const WORDS_DECK_ID = "words";
-import { moduleHref } from "@/lib/course-url";
+import { flashcardsDeckHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
 import { publicQuestion } from "@/lib/assessment-contract";
 
@@ -45,7 +45,7 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
   return (
     <>
     <div className="bench-fit">
-      <FlashcardDeck decks={allDecks}signedIn={Boolean(user)} initialDeckId={typeof deck === "string" ? deck : undefined} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
+      <FlashcardDeck key={typeof deck === "string" ? deck : "all"} decks={allDecks} signedIn={Boolean(user)} initialDeckId={typeof deck === "string" ? deck : undefined} heading={<h1 id="flashcards-title" className="text-page">Flashcards</h1>}>
         <ul className="flex flex-wrap gap-x-column gap-y-2 text-sm max-md:hidden" aria-label="Keyboard shortcuts" data-testid="flashcards-keys">
           {KEYS.map((item) => (
             <li key={item.does} className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export default async function FlashcardsPage({ searchParams }: { searchParams?: 
           <ul className="list-disc space-y-1 pl-block text-base text-muted-foreground" data-testid={`flashcards-decks-${course.id}`}>
             {MODULES.filter((courseModule) => courseModule.course === course.id).map((courseModule) => (
               <li key={courseModule.id}>
-                <Link href={moduleHref(course.id, courseModule.id)} className="text-link">
+                <Link href={flashcardsDeckHref(courseModule.id)} className="text-link">
                   {courseModule.title}
                 </Link>
                 : {counts.get(courseModule.id) ?? 0} cards. {courseModule.blurb}

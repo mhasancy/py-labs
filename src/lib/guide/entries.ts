@@ -316,7 +316,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-practice",
       title: "What does this error mean?",
       who: "anyone",
-      what: "When your code shows an error, a button explains the error in plain words and how to fix it.",
+      what: "When your code shows an error in the Playground, a lesson or a Lab, a button explains the error in plain words and how to fix it.",
       steps: ["Run your code.", "If an error appears, press What does this mean?", "Read the explanation and fix your code."],
       links: [{ href: "/playground", label: "Playground" }],
       routes: [],
@@ -359,7 +359,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-quizzes",
       title: "Lesson quizzes",
       who: "anyone",
-      what: "A short quiz after every lesson, with explanations as you go. Signed in, your quiz is marked, saved and earns XP. Without an ID you can practise it: it is marked, but nothing is saved and no XP is earned.",
+      what: "A short quiz after every lesson, with explanations when you finish. Signed in, your quiz is marked, saved and earns XP. Without an ID you can practise it: it is marked, but nothing is saved and no XP is earned.",
       steps: [
         "Open Quizzes, then pick a course, a module and a lesson, or press Quiz on a lesson.",
         "Answer the questions. There is no countdown; submit within one hour of starting.",
@@ -411,7 +411,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-code",
       title: "The playground",
       who: "anyone",
-      what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. Turtle drawings show up as pictures. You can use import numpy and import matplotlib too; the first run that uses one takes a moment longer while it loads. A chart you show with plt.show() appears under the output, here and in lessons and Labs, up to 4 charts a run, in the colours of the theme you are using. Charts are not saved. Other add-on libraries are not available.",
+      what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. If your browser cannot pause a program for input, a box for input lines opens instead: type one answer per line and press Run again. Turtle drawings show up as pictures. You can use import numpy and import matplotlib too; the first run that uses one takes a moment longer while it loads. A chart you show with plt.show() appears under the output, here and in lessons and Labs, up to 4 charts a run, in the colours of the theme you are using. Charts are not saved. Other add-on libraries are not available.",
       steps: [
         "Open Playground, type your code and press Run. Press Stop to end it.",
         "Use the A buttons to change the code size, and drag the line between the panes to resize them.",
@@ -686,7 +686,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "From the playground, press the share button and choose the class.",
         "From Notes, press Share this note with a class. The class always sees your latest version.",
         "You or the teacher can remove a shared item.",
-        "Teachers: press Comment under a file a learner shared, write up to ${limits.shareCommentMax} characters and press Save comment. Only that learner sees it, under Your teacher wrote. Save it empty to delete it.",
+        `Teachers: press Comment under a file a learner shared, write up to ${limits.shareCommentMax} characters and press Save comment. Only that learner sees it, under Your teacher wrote. Save it empty to delete it.`,
       ],
       links: [
         { href: "/files", label: "Files" },
@@ -877,7 +877,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       title: "Stored files and safety reports",
       who: "admin",
       what: "See stored files and storage use, handle reports about unsafe files and links, and decide which programs appear in the Made by learners gallery.",
-      steps: ["Open Stored files to see files and space used.", "Open File safety reports to review reports.", "For a locked file, press Lift quarantine to allow downloads again, or Delete completely.", "Under Gallery requests, press Open code to read a learner's program, then Approve or Reject. Press Remove to take a shown program out of the gallery."],
+      steps: ["Open Stored files to see files and space used.", "Open File safety reports to review reports. If a report is a false alarm, press Mark reviewed; the file stays as it is.", "For a locked file, press Lift quarantine to allow downloads again, or Delete completely.", "Under Gallery requests, press Open code to read a learner's program, then Approve or Reject. Press Remove to take a shown program out of the gallery."],
       links: [
         { href: "/admin/files", label: "Stored files" },
         { href: "/admin/reports", label: "File safety reports" },
@@ -890,7 +890,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       title: "Send a message",
       who: "admin",
       what: "Send learners a one-time message that shows when they next open PyLabs.",
-      steps: ["Open Notifications.", "Choose every learner, or one learner by username.", "Write the message and press Send message."],
+      steps: ["Open Notifications.", "One learner is chosen first: type their username, or press All learners to write to everyone.", "Write the message and press Send message.", "Writing to everyone? Press Send to everyone in the box that asks you to confirm."],
       links: [{ href: "/admin/notifications", label: "Notifications" }],
       routes: ["/admin/notifications"],
     },

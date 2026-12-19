@@ -72,7 +72,7 @@ describe("error help under a failed Run (WI-11)", () => {
     fireEvent.click(screen.getByTestId("button-run"));
     const help = await screen.findByTestId("error-help");
     expect(help.textContent).toContain("This program asks for input");
-    expect(help.textContent).toContain("Type a line in the box above the code, then press Run.");
+    expect(help.textContent).toContain("Type one answer per line in the Input for input() box, then press Run again.");
   });
 
   it("shows the help in the Lab when the learner's code raises an error", async () => {

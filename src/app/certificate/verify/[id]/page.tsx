@@ -9,6 +9,7 @@ import { CopyCertificateLinkButton } from "@/components/copy-certificate-link-bu
 import { certificateVerifyHref } from "@/lib/course-url";
 import { canonicalUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { certificateDate } from "@/lib/date";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -50,7 +51,7 @@ export default async function VerifyPage({ params }: Params) {
     <PageHero
       id="verify-title"
       ledeSize="lede"
-      crumbs={<Crumbs items={[{ label: "Certificates", href: "/certificates" }, { label: "Verify" }]} />}
+      crumbs={<Crumbs items={[{ label: "Verify a certificate", href: "/certificate/verify" }, { label: "Result" }]} />}
       eyebrow={
         <span className={cn("flex items-center gap-2 text-base font-semibold", result.valid ? "text-success-text" : "text-danger-text")}>
           <Icon aria-hidden="true" className="size-5" /> {status}
@@ -81,7 +82,7 @@ export default async function VerifyPage({ params }: Params) {
               facts={[
                 { label: "Recipient", value: result.recipientName },
                 { label: "Course", value: result.courseName },
-                { label: "Issued", value: new Date(result.issuedAt).toISOString().slice(0, 10) },
+                { label: "Issued", value: certificateDate(result.issuedAt) },
               ]}
             />
             {result.revoked ? <p className="pt-3 text-base text-danger-text">This certificate has been revoked.</p> : null}

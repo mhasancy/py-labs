@@ -93,15 +93,18 @@ export default async function CheatSheetPage({ params }: { params: Params }) {
                       ) : null}
                       <div data-sheet-actions className="flex flex-wrap gap-1">
                         <CopyCodeButton code={row.code} targetId={codeId} label={`row ${n}`} />
-                        <ButtonLink
-                          href={`/playground?snippet=${encodeURIComponent(cheatSheetSnippetId(courseModule.id, n))}`}
-                          variant="ghost"
-                          size="sm"
-                          aria-label={`Open in Playground, row ${n}`}
-                          data-testid="link-row-playground"
-                        >
-                          <Play aria-hidden="true" /> Open in Playground
-                        </ButtonLink>
+                        {/* A fragment is not a whole program, so it would only fail in the Playground. */}
+                        {row.fragment ? null : (
+                          <ButtonLink
+                            href={`/playground?snippet=${encodeURIComponent(cheatSheetSnippetId(courseModule.id, n))}`}
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Open in Playground, row ${n}`}
+                            data-testid="link-row-playground"
+                          >
+                            <Play aria-hidden="true" /> Open in Playground
+                          </ButtonLink>
+                        )}
                       </div>
                     </div>
                   </div>

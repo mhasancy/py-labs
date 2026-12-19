@@ -12,7 +12,7 @@ import { Award, Check, NotebookPen, Snowflake, Trophy, Users } from "lucide-reac
 import Link from "@/components/link";
 import { ButtonLink, Progress } from "@/components/ui";
 import { Minimap, Pointer, StatStrip } from "@/components/run-it";
-import { COURSES, STATS, courseModules, getLesson, getModule, moduleForLesson } from "@/content";
+import { COURSES, STATS, courseModules, getLesson, getModule, isExerciseProgressId, moduleForLesson } from "@/content";
 import { currentCourse, finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
 import { CERTIFICATES_PATH, COURSES_PATH, LABS_PATH, QUIZZES_PATH, certificateHref, finalExamHref, moduleHref } from "@/lib/course-url";
@@ -140,8 +140,10 @@ export default async function DashboardPage() {
   const completedLessons = Object.values(progress.lessons).filter(
     (lesson) => lesson.completed,
   ).length;
-  const passedExercises = Object.values(progress.exercises).filter(
-    (exercise) => exercise.passed,
+  // Module Lab exercises only (lesson exercises and practice Labs), the set
+  // STATS.exercises counts; Lab task rows share the table but are not in it.
+  const passedExercises = Object.entries(progress.exercises).filter(
+    ([id, exercise]) => exercise.passed && isExerciseProgressId(id),
   ).length;
   const quizTotals = Object.values(progress.quizzes).reduce(
     (all, quiz) => ({

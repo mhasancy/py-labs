@@ -3,6 +3,7 @@
  * and `/quizzes/{course}/{module}`: finals, lesson quizzes grouped by course
  * and module, and module exams. Optional filter by question kind.
  */
+import { passesMark } from "@/lib/pass-mark";
 import { GuideLink } from "@/components/guide-link";
 import Link from "@/components/link";
 import { Crumbs } from "@/components/crumbs";
@@ -195,7 +196,7 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
                                 : `${lesson.quizCount} questions, ${kinds} ${kinds === 1 ? "kind" : "kinds"}`}
                             </span>
                             {best ? (
-                              <Badge className="tabular-nums" tone="good">
+                              <Badge className="tabular-nums" tone={passesMark(best) ? "good" : "neutral"}>
                                 Best {best.best}/{best.total}
                               </Badge>
                             ) : null}

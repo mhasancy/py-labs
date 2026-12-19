@@ -17,7 +17,7 @@ import { Button, ButtonLink, Progress } from "@/components/ui";
 import { Minimap, PageHero, Pointer } from "@/components/run-it";
 import { certificateModules } from "@/content";
 import { progressSnapshot } from "@/db/queries/analytics";
-import { formatDateTime } from "@/lib/date";
+import { certificateDate } from "@/lib/date";
 import { linkedInAddCertificationUrl } from "@/lib/linkedin";
 import { canonicalUrl } from "@/lib/seo";
 import { currentUser, signInPath } from "@/lib/session";
@@ -31,7 +31,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: `${course.name} certificate`, description: `Your PyLabs certificate for ${course.name}.` };
 }
 
-const formatDate = (stamp: number) => formatDateTime(stamp);
 
 /**
  * One course's certificate: the checks until they pass, then the printable
@@ -210,7 +209,7 @@ export default async function CertificatePage({ params }: Params) {
             <dl className="grid flex-1 gap-x-10 gap-y-4 text-base sm:grid-cols-[auto_auto_minmax(0,1fr)]">
               <div>
                 <dt className="text-sm text-muted-foreground">Issue date</dt>
-                <dd className="font-semibold">{formatDate(completionAt)}</dd>
+                <dd className="font-semibold">{certificateDate(completionAt)}</dd>
               </div>
               <div>
                 <dt className="text-sm text-muted-foreground">Assessment standard</dt>

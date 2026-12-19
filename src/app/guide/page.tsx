@@ -38,6 +38,25 @@ const faqJsonLd = {
   })),
 };
 
+/** Dated changes, shown under the guide's title so the page heading comes first. */
+const whatsNew = (
+  <section aria-labelledby="whats-new" className="space-y-3" data-testid="whats-new">
+    <h2 id="whats-new" className="text-title">
+      What&apos;s new
+    </h2>
+    <ul className="border-b border-border-subtle">
+      {WHATS_NEW.map((item, index) => (
+        <li key={`${item.date}-${item.entryId}-${index}`} className="border-t border-border-subtle">
+          <Link href={`/guide#f-${item.entryId}`} className="row-link flex flex-wrap items-baseline gap-x-4 py-3 hover:bg-muted">
+            <span className="text-sm tabular-nums text-muted-foreground">{item.date}</span>
+            <span className="min-w-0 flex-1 text-base">{item.text}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
 export default async function GuidePage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
@@ -47,22 +66,7 @@ export default async function GuidePage() {
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <section aria-labelledby="whats-new" className="mb-section space-y-3" data-testid="whats-new">
-        <h2 id="whats-new" className="text-title">
-          What&apos;s new
-        </h2>
-        <ul className="border-b border-border-subtle">
-          {WHATS_NEW.map((item) => (
-            <li key={`${item.date}-${item.entryId}`} className="border-t border-border-subtle">
-              <Link href={`/guide#f-${item.entryId}`} className="row-link flex flex-wrap items-baseline gap-x-4 py-3 hover:bg-muted">
-                <span className="text-sm tabular-nums text-muted-foreground">{item.date}</span>
-                <span className="min-w-0 flex-1 text-base">{item.text}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <GuideClient facts={docsFacts()} faq={FAQ_ITEMS} limits={guideLimits()} />
+      <GuideClient facts={docsFacts()} faq={FAQ_ITEMS} limits={guideLimits()} whatsNew={whatsNew} />
     </>
   );
 }

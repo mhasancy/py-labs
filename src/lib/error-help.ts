@@ -61,12 +61,12 @@ const HELP: Record<string, Entry> = {
   ModuleNotFoundError: {
     title: "Python cannot find that module",
     text: "The module name is misspelled, or it is not part of the Python that runs in your browser.",
-    tip: "Check the spelling. PyLabs runs Python's built-in modules only.",
+    tip: "Check the spelling. PyLabs runs Python's built-in modules, plus NumPy, Matplotlib and turtle.",
   },
   EOFError: {
     title: "This program asks for input",
-    text: "The code calls input(), but the input box was empty.",
-    tip: "Type a line in the box above the code, then press Run.",
+    text: "The code calls input(), but there was no line left to read.",
+    tip: "Type one answer per line in the Input for input() box, then press Run again.",
   },
   RecursionError: {
     title: "The function called itself too many times",

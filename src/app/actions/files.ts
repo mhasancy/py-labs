@@ -383,6 +383,25 @@ export async function adminRevokePublicLinks(fileId: number): Promise<ActionResu
 }
 
 /** Moderation changes access without exposing unshared contents to administrators. */
+/** Closes a file's open reports as reviewed, leaving the file and its access as they are (B-17). */
+export async function dismissFileReport(fileId: number): Promise<ActionResult> {
+  const { requireAdmin, requireRecentAuthentication } = await import("@/lib/session");
+  const admin = await requireAdmin();
+  await requireRecentAuthentication();
+  if (!await enforceRateLimit("admin", String(admin.id))) {
+    return {ok:false,message:"Too many admin updates. Please try again later."};
+  }
+  if (!Number.isSafeInteger(fileId)) return {ok:false,message:"Invalid file."};
+  const { dismissFileReports } = await import("@/db/queries/files");
+  try {
+    const closed = await dismissFileReports(fileId);
+    const { logActivity } = await import("@/db/queries/learning");
+    await logActivity(admin.id,"file-report-dismissed",`file ${fileId}: ${closed} report${closed === 1 ? "" : "s"}`);
+    revalidatePath("/admin/reports");
+    return {ok:true,message:closed ? "Marked reviewed. The file and its sharing are unchanged." : "These reports were already reviewed."};
+  } catch { return {ok:false,message:"The review could not be saved. Try again later."}; }
+}
+
 export async function setFileQuarantine(fileId: number, quarantined: boolean): Promise<ActionResult> {
   const { requireAdmin, requireRecentAuthentication } = await import("@/lib/session");
   const admin = await requireAdmin();

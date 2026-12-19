@@ -1740,6 +1740,11 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
+  name: dismissFileReport
+  arguments: (fileId); administrator with recent sign-in, marks open reports reviewed
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
   name: setFileQuarantine
   arguments: (fileId,quarantined:boolean)
   transport: Next.js Server Action; no stable REST URL

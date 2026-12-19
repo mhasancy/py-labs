@@ -4,7 +4,7 @@ import { Badge, EmptyState } from "@/components/ui";
 import { PageHero, StatStrip } from "@/components/run-it";
 import { adminDenied } from "@/components/admin/admin-denied";
 import { Crumbs } from "@/components/crumbs";
-import { AdminPublicLinkControl, FileModerationControl } from "@/components/file-report-control";
+import { AdminPublicLinkControl, FileModerationControl, FileReportDismissControl } from "@/components/file-report-control";
 import { UserHandle } from "@/components/user-handle";
 import { fileReportOverview, recentFileReports, listQuarantinedFiles } from "@/db/queries/files";
 import { AdminQuarantinedFiles } from "@/components/admin/admin-quarantined-files";
@@ -91,6 +91,7 @@ export default async function FileReportsPage() {
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
                   {report.publicLinks > 0 ? <AdminPublicLinkControl fileId={report.fileId} /> : null}
+                  {report.resolvedAt ? null : <FileReportDismissControl fileId={report.fileId} />}
                   <FileModerationControl fileId={report.fileId} quarantined={!!report.quarantined} />
                 </div>
               </div>
