@@ -49,9 +49,10 @@
 
   --primary: #2f6a12;
   --primary-text: #2f6a12;
-  /* Lab pass is the brand green, as in the Run it Lab. */
-  --success: #2f6a12;
-  --success-text: #2f6a12;
+  /* Success is an emerald a step bluer than the brand green (gate G1,
+     owner 2026-12-19), so a pass, a chart series and a link stay apart. */
+  --success: #0a6e45;
+  --success-text: #0a6e45;
   --warning: #a34700;
   --warning-text: #9a4300;
   --danger: #b3261e;
@@ -106,8 +107,8 @@
 
   --primary: #c6f19d;
   --primary-text: #c6f19d;
-  --success: #c6f19d;
-  --success-text: #c6f19d;
+  --success: #7ee2b8;
+  --success-text: #7ee2b8;
   --warning: #ff9f5a;
   --warning-text: #ff9f5a;
   --danger: #ffb4a8;

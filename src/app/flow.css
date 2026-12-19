@@ -73,6 +73,14 @@
     translate: 0 1rem;
   }
 }
+/* A page title is already readable when it lands (gate G4, owner 2026-12-19):
+   it starts at 72% and settles in 260ms, so headings never look dimmed. */
+@keyframes arrive-soft {
+  from {
+    opacity: 0.72;
+    translate: 0 0.5rem;
+  }
+}
 @keyframes ride-rule {
   0% {
     inset-inline-start: 0;
@@ -120,10 +128,10 @@
   position: relative;
 }
 .page-head h1 {
-  animation: arrive var(--motion-enter) var(--ease-settle) backwards;
+  animation: arrive-soft var(--motion-base) var(--ease-settle) backwards;
 }
 .page-head h1 ~ * {
-  animation: arrive var(--motion-enter) var(--ease-settle) 70ms backwards;
+  animation: arrive-soft var(--motion-base) var(--ease-settle) 70ms backwards;
 }
 .page-head::before {
   content: "";
@@ -975,15 +983,22 @@ html.lenis-smooth {
       translate var(--motion-enter) var(--ease-settle),
       scale var(--motion-enter) var(--ease-settle);
   }
+  /* The leaving paragraph fades out fast and the arriving one waits that long,
+     so two paragraphs never stand on top of each other mid-scroll (B-20). */
+  html:not([data-motion="off"]) .story-step[data-state="now"] .story-text {
+    transition-delay: var(--motion-press);
+  }
   html:not([data-motion="off"]) .story-step[data-state="past"] .story-text {
     opacity: 0;
     translate: 0 -1.5rem;
     pointer-events: none;
+    transition-duration: var(--motion-press);
   }
   html:not([data-motion="off"]) .story-step[data-state="next"] .story-text {
     opacity: 0;
     translate: 0 1.5rem;
     pointer-events: none;
+    transition-duration: var(--motion-press);
   }
   html:not([data-motion="off"]) .story-step[data-state="past"] .story-show {
     opacity: 0;

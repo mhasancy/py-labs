@@ -1,19 +1,13 @@
 "use client";
 
+import { fileExtensionIcon } from "@/lib/file-kind-meta";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
-  File as FileIcon,
-  FileArchive,
-  FileCode,
-  FileImage,
-  FileSpreadsheet,
-  FileText,
   Plus,
   UploadCloud,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
 import { useRouter } from "next/navigation";
@@ -34,14 +28,6 @@ const ROW_STATE = {
   unsent: { label: "Not sent", className: "text-muted-foreground" },
 } as const;
 
-const KIND_ICON: [RegExp, LucideIcon][] = [
-  [/^(png|jpe?g|gif|webp|bmp|svg|ico|tiff?|heic)$/, FileImage],
-  [/^(py|ipynb|js|ts|html?|css|json|xml|ya?ml|sql|sh|c|cpp|java|md)$/, FileCode],
-  [/^(csv|xlsx?|xlsm|ods|tsv)$/, FileSpreadsheet],
-  [/^(zip|rar|7z|tar|gz|bz2)$/, FileArchive],
-  [/^(txt|pdf|docx?|docm|odt|rtf|pptx?|pptm)$/, FileText],
-];
-
 /** Extension without the dot, shown in capitals on the tile: "PY", "PDF". */
 const extensionLabel = (name: string) => {
   const dot = name.lastIndexOf(".");
@@ -54,7 +40,7 @@ const extensionLabel = (name: string) => {
  */
 function FileTile({ name, size, children, action }: { name: string; size: number; children?: React.ReactNode; action?: React.ReactNode }) {
   const extension = extensionLabel(name);
-  const Icon = KIND_ICON.find(([pattern]) => pattern.test(extension))?.[1] ?? FileIcon;
+  const Icon = fileExtensionIcon(extension);
   return (
     <li className="relative flex w-32 flex-col items-center gap-1 rounded-md border border-border-subtle bg-card p-2 pt-3 text-center" title={name}>
       <Icon className="size-6 text-primary-text" aria-hidden="true" />

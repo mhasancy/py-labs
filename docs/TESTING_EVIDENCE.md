@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 1 design foundations (WP-05, WP-06; gates G1 to G4)
+
+Branch `feat/phase-1-foundations`, stacked on `feat/phase-0-trust-fixes`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| Contrast of the new `success` (script, WCAG formula) | Light `#0a6e45`: 5.86:1 on background, 5.32:1 on muted, 6.31:1 on popover, white on it 6.31:1. Dark `#7ee2b8`: 11.0:1 on background, 11.78:1 on muted, 9.77:1 on card, 10.45:1 on popover |
+| `tests/theme-tokens`, `accessibility-tokens`, `ui-rules` after WP-05 | 3 files, 44 passed |
+| `tests/flow-stops` (new), `ui-rules`, `motion-primitives`, `badge-streak-moments`, `theme-tokens`, `page-smoke`, `xp*` after WP-06 | 12 files, 245 passed |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Passed |
+| Full `pnpm test` | 244 files, 2173 passed |
+| `pnpm test:security` | 36 files, 545 passed |
+
+Not checked: a browser look in either theme (the new emerald, the badge icons, the 260ms title entrance, the toast hold), `pnpm audit:ui`, e2e and visual suites.
+
 ## 2026-12-19 Phase 0 trust and function fixes (WP-01 to WP-04)
 
 Branch `feat/phase-0-trust-fixes`, cloud session, from `main` at `24f22b5`.
