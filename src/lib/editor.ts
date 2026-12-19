@@ -26,7 +26,7 @@ export type CmEditor = {
 };
 
 /** A CodeMirror overlay mode: styles laid over the main mode's, sharing nothing with it. */
-export type CmOverlay = { name?: string; startState?: () => unknown; token: (stream: CmOverlayStream, state: unknown) => string | null };
+export type CmOverlay = { name?: string; token: (stream: CmOverlayStream) => string | null };
 type CmOverlayStream = CmStream & { match: (pattern: string | RegExp, consume?: boolean) => unknown; skipToEnd: () => void; peek: () => string | undefined; next: () => string | undefined };
 
 type CodeMirrorFactory = ((
@@ -109,21 +109,24 @@ const BRACKET_STYLE: Record<string, string> = {
  * mode's own indentation tracking is untouched.
  */
 export function addIndentGuides(editor: CmEditor): void {
-  editor.addOverlay?.({
-    name: "pylabs-indent-guides",
-    startState: () => ({ leading: true }),
-    token(stream, state) {
-      const lead = state as { leading: boolean };
-      if (stream.sol()) lead.leading = true;
-      if (lead.leading) {
-        if (stream.match("    ") || stream.match("\t")) return "indent-guide";
-        if (stream.match(/^ +/)) return null;
-      }
-      lead.leading = false;
-      stream.skipToEnd();
-      return null;
-    },
-  });
+  // CodeMirror 5 refuses an overlay with a startState ("Overlays may not be
+  // stateful"), so the overlay looks back along the line instead of keeping state.
+  // A guide is decoration: if it cannot be added, the editor still works.
+  try {
+    editor.addOverlay?.({
+      name: "pylabs-indent-guides",
+      token(stream) {
+        if (/^[ \t]*$/.test(stream.string.slice(0, stream.pos))) {
+          if (stream.match("    ") || stream.match("\t")) return "indent-guide";
+          if (stream.match(/^ +/)) return null;
+        }
+        stream.skipToEnd();
+        return null;
+      },
+    });
+  } catch {
+    /* No guides; the code and its colours are unaffected. */
+  }
 }
 
 /** The vendored Python mode's state, as far as this wrapper reads it. */
