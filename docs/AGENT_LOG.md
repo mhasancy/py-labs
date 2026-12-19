@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Playground Files panel opens files with no request and browses folders
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `claude/playground-files-nav-1797676741` from `main` 7da13c8, draft pull request.
+- **Goal:** Signed in on staging, the owner found that clicking a file in the Files panel did not load its code, the panel showed "Too many Playground requests", and there was no way to see or change the folder he was in.
+- **Files changed:** `src/components/playground-client.tsx` (a panel file opens from the text the Drive load already brought; editor saves update the panel's copy; a failed open shows its reason; a new save goes to the folder the file sits in), `src/components/playground-files.tsx` (one folder at a time, a path with Up and each folder name, folders open on click, new files and folders go into the open folder), `src/lib/playground-workspace.ts` (`upsertSavedFile`, `folderListing`), `src/lib/guide/entries.ts`, tests `tests/playground-workspace.test.ts`, `tests/playground-files-panel.test.tsx`.
+- **Rationale:** Each click called `loadPlaygroundFile`, which shares the Workers rate-limit binding of 10 Playground requests a minute per account with the folder load and saves; a refused load returned quietly, so the click looked broken. The folder load already carries every file's text, so opening from it costs nothing and cannot hit the limit. The limit itself was left as it is, since it bounds D1 reads and writes on Workers Free.
+- **Risks:** A file left out of the load (over 512 KB, or past 40 files or 1 MB) is not in the panel, as before. The panel's copy of a Drive file is from the visit's load; a change made in another tab shows after Reload.
+- **Rollback:** Revert the pull request's commit; no migration or data change.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Files panel](TESTING_EVIDENCE.md#2026-12-19-files-panel-folders-and-opening).
+
 ## 2026-12-19: Packages updated to their latest stable releases
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `chore/update-deps-2026-12-19` from `main`, draft pull request.

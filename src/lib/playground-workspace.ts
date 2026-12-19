@@ -161,3 +161,39 @@ export function loadedBytes(file: { text?: string; base64?: string }): Uint8Arra
 export function usesFiles(code: string): boolean {
   return /\bopen\s*\(|\bos\.(?:listdir|path|walk|scandir|makedirs|mkdir|remove|rename)\b|\bpathlib\b|\bcsv\.reader\b|\bshutil\b|\bglob\b/.test(code);
 }
+
+/**
+ * After the editor saves a program to Drive: the Files panel's copy matches
+ * it, with no reload (each reload is a request). The entry with that Drive
+ * file keeps its folder and takes the saved name; otherwise the file joins at
+ * `path`, replacing whatever was there.
+ */
+export function upsertSavedFile(workspace: Workspace, file: { path: string; data: Uint8Array; driveId: number; driveVersion: number }): Workspace {
+  const saved = { data: file.data, source: "drive" as const, driveId: file.driveId, driveVersion: file.driveVersion, unsaved: false };
+  const existing = workspace.entries.find((entry) => entry.driveId === file.driveId);
+  if (existing) {
+    const slash = existing.path.lastIndexOf("/");
+    const path = (slash === -1 ? "" : existing.path.slice(0, slash + 1)) + file.path.slice(file.path.lastIndexOf("/") + 1);
+    const entries = workspace.entries
+      .filter((entry) => entry === existing || entry.path !== path)
+      .map((entry) => (entry === existing ? { ...entry, ...saved, path } : entry));
+    return { entries: entries.sort((a, b) => a.path.localeCompare(b.path)), folders: workspace.folders };
+  }
+  if (pathProblem(workspace, file.path, true)) return workspace;
+  const others = workspace.entries.filter((entry) => entry.path !== file.path);
+  if (others.length >= MAX_WORKSPACE_FILES || others.reduce((sum, entry) => sum + entry.data.byteLength, 0) + file.data.byteLength > MAX_WORKSPACE_BYTES) return workspace;
+  return { entries: [...others, { path: file.path, ...saved }].sort((a, b) => a.path.localeCompare(b.path)), folders: workspace.folders };
+}
+
+/** The folders and files directly inside `folder` of the Files panel, folders first, each sorted by name. */
+export function folderListing(workspace: Workspace, folder: string): { folders: string[]; files: WorkspaceEntry[] } {
+  const inside = (path: string) => {
+    const slash = path.lastIndexOf("/");
+    return (slash === -1 ? "" : path.slice(0, slash)) === folder;
+  };
+  const byName = (a: string, b: string) => a.slice(a.lastIndexOf("/") + 1).localeCompare(b.slice(b.lastIndexOf("/") + 1), undefined, { sensitivity: "base" });
+  return {
+    folders: workspaceFolders(workspace).filter(inside).sort(byName),
+    files: workspace.entries.filter((entry) => inside(entry.path)).sort((a, b) => byName(a.path, b.path)),
+  };
+}
