@@ -3,15 +3,16 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { redirect } from "next/navigation";
 import { Minimap, PageHero } from "@/components/run-it";
-import { Badge } from "@/components/ui";
+import { Badge, ButtonLink } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { COURSES } from "@/content";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 import { summarizeCourse } from "@/lib/course-catalog";
 import { finalTargetId } from "@/lib/courses";
-import { CERTIFICATES_PATH, certificateHref } from "@/lib/course-url";
+import { CERTIFICATES_PATH, certificateHref, courseHref } from "@/lib/course-url";
 import { currentUser, signInPath } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
+import { EMPTY_PROGRESS } from "@/lib/scoring";
 import { certificateForUser } from "@/db/queries/certificates";
 
 export const metadata: Metadata = {
@@ -28,7 +29,12 @@ type State = { tone: "good" | "bad" | "primary" | "warn" | "neutral"; label: str
  */
 export default async function CertificatesPage() {
   const user = await currentUser();
-  if (!user) redirect(await signInPath(CERTIFICATES_PATH));
+  if (!user) {
+    const signIn = await signInPath(CERTIFICATES_PATH);
+    // A stale cookie still goes to sign-in with its reason; a guest sees what the certificates are (gate G6).
+    if (new URL(signIn, "http://pylabs.invalid").searchParams.has("reason")) redirect(signIn);
+    return <GuestCertificates signIn={signIn} />;
+  }
   const progress = await progressSnapshot(user.id);
   const passPercent = Math.round(FINAL_PASS_RATIO * 100);
   const rows = await Promise.all(
@@ -109,6 +115,62 @@ export default async function CertificatesPage() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** A guest sees the three free certificates and what each takes, not a silent redirect (gate G6, B-31, B-33). */
+function GuestCertificates({ signIn }: { signIn: string }) {
+  const passPercent = Math.round(FINAL_PASS_RATIO * 100);
+  const courses = COURSES.filter((course) => course.released);
+  return (
+    <div className="space-y-8">
+      <PageHero
+        id="certificates-title"
+        title="One free certificate per course"
+        lede={`Complete every lesson of a course, then score ${passPercent}% or more on its final exam. Each certificate has its own verification code that anyone can check. Sign in with a free ID so PyLabs can keep your progress and issue it in your name.`}
+      >
+        <GuideLink id="certificates" label="How certificates work" />
+      </PageHero>
+      <ul className="grid gap-6 md:grid-cols-3" data-testid="certificate-preview">
+        {courses.map((course, index) => {
+          const summary = summarizeCourse(course, EMPTY_PROGRESS);
+          return (
+            <li key={course.id} data-course-tone={index + 1} className="flex h-full flex-col justify-between gap-block rounded-lg border border-border p-panel">
+              <div>
+                <Badge tone="neutral">{course.badge}</Badge>
+                <h2 className="mt-3 text-title">{course.name}</h2>
+              </div>
+              <div className="space-y-1 text-base">
+                <p className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Lessons to complete</span>
+                  <span className="font-semibold tabular-nums">{summary.lessons}</span>
+                </p>
+                <p className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Final exam pass mark</span>
+                  <span className="font-semibold tabular-nums">{passPercent}%</span>
+                </p>
+                <p className="pt-3">
+                  <Link href={courseHref(course.id)} className="font-semibold underline underline-offset-4" data-testid={`link-certificate-course-${course.id}`}>
+                    Open {course.name}
+                  </Link>
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="flex flex-wrap items-center gap-3">
+        <ButtonLink href={signIn} size="lg">
+          Sign in
+        </ButtonLink>
+        <ButtonLink href={`/signup?next=${encodeURIComponent(CERTIFICATES_PATH)}`} size="lg" variant="outline">
+          Create a free ID
+        </ButtonLink>
+        <ButtonLink href="/certificate/verify" size="lg" variant="ghost" data-testid="link-certificate-verify">
+          Check a certificate
+        </ButtonLink>
+      </div>
     </div>
   );
 }
