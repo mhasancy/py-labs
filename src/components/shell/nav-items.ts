@@ -25,6 +25,8 @@ export type NavIconName =
   | "achievements"
   | "notes"
   | "docs"
+  | "interview"
+  | "teachers"
   | "admin";
 
 export type NavItem = {
@@ -46,16 +48,33 @@ export const PRIMARY_NAV: readonly NavItem[] = [
   { href: "/playground", label: "Playground", icon: "playground", match: ["/playground"], testId: "link-playground" },
 ];
 
-/** The "More" menu. Leaderboard and Classes joined it on 2026-12-12 (owner decision). */
-export const MORE_NAV: readonly NavItem[] = [
+/**
+ * The "Explore" menu, in two groups (gate G5, owner 2026-12-19; it was a flat
+ * "More" list). Leaderboard and Classes joined it on 2026-12-12.
+ */
+export const EXPLORE_PRACTICE_NAV: readonly NavItem[] = [
+  { href: "/flashcards", label: "Flashcards", icon: "flashcards", description: "Short cards for syntax you keep forgetting", match: ["/flashcards"], testId: "link-more-flashcards" },
+  { href: "/review", label: "Review", icon: "review", description: "Spaced review of questions you missed", match: ["/review"], testId: "link-more-review" },
+  { href: "/projects", label: "Projects", icon: "projects", description: "Guided projects to build", match: ["/projects"], testId: "link-more-projects" },
+  { href: "/interview-questions", label: "Interview questions", icon: "interview", description: "Python questions with worked answers", match: ["/interview-questions"], testId: "link-more-interview" },
+];
+
+export const EXPLORE_REFERENCE_NAV: readonly NavItem[] = [
   { href: "/reference", label: "Reference", icon: "reference", description: "Built-in functions and every type's methods", match: ["/reference"], testId: "link-more-reference" },
   { href: "/cheatsheets", label: "Cheat sheets", icon: "cheatsheets", description: "One page of syntax per module", match: ["/cheatsheets"], testId: "link-more-cheatsheets" },
-  { href: "/review", label: "Review", icon: "review", description: "Spaced review of questions you missed", match: ["/review"], testId: "link-more-review" },
-  { href: "/flashcards", label: "Flashcards", icon: "flashcards", description: "Short cards for syntax you keep forgetting", match: ["/flashcards"], testId: "link-more-flashcards" },
   { href: "/leaderboard", label: "Leaderboard", icon: "leaderboard", description: "Season and all-time XP rankings", match: ["/leaderboard"], testId: "link-more-leaderboard" },
   { href: "/classes", label: "Classes", icon: "classes", description: "Join or run a free class", match: ["/classes"], testId: "link-more-classes" },
-  { href: "/projects", label: "Projects", icon: "projects", description: "Guided projects to build", match: ["/projects"], testId: "link-more-projects" },
+  { href: "/teachers", label: "For teachers", icon: "teachers", description: "Free classes, set work, see progress", match: ["/teachers"], testId: "link-more-teachers" },
 ];
+
+/** The two groups of the Explore menu, with their headings, in order. */
+export const EXPLORE_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
+  { title: "Practise", items: EXPLORE_PRACTICE_NAV },
+  { title: "Look up and join", items: EXPLORE_REFERENCE_NAV },
+];
+
+/** Every Explore item in one list (the old "More" list, kept for the drawer and checks). */
+export const MORE_NAV: readonly NavItem[] = [...EXPLORE_PRACTICE_NAV, ...EXPLORE_REFERENCE_NAV];
 
 /** The profile menu, for a signed-in learner (owner decision 2026-11-07). */
 export const PROFILE_NAV: readonly NavItem[] = [

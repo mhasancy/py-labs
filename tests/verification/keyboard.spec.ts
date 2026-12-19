@@ -163,26 +163,27 @@ test.describe("shell", () => {
     expect(order.filter(id => expected.includes(id))).toEqual(expected);
   });
 
-  test("More opens from the keyboard, moves with arrows, closes on Escape and follows a link", async ({ page, baseURL }) => {
+  test("Explore opens from the keyboard, moves with arrows, closes on Escape and follows a link", async ({ page, baseURL }) => {
     await openRoute(page, baseURL!, "/", "dark");
     const trigger = page.getByTestId("button-more-menu");
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menu")).toBeVisible();
-    await expect(page.getByTestId("link-more-reference")).toBeFocused();
+    // Gate G5: Explore opens on its Practise group, so Flashcards comes first.
+    await expect(page.getByTestId("link-more-flashcards")).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByTestId("link-more-cheatsheets")).toBeFocused();
+    await expect(page.getByTestId("link-more-review")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(trigger).toBeFocused();
 
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByTestId("link-more-reference")).toBeFocused();
+    await expect(page.getByTestId("link-more-flashcards")).toBeFocused();
     await page.keyboard.press("ArrowDown");
     // The menu moves focus on a timer; Enter before that would follow the first link.
-    await expect(page.getByTestId("link-more-cheatsheets")).toBeFocused();
+    await expect(page.getByTestId("link-more-review")).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/cheatsheets$/);
+    await expect(page).toHaveURL(/\/review$/);
   });
 
   test("the profile menu reaches every item, Sign out included, and returns focus", async ({ page, baseURL, browser }, testInfo) => {

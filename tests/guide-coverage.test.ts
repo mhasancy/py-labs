@@ -93,13 +93,15 @@ describe("guide coverage", () => {
     }
   });
 
-  it("links the guide from the desktop More menu, after the other items", () => {
+  // Gate G5 (owner 2026-12-19): the flat More menu became Explore, two groups then a strip with the Guide.
+  it("links the guide from the desktop Explore menu, after the grouped items", () => {
     const panels = readFileSync(join(process.cwd(), "src/components/shell/menu-panels.tsx"), "utf8");
     expect(panels).toMatch(/const MORE_GUIDE: NavItem = \{ \.\.\.GUIDE_NAV,/);
     expect(panels).toContain('testId: "link-more-guide"');
     const more = panels.slice(panels.indexOf("export function MoreMenu"), panels.indexOf("export function ProfileMenu"));
-    expect(more.indexOf("MORE_NAV.map")).toBeGreaterThan(-1);
-    expect(more.indexOf("item={MORE_GUIDE}")).toBeGreaterThan(more.indexOf("MORE_NAV.map"));
+    expect(more.indexOf("EXPLORE_GROUPS.map")).toBeGreaterThan(-1);
+    expect(more.indexOf("item={guide}")).toBeGreaterThan(more.indexOf("EXPLORE_GROUPS.map"));
+    expect(more).toContain("{ ...MORE_GUIDE,");
   });
 
   it("writes the guide without em dashes", () => {
