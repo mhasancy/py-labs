@@ -1302,7 +1302,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               />
               {!ready ? (
                 <pre
-                  className="absolute inset-0 m-0 overflow-x-auto bg-code-ground p-4 font-mono text-foreground"
+                  className="absolute inset-0 m-0 overflow-hidden bg-code-ground p-4 font-mono text-foreground"
                   style={{ fontSize: `${editorFontSize}px` }}
                 >
                   {source}
