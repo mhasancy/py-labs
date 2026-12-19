@@ -61,9 +61,52 @@ export function validInputAnswer(value: unknown): value is InputAnswer {
   return record(value) && validId(value.runId) && validId(value.promptId) && boundedString(value.value, MAX_STDIN_BYTES) &&
     !value.value.includes("\n") && !value.value.includes("\r") && !value.value.includes("\0");
 }
+/**
+ * The learner's own files for one Run (the Playground's Files panel). Python
+ * finds them in its working folder, so `open("data/scores.txt")` works as on a
+ * computer. Paths are relative, with `/` between folders; bytes are copied in.
+ */
+export type WorkspaceFile = { path: string; data: Uint8Array };
+export const MAX_WORKSPACE_FILES = 60;
+export const MAX_WORKSPACE_BYTES = 4 * 1024 * 1024;
+export const MAX_WORKSPACE_PATH = 240;
+export const MAX_WORKSPACE_DEPTH = 8;
+/** What a Run may hand back: files the program wrote or changed. */
+export const MAX_RETURNED_FILES = 30;
+export const MAX_RETURNED_BYTES = 2 * 1024 * 1024;
+/** A relative path of plain folder and file names: no `..`, `.`, empty part, backslash or control character. */
+export function validWorkspacePath(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > MAX_WORKSPACE_PATH) return false;
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return false;
+  const parts = value.split("/");
+  return parts.length <= MAX_WORKSPACE_DEPTH && parts.every((part) => part.length > 0 && part.length <= 120 && part !== "." && part !== ".." && part.trim() === part);
+}
+function bytesValue(value: unknown): value is Uint8Array {
+  return ArrayBuffer.isView(value) && Object.prototype.toString.call(value) === "[object Uint8Array]";
+}
+/** At most `maxFiles` distinct paths and `maxBytes` in all; no file may also be a folder of another. */
+export function validWorkspaceFiles(value: unknown, maxFiles = MAX_WORKSPACE_FILES, maxBytes = MAX_WORKSPACE_BYTES): value is WorkspaceFile[] {
+  if (!Array.isArray(value) || value.length > maxFiles) return false;
+  const paths = new Set<string>();
+  let total = 0;
+  for (const item of value) {
+    if (!record(item) || Object.keys(item).length !== 2 || !validWorkspacePath(item.path) || !bytesValue(item.data)) return false;
+    if (paths.has(item.path)) return false;
+    paths.add(item.path);
+    total += item.data.byteLength;
+    if (total > maxBytes) return false;
+  }
+  for (const path of paths) {
+    const parts = path.split("/");
+    for (let depth = 1; depth < parts.length; depth++) if (paths.has(parts.slice(0, depth).join("/"))) return false;
+  }
+  return true;
+}
 export type ExecuteRequest = {
   runId: string;
   code: string;
+  /** Present only for the Playground; a Run without it touches no files and returns none. */
+  files?: WorkspaceFile[];
   stdin?: string;
   interactive?: boolean;
   followUp?: string;
@@ -114,6 +157,12 @@ export type ExecuteResponse = {
   inputUnavailable?: boolean;
   /** Base64 PNG charts from plt.show(), at most MAX_IMAGES. */
   images?: string[];
+  /** Files the program created or changed in its working folder (workspace Runs only). */
+  files?: WorkspaceFile[];
+  /** Paths of workspace files the program deleted. */
+  removed?: string[];
+  /** Changed files left out because they passed MAX_RETURNED_FILES or MAX_RETURNED_BYTES. */
+  filesDropped?: number;
 };
 export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -131,6 +180,7 @@ export function validRequest(value: unknown): value is ExecuteRequest {
   if (value.followUp !== undefined && !boundedString(value.followUp, MAX_CODE_BYTES)) return false;
   if (value.interactive !== undefined && typeof value.interactive !== "boolean") return false;
   if (value.chartColors !== undefined && !validChartColors(value.chartColors)) return false;
+  if (value.files !== undefined && !validWorkspaceFiles(value.files)) return false;
   if (value.answers !== undefined) return false; // Reject legacy replay requests.
   return true;
 }
@@ -141,6 +191,9 @@ export function validResponse(value: unknown): value is ExecuteResponse {
   if (value.needsInput !== undefined) return false; // Input is a non-final protocol event.
   if (value.inputUnavailable !== undefined && typeof value.inputUnavailable !== "boolean") return false;
   if (value.images !== undefined && (!Array.isArray(value.images) || value.images.length === 0 || value.images.length > MAX_IMAGES || !value.images.every(validImage))) return false;
+  if (value.files !== undefined && !validWorkspaceFiles(value.files, MAX_RETURNED_FILES, MAX_RETURNED_BYTES)) return false;
+  if (value.removed !== undefined && (!Array.isArray(value.removed) || value.removed.length > MAX_WORKSPACE_FILES || !value.removed.every(validWorkspacePath))) return false;
+  if (value.filesDropped !== undefined && (!Number.isInteger(value.filesDropped) || Number(value.filesDropped) < 1 || Number(value.filesDropped) > 10000)) return false;
   return true;
 }
 /** Reject insecure, same-origin and credential-bearing runner URLs before loading any content. */

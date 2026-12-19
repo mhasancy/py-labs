@@ -208,6 +208,37 @@ async function main() {
       assert.equal(result.exitCode, 0); assert.equal(result.stdout, "'héllo\\nworld\\n'\n");
       await client.stop();
     });
+    await check("a workspace Run opens, writes and deletes its own files and hands back only the changes", async () => {
+      const client = await createClient();
+      const text = (value) => new TextEncoder().encode(value);
+      client.send({ runId: randomUUID(), timeoutMs: 5000,
+        code: "import os\nwith open('passwords.txt') as f:\n    rows = [line.strip() for line in f]\nprint(rows)\nprint(sorted(os.listdir('data')))\nwith open('data/out.txt', 'w') as f:\n    f.write('saved')\nwith open('passwords.txt', 'a') as f:\n    f.write('new1\\n')\nos.remove('old.txt')\nimport helper\nprint(helper.VALUE, os.getcwd())",
+        files: [{ path: "passwords.txt", data: text("Abc1\nxyz\n") }, { path: "data/scores.csv", data: text("1,2") }, { path: "old.txt", data: text("bye") }, { path: "helper.py", data: text("VALUE = 42\n") }] });
+      const { result } = await client.result();
+      assert.equal(result.stderr, ""); assert.equal(result.exitCode, 0);
+      assert.ok(result.stdout.includes("['Abc1', 'xyz']"));
+      assert.ok(result.stdout.includes("['scores.csv']"));
+      assert.ok(result.stdout.includes("42 /home/pyodide"));
+      assert.deepEqual(result.files.map((file) => file.path), ["data/out.txt", "passwords.txt"]);
+      assert.equal(new TextDecoder().decode(result.files[0].data), "saved");
+      assert.equal(new TextDecoder().decode(result.files[1].data), "Abc1\nxyz\nnew1\n");
+      assert.deepEqual(result.removed, ["old.txt"]);
+      assert.ok(protocol.validResponse(result));
+      await client.stop();
+    });
+    await check("a missing workspace file raises FileNotFoundError and a Run without files returns none", async () => {
+      const client = await createClient();
+      client.send({ runId: randomUUID(), code: "open('missing.txt')", files: [], timeoutMs: 5000 });
+      const { result } = await client.result();
+      assert.equal(result.exitCode, 1); assert.match(result.stderr, /FileNotFoundError/);
+      assert.equal(result.files, undefined);
+      await client.stop();
+      const plain = await createClient();
+      plain.send({ runId: randomUUID(), code: "open('made.txt', 'w').write('x')", timeoutMs: 5000 });
+      const second = await plain.result();
+      assert.equal(second.result.exitCode, 0); assert.equal(second.result.files, undefined);
+      await plain.stop();
+    });
     await check("unsupported JSPI reports input unavailability without replay", async () => {
       const client = await createClient(true);
       client.send({ runId: randomUUID(), code: "print('ONCE', flush=True)\ninput('Name: ')", interactive: true, timeoutMs: 5000 });

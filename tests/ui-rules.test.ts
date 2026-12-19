@@ -297,7 +297,7 @@ describe("code", () => {
     const raw = high === r ? ((g - b) / span) % 6 : high === g ? (b - r) / span + 2 : (r - g) / span + 4;
     return (raw * 60 + 360) % 360;
   };
-  const ROLES = ["fg", "keyword", "string", "number", "comment", "operator", "def", "builtin", "meta"];
+  const ROLES = ["fg", "keyword", "string", "number", "comment", "operator", "def", "builtin", "meta", "round", "square", "curly"];
   for (const selector of [":root", ".dark"] as const) {
     const block = css.slice(css.indexOf(`${selector} {`)).split("\n}")[0];
     const token = (name: string): string => {
