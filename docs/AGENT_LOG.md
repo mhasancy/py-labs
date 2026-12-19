@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Health readiness log names the failed check
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `fix/health-readiness-step` from `main`.
+- **Goal:** The owner pasted Worker logs with one `/api/health?ready=1` answering 503 after `database.query_failed`. Find the failing query, fix it if it is ours, and say whether learners are affected.
+- **Files changed:** `src/app/api/health/route.ts` (tracks the check in progress and logs it as `component`: `secrets`, `password_config`, `schema`, `r2_binding` or `metrics`, instead of always `database`), `tests/health-route.test.ts` (each failure kind logs its step).
+- **Rationale:** Every readiness query, the metrics queries and the season-close query run without error on the staging and production D1 now, both have migrations up to 0050, and the hourly maintenance completed at 06:00 UTC on both, so the 503 was a single transient query failure, not a missing table or column. The log could not say which check broke because the catch always logged `database`. Like `maintenance.failed`, it now names the step and still never logs SQL, values or error text.
+- **Risks:** Dashboards or alerts that match `health.readiness_failed` with `component: "database"` must match the new step names.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 health readiness step](TESTING_EVIDENCE.md#2026-12-19-health-readiness-step).
+
 ## 2026-12-19: Phase 7 admin console fixes (design elevation WP-29, WP-30)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-7-admin` stacked on `feat/phase-6-progress`, draft pull request.

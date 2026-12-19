@@ -20,11 +20,16 @@ const handleGET = async function GET(request: Request): Promise<Response> {
   if (!await matchesSecret(request.headers.get("authorization")?.replace(/^Bearer /, "") ?? null, process.env.HEALTH_CHECK_TOKEN)) {
     return Response.json({ status: "error" }, { status: 401, headers });
   }
+  // The check in progress when one fails, so a failed readiness log says which
+  // part broke (a secret, the schema, R2 or the live metrics), never SQL or values.
+  let step = "secrets";
   try {
     for (const name of ["RECOVERY_PEPPER", "RATE_LIMIT_SECRET", "CRON_SECRET", "HEALTH_CHECK_TOKEN"]) {
       if ((process.env[name]?.length ?? 0) < 32) throw new Error("Required secret missing");
     }
+    step = "password_config";
     passwordIterations();
+    step = "schema";
     const result = await rawGet<{ ok: number }>("SELECT 1 AS ok FROM certificate_issuance LIMIT 1");
     // Empty tables are healthy; querying the final schema verifies migrations.
     void result;
@@ -39,7 +44,9 @@ const handleGET = async function GET(request: Request): Promise<Response> {
     await rawGet("SELECT 1 FROM season_course_archive LIMIT 1");
     await rawGet("SELECT 1 FROM user_learning_totals LIMIT 1");
     await rawGet("SELECT 1 FROM daily_activity_stats LIMIT 1");
+    step = "r2_binding";
     if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_STORAGE !== "true" && !await resolveR2()) throw new Error("Missing R2");
+    step = "metrics";
     const [metrics, storage, cleanup, overdueSeasons] = await Promise.all([
       getOperationalMetrics(),
       rawGet<{ retainedBytes: number }>("SELECT retained_bytes AS retainedBytes FROM storage_accounts WHERE scope='global'"),
@@ -53,7 +60,7 @@ const handleGET = async function GET(request: Request): Promise<Response> {
       || overdueSeasons > 0;
     return Response.json({ status: degraded ? "degraded" : "ok", ready: !degraded, checks: { d1: "ok", r2: "binding-present", environment: "ok" }, metrics, storage, cleanup, seasons: { overdue: overdueSeasons } }, { status: degraded ? 503 : 200, headers });
   } catch {
-    logEvent("health.readiness_failed", { component: "database" }, "error");
+    logEvent("health.readiness_failed", { component: step }, "error");
     return Response.json({ status: "error" }, { status: 503, headers });
   }
 };
