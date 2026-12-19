@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { EMPTY_WORKSPACE, addFiles, addFolder, applyRun, loadedBytes, markSaved, replaceDriveFiles, runFiles, usesFiles, workspaceFolders } from "@/lib/playground-workspace";
+import { EMPTY_WORKSPACE, addFiles, addFolder, applyRun, folderListing, loadedBytes, markSaved, replaceDriveFiles, runFiles, upsertSavedFile, usesFiles, workspaceFolders } from "@/lib/playground-workspace";
 import { MAX_RETURNED_FILES, MAX_WORKSPACE_FILES, validRequest, validResponse, validWorkspaceFiles, validWorkspacePath } from "../runner/src/protocol";
 
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -68,5 +68,41 @@ describe("Playground Files panel", () => {
     expect(usesFiles('f = open("passwords.txt", "r")')).toBe(true);
     expect(usesFiles("import os\nprint(os.listdir())")).toBe(true);
     expect(usesFiles('print("hello")')).toBe(false);
+  });
+});
+
+describe("Files panel browsing and saves", () => {
+  const ws = addFiles(addFolder(EMPTY_WORKSPACE, "empty").workspace, [
+    { path: "main.py", data: bytes("print(1)"), source: "drive", driveId: 1, driveVersion: 1, unsaved: false },
+    { path: "Data/b.txt", data: bytes("b"), source: "computer", unsaved: true },
+    { path: "Data/a.txt", data: bytes("a"), source: "computer", unsaved: true },
+    { path: "Data/old/x.csv", data: bytes("x"), source: "computer", unsaved: true },
+  ]).workspace;
+
+  it("lists one folder at a time, folders first, as a file browser does", () => {
+    expect(folderListing(ws, "")).toEqual({ folders: ["Data", "empty"], files: [ws.entries.find((e) => e.path === "main.py")] });
+    const data = folderListing(ws, "Data");
+    expect(data.folders).toEqual(["Data/old"]);
+    expect(data.files.map((e) => e.path)).toEqual(["Data/a.txt", "Data/b.txt"]);
+    expect(folderListing(ws, "empty")).toEqual({ folders: [], files: [] });
+  });
+
+  it("updates the saved program in place, with no reload", () => {
+    const next = upsertSavedFile(ws, { path: "main.py", data: bytes("print(2)"), driveId: 1, driveVersion: 2 });
+    const entry = next.entries.find((e) => e.driveId === 1)!;
+    expect(new TextDecoder().decode(entry.data)).toBe("print(2)");
+    expect(entry).toMatchObject({ path: "main.py", driveVersion: 2, unsaved: false, source: "drive" });
+  });
+
+  it("keeps a renamed program in its folder and adds a new one where it was saved", () => {
+    const inFolder = upsertSavedFile(ws, { path: "Data/new.py", data: bytes("n"), driveId: 9, driveVersion: 1 });
+    expect(inFolder.entries.find((e) => e.driveId === 9)?.path).toBe("Data/new.py");
+    const renamed = upsertSavedFile(inFolder, { path: "renamed.py", data: bytes("n"), driveId: 9, driveVersion: 2 });
+    expect(renamed.entries.find((e) => e.driveId === 9)?.path).toBe("Data/renamed.py");
+    expect(renamed.entries.some((e) => e.path === "Data/new.py")).toBe(false);
+  });
+
+  it("never lets a save put a file where a folder is", () => {
+    expect(upsertSavedFile(ws, { path: "Data", data: bytes("x"), driveId: 5, driveVersion: 1 })).toBe(ws);
   });
 });
