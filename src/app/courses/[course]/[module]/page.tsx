@@ -1,3 +1,4 @@
+import { passesMark } from "@/lib/pass-mark";
 import { flashcardModuleIds } from "@/lib/flashcard-cards";
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
@@ -232,7 +233,7 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground lg:min-w-44 lg:justify-end">
                     {exercise?.passed ? <Badge tone="good">Exercise completed</Badge> : null}
                     {quiz ? (
-                      <Badge tone="good">
+                      <Badge tone={passesMark(quiz) ? "good" : "neutral"}>
                         Quiz {quiz.best}/{quiz.total}
                       </Badge>
                     ) : null}

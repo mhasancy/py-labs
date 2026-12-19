@@ -8,6 +8,7 @@ import { emitBadgeEarned } from "@/components/xp-toast";
 import { renderInlineCode } from "@/components/python-code";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
 import { Badge, Button, Progress } from "@/components/ui";
+import { isAnswered } from "@/lib/quiz-kinds";
 import type { QuizResponse, ReviewResult } from "@/lib/assessment-contract";
 import type { DueReviewCard } from "@/lib/assessment";
 
@@ -96,7 +97,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
         onChange={(response) => (oneClick ? void check(response) : setDraft(response))}
       />
       {!oneClick && !result ? (
-        <Button onClick={() => draft && void check(draft)} disabled={saving || !draft} data-testid="button-check-review">
+        <Button onClick={() => draft && isAnswered(card.question, draft) && void check(draft)} disabled={saving || !isAnswered(card.question, draft)} data-testid="button-check-review">
           {saving ? "Checking…" : "Check answer"}
         </Button>
       ) : null}

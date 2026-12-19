@@ -102,12 +102,22 @@ export function TurtleDraw({ activity }: { activity: TurtleActivity }) {
     );
     if (met.some((index) => !achieved.has(index))) setAchieved((previous) => new Set([...previous, ...met]));
   }, [shape, activity.challenges, achieved]);
-  useMarkWhen(activity.id, achieved.size > 0);
+  // Done when every challenge is met (each stays ticked once met).
+  const challengeCount = activity.challenges?.length ?? 0;
+  useMarkWhen(activity.id, challengeCount > 0 && achieved.size >= challengeCount);
 
   useEffect(() => {
     const node = canvas.current;
     const context = node?.getContext("2d");
     if (!node || !context) return;
+    // Draw at the screen's pixel density so lines stay sharp on HiDPI screens;
+    // the drawing code keeps working in 280px units.
+    const scale = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    if (node.width !== CANVAS * scale) {
+      node.width = CANVAS * scale;
+      node.height = CANVAS * scale;
+    }
+    context.setTransform(scale, 0, 0, scale, 0, 0);
     const palette = getComputedStyle(document.documentElement);
     const ink = palette.getPropertyValue("--primary").trim();
     const dots = palette.getPropertyValue("--border").trim();

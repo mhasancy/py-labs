@@ -2,16 +2,25 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
 import { ButtonLink } from "@/components/ui";
-import { CHEATSHEETS, getModule, STATS } from "@/content";
+import { CHEATSHEETS, COURSES, MODULES, getModule, STATS } from "@/content";
 import { pathForCheatSheet } from "@/lib/routes";
+
+/** A module's place in course order (released course order, then module order). */
+const moduleOrder = (moduleId: string) => {
+  const courseModule = getModule(moduleId);
+  const course = courseModule ? COURSES.findIndex((item) => item.id === courseModule.course) : -1;
+  const position = MODULES.findIndex((item) => item.id === moduleId);
+  return (course < 0 ? COURSES.length : course) * 1000 + (position < 0 ? 999 : position);
+};
 
 export const metadata: Metadata = {
   title: "Python cheat sheets",
   description:
-    "Eighteen concise Python cheat sheets, one for every course module, with code you can copy, run in the Playground or print.",
+    `${CHEATSHEETS.length} concise Python cheat sheets, one for every course module, with code you can copy, run in the Playground or print.`,
 };
 
-const CHEATSHEET_CARDS = CHEATSHEETS.map((sheet) => {
+// In course order, Foundations first, then Practical Python, then Python in Depth.
+const CHEATSHEET_CARDS = [...CHEATSHEETS].sort((a, b) => moduleOrder(a.moduleId) - moduleOrder(b.moduleId)).map((sheet) => {
   const courseModule = getModule(sheet.moduleId);
   const rows = sheet.sections.reduce(
     (total, section) => total + section.rows.length,

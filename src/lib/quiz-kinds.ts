@@ -174,6 +174,24 @@ export type QuizResponse =
   | { order: string[] }
   | { matches: { snippetId: string; outputId: string }[] };
 
+/**
+ * Whether a draft counts as an answer before it is sent: a choice is picked,
+ * a blank holds text, at least one box is ticked, and every snippet has an
+ * output. A cleared field or a half-made match is still unanswered.
+ */
+export function isAnswered(question: PublicQuestion, response: QuizResponse | undefined): boolean {
+  if (!response) return false;
+  if ("text" in response) return response.text.trim().length > 0;
+  if ("chosenOptionIds" in response) return response.chosenOptionIds.length > 0;
+  if ("matches" in response) {
+    if (question.kind !== "match-output") return response.matches.length > 0;
+    const paired = new Set(response.matches.map((match) => match.snippetId));
+    return question.snippets.every((snippet) => paired.has(snippet.id));
+  }
+  if ("order" in response) return response.order.length > 0;
+  return true;
+}
+
 /** The stored, validated answer to one question (quiz_attempts.answers, one per question). */
 export type GradedAnswer = {
   questionId: string;
