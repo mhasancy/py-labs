@@ -15,6 +15,7 @@ import { finalTargetId } from "@/lib/courses";
 import { certificateHref, finalExamHref, lessonQuizHref, moduleExamHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
 import { isQuizKind, QUIZ_KIND_INFO, QUIZ_KINDS, type QuizKind } from "@/lib/quiz-kinds";
+import { QUIZ_KIND_META } from "@/lib/quiz-kind-meta";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS } from "@/lib/scoring";
 
@@ -149,13 +150,17 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
         </p>
         <nav aria-label="Filter by question kind" data-testid="quiz-kind-filter" className="mt-4">
           <ul className="tabs">
-            {[undefined, ...QUIZ_KINDS].map((value) => (
-              <li key={value ?? "all"}>
-                <Link href={kindHref(value)} aria-current={value === kind ? "page" : undefined} className="tab">
-                  {value ? QUIZ_KIND_INFO[value].label : "All kinds"}
-                </Link>
-              </li>
-            ))}
+            {[undefined, ...QUIZ_KINDS].map((value) => {
+              const Icon = value ? QUIZ_KIND_META[value].icon : null;
+              return (
+                <li key={value ?? "all"}>
+                  <Link href={kindHref(value)} aria-current={value === kind ? "page" : undefined} className="tab">
+                    {Icon ? <Icon aria-hidden="true" className="size-3.5" /> : null}
+                    {value ? QUIZ_KIND_INFO[value].label : "All kinds"}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
         {kind ? <p className="pt-3 text-base text-muted-foreground">{QUIZ_KIND_INFO[kind].instruction}</p> : null}
