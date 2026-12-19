@@ -53,6 +53,8 @@ import { RuntimeChip } from "@/components/code";
 import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { StepThrough } from "@/components/step-through";
+import { ErrorHelpDetails } from "@/components/error-help";
+import { explainError, type ErrorHelp } from "@/lib/error-help";
 import { isPythonPrepared, prewarmPython, runPython, submitPythonInput, type InputRequest } from "@/lib/python";
 import { DocumentSaveQueue } from "@/lib/document-save-queue";
 import { markDriveDirty } from "@/lib/drive-refresh";
@@ -121,6 +123,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const outputBatchRef = useRef<OutputBatcher | null>(null);
   const runGenerationRef = useRef(0);
   const runRef = useRef<() => Promise<void>>(async () => {});
+  // Lines for input() when this browser cannot pause a program (batch input, AGENTS.md).
+  const batchInputRef = useRef<string | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
@@ -137,6 +141,16 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   // Step through (WI-20): the source being stepped, and whether it is still recording.
   const [stepSource, setStepSource] = useState<string | null>(null);
   const [stepBusy, setStepBusy] = useState(false);
+  // Bumped by every Step through press, so the same code can be stepped again.
+  const [stepRun, setStepRun] = useState(0);
+  // "What does this mean?" for the last failed run.
+  const [help, setHelp] = useState<ErrorHelp | null>(null);
+  // Shown once a run reports that live input is unavailable; null hides the box.
+  const [batchInput, setBatchInputState] = useState<string | null>(null);
+  const setBatchInput = useCallback((value: string | null) => {
+    batchInputRef.current = value;
+    setBatchInputState(value);
+  }, []);
   const [started, setStarted] = useState(false);
   const [stopped, setStopped] = useState(false);
   /** Set while a run is parked on an input() the learner has not answered. */
@@ -287,6 +301,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setStarted(isPythonPrepared());
     setStopped(false);
     setFailed(false);
+    setHelp(null);
     pendingInputRef.current = null;
     setPrompt(null);
     setReply("");
@@ -299,8 +314,10 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setShowPreviousOutput(!isPythonPrepared());
     followOutputRef.current = true;
     try {
+      const batch = batchInputRef.current;
       const result = await runPython(turtle ? wrapTurtleSource(frozenSource) : frozenSource, {
-        interactive: true,
+        // Live input where the browser can pause a program; otherwise the typed lines.
+        ...(batch === null ? { interactive: true } : { interactive: false, stdin: batch }),
         signal: controller.signal,
         onStarted: () => {
           if (!isCurrent()) return;
@@ -332,11 +349,13 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       setCharts(result.images ?? []);
       if (result.inputUnavailable) {
         setFailed(false);
+        setBatchInput(batchInputRef.current ?? "");
         setOutput(
-          `${printed ? `${printed.replace(/\n+$/, "")}\n\n` : ""}This browser does not support live input, so the program could not read from input().`,
+          `${printed ? `${printed.replace(/\n+$/, "")}\n\n` : ""}This browser cannot pause a program for input(). Type each answer on its own line in the Input box under the output, then press Run again.`,
         );
       } else {
         setFailed(!result.ok && !result.cancelled);
+        setHelp(result.ok || result.cancelled ? null : explainError(error, result));
         markErrorLine(editorRef.current, errorMarkRef, result.ok || result.cancelled ? null : result.errorLine);
         setOutput(
           result.ok
@@ -371,7 +390,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
       }
     }
-  }, []);
+  }, [setBatchInput]);
 
   useEffect(() => { runRef.current = run; }, [run]);
   useEffect(() => () => {
@@ -631,6 +650,16 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     const onKey = (event: KeyboardEvent) => {
       // Escape closes full view and fullscreen
       if (event.key === "Escape" && expanded) {
+        // A dialog, a menu or the code editor uses Escape first (the editor's
+        // Escape moves focus out of it); the next Escape leaves full view.
+        const target = event.target as HTMLElement | null;
+        if (
+          event.defaultPrevented ||
+          target?.closest("[role='dialog'], [role='menu'], [role='listbox'], .CodeMirror, .cm-editor") ||
+          document.querySelector("[role='dialog'][data-state='open']")
+        ) {
+          return;
+        }
         setExpanded(false);
         leaveBrowserFullscreen();
         return;
@@ -1092,7 +1121,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setStepSource(sourceRef.current)}
+              onClick={() => { setStepSource(sourceRef.current); setStepRun((count) => count + 1); }}
               disabled={busy || stepBusy}
               type="button"
               title="Run once and watch each line, with its variables"
@@ -1234,6 +1263,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                   setOutput("");
                   setDrawing(null); setCharts([]);
                   setFailed(false);
+                  setHelp(null);
                   setStopped(false);
                   setPrompt(null);
                 }}
@@ -1249,7 +1279,14 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           </div>
 
           {stepSource !== null ? (
-            <StepThrough source={stepSource} onClose={() => setStepSource(null)} onBusyChange={setStepBusy} />
+            <>
+              {source !== stepSource ? (
+                <p role="status" className="m-0 shrink-0 border-b border-border px-4 py-1.5 text-xs text-warning-text" data-testid="text-step-stale">
+                  The code changed after this step-through started. Press Step through again to follow the new code.
+                </p>
+              ) : null}
+              <StepThrough key={stepRun} source={stepSource} onClose={() => setStepSource(null)} onBusyChange={setStepBusy} />
+            </>
           ) : null}
           {/* The terminal stays mounted while stepping; it is only hidden. */}
           <div ref={terminalRef} className={`flex min-h-0 flex-1 flex-col overflow-y-auto [overflow-anchor:none] ${prompt ? "cursor-text" : ""} ${stepSource !== null ? "hidden" : ""}`} data-testid="terminal-scroll"
@@ -1310,6 +1347,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             </pre>
             {drawing && (!busy || showPreviousOutput) ? <TurtleCanvas drawing={drawing} /> : null}
             {!busy || showPreviousOutput ? <RunCharts images={charts} /> : null}
+            {help && failed && !busy ? <ErrorHelpDetails help={help} className="px-4 pb-2" /> : null}
 
             {prompt ? (
               <form
@@ -1328,6 +1366,25 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             <div className="min-h-12 shrink-0" aria-hidden="true" />
             {inputError && <p id="playground-input-error" role="alert" className="px-4 pb-3 text-xs text-danger-text">{inputError}</p>}
           </div>
+
+          {batchInput !== null && stepSource === null ? (
+            <div className="shrink-0 border-t border-border px-4 py-2">
+              <label htmlFor="playground-stdin" className="text-sm font-semibold text-muted-foreground">
+                Input for input() (one value per line)
+              </label>
+              <textarea
+                id="playground-stdin"
+                value={batchInput}
+                onChange={(event) => setBatchInput(event.target.value)}
+                disabled={busy}
+                rows={2}
+                maxLength={16384}
+                className="mt-1 w-full rounded-md border border-input bg-popover p-2 font-mono text-code"
+                placeholder="42"
+                data-testid="input-playground-stdin"
+              />
+            </div>
+          ) : null}
 
           <p className={`m-0 h-12 shrink-0 items-center border-t border-border px-4 py-1.5 text-xs text-muted-foreground ${stepSource !== null ? "hidden" : "flex"}`} data-testid="terminal-help">
             {prompt ? "Type a value and press Enter to continue. Stop cancels this run."

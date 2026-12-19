@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inputClass } from "./ui";
@@ -12,20 +13,33 @@ import { inputClass } from "./ui";
  */
 export function SearchTypewriter() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      const shortcut = event.key === "/" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k");
+      if (!shortcut) return;
+      // Never take a key from something the reader is typing in: fields,
+      // menus, rich text and the code editors.
+      const target = event.target as HTMLElement | null;
       if (
-        (event.key === "/" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) &&
-        !["INPUT", "TEXTAREA"].includes((event.target as HTMLElement)?.tagName)
+        target &&
+        (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+          target.isContentEditable ||
+          target.closest(".cm-editor, .CodeMirror, [role='dialog']"))
       ) {
-        event.preventDefault();
-        inputRef.current?.focus();
+        return;
       }
+      event.preventDefault();
+      const input = inputRef.current;
+      // Where the header hides the field (middle widths), open the search page instead.
+      if (input && input.offsetParent !== null) input.focus();
+      else router.push("/search");
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [router]);
 
   return (
     <form action="/search" className="relative hidden md:block">
