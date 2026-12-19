@@ -1,23 +1,17 @@
 "use client";
 
+import { fileKindIcon } from "@/lib/file-kind-meta";
 import { useState, useTransition } from "react";
 import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import {
-  Archive,
-  Braces,
   Download,
-  FileCode2,
-  FileText,
-  Image as ImageIcon,
   Pencil,
   Play,
   Share2,
-  Table2,
   Trash2,
   X,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import {
   removeFile,
   renameOwnFile,
@@ -69,16 +63,6 @@ type FileListProps = {
   /** Classes the owner teaches or is in, for the share dialog. */
   classes?: { id: number; name: string }[];
 };
-
-const KIND_ICONS = {
-  code: FileCode2,
-  text: FileText,
-  data: Table2,
-  doc: FileText,
-  image: ImageIcon,
-  archive: Archive,
-  other: Braces,
-} satisfies Record<FileKind, LucideIcon>;
 
 export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
   const router = useRouter();
@@ -142,7 +126,7 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
           </thead>
           <tbody className="[&>tr]:border-t [&>tr]:border-border-subtle">
             {files.map((file, index) => {
-              const Icon = KIND_ICONS[file.kind] ?? KIND_ICONS.other;
+              const Icon = fileKindIcon(file.kind);
               const editing = editingId === file.id;
               const isPythonOrCode = file.name.toLowerCase().endsWith(".py");
               const normalizedStamp = file.createdAt < 1e12 ? file.createdAt * 1000 : file.createdAt;
