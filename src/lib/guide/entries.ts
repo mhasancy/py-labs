@@ -159,6 +159,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "The header has the main sections, a search box and an Explore menu. Your profile menu holds your own pages. The footer links to everything else.",
       steps: [
         "Use the header links for Courses, Labs, Quizzes and Playground.",
+        "Press Ctrl+K (Cmd+K on a Mac) for quick search: type a few letters, then choose a lesson search or a part of PyLabs.",
         "Open Explore for practice (flashcards, review, projects, interview questions) and for things to look up or join (reference, cheat sheets, leaderboard, classes, the teachers page), then this guide and certificate checks.",
         "When signed in, open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
         "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
@@ -802,7 +803,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       links: [{ href: "/playground", label: "Playground" }],
       routes: [],
       keys: [
-        "/ or Ctrl+K: search",
+        "/: the search box in the header",
+        "Ctrl+K (Cmd+K on a Mac): quick search across lessons and the parts of PyLabs; arrows choose, Enter opens",
         "Ctrl+Enter: run code",
         "Ctrl+S: save in the playground",
         "F: playground fullscreen, Esc to leave",
