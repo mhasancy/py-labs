@@ -23,6 +23,25 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Playground files and folders, editor tidy-up, Home in one screen
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/playground-files-folders-editor` from `main`, draft pull request.
+- **Goal:** The owner asked (with screenshots) for Python file commands such as `open("passwords.txt")` to work on the learner's own files in the Playground, folders in the Drive (create, upload into, upload a whole folder), a clearer text size control, a true full view, coloured bracket pairs, and the signed-in Home in one screen.
+- **Task list:**
+  - [x] Runner: a Run may carry the learner's workspace files; Python sees them in its working folder (`/home/pyodide`) and the result returns files the program wrote, changed or removed
+  - [x] Drive folders: migration 0051, queries, actions (`createOwnFolder`, `deleteOwnFolder`, `moveOwnFile`), upload into a folder (`X-File-Folder`), Upload a folder, Move to a folder, folder path and folders on `/files`
+  - [x] Playground Files panel: Drive files of the open program's folder (one `loadWorkspaceFiles` request a visit), files or a whole folder from the computer, New folder, written files kept for the visit with Save to Drive (replaces the Drive copy with `X-File-Id`/`X-File-Version`) and Download
+  - [x] Editor: text size control moved to a status bar under the code (with line and column); full view fills the whole window, its buttons now in the Output header
+  - [x] Code colours: each bracket kind has its own colour token (`--syn-round`, `--syn-square`, `--syn-curly`, bold), the matching pair is underlined, indent guides; static code gets the bracket colours too
+  - [x] Signed-in Home fits one laptop screen, centred (lesson lines shrink to the screen's height, headline capped at 12svh)
+  - [x] Guide entries (`playground`, new `playground-files`, `drive`), API reference and OpenAPI, AGENTS.md runner invariant, tests, lint, typecheck
+  - [ ] A browser look at the changed pages: no browser could run in the session; to do on staging
+- **Files changed:** `runner/src/{protocol,runtime}.ts` and the built `runner/public/{protocol,runtime}.mjs`; `migrations/0051_drive_folders.sql` (+ rollback); `src/db/{schema,queries/files}.ts`; `src/lib/{drive-folders,playground-workspace}.ts` (new), `src/lib/{python,editor,python-tokens,storage-accounting}.ts`; `src/app/actions/{files,playground}.ts`, `src/app/api/files/upload/route.ts`; `src/components/{playground-files,drive-folders}.tsx` (new), `src/components/{playground-client,file-list,file-uploader,home/lesson-lines}.tsx`; `src/app/{files,playground}/page.tsx`, `src/app/page.tsx`, `src/app/{globals,flow}.css`; `src/lib/guide/entries.ts`; docs; tests.
+- **Rationale:** Files reach Python as copies inside the existing disposable interpreter, so learner code still never touches the app origin or a real filesystem, and the frame and Worker validate paths and sizes like every other field. Drive files load once a visit in one server action (one rate count, one storage-read count) instead of a download per file, so a Run still sends no request to the app and the `files` budget is not spent. Written files stay in the browser until the learner presses Save, so a program cannot fill the Drive by itself. Folders are a column plus a small table for empty folders rather than names with slashes, so existing files, shares and links are untouched. The bracket colours follow the owner's words (each kind of bracket its own colour) and are new tokens in both themes, held by the contrast test like every code role.
+- **Risks:** Staging must run migration 0051 before this Worker deploys (the completion trigger and the upload route expect the `folder` columns). The runner must be redeployed with the app, or a Playground Run with files is refused by an older runner's validator only if it rejects unknown fields (it does not: `validRequest` ignores `files`, so an older runner just runs without them). The Files panel, status bar, full view and Home sizing have no browser check yet. A learner with many large Drive files sees only the smallest 40 (1 MB) in the panel.
+- **Rollback:** Revert the merge commit and redeploy the app and the runner. Migration 0051 is expand only and can stay (see `migrations/rollback/0051_drive_folders.sql`).
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Playground files, Drive folders and editor](TESTING_EVIDENCE.md#2026-12-19-playground-files-drive-folders-and-editor)
+
 ## 2026-12-19: Email replaces WhatsApp as the contact point, and a Contact page
 
 - **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-template` (same pull request as the Playground fix).

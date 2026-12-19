@@ -1,0 +1,16 @@
+-- Rollback companion for 0051.
+--
+-- 0051 is expand only. Older code never reads files.folder or file_folders and
+-- shows every file at the top of the Drive, so leave them in place during a
+-- Worker rollback. The recreated completion trigger only adds the folder
+-- column to its insert; older code reserves with the default '' and gets the
+-- old behaviour. After rolling every deployment back, SQLite can restore 0010's
+-- trigger and drop the rest:
+--
+-- DROP TRIGGER IF EXISTS storage_reservation_folder_erasure;
+-- DROP TRIGGER storage_reservation_complete;
+-- (recreate storage_reservation_complete exactly as in 0010_storage_accounting.sql)
+-- DROP TABLE IF EXISTS file_folders;
+-- DROP INDEX IF EXISTS files_owner_folder;
+-- ALTER TABLE storage_reservations DROP COLUMN folder;
+-- ALTER TABLE files DROP COLUMN folder;

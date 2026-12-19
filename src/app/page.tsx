@@ -156,7 +156,7 @@ export default async function HomePage() {
       {/* Hero. The field is the first screen; the tracer stands on its lower edge. */}
       {user ? (
         <section id="start" aria-labelledby="home-title" className="bleed field today overflow-hidden">
-          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-end">
+          <div className="frame gap-y-12 py-12 sm:py-16 lg:items-center lg:py-8">
             <div className="lg:col-span-8" data-testid="home-today">
               <p className="text-lede">
                 {completed} of {LESSONS.length} lessons complete, {progress.xp} XP

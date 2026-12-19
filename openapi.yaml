@@ -361,8 +361,9 @@ paths:
       operationId: uploadFile
       summary: Stream a newly uploaded file after quota reservation
       description: Raw file body; do not send multipart. Session, exact app Origin, explicit byte length and supported
-        extension are checked before the stream is consumed. Reserves durable capacity before PUT. Return does not contain
-        a file ID; refresh the authenticated file listing.
+        extension are checked before the stream is consumed. Reserves durable capacity before PUT. The 201 body also
+        carries the new file's fileId and version. X-File-Folder puts a new file in a Drive folder (migration 0051);
+        X-File-Id with X-File-Version replaces a file the caller owns, keeping its type and folder.
       tags:
       - Files
       security:
@@ -389,6 +390,26 @@ paths:
         description: encodeURIComponent(filename); server sanitizes name and validates extension.
         schema:
           type: string
+      - name: X-File-Folder
+        in: header
+        required: false
+        description: encodeURIComponent(folder path), '/' between folder names, at most 6 deep; empty for the top of the Drive.
+        schema:
+          type: string
+      - name: X-File-Id
+        in: header
+        required: false
+        description: An owned file to replace; send with X-File-Version. The type must stay the same.
+        schema:
+          type: integer
+          minimum: 1
+      - name: X-File-Version
+        in: header
+        required: false
+        description: The replaced file's current version; a stale version answers 409.
+        schema:
+          type: integer
+          minimum: 1
       requestBody:
         required: true
         content:
@@ -1740,6 +1761,21 @@ x-next-server-actions:
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/files.ts
+  name: createOwnFolder
+  arguments: (parent,name)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: deleteOwnFolder
+  arguments: (path)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
+  name: moveOwnFile
+  arguments: (fileId,path)
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/files.ts
   name: dismissFileReport
   arguments: (fileId); administrator with recent sign-in, marks open reports reviewed
   transport: Next.js Server Action; no stable REST URL
@@ -1868,7 +1904,7 @@ x-next-server-actions:
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 - module: src/app/actions/playground.ts
   name: savePlaygroundFile
-  arguments: ({filename,code,fileId?,overwrite?,expectedVersion?})
+  arguments: ({filename,code,fileId?,overwrite?,expectedVersion?,folder?})
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
   inputSchema:
@@ -1881,6 +1917,11 @@ x-next-server-actions:
 - module: src/app/actions/playground.ts
   name: listPlaygroundFiles
   arguments: ()
+  transport: Next.js Server Action; no stable REST URL
+  authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
+- module: src/app/actions/playground.ts
+  name: loadWorkspaceFiles
+  arguments: (folder)
   transport: Next.js Server Action; no stable REST URL
   authorization: Server-owned session and domain permission checks; see docs/API_REFERENCE.md.
 x-user-schema:

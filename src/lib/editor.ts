@@ -20,7 +20,14 @@ export type CmEditor = {
   /** Scrolls the editor's own viewport; optional because test doubles leave it out. */
   scrollIntoView?: (position: { line: number; ch: number }, margin?: number) => void;
   on: (event: string, handler: (...args: unknown[]) => void) => void;
+  /** Optional, because test doubles leave them out. */
+  getCursor?: () => { line: number; ch: number };
+  addOverlay?: (mode: CmOverlay) => void;
 };
+
+/** A CodeMirror overlay mode: styles laid over the main mode's, sharing nothing with it. */
+export type CmOverlay = { name?: string; startState?: () => unknown; token: (stream: CmOverlayStream, state: unknown) => string | null };
+type CmOverlayStream = CmStream & { match: (pattern: string | RegExp, consume?: boolean) => unknown; skipToEnd: () => void; peek: () => string | undefined; next: () => string | undefined };
 
 type CodeMirrorFactory = ((
   host: HTMLElement,
@@ -83,6 +90,42 @@ function loadAsset(path: string, kind: "style" | "script"): Promise<void> {
   return task;
 }
 
+/**
+ * Each kind of bracket has its own colour (owner request, 2026-12-19), so a
+ * `(` and its `)` match and a list's `[ ]` stand apart from a call's `( )`.
+ * Brackets inside strings and comments are part of those tokens and keep
+ * their colour. Classes are `cm-bracket-round`, `cm-bracket-square` and
+ * `cm-bracket-curly` (globals.css, --syn-bracket-*).
+ */
+const BRACKET_STYLE: Record<string, string> = {
+  "(": "bracket-round", ")": "bracket-round",
+  "[": "bracket-square", "]": "bracket-square",
+  "{": "bracket-curly", "}": "bracket-curly",
+};
+
+/**
+ * Faint lines at each indent step (`cm-indent-guide`), so a learner sees which
+ * lines belong to an if, a loop or a function. An overlay, so the Python
+ * mode's own indentation tracking is untouched.
+ */
+export function addIndentGuides(editor: CmEditor): void {
+  editor.addOverlay?.({
+    name: "pylabs-indent-guides",
+    startState: () => ({ leading: true }),
+    token(stream, state) {
+      const lead = state as { leading: boolean };
+      if (stream.sol()) lead.leading = true;
+      if (lead.leading) {
+        if (stream.match("    ") || stream.match("\t")) return "indent-guide";
+        if (stream.match(/^ +/)) return null;
+      }
+      lead.leading = false;
+      stream.skipToEnd();
+      return null;
+    },
+  });
+}
+
 /** The vendored Python mode's state, as far as this wrapper reads it. */
 type PyState = { scopes: { type: string }[]; pylabsLineDepth?: number };
 
@@ -121,6 +164,8 @@ export function definePythonMode(CodeMirror: CodeMirrorFactory) {
           const depth = py.pylabsLineDepth ?? py.scopes.length;
           while (py.scopes.length > Math.max(1, depth) && py.scopes[py.scopes.length - 1].type !== "py") py.scopes.pop();
         }
+        const text = stream.current();
+        if (text.length === 1 && "()[]{}".includes(text)) return style ? `${style} ${BRACKET_STYLE[text]}` : BRACKET_STYLE[text];
         return (style === "variable" || style === "property") && stream.string.charAt(stream.pos) === "(" ? "call" : style;
       },
     };

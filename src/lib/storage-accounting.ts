@@ -17,6 +17,8 @@ export type StorageWrite = {
   userId: number; name: string; mimeType: string; kind: string; size: number;
   body: Uint8Array | ReadableStream<Uint8Array> | (() => ReadableStream<Uint8Array>);
   fileId?: number; expectedVersion?: number;
+  /** Drive folder of a new file, already normalized ('' is the top). An overwrite keeps the file's folder. */
+  folder?: string;
 };
 export class StorageError extends Error {}
 
@@ -47,8 +49,8 @@ export async function writeFileWithReservation(input: StorageWrite): Promise<{ i
   const reservationId = crypto.randomUUID();
   const key = `pq-${crypto.randomUUID()}`;
   const now = Date.now();
-  await rawRun(`INSERT INTO storage_reservations(reservation_id,user_id,object_key,size_bytes,file_id,expected_version,name,mime_type,kind,created_at,expires_at)
-    VALUES(?,?,?,?,?,?,?,?,?,?,?)`, reservationId,input.userId,key,input.size,input.fileId ?? null,input.expectedVersion ?? null,input.name,input.mimeType,input.kind,now,now+900_000); // 15 minutes: a 25 MiB body on a slow phone.
+  await rawRun(`INSERT INTO storage_reservations(reservation_id,user_id,object_key,size_bytes,file_id,expected_version,name,mime_type,kind,created_at,expires_at,folder)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, reservationId,input.userId,key,input.size,input.fileId ?? null,input.expectedVersion ?? null,input.name,input.mimeType,input.kind,now,now+900_000,input.folder ?? ""); // 15 minutes: a 25 MiB body on a slow phone.
   try {
     // Native R2 accepts a File stream with its known length. No whole-file Buffer allocation.
     await putObjectAtKey(key, typeof input.body === "function" ? input.body() : input.body, input.mimeType);
@@ -79,6 +81,7 @@ export async function admitAndSaveFile(
     body: Uint8Array | ReadableStream<Uint8Array> | (() => ReadableStream<Uint8Array>);
     fileId?: number;
     expectedVersion?: number;
+    folder?: string;
   },
   writer: (params: StorageWrite) => Promise<{ id: number; version: number }> = writeFileWithReservation,
 ): Promise<StorageAdmissionResult> {
@@ -137,6 +140,7 @@ export async function admitAndSaveFile(
       body: streamBody,
       fileId: input.fileId,
       expectedVersion: input.expectedVersion,
+      ...(input.folder ? { folder: input.folder } : {}),
     });
     return { ok: true, file, name };
   } catch (error) {
@@ -171,9 +175,11 @@ export async function deleteFileWithReconciliation(userId: number, fileId: numbe
   return true;
 }
 
-export async function recordStorageRead(): Promise<void> {
+/** Counts `count` object reads (Class B) in one write; the Playground's Files panel reads a folder's small files as one batch. */
+export async function recordStorageRead(count = 1): Promise<void> {
+  const reads = Math.max(1, Math.min(100, Math.trunc(count)));
   // Atomic durable counter rather than one D1 row per download at 10k-user scale.
-  const admitted = await rawGet<{class_b_ops:number}>(`INSERT INTO storage_months(month,class_b_ops) SELECT ?,1 WHERE EXISTS(SELECT 1 FROM storage_policy_state WHERE id=1 AND baseline_verified=1)
-    ON CONFLICT(month) DO UPDATE SET class_b_ops=class_b_ops+1 WHERE class_b_ops<9000000 RETURNING class_b_ops`,new Date().toISOString().slice(0,7));
+  const admitted = await rawGet<{class_b_ops:number}>(`INSERT INTO storage_months(month,class_b_ops) SELECT ?,? WHERE EXISTS(SELECT 1 FROM storage_policy_state WHERE id=1 AND baseline_verified=1)
+    ON CONFLICT(month) DO UPDATE SET class_b_ops=class_b_ops+excluded.class_b_ops WHERE class_b_ops+excluded.class_b_ops<=9000000 RETURNING class_b_ops`,new Date().toISOString().slice(0,7),reads);
   if (!admitted) throw new StorageError("Downloads are paused pending storage verification or monthly operation capacity.");
 }

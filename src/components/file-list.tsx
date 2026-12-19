@@ -6,6 +6,7 @@ import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import {
   Download,
+  FolderInput,
   Pencil,
   Play,
   Share2,
@@ -21,7 +22,9 @@ import {
   shareOwnFileWithAdmin,
   shareOwnFileWithClass,
   shareOwnFileWithUser,
+  moveOwnFile,
 } from "@/app/actions/files";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button, EmptyState, Input } from "@/components/ui";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { ShareModal, shareLabel } from "@/components/share-modal";
@@ -62,9 +65,12 @@ type FileListProps = {
   emptyBody: string;
   /** Classes the owner teaches or is in, for the share dialog. */
   classes?: { id: number; name: string }[];
+  /** Every Drive folder, for Move, and the folder these files are in. */
+  folders?: string[];
+  current?: string;
 };
 
-export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
+export function FileList({ files, emptyBody, classes = [], folders = [], current = "" }: FileListProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -72,6 +78,8 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
   const [draftName, setDraftName] = useState("");
   const [sharingFileId, setSharingFileId] = useState<number | null>(null);
   const [deletingFile, setDeletingFile] = useState<FileListItem | null>(null);
+  const [movingFile, setMovingFile] = useState<FileListItem | null>(null);
+  const [moveTarget, setMoveTarget] = useState("");
 
   const sharingFile =
     sharingFileId !== null
@@ -287,6 +295,22 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
                           <Share2 className="size-5" />
                         </button>
                       </NavTooltip>
+                      <NavTooltip label="Move to a folder" side="top">
+                        <button
+                          type="button"
+                          aria-label="Move to a folder"
+                          disabled={pending}
+                          onClick={() => {
+                            setMessage(null);
+                            setMoveTarget(current);
+                            setMovingFile(file);
+                          }}
+                          className="inline-flex size-10 items-center pointer-coarse:size-11 justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+                          data-testid={`button-move-${file.id}`}
+                        >
+                          <FolderInput className="size-5" />
+                        </button>
+                      </NavTooltip>
                       <NavTooltip label="Rename file" side="top">
                         <button
                           type="button"
@@ -354,6 +378,52 @@ export function FileList({ files, emptyBody, classes = [] }: FileListProps) {
           invoke(() => removeFile(targetId));
         }}
       />
+
+      <Dialog open={Boolean(movingFile)} onOpenChange={(open) => { if (!open) setMovingFile(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Move to a folder</DialogTitle>
+            <DialogDescription>
+              {movingFile ? <>Choose where <span className="font-mono font-semibold text-foreground break-all">{movingFile.name}</span> should go.</> : null}
+            </DialogDescription>
+          </DialogHeader>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium">Folder</span>
+            <select
+              value={moveTarget}
+              onChange={(event) => setMoveTarget(event.target.value)}
+              className="h-11 w-full rounded-md border border-input bg-popover px-2 text-base"
+              data-testid="select-move-folder"
+            >
+              <option value="">My Drive (top)</option>
+              {folders.map((path) => (
+                <option key={path} value={path}>{path.split("/").join(" / ")}</option>
+              ))}
+            </select>
+          </label>
+          {folders.length ? null : <p className="text-sm text-muted-foreground">Make a folder first with New folder.</p>}
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => setMovingFile(null)}>Cancel</Button>
+            <Button
+              type="button"
+              disabled={pending || !movingFile || moveTarget === current}
+              onClick={() => {
+                if (!movingFile) return;
+                const targetId = movingFile.id;
+                const target = moveTarget;
+                setMovingFile(null);
+                invoke(async () => {
+                  const result = await moveOwnFile(targetId, target);
+                  return result.ok ? { ok: true, message: `Moved to ${target ? target.split("/").join(" / ") : "My Drive"}.` } : result;
+                });
+              }}
+              data-testid="button-confirm-move"
+            >
+              Move
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ShareModal
         file={sharingFile}

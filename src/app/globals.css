@@ -80,6 +80,10 @@
   --syn-def: #c8007a;
   --syn-builtin: #c8007a;
   --syn-meta: #c8007a;
+  /* Bracket pairs, one colour a kind (owner request, 2026-12-19): ( ) [ ] { } */
+  --syn-round: #8a5a00;
+  --syn-square: #5c6f00;
+  --syn-curly: #b3261e;
   --syn-line-number: #5f6b5d;
   --syn-cursor: #2f6a12;
 
@@ -132,6 +136,9 @@
   --syn-def: #83fa9c;
   --syn-builtin: #26f7f4;
   --syn-meta: #26f7f4;
+  --syn-round: #f4b860;
+  --syn-square: #c9e265;
+  --syn-curly: #ff8a80;
   --syn-line-number: #82957e;
   --syn-cursor: #c6f19d;
 
@@ -445,6 +452,9 @@ html[data-motion="off"] *::after {
   --color-syn-def: var(--syn-def);
   --color-syn-builtin: var(--syn-builtin);
   --color-syn-meta: var(--syn-meta);
+  --color-syn-round: var(--syn-round);
+  --color-syn-square: var(--syn-square);
+  --color-syn-curly: var(--syn-curly);
 
   /* shadcn aliases, for src/components/ui primitives. */
   --color-card-foreground: var(--card-foreground);
@@ -1127,12 +1137,34 @@ body {
   background: var(--card);
 }
 /* No box around a matching bracket (owner, 2026-12-01): it read as a stray
-   character cell. CodeMirror's own default outline is cleared too. */
+   character cell. CodeMirror's own default outline is cleared too. The pair
+   the caret is at is underlined instead, in its own bracket colour. */
 .cm-s-PyLabs .CodeMirror-matchingbracket,
 .cm-s-PyLabs .CodeMirror-nonmatchingbracket {
   color: inherit !important;
   outline: none !important;
   text-decoration: none !important;
+}
+.cm-s-PyLabs .CodeMirror-matchingbracket {
+  text-decoration: underline 2px !important;
+  text-underline-offset: 3px;
+}
+/* Each kind of bracket in its own colour, so a pair is easy to match. */
+.cm-s-PyLabs .cm-bracket-round {
+  color: var(--syn-round);
+  font-weight: var(--code-weight-strong);
+}
+.cm-s-PyLabs .cm-bracket-square {
+  color: var(--syn-square);
+  font-weight: var(--code-weight-strong);
+}
+.cm-s-PyLabs .cm-bracket-curly {
+  color: var(--syn-curly);
+  font-weight: var(--code-weight-strong);
+}
+/* A faint line at each indent step (lib/editor.ts addIndentGuides). */
+.cm-s-PyLabs .cm-indent-guide {
+  box-shadow: inset 1px 0 0 var(--border);
 }
 
 /* Token colours: one rule set for both themes, via --syn-*. */
@@ -1399,6 +1431,9 @@ pre.code-numbered > code {
     --syn-def: #c8007a;
     --syn-builtin: #c8007a;
     --syn-meta: #c8007a;
+    --syn-round: #8a5a00;
+    --syn-square: #5c6f00;
+    --syn-curly: #b3261e;
     --syn-line-number: #5f6b5d;
     color: var(--foreground);
     background: var(--background);

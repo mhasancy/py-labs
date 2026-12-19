@@ -1,6 +1,7 @@
 /** Browser-only Python. No Pyodide or learner code ever executes in the app origin. */
 import { executeInWorker, isPythonPrepared, prewarmInWorker, stopPython, submitInputInWorker } from "./python-worker-bridge";
-import type { InputPrompt } from "../../runner/src/protocol";
+import type { InputPrompt, WorkspaceFile } from "../../runner/src/protocol";
+export type { WorkspaceFile } from "../../runner/src/protocol";
 import { reportClientError } from "./client-error";
 export { isPythonPrepared, stopPython } from "./python-worker-bridge";
 export const PYTHON_VERSION = "3.14";
@@ -66,7 +67,9 @@ export function errorLine(raw: string): number | null {
 }
 export type InputRequest = InputPrompt;
 /** `images` are validated base64 PNG charts from plt.show(); they never affect grading. */
-export type RunResult = { ok: boolean; output: string; error: string; errorLine: number | null; inputUnavailable?: boolean; started?: boolean; timedOut?: boolean; cancelled?: boolean; images?: string[] };
+export type RunResult = { ok: boolean; output: string; error: string; errorLine: number | null; inputUnavailable?: boolean; started?: boolean; timedOut?: boolean; cancelled?: boolean; images?: string[];
+  /** Workspace Runs only: files the program wrote or changed, files it deleted, and how many changed files did not fit. */
+  files?: WorkspaceFile[]; removed?: string[]; filesDropped?: number };
 export type RunOptions = {
   stdin?: string;
   interactive?: boolean;
@@ -76,6 +79,8 @@ export type RunOptions = {
   followUp?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
+  /** The Playground's files: Python sees them in its working folder. */
+  files?: WorkspaceFile[];
 };
 export async function runPython(source: string, options: RunOptions = {}): Promise<RunResult> {
   // A page may have several code cards, but only one learner execution is active.
@@ -85,7 +90,7 @@ export async function runPython(source: string, options: RunOptions = {}): Promi
   let initializationFailed = false;
   let started = false;
   try {
-    const result = await executeInWorker({ code: source, stdin: options.stdin,
+    const result = await executeInWorker({ code: source, stdin: options.stdin, ...(options.files ? { files: options.files } : {}),
       interactive: options.interactive, followUp: options.followUp, timeoutMs: options.timeoutMs ?? 5000 },
       { signal: options.signal, onOutput: (chunk) => { if (ownGeneration === generation) options.onOutput?.(chunk); },
         onStarted: () => {
@@ -106,7 +111,8 @@ export async function runPython(source: string, options: RunOptions = {}): Promi
       stopPython();
     }
     const error = cleanTraceback(result.stderr);
-    return { ok: result.exitCode === 0, output: result.stdout, error, errorLine: errorLine(error), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled, ...(result.images?.length ? { images: result.images } : {}) };
+    return { ok: result.exitCode === 0, output: result.stdout, error, errorLine: errorLine(error), inputUnavailable: result.inputUnavailable, started, timedOut: result.timedOut, cancelled: result.cancelled, ...(result.images?.length ? { images: result.images } : {}),
+      ...(result.files ? { files: result.files } : {}), ...(result.removed ? { removed: result.removed } : {}), ...(result.filesDropped ? { filesDropped: result.filesDropped } : {}) };
   } catch (error) {
     if (ownGeneration === generation) setState("error");
     throw error;
