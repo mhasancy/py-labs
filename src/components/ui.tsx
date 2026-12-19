@@ -170,6 +170,9 @@ const TONES = {
   good: "bg-success-subtle text-success-text border-success-border",
   warn: "bg-warning-subtle text-warning-text border-warning-border",
   bad: "bg-danger-subtle text-danger-text border-danger-border",
+  // Gate G2 (owner 2026-12-19): a third category and a second emphasis.
+  info: "bg-info-subtle text-info-text border-info-border",
+  highlight: "bg-highlight-subtle text-highlight-text border-highlight-border",
 } as const;
 
 export function Badge({

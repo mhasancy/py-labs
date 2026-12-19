@@ -1,33 +1,16 @@
 "use client";
 
+import { fileKindIcon } from "@/lib/file-kind-meta";
 import Link from "@/components/link";
 import {
-  Archive,
-  Braces,
   Download,
-  FileCode2,
-  FileText,
-  Image as ImageIcon,
   Play,
-  Table2,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { EmptyState } from "@/components/ui";
 import { NavTooltip } from "@/components/nav-tooltip";
 import { ClientDate } from "@/components/client-date";
 import { UserHandle } from "@/components/user-handle";
 import { FileReportControl } from "@/components/file-report-control";
-import type { FileKind } from "@/lib/storage";
-
-const KIND_ICONS = {
-  code: FileCode2,
-  text: FileText,
-  data: Table2,
-  doc: FileText,
-  image: ImageIcon,
-  archive: Archive,
-  other: Braces,
-} satisfies Record<FileKind, LucideIcon>;
 
 export type SharedFileItem = {
   id: number;
@@ -70,8 +53,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
         </thead>
         <tbody className="[&>tr]:border-t [&>tr]:border-border-subtle">
           {files.map((file, index) => {
-            const fileKind = (file.kind as FileKind) in KIND_ICONS ? (file.kind as FileKind) : "other";
-            const Icon = KIND_ICONS[fileKind];
+            const Icon = fileKindIcon(file.kind);
             const isPythonOrCode = file.name.toLowerCase().endsWith(".py");
             const normalizedStamp = file.createdAt < 1e12 ? file.createdAt * 1000 : file.createdAt;
 
