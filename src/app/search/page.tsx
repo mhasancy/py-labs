@@ -71,7 +71,7 @@ export default async function SearchPage({
               // The staging field (owner, 2026-12-01): as tall as the button, larger text, the soft edge.
               className={cn(inputClass, "h-14 border-border pl-12 text-lg pointer-fine:h-14")}
               placeholder="Lists, print, try and except..."
-              data-testid="input-search"
+              data-testid="input-search-page"
             />
           </div>
           <Button type="submit" className="h-14 px-panel text-base">
@@ -102,7 +102,13 @@ export default async function SearchPage({
         </section>
       ) : null}
 
-      {query && results.length === 0 ? (
+      {query && results.length === 0 && features.length > 0 ? (
+        <p className="text-base text-muted-foreground" data-testid="text-no-lesson-matches">
+          No lessons, Labs or reference entries matched “{query}”.
+        </p>
+      ) : null}
+
+      {query && results.length === 0 && features.length === 0 ? (
         <EmptyState
           title="No matches found"
           body={`Nothing matched “${query}”. Try a method name such as append or a topic such as dictionaries.`}

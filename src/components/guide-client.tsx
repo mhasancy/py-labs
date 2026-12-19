@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 import Link from "@/components/link";
 import {
   BookOpen,
@@ -128,10 +128,13 @@ export function GuideClient({
   facts,
   faq,
   limits,
+  whatsNew,
 }: {
   facts: DocsFacts;
   faq: FaqItem[];
   limits: GuideLimits;
+  /** The dated list of changes, rendered by the server under the title. */
+  whatsNew?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
@@ -1120,6 +1123,8 @@ export function GuideClient({
           </div>
         }
       />
+
+      {whatsNew}
 
       <div className="frame-xl gap-y-group">
         <nav
