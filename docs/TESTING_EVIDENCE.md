@@ -11,7 +11,7 @@ Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud s
 | `pnpm typecheck` (TypeScript 7.1.2) | Pass |
 | `pnpm test:coverage:check` | Pass: lines 86.12%, functions 91.78%, branches 77.02%, statements 83.14%; password module above 95% |
 | `pnpm lint --max-warnings=0` | Pass |
-| `pnpm test` | 250 files, 2198 tests passed |
+| `pnpm test` | 250 files, 2198 tests passed; after merging main dc5633e: 252 files, 2201 passed (typecheck and lint pass too) |
 | `pnpm test:security` | 36 files, 549 tests passed |
 | `pnpm test:integration` | 25 files, 251 tests passed |
 | `pnpm docs:validate` (Redocly 2.95.1) | Pass |
