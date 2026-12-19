@@ -1,5 +1,15 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 health readiness step
+
+Branch `fix/health-readiness-step`.
+
+| Check | Result |
+| --- | --- |
+| Every `/api/health?ready=1` query, the operational-metrics queries and the pending-season query, run read-only on the staging and production D1 through the Cloudflare API at 06:50 UTC | All succeed on both; `d1_migrations` newest is `0050_public_link_gallery.sql` on both |
+| `summary_job_leases` row `daily:2026-12-19` | Completed at about 06:00 UTC on staging and production, so the hourly maintenance runs |
+| `pnpm test` on `health-route`, `failure-logging`, `logging` | 3 files, 19 passed |
+
 ## 2026-12-19 Phase 7 admin console fixes (WP-29, WP-30)
 
 Branch `feat/phase-7-admin`, stacked on `feat/phase-6-progress`, cloud session.
