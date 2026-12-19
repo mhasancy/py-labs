@@ -11,6 +11,7 @@
  * page gets the full ledger, and both read from the same source so the pitch
  * never drifts between them.
  */
+import { Check } from "lucide-react";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 
@@ -127,8 +128,9 @@ export function SignupBenefits({
       </ul>
       <ul className="flex flex-wrap gap-x-8 gap-y-1 border-t border-border pt-5" aria-label="What signing up takes">
         {SIGNUP_EASE.map(({ title }) => (
-          <li key={title} className="flex items-baseline gap-2.5 text-base font-semibold">
-            <span className="pointer text-primary-text" aria-hidden="true" />
+          <li key={title} className="flex items-center gap-2 text-base font-semibold">
+            {/* A tick, not the pointer: the pointer marks where you are, not a list (B-36). */}
+            <Check className="size-4 shrink-0 text-success-text" aria-hidden="true" />
             {title}
           </li>
         ))}

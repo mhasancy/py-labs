@@ -697,6 +697,8 @@ html.lenis-smooth {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  /* The text link sits on the buttons' centre line (gate G5). */
+  align-items: center;
   gap: 0.75rem;
 }
 /* The bars run behind these words, so they stand on the field's own colour. */
