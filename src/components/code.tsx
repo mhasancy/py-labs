@@ -1077,7 +1077,8 @@ export function ExerciseCard({
         </div>
       )}
 
-      {signedIn && verdict && !verdict.ok && !busy && verdict.code !== undefined ? (
+      {/* A predict task is answered by a typed output, and the server gives it no AI hint. */}
+      {signedIn && !predict && verdict && !verdict.ok && !busy && verdict.code !== undefined ? (
         <AiHint
           key={verdict.checkedAt}
           exerciseId={exerciseId}

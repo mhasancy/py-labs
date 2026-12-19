@@ -20,6 +20,7 @@ import { emitBadgeEarned, emitXpToast } from "@/components/xp-toast";
 import { emitReviewCount } from "@/lib/review-events";
 import { markLearningDirty } from "@/lib/learning-refresh";
 import { assessmentXpRule } from "@/lib/xp/rules";
+import { isAnswered } from "@/lib/quiz-kinds";
 import type { AssessmentResult, AssessmentScope, IssuedAssessment, PublicQuestion, QuizResponse } from "@/lib/assessment-contract";
 
 type QuizRunnerProps = {
@@ -32,7 +33,6 @@ type QuizRunnerProps = {
   signedIn: boolean;
   /** Where sign-in returns to; defaults to this quiz's own page. */
   signInHref?: string;
-  lessonUrl?: string;
   /** A guest on a lesson quiz can practise the same questions as flashcards (plan V5). */
   practiceHref?: string;
   /** Where a pass leads, and where a miss leads back to: the one main action of the result. */
@@ -49,7 +49,6 @@ export function QuizRunner({
   best = null,
   signedIn,
   signInHref,
-  lessonUrl,
   practiceHref,
   after,
 }: QuizRunnerProps) {
@@ -159,7 +158,8 @@ export function QuizRunner({
     }
   }
 
-  const nextPath = lessonUrl || here || "/quizzes";
+  // Sign-in returns to this quiz, so a guest lands back where they pressed it.
+  const nextPath = here || "/quizzes";
   const signinUrl = signInHref ?? `/signin?next=${encodeURIComponent(nextPath)}`;
   const signupUrl = `/signup?next=${encodeURIComponent(nextPath)}`;
   const signInCard = (
@@ -195,7 +195,7 @@ export function QuizRunner({
   const percent = result && result.total > 0 ? Math.round(result.score / result.total * 100) : 0;
   const passed = Boolean(result && result.total > 0 && result.score / result.total >= FINAL_PASS_RATIO);
   const next = passed ? after.pass : after.miss;
-  const answered = Object.keys(picked).length;
+  const answered = attempt ? attempt.questions.filter((item) => isAnswered(item, picked[item.id])).length : 0;
 
   return (
     // While it runs the page's own head steps aside (quiz-page in trace.css) and the question is the page.
@@ -280,7 +280,7 @@ export function QuizRunner({
           <nav aria-label="Questions">
             <ol className="flex flex-wrap gap-1">
               {attempt.questions.map((item, position) => {
-                const done = picked[item.id] !== undefined;
+                const done = isAnswered(item, picked[item.id]);
                 const here = position === index;
                 return (
                   <li key={item.id}>

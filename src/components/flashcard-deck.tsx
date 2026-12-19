@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/link";
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pointer } from "@/components/run-it/section-head";
 import { Button } from "@/components/ui";
@@ -146,6 +146,16 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
 
   const currentCard = cards[Math.min(cardIndex, cards.length - 1)];
   const currentBack = currentCard ? backs[currentCard.id] : undefined;
+  // A quiz card is graded after its answer shows; a word card carries its meaning.
+  const gradeReady = Boolean(currentCard && (isWord(currentCard) || currentBack?.status === "ready"));
+
+  // A finished round replaces the card: keyboard focus moves to its title.
+  // Only when it finishes now, not when a page opens on a finished round.
+  const wasDone = useRef(summary.done);
+  useEffect(() => {
+    if (summary.done && !wasDone.current) document.getElementById("flashcard-round-title")?.focus();
+    wasDone.current = summary.done;
+  }, [summary.done]);
 
   /** Fetches a card's answer on first flip; later flips reuse it. */
   const loadBack = useCallback((questionId: string) => {
@@ -196,7 +206,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
 
   /** Sorts the flipped card into a pile, saves "Still learning" to review, then moves on. */
   function grade(known: boolean) {
-    if (!currentCard || !flipped) return;
+    if (!currentCard || !flipped || !gradeReady) return;
     const grades = { ...round.grades, [currentCard.id]: known };
     saveRound({ ...round, grades });
     setSaveError(null);
@@ -229,8 +239,14 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
     // Let controls inside the card (deck select, Previous/Flip/Next) own their
     // own keys; otherwise Space on the select would flip the card too.
     // A code pane keeps its arrow keys, to scroll a long line.
-    if ((event.target as HTMLElement).closest("button, a, select, input, pre[tabindex]")) return;
+    // A button or link keeps Space and Enter (they press it); the number and
+    // arrow shortcuts still work after a click on Next or Flip.
+    const target = event.target as HTMLElement;
+    if (target.closest("select, input, textarea, [role='combobox']")) return;
+    const onControl = target !== event.currentTarget && target.closest("button, a") !== null;
+    if (target.closest("pre[tabindex]") && (event.key === "ArrowLeft" || event.key === "ArrowRight")) return;
     if (event.key === " " || event.key === "Enter") {
+      if (onControl) return;
       event.preventDefault();
       flip();
       return;
@@ -254,6 +270,8 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
   /** Tapping anywhere on the card flips it, except on the controls themselves. */
   function handleCardClick(event: React.MouseEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest("button, a, select, input")) return;
+    // Selecting text to copy it is not a request to turn the card over.
+    if (window.getSelection()?.toString()) return;
     flip();
   }
 
@@ -360,10 +378,10 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
                   </p>
                 )}
                 <div role="group" aria-label="Did you know it?" className="mt-block flex flex-wrap items-center gap-2">
-                  <Button type="button" variant="inverse-outline" onClick={() => grade(false)} data-testid="button-still-learning">
+                  <Button type="button" variant="inverse-outline" onClick={() => grade(false)} disabled={!gradeReady} data-testid="button-still-learning">
                     Still learning
                   </Button>
-                  <Button type="button" variant="inverse" onClick={() => grade(true)} data-testid="button-know-it">
+                  <Button type="button" variant="inverse" onClick={() => grade(true)} disabled={!gradeReady} data-testid="button-know-it">
                     Know it
                   </Button>
                 </div>
