@@ -23,6 +23,24 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 1 design foundations (design elevation WP-05 to WP-07, gates G1 to G4)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-1-foundations` stacked on `feat/phase-0-trust-fixes`, draft pull request.
+- **Goal:** The playbook's Phase 1: token, kit, icon and motion foundations. The owner approved gates G1 to G6 with the audit's recommended defaults on 2026-12-19 ("Yes to all six"); this phase uses G1 to G4.
+- **Task list:**
+  - [x] G1: a distinct `success` hue in both themes, AA kept, DESIGN_SYSTEM.md colour table and note
+  - [x] G2: `info` and `highlight` Badge tones, DESIGN_SYSTEM.md kit row
+  - [x] G3: flat kit Cards allowed on hub and gallery items, DESIGN_SYSTEM.md "A box is for a window" and kit row
+  - [x] Shared icon registries: `src/lib/file-kind-meta.ts` (replaces three copies), `lab-kind-meta.ts`, `quiz-kind-meta.ts`, each with a user
+  - [x] G4: page title entrance 260ms from 72%; Home story overlap (B-20); toast hold on hover and focus (B-36, part); next-step band on seven more pages and per course and module
+  - [ ] WP-06 CSS utility classes (3D flip, pile exits, nudge, flash, reading bar), `useFlipList` and the accordion: deferred to the work packages that use them
+  - [ ] WP-07 SVG visuals (score ring, Leitner ladder, season timeline, roadmap, sandbox and teacher diagrams): deferred the same way
+- **Files changed:** `src/app/globals.css`, `src/components/ui.tsx`, `src/lib/{file,lab,quiz}-kind-meta.ts` (new), `src/components/{file-list,shared-file-list,file-uploader}.tsx`, `src/components/lab/lesson-lab.tsx`, `src/components/quizzes/quiz-hub.tsx`, `src/app/flow.css`, `src/components/xp-toast.tsx`, `src/lib/flow.ts`, `docs/DESIGN_SYSTEM.md`, `tests/flow-stops.test.ts` (new).
+- **Rationale:** DESIGN_SYSTEM.md's effects catalog says every class in it is used and a class goes when its last user goes, so the playbook's ready-made utilities and visuals are built with their first user instead of ahead of it; nothing is lost, the specs stay in the playbook. The emerald sits at hue 155 between the brand green (100) and info (193). Gate IDs are named in the CSS, the kit and the docs where each rule changed.
+- **Risks:** Every success surface changes colour in both themes (Lab pass, correct answers, the output well, success callouts); no browser look yet. The toast hold relies on React pointer enter and leave through a container that has `pointer-events-none` with interactive cards inside. The next-step band now shows on Classes, Flashcards and Review, which are tool pages.
+- **Rollback:** Revert the branch's merge commit, or its WP-05 or WP-06 commit alone. Reverting WP-05 also restores the three local file icon maps.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 1](TESTING_EVIDENCE.md#2026-12-19-phase-1-design-foundations-wp-05-wp-06-gates-g1-to-g4)
+
 ## 2026-12-19: Phase 0 trust, privacy and function fixes (design elevation WP-01 to WP-04)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-0-trust-fixes` from `main`, draft pull request.
