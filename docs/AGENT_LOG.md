@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 4 Labs, quizzes and review (design elevation WP-17 to WP-20)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-4-practice` stacked on `feat/phase-3-curriculum`, draft pull request.
+- **Goal:** The playbook's Phase 4, starting with the two audit bugs it holds (B-27, B-28).
+- **Task list:**
+  - [x] WP-17 (B-27): the Lab hub's guest card no longer says Lab tasks need an ID; it says every Lesson Lab task works without one and what a free ID adds (progress on every device, Module Labs, hints and answers), as the Lesson Lab page and the guide already say
+  - [x] WP-18 (B-28): the quiz hub lists the two placement exams (Python Foundations and Practical Python; nothing builds on Python in Depth) with a jump link, before the finals, which stay last (owner, 2026-12-12); the signed-in hero figure "Best final exam" (one score, no course) becomes "Final exams passed" counted per course
+  - [x] WP-20: each review box shows how many of the learner's cards wait in it, counted in the same single read of `review_items` that already gives the totals; a finished review session offers flashcards, the Lab and the dashboard
+  - [ ] WP-18 confirm before finishing with unanswered questions: left out; the runner already says missing answers count as incorrect, and `quiz-question-map` and `review-due-link` pin a one-click finish
+  - [ ] WP-17 help ladder, trace-task polish, daily challenge card; WP-18 prompt icons and keyboard shortcuts, results ring; WP-19 deck browser and 3D card; WP-20 animated box moves: left for a browser look
+- **Files changed:** `src/components/lab/lab-hub.tsx`, `src/components/quizzes/quiz-hub.tsx`, `src/lib/assessment.ts` (`assessmentReviewStats` returns `boxCounts`), `src/app/review/page.tsx`, `src/components/review-session.tsx`, `src/lib/guide/entries.ts`, `tests/page-smoke.test.tsx`, `tests/e2e/practice.spec.ts` (new Lab hub heading), `tests/review-due-count.test.ts`.
+- **Rationale:** The Lab hub heading becomes "Sign in to keep your Lab progress", and the page-smoke and e2e checks that pinned the old heading follow it, because the old line was untrue for guests. The box counts are extra `SUM(CASE ...)` columns built from the `MASTERED_BOX` constant, so no query is added on Workers Free.
+- **Risks:** No browser look at the placement list, the counts beside the review ladder or the session end buttons. Any caller that spreads `reviewStats` into JSON now carries `boxCounts` too (the admin learner view does; it is admin-only).
+- **Rollback:** Revert the branch's merge commit, or one commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 4](TESTING_EVIDENCE.md#2026-12-19-phase-4-labs-quizzes-and-review-wp-17-to-wp-20)
+
 ## 2026-12-19: Phase 3 courses, lessons, interview questions, cheat sheets and reference (design elevation WP-12 to WP-16)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-3-curriculum` stacked on `feat/phase-2-shell`, draft pull request.
