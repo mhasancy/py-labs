@@ -268,10 +268,12 @@ export async function adminUserDetail(id: number) {
 }
 
 export async function adminActivity(limit = 60) {
-  return await rawAll(`SELECT a.id, a.kind, a.detail, a.created_at AS createdAt, u.name, u.email
+  return await rawAll(`SELECT a.id, a.kind, a.detail, a.created_at AS createdAt, u.id AS userId, u.name, u.email
        FROM activity a LEFT JOIN users u ON u.id = a.user_id
        ORDER BY a.created_at DESC LIMIT ?`, limit) as {
     id: number;
+    /** The learner's id when the account still exists, so the name can link to their page. */
+    userId: number | null;
     kind: string;
     detail: string;
     createdAt: number;
