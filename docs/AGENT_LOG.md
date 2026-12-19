@@ -23,6 +23,22 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 7 admin console fixes (design elevation WP-29, WP-30)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-7-admin` stacked on `feat/phase-6-progress`, draft pull request.
+- **Goal:** The playbook's Phase 7, limited to fixes that need no browser look.
+- **Task list:**
+  - [x] WP-30: `adminActivity()` returns the learner's id, so each name on `/admin/activity` links to `/admin/users/[id]`
+  - [x] WP-29: a collapsed admin sidebar badge takes the item's tone like the open one, instead of always red
+  - [x] WP-29: list-shaped loading skeletons for `/admin/files`, `/admin/notifications`, `/admin/recovery` and `/admin/reports`, which showed the overview's chart skeleton
+  - [ ] The `username@mahadi.net` line on the learner page: kept; the address is the sign-in alias that `critical-paths` tests, not a made-up email
+  - [ ] WP-29 gallery count badge, drawer focus trap, chart ticks, overview action bar; WP-30 filters, message prefill and counters: left for a browser look and the owner's priorities
+- **Files changed:** `src/db/queries/admin.ts`, `src/app/admin/activity/page.tsx`, `src/components/admin/admin-sidebar.tsx`, `src/app/admin/{files,notifications,recovery,reports}/loading.tsx` (new), `tests/db/queries/admin.test.ts`.
+- **Rationale:** Each change is small and uses what is already read; the activity query adds one column from the join it already does.
+- **Risks:** None known beyond the unchecked look of the collapsed badge colours.
+- **Rollback:** Revert the branch's merge commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 7](TESTING_EVIDENCE.md#2026-12-19-phase-7-admin-console-fixes-wp-29-wp-30)
+
 ## 2026-12-19: Phase 6 guest previews, guide admin area and leaderboard (design elevation WP-24 to WP-28, gate G6)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-6-progress` stacked on `feat/phase-5-playground`, draft pull request.
