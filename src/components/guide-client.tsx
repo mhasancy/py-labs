@@ -7,6 +7,7 @@ import {
   Camera,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   Clock,
   Code2,
   Database,
@@ -118,6 +119,9 @@ function FeatureEntry({ entry }: { entry: GuideEntry }) {
     </article>
   );
 }
+
+/** The guide area for the site's administrator: shown last and closed for everyone else (gate G6). */
+const ADMIN_AREA = "area-admin";
 
 /**
  * /guide body. `facts` and `faq` are built on the server from the generated
@@ -1153,7 +1157,8 @@ export function GuideClient({
                 Every feature
               </p>
               <ol aria-labelledby="guide-nav-features" className="max-xl:grid max-xl:gap-x-column max-xl:sm:grid-cols-2">
-                {filteredAreas.map((area) => (
+                {/* The admin area is for the site's operator, so the rail leaves it out unless a search finds it (gate G6). */}
+                {filteredAreas.filter((area) => area.id !== ADMIN_AREA || query).map((area) => (
                   <li key={area.id}>
                     <a href={`#${area.id}`} className="rail-link max-xl:min-h-11">
                       {area.title}
@@ -1174,7 +1179,22 @@ export function GuideClient({
                   <div>{sec.content}</div>
                 </section>
               ))}
-              {filteredAreas.map((area) => (
+              {filteredAreas.map((area) =>
+                area.id === ADMIN_AREA ? (
+                  // Closed at the end, so learners read past it; a search for an admin feature opens it (gate G6).
+                  <details key={`${area.id}-${query ? "open" : "closed"}`} id={area.id} open={Boolean(query)} className="group scroll-mt-20 border-t border-border pt-block" data-testid="guide-admin-area">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-subtitle [&::-webkit-details-marker]:hidden">
+                      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primary-text transition-transform duration-(--motion-quick) ease-crisp group-open:rotate-90" />
+                      <span id={`${area.id}-title`}>{area.title}</span>
+                    </summary>
+                    <div className="space-y-block pt-block">
+                      {area.lede ? <p className="text-base text-muted-foreground">{area.lede}</p> : null}
+                      {area.entries.map((entry) => (
+                        <FeatureEntry key={entry.id} entry={entry} />
+                      ))}
+                    </div>
+                  </details>
+                ) : (
                 <section
                   key={area.id}
                   id={area.id}
@@ -1188,7 +1208,8 @@ export function GuideClient({
                     ))}
                   </div>
                 </section>
-              ))}
+                ),
+              )}
             </>
           ) : (
             <div className="space-y-3">
