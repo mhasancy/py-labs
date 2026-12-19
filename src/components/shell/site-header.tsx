@@ -11,6 +11,7 @@ import { LogOut, Menu, Search, X } from "lucide-react";
 import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
 import { NavXpBadge } from "@/components/nav-xp-badge";
+import { FontSizeControl } from "@/components/font-size-control";
 import { ReviewDueLink } from "@/components/review-due-link";
 import { SearchTypewriter } from "@/components/search-typewriter";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -157,6 +158,11 @@ export async function SiteHeader() {
                   </div>
                   <DrawerSection title="Explore" items={[...MORE_NAV, GUIDE_NAV]} />
                   {user ? <DrawerSection title="Your work" items={[...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ...(user.role === "admin" ? [ADMIN_NAV] : [])]} /> : null}
+                  {/* Below xl the dock is a row after the footer; text size is also here, one tap from the menu (gate G5). */}
+                  <div className="flex items-center justify-between gap-3 border-t border-border pt-4" data-testid="menu-text-size">
+                    <p className="text-sm text-muted-foreground">Text size</p>
+                    <FontSizeControl variant="floating" />
+                  </div>
 
                   <div className="border-t border-border pt-4">
                     {user ? (
