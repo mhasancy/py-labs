@@ -14,7 +14,7 @@ async function trace(page: Page) {
       if (!e || !e.tagName) return String(el);
       return `${e.tagName}${e.getAttribute("data-testid") ? `[${e.getAttribute("data-testid")}]` : ""}${e.getAttribute("role") ? `{${e.getAttribute("role")}}` : ""}${e.getAttribute("data-state") ? `<${e.getAttribute("data-state")}>` : ""}`;
     };
-    for (const type of ["focusin", "focusout", "keydown", "click", "pointerdown"]) {
+    for (const type of ["focusin", "focusout", "keydown", "click"]) {
       document.addEventListener(type, (ev) => {
         w.__f.push(`${Math.round(performance.now() - t0)}ms ${type} target=${d(ev.target)} related=${d((ev as FocusEvent).relatedTarget ?? null)} key=${(ev as KeyboardEvent).key ?? ""} detail=${(ev as MouseEvent).detail ?? ""}`);
       }, true);
@@ -33,41 +33,19 @@ async function dump(page: Page, label: string) {
   console.log(`\n===== ${label} =====\nactive: ${out.active}\nmenu: ${out.menu}\nitems: ${out.items.join(" | ")}\n${out.log.join("\n")}\n`);
 }
 
-test("diag A: profile, Enter straight after focus", async ({ page, baseURL, browser }, testInfo) => {
-  const cookies = await learnerCookies(browser, testInfo);
-  await openRoute(page, baseURL!, "/dashboard", "dark", cookies);
-  await trace(page);
-  const trigger = page.getByTestId("link-account");
-  await trigger.focus();
-  const state = await trigger.getAttribute("data-state");
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(1500);
-  console.log(`trigger data-state at Enter: ${state}`);
-  await dump(page, "A");
-});
-
-test("diag B: profile, Enter after the loaded menu swapped in", async ({ page, baseURL, browser }, testInfo) => {
-  const cookies = await learnerCookies(browser, testInfo);
-  await openRoute(page, baseURL!, "/dashboard", "dark", cookies);
-  await trace(page);
-  const trigger = page.getByTestId("link-account");
-  await trigger.focus();
-  await page.locator('[data-testid="link-account"][data-state]').waitFor();
-  await page.waitForTimeout(300);
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(1500);
-  await dump(page, "B");
-});
-
-test("diag C: explore menu, Enter after swap", async ({ page, baseURL, browser }, testInfo) => {
-  const cookies = await learnerCookies(browser, testInfo);
-  await openRoute(page, baseURL!, "/dashboard", "dark", cookies);
-  await trace(page);
-  const trigger = page.getByTestId("button-more-menu");
-  await trigger.focus();
-  await page.locator('[data-testid="button-more-menu"][data-state]').waitFor();
-  await page.waitForTimeout(300);
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(1500);
-  await dump(page, "C");
-});
+for (const [name, id, signedIn] of [["profile", "link-account", true], ["explore", "button-more-menu", false]] as const) {
+  test(`diag D: ${name}, Enter before the menu code arrives`, async ({ page, baseURL, browser }, testInfo) => {
+    const cookies = signedIn ? await learnerCookies(browser, testInfo) : [];
+    await openRoute(page, baseURL!, signedIn ? "/dashboard" : "/", "dark", cookies);
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await trace(page);
+    const trigger = page.getByTestId(id);
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(3500);
+    await dump(page, `D ${name}`);
+  });
+}
