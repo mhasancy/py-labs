@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import {
@@ -18,7 +18,7 @@ import { UserHandle } from "@/components/user-handle";
 import { Badge, Button, Input } from "@/components/ui";
 import { isPlaceholderEmail } from "@/lib/account-rules";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import type { AdminUserListRow } from "@/db/queries/admin";
+import type { AdminUserFilters, AdminUserListRow } from "@/db/queries/admin";
 
 type SortField =
   | "name"
@@ -110,6 +110,8 @@ export type AdminLearnersTableProps = {
   totalPages?: number;
   initialSortField?: SortField;
   initialSortOrder?: SortOrder;
+  /** The filters in the address; the server already applied them. */
+  initialFilters?: AdminUserFilters;
 };
 
 export function AdminLearnersTable({
@@ -120,15 +122,14 @@ export function AdminLearnersTable({
   totalPages = 1,
   initialSortField = "lastSeen",
   initialSortOrder = "desc",
+  initialFilters = {},
 }: AdminLearnersTableProps) {
   const router = useRouter();
   const searchId = useId();
   const [search, setSearch] = useState(initialSearch);
-  const [roleFilter, setRoleFilter] = useState<"all" | "learner" | "admin">("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "banned">("all");
-  const [leaderboardFilter, setLeaderboardFilter] = useState<
-    "all" | "shown" | "off" | "hidden"
-  >("all");
+  const roleFilter = initialFilters.role ?? "all";
+  const statusFilter = initialFilters.status ?? "all";
+  const leaderboardFilter = initialFilters.board ?? "all";
 
   const [prevSort, setPrevSort] = useState({ field: initialSortField, order: initialSortOrder });
   const [sort, setSort] = useState<SortState>({
@@ -156,50 +157,47 @@ export function AdminLearnersTable({
     const nextState: SortState = { field, order: nextOrder };
     setSort(nextState);
 
-    const params = new URLSearchParams();
-    if (search.trim()) params.set("q", search.trim());
-    params.set("page", "1");
-    params.set("sort", field);
-    params.set("order", nextOrder);
-    router.push(`/admin/learners?${params.toString()}`);
+    router.push(directoryHref({ sort: nextState }));
   };
 
-  // Debounce the keystroke stream so the 11-column filter/sort only recomputes
-  // once the operator pauses; the input itself stays immediate.
-  const debouncedSearch = useDebouncedValue(search, 200);
+  /**
+   * The directory address for a change. Search and filters run on the server
+   * across every learner (B-03), so each change goes back to page 1.
+   */
+  function directoryHref(change: {
+    q?: string;
+    role?: string;
+    status?: string;
+    board?: string;
+    sort?: SortState;
+    page?: number;
+  }) {
+    const params = new URLSearchParams();
+    const q = (change.q ?? search).trim();
+    const role = change.role ?? roleFilter;
+    const status = change.status ?? statusFilter;
+    const board = change.board ?? leaderboardFilter;
+    const order = change.sort ?? sort;
+    if (q) params.set("q", q);
+    if (role !== "all") params.set("role", role);
+    if (status !== "all") params.set("status", status);
+    if (board !== "all") params.set("board", board);
+    params.set("page", String(change.page ?? 1));
+    params.set("sort", order.field);
+    params.set("order", order.order);
+    return `/admin/learners?${params.toString()}`;
+  }
 
-  // 1. Filter
-  const filteredUsers = useMemo(() => {
-    const q = debouncedSearch.trim().toLowerCase();
-    return initialUsers.filter((u) => {
-      if (q) {
-        const matchName = u.name?.toLowerCase().includes(q);
-        const matchEmail = u.email?.toLowerCase().includes(q);
-        const matchUsername = u.username?.toLowerCase().includes(q);
-        const syntheticHandle = u.username ? `${u.username.toLowerCase()}@mahadi.net` : "";
-        const syntheticMahati = u.username ? `${u.username.toLowerCase()}@mahati.net` : "";
-        const isUnlinked = isPlaceholderEmail(u.email);
-        const matchUnlinked = isUnlinked && (q === "unlinked" || syntheticHandle.includes(q) || syntheticMahati.includes(q));
-        if (!matchName && !matchEmail && !matchUsername && !matchUnlinked) return false;
-      }
+  // Searching waits until the operator pauses, then asks the server.
+  const debouncedSearch = useDebouncedValue(search, 300);
+  useEffect(() => {
+    if (debouncedSearch.trim() === initialSearch.trim()) return;
+    router.replace(directoryHref({ q: debouncedSearch }));
+    // directoryHref reads the current filters; only the typed text starts a search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch]);
 
-      if (roleFilter !== "all" && u.role !== roleFilter) return false;
-      if (statusFilter === "active" && !u.active) return false;
-      if (statusFilter === "banned" && u.active) return false;
-
-      if (leaderboardFilter !== "all") {
-        const isShown = u.showOnLeaderboard && u.xp > 0;
-        const isOff = u.showOnLeaderboard && u.xp === 0;
-        const isHidden = !u.showOnLeaderboard;
-
-        if (leaderboardFilter === "shown" && !isShown) return false;
-        if (leaderboardFilter === "off" && !isOff) return false;
-        if (leaderboardFilter === "hidden" && !isHidden) return false;
-      }
-
-      return true;
-    });
-  }, [initialUsers, debouncedSearch, roleFilter, statusFilter, leaderboardFilter]);
+  const filteredUsers = initialUsers;
 
   // 2. Sort
   const sortedUsers = useMemo(() => {
@@ -236,31 +234,26 @@ export function AdminLearnersTable({
   }, [filteredUsers, sort]);
 
   const hasActiveFilters =
-    Boolean(search.trim()) ||
+    Boolean(initialSearch.trim()) ||
     roleFilter !== "all" ||
     statusFilter !== "all" ||
     leaderboardFilter !== "all";
 
   const handleResetFilters = () => {
     setSearch("");
-    setRoleFilter("all");
-    setStatusFilter("all");
-    setLeaderboardFilter("all");
+    router.push(directoryHref({ q: "", role: "all", status: "all", board: "all" }));
   };
 
   return (
     <section className="min-w-0" aria-labelledby="admin-directory-title">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <h2 id="admin-directory-title" className="text-title" aria-live="polite">
-          {filteredUsers.length}{" "}
-          {filteredUsers.length !== initialUsers.length
-            ? `of ${totalLearners} learners`
-            : filteredUsers.length === 1
-              ? "learner"
-              : "learners"}
+          {totalLearners.toLocaleString()}{" "}
+          {totalLearners === 1 ? "learner" : "learners"}
+          {hasActiveFilters ? " match" : ""}
         </h2>
 
-        {/* Filters the loaded page as you type, so there is no search button. */}
+        {/* Searches every learner once you pause typing, so there is no search button. */}
         <div className="relative w-full lg:w-96">
           <label htmlFor={searchId} className="sr-only">
             Search name, username or email
@@ -296,7 +289,7 @@ export function AdminLearnersTable({
         <FilterGroup
           label="Role"
           value={roleFilter}
-          onChange={setRoleFilter}
+          onChange={(value) => router.push(directoryHref({ role: value }))}
           options={[
             ["all", "All roles"],
             ["learner", "Learners"],
@@ -306,7 +299,7 @@ export function AdminLearnersTable({
         <FilterGroup
           label="Status"
           value={statusFilter}
-          onChange={setStatusFilter}
+          onChange={(value) => router.push(directoryHref({ status: value }))}
           options={[
             ["all", "Any status"],
             ["active", "Active"],
@@ -316,7 +309,7 @@ export function AdminLearnersTable({
         <FilterGroup
           label="Leaderboard"
           value={leaderboardFilter}
-          onChange={setLeaderboardFilter}
+          onChange={(value) => router.push(directoryHref({ board: value }))}
           options={[
             ["all", "Any board state"],
             ["shown", "Shown"],
@@ -465,7 +458,7 @@ export function AdminLearnersTable({
           <div className="flex gap-2">
             {currentPage > 1 ? (
               <Link
-                href={`/admin/learners?page=${currentPage - 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${sort.field ? `&sort=${sort.field}&order=${sort.order}` : ""}`}
+                href={directoryHref({ q: initialSearch, page: currentPage - 1 })}
                 className="press inline-flex min-h-10 items-center rounded-md border border-border px-4 font-medium text-foreground hover:bg-muted"
               >
                 Previous
@@ -473,7 +466,7 @@ export function AdminLearnersTable({
             ) : null}
             {currentPage < totalPages ? (
               <Link
-                href={`/admin/learners?page=${currentPage + 1}${search ? `&q=${encodeURIComponent(search)}` : ""}${sort.field ? `&sort=${sort.field}&order=${sort.order}` : ""}`}
+                href={directoryHref({ q: initialSearch, page: currentPage + 1 })}
                 className="press inline-flex min-h-10 items-center rounded-md border border-border px-4 font-medium text-foreground hover:bg-muted"
               >
                 Next

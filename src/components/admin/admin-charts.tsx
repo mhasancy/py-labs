@@ -246,7 +246,7 @@ function QuotaGauge({
 
 const SERIES = [
   { key: "lessons", name: "Lessons", fill: "fill-primary", swatch: "bg-primary" },
-  { key: "quizzes", name: "Quizzes", fill: "fill-success", swatch: "bg-success" },
+  { key: "quizzes", name: "Quizzes", fill: "fill-info", swatch: "bg-info" },
   { key: "exercises", name: "Exercises", fill: "fill-warning", swatch: "bg-warning" },
 ] as const;
 

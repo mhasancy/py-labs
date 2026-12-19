@@ -2,27 +2,25 @@
 
 import { useState, useTransition } from "react";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { ConfirmModal } from "@/components/confirm-modal";
 import { Button, Input, Callout, Textarea } from "@/components/ui";
 import { adminSendMessage } from "@/app/actions/admin";
 import { MESSAGE_MAX_LENGTH } from "@/lib/message-validation";
 
 /**
  * Writes a one-time message to every learner or to one learner. The learner
- * sees it once, in the same dialog a feedback reply uses.
+ * sees it once, in the same dialog a feedback reply uses. One learner is the
+ * default, and a message to everyone waits for a confirmation, since it
+ * cannot be taken back.
  */
 export function AdminMessageForm() {
-  const [audience, setAudience] = useState<"all" | "one">("all");
+  const [audience, setAudience] = useState<"all" | "one">("one");
+  const [pendingAll, setPendingAll] = useState<{ form: HTMLFormElement; data: FormData } | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError(null);
-    setSent(null);
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    formData.set("audience", audience);
+  const send = (form: HTMLFormElement, formData: FormData) => {
     startTransition(async () => {
       const result = await adminSendMessage(formData);
       if (!result.ok) {
@@ -32,6 +30,20 @@ export function AdminMessageForm() {
       setSent(result.message ?? "Sent.");
       form.reset();
     });
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setSent(null);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    formData.set("audience", audience);
+    if (audience === "all") {
+      setPendingAll({ form, data: formData });
+      return;
+    }
+    send(form, formData);
   };
 
   return (
@@ -46,11 +58,11 @@ export function AdminMessageForm() {
             Who gets it
           </p>
           <div className="segmented" role="group" aria-labelledby="admin-audience-label">
-            <button type="button" aria-pressed={audience === "all"} onClick={() => setAudience("all")}>
-              All learners
-            </button>
             <button type="button" aria-pressed={audience === "one"} onClick={() => setAudience("one")}>
               One learner
+            </button>
+            <button type="button" aria-pressed={audience === "all"} onClick={() => setAudience("all")}>
+              All learners
             </button>
           </div>
         </div>
@@ -100,6 +112,24 @@ export function AdminMessageForm() {
           {isPending ? "Sending" : "Send message"}
         </Button>
       </form>
+
+      <ConfirmModal
+        open={pendingAll !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingAll(null);
+        }}
+        title="Send to every learner?"
+        description="Every active learner gets this message once, on their next page. A sent message cannot be taken back."
+        confirmText="Send to everyone"
+        tone="warn"
+        icon={Send}
+        pending={isPending}
+        onConfirm={() => {
+          const target = pendingAll;
+          setPendingAll(null);
+          if (target) send(target.form, target.data);
+        }}
+      />
     </section>
   );
 }
