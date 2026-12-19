@@ -93,6 +93,7 @@ export default async function LessonQuizPage({ params }: { params: Params }) {
         targetId={lesson.id}
         best={best}
         signedIn={Boolean(user)}
+        lessonUrl={pages.read}
         practiceHref={practiceHref}
         after={{
           pass: next ? { href: pathForLesson(next.id), label: `Next lesson: ${next.title}` } : { href: "/dashboard", label: "Open the dashboard" },
