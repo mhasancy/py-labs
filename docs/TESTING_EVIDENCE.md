@@ -1,5 +1,20 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 5 Playground, step-through and sharing (WP-21 to WP-23)
+
+Branch `feat/phase-5-playground`, stacked on `feat/phase-4-practice`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| Templates run with `python3 -I`: `interactive-input` (answers Ada, 12), `step-algorithm`, `numpy-arrays` | Printed `Hi Ada! In ten years you will be 22.`, `found at 4`, and the taxed prices, total 12.9 and the two over 3 |
+| `turtle-star` against the Playground's turtle stand-in from `src/lib/turtle.ts` | Ran, printed its line and the drawing marker |
+| `playground-templates` (new), `page-smoke`, `guide-coverage`, `guide-plain-words`, `ui-rules`, `seo`, `cheatsheet-snippet` | 8 files, 172 passed |
+| `step-through` with the new token-colour check, `ui-rules`, `theme-tokens`, `accessibility-tokens` | 64 passed |
+| Full `pnpm test` | 247 files, 2182 passed |
+| `pnpm typecheck`; `pnpm lint` | Passed |
+
+Not checked: the Matplotlib template (no matplotlib here); the examples grid and step-through in a browser.
+
 ## 2026-12-19 Phase 4 Labs, quizzes and review (WP-17 to WP-20)
 
 Branch `feat/phase-4-practice`, stacked on `feat/phase-3-curriculum`, cloud session.
