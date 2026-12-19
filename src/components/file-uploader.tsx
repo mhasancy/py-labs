@@ -83,6 +83,7 @@ async function sendFile(file: File): Promise<UploadOutcome> {
 export function FileUploader({
   extensions,
   isGlobalLimitReached = false,
+  globalResetDate,
 }: FileUploaderProps) {
   const [state,setState] = useState<{ok:boolean;message?:string}>({ok:false});
   const [isPending,setPending] = useState(false);
@@ -204,7 +205,7 @@ export function FileUploader({
             <p className="font-semibold">Storage capacity or operation limit reached</p>
             <p className="text-danger-text">
               Uploads from all users are temporarily paused to protect the free storage allocation.
-              Capacity becomes available after confirmed deletion; monthly operation limits reset next month. An administrator must lift an emergency pause.
+              Capacity becomes available after confirmed deletion; monthly operation limits reset {globalResetDate ? `on ${globalResetDate}` : "next month"}. An administrator must lift an emergency pause.
             </p>
           </div>
         </div>
@@ -339,7 +340,7 @@ export function FileUploader({
               type="submit"
               size="md"
               className="w-full flex-1"
-              disabled={isPending || Boolean(localError) || isGlobalLimitReached}
+              disabled={isPending || chosen.length === 0 || Boolean(localError) || isGlobalLimitReached}
               data-testid="button-upload"
             >
               {isPending ? "Uploading…" : "Upload"}

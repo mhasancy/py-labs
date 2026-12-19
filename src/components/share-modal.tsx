@@ -118,7 +118,7 @@ export function ShareModal({
               <Input
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="Learner username (@username)"
+                placeholder="Learner username"
                 minLength={4}
                 maxLength={15}
                 pattern={"[A-Za-z][A-Za-z0-9._\\-]{3,14}"}
@@ -299,7 +299,9 @@ export function ShareModal({
               </ul>
             ) : (
               <p className="mt-1.5 text-base text-muted-foreground">
-                Private: only you can access this file.
+                {file.publicLinkId
+                  ? "No learner or class by name. Anyone with the public link can open a read-only copy."
+                  : "Private: only you can access this file."}
               </p>
             )}
           </div>
