@@ -1,5 +1,26 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 package updates
+
+Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud session.
+
+| Check | Result |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Pass; "Lockfile passes supply-chain policies", no new `minimumReleaseAgeExclude` entries |
+| `pnpm typecheck` (TypeScript 7.1.2) | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 250 files, 2198 tests passed |
+| `pnpm test:security` | 36 files, 549 tests passed |
+| `pnpm test:integration` | 25 files, 251 tests passed |
+| `pnpm docs:validate` (Redocly 2.95.1) | Pass |
+| `pnpm verify` | Readiness, editor assets, assessment boundary and cheat sheets pass. Labs, quiz and lesson validators fail only on Matplotlib examples (`No module named 'matplotlib'` in this session's Python 3.13), unrelated to the npm packages |
+| `pnpm build:cf` (Next 16.5.3, OpenNext 1.21.1 with the ported Windows junction patch) | Pass |
+| `pnpm verify:bundle` | 2167 files; no native addon, S3 client or R2 credential path |
+| `pnpm test:worker` | Every smoke check passed; dry run 19367.59 KiB, gzip 4579.07 KiB |
+| Same dry run built from `main` 7273bd4 | 20524.07 KiB, gzip 4826.74 KiB (the update is 248 KiB gzip smaller) |
+| `pnpm audit:deps` | No high or critical; 2 moderate `semver` advisories (via miniflare > sharp and next > styled-jsx), the same 2 as on `main` |
+| Not run | Browser, e2e, accessibility, Lighthouse, runner Playwright, coverage gate, Windows build of the patched OpenNext step |
+
 ## 2026-12-19 turtle animation
 
 Branch `fix/playground-packages`.
