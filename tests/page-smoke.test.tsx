@@ -395,6 +395,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       expect(tree.text).toContain(sheet.title);
       const anchors = tree.elements.filter((props) => typeof props.href === "string" && (props.href as string).startsWith("#sheet-"));
       expect(anchors).toHaveLength(sheet.sections.length);
+      // WP-16: the sheet leads on to the module's flashcards and exam.
+      expect(tree.elements.some((props) => props["data-testid"] === "link-sheet-flashcards" && String(props.href).startsWith("/flashcards?deck="))).toBe(true);
+      expect(tree.elements.some((props) => props["data-testid"] === "link-sheet-exam" && String(props.href).endsWith("/exam"))).toBe(true);
       await expect(CheatSheetPage({ params: Promise.resolve({ course: "python-foundations", module: "no-such-sheet" }) })).rejects.toThrow("NOT_FOUND");
     });
   });
@@ -808,6 +811,13 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
         ["practical-python-v1", "open", "/courses/practical-python"],
         ["python-in-depth-v1", "open", "/courses/python-in-depth"],
       ]);
+    });
+
+    it("links both placement exams, one for each course something builds on (WP-12)", async () => {
+      asGuest();
+      const tree = await render();
+      expect(tree.elements.some((props) => props.href === "/quizzes/python-foundations/placement-exam")).toBe(true);
+      expect(tree.elements.some((props) => props["data-testid"] === "link-courses-placement-2" && props.href === "/quizzes/practical-python/placement-exam")).toBe(true);
     });
   });
 

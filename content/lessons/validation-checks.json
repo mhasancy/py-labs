@@ -115,7 +115,78 @@
       "modulus 11 check digit"
     ],
     "related_reference_entries": [],
-    "time_estimate_minutes": 9
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch two checks guard an input",
+        "intro": "Press Step to run one line at a time. Each check returns early with a message when the input fails it.",
+        "code": "def check_code(text):\n    if len(text) != 4:\n        return \"must be 4 characters\"\n    if not text.isdigit():\n        return \"digits only\"\n    return \"OK\"\n\nprint(check_code(\"12a4\"))\nprint(check_code(\"1234\"))",
+        "steps": [
+          {
+            "line": 8,
+            "note": "Check the code \"12a4\".",
+            "vars": {
+              "text": "'12a4'"
+            }
+          },
+          {
+            "line": 2,
+            "note": "Length check: it has 4 characters, so it passes.",
+            "vars": {
+              "text": "'12a4'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "Type check: \"a\" is not a digit, so this check fails.",
+            "vars": {
+              "text": "'12a4'"
+            }
+          },
+          {
+            "line": 5,
+            "note": "Return the reason straight away. The last line of the function never runs.",
+            "vars": {
+              "text": "'12a4'"
+            }
+          },
+          {
+            "line": 8,
+            "note": "The message for the user.",
+            "output": "digits only"
+          },
+          {
+            "line": 9,
+            "note": "Now check \"1234\".",
+            "vars": {
+              "text": "'1234'"
+            }
+          },
+          {
+            "line": 4,
+            "note": "4 characters and all digits: both checks pass.",
+            "vars": {
+              "text": "'1234'"
+            }
+          },
+          {
+            "line": 6,
+            "note": "Only an input that passes every check reaches the end.",
+            "vars": {
+              "text": "'1234'"
+            }
+          },
+          {
+            "line": 9,
+            "note": "Valid.",
+            "output": "OK"
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

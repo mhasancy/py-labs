@@ -11,18 +11,22 @@ export const metadata: Metadata = {
     "A free Python reference: every built-in function and the methods of str, list, dict, set, tuple and files, each with syntax and an example you can run.",
 };
 
-const byLetter = new Map<string, (typeof REFERENCE)[number]["entries"]>();
+type Indexed = { entry: (typeof REFERENCE)[number]["entries"][number]; group: (typeof REFERENCE)[number] };
+
+/** Every entry with the group it belongs to, by first letter and sorted once at load, not on every render. */
+const byLetter = new Map<string, Indexed[]>();
 for (const group of REFERENCE) {
   for (const entry of group.entries) {
     const letter = entry.name.slice(0, 1).toUpperCase();
     const existing = byLetter.get(letter);
     if (existing) {
-      existing.push(entry);
+      existing.push({ entry, group });
     } else {
-      byLetter.set(letter, [entry]);
+      byLetter.set(letter, [{ entry, group }]);
     }
   }
 }
+for (const entries of byLetter.values()) entries.sort((a, b) => a.entry.name.localeCompare(b.entry.name));
 const letters = [...byLetter.keys()].sort();
 
 export default function ReferencePage() {
@@ -109,22 +113,17 @@ export default function ReferencePage() {
                   {letter}
                 </h3>
                 <ul className="grid gap-x-column sm:grid-cols-2 2xl:grid-cols-3">
-                  {entries
-                    .sort((a, b) => a.name.localeCompare(b.name))
-                    .map((entry) => {
-                      const group = REFERENCE.find((item) => item.entries.some((itemEntry) => itemEntry.id === entry.id));
-                      return group ? (
-                        <li key={`${group.category}-${entry.id}`}>
-                          <Link
-                            href={`/reference/${group.category}/${entry.id}`}
-                            className="row-link flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
-                          >
-                            <code className="min-w-0 py-1 text-base font-semibold sm:whitespace-nowrap max-sm:wrap-anywhere text-primary-text">{entry.name}</code>
-                            <span className="min-w-0 truncate text-sm text-muted-foreground">{group.label}</span>
-                          </Link>
-                        </li>
-                      ) : null;
-                    })}
+                  {entries.map(({ entry, group }) => (
+                    <li key={`${group.category}-${entry.id}`}>
+                      <Link
+                        href={`/reference/${group.category}/${entry.id}`}
+                        className="row-link flex min-h-10 min-w-0 items-center justify-between gap-3 hover:bg-muted"
+                      >
+                        <code className="min-w-0 py-1 text-base font-semibold sm:whitespace-nowrap max-sm:wrap-anywhere text-primary-text">{entry.name}</code>
+                        <span className="min-w-0 truncate text-sm text-muted-foreground">{group.label}</span>
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </section>
             );
