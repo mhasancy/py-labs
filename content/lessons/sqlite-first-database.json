@@ -115,7 +115,54 @@
       "SELECT ... ORDER BY ..."
     ],
     "time_estimate_minutes": 9,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "tour",
+        "id": "watch-it-run",
+        "nav": "Watch it run",
+        "title": "Watch a table fill and answer a question",
+        "intro": "Press Step to run one line at a time. Each execute sends one SQL command to the database.",
+        "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE pets (name TEXT, age INTEGER)\")\ndb.execute(\"INSERT INTO pets VALUES ('Rex', 4)\")\ndb.execute(\"INSERT INTO pets VALUES ('Mia', 2)\")\nrows = db.execute(\"SELECT name FROM pets WHERE age > 3\").fetchall()\nprint(rows)",
+        "steps": [
+          {
+            "line": 1,
+            "note": "sqlite3 comes with Python, so there is nothing to install."
+          },
+          {
+            "line": 2,
+            "note": "\":memory:\" makes a database that lives only while the program runs."
+          },
+          {
+            "line": 3,
+            "note": "Make a table with two columns: a name (text) and an age (a whole number)."
+          },
+          {
+            "line": 4,
+            "note": "Add one row: Rex, aged 4."
+          },
+          {
+            "line": 5,
+            "note": "Add a second row: Mia, aged 2."
+          },
+          {
+            "line": 6,
+            "note": "Ask a question: the names of pets older than 3. fetchall() collects the answer as a list of rows.",
+            "vars": {
+              "rows": "[('Rex',)]"
+            }
+          },
+          {
+            "line": 7,
+            "note": "Each row is a tuple, even with one column, so Rex comes back as ('Rex',).",
+            "output": "[('Rex',)]",
+            "vars": {
+              "rows": "[('Rex',)]"
+            }
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
