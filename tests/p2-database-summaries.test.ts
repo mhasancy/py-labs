@@ -94,7 +94,8 @@ describe("P2 transactional learning summaries", () => {
     expect(catchup.days[0]).toEqual({ day, status: "over-limit", rows: 0 });
     sqlite.prepare("DELETE FROM daily_activity_stats WHERE date<>?").run(day);
     sqlite.prepare("DELETE FROM users WHERE id>=10000").run();
-  }, 30_000);
+    // 100,001 real rows: about 11 s in the Linux cloud session, over 30 s on some Windows machines.
+  }, 180_000);
   it("uses covering day and practice indexes rather than history GROUP BY", () => {
     const plans = [
       "EXPLAIN QUERY PLAN SELECT day,lessons+exercises+quizzes FROM user_daily_activity WHERE user_id=1 AND day>='2026-08-01' AND day<='2026-09-07' ORDER BY day",
