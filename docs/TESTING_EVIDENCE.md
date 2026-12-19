@@ -1,5 +1,16 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 turtle animation
+
+Branch `fix/playground-packages`.
+
+| Check | Result |
+| --- | --- |
+| `runtime.mjs` on the staging runner, read in the cloud browser | Old build: no `needsNumpy`, no `loadPackage`, no chart setup |
+| `runtime.mjs` on `runner.mahadi.net` | Current build, the same as `runner/public/runtime.mjs` on main |
+| `pnpm test` | 247 files, 2187 tests passed |
+| `pnpm lint`, `pnpm typecheck` | Pass |
+
 ## 2026-12-19 Playground files, Drive folders and editor
 
 Branch `feat/playground-files-folders-editor`, cloud session.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { cleanTurtleTraceback, safeTurtleColor, splitTurtleOutput, TURTLE_MARK, TURTLE_WRAPPER_LINE, usesTurtle, wrapTurtleSource } from "@/lib/turtle";
-import { turtleBounds } from "@/components/turtle-canvas";
+import { partialLine, turtleBounds, turtleTimeline } from "@/components/turtle-canvas";
 
 const drawing = { v: 1, bg: "white", shapes: [["l", "red", 2, [[0, 0], [50, 0], [50, 50]]], ["f", "url(https://example.com/x)", [[0, 0], [10, 0], [10, 10]]], ["d", 5, 5, 10, "blue"], ["t", 0, 0, "hi", "black", "center", 14]], turtles: [[50, 50, 90]], capped: false };
 const marked = `${TURTLE_MARK}${JSON.stringify(drawing)}\n`;
@@ -71,5 +71,24 @@ describe("turtle in the Playground", () => {
     expect(box.width).toBeGreaterThan(200);
     const far = turtleBounds({ ...read, shapes: [{ kind: "line", color: "black", width: 1, points: [[0, 0], [0, 500]] }] });
     expect(far.y).toBeLessThanOrEqual(-500);
+  });
+
+  it("centres the view on the drawing, not on the turtle's starting point", () => {
+    // A star drawn from the origin lies to the right of it; the view's middle is the star's middle.
+    const star = { background: "white", shapes: [{ kind: "line" as const, color: "orange", width: 1, points: [[0, 0], [150, 0], [28.6, -88.2], [75, 54.5], [121.4, -88.2], [0, 0]] as [number, number][] }], turtles: [[0, 0, 0]] as [number, number, number][], capped: false };
+    const box = turtleBounds(star);
+    expect(box.x + box.width / 2).toBeCloseTo(75, 5);
+    expect(-(box.y + box.height / 2)).toBeCloseTo((54.5 - 88.2) / 2, 5);
+  });
+
+  it("draws a line a piece at a time along its length", () => {
+    const line: [number, number][] = [[0, 0], [100, 0], [100, 50]];
+    const shapes = [
+      { kind: "line" as const, color: "black", width: 1, points: line },
+      { kind: "dot" as const, color: "red", size: 5, x: 100, y: 50 },
+    ];
+    expect(turtleTimeline(shapes)).toEqual({ starts: [0, 150], total: 150 });
+    expect(partialLine(line, 50)).toEqual({ points: [[0, 0], [50, 0]], heading: 0 });
+    expect(partialLine(line, 125)).toEqual({ points: [[0, 0], [100, 0], [100, 25]], heading: 90 });
   });
 });

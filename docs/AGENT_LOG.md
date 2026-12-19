@@ -23,6 +23,16 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Turtle drawings animate and sit in the middle; charts centred
+
+- **Agent:** Claude Code (Claude Opus 5.5), branch `fix/playground-packages` from `main`.
+- **Goal:** The owner tested the five Playground examples on staging: the chart and NumPy examples failed with "No module named", the turtle star appeared all at once and off to the right.
+- **Files changed:** `src/components/turtle-canvas.tsx` (now a client component: the view is centred on the drawing's own middle instead of the turtle's start, and after a run the lines are drawn in order along their length, 320 turtle units a second, between 0.9 and 6 seconds, with the turtle at the pen; paused motion shows the finished drawing; "Draw it again" replays it), `src/components/run-charts.tsx` (charts centred), `tests/turtle.test.ts` (centring, timeline and partial line).
+- **Rationale:** The NumPy and chart failures were not in the app: the staging Python runner Worker (`pylabs-python-runner-staging`) still serves a `runtime.mjs` from before NumPy and Matplotlib support, with no `loadPackage` call, while production `runner.mahadi.net` serves the current build. `pnpm runner:deploy:staging` fixes it; no code change. `playground-client.tsx` is untouched, because another branch is changing it.
+- **Risks:** A very long drawing takes up to 6 seconds to finish drawing; "Pause motion" or reduced motion skips the animation.
+- **Rollback:** `git revert` the commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 turtle animation](TESTING_EVIDENCE.md#2026-12-19-turtle-animation).
+
 ## 2026-12-19: Playground files and folders, editor tidy-up, Home in one screen
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/playground-files-folders-editor` from `main`, draft pull request.
