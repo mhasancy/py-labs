@@ -181,6 +181,8 @@ describe("StepThrough", () => {
     fireEvent.click(screen.getByTestId("button-step-next"));
     expect(screen.getByTestId("text-step-position").textContent).toBe("Step 2 of 5: line 2");
     expect(screen.getByTestId("step-current-line").getAttribute("aria-current")).toBe("step");
+    // WP-22: the code is coloured with the editor's token classes.
+    expect(screen.getByRole("list", { name: "Your code" }).querySelector("[class^='cm-']")).not.toBeNull();
     expect(screen.getByTestId("row-step-var-total").textContent).toContain("(changed)");
     fireEvent.keyDown(screen.getByTestId("step-through"), { key: "ArrowRight" });
     fireEvent.keyDown(screen.getByTestId("step-through"), { key: "ArrowRight" });
