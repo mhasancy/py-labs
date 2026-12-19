@@ -8,6 +8,7 @@ import { LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -16,7 +17,7 @@ import {
 import { signOut } from "@/app/actions/sign-out";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
-import { ADMIN_NAV, GUIDE_NAV, MORE_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, isNavActive, type NavItem } from "./nav-items";
+import { ADMIN_NAV, EXPLORE_GROUPS, GUIDE_NAV, MORE_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, isNavActive, type NavItem } from "./nav-items";
 import { useAnyNavActive } from "./nav-link";
 import { MoreTrigger, ProfileTrigger, type ProfileMenuUser } from "./menu-triggers";
 
@@ -56,28 +57,52 @@ function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; 
 }
 
 /**
- * The guide's place in the desktop More menu (owner's yes, 2026-12-12). Its own
- * test id, because the footer's Guide link uses GUIDE_NAV's.
+ * The guide's place in the desktop Explore menu (owner's yes, 2026-12-12). Its
+ * own test id, because the footer's Guide link uses GUIDE_NAV's.
  */
 const MORE_GUIDE: NavItem = { ...GUIDE_NAV, description: "How to use every PyLabs feature, step by step", testId: "link-more-guide" };
 
-/** The header's "More" menu: the MORE_NAV items, then the Guide. */
-export function MoreMenu({ defaultOpen = false, openedByKeyboard = false }: Opening) {
+const VERIFY_NAV: NavItem = {
+  href: "/certificate/verify",
+  label: "Verify a certificate",
+  icon: "certificate",
+  description: "Check a certificate someone shared",
+  match: ["/certificate/verify"],
+  testId: "link-more-verify",
+};
+
+/**
+ * The header's "Explore" menu (gate G5): two groups side by side with a
+ * heading each, then a strip with the Guide (and the date of its latest
+ * change) and certificate verification.
+ */
+export function MoreMenu({ latestUpdate, defaultOpen = false, openedByKeyboard = false }: { latestUpdate?: string } & Opening) {
   const [open, setOpen] = useState(defaultOpen);
   const pathname = usePathname();
   const active = useAnyNavActive([...MORE_NAV, GUIDE_NAV]);
   const entry = useKeyboardEntry(openedByKeyboard);
+  const guide = latestUpdate ? { ...MORE_GUIDE, description: `How everything works. What's new, ${latestUpdate}` } : MORE_GUIDE;
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
       <DropdownMenuTrigger asChild>
         <MoreTrigger active={active} open={open} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent ref={entry} align="start" sideOffset={8} className={MENU_CONTENT}>
-        {MORE_NAV.map((item) => (
-          <MenuLink key={item.href} item={item} pathname={pathname} withDescription />
-        ))}
+      <DropdownMenuContent ref={entry} align="start" sideOffset={8} className={cn(MENU_CONTENT, "w-136 max-w-[calc(100vw-2rem)]")}>
+        <div className="grid gap-x-2 sm:grid-cols-2">
+          {EXPLORE_GROUPS.map((group) => (
+            <DropdownMenuGroup key={group.title}>
+              <DropdownMenuLabel className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{group.title}</DropdownMenuLabel>
+              {group.items.map((item) => (
+                <MenuLink key={item.href} item={item} pathname={pathname} withDescription />
+              ))}
+            </DropdownMenuGroup>
+          ))}
+        </div>
         <DropdownMenuSeparator className="my-1 bg-border" />
-        <MenuLink item={MORE_GUIDE} pathname={pathname} withDescription />
+        <div className="grid gap-x-2 sm:grid-cols-2">
+          <MenuLink item={guide} pathname={pathname} withDescription />
+          <MenuLink item={VERIFY_NAV} pathname={pathname} withDescription />
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );

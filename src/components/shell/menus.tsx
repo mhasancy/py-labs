@@ -8,11 +8,11 @@ import { useAnyNavActive } from "./nav-link";
 const loadMore = () => import("./menu-panels").then((module) => module.MoreMenu);
 const loadProfile = () => import("./menu-panels").then((module) => module.ProfileMenu);
 
-/** The header's "More" menu: the MORE_NAV items, then the Guide. */
-export function MoreMenu() {
+/** The header's "Explore" menu (gate G5): two groups of MORE_NAV items, then the Guide. */
+export function MoreMenu({ latestUpdate }: { latestUpdate?: string }) {
   const active = useAnyNavActive([...MORE_NAV, GUIDE_NAV]);
   return (
-    <OnIntent load={loadMore} props={{}}>
+    <OnIntent load={loadMore} props={{ latestUpdate }}>
       <MoreTrigger active={active} />
     </OnIntent>
   );
