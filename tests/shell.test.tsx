@@ -16,6 +16,8 @@ vi.mock("server-only", () => ({}));
 import {
   ADMIN_NAV,
   GUIDE_NAV,
+  EXPLORE_PRACTICE_NAV,
+  EXPLORE_REFERENCE_NAV,
   MORE_NAV,
   PRIMARY_NAV,
   PROFILE_EXTRA_NAV,
@@ -41,14 +43,17 @@ afterEach(() => {
 });
 
 describe("navigation items", () => {
-  it("keeps the owner's top level, More and profile menus in order", () => {
+  // Gate G5 (owner 2026-12-19): More became Explore, in two groups, with Interview questions and For teachers.
+  it("keeps the owner's top level, Explore and profile menus in order", () => {
     expect(PRIMARY_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Courses", "/courses"],
       ["Labs", "/labs"],
       ["Quizzes", "/quizzes"],
       ["Playground", "/playground"],
     ]);
-    expect(MORE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Review", "Flashcards", "Leaderboard", "Classes", "Projects"]);
+    expect(EXPLORE_PRACTICE_NAV.map((item) => item.label)).toEqual(["Flashcards", "Review", "Projects", "Interview questions"]);
+    expect(EXPLORE_REFERENCE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Leaderboard", "Classes", "For teachers"]);
+    expect(MORE_NAV).toEqual([...EXPLORE_PRACTICE_NAV, ...EXPLORE_REFERENCE_NAV]);
     expect(PROFILE_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Dashboard", "/dashboard"],
       ["XP and level", "/xp"],
@@ -118,7 +123,7 @@ describe("NavLink and DrawerLink", () => {
 
   it("marks the current page in the mobile menu", () => {
     nav.pathname = "/review";
-    render(<DrawerLink item={MORE_NAV[2]} />);
+    render(<DrawerLink item={MORE_NAV.find((item) => item.href === "/review")!} />);
     expect(screen.getByRole("link", { name: "Review" }).getAttribute("aria-current")).toBe("page");
   });
 });
@@ -164,7 +169,8 @@ describe("Pause motion", () => {
     expect(layout).toContain("cookies()).get(MOTION_COOKIE)");
     expect(layout).toContain("<SiteFooter motionPaused={motionPaused} />");
     expect(read("src/components/shell/site-footer.tsx")).toContain("<PauseMotionButton initialPaused={motionPaused} />");
-    expect(read("src/components/shell/site-footer.tsx")).toContain('href="/teachers"');
+    // For teachers reaches the footer through the Explore list (Community and schools).
+    expect(read("src/components/shell/site-footer.tsx")).toContain("EXPLORE_REFERENCE_NAV");
   });
 
   it("rests the hide-on-scroll header and smooth scrolling while paused", () => {

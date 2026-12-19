@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "@/components/link";
-import { Terminal } from "lucide-react";
+import { HardDrive, Layers, LayoutDashboard, RotateCcw, Terminal, Users, type LucideIcon } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { SignupBenefits } from "@/components/signup-benefits";
 import { CreateIdBenefitsLink } from "@/components/create-id-benefits-link";
@@ -31,6 +31,15 @@ import { weeklyCountLine, weeklyCountMinimum } from "@/lib/weekly-count";
 import { EMPTY_PROGRESS, type ProgressSnapshot } from "@/lib/scoring";
 
 /** The minimap rows of some modules, with the learner's finished lessons filled in. */
+/** A signed-in learner's own places, under the Home hero (gate G5). */
+const QUICK_LAUNCH: readonly { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/flashcards", label: "Flashcards", icon: Layers },
+  { href: "/review", label: "Review", icon: RotateCcw },
+  { href: "/files", label: "Your files", icon: HardDrive },
+  { href: "/classes", label: "Classes", icon: Users },
+];
+
 const mapModules = (modules: readonly Module[], progress: ProgressSnapshot, allDone = false) =>
   modules.map((unit) => ({
     id: unit.id,
@@ -170,6 +179,18 @@ export default async function HomePage() {
                   {nextUp.title}
                 </Link>
               </p>
+              {/* Your own places, one press away for a returning learner (gate G5). */}
+              <nav aria-label="Your places" className="mt-6" data-testid="home-quick-launch">
+                <ul className="flex flex-wrap gap-2">
+                  {QUICK_LAUNCH.map(({ href, label, icon: Icon }) => (
+                    <li key={href}>
+                      <ButtonLink href={href} size="sm" variant="inverse-outline">
+                        <Icon aria-hidden="true" /> {label}
+                      </ButtonLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
             <div className="lg:col-span-4">
               <p className="mb-3 text-sm">Your three courses, one line a lesson</p>

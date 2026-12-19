@@ -1,7 +1,7 @@
 /**
  * Site header (Trace). A server component: links, the signed-in state and the
  * theme button render on the server. Client islands mark the current section
- * with the pointer, run the More and profile menus and the mobile menu, and
+ * with the pointer, run the Explore and profile menus and the mobile menu, and
  * hide the bar while reading (NavScrollHide). Destinations come from
  * nav-items.ts only. Below `lg` the menu is a full sheet under the bar, so a
  * phone gets large targets instead of a small floating list.
@@ -11,6 +11,7 @@ import { LogOut, Menu, Search, X } from "lucide-react";
 import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
 import { NavXpBadge } from "@/components/nav-xp-badge";
+import { FontSizeControl } from "@/components/font-size-control";
 import { ReviewDueLink } from "@/components/review-due-link";
 import { SearchTypewriter } from "@/components/search-typewriter";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -21,6 +22,8 @@ import { countDueReviews } from "@/lib/assessment";
 import { isPlaceholderEmail } from "@/lib/recovery";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
+import { WHATS_NEW } from "@/lib/guide/whats-new";
+import { guideLimits } from "@/lib/guide/limits";
 import { cn } from "@/lib/utils";
 import { ContinueLink } from "./continue-link";
 import { MobileMenu } from "./mobile-menu";
@@ -77,12 +80,12 @@ export async function SiteHeader() {
             {PRIMARY_NAV.map((item) => (
               <NavLink key={item.href} item={item} />
             ))}
-            <MoreMenu />
+            <MoreMenu latestUpdate={WHATS_NEW[0]?.date} />
           </NavGlide>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <div className="hidden md:block lg:hidden xl:block">
-              <SearchTypewriter />
+              <SearchTypewriter limits={guideLimits()} />
             </div>
             <Link
               href="/search"
@@ -153,8 +156,13 @@ export async function SiteHeader() {
                       <DrawerLink key={item.href} item={item} size="lg" />
                     ))}
                   </div>
-                  <DrawerSection title="Study aids" items={[...MORE_NAV, GUIDE_NAV]} />
+                  <DrawerSection title="Explore" items={[...MORE_NAV, GUIDE_NAV]} />
                   {user ? <DrawerSection title="Your work" items={[...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ...(user.role === "admin" ? [ADMIN_NAV] : [])]} /> : null}
+                  {/* Below xl the dock is a row after the footer; text size is also here, one tap from the menu (gate G5). */}
+                  <div className="flex items-center justify-between gap-3 border-t border-border pt-4" data-testid="menu-text-size">
+                    <p className="text-sm text-muted-foreground">Text size</p>
+                    <FontSizeControl variant="floating" />
+                  </div>
 
                   <div className="border-t border-border pt-4">
                     {user ? (

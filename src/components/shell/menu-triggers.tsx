@@ -22,7 +22,7 @@ export function MoreTrigger({ active, open = false, ...rest }: ComponentProps<"b
       data-active={active ? "true" : undefined}
       data-testid="button-more-menu"
     >
-      More
+      Explore
       <ChevronDown size={13} aria-hidden="true" className={cn("transition-transform duration-(--motion-quick) ease-crisp", open && "rotate-180")} />
     </button>
   );
