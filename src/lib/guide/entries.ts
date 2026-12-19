@@ -354,7 +354,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open Review, or press the Review link in the header when questions are due.",
         "Answer each question.",
-        "Read How the schedule works to see when each question returns.",
+        "Read How the schedule works to see when each question returns, and how many of your cards wait in each box.",
       ],
       links: [{ href: "/review", label: "Review" }],
       routes: ["/review"],
