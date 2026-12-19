@@ -86,7 +86,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     code: "all-lessons",
     title: "Course complete",
-    body: "Finish every lesson in the course.",
+    body: `Finish all ${STATS.lessons} lessons, in every course.`,
     icon: "GraduationCap",
     ...count("lessonsCompleted", STATS.lessons),
   },
@@ -178,7 +178,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     code: "notes-5",
     title: "In your own words",
-    body: "Write notes on five lessons.",
+    body: "Write five notes.",
     icon: "NotebookPen",
     ...count("notesWritten", 5),
   },

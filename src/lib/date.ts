@@ -20,12 +20,14 @@ export function formatDateTime(
       month: "short",
       day: "numeric",
       year: "numeric",
+      // The zone applies to the date too: without it a date-only label would
+      // follow the server's zone and could name a different day.
+      timeZone,
       ...(showTime
         ? {
             hour: "numeric",
             minute: "2-digit",
             hour12: true,
-            timeZone,
           }
         : {}),
     }).format(new Date(stamp));
@@ -67,4 +69,12 @@ export function formatTimeOnly(
   } catch {
     return new Date(stamp).toLocaleTimeString("en-US");
   }
+}
+
+/**
+ * A certificate's issue date. Always UTC, so the printed certificate and its
+ * public verification page name the same day wherever they are read.
+ */
+export function certificateDate(stamp: number): string {
+  return formatDateOnly(stamp, "", "UTC");
 }

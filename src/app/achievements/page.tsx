@@ -64,17 +64,18 @@ function AchievementCard({
                 </div>
                 <Progress value={percentage(progress.value, progress.target)} label={`${achievement.title} progress`} />
               </>
-            ) : achievement.code === "final-exam" && stats.finalExamScore !== undefined ? (
+            ) : achievement.code === "final-exam" && stats.finalExamScore !== undefined && !earned ? (
               // The final-exam badge is intentionally binary, so instead of a
-              // count it reports the best score against the pass mark.
+              // count it reports the best score against the pass mark, and the
+              // bar fills toward that mark rather than toward 100%.
               <>
                 <div className="flex justify-between gap-3 text-sm text-muted-foreground">
                   <span>{stats.finalExamScore > 0 ? "Best score" : "Not started"}</span>
                   <span className="font-semibold tabular-nums">
-                    {stats.finalExamScore}/{Math.round(FINAL_PASS_RATIO * 100)}
+                    {stats.finalExamScore}% of {passMark}%
                   </span>
                 </div>
-                <Progress value={stats.finalExamScore} label={`${achievement.title} progress`} />
+                <Progress value={finalExamProgress(stats.finalExamScore)} label={`${achievement.title} progress`} />
               </>
             ) : (
               <Progress value={earned ? 100 : 0} label={`${achievement.title} progress`} />
@@ -116,6 +117,11 @@ function AchievementTier({
     </section>
   );
 }
+
+const passMark = Math.round(FINAL_PASS_RATIO * 100);
+
+/** How far a best final-exam score is toward the pass mark, as a bar percentage. */
+const finalExamProgress = (score: number) => Math.min(100, Math.round((score / passMark) * 100));
 
 const NO_XP_NOTE = "Badges mark milestones and carry no XP: only verified learning earns XP.";
 
@@ -175,7 +181,8 @@ export default async function AchievementsPage() {
       earnedList.push(achievement);
     } else {
       const p = achievement.progress?.(stats);
-      if (p && p.value > 0) {
+      const finalStarted = achievement.code === "final-exam" && (stats.finalExamScore ?? 0) > 0;
+      if ((p && p.value > 0) || finalStarted) {
         inProgressList.push(achievement);
       } else {
         lockedList.push(achievement);
