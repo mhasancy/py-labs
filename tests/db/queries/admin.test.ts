@@ -43,7 +43,7 @@ describe("admin domain visibility and aggregate contracts", () => {
     expect(detail?.lessons).toHaveLength(1);
     expect(await admin.adminUserDetail(999)).toBeUndefined();
     expect(await admin.adminActivity(1)).toHaveLength(1);
-    expect((await admin.adminActivity(1))[0]).toMatchObject({ kind: "lesson", name: "Learner 1" });
+    expect((await admin.adminActivity(1))[0]).toMatchObject({ kind: "lesson", name: "Learner 1", userId: 1 });
   });
   it("never includes unshared private filenames in admin file lists or the learner profile", async () => {
     const privateFile = await files.insertFile({ userId: 1, name: "private.py", mimeType: "text/plain", size: 7, storageKey: "domain/private", kind: "code" });

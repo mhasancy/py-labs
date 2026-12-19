@@ -1,5 +1,17 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 7 admin console fixes (WP-29, WP-30)
+
+Branch `feat/phase-7-admin`, stacked on `feat/phase-6-progress`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `db/queries/admin` (now expects `userId` on activity rows), `page-smoke`, `ui-rules` | 3 files, 128 passed |
+| `ui-rules`, `theme-tokens` and the admin tests after the sidebar change | 4 files, 51 passed |
+| `ui-rules`, `skeletons` after the new loading files | 2 files, 36 passed |
+| Full `pnpm test` | 247 files, 2183 passed |
+| `pnpm typecheck`; `pnpm lint` | Passed |
+
 ## 2026-12-19 Phase 6 guest previews, guide admin area and leaderboard (WP-24 to WP-28; gate G6)
 
 Branch `feat/phase-6-progress`, stacked on `feat/phase-5-playground`, cloud session.
