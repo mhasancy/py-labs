@@ -6,13 +6,14 @@ import { PlaygroundClient } from "@/components/playground-client";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
 import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
+import { PLAYGROUND_TEMPLATES, playgroundTemplate, templateHref } from "@/lib/playground-templates";
 import { readPublicCode } from "@/lib/public-link-read";
 import { Suspense } from "react";
 import { MadeByLearners } from "./made-by-learners";
 import { JsonLd } from "@/components/json-ld";
 import { canonicalUrl } from "@/lib/seo";
 
-type PlaygroundSearch = { fileId?: string; snippet?: string | string[]; link?: string };
+type PlaygroundSearch = { fileId?: string; snippet?: string | string[]; link?: string; template?: string | string[] };
 
 const TITLE = "Free online Python compiler and playground";
 const DESCRIPTION =
@@ -20,12 +21,12 @@ const DESCRIPTION =
 
 /**
  * The blank Playground is indexable. Opened with a saved file, a cheat sheet
- * snippet or a public code link it shows one learner's code, so it carries
- * noindex, matching the middleware's X-Robots-Tag (isNoIndexUrl).
+ * snippet, a starter template or a public code link it shows a copy of other
+ * code, so it carries noindex, matching the middleware's X-Robots-Tag (isNoIndexUrl).
  */
 export async function generateMetadata({ searchParams }: { searchParams?: Promise<PlaygroundSearch> }): Promise<Metadata> {
   const params = searchParams ? await searchParams : undefined;
-  const opened = Boolean(params && (params.fileId || params.snippet || params.link));
+  const opened = Boolean(params && (params.fileId || params.snippet || params.link || params.template));
   return {
     title: TITLE,
     description: DESCRIPTION,
@@ -87,8 +88,8 @@ export default async function PlaygroundPage({
     const shared = await readPublicCode(params.link);
     if (shared.status === "ok") initialFile = { id: shared.link.fileId, name: shared.link.fileName, code: shared.code, version: 1, readOnly: true };
   }
-  // A cheat sheet row, looked up by id; an unknown id opens the usual blank file.
-  const initialSnippet = initialFile ? null : cheatSheetSnippet(params?.snippet);
+  // A cheat sheet row or a starter template, looked up by id; an unknown id opens the usual blank file.
+  const initialSnippet = initialFile ? null : (cheatSheetSnippet(params?.snippet) ?? playgroundTemplate(params?.template));
 
   return (
     <div className="bench-wide">
@@ -120,6 +121,26 @@ export default async function PlaygroundPage({
           ))}
         </ul>
       </div>
+      {/* Starter programs: each opens as a new, unsaved file (WP-21). */}
+      <section aria-labelledby="playground-examples" className="mt-section space-y-3" data-testid="playground-examples">
+        <h2 id="playground-examples" className="text-item font-semibold">
+          Start from an example
+        </h2>
+        <ul className="grid gap-x-column gap-y-2 sm:grid-cols-2 lg:grid-cols-5">
+          {PLAYGROUND_TEMPLATES.map((template) => (
+            <li key={template.id}>
+              <Link
+                href={templateHref(template.id)}
+                className="row-link flex h-full flex-col gap-1 rounded-md border border-border p-3 hover:border-foreground hover:bg-muted"
+                data-testid={`link-template-${template.id}`}
+              >
+                <span className="text-base font-semibold text-foreground">{template.label}</span>
+                <span className="text-sm text-muted-foreground">{template.about}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       {/* Plain words for people who searched "online Python compiler": what this is and what it can do. */}
       <section aria-labelledby="playground-about" className="mt-section measure space-y-3" data-testid="playground-about">
         <h2 id="playground-about" className="text-item font-semibold">
@@ -133,6 +154,7 @@ export default async function PlaygroundPage({
           <li>Type on the left and press Run. Output, error messages and input() questions appear on the right.</li>
           <li>The standard library is there, including math, random, datetime, json, re and collections.</li>
           <li>Draw with turtle: import turtle and the drawing appears beside the output.</li>
+          <li>NumPy and Matplotlib are there too: work on whole arrays, and plt.show() draws a chart under the output.</li>
           <li>Step through a program one line at a time and watch each name change.</li>
           <li>Running code needs no account. Sign in free to save programs to your Drive and share them with a link or a class.</li>
           <li>Share a read-only link, or embed the program on your own web page.</li>
