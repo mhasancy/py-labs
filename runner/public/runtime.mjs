@@ -66,6 +66,49 @@ function validInputAnswer(value) {
     return record(value) && validId(value.runId) && validId(value.promptId) && boundedString(value.value, MAX_STDIN_BYTES) &&
         !value.value.includes("\n") && !value.value.includes("\r") && !value.value.includes("\0");
 }
+const MAX_WORKSPACE_FILES = 60;
+const MAX_WORKSPACE_BYTES = 4 * 1024 * 1024;
+const MAX_WORKSPACE_PATH = 240;
+const MAX_WORKSPACE_DEPTH = 8;
+/** What a Run may hand back: files the program wrote or changed. */
+const MAX_RETURNED_FILES = 30;
+const MAX_RETURNED_BYTES = 2 * 1024 * 1024;
+/** A relative path of plain folder and file names: no `..`, `.`, empty part, backslash or control character. */
+function validWorkspacePath(value) {
+    if (typeof value !== "string" || value.length === 0 || value.length > MAX_WORKSPACE_PATH)
+        return false;
+    if (/[\\\u0000-\u001f\u007f]/.test(value))
+        return false;
+    const parts = value.split("/");
+    return parts.length <= MAX_WORKSPACE_DEPTH && parts.every((part) => part.length > 0 && part.length <= 120 && part !== "." && part !== ".." && part.trim() === part);
+}
+function bytesValue(value) {
+    return ArrayBuffer.isView(value) && Object.prototype.toString.call(value) === "[object Uint8Array]";
+}
+/** At most `maxFiles` distinct paths and `maxBytes` in all; no file may also be a folder of another. */
+function validWorkspaceFiles(value, maxFiles = MAX_WORKSPACE_FILES, maxBytes = MAX_WORKSPACE_BYTES) {
+    if (!Array.isArray(value) || value.length > maxFiles)
+        return false;
+    const paths = new Set();
+    let total = 0;
+    for (const item of value) {
+        if (!record(item) || Object.keys(item).length !== 2 || !validWorkspacePath(item.path) || !bytesValue(item.data))
+            return false;
+        if (paths.has(item.path))
+            return false;
+        paths.add(item.path);
+        total += item.data.byteLength;
+        if (total > maxBytes)
+            return false;
+    }
+    for (const path of paths) {
+        const parts = path.split("/");
+        for (let depth = 1; depth < parts.length; depth++)
+            if (paths.has(parts.slice(0, depth).join("/")))
+                return false;
+    }
+    return true;
+}
 const MAX_CHART_SERIES = 8;
 const HEX_COLOUR = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i;
 const CHART_COLOUR_KEYS = ["ground", "ink", "muted", "grid", "series"];
@@ -118,6 +161,8 @@ function validRequest(value) {
         return false;
     if (value.chartColors !== undefined && !validChartColors(value.chartColors))
         return false;
+    if (value.files !== undefined && !validWorkspaceFiles(value.files))
+        return false;
     if (value.answers !== undefined)
         return false; // Reject legacy replay requests.
     return true;
@@ -134,6 +179,12 @@ function validResponse(value) {
     if (value.inputUnavailable !== undefined && typeof value.inputUnavailable !== "boolean")
         return false;
     if (value.images !== undefined && (!Array.isArray(value.images) || value.images.length === 0 || value.images.length > MAX_IMAGES || !value.images.every(validImage)))
+        return false;
+    if (value.files !== undefined && !validWorkspaceFiles(value.files, MAX_RETURNED_FILES, MAX_RETURNED_BYTES))
+        return false;
+    if (value.removed !== undefined && (!Array.isArray(value.removed) || value.removed.length > MAX_WORKSPACE_FILES || !value.removed.every(validWorkspacePath)))
+        return false;
+    if (value.filesDropped !== undefined && (!Number.isInteger(value.filesDropped) || Number(value.filesDropped) < 1 || Number(value.filesDropped) > 10000))
         return false;
     return true;
 }
@@ -213,6 +264,7 @@ function createOutputBuffer(runId, send) {
 }
 
 // No document, cookies, parent Window, filesystem mounts or application credentials are available here.
+// The interpreter's own in-memory folder holds only copies of the files a Run hands in.
 const realm = globalThis;
 const PYODIDE_PATH = "/pyodide/v314.0.5/";
 const send = realm.postMessage.bind(realm);
@@ -308,6 +360,105 @@ function collectImages() {
     catch {
         return [];
     }
+}
+/** The working folder of a workspace Run: Python's usual home, so os.getcwd() looks like a computer's. */
+const WORKSPACE = "/home/pyodide";
+const MAX_WALK_ENTRIES = 2000;
+/** Every file under the working folder, by relative path. Bounded, and never follows outside it. */
+function listWorkspace() {
+    const found = new Map();
+    const stack = [""];
+    let seen = 0;
+    while (stack.length && seen < MAX_WALK_ENTRIES) {
+        const relative = stack.pop();
+        const absolute = relative ? `${WORKSPACE}/${relative}` : WORKSPACE;
+        let names;
+        try {
+            names = python.FS.readdir(absolute);
+        }
+        catch {
+            continue;
+        }
+        for (const name of names) {
+            if (name === "." || name === ".." || name === "__pycache__" || ++seen > MAX_WALK_ENTRIES)
+                continue;
+            const path = relative ? `${relative}/${name}` : name;
+            try {
+                const mode = python.FS.stat(`${WORKSPACE}/${path}`).mode;
+                if (python.FS.isDir(mode))
+                    stack.push(path);
+                else if (python.FS.isFile(mode))
+                    found.set(path, `${WORKSPACE}/${path}`);
+            }
+            catch { /* A vanished entry is simply not reported. */ }
+        }
+    }
+    return found;
+}
+function sameBytes(left, right) {
+    if (left.byteLength !== right.byteLength)
+        return false;
+    for (let index = 0; index < left.byteLength; index++)
+        if (left[index] !== right[index])
+            return false;
+    return true;
+}
+/** Copies the Run's files in and makes their folder the working folder. */
+function writeWorkspace(files) {
+    python.FS.mkdirTree(WORKSPACE);
+    const before = new Map();
+    for (const [path, absolute] of listWorkspace()) {
+        try {
+            before.set(path, python.FS.readFile(absolute));
+        }
+        catch { /* unreadable: never reported */ }
+    }
+    for (const file of files) {
+        const slash = file.path.lastIndexOf("/");
+        if (slash > 0)
+            python.FS.mkdirTree(`${WORKSPACE}/${file.path.slice(0, slash)}`);
+        python.FS.writeFile(`${WORKSPACE}/${file.path}`, file.data);
+        before.set(file.path, file.data);
+    }
+    python.FS.chdir(WORKSPACE);
+    return before;
+}
+/** Files the program created or changed, and the handed-in files it deleted, within the return limits. */
+function collectWorkspace(before, handedIn) {
+    const now = listWorkspace();
+    const files = [];
+    let bytes = 0;
+    let dropped = 0;
+    for (const [path, absolute] of [...now].sort(([a], [b]) => a.localeCompare(b))) {
+        if (!validWorkspacePath(path)) {
+            dropped++;
+            continue;
+        }
+        let data;
+        try {
+            data = python.FS.readFile(absolute);
+        }
+        catch {
+            continue;
+        }
+        const old = before.get(path);
+        if (old && sameBytes(old, data))
+            continue;
+        if (files.length >= MAX_RETURNED_FILES || bytes + data.byteLength > MAX_RETURNED_BYTES) {
+            dropped++;
+            continue;
+        }
+        bytes += data.byteLength;
+        // A fresh copy: the result crosses two postMessage hops and must not alias interpreter memory.
+        files.push({ path, data: new Uint8Array(data) });
+    }
+    // A file that became a folder (or the reverse) is reported as removed, never as both.
+    const kept = new Set(files.map((file) => file.path));
+    const removed = handedIn.map((file) => file.path).filter((path) => !now.has(path) && !kept.has(path));
+    const blocked = files.filter((file) => files.some((other) => other !== file && other.path.startsWith(`${file.path}/`)));
+    const returned = files.filter((file) => !blocked.includes(file));
+    dropped += blocked.length;
+    return { ...(returned.length ? { files: returned } : {}), ...(removed.length ? { removed } : {}), ...(dropped ? { filesDropped: Math.min(dropped, 10000) } : {}) };
 }
 async function execute(request) {
     let used = 0;
@@ -408,7 +559,11 @@ async function execute(request) {
     let lastDropAt = 0;
     let floodAborted = false;
     let charts = false;
+    let workspace;
     try {
+        // Before any learner code: the copies are in place when the program starts.
+        if (request.files)
+            workspace = writeWorkspace(request.files);
         charts = needsCharts(request.code) || (request.followUp !== undefined && needsCharts(request.followUp));
         const numpy = charts || needsNumpy(request.code) || (request.followUp !== undefined && needsNumpy(request.followUp));
         if (numpy) {
@@ -435,6 +590,9 @@ async function execute(request) {
             `    value = _pq_run_sync(_pq_request_input(text))\n` +
             `    print(value, flush=True)\n    return value\n` +
             (request.interactive ? `_pq_builtins.input = _pq_input\n` : "") +
+            // A workspace Run imports the learner's own modules from the working folder, as `python main.py` would.
+            // No __pycache__ appears among the learner's files.
+            (request.files ? `sys.dont_write_bytecode = True\nif ${JSON.stringify(WORKSPACE)} not in sys.path: sys.path.insert(0, ${JSON.stringify(WORKSPACE)})\n` : "") +
             `_ns = {"__name__": "__main__"}\n`);
         // The unresolved input Promise suspends this Python stack. Answers arrive
         // through the same Worker's event loop; code before input never runs again.
@@ -475,10 +633,19 @@ async function execute(request) {
     }
     flushOutput();
     const images = charts ? collectImages() : [];
+    let changes = {};
+    if (workspace && request.files) {
+        try {
+            changes = collectWorkspace(workspace, request.files);
+        }
+        catch {
+            changes = {};
+        }
+    }
     const bounded = (text) => new TextDecoder().decode(encoder.encode(text).subarray(0, MAX_OUTPUT_BYTES - 4));
     send({ kind: "result", result: {
             runId: request.runId, stdout: bounded(output), stderr: bounded(stderr.join("") + error),
-            exitCode, timedOut: false, ...(inputUnavailable ? { inputUnavailable: true } : {}), ...(images.length ? { images } : {}),
+            exitCode, timedOut: false, ...(inputUnavailable ? { inputUnavailable: true } : {}), ...(images.length ? { images } : {}), ...changes,
         } });
     waiting = undefined;
 }

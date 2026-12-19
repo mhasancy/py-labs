@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getUserByUsername } from "@/db/queries/users";
+import { createFolder, deleteEmptyFolder, listFolders, moveFileToFolder } from "@/db/queries/files";
+import { MAX_FOLDERS, normalizeFolder } from "@/lib/drive-folders";
 import { activePublicLinkCount, activePublicLinkForFile, createPublicCodeLink, requestGallery, setGalleryState, withdrawGallery, getFile, listSharesForFile, revokeFileShare, revokePublicCodeLinks, renameFile, shareFileWithAdmin, shareFileWithUser } from "@/db/queries/files";
 import { MAX_CLASS_FILE_SHARES, listOwnClassFileShares, listShareTargets, shareFileWithClass, unshareFromClass } from "@/db/queries/classes";
 import { GALLERY_TITLE_MAX, PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES, cleanGalleryTitle, isPublicLinkId, isPublishableName, newPublicLinkId, publicLinkPath, type GalleryInfo } from "@/lib/public-links";
@@ -34,6 +36,45 @@ export async function removeFile(fileId: number): Promise<ActionResult> {
   }
   try { await deleteFileWithReconciliation(user.id, file.id); }
   catch (error) { return { ok: false, message: storageErrorMessage(error) }; }
+  revalidatePath("/files");
+  return { ok: true };
+}
+
+/** Makes a Drive folder (and the folders on its way) inside `parent`. */
+export async function createOwnFolder(parent: string, name: string): Promise<ActionResult & { path?: string }> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  if (typeof parent !== "string" || typeof name !== "string" || !name.trim()) return { ok: false, message: "Enter a folder name." };
+  const path = normalizeFolder(`${parent}/${name}`);
+  const base = normalizeFolder(parent);
+  if (!path || base === null || path === base) return { ok: false, message: "That folder name cannot be used. Use letters, numbers, spaces, dots or dashes, and keep folders at most 6 deep." };
+  if (await createFolder(user.id, path) === "limit") return { ok: false, message: `You already have ${MAX_FOLDERS} folders. Delete an empty one first.` };
+  revalidatePath("/files");
+  return { ok: true, path };
+}
+
+/** Deletes an empty folder. A folder that still holds files stays. */
+export async function deleteOwnFolder(path: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  const folder = typeof path === "string" ? normalizeFolder(path) : null;
+  if (!folder) return { ok: false, message: "That folder is not available." };
+  if (!await deleteEmptyFolder(user.id, folder)) return { ok: false, message: "Move or delete the files inside this folder first." };
+  revalidatePath("/files");
+  return { ok: true };
+}
+
+/** Moves one of the learner's files into a folder they have ('' is the top of the Drive). */
+export async function moveOwnFile(fileId: number, path: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const limited = await filesBudget(user.id);
+  if (limited) return limited;
+  const folder = typeof path === "string" ? normalizeFolder(path) : null;
+  if (folder === null || !Number.isSafeInteger(fileId)) return { ok: false, message: "That folder is not available." };
+  if (folder && !(await listFolders(user.id)).includes(folder)) return { ok: false, message: "That folder is not available." };
+  if (!await moveFileToFolder(user.id, fileId, folder)) return { ok: false, message: "That file is not available." };
   revalidatePath("/files");
   return { ok: true };
 }

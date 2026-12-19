@@ -1,4 +1,4 @@
-import { MAX_IMAGE_BYTES, MAX_IMAGE_HEIGHT, MAX_IMAGE_WIDTH, MAX_IMAGES, MAX_INPUT_REQUESTS, MAX_OUTPUT_BYTES, MAX_PROMPT_BYTES, MAX_STDIN_BYTES, chartStyleSource, needsCharts, needsNumpy, record, validImage, validId, validInputAnswer, validRequest, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "./protocol";
+import { MAX_RETURNED_BYTES, MAX_RETURNED_FILES, type WorkspaceFile, MAX_IMAGE_BYTES, MAX_IMAGE_HEIGHT, MAX_IMAGE_WIDTH, MAX_IMAGES, MAX_INPUT_REQUESTS, MAX_OUTPUT_BYTES, MAX_PROMPT_BYTES, MAX_STDIN_BYTES, chartStyleSource, needsCharts, needsNumpy, record, validImage, validWorkspacePath, validId, validInputAnswer, validRequest, type ExecuteRequest, type ExecuteResponse, type InputPrompt } from "./protocol";
 import { createOutputBuffer } from "./output-buffer";
 
 type Pyodide = {
@@ -8,6 +8,16 @@ type Pyodide = {
   setStderr: (options: { write: (buffer: Uint8Array) => number }) => void;
   setStdin: (options: { stdin: () => Uint8Array | undefined }) => void;
   globals: { set: (key: string, value: unknown) => void };
+  FS: {
+    mkdirTree: (path: string) => void;
+    writeFile: (path: string, data: Uint8Array) => void;
+    readFile: (path: string) => Uint8Array;
+    readdir: (path: string) => string[];
+    stat: (path: string) => { mode: number };
+    isDir: (mode: number) => boolean;
+    isFile: (mode: number) => boolean;
+    chdir: (path: string) => void;
+  };
   loadPackage: (names: string, options: { checkIntegrity: boolean; messageCallback: (message: string) => void; errorCallback: (message: string) => void }) => Promise<unknown>;
 };
 type WorkerRealm = {
@@ -15,6 +25,7 @@ type WorkerRealm = {
   addEventListener: (type: "message", callback: (event: MessageEvent<unknown>) => void, options?: { once: boolean }) => void;
 };
 // No document, cookies, parent Window, filesystem mounts or application credentials are available here.
+// The interpreter's own in-memory folder holds only copies of the files a Run hands in.
 const realm = globalThis as unknown as WorkerRealm;
 const PYODIDE_PATH = "/pyodide/v314.0.5/";
 const send = realm.postMessage.bind(realm);
@@ -110,6 +121,82 @@ function collectImages(): string[] {
   }
 }
 
+/** The working folder of a workspace Run: Python's usual home, so os.getcwd() looks like a computer's. */
+const WORKSPACE = "/home/pyodide";
+const MAX_WALK_ENTRIES = 2000;
+
+/** Every file under the working folder, by relative path. Bounded, and never follows outside it. */
+function listWorkspace(): Map<string, string> {
+  const found = new Map<string, string>();
+  const stack: string[] = [""];
+  let seen = 0;
+  while (stack.length && seen < MAX_WALK_ENTRIES) {
+    const relative = stack.pop()!;
+    const absolute = relative ? `${WORKSPACE}/${relative}` : WORKSPACE;
+    let names: string[];
+    try { names = python.FS.readdir(absolute); } catch { continue; }
+    for (const name of names) {
+      if (name === "." || name === ".." || name === "__pycache__" || ++seen > MAX_WALK_ENTRIES) continue;
+      const path = relative ? `${relative}/${name}` : name;
+      try {
+        const mode = python.FS.stat(`${WORKSPACE}/${path}`).mode;
+        if (python.FS.isDir(mode)) stack.push(path);
+        else if (python.FS.isFile(mode)) found.set(path, `${WORKSPACE}/${path}`);
+      } catch { /* A vanished entry is simply not reported. */ }
+    }
+  }
+  return found;
+}
+
+function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+  if (left.byteLength !== right.byteLength) return false;
+  for (let index = 0; index < left.byteLength; index++) if (left[index] !== right[index]) return false;
+  return true;
+}
+
+/** Copies the Run's files in and makes their folder the working folder. */
+function writeWorkspace(files: WorkspaceFile[]): Map<string, Uint8Array> {
+  python.FS.mkdirTree(WORKSPACE);
+  const before = new Map<string, Uint8Array>();
+  for (const [path, absolute] of listWorkspace()) {
+    try { before.set(path, python.FS.readFile(absolute)); } catch { /* unreadable: never reported */ }
+  }
+  for (const file of files) {
+    const slash = file.path.lastIndexOf("/");
+    if (slash > 0) python.FS.mkdirTree(`${WORKSPACE}/${file.path.slice(0, slash)}`);
+    python.FS.writeFile(`${WORKSPACE}/${file.path}`, file.data);
+    before.set(file.path, file.data);
+  }
+  python.FS.chdir(WORKSPACE);
+  return before;
+}
+
+/** Files the program created or changed, and the handed-in files it deleted, within the return limits. */
+function collectWorkspace(before: Map<string, Uint8Array>, handedIn: WorkspaceFile[]): Pick<ExecuteResponse, "files" | "removed" | "filesDropped"> {
+  const now = listWorkspace();
+  const files: WorkspaceFile[] = [];
+  let bytes = 0;
+  let dropped = 0;
+  for (const [path, absolute] of [...now].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!validWorkspacePath(path)) { dropped++; continue; }
+    let data: Uint8Array;
+    try { data = python.FS.readFile(absolute); } catch { continue; }
+    const old = before.get(path);
+    if (old && sameBytes(old, data)) continue;
+    if (files.length >= MAX_RETURNED_FILES || bytes + data.byteLength > MAX_RETURNED_BYTES) { dropped++; continue; }
+    bytes += data.byteLength;
+    // A fresh copy: the result crosses two postMessage hops and must not alias interpreter memory.
+    files.push({ path, data: new Uint8Array(data) });
+  }
+  // A file that became a folder (or the reverse) is reported as removed, never as both.
+  const kept = new Set(files.map((file) => file.path));
+  const removed = handedIn.map((file) => file.path).filter((path) => !now.has(path) && !kept.has(path));
+  const blocked = files.filter((file) => files.some((other) => other !== file && other.path.startsWith(`${file.path}/`)));
+  const returned = files.filter((file) => !blocked.includes(file));
+  dropped += blocked.length;
+  return { ...(returned.length ? { files: returned } : {}), ...(removed.length ? { removed } : {}), ...(dropped ? { filesDropped: Math.min(dropped, 10000) } : {}) };
+}
+
 async function execute(request: ExecuteRequest): Promise<void> {
   let used = 0;
   const stdout: string[] = [];
@@ -203,7 +290,10 @@ async function execute(request: ExecuteRequest): Promise<void> {
   let lastDropAt = 0;
   let floodAborted = false;
   let charts = false;
+  let workspace: Map<string, Uint8Array> | undefined;
   try {
+    // Before any learner code: the copies are in place when the program starts.
+    if (request.files) workspace = writeWorkspace(request.files);
     charts = needsCharts(request.code) || (request.followUp !== undefined && needsCharts(request.followUp));
     const numpy = charts || needsNumpy(request.code) || (request.followUp !== undefined && needsNumpy(request.followUp));
     if (numpy) {
@@ -229,6 +319,9 @@ async function execute(request: ExecuteRequest): Promise<void> {
       `    value = _pq_run_sync(_pq_request_input(text))\n` +
       `    print(value, flush=True)\n    return value\n` +
       (request.interactive ? `_pq_builtins.input = _pq_input\n` : "") +
+      // A workspace Run imports the learner's own modules from the working folder, as `python main.py` would.
+      // No __pycache__ appears among the learner's files.
+      (request.files ? `sys.dont_write_bytecode = True\nif ${JSON.stringify(WORKSPACE)} not in sys.path: sys.path.insert(0, ${JSON.stringify(WORKSPACE)})\n` : "") +
       `_ns = {"__name__": "__main__"}\n`);
     // The unresolved input Promise suspends this Python stack. Answers arrive
     // through the same Worker's event loop; code before input never runs again.
@@ -262,10 +355,14 @@ async function execute(request: ExecuteRequest): Promise<void> {
   if (errTail) { stderr.push(errTail); buffered.push("stderr", errTail); }
   flushOutput();
   const images = charts ? collectImages() : [];
+  let changes: Pick<ExecuteResponse, "files" | "removed" | "filesDropped"> = {};
+  if (workspace && request.files) {
+    try { changes = collectWorkspace(workspace, request.files); } catch { changes = {}; }
+  }
   const bounded = (text: string) => new TextDecoder().decode(encoder.encode(text).subarray(0, MAX_OUTPUT_BYTES - 4));
   send({ kind: "result", result: {
     runId: request.runId, stdout: bounded(output), stderr: bounded(stderr.join("") + error),
-    exitCode, timedOut: false, ...(inputUnavailable ? { inputUnavailable: true } : {}), ...(images.length ? { images } : {}),
+    exitCode, timedOut: false, ...(inputUnavailable ? { inputUnavailable: true } : {}), ...(images.length ? { images } : {}), ...changes,
   } satisfies ExecuteResponse });
   waiting = undefined;
 }

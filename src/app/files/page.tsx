@@ -7,7 +7,9 @@ import { FileList } from "@/components/file-list";
 import { FileUploader } from "@/components/file-uploader";
 import { SharedFileList } from "@/components/shared-file-list";
 import { DriveRefresh } from "@/components/drive-refresh";
-import { listFiles, listActivePublicLinksForOwner, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
+import { DriveFolders } from "@/components/drive-folders";
+import { childFolders, folderName, normalizeFolder } from "@/lib/drive-folders";
+import { listFiles, listFolders, listActivePublicLinksForOwner, listFileSharesForOwner, listFilesSharedWithUser, storageUsed, uploadAdmissionStatus } from "@/db/queries/files";
 import { listOwnClassFileShares, listShareTargets } from "@/db/queries/classes";
 import { currentUser, signInPath } from "@/lib/session";
 import {
@@ -33,7 +35,7 @@ import { formatDateTime } from "@/lib/date";
 const formatDate = (stamp: number) =>
   formatDateTime(stamp < 1e12 ? stamp * 1000 : stamp);
 
-export default async function FilesPage() {
+export default async function FilesPage({ searchParams }: { searchParams?: Promise<{ folder?: string | string[] }> } = {}) {
   // A banned or expired account can arrive with a cookie and no user, so the
   // page redirects with a useful status rather than throwing.
   const user = await currentUser();
@@ -43,9 +45,12 @@ export default async function FilesPage() {
     if (new URL(signIn, "http://pylabs.invalid").searchParams.has("reason")) redirect(signIn);
     return <GuestFiles signIn={signIn} storageMb={guideLimits().storageMb} />;
   }
-  const [shares, ownedFiles, sharedFiles, used, globalStatus, publicLinks, classShares, classes] = await Promise.all([
+  const params = searchParams ? await searchParams : undefined;
+  // An unusable folder in the address opens the top of the Drive.
+  const current = normalizeFolder(typeof params?.folder === "string" ? params.folder : "") ?? "";
+  const [shares, ownedFiles, sharedFiles, used, globalStatus, publicLinks, classShares, classes, folders] = await Promise.all([
     listFileSharesForOwner(user.id),
-    listFiles(user.id),
+    listFiles(user.id, { folder: current }),
     listFilesSharedWithUser(user.id, user.role),
     storageUsed(user.id),
     // One indexed read; the full admin storage status would scan every learner's files.
@@ -53,6 +58,7 @@ export default async function FilesPage() {
     listActivePublicLinksForOwner(user.id),
     listOwnClassFileShares(user.id),
     listShareTargets(user.id),
+    listFolders(user.id),
   ]);
   const publicLinkByFile = new Map(publicLinks.map((link) => [link.fileId, link]));
   const files = ownedFiles.map((file) => ({
@@ -103,7 +109,7 @@ export default async function FilesPage() {
             {/* The three limits apart, as on the live Drive (owner, 2026-12-01). */}
             <dl className="mt-3 grid grid-cols-3 gap-x-4 text-base tabular-nums">
               <div>
-                <dt className="text-sm text-muted-foreground">Files</dt>
+                <dt className="text-sm text-muted-foreground">{current ? "Files here" : "Files"}</dt>
                 <dd className="font-semibold">{files.length}</dd>
               </div>
               <div>
@@ -124,10 +130,11 @@ export default async function FilesPage() {
       {/* One column, as on the live Drive: add a file, then your files, then what is shared with you. */}
       <section aria-labelledby="files-upload" className="space-y-4">
         <h2 id="files-upload" className="text-title">
-          Add files
+          {current ? `Add files to ${folderName(current)}` : "Add files"}
         </h2>
         <FileUploader
           extensions={ALLOWED_EXTENSIONS}
+          folder={current}
           isGlobalLimitReached={globalStatus.isExceeded}
           globalResetDate={globalStatus.resetDateFormatted}
         />
@@ -140,10 +147,13 @@ export default async function FilesPage() {
 
       <section aria-labelledby="files-yours" className="space-y-4">
         <SectionHead id="files-yours" title="Your files" />
+        <DriveFolders folders={folders} current={current} empty={!files.length && !childFolders(folders, current).length} />
         <FileList
           files={files}
+          folders={folders}
+          current={current}
           classes={classes.map(({ id, name }) => ({ id, name }))}
-          emptyBody={`Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time, ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
+          emptyBody={current ? "This folder has no files yet. Upload files above while you are in it, or move a file here." : `Keep Python and web projects, notebooks, datasets, Office/OpenDocument files, images and archives here. Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time, ${formatBytes(MAX_TOTAL_BYTES)} in total.`}
         />
       </section>
 

@@ -11,6 +11,9 @@
  * header, menu or profile link, has no entry. See CLAUDE.md, "The guide".
  */
 import { BATCH_LIMIT_LABEL, MAX_FILES_PER_BATCH } from "@/lib/upload-limits";
+import { MAX_FOLDERS, MAX_FOLDER_DEPTH } from "@/lib/drive-folders";
+import { WORKSPACE_LOAD } from "@/lib/playground-workspace";
+import { MAX_WORKSPACE_BYTES, MAX_WORKSPACE_FILES } from "../../../runner/src/protocol";
 import { PUBLIC_LINK_MAX_ACTIVE, PUBLIC_LINK_MAX_BYTES } from "@/lib/public-links";
 import { FREEZE_EVERY_DAYS, MAX_FREEZES } from "@/lib/streak";
 import { PHONE_RECOVERY_ENABLED } from "@/lib/recovery-channels";
@@ -422,8 +425,9 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open Playground, type your code and press Run. Press Stop to end it.",
         "Or pick one of the examples under the editor, such as a chart or a turtle star: it opens as a new file you can change.",
-        "Use the A buttons to change the code size, and drag the line between the panes to resize them.",
-        "Press Full view or Fullscreen for more space.",
+        "Use the minus and plus buttons under the code, beside Text size, to change the code size (press the size to go back to 14px), and drag the line between the panes to resize them.",
+        "Press the Full view or Fullscreen button at the top of the Output pane for more space. Full view fills the whole browser window with the code and the output; the same button takes you back.",
+        "Each kind of bracket has its own colour, so ( ), [ ] and { } pairs are easy to match, and faint lines show how far each line is indented.",
         "Press New for a blank file, or Reset to go back to the starter code.",
         "Signed in? Press Save to keep the program in your Drive, and click the file name to rename it.",
       ],
@@ -431,6 +435,23 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       routes: ["/playground"],
       keys: ["Ctrl+Enter: run", "Ctrl+S: save to Drive", "F: fullscreen", "Esc: leave full view or fullscreen"],
       tip: "If a file with the same name exists, choose to replace it or press Save a copy.",
+    },
+    {
+      id: "playground-files",
+      area: "area-code",
+      title: "Read and write a file from Python",
+      who: "anyone",
+      what: `Press Files in the playground to see the files your program can open, like on a computer: open("passwords.txt"), open("data/scores.csv"), os.listdir() and with blocks all work. Signed in, a program opened from your Drive brings the other files of its Drive folder (and the folders inside it) along: up to ${WORKSPACE_LOAD.files} files, ${WORKSPACE_LOAD.fileKb} KB each and ${WORKSPACE_LOAD.totalMb} MB in all. You can also add files or a whole folder from your computer, up to ${MAX_WORKSPACE_FILES} files and ${MAX_WORKSPACE_BYTES / (1024 * 1024)} MB. Files your program writes or changes appear in the list and stay until you leave the page.`,
+      steps: [
+        "Open Playground and press Files above the code.",
+        "Press the add file button to add files from your computer, or the folder button to add a whole folder. Press the new folder button to make a folder.",
+        "In your code, open a file by its name, with its folder in front if it is in one, for example open(\"data/scores.csv\").",
+        "Press Run. A file your program writes shows in the list with New, a file it changes shows Changed.",
+        "Signed in? Press the save button beside a file to keep it in your Drive, in the same folder. Anyone can press Download.",
+      ],
+      links: [{ href: "/playground", label: "Playground" }],
+      routes: [],
+      tip: "Files added from your computer stay in your browser: they are not uploaded until you press save.",
     },
     {
       id: "step-through",
@@ -471,6 +492,9 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         `Open Files and drag files in, or press Upload. Up to ${MAX_FILES_PER_BATCH} files and ${BATCH_LIMIT_LABEL} at a time, and ${limits.uploadsPerHour} uploads an hour.`,
         "Use a file's menu to rename, download, delete or open it in the playground.",
+        `Press New folder to make a folder (up to ${MAX_FOLDERS}, ${MAX_FOLDER_DEPTH} deep), then open it: files you upload while you are in a folder go into it.`,
+        "Press Upload a folder to send a whole folder from your computer, with the folders inside it. Files of types the Drive does not take are left out.",
+        "Press Move to a folder on a file to put it in another folder. An empty folder can be deleted with Delete folder.",
         "Press Share to send a file to a class or to another learner by their ID.",
         "Files others shared with you appear under Shared with you.",
       ],
