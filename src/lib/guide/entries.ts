@@ -877,7 +877,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       title: "Stored files and safety reports",
       who: "admin",
       what: "See stored files and storage use, handle reports about unsafe files and links, and decide which programs appear in the Made by learners gallery.",
-      steps: ["Open Stored files to see files and space used.", "Open File safety reports to review reports.", "For a locked file, press Lift quarantine to allow downloads again, or Delete completely.", "Under Gallery requests, press Open code to read a learner's program, then Approve or Reject. Press Remove to take a shown program out of the gallery."],
+      steps: ["Open Stored files to see files and space used.", "Open File safety reports to review reports. If a report is a false alarm, press Mark reviewed; the file stays as it is.", "For a locked file, press Lift quarantine to allow downloads again, or Delete completely.", "Under Gallery requests, press Open code to read a learner's program, then Approve or Reject. Press Remove to take a shown program out of the gallery."],
       links: [
         { href: "/admin/files", label: "Stored files" },
         { href: "/admin/reports", label: "File safety reports" },
@@ -890,7 +890,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       title: "Send a message",
       who: "admin",
       what: "Send learners a one-time message that shows when they next open PyLabs.",
-      steps: ["Open Notifications.", "Choose every learner, or one learner by username.", "Write the message and press Send message."],
+      steps: ["Open Notifications.", "One learner is chosen first: type their username, or press All learners to write to everyone.", "Write the message and press Send message.", "Writing to everyone? Press Send to everyone in the box that asks you to confirm."],
       links: [{ href: "/admin/notifications", label: "Notifications" }],
       routes: ["/admin/notifications"],
     },

@@ -5,7 +5,7 @@ import { PageHero } from "@/components/run-it";
 import { adminDenied } from "@/components/admin/admin-denied";
 import { AdminLearnersTable } from "@/components/admin/admin-learners-table";
 import { adminUsers } from "@/db/queries/admin";
-import type { AdminUserSortField, AdminUserSortOrder } from "@/db/queries/admin";
+import type { AdminUserFilters, AdminUserSortField, AdminUserSortOrder } from "@/db/queries/admin";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -21,6 +21,9 @@ export default async function AdminLearnersPage({
     page?: string;
     sort?: string;
     order?: string;
+    role?: string;
+    status?: string;
+    board?: string;
   }>;
 }) {
   try {
@@ -55,12 +58,20 @@ export default async function AdminLearnersPage({
       ? rawOrder
       : (sortField === "name" ? "asc" : "desc");
 
+  // Filters come from the address, so they cover every learner, not one page.
+  const filters: AdminUserFilters = {
+    role: params?.role === "learner" || params?.role === "admin" ? params.role : undefined,
+    status: params?.status === "active" || params?.status === "banned" ? params.status : undefined,
+    board: params?.board === "shown" || params?.board === "off" || params?.board === "hidden" ? params.board : undefined,
+  };
+
   const usersPage = await adminUsers(
     search,
     requestedPage,
     25,
     sortField,
     sortOrder,
+    filters,
   );
 
   return (
@@ -87,6 +98,7 @@ export default async function AdminLearnersPage({
         totalPages={usersPage.totalPages}
         initialSortField={sortField}
         initialSortOrder={sortOrder}
+        initialFilters={filters}
       />
     </div>
   );
