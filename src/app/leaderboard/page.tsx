@@ -154,7 +154,7 @@ export default async function LeaderboardPage({
   const courses = releasedCourses();
   const view = leaderboardView(params, { now, closedSeasonIds: closed.map((season) => season.seasonId), courses });
   const closedAt = view.season ? closed.find((season) => season.seasonId === view.season!.id)?.closedAt : undefined;
-  // All courses on a season shows each course's champion; the podium and full list live on the course board.
+  // All courses on a season shows each course's champion, then the overall board read for your rank (B-15).
   const leadersOnly = view.kind !== "all-time" && view.courseId === null;
   const [board, leaders] = await Promise.all([
     loadBoard(view, user?.id ?? null, now, closedAt),
@@ -286,7 +286,9 @@ export default async function LeaderboardPage({
             ))}
           </div>
         </div>
-      ) : !board.rows.length ? (
+      ) : null}
+      {!board.rows.length ? (
+        leaders ? null : (
         <EmptyState
           title="No learners on this board yet"
           body={
@@ -297,8 +299,15 @@ export default async function LeaderboardPage({
                 : "Complete a lesson or pass a quiz to become one of the first learners here."
           }
         />
+        )
       ) : (
         <>
+          {leaders ? (
+            // B-15: the overall season board was read for your rank and then thrown away; it now shows under the champions.
+            <h2 className="stack-near text-subtitle" data-testid="leaderboard-overall-title">
+              All courses together
+            </h2>
+          ) : null}
           {podium.length ? (
             <div className="stack-near">
               <Podium rows={podium} label="Top learners" openNote={openNote} closed={isFinal} />
@@ -306,7 +315,7 @@ export default async function LeaderboardPage({
           ) : null}
 
           <div className="stack-near">
-            <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
+            <p className="pb-3 text-sm text-muted-foreground" data-testid={leaders ? "leaderboard-overall-note" : "leaderboard-refresh-note"}>
               {board.note}
               {user ? " Your row is lit." : ""}
             </p>
