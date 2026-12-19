@@ -35,7 +35,7 @@ export default function AboutPage() {
       "@id": `${url}#mahadi`,
       name: "Mahadi Hasan",
       jobTitle: "Computing teacher",
-      knowsAbout: ["Python", "Computer science", "IGCSE ICT", "IGCSE Computer Science"],
+      knowsAbout: ["Python", "Computer science", "IGCSE ICT", "IGCSE Computer Science", "IAL IT", "IAL Computer Science"],
       url: "https://mahadi.net",
       sameAs: ["https://github.com/mhasancy"],
     },
@@ -55,7 +55,7 @@ export default function AboutPage() {
           Who makes it
         </h2>
         <p className="text-base">
-          Mahadi Hasan teaches IGCSE ICT and Computer Science. He wrote PyLabs so that his students, and anyone else, could
+          Mahadi Hasan teaches IGCSE ICT and Computer Science, and IAL IT and Computer Science. He wrote PyLabs so that his students, and anyone else, could
           practise Python the way it is learned best: by typing a program, running it, reading the error and fixing it.
         </p>
       </section>
