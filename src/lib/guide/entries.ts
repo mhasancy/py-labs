@@ -156,10 +156,10 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-start",
       title: "Find your way around",
       who: "anyone",
-      what: "The header has the main sections, a search box and a More menu. Your profile menu holds your own pages. The footer links to everything else.",
+      what: "The header has the main sections, a search box and an Explore menu. Your profile menu holds your own pages. The footer links to everything else.",
       steps: [
         "Use the header links for Courses, Labs, Quizzes and Playground.",
-        "Open More for the reference, cheat sheets, review, flashcards, leaderboard, classes, projects and this guide.",
+        "Open Explore for practice (flashcards, review, projects, interview questions) and for things to look up or join (reference, cheat sheets, leaderboard, classes, the teachers page), then this guide and certificate checks.",
         "When signed in, open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
         "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
         "Press Continue in the header to go back to the last lesson you opened in this browser.",

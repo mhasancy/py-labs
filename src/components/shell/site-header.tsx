@@ -1,7 +1,7 @@
 /**
  * Site header (Trace). A server component: links, the signed-in state and the
  * theme button render on the server. Client islands mark the current section
- * with the pointer, run the More and profile menus and the mobile menu, and
+ * with the pointer, run the Explore and profile menus and the mobile menu, and
  * hide the bar while reading (NavScrollHide). Destinations come from
  * nav-items.ts only. Below `lg` the menu is a full sheet under the bar, so a
  * phone gets large targets instead of a small floating list.
@@ -21,6 +21,7 @@ import { countDueReviews } from "@/lib/assessment";
 import { isPlaceholderEmail } from "@/lib/recovery";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
+import { WHATS_NEW } from "@/lib/guide/whats-new";
 import { cn } from "@/lib/utils";
 import { ContinueLink } from "./continue-link";
 import { MobileMenu } from "./mobile-menu";
@@ -77,7 +78,7 @@ export async function SiteHeader() {
             {PRIMARY_NAV.map((item) => (
               <NavLink key={item.href} item={item} />
             ))}
-            <MoreMenu />
+            <MoreMenu latestUpdate={WHATS_NEW[0]?.date} />
           </NavGlide>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -153,7 +154,7 @@ export async function SiteHeader() {
                       <DrawerLink key={item.href} item={item} size="lg" />
                     ))}
                   </div>
-                  <DrawerSection title="Study aids" items={[...MORE_NAV, GUIDE_NAV]} />
+                  <DrawerSection title="Explore" items={[...MORE_NAV, GUIDE_NAV]} />
                   {user ? <DrawerSection title="Your work" items={[...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ...(user.role === "admin" ? [ADMIN_NAV] : [])]} /> : null}
 
                   <div className="border-t border-border pt-4">

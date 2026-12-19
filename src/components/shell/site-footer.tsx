@@ -3,7 +3,7 @@ import { NextBand } from "@/components/flow/next-band";
 import { Logo } from "@/components/logo";
 import { DISPLAY_VERSION } from "@/lib/version";
 import { FooterFrame, FooterWordmark } from "./footer-frame";
-import { GUIDE_NAV, MORE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
+import { EXPLORE_PRACTICE_NAV, EXPLORE_REFERENCE_NAV, GUIDE_NAV, PRIMARY_NAV, type NavItem } from "./nav-items";
 import { PauseMotionButton } from "./pause-motion";
 import { WhatsAppMark } from "./whatsapp-mark";
 
@@ -28,8 +28,15 @@ function Column({ title, items, children }: { title: string; items: readonly Nav
   );
 }
 
+/** Reference pages sit with practice; the community pages get their own column (gate G5). */
+const PRACTICE_AND_REFERENCE = [
+  ...EXPLORE_PRACTICE_NAV,
+  ...EXPLORE_REFERENCE_NAV.filter((item) => item.href === "/reference" || item.href === "/cheatsheets"),
+];
+const COMMUNITY = EXPLORE_REFERENCE_NAV.filter((item) => item.href !== "/reference" && item.href !== "/cheatsheets");
+
 /**
- * Site footer: the mark and one line on the left, three short columns of
+ * Site footer: the mark and one line on the left, four short columns of
  * places on the right, and a row with the version, the "Pause motion" control
  * and the maker link. Server component; only the control is a client island.
  */
@@ -48,23 +55,20 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           </p>
         </div>
 
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
           <Column title="Learn" items={PRIMARY_NAV} />
-          <Column title="Look up" items={MORE_NAV} />
+          <Column title="Practice and reference" items={PRACTICE_AND_REFERENCE} />
+          <Column title="Community and schools" items={COMMUNITY}>
+            <li>
+              <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
+                Verify a certificate
+              </Link>
+            </li>
+          </Column>
           <Column title="About" items={[GUIDE_NAV]}>
             <li>
               <Link href="/about" className={FOOT_LINK} data-testid="link-footer-about">
                 About PyLabs
-              </Link>
-            </li>
-            <li>
-              <Link href="/teachers" className={FOOT_LINK} data-testid="link-footer-teachers">
-                For teachers
-              </Link>
-            </li>
-            <li>
-              <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
-                Verify a certificate
               </Link>
             </li>
             <li>
