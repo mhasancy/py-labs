@@ -35,7 +35,8 @@ describe("glossary terms", () => {
     const button = screen.getByRole("button", { name: "split()" });
     fireEvent.pointerOver(button);
     fireEvent.click(button);
-    const popover = await screen.findByTestId("glossary-popover");
+    // The first open in a file loads the popover module; a slow machine needs more than the default second.
+    const popover = await screen.findByTestId("glossary-popover", {}, { timeout: 10_000 });
     expect(popover.textContent).toContain("Split text into a list of pieces.");
     expect(screen.getByRole("link", { name: /Open in the reference/ }).getAttribute("href")).toBe("/reference/string/string-split");
     expect(button.getAttribute("aria-expanded")).toBe("true");

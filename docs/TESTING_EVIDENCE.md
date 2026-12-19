@@ -21,6 +21,8 @@ Branch `feat/phase-0-trust-fixes`, cloud session, from `main` at `24f22b5`.
 
 Not checked: e2e, a11y, verification and visual suites, `pnpm audit:ui` and the two-theme browser look (no browser run in this session), a deploy.
 
+Owner's `pnpm deploy:cf:staging` on Windows (2026-12-19) stopped at its test step: 2 of 2170 failed, both in files this branch does not touch. `glossary-terms-render` "opens the definition..." waited the default 1 s for the first, cold load of the lazy popover module (the same file's later tests passed in under 250 ms); `p2-database-summaries` "rejects an oversized day..." inserts 100,001 real rows and passed its 30 s limit here at 10.9 s but not there. The first wait is now 10 s and the slow test's limit 180 s; both files pass here (14 tests).
+
 ## 2026-12-15 UI audit fixes: toast stack, lesson shift, code labels, chart colours
 
 Branch `claude/ui-audit-fixes`, local only.
