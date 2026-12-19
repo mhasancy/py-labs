@@ -129,7 +129,7 @@ describe("all operator-requested upload formats", () => {
     const filename = `example${extension.toUpperCase()}`;
     const result = await POST(request(filename, bytes));
     expect(result.status).toBe(201);
-    expect(await result.json()).toEqual({ ok: true, message: `${filename} uploaded.` });
+    expect(await result.json()).toEqual({ ok: true, message: `${filename} uploaded.`, fileId: expect.any(Number), version: 1 });
     expect(result.headers.get("Cache-Control")).toBe("private, no-store");
     expect(boundary.writes).toHaveLength(1);
     expect(boundary.writes[0].bytes).toEqual(bytes);

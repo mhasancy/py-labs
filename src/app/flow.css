@@ -276,6 +276,15 @@ html[data-motion="off"] .caret {
   --mm-h: 0.5rem;
   --mm-gap: 0.3125rem;
 }
+/* Beside the greeting, the longest course fits the screen's height (owner,
+   2026-12-19: the signed-in Home in one view). --rows is set by LessonLines. */
+@media (width >= 64rem) {
+  .lesson-lines {
+    --mm-row: calc((100svh - var(--nav-h) - 9rem) / var(--rows, 60));
+    --mm-h: clamp(0.1875rem, calc(var(--mm-row) * 0.6), 0.5rem);
+    --mm-gap: clamp(0.125rem, calc(var(--mm-row) * 0.4), 0.3125rem);
+  }
+}
 .lesson-lines :is(.mm-bar, .mm-head) {
   --rest: 0.28;
 }
@@ -829,9 +838,16 @@ html.lenis-smooth {
   background: var(--background);
   padding-block: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 3rem);
 }
+/* The signed-in greeting fills one screen and sits in its middle (owner,
+   2026-12-19); on a short laptop screen the headline gives up some size. */
 .today {
-  min-height: min(44rem, calc(100svh - var(--nav-h)));
+  min-height: calc(100svh - var(--nav-h));
   align-content: center;
+}
+@media (width >= 64rem) {
+  .today .text-hero {
+    font-size: min(var(--text-hero), 12svh);
+  }
 }@keyframes hero-copy-out {
   to {
     translate: 0 -14svh;

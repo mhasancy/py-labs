@@ -23,6 +23,7 @@ import {
   Expand,
   FileCode,
   FilePlus2,
+  Files,
   Footprints,
   FolderOpen,
   HardDrive,
@@ -50,7 +51,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { RuntimeChip } from "@/components/code";
-import { loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
+import { addIndentGuides, loadCodeMirror, PYTHON_MODE, type CmEditor, type CmLineHandle } from "@/lib/editor";
 import { TerminalText } from "@/components/terminal-text";
 import { StepThrough } from "@/components/step-through";
 import { ErrorHelpDetails } from "@/components/error-help";
@@ -69,6 +70,23 @@ import {
 } from "@/app/actions/playground";
 import { ClientDate } from "@/components/client-date";
 import { PlaygroundShare } from "@/components/playground-share";
+import { PlaygroundFiles, type DriveLoadState } from "@/components/playground-files";
+import { loadWorkspaceFiles } from "@/app/actions/playground";
+import { joinFolder, normalizeFolder } from "@/lib/drive-folders";
+import { NavTooltip } from "@/components/nav-tooltip";
+import {
+  EMPTY_WORKSPACE,
+  addFiles,
+  addFolder,
+  applyRun,
+  loadedBytes,
+  markSaved,
+  removeEntry,
+  replaceDriveFiles,
+  runFiles,
+  usesFiles,
+  type Workspace,
+} from "@/lib/playground-workspace";
 
 const START = `# The playground runs Python in your browser.\n# Press Ctrl+Enter (or Cmd+Enter) to run.\n\nprint("Hello, PyLabs!")\n\nname = "Ada"\nage = 10\n\nprint(f"{name} is {age} years old.")\nprint(f"Next year, {name} will be {age + 1}.")\n`;
 
@@ -85,7 +103,7 @@ function formatByteSize(bytes: number): string {
 
 export type PlaygroundClientProps = {
   user?: { id: number; name: string; email: string } | null;
-  initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean } | null;
+  initialFile?: { id: number; name: string; code: string; version?: number; readOnly?: boolean; folder?: string } | null;
   /** A cheat sheet row opened with `?snippet=cs:<module>:<n>`: a new, unsaved file. */
   initialSnippet?: { name: string; code: string } | null;
 };
@@ -125,7 +143,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const runRef = useRef<() => Promise<void>>(async () => {});
   // Lines for input() when this browser cannot pause a program (batch input, AGENTS.md).
   const batchInputRef = useRef<string | null>(null);
-  const workspaceRef = useRef<HTMLDivElement>(null);
+  const layoutRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
 
@@ -166,6 +184,25 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
   const fullscreenRef = useRef(false);
   const [editorFontSize, setEditorFontSize] = useState(DEFAULT_EDITOR_FONT_SIZE);
   const [fontPreferenceLoaded, setFontPreferenceLoaded] = useState(false);
+  /** Where the caret is, for the status bar under the code. */
+  const [cursor, setCursor] = useState({ line: 1, ch: 0 });
+
+  // The Files panel: the working folder each Run copies into Python (lib/playground-workspace.ts).
+  const [workspace, setWorkspaceState] = useState<Workspace>(EMPTY_WORKSPACE);
+  const workspaceRef = useRef<Workspace>(EMPTY_WORKSPACE);
+  const setWorkspace = useCallback((next: Workspace) => {
+    workspaceRef.current = next;
+    setWorkspaceState(next);
+  }, []);
+  const [filesOpen, setFilesOpen] = useState(false);
+  /** The Drive folder of the open program; its files are the Drive part of the workspace. */
+  const [driveFolder, setDriveFolder] = useState(initialFile && !initialFile.readOnly ? initialFile.folder ?? "" : "");
+  const driveFolderRef = useRef(driveFolder);
+  const [drive, setDrive] = useState<DriveLoadState>({ status: "idle" });
+  const driveLoadRef = useRef<{ folder: string; promise: Promise<void> } | null>(null);
+  const driveGeneration = useRef(0);
+  const [savingPath, setSavingPath] = useState<string | null>(null);
+  const [workspaceMessage, setWorkspaceMessage] = useState<string | null>(null);
 
   // File identity & Cloud saving state
   const [fileId, setFileId] = useState<number | null>(initialFile?.readOnly ? null : initialFile?.id ?? null);
@@ -254,6 +291,91 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     return () => window.cancelAnimationFrame(frame);
   }, [editorFontSize, fontPreferenceLoaded]);
 
+  /**
+   * Loads the Drive files of one folder into the workspace: one request a
+   * visit (owner, 2026-12-19), never one a Run. Files from the computer and
+   * unsaved program output stay.
+   */
+  const loadDrive = useCallback((folder: string): Promise<void> => {
+    if (!user) return Promise.resolve();
+    const pending = driveLoadRef.current;
+    if (pending && pending.folder === folder) return pending.promise;
+    const generation = ++driveGeneration.current;
+    setDrive({ status: "loading" });
+    const promise = (async () => {
+      try {
+        const result = await loadWorkspaceFiles(folder);
+        if (generation !== driveGeneration.current) return;
+        if ("error" in result) {
+          setDrive({ status: "error", message: result.error });
+          return;
+        }
+        const added = replaceDriveFiles(workspaceRef.current, result.files.map((file) => ({ path: file.path, data: loadedBytes(file), driveId: file.id, driveVersion: file.version })));
+        setWorkspace(added.workspace);
+        setDrive({ status: "ready", skipped: result.skipped + added.skipped.length });
+      } catch {
+        if (generation === driveGeneration.current) setDrive({ status: "error", message: "Your Drive files could not load. Press Reload to try again." });
+      }
+    })();
+    driveLoadRef.current = { folder, promise };
+    return promise;
+  }, [user, setWorkspace]);
+
+  useEffect(() => {
+    driveFolderRef.current = driveFolder;
+  }, [driveFolder]);
+
+  // A program opened from the learner's own Drive brings its folder's files along.
+  useEffect(() => {
+    if (user && initialFile && !initialFile.readOnly) void loadDrive(initialFile.folder ?? "");
+    // Once, for the file the page opened with; later files load in loadFileIntoEditor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Adds files or a whole folder from the computer. They stay in this tab; nothing is sent to the app. */
+  const addFromComputer = useCallback(async (list: FileList, wholeFolder: boolean, into: string) => {
+    const picked = await Promise.all(Array.from(list).map(async (file) => {
+      const relative = wholeFolder && file.webkitRelativePath ? file.webkitRelativePath : file.name;
+      return { path: joinFolder(into, relative), data: new Uint8Array(await file.arrayBuffer()), source: "computer" as const };
+    }));
+    const result = addFiles(workspaceRef.current, picked);
+    setWorkspace(result.workspace);
+    setWorkspaceMessage(
+      `${result.added} file${result.added === 1 ? "" : "s"} added.` +
+      (result.skipped.length ? ` Left out: ${result.skipped.slice(0, 3).join(" ")}${result.skipped.length > 3 ? ` and ${result.skipped.length - 3} more.` : ""}` : ""),
+    );
+  }, [setWorkspace]);
+
+  /** Saves one workspace file to the Drive folder it belongs in, replacing its Drive copy when it has one. */
+  const saveWorkspaceFile = useCallback(async (path: string) => {
+    const entry = workspaceRef.current.entries.find((item) => item.path === path);
+    if (!entry || !user) return;
+    const slash = path.lastIndexOf("/");
+    const name = path.slice(slash + 1);
+    const folder = normalizeFolder(joinFolder(driveFolderRef.current, slash > 0 ? path.slice(0, slash) : "")) ?? driveFolderRef.current;
+    setSavingPath(path);
+    try {
+      const headers: Record<string, string> = { "X-File-Name": encodeURIComponent(name), "X-File-Folder": encodeURIComponent(folder) };
+      if (entry.driveId !== undefined && entry.driveVersion !== undefined) {
+        headers["X-File-Id"] = String(entry.driveId);
+        headers["X-File-Version"] = String(entry.driveVersion);
+      }
+      const response = await fetch("/api/files/upload", { method: "POST", headers, body: new Blob([entry.data.slice().buffer as ArrayBuffer]), credentials: "same-origin" });
+      const body = (await response.json().catch(() => null)) as { ok?: boolean; message?: string; fileId?: number; version?: number } | null;
+      if (response.ok && body?.ok && typeof body.fileId === "number" && typeof body.version === "number") {
+        setWorkspace(markSaved(workspaceRef.current, path, body.fileId, body.version));
+        markDriveDirty();
+        setWorkspaceMessage(`Saved ${name} to your Drive.`);
+      } else {
+        setWorkspaceMessage(body?.message ?? `${name} could not be saved. Try again.`);
+      }
+    } catch {
+      setWorkspaceMessage(`${name} could not be saved. Check your connection and try again.`);
+    } finally {
+      setSavingPath(null);
+    }
+  }, [user, setWorkspace]);
+
   const stopRun = useCallback(() => {
     const controller = activeRunRef.current;
     if (!controller) return;
@@ -314,8 +436,15 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setShowPreviousOutput(!isPythonPrepared());
     followOutputRef.current = true;
     try {
+      // A signed-in program that works with files loads its Drive folder first, once a visit.
+      if (user && (driveLoadRef.current || usesFiles(frozenSource))) {
+        await loadDrive(driveFolderRef.current);
+        if (!isCurrent()) return;
+      }
+      const handedIn = workspaceRef.current;
       const batch = batchInputRef.current;
       const result = await runPython(turtle ? wrapTurtleSource(frozenSource) : frozenSource, {
+        files: runFiles(handedIn, fileIdentity.current.id),
         // Live input where the browser can pause a program; otherwise the typed lines.
         ...(batch === null ? { interactive: true } : { interactive: false, stdin: batch }),
         signal: controller.signal,
@@ -347,6 +476,19 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       const error = turtle ? cleanTurtleTraceback(result.error) : result.error;
       setDrawing(split.drawing);
       setCharts(result.images ?? []);
+      if (result.files?.length || result.removed?.length) {
+        setWorkspace(applyRun(workspaceRef.current, result.files, result.removed));
+        const names = (result.files ?? []).map((file) => file.path);
+        setWorkspaceMessage(
+          names.length
+            ? `Your program wrote ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}.${result.filesDropped ? ` ${result.filesDropped} more did not fit (30 files, 2 MB a run).` : ""}`
+            : `Your program deleted ${result.removed!.join(", ")}.`,
+        );
+        setFilesOpen(true);
+      } else if (!result.ok && /FileNotFoundError/.test(error)) {
+        setWorkspaceMessage("Python could not find that file. Add it here with the buttons above, then check its name, capitals and folder match your code.");
+        setFilesOpen(true);
+      }
       if (result.inputUnavailable) {
         setFailed(false);
         setBatchInput(batchInputRef.current ?? "");
@@ -390,7 +532,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
         else window.setTimeout(() => { if (activeRunRef.current === null) setBusy(false); }, holdMs);
       }
     }
-  }, [setBatchInput]);
+  }, [setBatchInput, user, loadDrive, setWorkspace]);
 
   useEffect(() => { runRef.current = run; }, [run]);
   useEffect(() => () => {
@@ -449,6 +591,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             code: savingCode,
             overwrite: opts?.overwrite,
             expectedVersion: targetId ? opts?.targetVersion ?? identity.version : undefined,
+            folder: driveFolderRef.current,
           });
           if (res.ok) markDriveDirty(); // Even a stale editor response represents a real saved file.
           if (!isCurrent()) return;
@@ -586,6 +729,11 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             sourceRef.current === lastSavedCode.current && fileIdentity.current.name === lastSavedName.current ? "saved" : "unsaved",
           );
         });
+        editor.on("cursorActivity", () => {
+          const position = editor.getCursor?.();
+          if (position) setCursor({ line: position.line + 1, ch: position.ch + 1 });
+        });
+        addIndentGuides(editor);
         editorRef.current = editor;
         setReady(true);
       })
@@ -628,7 +776,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setExpanded(true);
     void (async () => {
       try {
-        await workspaceRef.current?.requestFullscreen();
+        await layoutRef.current?.requestFullscreen();
       } catch {
         /* not permitted here (a sandboxed frame, iPhone Safari): the overlay
            still fills the window and the button still offers Exit */
@@ -750,8 +898,19 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
     setSaveMessage(null);
   };
 
-  const loadFileIntoEditor = (file: { id: number; name: string; code: string; version: number; readOnly: boolean }) => {
+  const loadFileIntoEditor = (file: { id: number; name: string; code: string; version: number; readOnly: boolean; folder?: string }) => {
     invalidateDocument();
+    if (!file.readOnly && (file.folder ?? "") !== driveFolderRef.current) {
+      // Another folder: its files replace the Drive files of the old one.
+      driveFolderRef.current = file.folder ?? "";
+      setDriveFolder(driveFolderRef.current);
+      driveLoadRef.current = null;
+      setWorkspace(replaceDriveFiles(workspaceRef.current, []).workspace);
+      setDrive({ status: "idle" });
+      void loadDrive(driveFolderRef.current);
+    } else if (!file.readOnly && !driveLoadRef.current) {
+      void loadDrive(driveFolderRef.current);
+    }
     fileIdentity.current = { id: file.readOnly ? null : file.id, version: file.version, name: file.name };
     setFileId(file.readOnly ? null : file.id);
     setSharedSource(file.readOnly);
@@ -813,6 +972,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           code: res.code,
           version: res.version,
           readOnly: res.readOnly,
+          folder: res.folder,
         });
       }
     } catch {
@@ -824,64 +984,21 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
 
   return (
     <div
-      ref={workspaceRef}
+      ref={layoutRef}
       className={
         expanded
-          ? "fixed inset-0 z-(--layer-fullscreen) flex h-screen w-screen flex-col gap-2 overflow-hidden bg-background p-2 sm:p-3"
+          // The whole window is the editor and the output: no band above them.
+          ? "fixed inset-0 [&_section]:rounded-none z-(--layer-fullscreen) flex h-dvh w-screen flex-col overflow-hidden bg-background"
           : "space-y-2"
       }
       data-testid="playground-workspace"
     >
-      {sharedSource && <p role="status" className="rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
-      {/* ---------------------------------------------------- top bar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <RuntimeChip stableWidth failed={failed && !busy} />
-
-        <Button
-          size="sm"
-          variant={expanded && !fullscreen ? "outline" : "ghost"}
-          className="ml-auto gap-1.5 max-sm:px-2"
-          onClick={toggleFullView}
-          title={expanded && !fullscreen ? "Exit full view (Esc)" : "Full view: fill the browser window"}
-          aria-pressed={expanded && !fullscreen}
-          data-testid="button-full-view"
-        >
-          {expanded && !fullscreen ? (
-            <>
-              <Shrink aria-hidden="true" className="size-3.5" />
-              <span className="max-sm:sr-only">Exit full view</span>
-            </>
-          ) : (
-            <>
-              <Expand aria-hidden="true" className="size-3.5" />
-              <span className="max-sm:sr-only">Full view</span>
-            </>
-          )}
-        </Button>
-        <Button
-          size="sm"
-          variant={fullscreen ? "outline" : "ghost"}
-          className="gap-1.5 max-sm:px-2"
-          onClick={toggleFullscreen}
-          title={fullscreen ? "Exit fullscreen (Esc)" : "Enter fullscreen (Press F)"}
-          aria-pressed={fullscreen}
-          data-testid="button-fullscreen"
-        >
-          {fullscreen ? (
-            <>
-              <Minimize2 className="size-3.5" />
-              <span className="max-sm:sr-only">Exit fullscreen</span>
-              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground sm:inline">Esc</kbd>
-            </>
-          ) : (
-            <>
-              <Maximize2 className="size-3.5" />
-              <span className="max-sm:sr-only">Fullscreen</span>
-              <kbd className="hidden text-xs font-mono font-semibold bg-muted px-1.5 py-0.5 rounded-sm border border-border text-muted-foreground sm:inline">F</kbd>
-            </>
-          )}
-        </Button>
-      </div>
+      {sharedSource && !expanded && <p role="status" className="rounded-md border border-border-subtle bg-muted px-3 py-2 text-sm">Shared file: you have read-only access to the original. Edits stay in this editor; Save creates your own copy.</p>}
+      {expanded ? null : (
+        <div className="flex flex-wrap items-center gap-2">
+          <RuntimeChip stableWidth failed={failed && !busy} />
+        </div>
+      )}
 
       {/* -------------------------------------------------- split panes */}
       <div
@@ -905,7 +1022,30 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             {/* Filename & Status, min-w-0 lets the truncate span absorb
                 narrow panes so the toolbar never wraps on desktop widths. */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
-              <FileCode className="size-3.5 shrink-0 text-primary-text max-sm:hidden" />
+              <Button
+                type="button"
+                size="sm"
+                variant={filesOpen ? "outline" : "ghost"}
+                className="relative shrink-0 gap-1.5 px-2"
+                onClick={() => {
+                  // Opening the panel signed in loads the Drive folder's files, once a visit.
+                  if (!filesOpen && user && !driveLoadRef.current) void loadDrive(driveFolderRef.current);
+                  setFilesOpen((open) => !open);
+                  window.setTimeout(() => editorRef.current?.refresh(), 0);
+                }}
+                aria-pressed={filesOpen}
+                title="Files your program can open"
+                data-testid="button-files"
+              >
+                <Files aria-hidden="true" className="size-3.5" />
+                <span className="max-xl:sr-only">Files</span>
+                {workspace.entries.length ? (
+                  <span className="rounded-sm bg-primary-subtle px-1 text-xs tabular-nums text-primary-text" aria-label={`${workspace.entries.length} files`}>
+                    {workspace.entries.length}
+                  </span>
+                ) : null}
+              </Button>
+              <FileCode className="size-3.5 shrink-0 text-primary-text max-md:hidden" />
               {editingFilename ? (
                 <form
                   onSubmit={(e) => {
@@ -990,56 +1130,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             </div>
 
             {/* On a phone the file tools take a row of their own, under the name and Run. */}
-            <div className="flex min-w-0 items-center gap-1.5 max-sm:order-3 max-sm:w-full max-sm:justify-between">
-            {/* Font size control */}
-            <div
-              className="flex items-center rounded-md border border-input"
-              role="group"
-              aria-label="Editor font size"
-            >
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="size-7 rounded-r-none p-0 pointer-coarse:size-11"
-                onClick={() =>
-                  setEditorFontSize((current) =>
-                    Math.max(MIN_EDITOR_FONT_SIZE, current - 1),
-                  )
-                }
-                disabled={editorFontSize <= MIN_EDITOR_FONT_SIZE}
-                aria-label="Decrease editor font size"
-                title="Decrease editor font size"
-                data-testid="button-font-decrease"
-              >
-                <Minus className="size-3.5" />
-              </Button>
-              <span
-                className="min-w-9 border-x border-border px-1 text-center text-xs tabular-nums text-muted-foreground"
-                aria-live="polite"
-                data-testid="text-editor-font-size"
-              >
-                {editorFontSize}px
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="size-7 rounded-l-none p-0 pointer-coarse:size-11"
-                onClick={() =>
-                  setEditorFontSize((current) =>
-                    Math.min(MAX_EDITOR_FONT_SIZE, current + 1),
-                  )
-                }
-                disabled={editorFontSize >= MAX_EDITOR_FONT_SIZE}
-                aria-label="Increase editor font size"
-                title="Increase editor font size"
-                data-testid="button-font-increase"
-              >
-                <Plus className="size-3.5" />
-              </Button>
-            </div>
-
+            <div className="flex shrink-0 items-center gap-1.5 max-sm:order-3 max-sm:w-full max-sm:justify-between">
             {/* Open / Drive Modal Button (Signed-in only) */}
             {user ? (
               <Button
@@ -1172,24 +1263,98 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             </div>
           ) : null}
 
-          <div className="relative min-h-0 flex-1">
-            <div
-              ref={hostRef}
-              className="cm-fill absolute inset-0 overflow-hidden text-sm"
-              style={
-                {
-                  "--editor-font-size": `${editorFontSize}px`,
-                } as React.CSSProperties
-              }
-            />
-            {!ready ? (
-              <pre
-                className="absolute inset-0 m-0 overflow-x-auto bg-code-ground p-4 font-mono text-foreground"
-                style={{ fontSize: `${editorFontSize}px` }}
-              >
-                {source}
-              </pre>
+          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+            {filesOpen ? (
+              <PlaygroundFiles
+                workspace={workspace}
+                signedIn={Boolean(user)}
+                driveFolderLabel={driveFolder ? `My Drive / ${driveFolder.split("/").join(" / ")}` : "My Drive"}
+                drive={drive}
+                onAdd={(list, wholeFolder, into) => void addFromComputer(list, wholeFolder, into)}
+                onNewFolder={(path) => {
+                  const made = addFolder(workspaceRef.current, path);
+                  setWorkspace(made.workspace);
+                  setWorkspaceMessage(made.problem ?? `Folder ${path} made. Add files to it, or let your program write there.`);
+                }}
+                onRemove={(path) => setWorkspace(removeEntry(workspaceRef.current, path))}
+                onSave={(path) => void saveWorkspaceFile(path)}
+                onReloadDrive={() => {
+                  driveLoadRef.current = null;
+                  void loadDrive(driveFolderRef.current);
+                }}
+                onClose={() => {
+                  setFilesOpen(false);
+                  window.setTimeout(() => editorRef.current?.refresh(), 0);
+                }}
+                savingPath={savingPath}
+                message={workspaceMessage}
+              />
             ) : null}
+            <div className="relative min-h-0 min-w-0 flex-1">
+              <div
+                ref={hostRef}
+                className="cm-fill absolute inset-0 overflow-hidden text-sm"
+                style={
+                  {
+                    "--editor-font-size": `${editorFontSize}px`,
+                  } as React.CSSProperties
+                }
+              />
+              {!ready ? (
+                <pre
+                  className="absolute inset-0 m-0 overflow-hidden bg-code-ground p-4 font-mono text-foreground"
+                  style={{ fontSize: `${editorFontSize}px` }}
+                >
+                  {source}
+                </pre>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Status bar: where the caret is, and the text size, out of the busy toolbar. */}
+          <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-border px-3 text-xs text-muted-foreground" data-testid="editor-status-bar">
+            <span className="tabular-nums" aria-live="off" data-testid="text-cursor-position">
+              Line {cursor.line}, column {cursor.ch}
+            </span>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Code text size">
+              <span className="max-sm:sr-only">Text size</span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="size-7 p-0"
+                onClick={() => setEditorFontSize((current) => Math.max(MIN_EDITOR_FONT_SIZE, current - 1))}
+                disabled={editorFontSize <= MIN_EDITOR_FONT_SIZE}
+                aria-label="Smaller code text"
+                title="Smaller code text"
+                data-testid="button-font-decrease"
+              >
+                <Minus aria-hidden="true" className="size-3.5" />
+              </Button>
+              <button
+                type="button"
+                className="tap min-w-12 rounded-sm px-1 text-center font-semibold tabular-nums text-foreground hover:bg-muted"
+                onClick={() => setEditorFontSize(DEFAULT_EDITOR_FONT_SIZE)}
+                title="Back to the usual size"
+                aria-live="polite"
+                data-testid="text-editor-font-size"
+              >
+                {editorFontSize}px
+              </button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="size-7 p-0"
+                onClick={() => setEditorFontSize((current) => Math.min(MAX_EDITOR_FONT_SIZE, current + 1))}
+                disabled={editorFontSize >= MAX_EDITOR_FONT_SIZE}
+                aria-label="Bigger code text"
+                title="Bigger code text"
+                data-testid="button-font-increase"
+              >
+                <Plus aria-hidden="true" className="size-3.5" />
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -1255,6 +1420,32 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                         ? "Finished"
                         : "Idle"}
               </span>
+              <NavTooltip label={expanded && !fullscreen ? "Exit full view (Esc)" : "Full view: fill the browser window"} side="bottom">
+                <Button
+                  size="sm"
+                  variant={expanded && !fullscreen ? "outline" : "ghost"}
+                  className="size-8 p-0"
+                  onClick={toggleFullView}
+                  aria-label={expanded && !fullscreen ? "Exit full view" : "Full view"}
+                  aria-pressed={expanded && !fullscreen}
+                  data-testid="button-full-view"
+                >
+                  {expanded && !fullscreen ? <Shrink aria-hidden="true" className="size-4" /> : <Expand aria-hidden="true" className="size-4" />}
+                </Button>
+              </NavTooltip>
+              <NavTooltip label={fullscreen ? "Exit fullscreen (Esc)" : "Fullscreen (F)"} side="bottom">
+                <Button
+                  size="sm"
+                  variant={fullscreen ? "outline" : "ghost"}
+                  className="size-8 p-0"
+                  onClick={toggleFullscreen}
+                  aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  aria-pressed={fullscreen}
+                  data-testid="button-fullscreen"
+                >
+                  {fullscreen ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}
+                </Button>
+              </NavTooltip>
               <Button
                 type="button"
                 size="sm"
