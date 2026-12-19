@@ -20,6 +20,7 @@ Branch `chore/update-deps-2026-12-19`, Node 24.24.0, pnpm 12.29.0, Linux cloud s
 | `pnpm verify:bundle` | 2167 files; no native addon, S3 client or R2 credential path |
 | `pnpm test:worker` | Every smoke check passed; dry run 19367.59 KiB, gzip 4579.07 KiB |
 | Same dry run built from `main` 7273bd4 | 20524.07 KiB, gzip 4826.74 KiB (the update is 248 KiB gzip smaller) |
+| CI `browser-checks` with radix-ui 1.9.1 (run 50472275019) | Failed: `keyboard.spec.ts` profile menu, first item not focused after Enter (both attempts); radix-ui put back to 1.8.1, then `pnpm typecheck`, `pnpm lint`, `pnpm test` (252 files, 2201 tests) pass |
 | `pnpm audit:deps` | No high or critical; 2 moderate `semver` advisories (via miniflare > sharp and next > styled-jsx), the same 2 as on `main` |
 | Not run | Browser, e2e, accessibility, Lighthouse, runner Playwright, secret scans, Windows build of the patched OpenNext step |
 
