@@ -369,7 +369,13 @@ export function AdminSidebar({
                         >
                           <Icon aria-hidden="true" className="size-5" />
                           {item.badge !== undefined && (
-                            <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-danger px-1 text-xs font-semibold text-danger-foreground">
+                            <span
+                              className={cn(
+                                "absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-sm px-1 text-xs font-semibold",
+                                // The same tone as the open sidebar's badge, so a warning never reads as an alarm when collapsed.
+                                item.badgeTone === "bad" ? "bg-danger text-danger-foreground" : "bg-warning-subtle text-warning-text",
+                              )}
+                            >
                               {typeof item.badge === "number" && item.badge > 99 ? "99+" : item.badge}
                             </span>
                           )}

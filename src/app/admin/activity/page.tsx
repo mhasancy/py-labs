@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui";
 import { PageHero } from "@/components/run-it";
 import { adminDenied } from "@/components/admin/admin-denied";
 import { adminActivity } from "@/db/queries/admin";
+import Link from "@/components/link";
 import { requireAdmin, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -61,7 +62,15 @@ export default async function AdminActivityPage() {
               <tbody>
                 {activity.map((event) => (
                   <tr key={event.id}>
-                    <td className="row-head font-medium whitespace-nowrap">{event.name ?? event.email ?? "System"}</td>
+                    <td className="row-head font-medium whitespace-nowrap">
+                      {event.userId ? (
+                        <Link href={`/admin/users/${event.userId}`} className="text-link">
+                          {event.name ?? event.email ?? `Learner ${event.userId}`}
+                        </Link>
+                      ) : (
+                        (event.name ?? event.email ?? "System")
+                      )}
+                    </td>
                     <td className="whitespace-nowrap">{event.kind.replace(/-/g, " ")}</td>
                     <td className="w-full text-muted-foreground">{event.detail}</td>
                     <td className="text-right whitespace-nowrap text-muted-foreground tabular-nums">
