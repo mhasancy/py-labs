@@ -44,6 +44,23 @@ Template:
 - **Rollback:** `git revert` the commit.
 - **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 turtle animation](TESTING_EVIDENCE.md#2026-12-19-turtle-animation).
 
+## 2026-12-19: Playground editor starts again, toolbar and Files panel fixes
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `fix/playground-editor-start` from `main`, pull request.
+- **Goal:** On staging after #167 the owner saw plain black code with no line numbers, a bar under the code out of line with the Output pane's bottom row, a Files panel whose programs did not open on click, and the save status overlapping the Save and Share buttons.
+- **Task list:**
+  - [x] The editor never started: the indent-guide overlay had a `startState`, and CodeMirror 5 throws "Overlays may not be stateful", so the placeholder stayed. The overlay is now stateless and wrapped so a refusal can never stop the editor
+  - [x] A test on the real vendored CodeMirror (jsdom) that builds the editor with the guides and checks the bracket colours; it fails on the old overlay
+  - [x] The bar under the code is 48px with the same padding as the Output pane's bottom row; the caret column starts at 1
+  - [x] Toolbar: the save status is one small mark beside the name (its word on hover and for screen readers), the name group has an 11rem basis so the row wraps instead of overlapping, the execution group never shrinks, Step through shows its word on wide screens only
+  - [x] Files panel: pressing a Python file opens it in the editor (a saved Drive file loads from the Drive; a file from the computer or one the program wrote opens as its text), with a confirm when the editor has unsaved changes; the open file is marked
+  - [ ] A browser look on staging after the owner deploys
+- **Files changed:** `src/lib/editor.ts`, `src/components/playground-client.tsx`, `src/components/playground-files.tsx`, `tests/editor-indent-guides.test.ts`, `tests/editor-real-start.test.ts` (new).
+- **Rationale:** The unit tests used a stand-in editor, so CodeMirror's own overlay rule was never exercised; the new test runs the real file.
+- **Risks:** Still no browser check of the toolbar at every width.
+- **Rollback:** `git revert` the merge commit and redeploy the app.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Playground editor start fix](TESTING_EVIDENCE.md#2026-12-19-playground-editor-start-fix)
+
 ## 2026-12-19: Playground files and folders, editor tidy-up, Home in one screen
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/playground-files-folders-editor` from `main`, draft pull request.
