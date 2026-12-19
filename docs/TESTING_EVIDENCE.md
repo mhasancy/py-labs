@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 2 shell, menu, command palette and Home (WP-08 to WP-11; gate G5)
+
+Branch `feat/phase-2-shell`, stacked on `feat/phase-1-foundations`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `tests/guide-coverage`, `guide-link-ids`, `guide-plain-words`, `whats-new`, `ui-rules`, `theme-tokens`, `page-smoke` after WP-08 | 7 files, 172 passed |
+| `tests/command-palette` (new), `guide-coverage`, `guide-plain-words` after WP-09 | 3 files, 28 passed |
+| `ui-rules`, `theme-tokens`, `page-smoke`, `guide-coverage` after WP-10 and WP-11 | 4 files, 133 passed |
+| First full `pnpm test` | 3 failed in `tests/shell.test.tsx`: they pinned the old flat More list, its third item, and a `/teachers` link written in the footer. Updated for gate G5 |
+| Full `pnpm test` after that | 245 files, 2176 passed |
+| `pnpm test:security` | 36 files, 545 passed |
+| `pnpm typecheck`; `pnpm lint --max-warnings=0` | Passed |
+
+Not checked: the Explore panel, the palette, the phone menu's Text size and the Home quick links in a browser, in either theme or at 1366x610, 1024x768 and 390x844; `pnpm audit:ui`; keyboard and e2e suites.
+
 ## 2026-12-19 Phase 1 design foundations (WP-05, WP-06; gates G1 to G4)
 
 Branch `feat/phase-1-foundations`, stacked on `feat/phase-0-trust-fixes`, cloud session.

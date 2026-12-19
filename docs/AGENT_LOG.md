@@ -23,6 +23,23 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-19: Phase 2 shell, menu, command palette and Home (design elevation WP-08 to WP-11, gate G5)
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-2-shell` stacked on `feat/phase-1-foundations`, draft pull request.
+- **Goal:** The playbook's Phase 2 under gate G5, which the owner approved on 2026-12-19 with the audit's defaults.
+- **Task list:**
+  - [x] WP-08: the More menu becomes Explore, two groups and a strip with the Guide (and its latest What's new date) and Verify a certificate; Interview questions and For teachers in the menu and phone drawer; level shown on the phone XP pill; four-column footer
+  - [x] WP-09: command palette on Ctrl K or Cmd K, loaded on demand; `/` still focuses the header field and opens the palette where the field is hidden
+  - [x] WP-10: Text size in the phone and tablet menu
+  - [x] WP-11: hero link alignment, signed-in quick links, ticks for the sign-up ease list (B-36)
+  - [ ] WP-11 regrouped sign-up benefits and the "built into the browser" strip: waiting for a browser look at Home, which this session cannot run
+  - [ ] Dashboard shortcut in the header: left out; the phone drawer and the new Home links already reach the dashboard
+- **Files changed:** `src/components/shell/{nav-items.ts,nav-icon,menu-panels,menus,menu-triggers,site-header,site-footer}.tsx`, `src/components/nav-xp-badge.tsx`, `src/components/command-palette.tsx` (new), `src/components/search-typewriter.tsx`, `src/app/page.tsx`, `src/app/flow.css`, `src/components/signup-benefits.tsx`, `src/lib/guide/{entries,whats-new}.ts`, `tests/guide-coverage.test.ts`, `tests/shell.test.tsx`, `tests/command-palette.test.ts` (new).
+- **Rationale:** `MORE_NAV` stays as the joined list so the drawer and existing checks keep one source; `EXPLORE_GROUPS` orders the menu. The palette reuses the guide's `featureSearch` and is imported dynamically from the header island, so no page carries it or the guide's text; the header passes the small `guideLimits()` object it needs. Home changes stay inside the existing hero and its kit buttons.
+- **Risks:** No browser look: the 34rem two-column panel, the palette's position, the Text size popover inside the phone sheet and the quick links on the hero field are unchecked in both themes. The header now always shows a level pill on phones, which narrows the bar beside the theme button, review count and account menu.
+- **Rollback:** Revert the branch's merge commit, or one work-package commit.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-19 Phase 2](TESTING_EVIDENCE.md#2026-12-19-phase-2-shell-menu-command-palette-and-home-wp-08-to-wp-11-gate-g5)
+
 ## 2026-12-19: Phase 1 design foundations (design elevation WP-05 to WP-07, gates G1 to G4)
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/phase-1-foundations` stacked on `feat/phase-0-trust-fixes`, draft pull request.
