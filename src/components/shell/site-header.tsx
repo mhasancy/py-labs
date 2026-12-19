@@ -22,6 +22,7 @@ import { isPlaceholderEmail } from "@/lib/recovery";
 import { currentUser } from "@/lib/session";
 import { getTheme } from "@/lib/theme";
 import { WHATS_NEW } from "@/lib/guide/whats-new";
+import { guideLimits } from "@/lib/guide/limits";
 import { cn } from "@/lib/utils";
 import { ContinueLink } from "./continue-link";
 import { MobileMenu } from "./mobile-menu";
@@ -83,7 +84,7 @@ export async function SiteHeader() {
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <div className="hidden md:block lg:hidden xl:block">
-              <SearchTypewriter />
+              <SearchTypewriter limits={guideLimits()} />
             </div>
             <Link
               href="/search"

@@ -1,24 +1,33 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inputClass } from "./ui";
+import type { GuideLimits } from "@/lib/guide/entries";
+
+type Palette = ComponentType<{ open: boolean; onOpenChange: (open: boolean) => void; limits: GuideLimits; initialQuery?: string }>;
+const loadPalette = () => import("./command-palette").then((module) => module.CommandPalette);
 
 /**
  * The header search field. A plain form, so it works before hydration; the
- * island only adds the "/" and Ctrl K shortcuts. The placeholder stays still:
- * it names what can be searched and never types at the reader.
+ * island adds the shortcuts. "/" focuses the field, or opens the command
+ * palette where the field is hidden; Ctrl K or Cmd K opens the palette
+ * (gate G5). The palette loads only then, so no page carries it. The
+ * placeholder stays still: it names what can be searched.
  */
-export function SearchTypewriter() {
+export function SearchTypewriter({ limits }: { limits?: GuideLimits }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const [Palette, setPalette] = useState<Palette | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
-      const shortcut = event.key === "/" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k");
+      const palette = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+      const shortcut = event.key === "/" || palette;
       if (!shortcut) return;
       // Never take a key from something the reader is typing in: fields,
       // menus, rich text and the code editors.
@@ -33,15 +42,30 @@ export function SearchTypewriter() {
       }
       event.preventDefault();
       const input = inputRef.current;
-      // Where the header hides the field (middle widths), open the search page instead.
-      if (input && input.offsetParent !== null) input.focus();
-      else router.push("/search");
+      if (!palette && input && input.offsetParent !== null) {
+        input.focus();
+        return;
+      }
+      if (!limits) {
+        router.push("/search");
+        return;
+      }
+      loadPalette().then(
+        (Loaded) => {
+          setPalette(() => Loaded);
+          setOpen(true);
+        },
+        // Offline or a replaced build: the search page still works.
+        () => router.push("/search"),
+      );
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [router]);
+  }, [router, limits]);
 
   return (
+    <>
+    {Palette && limits ? <Palette open={open} onOpenChange={setOpen} limits={limits} /> : null}
     <form action="/search" className="relative hidden md:block">
       <div className="relative flex items-center">
         <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 text-muted-foreground" />
@@ -65,5 +89,6 @@ export function SearchTypewriter() {
         </kbd>
       </div>
     </form>
+    </>
   );
 }
