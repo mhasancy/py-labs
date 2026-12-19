@@ -11,8 +11,8 @@ import { ButtonLink, Badge, EmptyState } from "@/components/ui";
 import { FactList, PageHero, Pointer } from "@/components/run-it";
 import { FINAL_EXAM_SIZE, MODULE_EXAM_SIZE, type Course, type LessonMeta, type Module } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
-import { finalTargetId } from "@/lib/courses";
-import { certificateHref, finalExamHref, lessonQuizHref, moduleExamHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
+import { finalTargetId, nextCourse, placementTargetId, resolveFinalTarget } from "@/lib/courses";
+import { certificateHref, finalExamHref, lessonQuizHref, moduleExamHref, placementHref, quizzesHref, QUIZZES_PATH } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
 import { isQuizKind, QUIZ_KIND_INFO, QUIZ_KINDS, type QuizKind } from "@/lib/quiz-kinds";
 import { QUIZ_KIND_META } from "@/lib/quiz-kind-meta";
@@ -40,7 +40,13 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
       course,
       best: progress.quizzes[`final:${finalTargetId(course)}`],
     }));
-  const finalBest = finals.map((final) => final.best).find(Boolean);
+  const finalsPassed = finals.filter((final) => final.best && passesMark(final.best)).length;
+  // A placement exam checks a course before the one that builds on it (B-28: the guide sends people here for it).
+  const placements = finals.flatMap(({ course }) => {
+    const target = resolveFinalTarget(placementTargetId(course));
+    const unlocks = target?.placement ? nextCourse(course) : undefined;
+    return unlocks ? [{ course, unlocks, best: progress.quizzes[`final:${placementTargetId(course)}`] }] : [];
+  });
 
   const shown = open
     .map(({ course, modules }) => ({
@@ -104,7 +110,7 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
                 ? [
                     { label: "Lesson quizzes taken", value: `${only ? lessonQuizzesHere : lessonQuizzesTaken}/${lessons.length}` },
                     { label: "Questions in the bank", value: questionTotal },
-                    { label: "Best final exam", value: finalBest ? `${finalBest.best}/${finalBest.total}` : "-" },
+                    { label: finals.length === 1 ? "Final exam passed" : "Final exams passed", value: `${finalsPassed}/${finals.length}` },
                   ]
                 : [
                     { label: "Lesson quizzes", value: lessons.length },
@@ -131,6 +137,13 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
               {examModules.length === 1 ? "Module exam" : "Module exams"}
             </a>
           </li>
+          {placements.length ? (
+            <li>
+              <a href="#placement-exams" className="tab">
+                {placements.length === 1 ? "Placement exam" : "Placement exams"}
+              </a>
+            </li>
+          ) : null}
           {finals.length ? (
             <li>
               <a href="#final-exams" className="tab">
@@ -252,6 +265,40 @@ export async function QuizHub({ kindParam, only, onlyModule }: { kindParam?: str
           })}
         </ol>
       </section>
+
+      {placements.length ? (
+        <section id="placement-exams" aria-labelledby="placement-exams-title" className="frame scroll-mt-16 gap-y-4 border-t border-border pt-group" data-testid="placement-exams">
+          <div className="lg:col-span-4">
+            <h2 id="placement-exams-title" className="text-title">
+              Placement exams
+            </h2>
+            <p className="mt-2 max-w-md text-base text-muted-foreground">
+              Optional checks before the next course. Every course is open whatever you score, and a placement exam earns no XP or certificate.
+            </p>
+          </div>
+          <ul className="lines content-start lg:col-span-8" aria-label="Placement exams">
+            {placements.map(({ course, unlocks, best }) => (
+              <li key={course.id} className="line">
+                <Link
+                  href={placementHref(course.id)}
+                  className="line-hit flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-3 pl-3"
+                  data-testid={`link-placement-${course.id}`}
+                >
+                  <span className="min-w-0 flex-1 text-item">
+                    {course.name} placement exam
+                    <span className="block text-sm font-normal text-muted-foreground">Are you ready for {unlocks.name}?</span>
+                  </span>
+                  {best ? (
+                    <Badge tone={passesMark(best) ? "good" : "neutral"}>
+                      Best {best.best}/{best.total}
+                    </Badge>
+                  ) : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* Final exams come last, after the practice that leads to them (owner's yes, 2026-12-12). */}
       {finals.length ? (

@@ -80,7 +80,7 @@ test("old singular Lab addresses land on the section-first Lab pages", async ({ 
 
 test("guests are asked to sign in on the Lab hub and on module labs", async ({ page }) => {
   await page.goto("/labs");
-  await expect(page.getByRole("heading", { name: "Sign in to use the Lab" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to keep your Lab progress" })).toBeVisible();
   await expect(page.getByText("Every editor and check works now")).toHaveCount(0);
 
   // Labs live only in the Lab section: the module page links there and hosts none.

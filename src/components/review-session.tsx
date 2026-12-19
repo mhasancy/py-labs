@@ -7,7 +7,7 @@ import { markLearningDirty } from "@/lib/learning-refresh";
 import { emitBadgeEarned } from "@/components/xp-toast";
 import { renderInlineCode } from "@/components/python-code";
 import { AnswerInput, AnswerReview, QuestionPrompt, answersOnChoose } from "@/components/quiz-answer";
-import { Badge, Button, Progress } from "@/components/ui";
+import { Badge, Button, ButtonLink, Progress } from "@/components/ui";
 import { isAnswered } from "@/lib/quiz-kinds";
 import type { QuizResponse, ReviewResult } from "@/lib/assessment-contract";
 import type { DueReviewCard } from "@/lib/assessment";
@@ -76,6 +76,11 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
         <p className="text-lede">
           You recalled {correctCount} of {deck.length} cards. Results were checked and scheduled by the server.
         </p>
+        <div className="flex flex-wrap gap-2 pt-2" data-testid="review-next-steps">
+          <ButtonLink href="/flashcards" variant="outline">Practise with flashcards</ButtonLink>
+          <ButtonLink href="/labs" variant="outline">Open the Lab</ButtonLink>
+          <ButtonLink href="/dashboard" variant="ghost">Back to your dashboard</ButtonLink>
+        </div>
       </div>
     );
   }
