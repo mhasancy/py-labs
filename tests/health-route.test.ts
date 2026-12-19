@@ -46,7 +46,11 @@ describe("health checks", () => {
     if (failure === "bucket") mocks.r2.mockResolvedValue(undefined);
     const response = await GET(ready());
     expect(response.status).toBe(503); expect(await response.json()).toEqual({ status: "error" });
-    expect(JSON.stringify(spy.mock.calls)).not.toContain("private"); spy.mockRestore();
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("private");
+    // The log names the check that failed, so an operator can tell a missing secret from a schema or R2 problem.
+    const step = { secret: "secrets", password: "password_config", schema: "schema", bucket: "r2_binding" }[failure];
+    const logged = spy.mock.calls.map(([line]) => JSON.parse(String(line))).find((entry) => entry.event === "health.readiness_failed");
+    expect(logged).toMatchObject({ component: step }); spy.mockRestore();
   });
   it.each(["failed", "stale", "storage"])("reports %s operational pressure as degraded", async pressure => {
     mocks.query.mockImplementation(async (query: string) => query.includes("storage_accounts") ? { retainedBytes: pressure === "storage" ? 9_310_000_000 : 0 } : query.includes("orphan_cleanup_queue") ? { pending: 1, failed: pressure === "failed" ? 1 : 0, oldestDue: pressure === "stale" ? Date.now() - 2 * 86_400_000 : Date.now() } : undefined);
