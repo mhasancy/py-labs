@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-19 Phase 6 guest previews, guide admin area and leaderboard (WP-24 to WP-28; gate G6)
+
+Branch `feat/phase-6-progress`, stacked on `feat/phase-5-playground`, cloud session.
+
+| Check | Result |
+| --- | --- |
+| `page-smoke` after the guest previews | First run: the two new guest checks failed because the page returns its guest view as one element the helper does not open; the checks now render that element, then 91 passed |
+| `guide-page`, `guide-coverage`, `guide-link-ids`, `guide-plain-words` | First run: `guide-page` expected a rail link to every area; updated for G6 with a new check that the admin area is closed, last and out of the rail; 4 files, 48 passed |
+| `page-smoke`, `integration/leaderboard-privacy`, `ui-rules` after B-15 | 3 files, 125 passed |
+| Full `pnpm test` | 247 files, 2183 passed |
+| `pnpm typecheck`; `pnpm lint` | Passed |
+
+Not checked: the pages in a browser; the e2e explainer test for `/notes` and `/certificates` (CI runs it); the overall leaderboard block with real season data (the test database has none).
+
 ## 2026-12-19 Phase 5 Playground, step-through and sharing (WP-21 to WP-23)
 
 Branch `feat/phase-5-playground`, stacked on `feat/phase-4-practice`, cloud session.
