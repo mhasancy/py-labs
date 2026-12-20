@@ -16,6 +16,7 @@ import { OrderLinesDemo } from "@/components/home/order-lines-demo";
 import { WriteRunFix } from "@/components/home/write-run-fix";
 import { TraceDemo } from "@/components/home/trace-demo";
 import { LessonLines } from "@/components/home/lesson-lines";
+import { FeatureMap } from "@/components/home/feature-map";
 import { STATS, LESSONS, type Module } from "@/content";
 import { PRACTICE_COUNTS } from "@/content/stats";
 import { courseCatalog, formatStudyTime, type CourseSummary } from "@/lib/course-catalog";
@@ -144,6 +145,7 @@ export default async function HomePage() {
       <PageGuide
         stops={[
           { id: "start", label: "Start" },
+          { id: "tools", label: "What is here" },
           { id: "write", label: "Write, run, fix" },
           { id: "loop", label: "The lesson loop" },
           { id: "path", label: "The path" },
@@ -244,6 +246,21 @@ export default async function HomePage() {
           </div>
         </>
       )}
+
+      {/* Every part of PyLabs on one screen, each with a drawing of itself
+          (owner 2026-12-20, feature visibility plan): the Playground,
+          Projects, Flashcards, the Reference and Classes were otherwise only
+          in menus. */}
+      <section id="tools" aria-labelledby="home-tools" className="framed section-y">
+        <SectionHead
+          id="home-tools"
+          size="xl"
+          title="Everything here is free"
+          lede="Lessons, the Playground, Labs and quizzes open without an account. A free ID keeps your progress."
+          className="mb-10"
+        />
+        <FeatureMap projects={LESSONS.filter((lesson) => lesson.id.startsWith("project-")).length} />
+      </section>
 
       {/* A program that types itself as you scroll, fails, and is fixed. */}
       <section id="write" aria-labelledby="home-write" className="band-full">
