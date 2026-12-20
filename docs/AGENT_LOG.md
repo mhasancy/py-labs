@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-20: Home feature index, phone-sized diagrams and a row of quick links
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/home-feature-index` from `main` 24931e7, draft pull request.
+- **Goal:** After seeing staging, the owner found the Home feature drawings and their card layout poor, and some links still hard to find. His aim: every part a learner can use should be easy to reach.
+- **Tasks:** [x] Home "Everything here is free" as twelve rows (menu icon, name, a fact, one line) instead of eight drawn cards, [x] remove the course road on /courses (an empty band that repeated the course cards), [x] review bars that grow with every box, [x] the 14 three-column Picture it diagrams redrawn in two columns so they stay readable on a phone, [x] shorter decision labels in the validation diagram, [x] a row of practice and reference links under the header from `md` (not on Home, the Playground, admin or shared programs), [x] Certificates in the footer, [ ] look at it on staging.
+- **Files changed:** `src/components/home/feature-map.tsx`, `src/app/page.tsx`, `src/app/courses/page.tsx`, removed `src/components/visuals/course-road.tsx`, `src/components/visuals/review-ladder.tsx`, new `src/components/shell/quick-links.tsx`, `src/components/shell/site-header.tsx`, `src/components/shell/site-footer.tsx`, `src/lib/guide/entries.ts`, 15 lessons in `content/lessons` with their generated copies, tests `tests/feature-visuals.test.tsx`, new `tests/quick-links.test.tsx`.
+- **Rationale:** Checked with the impeccable design skill (detector clean; manual review): equal cards with small centred line art read as placeholders, while the rest of Home shows real code. A row list with the menus' own icons matches the site's row-link pattern and names more parts (12, with Review, Interview questions and the Leaderboard). Every first-course diagram uses two columns; three columns shrank text to about 9px at 390px. The quick-links row is in normal flow under the header spacer, so no fixed offset (`--nav-h`) changes.
+- **Risks:** Not seen in a browser before deploy. The quick-links row adds about 40px above every browse page from 768px; pages that fill the first screen now scroll slightly sooner.
+- **Rollback:** Revert the branch commits; no data, migration or setting changes.
+- **Evidence:** Staging screenshots before the change; CI on the pull request.
+
 ## 2026-12-20: Feature visibility, part 3: Picture it diagrams for the 23 newer lessons
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/lesson-diagrams` (stacked on `feat/part3-dashboard-empty-states`), draft pull request.
