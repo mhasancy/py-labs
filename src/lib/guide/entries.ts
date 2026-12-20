@@ -97,7 +97,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "Shows how a lesson works, the whole course path, what earns XP and what an ID gets you. You can try small Python demos right on the page.",
       steps: [
         "Open the PyLabs Home page.",
-        "Under the first screen, Everything here is free has a tile for each part of PyLabs, such as the Playground, Projects and Flashcards. Press a tile to open that part.",
+        "Under the first screen, Everything here is free lists every part of PyLabs, such as the Playground, Projects, Flashcards and Review. Press a row to open that part.",
         "Try the demos: run a line, fix a bug, put lines in order.",
         "Press Start lesson 1 to begin, Try Python now to open the playground, or press a course.",
         "Teachers: press I teach a class to see how classes work.",
@@ -188,8 +188,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "anyone",
       what: "The courses run in order, from your first program to advanced Python. Each course has modules, and each module has lessons.",
       steps: [
-        "Open Courses. The road at the top shows the three courses in order, with their projects and certificates; every course is open, so start where you need to.",
-        "Pick a course.",
+        "Open Courses and pick a course. Every course is open, so start where you need to.",
         "Pick a module to see its lessons.",
         "Press a lesson to start. Finished lessons get a tick when you are signed in.",
         "Finish every lesson and pass the final exam to get a free certificate. The course page shows the pass mark.",

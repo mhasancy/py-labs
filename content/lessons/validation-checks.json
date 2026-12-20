@@ -134,19 +134,17 @@
           },
           {
             "id": "d1",
-            "label": "len(text) == 4?",
+            "label": "Exactly 4 long?",
             "col": 0,
             "row": 1,
-            "shape": "decision",
-            "code": true
+            "shape": "decision"
           },
           {
             "id": "d2",
-            "label": "text.isdigit()?",
+            "label": "All digits?",
             "col": 0,
             "row": 2,
-            "shape": "decision",
-            "code": true
+            "shape": "decision"
           },
           {
             "id": "ok",

@@ -145,14 +145,14 @@
           {
             "id": "s1",
             "label": "7 slides right",
-            "col": 2,
-            "row": 0
+            "col": 1,
+            "row": 1
           },
           {
             "id": "l1",
             "label": "[3, 7, 5]",
-            "col": 2,
-            "row": 1,
+            "col": 0,
+            "row": 2,
             "shape": "value",
             "code": true
           },
@@ -160,20 +160,20 @@
             "id": "k2",
             "label": "key = 5",
             "col": 1,
-            "row": 1,
+            "row": 2,
             "code": true
           },
           {
             "id": "s2",
             "label": "7 slides, 3 stays",
-            "col": 0,
-            "row": 1
+            "col": 1,
+            "row": 3
           },
           {
             "id": "l2",
             "label": "[3, 5, 7]",
             "col": 0,
-            "row": 2,
+            "row": 4,
             "shape": "value",
             "code": true
           },
@@ -181,7 +181,7 @@
             "id": "done",
             "label": "Sorted",
             "col": 1,
-            "row": 2,
+            "row": 4,
             "shape": "pill"
           }
         ],

@@ -130,7 +130,7 @@
           {
             "id": "all",
             "label": "[8, 3, 9, 5]",
-            "col": 1,
+            "col": 0,
             "row": 0,
             "shape": "value",
             "code": true
@@ -146,7 +146,7 @@
           {
             "id": "r",
             "label": "[9, 5]",
-            "col": 2,
+            "col": 1,
             "row": 1,
             "shape": "value",
             "code": true
@@ -162,7 +162,7 @@
           {
             "id": "r1",
             "label": "[9] [5]",
-            "col": 2,
+            "col": 1,
             "row": 2,
             "shape": "value",
             "code": true
@@ -178,7 +178,7 @@
           {
             "id": "rm",
             "label": "[5, 9]",
-            "col": 2,
+            "col": 1,
             "row": 3,
             "shape": "value",
             "code": true
@@ -186,7 +186,7 @@
           {
             "id": "end",
             "label": "[3, 5, 8, 9]",
-            "col": 1,
+            "col": 0,
             "row": 4,
             "shape": "value",
             "code": true

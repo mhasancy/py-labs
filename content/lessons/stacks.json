@@ -128,31 +128,39 @@
         "alt": "Three appends put \"a\" at the bottom, then \"b\", then \"c\" on top. pop() takes the top item, \"c\". After that, stack[-1] looks at the new top, \"b\", without removing it.",
         "boxes": [
           {
-            "id": "oa",
-            "label": "append(\"a\")",
-            "col": 0,
-            "row": 2,
-            "code": true
-          },
-          {
-            "id": "ob",
-            "label": "append(\"b\")",
-            "col": 0,
-            "row": 1,
+            "id": "pop",
+            "label": "pop() gives \"c\"",
+            "col": 1,
+            "row": 0,
+            "shape": "pill",
             "code": true
           },
           {
             "id": "oc",
             "label": "append(\"c\")",
             "col": 0,
-            "row": 0,
+            "row": 1,
             "code": true
           },
           {
-            "id": "sa",
-            "label": "\"a\"",
-            "col": 1,
+            "id": "ob",
+            "label": "append(\"b\")",
+            "col": 0,
             "row": 2,
+            "code": true
+          },
+          {
+            "id": "oa",
+            "label": "append(\"a\")",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "sc",
+            "label": "\"c\"",
+            "col": 1,
+            "row": 1,
             "shape": "value",
             "code": true
           },
@@ -160,31 +168,23 @@
             "id": "sb",
             "label": "\"b\"",
             "col": 1,
-            "row": 1,
+            "row": 2,
             "shape": "value",
             "code": true
           },
           {
-            "id": "sc",
-            "label": "\"c\"",
+            "id": "sa",
+            "label": "\"a\"",
             "col": 1,
-            "row": 0,
+            "row": 3,
             "shape": "value",
-            "code": true
-          },
-          {
-            "id": "pop",
-            "label": "pop() gives \"c\"",
-            "col": 2,
-            "row": 0,
-            "shape": "pill",
             "code": true
           },
           {
             "id": "peek",
             "label": "stack[-1] is \"b\"",
-            "col": 2,
-            "row": 1,
+            "col": 1,
+            "row": 4,
             "code": true
           }
         ],
@@ -207,7 +207,8 @@
           },
           {
             "from": "sb",
-            "to": "peek"
+            "to": "peek",
+            "side": "right"
           }
         ],
         "steps": [

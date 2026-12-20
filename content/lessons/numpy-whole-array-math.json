@@ -134,27 +134,34 @@
           {
             "id": "h",
             "label": "5 3 6 4 7",
-            "col": 0,
-            "row": 1,
+            "col": 1,
+            "row": 0,
             "shape": "value"
           },
           {
             "id": "add",
             "label": "tests + homework",
-            "col": 1,
+            "col": 0,
             "row": 1,
             "code": true
           },
           {
             "id": "tot",
             "label": "17 18 15 22 18",
-            "col": 1,
+            "col": 0,
             "row": 2,
             "shape": "value"
           },
           {
             "id": "mean",
             "label": "mean() is 18.0",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "top",
+            "label": "argmax() is 3",
             "col": 0,
             "row": 3,
             "code": true
@@ -163,13 +170,6 @@
             "id": "gt",
             "label": "totals > 17",
             "col": 1,
-            "row": 3,
-            "code": true
-          },
-          {
-            "id": "top",
-            "label": "argmax() is 3",
-            "col": 2,
             "row": 3,
             "code": true
           },
@@ -207,11 +207,11 @@
           },
           {
             "from": "tot",
-            "to": "gt"
+            "to": "top"
           },
           {
             "from": "tot",
-            "to": "top"
+            "to": "gt"
           },
           {
             "from": "gt",

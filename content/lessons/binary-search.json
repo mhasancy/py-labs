@@ -141,44 +141,44 @@
           {
             "id": "g1",
             "label": "14 < 20: go left",
-            "col": 2,
-            "row": 0
+            "col": 1,
+            "row": 1
           },
           {
             "id": "s2",
             "label": "search 0 to 2",
-            "col": 2,
-            "row": 1
+            "col": 0,
+            "row": 2
           },
           {
             "id": "m2",
             "label": "middle 1: 9",
             "col": 1,
-            "row": 1
+            "row": 2
           },
           {
             "id": "g2",
             "label": "14 > 9: go right",
-            "col": 0,
-            "row": 1
+            "col": 1,
+            "row": 3
           },
           {
             "id": "s3",
             "label": "search 2 to 2",
             "col": 0,
-            "row": 2
+            "row": 4
           },
           {
             "id": "m3",
             "label": "middle 2: 14",
             "col": 1,
-            "row": 2
+            "row": 4
           },
           {
             "id": "f",
             "label": "found at 2",
-            "col": 2,
-            "row": 2,
+            "col": 1,
+            "row": 5,
             "shape": "pill"
           }
         ],

@@ -247,10 +247,9 @@ export default async function HomePage() {
         </>
       )}
 
-      {/* Every part of PyLabs on one screen, each with a drawing of itself
-          (owner 2026-12-20, feature visibility plan): the Playground,
-          Projects, Flashcards, the Reference and Classes were otherwise only
-          in menus. */}
+      {/* Every part of PyLabs on one screen, one row each (owner 2026-12-20,
+          feature visibility plan): the Playground, Projects, Flashcards, the
+          Reference and Classes were otherwise only in menus. */}
       <section id="tools" aria-labelledby="home-tools" className="framed section-y">
         <SectionHead
           id="home-tools"
