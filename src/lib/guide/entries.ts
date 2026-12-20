@@ -267,7 +267,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "anyone",
       what: "Bigger programs built step by step, using what the lessons teach.",
       steps: [
-        "Open Projects and pick one.",
+        "Open Projects and pick one. Each project shows a few lines of what the finished program prints, so you can see what you will build.",
         "Follow the steps in its lesson and build the whole program.",
         "Run it in the editor to check it works.",
       ],

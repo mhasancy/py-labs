@@ -3,6 +3,7 @@ import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
 import { JsonLd } from "@/components/json-ld";
 import { projectName } from "@/lib/project-name";
+import { PROJECT_PREVIEWS } from "@/lib/project-previews";
 import { canonicalUrl } from "@/lib/seo";
 import { lessonSeoTitle } from "@/lib/lesson-seo";
 import { COURSES, LESSONS, getCourse, moduleForLesson } from "@/content";
@@ -86,7 +87,22 @@ export default function ProjectsPage() {
                       {projectName(lesson.title)}
                     </Link>
                   </h3>
-                  <p className="text-base text-muted-foreground">{lesson.summary}</p>
+                  <div className="space-y-3">
+                    <p className="text-base text-muted-foreground">{lesson.summary}</p>
+                    {/* What the finished program prints, before you build it (owner 2026-12-20). */}
+                    {PROJECT_PREVIEWS[lesson.id] ? (
+                      <figure>
+                        <pre
+                          className="overflow-x-auto rounded-md border border-border bg-code-ground p-3 font-mono text-code text-foreground"
+                          aria-label={`What the finished ${projectName(lesson.title).toLowerCase()} prints`}
+                          data-testid="project-preview"
+                        >
+                          {PROJECT_PREVIEWS[lesson.id]}
+                        </pre>
+                        <figcaption className="mt-1 text-sm text-muted-foreground">One run of the finished program</figcaption>
+                      </figure>
+                    ) : null}
+                  </div>
                   <p className="flex flex-wrap gap-x-3 text-sm tabular-nums text-muted-foreground lg:justify-end">
                     <span>About {lesson.minutes} minutes</span>
                     {lesson.labIndex?.length ? (
