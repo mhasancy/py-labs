@@ -127,17 +127,18 @@
         "alt": "Ana, Ben and Cal join a deque in that order, so Ana is at the front and Cal at the back. append adds Cal at the back. popleft() takes Ana from the front, and Ben becomes the new front.",
         "boxes": [
           {
-            "id": "add",
-            "label": "append(\"Cal\")",
-            "col": 2,
+            "id": "out",
+            "label": "popleft(): \"Ana\"",
+            "col": 0,
             "row": 0,
+            "shape": "pill",
             "code": true
           },
           {
             "id": "ana",
             "label": "\"Ana\"",
-            "col": 0,
-            "row": 1,
+            "col": 1,
+            "row": 0,
             "shape": "value",
             "code": true
           },
@@ -152,17 +153,16 @@
           {
             "id": "cal",
             "label": "\"Cal\"",
-            "col": 2,
-            "row": 1,
+            "col": 1,
+            "row": 2,
             "shape": "value",
             "code": true
           },
           {
-            "id": "out",
-            "label": "popleft(): \"Ana\"",
+            "id": "add",
+            "label": "append(\"Cal\")",
             "col": 0,
             "row": 2,
-            "shape": "pill",
             "code": true
           }
         ],

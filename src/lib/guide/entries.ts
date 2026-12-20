@@ -97,7 +97,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "Shows how a lesson works, the whole course path, what earns XP and what an ID gets you. You can try small Python demos right on the page.",
       steps: [
         "Open the PyLabs Home page.",
-        "Under the first screen, Everything here is free has a tile for each part of PyLabs, such as the Playground, Projects and Flashcards. Press a tile to open that part.",
+        "Under the first screen, Everything here is free lists every part of PyLabs, such as the Playground, Projects, Flashcards and Review. Press a row to open that part.",
         "Try the demos: run a line, fix a bug, put lines in order.",
         "Press Start lesson 1 to begin, Try Python now to open the playground, or press a course.",
         "Teachers: press I teach a class to see how classes work.",
@@ -160,11 +160,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-start",
       title: "Find your way around",
       who: "anyone",
-      what: "The header has the main sections, a search box and a Practice and reference menu. Your profile menu holds your own pages. The footer links to everything else.",
+      what: "The header has the main sections, a search box and an Explore menu. Your profile menu holds your own pages. The footer links to everything else.",
       steps: [
-        "Use the header links for Courses, Labs, Quizzes and Playground.",
+        "Use the header links for Courses, Labs, Quizzes and Playground. On a wider screen, the row under the header links to every practice and reference page.",
         "Press Ctrl+K (Cmd+K on a Mac) for quick search: type a few letters, then choose a lesson search or a part of PyLabs.",
-        "Open Practice and reference (on a smaller screen the button says Practice) for practice (flashcards, review, projects, interview questions), things to look up (reference, cheat sheets), and classes and rankings (classes, the teachers page, the leaderboard), then this guide and certificate checks.",
+        "Open Explore for practice (flashcards, review, projects, interview questions), things to look up (reference, cheat sheets), and classes and rankings (classes, the teachers page, the leaderboard), then this guide and certificate checks.",
         "When signed in, press Dashboard in the header (on a wide screen) or open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
         "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
         "Press Continue in the header to go back to the last lesson you opened in this browser.",
@@ -188,8 +188,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "anyone",
       what: "The courses run in order, from your first program to advanced Python. Each course has modules, and each module has lessons.",
       steps: [
-        "Open Courses. The road at the top shows the three courses in order, with their projects and certificates; every course is open, so start where you need to.",
-        "Pick a course.",
+        "Open Courses and pick a course. Every course is open, so start where you need to.",
         "Pick a module to see its lessons.",
         "Press a lesson to start. Finished lessons get a tick when you are signed in.",
         "Finish every lesson and pass the final exam to get a free certificate. The course page shows the pass mark.",

@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { IconTip } from "@/components/ui/tooltip";
 import { ShareModal, type ShareModalProps } from "@/components/share-modal";
 import {
   createOwnPublicLink,
@@ -119,19 +120,20 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
 
   return (
     <>
+      <IconTip label="Share with a learner or a class">
       <Button
         pending={pending && step === "closed"}
         size="sm"
         variant="outline"
         onClick={() => void start()}
         disabled={disabled || pending}
-        title="Share this program with another learner or a class"
         aria-label="Share this program"
         className="px-2"
         data-testid="button-share-file"
       >
-        <Share2 className="size-3.5" />
+        <Share2 aria-hidden="true" className="size-4" />
       </Button>
+      </IconTip>
 
       <Dialog open={step === "name"} onOpenChange={(open) => !open && setStep("closed")}>
         <DialogContent className="sm:max-w-md" data-testid="dialog-share-name">

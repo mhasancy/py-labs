@@ -1,7 +1,7 @@
 /**
  * Site header (Trace). A server component: links, the signed-in state and the
  * theme button render on the server. Client islands mark the current section
- * with the pointer, run the Practice and reference and profile menus and the mobile menu, and
+ * with the pointer, run the Explore and profile menus and the mobile menu, and
  * hide the bar while reading (NavScrollHide). Destinations come from
  * nav-items.ts only. Below `lg` the menu is a full sheet under the bar, so a
  * phone gets large targets instead of a small floating list.
@@ -30,6 +30,7 @@ import { MobileMenu } from "./mobile-menu";
 import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
 import { NavGround } from "./nav-ground";
+import { QuickLinks } from "./quick-links";
 import { DrawerLink, NavLink } from "./nav-link";
 import { ADMIN_NAV, EXPLORE_LABEL, GUIDE_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
 
@@ -202,6 +203,7 @@ export async function SiteHeader() {
         </div>
       </header>
       <div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />
+      <QuickLinks />
       {/* Client island: flips data-nav-hidden on the header above so it can
           slide away while reading and return on the first upward scroll. */}
       <NavScrollHide />
