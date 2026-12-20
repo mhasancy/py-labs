@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-20: Six quick fixes so learners see PyLabs features
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/visible-features-quick-wins` from `main` f30a45c, draft pull request.
+- **Goal:** The owner asked for the six quick fixes from the redesign plan (feature visibility research, 2026-12-20): name the Explore menu for what it holds, put the Playground examples above the editor, label the Playground's icon-only buttons, clearer Home hero wording, icons and counts on the Lab filter tabs, and project names in sentence case. He approved the Home and header changes in that answer.
+- **Tasks:** [x] menu name and groups, [x] Playground examples above the editor with line drawings, [x] Playground button labels from 1280px, [x] Home hero wording, [x] Lab filter tab icons and counts, [x] project names, [ ] check both themes at 1366x610 and 390x844 on staging after the owner deploys.
+- **Files changed:** `src/components/shell/{nav-items.ts,menu-triggers.tsx,menu-panels.tsx,menus.tsx,site-header.tsx}` (label "Practice and reference", shown as "Practice" below 1280px; groups Practise, Look things up, Classes and rankings; Practise spans the first column), `src/app/playground/page.tsx` and new `src/components/playground-example-icon.tsx`, `src/components/playground-client.tsx` (words beside Save, Reset, Clear from `xl`; Step through from `xl`, was `2xl`), `src/app/page.tsx` (guest hero: Start lesson 1, Try Python now, "Free, with no sign-up"), `src/components/lab/lab-hub.tsx` and `src/lib/lab-kind-meta.ts` (`KIND_TONE_TEXT`), `src/app/projects/page.tsx` and new `src/lib/project-name.ts`, `src/lib/guide/{entries.ts,whats-new.ts}`, tests `tests/shell.test.tsx`, `tests/page-smoke.test.tsx`, `tests/home-page.test.tsx`, `tests/home-showcase.test.tsx`, `tests/e2e/public.spec.ts`, new `tests/project-name.test.ts`.
+- **Rationale:** NN/g: vague navigation verbs (Explore) carry little information scent, icons need words, and icon plus colour finds items faster than text. Programiz puts its compiler first and labels Visualize beside Run; Boot.dev and Scrimba say "no sign-up" beside their first button. Data arrays (`EXPLORE_PRACTICE_NAV`, `EXPLORE_REFERENCE_NAV`, `MORE_NAV`) and every test id are unchanged, so the footer, drawer order and keyboard tests keep working. Stored lesson titles are unchanged.
+- **Risks:** Not seen in a browser from this session (no local browser or installed packages); the header at 1024 to 1279px, the Playground toolbar at 1280px and the example row on a phone need a look on staging. The signed-in Home keeps "Open playground".
+- **Rollback:** Revert the pull request's commits; no data, migration or setting changes.
+- **Evidence:** CI on the pull request.
+
 ## 2026-12-19: Playground Files panel opens files with no request and browses folders
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `claude/playground-files-nav-1797676741` from `main` 7da13c8, draft pull request.
