@@ -19,10 +19,10 @@ test("the home page states what the site is and links into the course", async ({
   // The two things a visitor can do without an account are the two calls to
   // action: start the first lesson, or write Python straight away.
   await expect(
-    page.getByRole("link", { name: /Start module 1/i }),
+    page.getByRole("link", { name: /Start lesson 1/i }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /Open playground/i }),
+    page.getByRole("link", { name: /Try Python now/i }),
   ).toBeVisible();
   await expect(page.getByTestId("button-signup-benefits")).toBeVisible();
 });

@@ -57,7 +57,7 @@ function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; 
 }
 
 /**
- * The guide's place in the desktop Explore menu (owner's yes, 2026-12-12). Its
+ * The guide's place in the desktop Practice and reference menu (owner's yes, 2026-12-12). Its
  * own test id, because the footer's Guide link uses GUIDE_NAV's.
  */
 const MORE_GUIDE: NavItem = { ...GUIDE_NAV, description: "How to use every PyLabs feature, step by step", testId: "link-more-guide" };
@@ -72,9 +72,10 @@ const VERIFY_NAV: NavItem = {
 };
 
 /**
- * The header's "Explore" menu (gate G5): two groups side by side with a
- * heading each, then a strip with the Guide (and the date of its latest
- * change) and certificate verification.
+ * The header's "Practice and reference" menu (gate G5, renamed from
+ * "Explore" 2026-12-20): Practise in one column, Look things up and Classes
+ * and rankings stacked in the other, then a strip with the Guide (and the
+ * date of its latest change) and certificate verification.
  */
 export function MoreMenu({ latestUpdate, defaultOpen = false, openedByKeyboard = false }: { latestUpdate?: string } & Opening) {
   const [open, setOpen] = useState(defaultOpen);
@@ -88,9 +89,10 @@ export function MoreMenu({ latestUpdate, defaultOpen = false, openedByKeyboard =
         <MoreTrigger active={active} open={open} />
       </DropdownMenuTrigger>
       <DropdownMenuContent ref={entry} align="start" sideOffset={8} className={cn(MENU_CONTENT, "w-136 max-w-[calc(100vw-2rem)]")}>
+        {/* Practise fills the first column; the two shorter groups stack in the second. */}
         <div className="grid gap-x-2 sm:grid-cols-2">
-          {EXPLORE_GROUPS.map((group) => (
-            <DropdownMenuGroup key={group.title}>
+          {EXPLORE_GROUPS.map((group, index) => (
+            <DropdownMenuGroup key={group.title} className={index === 0 ? "sm:row-span-2" : undefined}>
               <DropdownMenuLabel className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{group.title}</DropdownMenuLabel>
               {group.items.map((item) => (
                 <MenuLink key={item.href} item={item} pathname={pathname} withDescription />

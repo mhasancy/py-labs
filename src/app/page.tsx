@@ -167,7 +167,7 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <ButtonLink href={pathForLesson(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
                   <Pointer />
-                  {completed > 0 ? "Continue learning" : "Start module 1"}
+                  {completed > 0 ? "Continue learning" : "Start lesson 1"}
                 </ButtonLink>
                 <ButtonLink href="/playground" size="lg" variant="inverse-outline">
                   <Terminal aria-hidden="true" /> Open playground
@@ -220,10 +220,11 @@ export default async function HomePage() {
                 </p>
                 <div className="hero-actions">
                   <ButtonLink href={pathForLesson(nextUp.id)} size="lg" variant="inverse" data-testid="button-start">
-                    <Pointer /> Start module 1
+                    <Pointer /> Start lesson 1
                   </ButtonLink>
+                  {/* Says what it does for a visitor, not where it goes (owner 2026-12-20). */}
                   <ButtonLink href="/playground" size="lg" variant="inverse-outline">
-                    <Terminal aria-hidden="true" /> Open playground
+                    <Terminal aria-hidden="true" /> Try Python now
                   </ButtonLink>
                   <Link href="/teachers" className="font-bold underline underline-offset-4" data-testid="link-home-teachers">
                     I teach a class
@@ -235,7 +236,7 @@ export default async function HomePage() {
               <div className="shell-container">
                 <TraceDemo className="shadow-card" />
                 <div className="mt-4 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
-                  <p>Lessons and the playground open without an account.</p>
+                  <p>Free, with no sign-up: lessons and the playground open without an account.</p>
                   <CreateIdBenefitsLink />
                 </div>
               </div>
