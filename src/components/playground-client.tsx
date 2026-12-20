@@ -42,6 +42,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button, ButtonLink, Input, Spinner } from "@/components/ui";
+import { IconTip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -1071,22 +1072,23 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       >
         {/* ---------------------------------------------------- editor */}
         <section
-          className="playground-editor-pane @container/editor flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-lg border border-border bg-popover max-lg:basis-auto lg:rounded-l-lg lg:rounded-tr-none lg:border-r-0"
+          className="playground-editor-pane flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-lg border border-border bg-popover max-lg:basis-auto lg:rounded-l-lg lg:rounded-tr-none lg:border-r-0"
           id="playground-code-pane"
           data-testid="pane-editor"
         >
-          {/* Compact toolbar: auxiliary actions are icon-only with tooltips so
-              the row never wraps to a second line at desktop widths. */}
+          {/* Compact toolbar: every action but Run and Stop is an icon with a
+              tooltip (owner 2026-12-20), so the row stays on one line. */}
           <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1.5 border-b border-border px-2 py-1.5 sm:px-3" data-testid="editor-toolbar">
             {/* Filename & Status, min-w-0 lets the truncate span absorb
                 narrow panes so the toolbar never wraps on desktop widths. */}
             {/* Basis 8rem: the name truncates first; only a very narrow pane wraps the row. */}
             <div className="flex min-w-0 flex-[1_1_8rem] items-center gap-1.5">
+              <IconTip label="Files your program can open">
               <Button
                 type="button"
                 size="sm"
                 variant={filesOpen ? "outline" : "ghost"}
-                className="relative shrink-0 gap-1.5 px-2"
+                className="relative shrink-0 gap-1.5 px-2 text-foreground"
                 onClick={() => {
                   // Opening the panel signed in loads the Drive folder's files, once a visit.
                   if (!filesOpen && user && !driveLoadRef.current) void loadDrive(driveFolderRef.current);
@@ -1094,17 +1096,17 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                   window.setTimeout(() => editorRef.current?.refresh(), 0);
                 }}
                 aria-pressed={filesOpen}
-                title="Files your program can open"
                 data-testid="button-files"
               >
-                <Files aria-hidden="true" className="size-3.5" />
-                <span className="@max-5xl/editor:sr-only">Files</span>
+                <Files aria-hidden="true" className="size-4" />
+                <span className="sr-only">Files</span>
                 {workspace.entries.length ? (
                   <span className="rounded-sm bg-primary-subtle px-1 text-xs tabular-nums text-primary-text" aria-label={`${workspace.entries.length} files`}>
                     {workspace.entries.length}
                   </span>
                 ) : null}
               </Button>
+              </IconTip>
               <FileCode className="size-3.5 shrink-0 text-primary-text max-md:hidden" />
               {editingFilename ? (
                 <form
@@ -1183,57 +1185,58 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             <div className="flex shrink-0 items-center gap-1.5 max-sm:order-3 max-sm:w-full max-sm:justify-between">
             {/* Open / Drive Modal Button (Signed-in only) */}
             {user ? (
+              <IconTip label="Open saved files">
               <Button
                 size="sm"
                 variant="ghost"
                 onClick={handleOpenDriveModal}
-                title="Open saved files from PyLabs Drive"
                 aria-label="Open saved files from PyLabs Drive"
-                className="px-2"
+                className="px-2 text-foreground"
                 data-testid="button-open-drive"
               >
-                <FolderOpen className="size-3.5" />
+                <FolderOpen aria-hidden="true" className="size-4" />
               </Button>
+              </IconTip>
             ) : null}
 
             {/* Save Button (Adjacent to Reset, Clear, Run) */}
             {user ? (
+              <IconTip label="Save (Ctrl+S)">
               <Button
                 size="sm"
                 variant={saveStatus === "unsaved" ? "primary" : "outline"}
                 onClick={() => executeSave()}
                 disabled={saveStatus === "saving"}
-                title="Save file to PyLabs Drive (Ctrl+S)"
                 aria-label="Save file to PyLabs Drive"
                 className="px-2"
                 data-testid="button-save-file"
               >
                 {saveStatus === "saving" ? (
-                  <Spinner className="size-3.5" />
+                  <Spinner className="size-4" />
                 ) : (
-                  <Save className="size-3.5" />
+                  <Save aria-hidden="true" className="size-4" />
                 )}
-                {/* Words beside the icons only when the editor pane is 1024px or wider, so the toolbar stays on one line (owner 2026-12-20). */}
-                <span className="@max-5xl/editor:hidden">Save</span>
               </Button>
+              </IconTip>
             ) : (
+              <IconTip label="Sign in to save your files">
               <ButtonLink
                 href="/signin?next=/playground"
                 size="sm"
                 variant="outline"
-                title="Sign in to save your files to PyLabs Drive"
                 aria-label="Sign in to save your files"
                 className="px-2"
                 data-testid="link-signin-save"
               >
-                <Save className="size-3.5" />
-                <span className="@max-5xl/editor:hidden">Save</span>
+                <Save aria-hidden="true" className="size-4" />
               </ButtonLink>
+              </IconTip>
             )}
 
             {/* Share: saves when needed, then the Files share dialog for this file. */}
             {user ? <PlaygroundShare fileState={shareFileState} save={saveForShare} disabled={saveStatus === "saving"} /> : null}
 
+            <IconTip label="Reset to the starter code">
             <Button
               size="sm"
               variant="ghost"
@@ -1242,39 +1245,40 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 setOutput("");
                 setDrawing(null); setCharts([]);
               }}
-              title="Reset to starter code"
               aria-label="Reset to starter code"
-              className="px-2"
+              className="px-2 text-foreground"
               data-testid="button-reset"
             >
-              <RotateCcw className="size-3.5" />
-              <span className="@max-5xl/editor:hidden">Reset</span>
+              <RotateCcw aria-hidden="true" className="size-4" />
             </Button>
+            </IconTip>
+            <IconTip label="Clear the editor">
             <Button
               size="sm"
               variant="ghost"
               onClick={() => load("")}
-              title="Clear the editor"
               aria-label="Clear the editor"
-              className="px-2"
+              className="px-2 text-foreground"
               data-testid="button-clear"
             >
-              <Trash2 className="size-3.5" />
-              <span className="@max-5xl/editor:hidden">Clear</span>
+              <Trash2 aria-hidden="true" className="size-4" />
             </Button>
+            </IconTip>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
+            <IconTip label="Step through: run once and watch each line, with its variables">
             <Button
               size="sm"
               variant="ghost"
               onClick={() => { setStepSource(sourceRef.current); setStepRun((count) => count + 1); }}
               disabled={busy || stepBusy}
               type="button"
-              title="Run once and watch each line, with its variables"
+              className="px-2 text-foreground"
               data-testid="button-step-through"
             >
-              <Footprints aria-hidden="true" className="size-3.5" /> <span className="@max-5xl/editor:sr-only">Step through</span>
+              <Footprints aria-hidden="true" className="size-4" /> <span className="sr-only">Step through</span>
             </Button>
+            </IconTip>
             <Button
               size="sm"
               onClick={run}
