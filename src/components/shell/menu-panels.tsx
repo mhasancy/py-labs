@@ -57,7 +57,7 @@ function MenuLink({ item, pathname, withDescription = false }: { item: NavItem; 
 }
 
 /**
- * The guide's place in the desktop Practice and reference menu (owner's yes, 2026-12-12). Its
+ * The guide's place in the desktop Explore menu (owner's yes, 2026-12-12). Its
  * own test id, because the footer's Guide link uses GUIDE_NAV's.
  */
 const MORE_GUIDE: NavItem = { ...GUIDE_NAV, description: "How to use every PyLabs feature, step by step", testId: "link-more-guide" };
@@ -72,8 +72,7 @@ const VERIFY_NAV: NavItem = {
 };
 
 /**
- * The header's "Practice and reference" menu (gate G5, renamed from
- * "Explore" 2026-12-20): Practise in one column, Look things up and Classes
+ * The header's "Explore" menu (gate G5): Practise in one column, Look things up and Classes
  * and rankings stacked in the other, then a strip with the Guide (and the
  * date of its latest change) and certificate verification.
  */

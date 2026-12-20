@@ -71,9 +71,9 @@ export const EXPLORE_REFERENCE_NAV: readonly NavItem[] = [
 const LOOK_UP_HREFS = new Set(["/reference", "/cheatsheets"]);
 
 /**
- * The groups of the "Practice and reference" menu, with their headings, in
- * order (owner 2026-12-20: the menu was named "Explore", a label that did not
- * say what was inside, and Leaderboard and Classes sat under "Look up").
+ * The groups of the "Explore" menu, with their headings, in order (owner
+ * 2026-12-20: Leaderboard and Classes no longer sit under "Look up"; the menu
+ * kept its name Explore after a short spell as "Practice and reference").
  */
 export const EXPLORE_GROUPS: readonly { title: string; items: readonly NavItem[] }[] = [
   { title: "Practise", items: EXPLORE_PRACTICE_NAV },
@@ -81,8 +81,8 @@ export const EXPLORE_GROUPS: readonly { title: string; items: readonly NavItem[]
   { title: "Classes and rankings", items: EXPLORE_REFERENCE_NAV.filter((item) => !LOOK_UP_HREFS.has(item.href)) },
 ];
 
-/** The header button's name for that menu; on narrower screens only its first word shows. */
-export const EXPLORE_LABEL = "Practice and reference";
+/** The header button's name for that menu, also the heading of its section in the mobile menu. */
+export const EXPLORE_LABEL = "Explore";
 
 /** Every Explore item in one list (the old "More" list, kept for the drawer and checks). */
 export const MORE_NAV: readonly NavItem[] = [...EXPLORE_PRACTICE_NAV, ...EXPLORE_REFERENCE_NAV];

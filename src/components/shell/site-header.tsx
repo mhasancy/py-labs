@@ -1,7 +1,7 @@
 /**
  * Site header (Trace). A server component: links, the signed-in state and the
  * theme button render on the server. Client islands mark the current section
- * with the pointer, run the Practice and reference and profile menus and the mobile menu, and
+ * with the pointer, run the Explore and profile menus and the mobile menu, and
  * hide the bar while reading (NavScrollHide). Destinations come from
  * nav-items.ts only. Below `lg` the menu is a full sheet under the bar, so a
  * phone gets large targets instead of a small floating list.
