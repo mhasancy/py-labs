@@ -68,6 +68,10 @@ describe("Home page", () => {
     expect(headline).toBe("Python, one line at a time");
     expect(page).toContain("Start lesson 1");
     expect(page).toContain("Try Python now");
+    // The feature map (owner 2026-12-20): a tile for each part, the Playground first.
+    expect(page).toContain('data-testid="home-feature-map"');
+    expect(page.indexOf("link-feature-playground")).toBeLessThan(page.indexOf("link-feature-projects"));
+    expect(page).toContain('href="/reference"');
     expect(page).toContain('id="why-sign-up"');
     expect(page).toContain("What an ID gets you");
     expect(page).toContain('data-testid="button-signup-benefits"');
