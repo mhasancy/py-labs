@@ -118,6 +118,146 @@
     "related_reference_entries": [],
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a table filling up",
+        "intro": "Each statement changes the database or asks it a question.",
+        "alt": "sqlite3.connect makes a database. CREATE TABLE pets sets up the columns name and age. Two INSERT statements add the rows Rex, 4 and Mia, 2. SELECT with WHERE age > 3 keeps only Rex, and fetchall gives [('Rex',)].",
+        "boxes": [
+          {
+            "id": "con",
+            "label": "sqlite3.connect",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "mk",
+            "label": "CREATE TABLE pets",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "i1",
+            "label": "INSERT ('Rex', 4)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "i2",
+            "label": "INSERT ('Mia', 2)",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "q",
+            "label": "WHERE age > 3",
+            "col": 0,
+            "row": 4,
+            "code": true
+          },
+          {
+            "id": "res",
+            "label": "[('Rex',)]",
+            "col": 0,
+            "row": 5,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "row1",
+            "label": "name Rex, age 4",
+            "col": 1,
+            "row": 2,
+            "shape": "value"
+          },
+          {
+            "id": "row2",
+            "label": "name Mia, age 2",
+            "col": 1,
+            "row": 3,
+            "shape": "value"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "con",
+            "to": "mk"
+          },
+          {
+            "from": "mk",
+            "to": "i1"
+          },
+          {
+            "from": "i1",
+            "to": "i2"
+          },
+          {
+            "from": "i2",
+            "to": "q"
+          },
+          {
+            "from": "q",
+            "to": "res"
+          },
+          {
+            "from": "i1",
+            "to": "row1"
+          },
+          {
+            "from": "i2",
+            "to": "row2"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`connect(\":memory:\")` makes a database that lives in memory.",
+            "focus": [
+              "con"
+            ]
+          },
+          {
+            "note": "`CREATE TABLE` sets up the columns: `name` text and `age` a whole number.",
+            "focus": [
+              "con>mk",
+              "mk"
+            ]
+          },
+          {
+            "note": "Each `INSERT` adds one row to the table.",
+            "focus": [
+              "mk>i1",
+              "i1",
+              "i1>row1",
+              "row1",
+              "i1>i2",
+              "i2",
+              "i2>row2",
+              "row2"
+            ]
+          },
+          {
+            "note": "`SELECT name ... WHERE age > 3` keeps only the rows that match: Rex.",
+            "focus": [
+              "i2>q",
+              "q",
+              "row1"
+            ]
+          },
+          {
+            "note": "`fetchall()` gives a list of tuples, one tuple per row: `[('Rex',)]`.",
+            "focus": [
+              "q>res",
+              "res"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

@@ -116,7 +116,113 @@
       "auto()"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture an Enum member",
+        "intro": "Each member has a name and a value.",
+        "alt": "Colour(\"amber\") looks up the member whose value is \"amber\" and gives Colour.AMBER. The member's name is \"AMBER\" and its value is \"amber\". Colour(\"blue\") matches no member, so it raises ValueError.",
+        "boxes": [
+          {
+            "id": "look",
+            "label": "Colour(\"amber\")",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "mem",
+            "label": "Colour.AMBER",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "name",
+            "label": "name: \"AMBER\"",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "val",
+            "label": "value: \"amber\"",
+            "col": 2,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "bad",
+            "label": "Colour(\"blue\")",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "err",
+            "label": "ValueError",
+            "col": 0,
+            "row": 3,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "look",
+            "to": "mem"
+          },
+          {
+            "from": "mem",
+            "to": "name"
+          },
+          {
+            "from": "mem",
+            "to": "val"
+          },
+          {
+            "from": "bad",
+            "to": "err"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`Colour(\"amber\")` looks a member up by its value, such as text a user typed.",
+            "focus": [
+              "look",
+              "look>mem",
+              "mem"
+            ]
+          },
+          {
+            "note": "`.name` is the word in your code: \"AMBER\".",
+            "focus": [
+              "mem>name",
+              "name"
+            ]
+          },
+          {
+            "note": "`.value` is what you stored for it: \"amber\".",
+            "focus": [
+              "mem>val",
+              "val"
+            ]
+          },
+          {
+            "note": "A value that is not in the class raises `ValueError`, so a typo cannot slip through as a fourth colour.",
+            "focus": [
+              "bad",
+              "bad>err",
+              "err"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

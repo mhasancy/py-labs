@@ -120,6 +120,161 @@
     "related_reference_entries": [],
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture split and merge",
+        "intro": "Split until each part has one item, then merge the parts in order.",
+        "alt": "[8, 3, 9, 5] splits into [8, 3] and [9, 5]. Each half splits into single items. [8] and [3] merge into [3, 8], and [9] and [5] merge into [5, 9]. Finally [3, 8] and [5, 9] merge into [3, 5, 8, 9].",
+        "boxes": [
+          {
+            "id": "all",
+            "label": "[8, 3, 9, 5]",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "l",
+            "label": "[8, 3]",
+            "col": 0,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "r",
+            "label": "[9, 5]",
+            "col": 2,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "l1",
+            "label": "[8] [3]",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "r1",
+            "label": "[9] [5]",
+            "col": 2,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "lm",
+            "label": "[3, 8]",
+            "col": 0,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "rm",
+            "label": "[5, 9]",
+            "col": 2,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "end",
+            "label": "[3, 5, 8, 9]",
+            "col": 1,
+            "row": 4,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "all",
+            "to": "l"
+          },
+          {
+            "from": "all",
+            "to": "r"
+          },
+          {
+            "from": "l",
+            "to": "l1"
+          },
+          {
+            "from": "r",
+            "to": "r1"
+          },
+          {
+            "from": "l1",
+            "to": "lm"
+          },
+          {
+            "from": "r1",
+            "to": "rm"
+          },
+          {
+            "from": "lm",
+            "to": "end"
+          },
+          {
+            "from": "rm",
+            "to": "end"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Split the list in half.",
+            "focus": [
+              "all",
+              "all>l",
+              "all>r",
+              "l",
+              "r"
+            ]
+          },
+          {
+            "note": "Keep splitting until every part has one item. One item is already sorted.",
+            "focus": [
+              "l>l1",
+              "r>r1",
+              "l1",
+              "r1"
+            ]
+          },
+          {
+            "note": "Merge pairs back together, smaller item first: `[3, 8]` and `[5, 9]`.",
+            "focus": [
+              "l1>lm",
+              "r1>rm",
+              "lm",
+              "rm"
+            ]
+          },
+          {
+            "note": "The last merge compares the fronts: 3 before 5, then 5 before 8, then 8 before 9.",
+            "focus": [
+              "lm>end",
+              "rm>end",
+              "end"
+            ]
+          },
+          {
+            "note": "There are about log n levels of splitting, and each level does about n steps of merging: about n log n in all.",
+            "focus": [
+              "l1",
+              "r1",
+              "lm",
+              "rm"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

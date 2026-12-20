@@ -119,7 +119,173 @@
       "plt.show()"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a chart being built",
+        "intro": "Each line adds one part, and show() draws it.",
+        "alt": "plt.subplots gives a figure with empty axes. ax.plot(day, height, \"o-\") draws a line with a dot at each point. set_title adds a title on top, and set_xlabel and set_ylabel name the axes. plt.show() opens the finished chart.",
+        "boxes": [
+          {
+            "id": "sub",
+            "label": "plt.subplots()",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "plot",
+            "label": "ax.plot(...)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "ttl",
+            "label": "ax.set_title(...)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "lab",
+            "label": "set_xlabel(...)",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "show",
+            "label": "plt.show()",
+            "col": 0,
+            "row": 4,
+            "code": true
+          },
+          {
+            "id": "e0",
+            "label": "empty axes",
+            "col": 1,
+            "row": 0,
+            "shape": "value"
+          },
+          {
+            "id": "e1",
+            "label": "line with dots",
+            "col": 1,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "e2",
+            "label": "title on top",
+            "col": 1,
+            "row": 2,
+            "shape": "value"
+          },
+          {
+            "id": "e3",
+            "label": "axis names",
+            "col": 1,
+            "row": 3,
+            "shape": "value"
+          },
+          {
+            "id": "e4",
+            "label": "chart appears",
+            "col": 1,
+            "row": 4,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "sub",
+            "to": "plot"
+          },
+          {
+            "from": "plot",
+            "to": "ttl"
+          },
+          {
+            "from": "ttl",
+            "to": "lab"
+          },
+          {
+            "from": "lab",
+            "to": "show"
+          },
+          {
+            "from": "sub",
+            "to": "e0"
+          },
+          {
+            "from": "plot",
+            "to": "e1"
+          },
+          {
+            "from": "ttl",
+            "to": "e2"
+          },
+          {
+            "from": "lab",
+            "to": "e3"
+          },
+          {
+            "from": "show",
+            "to": "e4"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`fig, ax = plt.subplots()` gives a figure with one empty set of axes.",
+            "focus": [
+              "sub",
+              "sub>e0",
+              "e0"
+            ]
+          },
+          {
+            "note": "`ax.plot(day, height, \"o-\")` draws the line, with a dot at each point.",
+            "focus": [
+              "sub>plot",
+              "plot",
+              "plot>e1",
+              "e1"
+            ]
+          },
+          {
+            "note": "`set_title` puts a title on top, so readers know what the chart shows.",
+            "focus": [
+              "plot>ttl",
+              "ttl",
+              "ttl>e2",
+              "e2"
+            ]
+          },
+          {
+            "note": "`set_xlabel` and `set_ylabel` name each axis, with units such as cm.",
+            "focus": [
+              "ttl>lab",
+              "lab",
+              "lab>e3",
+              "e3"
+            ]
+          },
+          {
+            "note": "Nothing is drawn on screen until `plt.show()`.",
+            "focus": [
+              "lab>show",
+              "show",
+              "show>e4",
+              "e4"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

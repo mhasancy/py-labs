@@ -118,6 +118,147 @@
     "time_estimate_minutes": 8,
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a grid of rows",
+        "intro": "The first index picks a row, the second picks a cell in it.",
+        "alt": "grid holds two rows. grid[0] is the row 5, 1 and grid[1] is the row 2, 7. grid[1][0] goes to row 1, then to its first cell, 2. Adding the second cell of each row, 1 and 7, gives the column 1 total of 8.",
+        "boxes": [
+          {
+            "id": "r0",
+            "label": "grid[0]",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "r1",
+            "label": "grid[1]",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "c00",
+            "label": "5",
+            "col": 1,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "c01",
+            "label": "1",
+            "col": 2,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "c10",
+            "label": "2",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "c11",
+            "label": "7",
+            "col": 2,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "look",
+            "label": "grid[1][0]",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "tot",
+            "label": "total = 8",
+            "col": 2,
+            "row": 2,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "r0",
+            "to": "c00"
+          },
+          {
+            "from": "c00",
+            "to": "c01"
+          },
+          {
+            "from": "r1",
+            "to": "c10"
+          },
+          {
+            "from": "c10",
+            "to": "c11"
+          },
+          {
+            "from": "look",
+            "to": "c10"
+          },
+          {
+            "from": "c11",
+            "to": "tot"
+          },
+          {
+            "from": "c01",
+            "to": "tot",
+            "side": "right"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`grid` is a list of rows. `grid[0]` is the first row, `[5, 1]`.",
+            "focus": [
+              "r0",
+              "r0>c00",
+              "c00",
+              "c00>c01",
+              "c01"
+            ]
+          },
+          {
+            "note": "`grid[1]` is the second row, `[2, 7]`.",
+            "focus": [
+              "r1",
+              "r1>c10",
+              "c10",
+              "c10>c11",
+              "c11"
+            ]
+          },
+          {
+            "note": "`grid[1][0]` picks row 1 first, then column 0 in that row: 2.",
+            "focus": [
+              "look",
+              "look>c10",
+              "c10"
+            ]
+          },
+          {
+            "note": "The loop takes `row[1]` from each row, 1 and then 7, so the column 1 total is 8.",
+            "focus": [
+              "c01",
+              "c11",
+              "c01>tot",
+              "c11>tot",
+              "tot"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

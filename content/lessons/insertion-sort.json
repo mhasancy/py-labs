@@ -120,6 +120,152 @@
     "related_reference_entries": [],
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture items sliding into place",
+        "intro": "Each new item moves left until it meets a smaller one.",
+        "alt": "Sorting [7, 3, 5]. The key 3 is taken out, 7 slides right, and 3 goes in front, giving [3, 7, 5]. The key 5 is taken out, 7 slides right, 3 is smaller so it stays, and 5 goes between them, giving [3, 5, 7].",
+        "boxes": [
+          {
+            "id": "l0",
+            "label": "[7, 3, 5]",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "k1",
+            "label": "key = 3",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "s1",
+            "label": "7 slides right",
+            "col": 2,
+            "row": 0
+          },
+          {
+            "id": "l1",
+            "label": "[3, 7, 5]",
+            "col": 2,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "k2",
+            "label": "key = 5",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "s2",
+            "label": "7 slides, 3 stays",
+            "col": 0,
+            "row": 1
+          },
+          {
+            "id": "l2",
+            "label": "[3, 5, 7]",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "done",
+            "label": "Sorted",
+            "col": 1,
+            "row": 2,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "l0",
+            "to": "k1"
+          },
+          {
+            "from": "k1",
+            "to": "s1"
+          },
+          {
+            "from": "s1",
+            "to": "l1"
+          },
+          {
+            "from": "l1",
+            "to": "k2"
+          },
+          {
+            "from": "k2",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "l2"
+          },
+          {
+            "from": "l2",
+            "to": "done"
+          }
+        ],
+        "steps": [
+          {
+            "note": "The first item, 7, counts as a sorted part of one item.",
+            "focus": [
+              "l0"
+            ]
+          },
+          {
+            "note": "Take the next item, 3, as the key.",
+            "focus": [
+              "l0>k1",
+              "k1"
+            ]
+          },
+          {
+            "note": "7 is bigger than 3, so 7 slides one place right and 3 goes in front: `[3, 7, 5]`.",
+            "focus": [
+              "k1>s1",
+              "s1",
+              "s1>l1",
+              "l1"
+            ]
+          },
+          {
+            "note": "Take 5 as the key. 7 is bigger, so it slides right. 3 is smaller, so the sliding stops.",
+            "focus": [
+              "l1>k2",
+              "k2",
+              "k2>s2",
+              "s2"
+            ]
+          },
+          {
+            "note": "5 goes into the gap after 3. The list is sorted.",
+            "focus": [
+              "s2>l2",
+              "l2",
+              "l2>done",
+              "done"
+            ]
+          },
+          {
+            "note": "On a nearly sorted list most keys barely move, which is why insertion sort is quick there.",
+            "focus": [
+              "s1",
+              "s2"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",
