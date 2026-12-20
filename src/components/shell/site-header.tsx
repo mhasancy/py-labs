@@ -7,7 +7,7 @@
  * phone gets large targets instead of a small floating list.
  */
 import Link from "@/components/link";
-import { LogOut, Menu, Search, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Search, X } from "lucide-react";
 import { HomeLogoLink } from "@/components/home-logo-link";
 import { NavScrollHide } from "@/components/nav-scroll-hide";
 import { NavXpBadge } from "@/components/nav-xp-badge";
@@ -102,6 +102,16 @@ export async function SiteHeader() {
               <>
                 <ReviewDueLink key={due} initialCount={due} />
                 <NavXpBadge key={xp} initialXp={xp} />
+                {/* The dashboard was only inside the profile menu; this puts it in plain sight (redesign plan, part 3). */}
+                <Link
+                  href="/dashboard"
+                  title="Dashboard"
+                  className={cn(buttonClass({ variant: "ghost", size: "sm" }), "hidden gap-1.5 lg:inline-flex")}
+                  data-testid="link-header-dashboard"
+                >
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  <span className="max-2xl:sr-only">Dashboard</span>
+                </Link>
                 <ProfileMenu user={{ name: user.name, role: user.role, handle }} />
               </>
             ) : (

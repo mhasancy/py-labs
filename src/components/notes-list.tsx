@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, useTransition } from "react";
+import { NotebookPen } from "lucide-react";
 import Link from "@/components/link";
 import { updateNote } from "@/app/actions/learn";
 import { markLearningDirty } from "@/lib/learning-refresh";
@@ -99,6 +100,7 @@ export function NotesList({ owner, notes, classes = [] }: { owner: number; notes
   if (!items.length) {
     return (
       <EmptyState
+        icon={NotebookPen}
         title="No notes yet"
         body="Press Notes on any page and write. What you save appears here."
         action={<ButtonLink href="/courses">Choose a lesson</ButtonLink>}

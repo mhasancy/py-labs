@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   Download,
   FolderInput,
+  HardDrive,
   Pencil,
   Play,
   Share2,
@@ -114,7 +115,7 @@ export function FileList({ files, emptyBody, classes = [], folders = [], current
   };
 
   if (!files.length) {
-    return <EmptyState title="No files yet" body={emptyBody} />;
+    return <EmptyState icon={HardDrive} title="No files yet" body={emptyBody} />;
   }
 
   return (

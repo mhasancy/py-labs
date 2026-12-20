@@ -77,6 +77,8 @@ test("a new ID needs only a username, a name and a password", async ({
     for (const testId of ["link-courses", "link-lab", "link-quizzes", "link-playground"]) {
       await expect(page.getByTestId(testId)).toBeVisible();
     }
+    // The dashboard also sits in the header itself, not only in the profile menu.
+    await expect(page.getByTestId("link-header-dashboard")).toHaveAttribute("href", "/dashboard");
   } else {
     await page.getByTestId("button-menu").click();
     const menu = page.getByTestId("menu-panel");
