@@ -22,10 +22,8 @@ export function MoreTrigger({ active, open = false, ...rest }: ComponentProps<"b
       data-active={active ? "true" : undefined}
       data-testid="button-more-menu"
     >
-      {/* Below 1280px the header is tight, so the button keeps its first word. */}
-      <span>
-        Practice<span className="max-xl:hidden"> and reference</span>
-      </span>
+      {/* Owner 2026-12-20: the button is named Explore again; the three groups inside stay. */}
+      Explore
       <ChevronDown size={13} aria-hidden="true" className={cn("transition-transform duration-(--motion-quick) ease-crisp", open && "rotate-180")} />
     </button>
   );

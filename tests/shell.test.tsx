@@ -56,8 +56,8 @@ describe("navigation items", () => {
     expect(EXPLORE_PRACTICE_NAV.map((item) => item.label)).toEqual(["Flashcards", "Review", "Projects", "Interview questions"]);
     expect(EXPLORE_REFERENCE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Leaderboard", "Classes", "For teachers"]);
     expect(MORE_NAV).toEqual([...EXPLORE_PRACTICE_NAV, ...EXPLORE_REFERENCE_NAV]);
-    // Owner 2026-12-20: "Explore" became "Practice and reference", in three groups.
-    expect(EXPLORE_LABEL).toBe("Practice and reference");
+    // Owner 2026-12-20: the menu keeps the name Explore, now in three groups.
+    expect(EXPLORE_LABEL).toBe("Explore");
     expect(EXPLORE_GROUPS.map((group) => [group.title, group.items.map((item) => item.label)])).toEqual([
       ["Practise", ["Flashcards", "Review", "Projects", "Interview questions"]],
       ["Look things up", ["Reference", "Cheat sheets"]],

@@ -9,7 +9,7 @@ import { GUIDE_NAV, isNavActive, MORE_NAV } from "./nav-items";
 /**
  * Every practice, reference and class page as one row of links under the
  * header (owner 2026-12-20: every part a learner can use should be visible,
- * not only inside the Practice and reference menu). It scrolls with the page,
+ * not only inside the Explore menu). It scrolls with the page,
  * so no fixed offset changes. Home lists the same parts in its own index, the
  * Playground needs its height for the editor, and admin has its own sidebar.
  * Phones keep the bottom bar and the menu.
