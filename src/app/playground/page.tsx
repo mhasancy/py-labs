@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { pathForLesson } from "@/lib/routes";
 import { PlaygroundClient } from "@/components/playground-client";
+import { PlaygroundExampleIcon } from "@/components/playground-example-icon";
 import { currentUser } from "@/lib/session";
 import { loadPlaygroundFile } from "@/app/actions/playground";
 import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
@@ -101,6 +102,29 @@ export default async function PlaygroundPage({
       <h1 id="playground-title" className="sr-only">
         {TITLE}
       </h1>
+      {/* Starter programs, above the editor so a visitor sees turtle, charts and
+          NumPy before writing a line (WP-21; moved up 2026-12-20, owner). Each
+          opens as a new, unsaved file. */}
+      <section aria-labelledby="playground-examples" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="playground-examples">
+        <h2 id="playground-examples" className="text-item font-semibold">
+          Start from an example
+        </h2>
+        <ul className="flex flex-wrap gap-2">
+          {PLAYGROUND_TEMPLATES.map((template) => (
+            <li key={template.id}>
+              <Link
+                href={templateHref(template.id)}
+                title={template.about}
+                className="row-link tap inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:border-foreground hover:bg-muted"
+                data-testid={`link-template-${template.id}`}
+              >
+                <PlaygroundExampleIcon id={template.id} className="size-4 shrink-0 text-primary-text" />
+                {template.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <PlaygroundClient
         key={editorKey}
         user={user ? { id: user.id, name: user.name, email: user.email } : null}
@@ -109,7 +133,7 @@ export default async function PlaygroundPage({
       />
       <div className="mt-3 grid gap-x-column gap-y-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <p className="text-sm text-muted-foreground">
-          <strong className="font-semibold text-foreground">A blank file and a Run button.</strong> input() asks in the output pane. <GuideLink id="playground" label="How the playground works" />
+          input() asks in the output pane. <GuideLink id="playground" label="How the playground works" />
         </p>
         <ul className="flex flex-wrap gap-x-block gap-y-2 max-lg:hidden" aria-label="Keyboard shortcuts" data-testid="playground-keys">
           {KEYS.map((item) => (
@@ -126,26 +150,6 @@ export default async function PlaygroundPage({
           ))}
         </ul>
       </div>
-      {/* Starter programs: each opens as a new, unsaved file (WP-21). */}
-      <section aria-labelledby="playground-examples" className="mt-section space-y-3" data-testid="playground-examples">
-        <h2 id="playground-examples" className="text-item font-semibold">
-          Start from an example
-        </h2>
-        <ul className="grid gap-x-column gap-y-2 sm:grid-cols-2 lg:grid-cols-5">
-          {PLAYGROUND_TEMPLATES.map((template) => (
-            <li key={template.id}>
-              <Link
-                href={templateHref(template.id)}
-                className="row-link flex h-full flex-col gap-1 rounded-md border border-border p-3 hover:border-foreground hover:bg-muted"
-                data-testid={`link-template-${template.id}`}
-              >
-                <span className="text-base font-semibold text-foreground">{template.label}</span>
-                <span className="text-sm text-muted-foreground">{template.about}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
       {/* Plain words for people who searched "online Python compiler": what this is and what it can do. */}
       <section aria-labelledby="playground-about" className="mt-section measure space-y-3" data-testid="playground-about">
         <h2 id="playground-about" className="text-item font-semibold">

@@ -98,7 +98,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open the PyLabs Home page.",
         "Try the demos: run a line, fix a bug, put lines in order.",
-        "Press a course to start lesson one, or open the playground.",
+        "Press Start lesson 1 to begin, Try Python now to open the playground, or press a course.",
         "Teachers: press I teach a class to see how classes work.",
         "Scroll to What an ID gets you to see what a free ID adds, including flashcards, review and AI hints.",
       ],
@@ -159,11 +159,11 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       area: "area-start",
       title: "Find your way around",
       who: "anyone",
-      what: "The header has the main sections, a search box and an Explore menu. Your profile menu holds your own pages. The footer links to everything else.",
+      what: "The header has the main sections, a search box and a Practice and reference menu. Your profile menu holds your own pages. The footer links to everything else.",
       steps: [
         "Use the header links for Courses, Labs, Quizzes and Playground.",
         "Press Ctrl+K (Cmd+K on a Mac) for quick search: type a few letters, then choose a lesson search or a part of PyLabs.",
-        "Open Explore for practice (flashcards, review, projects, interview questions) and for things to look up or join (reference, cheat sheets, leaderboard, classes, the teachers page), then this guide and certificate checks.",
+        "Open Practice and reference (on a smaller screen the button says Practice) for practice (flashcards, review, projects, interview questions), things to look up (reference, cheat sheets), and classes and rankings (classes, the teachers page, the leaderboard), then this guide and certificate checks.",
         "When signed in, open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",
         "On a phone, the bar at the bottom of the screen has Courses, Labs, Quizzes and Playground. It hides while you type. Open the menu button for everything else.",
         "Press Continue in the header to go back to the last lesson you opened in this browser.",
@@ -424,7 +424,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "Write and run any Python program in your browser. Programs that ask for input() get a box in the output. If your browser cannot pause a program for input, a box for input lines opens instead: type one answer per line and press Run again. Turtle drawings show up as pictures. You can use import numpy and import matplotlib too; the first run that uses one takes a moment longer while it loads. A chart you show with plt.show() appears under the output, here and in lessons and Labs, up to 4 charts a run, in the colours of the theme you are using. Charts are not saved. Other add-on libraries are not available.",
       steps: [
         "Open Playground, type your code and press Run. Press Stop to end it.",
-        "Or pick one of the examples under the editor, such as a chart or a turtle star: it opens as a new file you can change.",
+        "Or pick one of the examples above the editor, such as a chart or a turtle star: it opens as a new file you can change.",
         "Use the minus and plus buttons under the code, beside Text size, to change the code size (press the size to go back to 14px), and drag the line between the panes to resize them.",
         "Press the Full view or Fullscreen button at the top of the Output pane for more space. Full view fills the whole browser window with the code and the output; the same button takes you back.",
         "Each kind of bracket has its own colour, so ( ), [ ] and { } pairs are easy to match, and faint lines show how far each line is indented.",

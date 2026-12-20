@@ -1213,6 +1213,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 ) : (
                   <Save className="size-3.5" />
                 )}
+                {/* Words beside the icons where the toolbar has room (owner 2026-12-20). */}
+                <span className="max-xl:hidden">Save</span>
               </Button>
             ) : (
               <ButtonLink
@@ -1225,6 +1227,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="link-signin-save"
               >
                 <Save className="size-3.5" />
+                <span className="max-xl:hidden">Save</span>
               </ButtonLink>
             )}
 
@@ -1245,6 +1248,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-reset"
             >
               <RotateCcw className="size-3.5" />
+              <span className="max-xl:hidden">Reset</span>
             </Button>
             <Button
               size="sm"
@@ -1256,6 +1260,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-clear"
             >
               <Trash2 className="size-3.5" />
+              <span className="max-xl:hidden">Clear</span>
             </Button>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
@@ -1268,7 +1273,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               title="Run once and watch each line, with its variables"
               data-testid="button-step-through"
             >
-              <Footprints aria-hidden="true" className="size-3.5" /> <span className="max-2xl:sr-only">Step through</span>
+              <Footprints aria-hidden="true" className="size-3.5" /> <span className="max-xl:sr-only">Step through</span>
             </Button>
             <Button
               size="sm"

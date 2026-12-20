@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
 import { JsonLd } from "@/components/json-ld";
+import { projectName } from "@/lib/project-name";
 import { canonicalUrl } from "@/lib/seo";
 import { lessonSeoTitle } from "@/lib/lesson-seo";
 import { COURSES, LESSONS, getCourse, moduleForLesson } from "@/content";
@@ -82,7 +83,7 @@ export default function ProjectsPage() {
                 <div className="grid gap-x-column gap-y-1 py-4 pr-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)_auto] lg:items-baseline">
                   <h3 className="text-subtitle">
                     <Link href={pathForLesson(lesson.id)} className="text-link" data-testid="link-project">
-                      {lesson.title.replace(/^Project:\s*/, "")}
+                      {projectName(lesson.title)}
                     </Link>
                   </h3>
                   <p className="text-base text-muted-foreground">{lesson.summary}</p>
