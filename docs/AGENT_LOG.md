@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-20: Feature visibility, part 3: Picture it diagrams for the 23 newer lessons
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/lesson-diagrams` (stacked on `feat/part3-dashboard-empty-states`), draft pull request.
+- **Goal:** The last item of the feature visibility plan: the Exam Skills, Data Structures and Algorithms, Testing and Tidy Code, and Data and Databases lessons had no picture to step through, and 12 of them had no hands-on block at all.
+- **Tasks:** [x] one `diagram` activity ("Picture it") in each of the 23 lessons, placed before the code tour where there is one, [x] every value checked on CPython (search steps, halvings, SQL results, NumPy totals, dataclass repr, Enum lookup), [x] layout checked against the overlap rules in `tests/diagram-activity.test.tsx` and the shape rules in `script/content/activities.mjs`, [ ] look at a few on staging, phone width included.
+- **Files changed:** `content/lessons/<id>.json` for the 23 lessons, and the generated `src/content/lessons/<id>.json` and `src/content/lessons-public/<id>.json`. No component or schema change.
+- **Rationale:** The plan suggested Programiz-style steppers for sorting, searching, stacks, queues, grids, SQL and NumPy. The existing diagram activity (boxes, arrows and Back and Next steps, drawn in tokens, with a text view) already does this from data, so no new code was needed. Values match each lesson's own examples and code tour.
+- **Risks:** `pnpm content` was not run here (packages not installed in this session); the generated files were written to match the generator, which passes activities through unchanged, and CI's content test compares them. Not seen in a browser.
+- **Rollback:** Revert the branch commit; no data, migration or setting changes.
+- **Evidence:** CI on the pull request.
+
 ## 2026-12-20: Feature visibility, part 3: Dashboard in the header and pictured empty pages
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/part3-dashboard-empty-states` (stacked on `feat/feature-diagrams`), draft pull request.

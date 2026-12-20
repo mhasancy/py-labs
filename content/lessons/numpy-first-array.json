@@ -115,7 +115,159 @@
       "a.tolist()"
     ],
     "time_estimate_minutes": 9,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture an array and its parts",
+        "intro": "One array, three ways to ask about it.",
+        "alt": "A list of seven temperatures goes into np.array and becomes the array temps. temps.shape is (7,), one row of seven. temps[0] is the first item, 14.5. temps[-2:] is the last two items, 20.0 and 19.5.",
+        "boxes": [
+          {
+            "id": "lst",
+            "label": "[14.5, 16.0, ...]",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "mk",
+            "label": "np.array(...)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "arr",
+            "label": "temps",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "sh",
+            "label": "temps.shape",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "ix",
+            "label": "temps[0]",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "sl",
+            "label": "temps[-2:]",
+            "col": 1,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "shv",
+            "label": "(7,)",
+            "col": 2,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "ixv",
+            "label": "14.5",
+            "col": 2,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "slv",
+            "label": "[20.0, 19.5]",
+            "col": 2,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "lst",
+            "to": "mk"
+          },
+          {
+            "from": "mk",
+            "to": "arr"
+          },
+          {
+            "from": "arr",
+            "to": "sh"
+          },
+          {
+            "from": "arr",
+            "to": "ix"
+          },
+          {
+            "from": "arr",
+            "to": "sl"
+          },
+          {
+            "from": "sh",
+            "to": "shv"
+          },
+          {
+            "from": "ix",
+            "to": "ixv"
+          },
+          {
+            "from": "sl",
+            "to": "slv"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`np.array` turns a list of seven temperatures into an array called `temps`.",
+            "focus": [
+              "lst",
+              "lst>mk",
+              "mk",
+              "mk>arr",
+              "arr"
+            ]
+          },
+          {
+            "note": "`temps.shape` is `(7,)`: one dimension with seven items.",
+            "focus": [
+              "arr>sh",
+              "sh",
+              "sh>shv",
+              "shv"
+            ]
+          },
+          {
+            "note": "Indexes work as in a list: `temps[0]` is the first day, 14.5.",
+            "focus": [
+              "arr>ix",
+              "ix",
+              "ix>ixv",
+              "ixv"
+            ]
+          },
+          {
+            "note": "Slices work too: `temps[-2:]` is the last two days.",
+            "focus": [
+              "arr>sl",
+              "sl",
+              "sl>slv",
+              "slv"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

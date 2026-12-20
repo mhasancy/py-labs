@@ -113,7 +113,193 @@
       "test both sides of every limit"
     ],
     "related_reference_entries": [],
-    "time_estimate_minutes": 9
+    "time_estimate_minutes": 9,
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture test data for marks 0 to 100",
+        "intro": "Each value tests a different part of the rule.",
+        "alt": "Six test values for the rule that a mark must be from 0 to 100. 55 is normal data and is accepted. 0 and 100 are extreme data and are accepted. -1 and 101 are rejected, and each pairs with its edge value as boundary data. \"ten\" is abnormal data and is rejected.",
+        "boxes": [
+          {
+            "id": "v1",
+            "label": "-1",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v2",
+            "label": "0",
+            "col": 0,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v3",
+            "label": "55",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v4",
+            "label": "100",
+            "col": 0,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v5",
+            "label": "101",
+            "col": 0,
+            "row": 4,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "v6",
+            "label": "\"ten\"",
+            "col": 0,
+            "row": 5,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "r1",
+            "label": "Rejected",
+            "col": 1,
+            "row": 0,
+            "shape": "pill"
+          },
+          {
+            "id": "r2",
+            "label": "Accepted",
+            "col": 1,
+            "row": 1,
+            "shape": "pill"
+          },
+          {
+            "id": "r3",
+            "label": "Accepted",
+            "col": 1,
+            "row": 2,
+            "shape": "pill"
+          },
+          {
+            "id": "r4",
+            "label": "Accepted",
+            "col": 1,
+            "row": 3,
+            "shape": "pill"
+          },
+          {
+            "id": "r5",
+            "label": "Rejected",
+            "col": 1,
+            "row": 4,
+            "shape": "pill"
+          },
+          {
+            "id": "r6",
+            "label": "Rejected",
+            "col": 1,
+            "row": 5,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "v1",
+            "to": "r1"
+          },
+          {
+            "from": "v2",
+            "to": "r2"
+          },
+          {
+            "from": "v3",
+            "to": "r3"
+          },
+          {
+            "from": "v4",
+            "to": "r4"
+          },
+          {
+            "from": "v5",
+            "to": "r5"
+          },
+          {
+            "from": "v6",
+            "to": "r6"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Normal data: an ordinary value from the middle, 55. It should be accepted.",
+            "focus": [
+              "v3",
+              "v3>r3",
+              "r3"
+            ]
+          },
+          {
+            "note": "Extreme data: the smallest and largest values still allowed, 0 and 100. Both should be accepted.",
+            "focus": [
+              "v2",
+              "v2>r2",
+              "r2",
+              "v4",
+              "v4>r4",
+              "r4"
+            ]
+          },
+          {
+            "note": "Boundary data at the bottom: 0 is allowed and -1, its neighbour, is not.",
+            "focus": [
+              "v1",
+              "v1>r1",
+              "r1",
+              "v2"
+            ]
+          },
+          {
+            "note": "Boundary data at the top: 100 is allowed and 101 is not. A `<` where `<=` belongs breaks one of these.",
+            "focus": [
+              "v4",
+              "v5",
+              "v5>r5",
+              "r5"
+            ]
+          },
+          {
+            "note": "Abnormal data: a value of the wrong kind, such as the text \"ten\", should be rejected.",
+            "focus": [
+              "v6",
+              "v6>r6",
+              "r6"
+            ]
+          },
+          {
+            "note": "Write the expected result for every row before you run the tests, then compare.",
+            "focus": [
+              "r1",
+              "r2",
+              "r3",
+              "r4",
+              "r5",
+              "r6"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

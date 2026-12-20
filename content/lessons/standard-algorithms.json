@@ -119,6 +119,159 @@
     "time_estimate_minutes": 9,
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture finding the highest mark",
+        "intro": "The loop keeps the biggest mark it has seen so far.",
+        "alt": "The marks 62, 48, 91 and 55 are checked one at a time. highest starts as 62. 48 is smaller, so highest stays 62. 91 is bigger, so highest becomes 91. 55 is smaller, so highest stays 91, and the program reports 91.",
+        "boxes": [
+          {
+            "id": "m0",
+            "label": "62",
+            "col": 0,
+            "row": 0,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "m1",
+            "label": "48",
+            "col": 0,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "m2",
+            "label": "91",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "m3",
+            "label": "55",
+            "col": 0,
+            "row": 3,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "h0",
+            "label": "highest = 62",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "h1",
+            "label": "48: keep 62",
+            "col": 1,
+            "row": 1
+          },
+          {
+            "id": "h2",
+            "label": "91: now 91",
+            "col": 1,
+            "row": 2
+          },
+          {
+            "id": "h3",
+            "label": "55: keep 91",
+            "col": 1,
+            "row": 3
+          },
+          {
+            "id": "out",
+            "label": "highest is 91",
+            "col": 2,
+            "row": 3,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "m0",
+            "to": "h0"
+          },
+          {
+            "from": "m1",
+            "to": "h1"
+          },
+          {
+            "from": "m2",
+            "to": "h2"
+          },
+          {
+            "from": "m3",
+            "to": "h3"
+          },
+          {
+            "from": "h0",
+            "to": "h1"
+          },
+          {
+            "from": "h1",
+            "to": "h2"
+          },
+          {
+            "from": "h2",
+            "to": "h3"
+          },
+          {
+            "from": "h3",
+            "to": "out"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`highest` starts as the first mark, 62.",
+            "focus": [
+              "m0",
+              "m0>h0",
+              "h0"
+            ]
+          },
+          {
+            "note": "48 is not bigger than 62, so `highest` stays 62.",
+            "focus": [
+              "m1",
+              "m1>h1",
+              "h0>h1",
+              "h1"
+            ]
+          },
+          {
+            "note": "91 is bigger than 62, so `highest` becomes 91.",
+            "focus": [
+              "m2",
+              "m2>h2",
+              "h1>h2",
+              "h2"
+            ]
+          },
+          {
+            "note": "55 is smaller than 91, so nothing changes.",
+            "focus": [
+              "m3",
+              "m3>h3",
+              "h2>h3",
+              "h3"
+            ]
+          },
+          {
+            "note": "After the last mark, `highest` holds the maximum. Change `>` to `<` and the same loop finds the minimum.",
+            "focus": [
+              "h3",
+              "h3>out",
+              "out"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",
