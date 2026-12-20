@@ -24,10 +24,10 @@ async function html() {
 }
 
 describe("Home for a visitor", () => {
-  it("links teachers to /teachers after Open playground", async () => {
+  it("links teachers to /teachers after Try Python now", async () => {
     const page = await html();
     expect(page).toMatch(/<a [^>]*href="\/teachers"[^>]*>\s*I teach a class\s*<\/a>/);
-    expect(page.indexOf("Open playground")).toBeLessThan(page.indexOf("I teach a class"));
+    expect(page.indexOf("Try Python now")).toBeLessThan(page.indexOf("I teach a class"));
   });
 
   it("lists AI hints and flashcards under What an ID gets you", async () => {
