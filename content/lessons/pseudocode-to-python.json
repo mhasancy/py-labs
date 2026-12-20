@@ -115,7 +115,174 @@
       "arrays from 1, lists from 0"
     ],
     "related_reference_entries": [],
-    "time_estimate_minutes": 8
+    "time_estimate_minutes": 8,
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture pseudocode next to Python",
+        "intro": "Each pseudocode line has a Python partner, with a few traps.",
+        "alt": "Six pseudocode lines and their Python partners. Total ← 0 becomes total = 0. FOR I ← 1 TO 10 becomes range(1, 11). OUTPUT Total becomes print(total). X DIV 2 becomes x // 2. X MOD 2 becomes x % 2. Marks[1], the first item of an array that starts at 1, becomes marks[0].",
+        "boxes": [
+          {
+            "id": "p1",
+            "label": "Total ← 0",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "p2",
+            "label": "FOR I ← 1 TO 10",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "p3",
+            "label": "OUTPUT Total",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "p4",
+            "label": "X DIV 2",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "p5",
+            "label": "X MOD 2",
+            "col": 0,
+            "row": 4,
+            "code": true
+          },
+          {
+            "id": "p6",
+            "label": "Marks[1]",
+            "col": 0,
+            "row": 5,
+            "code": true
+          },
+          {
+            "id": "y1",
+            "label": "total = 0",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "y2",
+            "label": "range(1, 11)",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "y3",
+            "label": "print(total)",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "y4",
+            "label": "x // 2",
+            "col": 1,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "y5",
+            "label": "x % 2",
+            "col": 1,
+            "row": 4,
+            "code": true
+          },
+          {
+            "id": "y6",
+            "label": "marks[0]",
+            "col": 1,
+            "row": 5,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "p1",
+            "to": "y1"
+          },
+          {
+            "from": "p2",
+            "to": "y2"
+          },
+          {
+            "from": "p3",
+            "to": "y3"
+          },
+          {
+            "from": "p4",
+            "to": "y4"
+          },
+          {
+            "from": "p5",
+            "to": "y5"
+          },
+          {
+            "from": "p6",
+            "to": "y6"
+          }
+        ],
+        "steps": [
+          {
+            "note": "The arrow `←` assigns, like `=` in Python.",
+            "focus": [
+              "p1",
+              "p1>y1",
+              "y1"
+            ]
+          },
+          {
+            "note": "`FOR I ← 1 TO 10` includes 10. `range` stops one before its end, so it needs 11.",
+            "focus": [
+              "p2",
+              "p2>y2",
+              "y2"
+            ]
+          },
+          {
+            "note": "`OUTPUT` becomes `print`.",
+            "focus": [
+              "p3",
+              "p3>y3",
+              "y3"
+            ]
+          },
+          {
+            "note": "`DIV` is whole-number division, `//`. `MOD` is the remainder, `%`.",
+            "focus": [
+              "p4",
+              "p4>y4",
+              "y4",
+              "p5",
+              "p5>y5",
+              "y5"
+            ]
+          },
+          {
+            "note": "Exam arrays often start at 1, but Python lists start at 0, so `Marks[1]` is `marks[0]`.",
+            "focus": [
+              "p6",
+              "p6>y6",
+              "y6"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

@@ -119,6 +119,152 @@
     "related_reference_entries": [],
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture the search halving the list",
+        "intro": "Each look throws away half of what is left.",
+        "alt": "Searching [3, 9, 14, 20, 27, 35, 41] for 14. The search covers indexes 0 to 6, and the middle, index 3, holds 20. 14 is smaller, so it goes left to indexes 0 to 2. The middle, index 1, holds 9. 14 is bigger, so it goes right to index 2. The middle, index 2, holds 14: found at 2.",
+        "boxes": [
+          {
+            "id": "s1",
+            "label": "search 0 to 6",
+            "col": 0,
+            "row": 0
+          },
+          {
+            "id": "m1",
+            "label": "middle 3: 20",
+            "col": 1,
+            "row": 0
+          },
+          {
+            "id": "g1",
+            "label": "14 < 20: go left",
+            "col": 2,
+            "row": 0
+          },
+          {
+            "id": "s2",
+            "label": "search 0 to 2",
+            "col": 2,
+            "row": 1
+          },
+          {
+            "id": "m2",
+            "label": "middle 1: 9",
+            "col": 1,
+            "row": 1
+          },
+          {
+            "id": "g2",
+            "label": "14 > 9: go right",
+            "col": 0,
+            "row": 1
+          },
+          {
+            "id": "s3",
+            "label": "search 2 to 2",
+            "col": 0,
+            "row": 2
+          },
+          {
+            "id": "m3",
+            "label": "middle 2: 14",
+            "col": 1,
+            "row": 2
+          },
+          {
+            "id": "f",
+            "label": "found at 2",
+            "col": 2,
+            "row": 2,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "s1",
+            "to": "m1"
+          },
+          {
+            "from": "m1",
+            "to": "g1"
+          },
+          {
+            "from": "g1",
+            "to": "s2"
+          },
+          {
+            "from": "s2",
+            "to": "m2"
+          },
+          {
+            "from": "m2",
+            "to": "g2"
+          },
+          {
+            "from": "g2",
+            "to": "s3"
+          },
+          {
+            "from": "s3",
+            "to": "m3"
+          },
+          {
+            "from": "m3",
+            "to": "f"
+          }
+        ],
+        "steps": [
+          {
+            "note": "The list is sorted, so the search starts with every index, 0 to 6. The middle is index 3, which holds 20.",
+            "focus": [
+              "s1",
+              "s1>m1",
+              "m1"
+            ]
+          },
+          {
+            "note": "14 is smaller than 20, so it can only be on the left. `high` moves to 2.",
+            "focus": [
+              "m1>g1",
+              "g1",
+              "g1>s2",
+              "s2"
+            ]
+          },
+          {
+            "note": "The middle of 0 to 2 is index 1, which holds 9. 14 is bigger, so `low` moves to 2.",
+            "focus": [
+              "s2>m2",
+              "m2",
+              "m2>g2",
+              "g2",
+              "g2>s3",
+              "s3"
+            ]
+          },
+          {
+            "note": "Only index 2 is left. It holds 14, so the search is over.",
+            "focus": [
+              "s3>m3",
+              "m3",
+              "m3>f",
+              "f"
+            ]
+          },
+          {
+            "note": "Three looks for seven items. Double the list and it needs only one more look.",
+            "focus": [
+              "m1",
+              "m2",
+              "m3"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

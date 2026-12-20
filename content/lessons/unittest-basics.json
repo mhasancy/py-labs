@@ -115,7 +115,175 @@
       "setUp runs before each test"
     ],
     "time_estimate_minutes": 9,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a test class running",
+        "intro": "setUp runs before every test, so each test starts fresh.",
+        "alt": "The class TestAccount has setUp and three tests. setUp makes a new Account(100) before each test. test_deposit checks the balance is 150, test_withdraw checks it is 70, and the third test checks that withdraw(500) raises ValueError. The report says 3 run, 0 failed.",
+        "boxes": [
+          {
+            "id": "cls",
+            "label": "class TestAccount",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "set",
+            "label": "setUp()",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "t1",
+            "label": "test_deposit",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "t2",
+            "label": "test_withdraw",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "t3",
+            "label": "withdraw(500)",
+            "col": 2,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "a1",
+            "label": "balance == 150",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "a2",
+            "label": "balance == 70",
+            "col": 1,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "a3",
+            "label": "assertRaises",
+            "col": 2,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "rep",
+            "label": "3 run, 0 failed",
+            "col": 1,
+            "row": 4,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "cls",
+            "to": "set"
+          },
+          {
+            "from": "set",
+            "to": "t1"
+          },
+          {
+            "from": "set",
+            "to": "t2"
+          },
+          {
+            "from": "set",
+            "to": "t3"
+          },
+          {
+            "from": "t1",
+            "to": "a1"
+          },
+          {
+            "from": "t2",
+            "to": "a2"
+          },
+          {
+            "from": "t3",
+            "to": "a3"
+          },
+          {
+            "from": "a1",
+            "to": "rep"
+          },
+          {
+            "from": "a2",
+            "to": "rep"
+          },
+          {
+            "from": "a3",
+            "to": "rep"
+          }
+        ],
+        "steps": [
+          {
+            "note": "A test class groups the tests for one thing, here an `Account`.",
+            "focus": [
+              "cls"
+            ]
+          },
+          {
+            "note": "`setUp` makes a fresh `Account(100)` before each test, so no test can spoil another.",
+            "focus": [
+              "cls>set",
+              "set",
+              "set>t1",
+              "set>t2",
+              "set>t3"
+            ]
+          },
+          {
+            "note": "`test_deposit` adds 50, and `assertEqual` checks the balance is 150.",
+            "focus": [
+              "t1",
+              "t1>a1",
+              "a1"
+            ]
+          },
+          {
+            "note": "`test_withdraw` starts again from 100, takes 30 and checks for 70.",
+            "focus": [
+              "t2",
+              "t2>a2",
+              "a2"
+            ]
+          },
+          {
+            "note": "Taking 500 from 100 should fail. `assertRaises(ValueError)` passes only if that error happens.",
+            "focus": [
+              "t3",
+              "t3>a3",
+              "a3"
+            ]
+          },
+          {
+            "note": "The runner counts the results: 3 run, 0 failed.",
+            "focus": [
+              "a1>rep",
+              "a2>rep",
+              "a3>rep",
+              "rep"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

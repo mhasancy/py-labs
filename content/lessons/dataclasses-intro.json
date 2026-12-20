@@ -116,7 +116,135 @@
       "replace(obj, field=value)"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture what @dataclass writes",
+        "intro": "You list the fields; the decorator writes the usual methods.",
+        "alt": "The decorator @dataclass sits on class Book, which lists two typed fields, title: str and pages: int. From those fields the decorator writes __init__, so Book(\"Dune\", 412) works, __repr__, which prints Book(title='Dune', pages=412), and __eq__, which compares books field by field.",
+        "boxes": [
+          {
+            "id": "dec",
+            "label": "@dataclass",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "cls",
+            "label": "class Book:",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "f1",
+            "label": "title: str",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "f2",
+            "label": "pages: int",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "init",
+            "label": "__init__",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "repr",
+            "label": "__repr__",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "eq",
+            "label": "__eq__",
+            "col": 1,
+            "row": 2,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "dec",
+            "to": "cls"
+          },
+          {
+            "from": "cls",
+            "to": "f1"
+          },
+          {
+            "from": "f1",
+            "to": "f2"
+          },
+          {
+            "from": "cls",
+            "to": "init"
+          },
+          {
+            "from": "cls",
+            "to": "repr"
+          },
+          {
+            "from": "cls",
+            "to": "eq"
+          }
+        ],
+        "steps": [
+          {
+            "note": "You write the class and list its fields, each with a type.",
+            "focus": [
+              "cls",
+              "cls>f1",
+              "f1",
+              "f1>f2",
+              "f2"
+            ]
+          },
+          {
+            "note": "`@dataclass` reads those fields when Python makes the class.",
+            "focus": [
+              "dec",
+              "dec>cls",
+              "cls"
+            ]
+          },
+          {
+            "note": "It writes `__init__`, so `Book(\"Dune\", 412)` stores both values.",
+            "focus": [
+              "cls>init",
+              "init"
+            ]
+          },
+          {
+            "note": "It writes `__repr__`, so printing a book shows `Book(title='Dune', pages=412)`.",
+            "focus": [
+              "cls>repr",
+              "repr"
+            ]
+          },
+          {
+            "note": "It writes `__eq__`, so two books with the same fields count as equal.",
+            "focus": [
+              "cls>eq",
+              "eq"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
