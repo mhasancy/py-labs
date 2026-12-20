@@ -106,7 +106,7 @@ export default async function PlaygroundPage({
           NumPy before writing a line (WP-21; moved up 2026-12-20, owner). Each
           opens as a new, unsaved file. */}
       <section aria-labelledby="playground-examples" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="playground-examples">
-        <h2 id="playground-examples" className="text-sm font-semibold text-foreground">
+        <h2 id="playground-examples" className="text-item font-semibold">
           Start from an example
         </h2>
         <ul className="flex flex-wrap gap-2">
@@ -115,7 +115,7 @@ export default async function PlaygroundPage({
               <Link
                 href={templateHref(template.id)}
                 title={template.about}
-                className="row-link tap inline-flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm font-medium text-foreground hover:border-foreground hover:bg-muted"
+                className="row-link tap inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:border-foreground hover:bg-muted"
                 data-testid={`link-template-${template.id}`}
               >
                 <PlaygroundExampleIcon id={template.id} className="size-4 shrink-0 text-primary-text" />
