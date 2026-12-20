@@ -13,6 +13,7 @@ import { exerciseIdsForModule, type Course, type LessonMeta } from "@/content";
 import { courseCatalog } from "@/lib/course-catalog";
 import { labsHref, LABS_PATH, lessonLabHref, moduleLabHref } from "@/lib/course-url";
 import { isLabTaskKind, LAB_KIND_INFO, LAB_TASK_KINDS, labTaskProgressId, type LabTaskKind } from "@/lib/lab-tasks";
+import { KIND_TONE_TEXT, LAB_KIND_META } from "@/lib/lab-kind-meta";
 import { currentUser } from "@/lib/session";
 import { progressSnapshot } from "@/db/queries/analytics";
 import { EMPTY_PROGRESS, type ProgressSnapshot } from "@/lib/scoring";
@@ -20,6 +21,11 @@ import { dailyChallengeFor } from "@/lib/daily-challenge-target";
 import { utcDay } from "@/lib/ai-budget";
 
 /** A lesson's Lab tasks, optionally only one kind, with the learner's done count. Reads list metadata only. */
+function KindIcon({ kind }: { kind: LabTaskKind }) {
+  const { icon: Icon, tone } = LAB_KIND_META[kind];
+  return <Icon aria-hidden="true" className={`size-3.5 shrink-0 ${KIND_TONE_TEXT[tone]}`} />;
+}
+
 function lessonTasks(lesson: LessonMeta, kind: LabTaskKind | undefined, progress: ProgressSnapshot) {
   const tasks = (lesson.labIndex ?? []).filter((task) => !kind || task.kind === kind);
   const done = tasks.filter((task) => progress.exercises[labTaskProgressId(lesson.id, task.id)]?.passed).length;
@@ -42,6 +48,9 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
   const donePasses =
     allLessonTasks.reduce((sum, item) => sum + item.done, 0) + capstoneIds.filter((id) => progress.exercises[id]?.passed).length;
   const kindHref = (value?: LabTaskKind) => (value ? `${base}?kind=${value}` : base);
+  // Lesson Lab tasks of each kind, for the counts on the filter tabs (owner 2026-12-20).
+  const kindCounts = new Map<LabTaskKind, number>();
+  for (const item of allLessonTasks) for (const task of item.tasks) kindCounts.set(task.kind, (kindCounts.get(task.kind) ?? 0) + 1);
 
   const total = lessonTaskTotal + capstoneIds.length;
   // One task a day for everyone, from the UTC date (plan T13); practice only, no XP.
@@ -124,8 +133,11 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
           <ul className="tabs">
             {[undefined, ...LAB_TASK_KINDS].map((value) => (
               <li key={value ?? "all"}>
-                <Link href={kindHref(value)} aria-current={value === kind ? "page" : undefined} className="tab">
+                <Link href={kindHref(value)} aria-current={value === kind ? "page" : undefined} className="tab inline-flex items-center gap-1.5">
+                  {/* Each kind keeps its icon and colour from the task cards, so a kind is found by shape as well as name. */}
+                  {value ? <KindIcon kind={value} /> : null}
                   {value ? LAB_KIND_INFO[value].label : "All tasks"}
+                  <span className="text-sm tabular-nums text-muted-foreground">{value ? (kindCounts.get(value) ?? 0) : lessonTaskTotal}</span>
                 </Link>
               </li>
             ))}
