@@ -98,7 +98,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       steps: [
         "Open the PyLabs Home page.",
         "Try the demos: run a line, fix a bug, put lines in order.",
-        "Press a course to start lesson one, or open the playground.",
+        "Press Start lesson 1 to begin, Try Python now to open the playground, or press a course.",
         "Teachers: press I teach a class to see how classes work.",
         "Scroll to What an ID gets you to see what a free ID adds, including flashcards, review and AI hints.",
       ],
