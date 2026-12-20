@@ -16,6 +16,8 @@ vi.mock("server-only", () => ({}));
 import {
   ADMIN_NAV,
   GUIDE_NAV,
+  EXPLORE_GROUPS,
+  EXPLORE_LABEL,
   EXPLORE_PRACTICE_NAV,
   EXPLORE_REFERENCE_NAV,
   MORE_NAV,
@@ -54,6 +56,13 @@ describe("navigation items", () => {
     expect(EXPLORE_PRACTICE_NAV.map((item) => item.label)).toEqual(["Flashcards", "Review", "Projects", "Interview questions"]);
     expect(EXPLORE_REFERENCE_NAV.map((item) => item.label)).toEqual(["Reference", "Cheat sheets", "Leaderboard", "Classes", "For teachers"]);
     expect(MORE_NAV).toEqual([...EXPLORE_PRACTICE_NAV, ...EXPLORE_REFERENCE_NAV]);
+    // Owner 2026-12-20: "Explore" became "Practice and reference", in three groups.
+    expect(EXPLORE_LABEL).toBe("Practice and reference");
+    expect(EXPLORE_GROUPS.map((group) => [group.title, group.items.map((item) => item.label)])).toEqual([
+      ["Practise", ["Flashcards", "Review", "Projects", "Interview questions"]],
+      ["Look things up", ["Reference", "Cheat sheets"]],
+      ["Classes and rankings", ["Leaderboard", "Classes", "For teachers"]],
+    ]);
     expect(PROFILE_NAV.map((item) => [item.label, item.href])).toEqual([
       ["Dashboard", "/dashboard"],
       ["XP and level", "/xp"],

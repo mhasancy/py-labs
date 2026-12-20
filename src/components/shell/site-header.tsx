@@ -1,7 +1,7 @@
 /**
  * Site header (Trace). A server component: links, the signed-in state and the
  * theme button render on the server. Client islands mark the current section
- * with the pointer, run the Explore and profile menus and the mobile menu, and
+ * with the pointer, run the Practice and reference and profile menus and the mobile menu, and
  * hide the bar while reading (NavScrollHide). Destinations come from
  * nav-items.ts only. Below `lg` the menu is a full sheet under the bar, so a
  * phone gets large targets instead of a small floating list.
@@ -31,7 +31,7 @@ import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
 import { NavGround } from "./nav-ground";
 import { DrawerLink, NavLink } from "./nav-link";
-import { ADMIN_NAV, GUIDE_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
+import { ADMIN_NAV, EXPLORE_LABEL, GUIDE_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
 
 function DrawerSection({ title, items }: { title: string; items: readonly NavItem[] }) {
   return (
@@ -156,7 +156,7 @@ export async function SiteHeader() {
                       <DrawerLink key={item.href} item={item} size="lg" />
                     ))}
                   </div>
-                  <DrawerSection title="Explore" items={[...MORE_NAV, GUIDE_NAV]} />
+                  <DrawerSection title={EXPLORE_LABEL} items={[...MORE_NAV, GUIDE_NAV]} />
                   {user ? <DrawerSection title="Your work" items={[...PROFILE_NAV, ...PROFILE_EXTRA_NAV, ...(user.role === "admin" ? [ADMIN_NAV] : [])]} /> : null}
                   {/* Below xl the dock is a row after the footer; text size is also here, one tap from the menu (gate G5). */}
                   <div className="flex items-center justify-between gap-3 border-t border-border pt-4" data-testid="menu-text-size">
