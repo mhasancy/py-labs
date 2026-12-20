@@ -118,7 +118,143 @@
       "ax.barh(labels, values)"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture rows becoming bars",
+        "intro": "A query gives rows, and zip splits them into the bar names and heights.",
+        "alt": "The points table holds five scores for three houses. GROUP BY house sums them into three totals. ORDER BY with DESC puts Blue 17 first, then Red 15, then Green 12. zip(*rows) splits the rows into houses and totals, and ax.bar draws the biggest bar first.",
+        "boxes": [
+          {
+            "id": "grp",
+            "label": "GROUP BY house",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "ord",
+            "label": "ORDER BY ... DESC",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "zip",
+            "label": "zip(*rows)",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "bar",
+            "label": "ax.bar(...)",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "g",
+            "label": "3 houses, 3 sums",
+            "col": 1,
+            "row": 0,
+            "shape": "value"
+          },
+          {
+            "id": "o",
+            "label": "Blue, Red, Green",
+            "col": 1,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "z",
+            "label": "houses, totals",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "b",
+            "label": "biggest bar first",
+            "col": 1,
+            "row": 3,
+            "shape": "pill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "grp",
+            "to": "ord"
+          },
+          {
+            "from": "ord",
+            "to": "zip"
+          },
+          {
+            "from": "zip",
+            "to": "bar"
+          },
+          {
+            "from": "grp",
+            "to": "g"
+          },
+          {
+            "from": "ord",
+            "to": "o"
+          },
+          {
+            "from": "zip",
+            "to": "z"
+          },
+          {
+            "from": "bar",
+            "to": "b"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`GROUP BY house` with `SUM(score)` turns five rows into one total per house.",
+            "focus": [
+              "grp",
+              "grp>g",
+              "g"
+            ]
+          },
+          {
+            "note": "`ORDER BY SUM(score) DESC` sorts the totals biggest first: Blue 17, Red 15, Green 12.",
+            "focus": [
+              "grp>ord",
+              "ord",
+              "ord>o",
+              "o"
+            ]
+          },
+          {
+            "note": "`zip(*rows)` splits the list of pairs into two tuples: the house names and their totals.",
+            "focus": [
+              "ord>zip",
+              "zip",
+              "zip>z",
+              "z"
+            ]
+          },
+          {
+            "note": "`ax.bar(houses, totals)` draws one bar per house, already in order.",
+            "focus": [
+              "zip>bar",
+              "bar",
+              "bar>b",
+              "b"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

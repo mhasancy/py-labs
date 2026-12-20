@@ -119,6 +119,114 @@
     "related_reference_entries": [],
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a queue",
+        "intro": "People join at the back and leave from the front.",
+        "alt": "Ana, Ben and Cal join a deque in that order, so Ana is at the front and Cal at the back. append adds Cal at the back. popleft() takes Ana from the front, and Ben becomes the new front.",
+        "boxes": [
+          {
+            "id": "add",
+            "label": "append(\"Cal\")",
+            "col": 2,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "ana",
+            "label": "\"Ana\"",
+            "col": 0,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "ben",
+            "label": "\"Ben\"",
+            "col": 1,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "cal",
+            "label": "\"Cal\"",
+            "col": 2,
+            "row": 1,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "out",
+            "label": "popleft(): \"Ana\"",
+            "col": 0,
+            "row": 2,
+            "shape": "pill",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "add",
+            "to": "cal",
+            "label": "joins at back"
+          },
+          {
+            "from": "cal",
+            "to": "ben",
+            "label": "next"
+          },
+          {
+            "from": "ben",
+            "to": "ana",
+            "label": "next"
+          },
+          {
+            "from": "ana",
+            "to": "out"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Ana joined first, so she is at the front.",
+            "focus": [
+              "ana"
+            ]
+          },
+          {
+            "note": "Ben and Cal joined after her. `append` always adds at the back.",
+            "focus": [
+              "add",
+              "add>cal",
+              "cal",
+              "ben"
+            ]
+          },
+          {
+            "note": "Each person waits behind the one who joined before them.",
+            "focus": [
+              "cal>ben",
+              "ben>ana"
+            ]
+          },
+          {
+            "note": "`popleft()` takes from the front: Ana, the first one in.",
+            "focus": [
+              "ana",
+              "ana>out",
+              "out"
+            ]
+          },
+          {
+            "note": "Ben is now at the front. First in, first out, the opposite of a stack.",
+            "focus": [
+              "ben"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

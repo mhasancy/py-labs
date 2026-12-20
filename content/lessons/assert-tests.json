@@ -115,7 +115,144 @@
       "fix the code, not the test"
     ],
     "time_estimate_minutes": 11,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture an assert catching a bug",
+        "intro": "A test compares the answer you get with the answer you worked out.",
+        "alt": "Two tests of average. average([50, 70]) gives 60, and 60 equals the expected 60, so it passes. average([1, 2]) gives 1 because the function uses //, and 1 is not the expected 1.5, so assert raises AssertionError. The failure points to the fix: divide with /.",
+        "boxes": [
+          {
+            "id": "c1",
+            "label": "average([50, 70])",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "g1",
+            "label": "gives 60",
+            "col": 0,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "p1",
+            "label": "60 == 60: pass",
+            "col": 0,
+            "row": 2,
+            "shape": "pill",
+            "code": true
+          },
+          {
+            "id": "c2",
+            "label": "average([1, 2])",
+            "col": 1,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "g2",
+            "label": "gives 1",
+            "col": 1,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "f2",
+            "label": "1 == 1.5: fail",
+            "col": 1,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "err",
+            "label": "AssertionError",
+            "col": 1,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "fix",
+            "label": "use / not //",
+            "col": 2,
+            "row": 2,
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "c1",
+            "to": "g1"
+          },
+          {
+            "from": "g1",
+            "to": "p1"
+          },
+          {
+            "from": "c2",
+            "to": "g2"
+          },
+          {
+            "from": "g2",
+            "to": "f2"
+          },
+          {
+            "from": "f2",
+            "to": "err"
+          },
+          {
+            "from": "f2",
+            "to": "fix"
+          }
+        ],
+        "steps": [
+          {
+            "note": "A test case is an input with an answer you worked out by hand: the average of 50 and 70 is 60.",
+            "focus": [
+              "c1",
+              "c1>g1",
+              "g1"
+            ]
+          },
+          {
+            "note": "The comparison is True, so `assert` does nothing and the program carries on.",
+            "focus": [
+              "g1>p1",
+              "p1"
+            ]
+          },
+          {
+            "note": "The average of 1 and 2 should be 1.5, but `//` throws the half away and gives 1.",
+            "focus": [
+              "c2",
+              "c2>g2",
+              "g2"
+            ]
+          },
+          {
+            "note": "The comparison is False, so `assert` raises `AssertionError` with your message.",
+            "focus": [
+              "g2>f2",
+              "f2",
+              "f2>err",
+              "err"
+            ]
+          },
+          {
+            "note": "The failed case shows where the bug is: divide with `/` to keep the half.",
+            "focus": [
+              "f2",
+              "f2>fix",
+              "fix"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

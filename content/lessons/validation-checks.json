@@ -118,6 +118,128 @@
     "time_estimate_minutes": 9,
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture two checks in a row",
+        "intro": "Data has to pass every check before the program uses it.",
+        "alt": "The text \"12a4\" goes into check_code. The first check asks whether its length is 4. If not, it returns the message about 4 characters. The second check asks whether every character is a digit. If not, it returns \"digits only\". Only text that passes both checks reaches \"OK\".",
+        "boxes": [
+          {
+            "id": "in",
+            "label": "text = \"12a4\"",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "d1",
+            "label": "len(text) == 4?",
+            "col": 0,
+            "row": 1,
+            "shape": "decision",
+            "code": true
+          },
+          {
+            "id": "d2",
+            "label": "text.isdigit()?",
+            "col": 0,
+            "row": 2,
+            "shape": "decision",
+            "code": true
+          },
+          {
+            "id": "ok",
+            "label": "\"OK\"",
+            "col": 0,
+            "row": 3,
+            "shape": "pill",
+            "code": true
+          },
+          {
+            "id": "r1",
+            "label": "Wrong length",
+            "col": 1,
+            "row": 1,
+            "shape": "pill"
+          },
+          {
+            "id": "r2",
+            "label": "\"digits only\"",
+            "col": 1,
+            "row": 2,
+            "shape": "pill",
+            "code": true
+          }
+        ],
+        "arrows": [
+          {
+            "from": "in",
+            "to": "d1"
+          },
+          {
+            "from": "d1",
+            "to": "d2",
+            "label": "Yes"
+          },
+          {
+            "from": "d2",
+            "to": "ok",
+            "label": "Yes"
+          },
+          {
+            "from": "d1",
+            "to": "r1",
+            "label": "No"
+          },
+          {
+            "from": "d2",
+            "to": "r2",
+            "label": "No"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`check_code(\"12a4\")` starts with the text to check.",
+            "focus": [
+              "in"
+            ]
+          },
+          {
+            "note": "A length check: is it exactly 4 characters? \"12a4\" is, so it moves on to the next check.",
+            "focus": [
+              "in>d1",
+              "d1",
+              "d1>d2"
+            ]
+          },
+          {
+            "note": "A type check: `isdigit()` is False because of the letter a, so the function returns \"digits only\".",
+            "focus": [
+              "d2",
+              "d2>r2",
+              "r2"
+            ]
+          },
+          {
+            "note": "Text such as \"123\" would stop at the first check, with the message \"must be 4 characters\".",
+            "focus": [
+              "d1",
+              "d1>r1",
+              "r1"
+            ]
+          },
+          {
+            "note": "\"1234\" passes both checks and reaches \"OK\". Each check that fails stops at its own message.",
+            "focus": [
+              "d2",
+              "d2>ok",
+              "ok"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

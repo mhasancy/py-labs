@@ -121,6 +121,182 @@
     "related_reference_entries": [],
     "activities": [
       {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture how the work grows",
+        "intro": "Double the items and see what happens to the steps.",
+        "alt": "Four kinds of code for 8 items and then 16 items. Reading items[0] takes 1 step both times. Halving takes 3 halvings, then 4. One loop takes 8 steps, then 16. A loop inside a loop takes 64 steps, then 256.",
+        "boxes": [
+          {
+            "id": "a",
+            "label": "items[0]",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "b",
+            "label": "halve each time",
+            "col": 0,
+            "row": 1
+          },
+          {
+            "id": "c",
+            "label": "one loop",
+            "col": 0,
+            "row": 2
+          },
+          {
+            "id": "d",
+            "label": "loop in a loop",
+            "col": 0,
+            "row": 3
+          },
+          {
+            "id": "a8",
+            "label": "n=8: 1 step",
+            "col": 1,
+            "row": 0,
+            "shape": "value"
+          },
+          {
+            "id": "b8",
+            "label": "n=8: 3 halvings",
+            "col": 1,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "c8",
+            "label": "n=8: 8 steps",
+            "col": 1,
+            "row": 2,
+            "shape": "value"
+          },
+          {
+            "id": "d8",
+            "label": "n=8: 64 steps",
+            "col": 1,
+            "row": 3,
+            "shape": "value"
+          },
+          {
+            "id": "a16",
+            "label": "n=16: 1 step",
+            "col": 2,
+            "row": 0,
+            "shape": "value"
+          },
+          {
+            "id": "b16",
+            "label": "n=16: 4 halvings",
+            "col": 2,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "c16",
+            "label": "n=16: 16 steps",
+            "col": 2,
+            "row": 2,
+            "shape": "value"
+          },
+          {
+            "id": "d16",
+            "label": "n=16: 256 steps",
+            "col": 2,
+            "row": 3,
+            "shape": "value"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "a",
+            "to": "a8"
+          },
+          {
+            "from": "b",
+            "to": "b8"
+          },
+          {
+            "from": "c",
+            "to": "c8"
+          },
+          {
+            "from": "d",
+            "to": "d8"
+          },
+          {
+            "from": "a8",
+            "to": "a16"
+          },
+          {
+            "from": "b8",
+            "to": "b16"
+          },
+          {
+            "from": "c8",
+            "to": "c16"
+          },
+          {
+            "from": "d8",
+            "to": "d16"
+          }
+        ],
+        "steps": [
+          {
+            "note": "Reading `items[0]` takes one step however long the list is. That is flat.",
+            "focus": [
+              "a",
+              "a>a8",
+              "a8",
+              "a8>a16",
+              "a16"
+            ]
+          },
+          {
+            "note": "Halving the items each time grows like log n: 8 halves 3 times, 16 only 4 times.",
+            "focus": [
+              "b",
+              "b>b8",
+              "b8",
+              "b8>b16",
+              "b16"
+            ]
+          },
+          {
+            "note": "One loop over the list takes one step per item. That grows like n.",
+            "focus": [
+              "c",
+              "c>c8",
+              "c8",
+              "c8>c16",
+              "c16"
+            ]
+          },
+          {
+            "note": "A loop inside a loop takes n times n steps. That grows like n squared.",
+            "focus": [
+              "d",
+              "d>d8",
+              "d8",
+              "d8>d16",
+              "d16"
+            ]
+          },
+          {
+            "note": "Double the items: flat stays the same, log n adds one step, n doubles and n squared grows four times.",
+            "focus": [
+              "a8>a16",
+              "b8>b16",
+              "c8>c16",
+              "d8>d16"
+            ]
+          }
+        ]
+      },
+      {
         "type": "tour",
         "id": "watch-it-run",
         "nav": "Watch it run",

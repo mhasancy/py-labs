@@ -114,7 +114,155 @@
       "text shows with quotes"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture doctest checking an example",
+        "intro": "The line under >>> is the answer doctest expects.",
+        "alt": "Inside the docstring of double, the example >>> double(4) is followed by the expected line 8. doctest runs double(4) and Python prints 8. doctest compares the two texts. If they are the same, the example passes. If they differ, doctest reports a failure with both.",
+        "boxes": [
+          {
+            "id": "fn",
+            "label": "def double(n):",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "ex",
+            "label": ">>> double(4)",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "want",
+            "label": "expected: 8",
+            "col": 0,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "run",
+            "label": "runs double(4)",
+            "col": 1,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "got",
+            "label": "got: 8",
+            "col": 1,
+            "row": 2,
+            "shape": "value",
+            "code": true
+          },
+          {
+            "id": "same",
+            "label": "Same text?",
+            "col": 1,
+            "row": 3,
+            "shape": "decision"
+          },
+          {
+            "id": "pass",
+            "label": "Example passes",
+            "col": 1,
+            "row": 4,
+            "shape": "pill"
+          },
+          {
+            "id": "fail",
+            "label": "Failure report",
+            "col": 2,
+            "row": 3
+          }
+        ],
+        "arrows": [
+          {
+            "from": "fn",
+            "to": "ex"
+          },
+          {
+            "from": "ex",
+            "to": "want"
+          },
+          {
+            "from": "ex",
+            "to": "run"
+          },
+          {
+            "from": "run",
+            "to": "got"
+          },
+          {
+            "from": "want",
+            "to": "same"
+          },
+          {
+            "from": "got",
+            "to": "same"
+          },
+          {
+            "from": "same",
+            "to": "pass",
+            "label": "Yes"
+          },
+          {
+            "from": "same",
+            "to": "fail",
+            "label": "No"
+          }
+        ],
+        "steps": [
+          {
+            "note": "The example lives in the docstring, so readers see how to call the function.",
+            "focus": [
+              "fn",
+              "fn>ex",
+              "ex"
+            ]
+          },
+          {
+            "note": "The line under `>>> double(4)` is the expected output, written exactly as Python prints it.",
+            "focus": [
+              "ex>want",
+              "want"
+            ]
+          },
+          {
+            "note": "`doctest` runs the code after `>>>` and records what Python prints: 8.",
+            "focus": [
+              "ex>run",
+              "run",
+              "run>got",
+              "got"
+            ]
+          },
+          {
+            "note": "It compares the two as text. They match, so the example passes.",
+            "focus": [
+              "want>same",
+              "got>same",
+              "same",
+              "same>pass",
+              "pass"
+            ]
+          },
+          {
+            "note": "If they differ, even by a space or quote marks, `doctest` shows what it expected and what it got.",
+            "focus": [
+              "same>fail",
+              "fail"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {

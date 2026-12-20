@@ -114,7 +114,168 @@
       "GROUP BY form"
     ],
     "time_estimate_minutes": 8,
-    "related_reference_entries": []
+    "related_reference_entries": [],
+    "activities": [
+      {
+        "type": "diagram",
+        "id": "picture-it",
+        "nav": "Picture it",
+        "title": "Picture a query, clause by clause",
+        "intro": "Each clause changes which rows are left.",
+        "alt": "The players table holds the points 40, 55, 35, 60 and 20. ORDER BY points DESC sorts them to 60, 55, 40, 35, 20. LIMIT 3 keeps 60, 55 and 40. SELECT name gives Dee, Ben and Ana. On its own, SELECT COUNT(*) on the table gives 5.",
+        "boxes": [
+          {
+            "id": "from",
+            "label": "FROM players",
+            "col": 0,
+            "row": 0,
+            "code": true
+          },
+          {
+            "id": "ord",
+            "label": "ORDER BY ... DESC",
+            "col": 0,
+            "row": 1,
+            "code": true
+          },
+          {
+            "id": "lim",
+            "label": "LIMIT 3",
+            "col": 0,
+            "row": 2,
+            "code": true
+          },
+          {
+            "id": "sel",
+            "label": "SELECT name",
+            "col": 0,
+            "row": 3,
+            "code": true
+          },
+          {
+            "id": "cnt",
+            "label": "SELECT COUNT(*)",
+            "col": 0,
+            "row": 4,
+            "code": true
+          },
+          {
+            "id": "v0",
+            "label": "40 55 35 60 20",
+            "col": 1,
+            "row": 0,
+            "shape": "value"
+          },
+          {
+            "id": "v1",
+            "label": "60 55 40 35 20",
+            "col": 1,
+            "row": 1,
+            "shape": "value"
+          },
+          {
+            "id": "v2",
+            "label": "60 55 40",
+            "col": 1,
+            "row": 2,
+            "shape": "value"
+          },
+          {
+            "id": "v3",
+            "label": "Dee, Ben, Ana",
+            "col": 1,
+            "row": 3,
+            "shape": "value"
+          },
+          {
+            "id": "v4",
+            "label": "5",
+            "col": 1,
+            "row": 4,
+            "shape": "value"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "from",
+            "to": "v0"
+          },
+          {
+            "from": "ord",
+            "to": "v1"
+          },
+          {
+            "from": "lim",
+            "to": "v2"
+          },
+          {
+            "from": "sel",
+            "to": "v3"
+          },
+          {
+            "from": "cnt",
+            "to": "v4"
+          },
+          {
+            "from": "v0",
+            "to": "v1"
+          },
+          {
+            "from": "v1",
+            "to": "v2"
+          },
+          {
+            "from": "v2",
+            "to": "v3"
+          }
+        ],
+        "steps": [
+          {
+            "note": "`FROM players` starts with every row: five players and their points.",
+            "focus": [
+              "from",
+              "from>v0",
+              "v0"
+            ]
+          },
+          {
+            "note": "`ORDER BY points DESC` sorts the rows, biggest first.",
+            "focus": [
+              "ord",
+              "ord>v1",
+              "v0>v1",
+              "v1"
+            ]
+          },
+          {
+            "note": "`LIMIT 3` keeps only the first three rows.",
+            "focus": [
+              "lim",
+              "lim>v2",
+              "v1>v2",
+              "v2"
+            ]
+          },
+          {
+            "note": "`SELECT name` picks the column you asked for: Dee, Ben and Ana.",
+            "focus": [
+              "sel",
+              "sel>v3",
+              "v2>v3",
+              "v3"
+            ]
+          },
+          {
+            "note": "`COUNT(*)` counts rows instead of listing them: 5 players.",
+            "focus": [
+              "cnt",
+              "cnt>v4",
+              "v4"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "labTasks": [
     {
