@@ -44,5 +44,9 @@ describe("/review for a guest", () => {
     expect(html).toContain(">Sign in<");
     expect(html).toContain('href="/flashcards"');
     expect(html).toContain("Try flashcards now");
+    // The seven boxes with their real waits (owner 2026-12-20).
+    expect(html).toContain('data-testid="review-ladder"');
+    expect(html).toContain("Box 7");
+    expect(html).toContain("10 min");
   });
 });
