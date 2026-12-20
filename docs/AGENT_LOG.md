@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-20: Feature visibility, part 2: Home feature map, drawings and project previews
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branches `feat/home-feature-map` (stacked on `feat/visible-features-quick-wins`) and `feat/feature-diagrams` (stacked on it), draft pull requests.
+- **Goal:** The owner asked for the next part of the feature visibility plan after the quick fixes: a Home feature map with a drawing for each part of PyLabs, icons on the ID benefits, the course road, the review boxes, the teacher steps and project previews.
+- **Tasks:** [x] Home feature map, [x] icons on the twelve ID benefits, [x] course road on /courses, [x] review boxes for guests on /review, [x] teacher steps on /teachers, [x] project output previews on /projects, [ ] help ladder on Lab tasks (left out: the AI hint count is a deploy setting, so a fixed number on every task could be wrong), [ ] look at every changed page on staging.
+- **Files changed:** new `src/components/home/feature-map.tsx`, `src/components/visuals/{course-road,review-ladder,teacher-steps}.tsx`, `src/lib/project-previews.ts`; `src/app/page.tsx`, `src/components/signup-benefits.tsx`, `src/app/{courses,review,teachers,projects}/page.tsx`, `src/lib/guide/entries.ts`; tests `tests/home-page.test.tsx`, `tests/review-guest.test.tsx`, new `tests/feature-visuals.test.tsx`, `tests/project-previews.test.ts`.
+- **Rationale:** Codecademy, Programiz PRO and Boot.dev picture their tools on the home page; freeCodeCamp shows a preview of each project; Duolingo and Boot.dev draw the path. Drawings are inline SVG with `currentColor` or Lucide icons under token classes, with HTML text on the type scale, so both themes work and no library is added. Counts come from the content bundle and `src/lib/review.ts`. Project previews are real CPython output, not written by hand.
+- **Risks:** Not seen in a browser from this session. The feature map grid (two wide, four narrow, two wide), the course road on a phone and the review bars need a look on staging. A project program that changes leaves its preview stale until regenerated (the test checks only the first line's words).
+- **Rollback:** Revert the branch commits; no data, migration or setting changes.
+- **Evidence:** CI on the pull requests.
+
 ## 2026-12-20: Six quick fixes so learners see PyLabs features
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/visible-features-quick-wins` from `main` f30a45c, draft pull request.
