@@ -8,6 +8,7 @@ import { dueAssessmentReviews } from "@/lib/assessment";
 import { reviewStats } from "@/db/queries/learning";
 import { formatDateTime } from "@/lib/date";
 import { intervalLabel, MASTERED_BOX } from "@/lib/review";
+import { ReviewLadder } from "@/components/visuals/review-ladder";
 import { currentUser, signInPath } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -136,6 +137,13 @@ function GuestReview({ signIn }: { signIn: string }) {
           Try flashcards now
         </ButtonLink>
       </div>
+      {/* What the seven boxes are, before there are cards to count (owner 2026-12-20). */}
+      <section aria-labelledby="review-how" className="max-w-2xl space-y-3">
+        <h2 id="review-how" className="text-title">
+          How the boxes work
+        </h2>
+        <ReviewLadder />
+      </section>
     </div>
   );
 }

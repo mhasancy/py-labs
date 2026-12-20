@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { PageHero } from "@/components/run-it";
+import { TeacherSteps } from "@/components/visuals/teacher-steps";
 import { ButtonLink } from "@/components/ui";
 import { STATS } from "@/content/stats";
 import {
@@ -46,6 +47,9 @@ export default function TeachersPage() {
         title={TITLE}
         lede="Make a class in a minute and give your learners its code. Classes are free, learners need only a username and a password, and Python runs in the browser with nothing to install."
       />
+
+      {/* The four steps as a picture first; the numbered list below keeps the sign-up link (owner 2026-12-20). */}
+      <TeacherSteps />
 
       <Section id="teachers-what" title="What a class gives you">
         <ul className="list-disc space-y-1 pl-block text-base">

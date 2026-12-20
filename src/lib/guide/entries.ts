@@ -188,7 +188,8 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "anyone",
       what: "The courses run in order, from your first program to advanced Python. Each course has modules, and each module has lessons.",
       steps: [
-        "Open Courses and pick a course.",
+        "Open Courses. The road at the top shows the three courses in order, with their projects and certificates; every course is open, so start where you need to.",
+        "Pick a course.",
         "Pick a module to see its lessons.",
         "Press a lesson to start. Finished lessons get a tick when you are signed in.",
         "Finish every lesson and pass the final exam to get a free certificate. The course page shows the pass mark.",
@@ -356,7 +357,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "signed-in",
       what: "Quiz questions you missed come back on a schedule, sooner if you miss them again and later when you get them right.",
       steps: [
-        "Open Review, or press the Review link in the header when questions are due.",
+        "Open Review, or press the Review link in the header when questions are due. Without an ID, Review shows the seven boxes and how long each one waits.",
         "Answer each question.",
         "Read How the schedule works to see when each question returns, and how many of your cards wait in each box.",
       ],
@@ -676,6 +677,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "teacher",
       what: `Anyone with an ID can make a class and teach it. You can teach up to ${limits.classesTaught} classes, each with up to ${limits.classMembers} learners. You see each learner's lessons done, best quiz scores and Lab tasks solved.`,
       steps: [
+        "Open For teachers to see the four steps of a class as a picture: create an ID, make a class, share the code, follow progress.",
         `Open Classes, type a class name (up to ${limits.classNameMax} characters) and press Create.`,
         "Give your learners the class code. Press New code if the old one leaked; the old code stops working.",
         "Press Print join card to print the class code and the steps to join, for the board or the wall.",
