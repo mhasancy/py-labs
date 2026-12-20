@@ -178,8 +178,8 @@
           {
             "id": "fail",
             "label": "Failure report",
-            "col": 2,
-            "row": 3
+            "col": 0,
+            "row": 4
           }
         ],
         "arrows": [

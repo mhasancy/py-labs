@@ -186,8 +186,8 @@
           {
             "id": "out",
             "label": "highest is 91",
-            "col": 2,
-            "row": 3,
+            "col": 1,
+            "row": 4,
             "shape": "pill"
           }
         ],

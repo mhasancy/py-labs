@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { CourseCard } from "@/components/course-card";
 import { PageHero } from "@/components/run-it";
-import { CourseRoad } from "@/components/visuals/course-road";
 import { courseCatalog } from "@/lib/course-catalog";
 import { placementHref } from "@/lib/course-url";
 import { currentUser } from "@/lib/session";
@@ -45,11 +44,6 @@ export default async function CoursesPage() {
           </p>
         }
       />
-
-      {/* The order of the three courses, their projects and certificates, in one picture (owner 2026-12-20). */}
-      <div className="shell-container section-y">
-        <CourseRoad catalog={catalog} />
-      </div>
 
       <div className="band-full sheets sheets-pick">
         {catalog.map((summary, index) =>

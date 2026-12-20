@@ -178,8 +178,8 @@
           {
             "id": "fix",
             "label": "use / not //",
-            "col": 2,
-            "row": 2,
+            "col": 0,
+            "row": 3,
             "code": true
           }
         ],

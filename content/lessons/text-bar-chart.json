@@ -147,30 +147,9 @@
             "code": true
           },
           {
-            "id": "b1",
-            "label": "\"#\" * 3",
-            "col": 1,
-            "row": 0,
-            "code": true
-          },
-          {
-            "id": "b2",
-            "label": "\"#\" * 6",
-            "col": 1,
-            "row": 1,
-            "code": true
-          },
-          {
-            "id": "b3",
-            "label": "\"#\" * 4",
-            "col": 1,
-            "row": 2,
-            "code": true
-          },
-          {
             "id": "o1",
             "label": "Mon ### 3",
-            "col": 2,
+            "col": 1,
             "row": 0,
             "shape": "value",
             "code": true
@@ -178,7 +157,7 @@
           {
             "id": "o2",
             "label": "Tue ###### 6",
-            "col": 2,
+            "col": 1,
             "row": 1,
             "shape": "value",
             "code": true
@@ -186,7 +165,7 @@
           {
             "id": "o3",
             "label": "Wed #### 4",
-            "col": 2,
+            "col": 1,
             "row": 2,
             "shape": "value",
             "code": true
@@ -195,27 +174,18 @@
         "arrows": [
           {
             "from": "d1",
-            "to": "b1"
+            "to": "o1",
+            "label": "\"#\" * 3"
           },
           {
             "from": "d2",
-            "to": "b2"
+            "to": "o2",
+            "label": "\"#\" * 6"
           },
           {
             "from": "d3",
-            "to": "b3"
-          },
-          {
-            "from": "b1",
-            "to": "o1"
-          },
-          {
-            "from": "b2",
-            "to": "o2"
-          },
-          {
-            "from": "b3",
-            "to": "o3"
+            "to": "o3",
+            "label": "\"#\" * 4"
           }
         ],
         "steps": [
@@ -230,19 +200,17 @@
           {
             "note": "`\"#\" * count` repeats the text: 3 makes `###`.",
             "focus": [
-              "d1>b1",
-              "b1",
-              "b1>o1",
+              "d1>o1",
               "o1"
             ]
           },
           {
             "note": "A bigger number makes a longer bar, so 6 is twice as long as 3.",
             "focus": [
-              "d2>b2",
-              "b2",
-              "b2>o2",
-              "o2"
+              "d2>o2",
+              "o2",
+              "d3>o3",
+              "o3"
             ]
           },
           {

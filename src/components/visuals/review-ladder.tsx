@@ -12,12 +12,14 @@ export function ReviewLadder() {
     <figure className="space-y-3" data-testid="review-ladder">
       <ol className="grid h-40 grid-cols-7 items-end gap-2" aria-label="Review boxes and how long each waits">
         {boxes.map((label, box) => (
-          <li key={box} className="flex h-full flex-col justify-end gap-1 text-center">
-            <span
-              aria-hidden="true"
-              className={box === MASTERED_BOX ? "rounded-xs bg-primary" : "rounded-xs bg-primary-subtle"}
-              style={{ height: `${20 + (box / MASTERED_BOX) * 80}%` }}
-            />
+          <li key={box} className="flex h-full flex-col gap-1 text-center">
+            {/* The bar grows inside its own area, so the labels under it never squeeze the tallest bars to one height. */}
+            <span className="flex flex-1 items-end" aria-hidden="true">
+              <span
+                className={box === MASTERED_BOX ? "block w-full rounded-xs bg-primary" : "block w-full rounded-xs bg-primary-subtle"}
+                style={{ height: `${20 + (box / MASTERED_BOX) * 80}%` }}
+              />
+            </span>
             <span className="text-sm font-semibold">Box {box + 1}</span>
             <span className="text-xs tabular-nums text-muted-foreground">{label}</span>
           </li>

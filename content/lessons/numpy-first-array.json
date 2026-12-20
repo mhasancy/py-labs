@@ -149,16 +149,18 @@
           },
           {
             "id": "sh",
-            "label": "temps.shape",
+            "label": "shape: (7,)",
             "col": 1,
             "row": 1,
+            "shape": "value",
             "code": true
           },
           {
             "id": "ix",
-            "label": "temps[0]",
+            "label": "temps[0]: 14.5",
             "col": 1,
             "row": 2,
+            "shape": "value",
             "code": true
           },
           {
@@ -169,26 +171,10 @@
             "code": true
           },
           {
-            "id": "shv",
-            "label": "(7,)",
-            "col": 2,
-            "row": 1,
-            "shape": "value",
-            "code": true
-          },
-          {
-            "id": "ixv",
-            "label": "14.5",
-            "col": 2,
-            "row": 2,
-            "shape": "value",
-            "code": true
-          },
-          {
             "id": "slv",
             "label": "[20.0, 19.5]",
-            "col": 2,
-            "row": 3,
+            "col": 1,
+            "row": 4,
             "shape": "value",
             "code": true
           }
@@ -215,14 +201,6 @@
             "to": "sl"
           },
           {
-            "from": "sh",
-            "to": "shv"
-          },
-          {
-            "from": "ix",
-            "to": "ixv"
-          },
-          {
             "from": "sl",
             "to": "slv"
           }
@@ -242,18 +220,14 @@
             "note": "`temps.shape` is `(7,)`: one dimension with seven items.",
             "focus": [
               "arr>sh",
-              "sh",
-              "sh>shv",
-              "shv"
+              "sh"
             ]
           },
           {
             "note": "Indexes work as in a list: `temps[0]` is the first day, 14.5.",
             "focus": [
               "arr>ix",
-              "ix",
-              "ix>ixv",
-              "ixv"
+              "ix"
             ]
           },
           {

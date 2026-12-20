@@ -143,7 +143,7 @@
           {
             "id": "name",
             "label": "name: \"AMBER\"",
-            "col": 1,
+            "col": 0,
             "row": 1,
             "shape": "value",
             "code": true
@@ -151,7 +151,7 @@
           {
             "id": "val",
             "label": "value: \"amber\"",
-            "col": 2,
+            "col": 1,
             "row": 1,
             "shape": "value",
             "code": true
@@ -166,8 +166,8 @@
           {
             "id": "err",
             "label": "ValueError",
-            "col": 0,
-            "row": 3,
+            "col": 1,
+            "row": 2,
             "code": true
           }
         ],
