@@ -30,6 +30,7 @@ import { MobileMenu } from "./mobile-menu";
 import { MoreMenu, ProfileMenu } from "./menus";
 import { NavGlide } from "./nav-glide";
 import { NavGround } from "./nav-ground";
+import { QuickLinks } from "./quick-links";
 import { DrawerLink, NavLink } from "./nav-link";
 import { ADMIN_NAV, EXPLORE_LABEL, GUIDE_NAV, MORE_NAV, PRIMARY_NAV, PROFILE_EXTRA_NAV, PROFILE_NAV, type NavItem } from "./nav-items";
 
@@ -202,6 +203,7 @@ export async function SiteHeader() {
         </div>
       </header>
       <div className="h-14 w-full shrink-0 nav-spacer" aria-hidden="true" />
+      <QuickLinks />
       {/* Client island: flips data-nav-hidden on the header above so it can
           slide away while reading and return on the first upward scroll. */}
       <NavScrollHide />

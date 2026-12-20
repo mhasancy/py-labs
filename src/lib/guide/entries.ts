@@ -162,7 +162,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       who: "anyone",
       what: "The header has the main sections, a search box and a Practice and reference menu. Your profile menu holds your own pages. The footer links to everything else.",
       steps: [
-        "Use the header links for Courses, Labs, Quizzes and Playground.",
+        "Use the header links for Courses, Labs, Quizzes and Playground. On a wider screen, the row under the header links to every practice and reference page.",
         "Press Ctrl+K (Cmd+K on a Mac) for quick search: type a few letters, then choose a lesson search or a part of PyLabs.",
         "Open Practice and reference (on a smaller screen the button says Practice) for practice (flashcards, review, projects, interview questions), things to look up (reference, cheat sheets), and classes and rankings (classes, the teachers page, the leaderboard), then this guide and certificate checks.",
         "When signed in, press Dashboard in the header (on a wide screen) or open your profile menu for Dashboard, XP and level, Certificates, Account, Files, Your notes and Achievements.",

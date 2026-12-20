@@ -59,6 +59,11 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
           <Column title="Practice and reference" items={PRACTICE_AND_REFERENCE} />
           <Column title="Community and schools" items={COMMUNITY}>
             <li>
+              <Link href="/certificates" className={FOOT_LINK} data-testid="link-footer-certificates">
+                Certificates
+              </Link>
+            </li>
+            <li>
               <Link href="/certificate/verify" className={FOOT_LINK} data-testid="link-footer-verify">
                 Verify a certificate
               </Link>
