@@ -381,13 +381,17 @@ export function EmptyState({
   title,
   body,
   action,
+  icon: Icon,
 }: {
   title: string;
   body: string;
   action?: ReactNode;
+  /** A small picture of what will appear here (redesign plan part 3, 2026-12-20). */
+  icon?: LucideIcon;
 }) {
   return (
     <div className="space-y-3 py-block">
+      {Icon ? <Icon aria-hidden="true" className="size-6 text-primary-text" /> : null}
       <p className="text-subtitle">{title}</p>
       <p className="max-w-lg text-base text-muted-foreground">{body}</p>
       {action ? <div className="flex flex-wrap gap-2 pt-1">{action}</div> : null}

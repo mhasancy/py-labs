@@ -5,6 +5,7 @@ import Link from "@/components/link";
 import {
   Download,
   Play,
+  Share2,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui";
 import { NavTooltip } from "@/components/nav-tooltip";
@@ -32,6 +33,7 @@ export function SharedFileList({ files }: SharedFileListProps) {
   if (!files.length) {
     return (
       <EmptyState
+        icon={Share2}
         title="Nothing shared with you"
         body="When another learner shares a file with your ID, it will appear here."
       />

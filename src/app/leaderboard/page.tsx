@@ -1,6 +1,7 @@
 import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import Link from "@/components/link";
+import { Trophy } from "lucide-react";
 import { Badge, EmptyState } from "@/components/ui";
 import { FactList, PageHero, Pointer } from "@/components/run-it";
 import { PlaceCard, Podium, courseTone } from "@/components/leaderboard/podium";
@@ -290,6 +291,7 @@ export default async function LeaderboardPage({
       {!board.rows.length ? (
         leaders ? null : (
         <EmptyState
+          icon={Trophy}
           title="No learners on this board yet"
           body={
             view.kind === "final"
