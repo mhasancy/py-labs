@@ -97,6 +97,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
       what: "Shows how a lesson works, the whole course path, what earns XP and what an ID gets you. You can try small Python demos right on the page.",
       steps: [
         "Open the PyLabs Home page.",
+        "Under the first screen, Everything here is free has a tile for each part of PyLabs, such as the Playground, Projects and Flashcards. Press a tile to open that part.",
         "Try the demos: run a line, fix a bug, put lines in order.",
         "Press Start lesson 1 to begin, Try Python now to open the playground, or press a course.",
         "Teachers: press I teach a class to see how classes work.",

@@ -11,60 +11,73 @@
  * page gets the full ledger, and both read from the same source so the pitch
  * never drifts between them.
  */
-import { Check } from "lucide-react";
+import { Award, BookOpenCheck, Check, Globe, HardDrive, Layers, Lightbulb, ListChecks, NotebookPen, RotateCcw, Share2, Users, Zap, type LucideIcon } from "lucide-react";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { FINAL_PASS_RATIO } from "@/lib/assessment-contract";
 
-type Item = { title: string; body: string };
+/** `icon` marks a benefit on the Home ledger, so twelve items read by shape as well as words (owner 2026-12-20). */
+type Item = { title: string; body: string; icon?: LucideIcon };
 
 /** Kept in this order: the reasons people actually stay, strongest first. */
 export const ACCOUNT_BENEFITS: Item[] = [
   {
     title: "It remembers where you stopped",
+    icon: BookOpenCheck,
     body: "Finished lessons are ticked off, and Home points at the next one.",
   },
   {
     title: "Your marks are kept",
+    icon: ListChecks,
     body: "Quiz attempts and practice results stay, with the answers you gave.",
   },
   {
     title: "A drive for your own files",
+    icon: HardDrive,
     body: "Keep your own .py scripts and notes, up to 10 files and 25 MB at a time.",
   },
   {
     title: "Wrong answers come back",
+    icon: RotateCcw,
     body: "Questions you miss return in a review queue, spaced out over days.",
   },
   {
     title: "Flashcards and review",
+    icon: Layers,
     body: "Flip cards for each module. Cards you are still learning join your review queue.",
   },
   {
     title: "AI hints when you are stuck",
+    icon: Lightbulb,
     body: "Signed in, ask for a hint after a Lab check fails. You still write the answer.",
   },
   {
     title: "Streak, XP and a leaderboard place",
+    icon: Zap,
     body: "Verified learning earns XP and a season board place; Lab practice earns none.",
   },
   {
     title: "Notes that stay put",
+    icon: NotebookPen,
     body: "Write notes on any lesson and find them all on your Notes page.",
   },
   {
     title: `${ACHIEVEMENTS.length} badges and a certificate`,
+    icon: Award,
     body: `Badges as you go, and a certificate for each course final you pass at ${Math.round(FINAL_PASS_RATIO * 100)}%.`,
   },
   {
     title: "Classes with your teacher",
+    icon: Users,
     body: "Join your teacher's class with a code, or run your own class for free.",
   },
   {
     title: "Share a program with a link",
+    icon: Share2,
     body: "Send a read-only link to any program. People can run a copy in their own Playground.",
   },
   {
     title: "The same place on every device",
+    icon: Globe,
     body: "Progress is stored against your ID, so your phone and laptop agree.",
   },
 ];
@@ -119,9 +132,12 @@ export function SignupBenefits({
   return (
     <div data-testid="signup-benefits">
       <ul className="grid gap-x-12 sm:grid-cols-2">
-        {ACCOUNT_BENEFITS.map(({ title, body }) => (
+        {ACCOUNT_BENEFITS.map(({ title, body, icon: Icon }) => (
           <li key={title} className="border-t border-border py-5">
-            <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+            <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+              {Icon ? <Icon className="size-5 shrink-0 text-primary-text" aria-hidden="true" /> : null}
+              {title}
+            </h3>
             <p className="mt-1 max-w-md text-base leading-relaxed text-muted-foreground">{body}</p>
           </li>
         ))}
