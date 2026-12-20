@@ -1071,7 +1071,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
       >
         {/* ---------------------------------------------------- editor */}
         <section
-          className="playground-editor-pane flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-lg border border-border bg-popover max-lg:basis-auto lg:rounded-l-lg lg:rounded-tr-none lg:border-r-0"
+          className="playground-editor-pane @container/editor flex min-h-0 min-w-0 flex-col overflow-hidden rounded-t-lg border border-border bg-popover max-lg:basis-auto lg:rounded-l-lg lg:rounded-tr-none lg:border-r-0"
           id="playground-code-pane"
           data-testid="pane-editor"
         >
@@ -1080,8 +1080,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-1.5 border-b border-border px-2 py-1.5 sm:px-3" data-testid="editor-toolbar">
             {/* Filename & Status, min-w-0 lets the truncate span absorb
                 narrow panes so the toolbar never wraps on desktop widths. */}
-            {/* Basis 11rem: when the name, the mark and the buttons do not fit on one row, the row wraps instead of overlapping. */}
-            <div className="flex min-w-0 flex-[1_1_11rem] items-center gap-1.5">
+            {/* Basis 8rem: the name truncates first; only a very narrow pane wraps the row. */}
+            <div className="flex min-w-0 flex-[1_1_8rem] items-center gap-1.5">
               <Button
                 type="button"
                 size="sm"
@@ -1098,7 +1098,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="button-files"
               >
                 <Files aria-hidden="true" className="size-3.5" />
-                <span className="max-xl:sr-only">Files</span>
+                <span className="@max-5xl/editor:sr-only">Files</span>
                 {workspace.entries.length ? (
                   <span className="rounded-sm bg-primary-subtle px-1 text-xs tabular-nums text-primary-text" aria-label={`${workspace.entries.length} files`}>
                     {workspace.entries.length}
@@ -1213,8 +1213,8 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 ) : (
                   <Save className="size-3.5" />
                 )}
-                {/* Words beside the icons where the toolbar has room (owner 2026-12-20). */}
-                <span className="max-xl:hidden">Save</span>
+                {/* Words beside the icons only when the editor pane is 1024px or wider, so the toolbar stays on one line (owner 2026-12-20). */}
+                <span className="@max-5xl/editor:hidden">Save</span>
               </Button>
             ) : (
               <ButtonLink
@@ -1227,7 +1227,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="link-signin-save"
               >
                 <Save className="size-3.5" />
-                <span className="max-xl:hidden">Save</span>
+                <span className="@max-5xl/editor:hidden">Save</span>
               </ButtonLink>
             )}
 
@@ -1248,7 +1248,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-reset"
             >
               <RotateCcw className="size-3.5" />
-              <span className="max-xl:hidden">Reset</span>
+              <span className="@max-5xl/editor:hidden">Reset</span>
             </Button>
             <Button
               size="sm"
@@ -1260,7 +1260,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-clear"
             >
               <Trash2 className="size-3.5" />
-              <span className="max-xl:hidden">Clear</span>
+              <span className="@max-5xl/editor:hidden">Clear</span>
             </Button>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1.5 max-sm:order-2" role="group" aria-label="Program execution">
@@ -1273,7 +1273,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               title="Run once and watch each line, with its variables"
               data-testid="button-step-through"
             >
-              <Footprints aria-hidden="true" className="size-3.5" /> <span className="max-xl:sr-only">Step through</span>
+              <Footprints aria-hidden="true" className="size-3.5" /> <span className="@max-5xl/editor:sr-only">Step through</span>
             </Button>
             <Button
               size="sm"
@@ -1376,25 +1376,27 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
           </div>
 
           {/* Status bar: where the caret is, and the text size, out of the busy toolbar. */}
-          {/* The same height and border as the Output pane's bottom row beside it, so the two line up. */}
-          <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-1.5 text-xs text-muted-foreground" data-testid="editor-status-bar">
+          {/* The same height and border as the Output pane's bottom row beside it, so the two line up;
+              kept short so the code gets the room (owner 2026-12-20). */}
+          <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-border px-4 text-xs text-muted-foreground" data-testid="editor-status-bar">
             <span className="tabular-nums" aria-live="off" data-testid="text-cursor-position">
               Line {cursor.line}, column {cursor.ch}
             </span>
             <div className="flex items-center gap-1.5" role="group" aria-label="Code text size">
+              {/* The minus and plus are outlined buttons so they read as controls, not faint marks (owner 2026-12-20). */}
               <span className="max-sm:sr-only">Text size</span>
               <Button
                 type="button"
                 size="sm"
-                variant="ghost"
-                className="size-7 p-0"
+                variant="outline"
+                className="size-7 p-0 text-foreground"
                 onClick={() => setEditorFontSize((current) => Math.max(MIN_EDITOR_FONT_SIZE, current - 1))}
                 disabled={editorFontSize <= MIN_EDITOR_FONT_SIZE}
                 aria-label="Smaller code text"
                 title="Smaller code text"
                 data-testid="button-font-decrease"
               >
-                <Minus aria-hidden="true" className="size-3.5" />
+                <Minus aria-hidden="true" className="size-4" />
               </Button>
               <button
                 type="button"
@@ -1409,15 +1411,15 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               <Button
                 type="button"
                 size="sm"
-                variant="ghost"
-                className="size-7 p-0"
+                variant="outline"
+                className="size-7 p-0 text-foreground"
                 onClick={() => setEditorFontSize((current) => Math.min(MAX_EDITOR_FONT_SIZE, current + 1))}
                 disabled={editorFontSize >= MAX_EDITOR_FONT_SIZE}
                 aria-label="Bigger code text"
                 title="Bigger code text"
                 data-testid="button-font-increase"
               >
-                <Plus aria-hidden="true" className="size-3.5" />
+                <Plus aria-hidden="true" className="size-4" />
               </Button>
             </div>
           </div>
@@ -1642,7 +1644,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
             </div>
           ) : null}
 
-          <p className={`m-0 h-12 shrink-0 items-center border-t border-border px-4 py-1.5 text-xs text-muted-foreground ${stepSource !== null ? "hidden" : "flex"}`} data-testid="terminal-help">
+          <p className={`m-0 h-9 shrink-0 items-center border-t border-border px-4 text-xs text-muted-foreground ${stepSource !== null ? "hidden" : "flex"}`} data-testid="terminal-help">
             {prompt ? "Type a value and press Enter to continue. Stop cancels this run."
               : "Output appears here. Code edits apply to your next run."}
           </p>
