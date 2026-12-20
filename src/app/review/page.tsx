@@ -1,6 +1,7 @@
 import { GuideLink } from "@/components/guide-link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { CircleCheck } from "lucide-react";
 import { ReviewSession } from "@/components/review-session";
 import { ButtonLink, EmptyState } from "@/components/ui";
 import { PageHero, Pointer, SectionHead, StatStrip } from "@/components/run-it";
@@ -52,6 +53,7 @@ export default async function ReviewPage() {
           </section>
         ) : (
           <EmptyState
+            icon={CircleCheck}
             title="Nothing is due right now"
             body={nextCardCopy}
             action={
