@@ -18,3 +18,17 @@ export const LAB_KIND_META = {
   refactor: { icon: RefreshCw, tone: "primary" },
   challenge: { icon: Flame, tone: "highlight" },
 } satisfies Record<LabTaskKind, { icon: LucideIcon; tone: KindTone }>;
+
+/**
+ * The text colour of each tone, for an icon drawn on its own (the Lab filter
+ * tabs). Written out so Tailwind sees each class name.
+ */
+export const KIND_TONE_TEXT: Record<KindTone, string> = {
+  neutral: "text-muted-foreground",
+  primary: "text-primary-text",
+  good: "text-success-text",
+  warn: "text-warning-text",
+  bad: "text-danger-text",
+  info: "text-info-text",
+  highlight: "text-highlight-text",
+};
