@@ -518,7 +518,9 @@ describe("page smoke renders", { timeout: 60_000 }, () => {
       const { default: PlaygroundPage } = await import("@/app/playground/page");
       asGuest();
       const tree = inspect(await PlaygroundPage({ searchParams: Promise.resolve({ fileId: "1" }) }));
-      expect(tree.text).toContain("A blank file and a Run button");
+      expect(tree.text).toContain("input() asks in the output pane");
+      // The examples come before the editor (owner 2026-12-20).
+      expect(tree.text.indexOf("Start from an example")).toBeGreaterThan(-1);
       expect(tree.text).toContain("playground-keys");
       expect(find(tree, "user", "initialFile")).toMatchObject({ user: null, initialFile: undefined });
     });
