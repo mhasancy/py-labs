@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { Search } from "lucide-react";
+import { Search, SearchX } from "lucide-react";
 import { inlineCode } from "@/components/lesson/text";
 import { Button, EmptyState, inputClass } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -81,7 +81,7 @@ export default async function SearchPage({
       </section>
 
       {!query ? (
-        <EmptyState title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, Labs, quizzes, reference entries and cheat sheets are searched together." />
+        <EmptyState icon={Search} title="Start with a topic" body="Enter a lesson title, a method name or a Python concept. Lessons, Labs, quizzes, reference entries and cheat sheets are searched together." />
       ) : null}
 
       {features.length > 0 ? (
@@ -110,6 +110,7 @@ export default async function SearchPage({
 
       {query && results.length === 0 && features.length === 0 ? (
         <EmptyState
+          icon={SearchX}
           title="No matches found"
           body={`Nothing matched “${query}”. Try a method name such as append or a topic such as dictionaries.`}
           action={<Link href="/guide" className="text-link">Looking for a part of PyLabs? Open the guide.</Link>}

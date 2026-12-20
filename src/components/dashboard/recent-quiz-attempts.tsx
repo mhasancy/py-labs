@@ -4,7 +4,7 @@ import { recentQuizAttempts } from "@/db/queries/analytics";
 import { finalAttemptHref, finalAttemptLabel } from "@/lib/course-catalog";
 import { formatDateTime } from "@/lib/date";
 import { pathForLessonQuiz, pathForModuleExam } from "@/lib/routes";
-import { BookOpen, BookOpenCheck, Layers3, RotateCcw, Trophy } from "lucide-react";
+import { BookOpen, BookOpenCheck, Layers3, ListChecks, RotateCcw, Trophy } from "lucide-react";
 
 const percent = (part: number, total: number) =>
   total ? Math.round((part / total) * 100) : 0;
@@ -111,6 +111,7 @@ export async function RecentQuizAttempts({ userId }: { userId: number }) {
           </div>
       ) : (
         <EmptyState
+          icon={ListChecks}
           title="No quiz attempts yet"
           body="Finish a lesson quiz and your recent results will appear here."
           action={

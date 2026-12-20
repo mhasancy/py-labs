@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-20: Feature visibility, part 3: Dashboard in the header and pictured empty pages
+
+- **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/part3-dashboard-empty-states` (stacked on `feat/feature-diagrams`), draft pull request.
+- **Goal:** The owner asked for the next part of the feature visibility plan: Dashboard in plain sight for signed-in learners, and empty pages that show what fills them.
+- **Tasks:** [x] Dashboard link in the header from `lg` (icon, with the word from `2xl`), [x] optional `icon` on `EmptyState`, [x] icons on the first-time empty states (notes, files, shared files, quiz attempts, search, review, leaderboard), [ ] lesson visualisers for the newer courses (separate, larger piece), [ ] look at the header on staging.
+- **Files changed:** `src/components/shell/site-header.tsx`, `src/components/ui.tsx`, `src/components/{notes-list,file-list,shared-file-list}.tsx`, `src/components/dashboard/recent-quiz-attempts.tsx`, `src/app/{search,review,leaderboard}/page.tsx`, `src/lib/guide/entries.ts`; tests `tests/e2e/accounts.spec.ts`, new `tests/empty-state.test.tsx`.
+- **Rationale:** NN/g: links hidden in a menu are found about half as often. Carbon and Atlassian empty-state guidance: say what will appear and give one action; the actions already existed, so only the picture was missing. The profile menu keeps its Dashboard item, so keyboard tests and test ids are unchanged. Admin empty states are left as they are.
+- **Risks:** Not seen in a browser from this session. The header at 1024 to 1535px gains one icon button; it needs a look on staging with Continue, the review count and XP all showing.
+- **Rollback:** Revert the branch commits; no data, migration or setting changes.
+- **Evidence:** CI on the pull request.
+
 ## 2026-12-20: Feature visibility, part 2: Home feature map, drawings and project previews
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branches `feat/home-feature-map` (stacked on `feat/visible-features-quick-wins`) and `feat/feature-diagrams` (stacked on it), draft pull requests.
