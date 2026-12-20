@@ -66,8 +66,8 @@ describe("Home page", () => {
     // Each line of the headline has its own mask, so the words are read without the markup.
     const headline = page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, "");
     expect(headline).toBe("Python, one line at a time");
-    expect(page).toContain("Start module 1");
-    expect(page).toContain("Open playground");
+    expect(page).toContain("Start lesson 1");
+    expect(page).toContain("Try Python now");
     expect(page).toContain('id="why-sign-up"');
     expect(page).toContain("What an ID gets you");
     expect(page).toContain('data-testid="button-signup-benefits"');
