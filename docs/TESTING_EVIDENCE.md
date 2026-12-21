@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 UI consistency part 6: final pass and closing capture
+
+Branch `agent/blissful-knuth-ciks9o-6-close`, stacked on part 5; same machine and build setup. The `main` numbers are from part 5's side-by-side run of 5fe48bd.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 260 files, 2230 tests passed. A new rule test holds the sign-in form's column; it failed with the two grid lines removed and passed once restored |
+| `/signup` and `/signin`, 20 loads each at 1366x610 with the CPU slowed 4 times | No load moved the form (before: 0.406 on about one load in three, on `main` as well). Seven loads showed a shift of 0.003 to 0.015 (budget 0.05): the centred form settling as its last fields arrive |
+| `/review` boxes at 320, 390, 768 and 1366 | Every row's bar track has the same width and every count the same column, so each line is longer than the one before at every width. Before: at 320 "0 cards" ended 25px past its row and boxes 3 to 7 drew one length; at 1366 the Mastered line (306px) was shorter than the 16-day line (331px) |
+| Header XP chip, touch screen | 44px tall (36px before); 36px with a mouse, as before |
+| Lesson References, 1366 and 390 (screenshots) | The Python docs row has a plain title like the reference rows beside it, and its arrow stands where their chevrons stand, centred |
+| `pnpm audit:ui`, every page (50) | 14 pages with findings (31 on `main`, 29 on part 5). No small target, nothing past an edge, no layout shift and no axe finding left. What remains is on `main` too: the Playground's script (427 KB, budget 420), Home's (389 KB), scroll frame rate on Home, lessons, Labs and the reference pages. Blocking time over 800 ms on four pages in that run was within budget on two re-runs of each (302 to 668 ms) |
+| Closing capture, the review's script: 74 routes at 1366x610 and 390x844, both themes, 296 page loads, against the same capture of `main` 5fe48bd | No load error and no page wider than its screen, before or after. Text links in page content: 6 looks on 20 mixed pages before; after, every one is green and underlined (343 of 379) except links on a coloured field, which take its ink by design; the script's other two "looks" are button-styled links and the docs rows it reads as text, the rows now plain. Text under 14px, not code: 208 on 32 pages before, 0 after. Code under 14px: 1092 runs before, 8 after (Home's own scale). Sentences under 16px: 296 before, 188 after, of which 141 are the footer's one line (owner's shell) and the rest metadata and field hints, which the system sets at 14px. Edges 2 to 6px off a shared edge, in the top 60 groups: 159 before, 90 after |
+| Not run | A real phone; a screen reader; browser e2e, accessibility and Lighthouse suites (CI) |
+
 ## 2026-12-21 UI consistency part 5: one hover and focus language
 
 Branch `agent/blissful-knuth-ciks9o-5-motion`, stacked on part 4; same machine and build setup (`pnpm audit:ui:serve`, a throwaway database). Baseline: `main` 5fe48bd, built and served beside it on another port.

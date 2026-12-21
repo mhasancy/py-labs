@@ -58,7 +58,18 @@ Findings and research: [UI_CONSISTENCY_REVIEW_2026-12-21.md](../../UI_CONSISTENC
 - [x] Checked with reduced motion and with Pause motion
 - [x] Screenshots, tests, build, records
 
+## PR 6: Final pass (branch `agent/blissful-knuth-ciks9o-6-close`)
+
+Found by `pnpm audit:ui` on every page with `main` built beside it; each one is on `main` too.
+
+- [x] Sign-in, sign-up, recovery and certificate check: the form holds its column from the first paint, so it no longer jumps across when the brand side arrives (a 0.406 layout shift on about one load in three)
+- [x] Review: the box ladder is drawn on one track that takes the free width, so each line is longer than the one before at every width (on a phone boxes 3 to 7 had one length, on a laptop the last line was shorter than the sixth), "Mastered" sits under its interval, and the counts stand in one right-aligned column; nothing runs past a 320px screen
+- [x] Header (owner's shell, named in the pull request): the XP chip grows to 44px on a touch screen with `tap`, like the buttons beside it; 36px with a mouse as before
+- [x] A rule test holds the sign-in form's column
+- [x] Found by the closing capture: the lesson's Python docs rows underlined their titles beside reference rows that do not; a row's title is plain, and the docs row ends in its arrow
+- [x] Screenshots, tests, build, records
+
 ## Close
 
-- [ ] Final pass of the capture script on the last branch; compare with the before numbers in the review
-- [ ] Summary for the owner: what changed, pull requests in merge order, what to check on staging
+- [x] Final pass of the capture script on the last branch; compare with the before numbers in the review (review section 6)
+- [x] Summary for the owner: what changed, pull requests in merge order, what to check on staging (in the session's closing message and the last pull request)

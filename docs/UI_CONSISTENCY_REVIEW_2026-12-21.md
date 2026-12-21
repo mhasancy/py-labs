@@ -96,3 +96,21 @@ Stacked draft pull requests, each with before and after screenshots at 1366 and 
 3. Alignment: tabs on the content edge, the quick-links row on coloured pages, one rule under a head, phone lesson head.
 4. Finding features: the phone Playground, dashboard shortcuts, search results, Drive file types.
 5. Motion: one hover and focus language for links and rows, checked with reduced motion.
+6. Final pass: what the closing audit of every page found that predates this work (the sign-in form's jump, the review ladder at narrow widths, the header XP chip's touch size).
+
+## 6. Result
+
+The same capture as section 2, run on the last branch (part 6) and compared with the numbers above. Details and the side-by-side `pnpm audit:ui` runs are in `docs/TESTING_EVIDENCE.md` (UI consistency parts 5 and 6).
+
+| Measure | `main` 5fe48bd | After part 6 |
+|---|---|---|
+| Page loads with an error, pages wider than their screen | 0, 0 | 0, 0 |
+| Looks of a text link in page content | 6, mixed on 20 pages | One: green and underlined (343 of 379), plus a coloured field's ink on that field |
+| Text under 14px, not code | 208 on 32 pages | 0 |
+| Code under 14px | 1092 runs | 8, Home's own scale |
+| Sentences under 16px | 296 | 188: the footer's line on every page, and 14px metadata and field hints |
+| Edges 2 to 6px off a shared edge (top 60 groups) | 159 | 90 |
+| `pnpm audit:ui`, pages with findings (of 50) | 31 | 14, all speed budgets that `main` misses too |
+
+Left as they are: Home's scale and scenes, the header and footer layout, Drive's file-type list, the Playground's desktop toolbar (all the owner's), the admin bar's back link (toolbar chrome), and the speed budgets that predate this work (the Playground's 427 KB script, scroll frame rate on reading pages at a quarter of this machine's speed). Not checked: a real phone, a screen reader, hosted speed.
+

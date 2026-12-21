@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: UI consistency, part 6: final pass
+
+- **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-6-close` stacked on part 5, draft pull request against `main`.
+- **Goal:** Close the UI consistency work: audit every page with `main` built beside it, fix what is visibly wrong, and compare the whole site with the numbers measured before part 1.
+- **Tasks:** [x] the gate pages' form holds its own column from the first paint (`trace.css`), [x] the review ladder on one shared track with a fixed count column, "Mastered" under its interval, [x] the header XP chip grows to 44px on touch (`tap`), [x] a rule test for the gate column, [x] the closing capture of every page against the before numbers (review and plan updated), [x] found by that capture: the lesson's Python docs rows had underlined titles beside reference rows that do not; their titles are plain now and the arrow ends the row, [ ] a real phone and a screen reader.
+- **Files changed:** `src/app/trace.css`, `src/app/review/page.tsx`, `src/components/nav-xp-badge.tsx`, `src/components/lesson-outro.tsx`, `tests/ui-rules.test.ts`, `docs/DESIGN_SYSTEM.md` (Links), the review and its plan.
+- **Rationale:** All three are on `main` too, so they were never caused by parts 1 to 5, but each is a visible fault the owner asked to be rid of. The gate jump came from the form being placed by the grid only after the brand side was parsed; giving it its column up front fixes every gate page with one rule. The review bars were a share of the whole row, so they clamped when the row ran out of room; a shared track keeps the ladder exact. The chip uses the system's own touch rule (`tap`) instead of a new size; it is in the owner's header, so the pull request names it.
+- **Risks:** The review ladder's proportions changed (each line is now a share of the track, the last one full); the owner may prefer the old lengths on wide screens. The chip is 44px tall on touch screens only.
+- **Rollback:** Revert the branch commit; no data, migration or setting changes.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 UI consistency part 6](TESTING_EVIDENCE.md); CI on the pull request.
+
 ## 2026-12-21: UI consistency, part 5: one hover and focus language
 
 - **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-5-motion` stacked on part 4, draft pull request against `main`.

@@ -298,8 +298,13 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     min-height: calc(100dvh - var(--nav-h));
   }
-  /* A 1366x768 laptop leaves about 550px under the header: both halves fit it. */
+  /* A 1366x768 laptop leaves about 550px under the header: both halves fit it.
+     The form holds its own column from the first paint: the brand side follows
+     it in the HTML, and a page painted before the side arrives must not then
+     move the whole form across (a 0.4 layout shift on a slow phone or laptop). */
   .gate-form {
+    grid-row: 1;
+    grid-column: 2;
     padding-block: var(--spacing-block);
   }
   .gate-side {
