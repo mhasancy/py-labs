@@ -960,7 +960,7 @@ export function ExerciseCard({
         </div>
       )}
 
-      <p className="mt-3 mb-2 text-sm text-muted-foreground">
+      <p className="mt-3 mb-2 text-base text-muted-foreground">
         Tip: Make sure variable names and printed values match the prompt instructions.
       </p>
 

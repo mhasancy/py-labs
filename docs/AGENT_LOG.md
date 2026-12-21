@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: UI consistency, part 2: nothing too small to read
+
+- **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-2-text` stacked on part 1, draft pull request.
+- **Goal:** The owner found some text too small to read comfortably. The audit found `text-xs` at 13px from 640px up, code at 13px in code windows and activities while editors used 14px, and whole sentences set at 14px where the design system asks for 16px.
+- **Tasks:** [x] `text-xs` and `text-code` 14px on every screen (and in the navigation lock), [x] the type ladder test treats code as its own face and a new test holds a 14px floor, [x] sentences moved to `text-base`: lesson "more" cards, the lesson's guest note, Labs hub practice rows, Guide notes and certificate checks, the Leaderboard note, the recovery choices beside Forgot password, the Lab's tip and sign-in line, search descriptions (clamped to three lines), [x] DESIGN_SYSTEM.md Type, [x] What's new line extended, [ ] look at it on staging.
+- **Files changed:** `src/app/system.css`, `src/app/globals.css`, `src/components/lesson/activities/index.tsx`, `src/components/lesson-client.tsx`, `src/components/lab/lab-hub.tsx`, `src/components/lab/trace-task.tsx`, `src/components/guide-client.tsx`, `src/app/leaderboard/page.tsx`, `src/components/auth-aside.tsx`, `src/components/code.tsx`, `src/app/search/page.tsx`, `src/lib/guide/whats-new.ts`, `tests/ui-rules.test.ts`, `docs/DESIGN_SYSTEM.md`.
+- **Rationale:** USWDS and docs sites set reading text at 16px and keep small print rare; MDN, Stripe and GitHub Docs set code at 14 to 15px. One code size means a lesson no longer shows code at two sizes. Field hints and metadata stay at 14px, as small print.
+- **Risks:** Code is about 8% wider, so a few more long lines scroll sideways on a phone (they already did at 13px); Home's 11 and 12px typewriter sizes are untouched.
+- **Rollback:** Revert the branch commit; no data, migration or setting changes.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 UI consistency part 2](TESTING_EVIDENCE.md); CI on the pull request.
+
 ## 2026-12-21: UI consistency, part 1: one look for every link
 
 - **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o` from `main` 5fe48bd, draft pull request (first of a stack).

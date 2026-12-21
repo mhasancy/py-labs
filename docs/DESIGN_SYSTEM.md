@@ -185,10 +185,11 @@ A Python program is read one line at a time, and the fastest way to learn it is 
 | `text-figure` | 24 | 24 | A number read as a figure |
 | `text-lede` | 20 | 17 | The sentence under a display or a headline |
 | `text-base` | 16 | 16 | Text that is read (line 1.625, as Home's) and controls |
-| `text-sm`, `text-xs`, `text-code` | 14, 13, 13 | 14, 14, 13 | Metadata, status words, code |
+| `text-sm`, `text-xs`, `text-code` | 14, 14, 14 | 14, 14, 14 | Metadata, status words, code. The floor: nothing that is read is smaller |
 
 - **Weight:** a title brings its own. Outside titles there are two steps of emphasis: `font-medium` for labels and controls, `font-semibold` for what is stressed. Never `font-bold`.
 - **Line height and tracking** belong to the role.
+- **14px is the floor** (owner, 2026-12-21). `text-xs` and code are 14px on every screen. Descriptions, help and notes that a reader reads are `text-base`; 14px is for metadata and a short hint under a field. Home's own 11 and 12px sizes serve its search typewriter alone. `tests/ui-rules.test.ts` holds the floor.
 - **Off the scale is a fault.** `text-lg`, `text-2xl`, `leading-relaxed` and `tracking-tight` outside Home and the shell fail `tests/ui-rules.test.ts`.
 - **Choosing:** ask what the text is, not how large it should look. If two things on a page have the same job they have the same role; if one must stand out, it has another job.
 

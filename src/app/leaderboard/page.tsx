@@ -269,7 +269,7 @@ export default async function LeaderboardPage({
 
       {leaders ? (
         <div className="stack-near" data-testid="leaderboard-leaders">
-          <p className="pb-3 text-sm text-muted-foreground" data-testid="leaderboard-refresh-note">
+          <p className="pb-3 text-base text-muted-foreground" data-testid="leaderboard-refresh-note">
             {view.kind === "final" ? "The champion of each course this season." : "The champion of each course right now."} Pick a course to
             see its runner-up, third and full board.
           </p>

@@ -182,7 +182,7 @@ export function TraceTask({ task, passed, initialStatus, signedIn, badge, onPass
               {hints.length === 0 ? "Show a hint" : hints.length >= task.hintCount ? "No hints left" : `Next hint (${hints.length}/${task.hintCount})`}
             </Button>
             ) : (
-              <p className="m-0 self-center text-sm text-muted-foreground" data-testid="trace-guest-help">
+              <p className="m-0 self-center text-base text-muted-foreground" data-testid="trace-guest-help">
                 <Link href={`/signin?next=${back}`} className="text-link">Sign in</Link> for hints and the answer.
               </p>
             )}
