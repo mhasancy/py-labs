@@ -181,7 +181,7 @@ export function AuthForm({
         <h1 className="text-page">{isSignup ? "Create your ID" : "Welcome back"}</h1>
         <p className="text-base text-muted-foreground">
           {isSignup ? "Already have an ID? " : "New here? "}
-          <Link href={isSignup ? "/signin" : "/signup"} className="text-link font-semibold text-foreground">
+          <Link href={isSignup ? "/signin" : "/signup"} className="text-link">
             {isSignup ? "Sign in" : "Create a free ID"}
           </Link>
         </p>
@@ -278,7 +278,7 @@ export function AuthForm({
           {/* After the field, so Tab goes from the username to the password; beside its label from sm. */}
           {isSignup ? null : (
             <div className="pointer-events-none mt-1.5 flex text-sm sm:absolute sm:-top-3 sm:right-0 sm:mt-0 sm:h-11 sm:items-center">
-              <Link href="/forgot" className="text-link pointer-events-auto inline-flex min-h-6 items-center font-medium text-muted-foreground" data-testid="link-forgot">
+              <Link href="/forgot" className="text-link pointer-events-auto inline-flex min-h-6 items-center" data-testid="link-forgot">
                 Forgot your password?
               </Link>
             </div>
@@ -342,7 +342,7 @@ export function AuthForm({
             </p>
             <button
               type="button"
-              className="font-semibold text-primary-text underline underline-offset-2"
+              className="text-link font-semibold"
               onClick={() => {
                 setCheckError(null);
                 if (widgetId.current) window.turnstile?.reset(widgetId.current);

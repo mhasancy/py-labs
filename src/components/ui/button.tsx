@@ -24,7 +24,7 @@ const buttonVariants = cva(
         "danger-outline":
           "border border-danger-border bg-transparent text-danger-text hover:border-danger hover:bg-danger-subtle",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
-        link: "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary",
+        link: "text-link",
         // The two below sit on the brand field only.
         inverse: "bg-background text-foreground hover:bg-card",
         "inverse-outline":

@@ -85,11 +85,11 @@ export default async function ReviewPage() {
           />
           <p className="mt-4 max-w-2xl text-base text-muted-foreground">
             The schedule follows evidence that spreading practice supports lasting retention. Read{" "}
-            <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/">
+            <a className="text-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6760123/">
               Latimier et al.
             </a>{" "}
             on spacing schedules and{" "}
-            <a className="font-semibold text-foreground underline underline-offset-4" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3983480/">
+            <a className="text-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3983480/">
               Pastötter &amp; Bäuml
             </a>{" "}
             on retrieval practice.

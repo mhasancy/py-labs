@@ -44,7 +44,7 @@ export function GlossaryPopover({ term, anchor, onClose }: GlossaryPopoverProps)
         <p className="text-sm text-muted-foreground">{term.summary}</p>
         <Link
           href={term.href}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-primary-text underline underline-offset-2"
+          className="text-link inline-flex items-center gap-1 text-sm font-semibold"
         >
           Open in the reference
           <ArrowRight aria-hidden="true" className="size-3.5" />

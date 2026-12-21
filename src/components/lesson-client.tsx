@@ -135,7 +135,7 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
           {!signedIn ? (
             <>
               {" "}
-              <Link href={`/signin?next=${encodeURIComponent(lessonPath)}`} className="font-medium underline">
+              <Link href={`/signin?next=${encodeURIComponent(lessonPath)}`} className="text-link">
                 Sign in
               </Link>
             </>

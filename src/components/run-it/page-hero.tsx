@@ -36,7 +36,7 @@ export function PageHero({
   actions?: ReactNode;
   /** Figures, a checklist or a search field beside the heading from `lg`. */
   panel?: ReactNode;
-  /** Extra content at the end of the heading's column. */
+  /** Extra content at the end of the heading's column, such as a GuideLink; it stands a line under what is above it. */
   children?: ReactNode;
   className?: string;
   testId?: string;
@@ -59,7 +59,7 @@ export function PageHero({
             {lede ? <div className={cn("head-lede text-muted-foreground", ledeSize === "lede" ? "text-lede" : "text-base")}>{lede}</div> : null}
             {facts ? <div className="head-facts text-sm text-muted-foreground">{facts}</div> : null}
             {actions ? <div className="head-actions">{actions}</div> : null}
-            {children}
+            {children ? <div className="head-more">{children}</div> : null}
           </div>
         </div>
         {panel ? <div className="head-panel">{panel}</div> : null}

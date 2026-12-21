@@ -439,7 +439,7 @@ export function FlashcardDeck({ decks, signedIn, heading, children, initialDeckI
         ) : null}
         {!signedIn ? (
           <p>
-            <Link href="/signin?next=/flashcards" className="font-semibold text-foreground underline underline-offset-4">
+            <Link href="/signin?next=/flashcards" className="text-link">
               Sign in
             </Link>{" "}
             to save quiz results and course progress.

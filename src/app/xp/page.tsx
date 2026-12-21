@@ -135,7 +135,7 @@ export default async function XpPage() {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
               <p>Streaks and Lab tasks count toward badges, never XP.</p>
-              <ButtonLink href="/leaderboard" variant="ghost" size="sm">
+              <ButtonLink href="/leaderboard" variant="outline" size="sm">
                 <Trophy aria-hidden="true" /> Season leaderboard
               </ButtonLink>
             </div>

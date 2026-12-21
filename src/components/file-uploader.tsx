@@ -328,7 +328,7 @@ export function FileUploader({
                       : "mt-2 block text-base font-semibold"
                   }
                 >
-                  <span className={isGlobalLimitReached ? "" : "text-primary-text underline decoration-primary-border underline-offset-4 hover:decoration-primary"}>
+                  <span className={isGlobalLimitReached ? "" : "text-link"}>
                     {isGlobalLimitReached ? "Uploads currently paused" : "Choose files"}
                   </span>
                   {!isGlobalLimitReached ? <span className="text-muted-foreground font-normal"> or drop them here</span> : null}

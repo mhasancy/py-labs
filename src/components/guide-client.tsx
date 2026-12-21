@@ -109,7 +109,7 @@ function FeatureEntry({ entry }: { entry: GuideEntry }) {
             <Link
               key={link.href}
               href={link.href}
-              className="text-primary-text underline underline-offset-4 hover:no-underline"
+              className="text-link"
             >
               {link.label}
             </Link>
@@ -189,7 +189,7 @@ export function GuideClient({
                 <p className="text-base text-muted-foreground">
                   Your ID keeps your progress, quiz marks and files. Set your display name
                   and optional institute, set up ways back in, or delete your account in your{" "}
-                  <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline">
+                  <Link href="/account" className="text-link">
                     Account Settings
                   </Link>
                   .
@@ -275,7 +275,7 @@ export function GuideClient({
           <div className="space-y-block text-base text-muted-foreground">
             <p>
               The{" "}
-              <Link href="/playground" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+              <Link href="/playground" className="text-link">
                 Python playground
               </Link>{" "}
               lets you write, run and save Python scripts in your browser.
@@ -347,7 +347,7 @@ export function GuideClient({
               every course ends with a final exam. All of them are marked on the server, so only
               these results earn XP. Lesson quizzes show explanations as you go; exams wait until
               you finish. Questions you miss come back later in{" "}
-              <Link href="/review" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+              <Link href="/review" className="text-link">
                 Spaced Review
               </Link>
               .
@@ -574,7 +574,7 @@ export function GuideClient({
 
                 <p className="text-base text-muted-foreground">
                   Every lesson has a{" "}
-                  <Link href="/labs" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                  <Link href="/labs" className="text-link">
                     Lab
                   </Link>{" "}
                   of tasks, easy to hard, and modules add coding exercises and projects. Coding
@@ -637,7 +637,7 @@ export function GuideClient({
 
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>
-                      <Link href="/flashcards" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+                      <Link href="/flashcards" className="text-link">
                         Flashcards
                       </Link>{" "}
                       are built from quiz questions: pick a module or mix a whole course, and flip each card when you are ready.
@@ -667,7 +667,7 @@ export function GuideClient({
           <div className="space-y-block text-base text-muted-foreground">
             <p>
               XP rewards verified learning only: server-graded quizzes and exams, plus a small step for each completed lesson. There are no penalties. See the full table on the{" "}
-              <Link href="/xp" className="text-primary-text underline underline-offset-4 hover:no-underline font-semibold">
+              <Link href="/xp" className="text-link">
                 XP System &amp; Tracker page
               </Link>
               .
@@ -806,7 +806,7 @@ export function GuideClient({
           <div className="space-y-block text-base text-muted-foreground">
             <p>
               PyLabs does not require an email at signup. To protect your access, {PHONE_RECOVERY_ENABLED ? "three" : "two"} automated recovery methods are provided in your{" "}
-              <Link href="/account" className="text-primary-text underline underline-offset-4 hover:no-underline font-medium">
+              <Link href="/account" className="text-link">
                 Account Settings
               </Link>
               :

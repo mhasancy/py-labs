@@ -161,12 +161,12 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
               </ButtonLink>
             )}
             {sheet ? (
-              <ButtonLink href={cheatSheetHref(course.id, courseModule.id)} variant="ghost">
+              <ButtonLink href={cheatSheetHref(course.id, courseModule.id)} variant="outline">
                 <FileText aria-hidden="true" /> Cheat sheet
               </ButtonLink>
             ) : null}
             {hasDeck ? (
-              <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="ghost" data-testid="button-module-flashcards">
+              <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="outline" data-testid="button-module-flashcards">
                 <Layers aria-hidden="true" /> Flashcards
               </ButtonLink>
             ) : null}

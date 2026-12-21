@@ -133,7 +133,7 @@ export default async function ReferenceEntryPage({
             <ul className="space-y-2 text-base">
               {entry.usedIn.map((lesson) => (
                 <li key={lesson.lessonId}>
-                  <Link href={pathForLesson(lesson.lessonId)} className="text-link font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-current">
+                  <Link href={pathForLesson(lesson.lessonId)} className="text-link font-semibold">
                     {lesson.title}
                   </Link>
                 </li>
@@ -154,7 +154,7 @@ export default async function ReferenceEntryPage({
                   <li key={relatedId}>
                     <Link
                       href={`/reference/${target.group.category}/${relatedId}`}
-                      className="tap inline-flex min-h-10 items-center font-mono text-base font-semibold underline decoration-border underline-offset-4 hover:decoration-current"
+                      className="tap text-link inline-flex min-h-10 items-center font-mono text-base font-semibold"
                     >
                       {target.entry.name}
                     </Link>

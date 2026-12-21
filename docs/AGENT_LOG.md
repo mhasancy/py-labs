@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: UI consistency, part 1: one look for every link
+
+- **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o` from `main` 5fe48bd, draft pull request (first of a stack).
+- **Goal:** The owner asked for an award-level, consistent UI with no visible problems, starting from what they saw: links in many sizes and strengths, misaligned parts, small text and features that are hard to find. This part makes links one clear style and writes up the whole review and plan.
+- **Tasks:** [x] research and a page-by-page audit (74 routes, 1366 and 390, both themes) in `docs/UI_CONSISTENCY_REVIEW_2026-12-21.md`, [x] plan with tasks in `docs/superpowers/plans/2026-12-21-ui-consistency.md`, [x] `text-link` green with a 60% underline that turns solid and 2px on hover and keyboard focus, [x] `text-link-quiet` for the footer and breadcrumbs, [x] links on a `field` take its ink through `--link-ink`, [x] lesson text links and the kit's `link` button use `text-link`, [x] raw underline utilities and colour overrides on links replaced in 30 files, [x] link-like ghost buttons beside outline buttons made outline (module page, course page, Certificates, XP, review end, dashboard shortcuts), [x] `GuideLink` with the Guide's compass and a line of room under a page head (`head-more`), [x] rule tests in `tests/ui-rules.test.ts` (links), [x] DESIGN_SYSTEM.md Links, [x] What's new line, [ ] look at it on staging.
+- **Files changed:** `src/app/flow.css`, `src/app/trace.css`, `src/app/globals.css`, `src/components/ui/button.tsx`, `src/components/guide-link.tsx`, `src/components/run-it/page-hero.tsx`, `src/components/crumbs.tsx`, `src/components/shell/site-footer.tsx` (link class only), links in 26 pages and components, `src/lib/guide/whats-new.ts`, `tests/ui-rules.test.ts`, `docs/DESIGN_SYSTEM.md`, the two new docs, `docs/INDEX.md`.
+- **Rationale:** GOV.UK, Atlassian, Red Hat and USWDS all keep one underlined link colour in content and drop the underline only where the place already says "link"; `text-link` drew an underline but set no colour, so links inside grey text were grey. A colour set in the utility through `--link-ink` lets a coloured field hand its ink down without a `dark:` or `field:` class. Rows keep their chevrons and lose a second underline. Home changes: "What a free ID keeps" and "Check a certificate" turn green, and the up-next and teachers links on the field keep the field's ink; the footer looks as before.
+- **Risks:** Module titles on course pages are now green underlined headings; the owner may prefer them in ink. Pages not in the capture list (admin detail pages, class pages) were checked only by the rule tests.
+- **Rollback:** Revert the branch commits; no data, migration or setting changes.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 UI consistency part 1](TESTING_EVIDENCE.md); CI on the pull request.
+
 ## 2026-12-20: Home feature index, phone-sized diagrams and a row of quick links
 
 - **Agent:** Claude Code (Claude Opus 5.5), cloud session, branch `feat/home-feature-index` from `main` 24931e7, draft pull request.

@@ -353,7 +353,7 @@ export function AdminLearnersTable({
                       <div className="flex flex-col whitespace-nowrap">
                         <Link
                           href={`/admin/users/${row.id}`}
-                          className="inline-flex min-h-6 items-center text-link font-semibold whitespace-nowrap text-foreground"
+                          className="inline-flex min-h-6 items-center text-link font-semibold whitespace-nowrap"
                           data-testid={`link-admin-user-${row.id}`}
                         >
                           {row.name ?? "Learner"}

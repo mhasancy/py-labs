@@ -398,18 +398,42 @@ html[data-motion="off"] .caret {
    One rule a reader can learn once (docs/DESIGN_SYSTEM.md, Links):
    text that is a link is underlined, a row that opens something ends in a
    chevron (a way back starts with one), a button has a ground or a border, and
-   the wedge never means "press me": it means "you are here" or "do this next". */
+   the wedge never means "press me": it means "you are here" or "do this next".
+   A link in the content is green and underlined (`text-link`). A link in a list
+   that is already navigation (the footer, a breadcrumb trail, a line of facts)
+   is grey and underlined (`text-link-quiet`). Both take the size and weight of
+   the text around them and thicken their underline on hover and keyboard
+   focus. A class list never adds a colour or an underline of its own; on a
+   coloured ground (`field`) `--link-ink` hands the link the ground's ink. */
 @utility text-link {
+  color: var(--link-ink, var(--primary-text));
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  text-decoration-thickness: max(1px, 0.0625em);
+  text-underline-offset: 0.2em;
   transition:
     text-decoration-color var(--motion-quick) var(--ease-crisp),
+    text-decoration-thickness var(--motion-quick) var(--ease-crisp),
     color var(--motion-quick) var(--ease-crisp);
-  &:hover {
+  &:is(:hover, :focus-visible) {
     text-decoration-color: currentColor;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: max(2px, 0.125em);
+  }
+}
+@utility text-link-quiet {
+  color: var(--link-ink, var(--muted-foreground));
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-decoration-thickness: max(1px, 0.0625em);
+  text-underline-offset: 0.2em;
+  transition:
+    text-decoration-color var(--motion-quick) var(--ease-crisp),
+    text-decoration-thickness var(--motion-quick) var(--ease-crisp),
+    color var(--motion-quick) var(--ease-crisp);
+  &:is(:hover, :focus-visible) {
+    color: var(--link-ink, var(--foreground));
+    text-decoration-color: currentColor;
+    text-decoration-thickness: max(2px, 0.125em);
   }
 }
 .row-link {
@@ -1917,7 +1941,7 @@ html[data-keys] .page-guide:not(:focus-within) {
   [data-slot="select-trigger"] {
     min-height: 2.75rem;
   }
-  .text-link:not(p .text-link, li p .text-link) {
+  :is(.text-link, .text-link-quiet):not(p *, .head-lede *, .prose-lesson *) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;

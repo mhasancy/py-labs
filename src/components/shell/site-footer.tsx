@@ -7,7 +7,7 @@ import { EXPLORE_PRACTICE_NAV, EXPLORE_REFERENCE_NAV, GUIDE_NAV, PRIMARY_NAV, ty
 import { PauseMotionButton } from "./pause-motion";
 
 const FOOT_LINK =
-  "text-link inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors duration-(--motion-quick) ease-crisp hover:text-foreground sm:min-h-9";
+  "text-link-quiet inline-flex min-h-11 items-center text-sm sm:min-h-9";
 
 function Column({ title, items, children }: { title: string; items: readonly NavItem[]; children?: React.ReactNode }) {
   return (
@@ -104,7 +104,7 @@ export function SiteFooter({ motionPaused }: { motionPaused: boolean }) {
             data-testid="link-footer-maker"
           >
             Crafted with care by
-            <span className="text-link font-semibold text-primary-text">Mahadi</span>
+            <span className="text-link font-semibold">Mahadi</span>
           </Link>
         </div>
       </div>

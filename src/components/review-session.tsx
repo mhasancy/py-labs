@@ -79,7 +79,7 @@ export function ReviewSession({ cards }: { cards: DueReviewCard[] }) {
         <div className="flex flex-wrap gap-2 pt-2" data-testid="review-next-steps">
           <ButtonLink href="/flashcards" variant="outline">Practise with flashcards</ButtonLink>
           <ButtonLink href="/labs" variant="outline">Open the Lab</ButtonLink>
-          <ButtonLink href="/dashboard" variant="ghost">Back to your dashboard</ButtonLink>
+          <ButtonLink href="/dashboard" variant="outline">Back to your dashboard</ButtonLink>
         </div>
       </div>
     );

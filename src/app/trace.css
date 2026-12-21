@@ -125,6 +125,12 @@
   padding-block-end: 0;
   margin-block-end: 2.5rem;
 }
+/* No rule means no drawn rule either (flow.css draws one under every head):
+   with no padding it sat on the last line, a second rule over the next one. */
+.page-head.head-bare::before,
+.page-head.head-bare::after {
+  content: none;
+}
 .page-head .head-lede {
   margin-block-start: 0.75rem;
   max-width: 42rem;
@@ -138,6 +144,14 @@
   align-items: center;
   gap: 0.5rem;
   margin-block-start: var(--spacing-block);
+}
+/* What follows the lede or the buttons, such as "How this works": a line under
+   them, never touching them or the rule below. */
+.page-head .head-more {
+  margin-block-start: 0.75rem;
+}
+.page-head .head-actions + .head-more {
+  margin-block-start: 1rem;
 }
 .page-head .head-panel {
   margin-block-start: var(--spacing-block);
@@ -493,6 +507,8 @@ input[type="range"] {
 @utility field {
   background: var(--primary);
   color: var(--primary-foreground);
+  /* A link on the field is the field's ink, underlined (flow.css, Links). */
+  --link-ink: currentColor;
 }
 /* A course field takes the course's tone instead of the brand's. */
 .field[data-course-tone] {

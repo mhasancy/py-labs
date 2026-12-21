@@ -232,18 +232,20 @@ export default async function DashboardPage() {
             <h1 id="dashboard-title" className="text-page">
               {isNew ? `Welcome, ${user.name}` : `Welcome back, ${user.name}`}
             </h1>
-            <GuideLink id="dashboard" label="How the dashboard works" />
-            <div className="mt-2 -ml-3 flex flex-wrap">
-              <ButtonLink href="/notes" variant="ghost" size="sm" data-testid="link-header-notes">
+            <p className="mt-3">
+              <GuideLink id="dashboard" label="How the dashboard works" />
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ButtonLink href="/notes" variant="outline" size="sm" data-testid="link-header-notes">
                 <NotebookPen aria-hidden="true" /> Your notes
               </ButtonLink>
-              <ButtonLink href={CERTIFICATES_PATH} variant="ghost" size="sm" data-testid="link-header-certificate">
+              <ButtonLink href={CERTIFICATES_PATH} variant="outline" size="sm" data-testid="link-header-certificate">
                 <Award aria-hidden="true" /> {certificateReady ? "View certificate" : "Certificate"}
               </ButtonLink>
-              <ButtonLink href="/leaderboard" variant="ghost" size="sm" data-testid="link-header-leaderboard">
+              <ButtonLink href="/leaderboard" variant="outline" size="sm" data-testid="link-header-leaderboard">
                 <Trophy aria-hidden="true" /> Season board
               </ButtonLink>
-              <ButtonLink href="/classes" variant="ghost" size="sm" data-testid="link-header-classes">
+              <ButtonLink href="/classes" variant="outline" size="sm" data-testid="link-header-classes">
                 <Users aria-hidden="true" /> Classes
               </ButtonLink>
             </div>

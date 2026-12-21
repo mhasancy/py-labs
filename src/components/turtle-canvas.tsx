@@ -166,7 +166,7 @@ export function TurtleCanvas({ drawing }: { drawing: TurtleDrawing }) {
       <figcaption className="flex flex-wrap items-center gap-x-3 pt-1 text-xs text-muted-foreground">
         <span>{drawingNow ? "The turtle is drawing…" : "Turtle drawing."}</span>
         {!paused && total > 0 && !drawingNow ? (
-          <button type="button" className="text-link font-semibold text-primary-text" onClick={() => setReplay((count) => count + 1)} data-testid="turtle-replay">
+          <button type="button" className="text-link font-semibold" onClick={() => setReplay((count) => count + 1)} data-testid="turtle-replay">
             Draw it again
           </button>
         ) : null}

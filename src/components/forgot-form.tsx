@@ -94,7 +94,7 @@ export function ForgotForm() {
         </form>
         <p className="border-t border-border-subtle pt-4 text-sm text-muted-foreground">
           Remembered it?{" "}
-          <Link href="/signin" className="inline-flex min-h-8 items-center font-semibold text-foreground underline underline-offset-4">
+          <Link href="/signin" className="text-link inline-flex min-h-8 items-center">
             Sign in
           </Link>
         </p>
@@ -111,7 +111,7 @@ export function ForgotForm() {
         </Notice>
         <a
           href="/forgot"
-          className="inline-flex min-h-8 items-center text-sm font-semibold underline underline-offset-4"
+          className="text-link inline-flex min-h-8 items-center text-sm"
         >
           Try another ID
         </a>
@@ -454,7 +454,7 @@ export function ForgotForm() {
 
       <a
         href="/forgot"
-        className="inline-flex min-h-8 items-center text-sm font-semibold underline underline-offset-4"
+        className="text-link inline-flex min-h-8 items-center text-sm"
       >
         Start over with another ID
       </a>

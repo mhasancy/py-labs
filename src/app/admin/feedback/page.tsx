@@ -105,7 +105,7 @@ export default async function AdminFeedbackPage() {
                     <>
                       <Link
                         href={`/admin/users/${item.userId}`}
-                        className="block text-base font-semibold text-link text-foreground"
+                        className="block text-base font-semibold text-link"
                       >
                         {item.userName}
                       </Link>
@@ -134,7 +134,7 @@ export default async function AdminFeedbackPage() {
                               href={telemetry.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex max-w-full items-center gap-1 text-link text-primary-text"
+                              className="inline-flex max-w-full items-center gap-1 text-link"
                             >
                               <span className="truncate">{telemetry.url}</span>
                               <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />

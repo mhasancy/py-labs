@@ -108,7 +108,7 @@ export default async function CertificatesPage() {
                     <span className="text-muted-foreground">Best final</span>
                     <span className="font-semibold tabular-nums">{final && final.total > 0 ? `${Math.round((final.best / final.total) * 100)}%` : "-"}</span>
                   </p>
-                  <p className="pt-3 font-semibold underline underline-offset-4">{earned ? "View certificate" : "See the checks"}</p>
+                  <p className="text-link pt-3 font-semibold">{earned ? "View certificate" : "See the checks"}</p>
                 </div>
               </Link>
             </li>
@@ -151,7 +151,7 @@ function GuestCertificates({ signIn }: { signIn: string }) {
                   <span className="font-semibold tabular-nums">{passPercent}%</span>
                 </p>
                 <p className="pt-3">
-                  <Link href={courseHref(course.id)} className="font-semibold underline underline-offset-4" data-testid={`link-certificate-course-${course.id}`}>
+                  <Link href={courseHref(course.id)} className="text-link" data-testid={`link-certificate-course-${course.id}`}>
                     Open {course.name}
                   </Link>
                 </p>
@@ -167,7 +167,7 @@ function GuestCertificates({ signIn }: { signIn: string }) {
         <ButtonLink href={`/signup?next=${encodeURIComponent(CERTIFICATES_PATH)}`} size="lg" variant="outline">
           Create a free ID
         </ButtonLink>
-        <ButtonLink href="/certificate/verify" size="lg" variant="ghost" data-testid="link-certificate-verify">
+        <ButtonLink href="/certificate/verify" size="lg" variant="outline" data-testid="link-certificate-verify">
           Check a certificate
         </ButtonLink>
       </div>

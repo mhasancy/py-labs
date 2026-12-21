@@ -219,7 +219,7 @@ export function PlaygroundFiles({
                     <button
                       type="button"
                       onClick={() => onOpen(entry.path)}
-                      className={`tap min-w-0 flex-1 truncate text-left font-mono text-xs hover:underline ${open ? "font-semibold text-primary-text" : "text-foreground"}`}
+                      className={`tap min-w-0 flex-1 truncate rounded-sm text-left font-mono text-xs hover:bg-muted ${open ? "font-semibold text-primary-text" : "text-foreground"}`}
                       title={`Open ${entry.path} in the editor`}
                       aria-current={open ? "true" : undefined}
                       data-testid={`button-workspace-open-${entry.path}`}

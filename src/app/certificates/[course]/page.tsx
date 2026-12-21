@@ -232,7 +232,7 @@ export default async function CertificatePage({ params }: Params) {
             />
           </div>
           <p className="border-t border-highlight-border pt-3 text-sm">
-            <a className="font-semibold underline underline-offset-4" href={certificateVerifyHref(verificationId)}>
+            <a className="text-link" href={certificateVerifyHref(verificationId)}>
               Verify this certificate
             </a>
             . Completion is based on lesson participation and a server-scored, unproctored final exam.
