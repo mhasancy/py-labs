@@ -1,3 +1,5 @@
+import { readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 import { isScannerPath } from "@/lib/scanner-paths";
 
@@ -33,6 +35,22 @@ describe("isScannerPath", () => {
     "/api/files/1", "/api/telemetry", "/_next/static/a.js",
   ])("allows %s", p => {
     expect(isScannerPath(p)).toBe(false);
+  });
+  // A route under src/app/api that the Worker turned away was a 404 in production:
+  // the class roster export (/api/classes/{id}/export) was, until 2026-12-21.
+  it("lets every API route of the app through", () => {
+    const routes: string[] = [];
+    const walk = (dir: string, path: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) walk(full, `${path}/${name.replace(/^\[(.+)\]$/, "sample-$1")}`);
+        else if (/^route\.tsx?$/.test(name)) routes.push(path);
+      }
+    };
+    walk("src/app/api", "/api");
+    expect(routes).toContain("/api/classes/sample-id/export");
+    expect(routes).toContain("/api/gallery");
+    expect(routes.filter((route) => isScannerPath(route))).toEqual([]);
   });
   it("lets the web app manifest and the offline-reading worker through, and nothing else like them (WI-13)", () => {
     expect(isScannerPath("/manifest.webmanifest")).toBe(false);

@@ -139,7 +139,7 @@ Add the shared cost above. "Guest" assumes no session cookie.
 | `/notes` | redirect, 0 | note list: 1 q, 1 R per note |
 | `/files` | redirect, 0 | outgoing shares (34 R, P), own files (13 R, P), files shared with me (1 R, P), bytes used (1 R), upload admission (3 R): 5 q, about 50 R. For the admin, files shared with me reads 693 R (P). |
 | `/account` | redirect, 0 | password presence, providers, security questions, active sessions (4 R, P), streak (3 R), storage summary: 6 q, about 12 R (totals from the header cache) |
-| `/playground` | 0 | Blank editor: 0. With `?file=<id>`: file row 1 q, access check (0 for the owner), Class B read counter 1 q (4 R, 1 W, P), then one R2 GET. Rate limits on the edge. |
+| `/playground` | 0 | Blank editor: 0. With `?file=<id>`: file row 1 q, access check (0 for the owner), Class B read counter 1 q (4 R, 1 W, P), then one R2 GET. Rate limits on the edge. Since 2026-12-21 the page renders no gallery: near the end of the page the browser asks `GET /api/gallery` once (the approved-gallery query, about 1 q), which the Worker answers from its 5-minute copy for signed-out visitors. |
 | `/certificates` | redirect, 0 | `progressSnapshot` + 3 certificate lookups: 8 q, about 38 R |
 | `/certificates/[course]` | redirect, 0 | `progressSnapshot`; when the course and final are complete, `issueCertificate` (read, then INSERT the first time, E: about 3 q, 20 R, 3 W) |
 | `/certificate/verify/[id]` | 1 q, at most 1 R (malformed id: 0) | same |

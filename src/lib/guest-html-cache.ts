@@ -195,6 +195,11 @@ export const SIGNED_IN_SHELL_PREFIXES = [
 
 /** The production and development names of the sign-in cookie (src/lib/session-cookie.ts). */
 const SESSION_COOKIES = new Set(["__Host-MahadiLabs_session", "MahadiLabs_session"]);
+
+/** Whether a request carries a sign-in cookie, under either of its names. */
+export function hasSessionCookie(request: Request): boolean {
+  return parseCookieHeader(request.headers.get("cookie")).some(([name, value]) => SESSION_COOKIES.has(name) && value !== "");
+}
 /** Set by the Worker on a shell response; the browser deletes it when it starts the refresh. */
 export const SHELL_COOKIE = "pylabs_shell";
 /** Cookies that ride along with a session and say nothing about the page. */

@@ -9,7 +9,6 @@ import { loadPlaygroundFile } from "@/app/actions/playground";
 import { cheatSheetSnippet } from "@/lib/cheatsheet-snippet";
 import { PLAYGROUND_TEMPLATES, playgroundTemplate, templateHref } from "@/lib/playground-templates";
 import { readPublicCode } from "@/lib/public-link-read";
-import { Suspense } from "react";
 import { MadeByLearners } from "./made-by-learners";
 import { JsonLd } from "@/components/json-ld";
 import { canonicalUrl } from "@/lib/seo";
@@ -179,9 +178,8 @@ export default async function PlaygroundPage({
           , then come back here to try your own ideas.
         </p>
       </section>
-      <Suspense fallback={null}>
-        <MadeByLearners />
-      </Suspense>
+      {/* Loads in the browser near the page end: built copies hold no database data. */}
+      <MadeByLearners />
     </div>
   );
 }

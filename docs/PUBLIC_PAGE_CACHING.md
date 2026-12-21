@@ -125,7 +125,7 @@ Measured locally (`pnpm measure:cpu`, results in [TESTING_EVIDENCE.md](TESTING_E
 Limits to know:
 
 - Until the page has hydrated, the sign-in form has no `next` field. Someone who submits before that (a password manager that submits on its own) lands on the dashboard instead of the page they came from.
-- A built Playground page never shows "Made by learners": the deploy renders with an empty database and the list hides itself when its read fails. That was already true of the built `/playground`; the snippet and template pages inherit it. Production has no approved programs today. Once it has, the list needs another way onto the built pages (or the Playground pages should leave the built tier).
+- A built Playground page never shows "Made by learners": the deploy renders with an empty database and the list hides itself when its read fails. That was already true of the built `/playground`; the snippet and template pages inherit it. Production has no approved programs today. Once it has, the list needs another way onto the built pages (or the Playground pages should leave the built tier). Since part 3 the list loads in the browser; see "The learners' gallery on built Playground pages" below.
 - Every deploy uploads all built pages again, because each holds its own nonce: about 31 MB instead of 16 MB.
 - Home stays live while `HOME_WEEKLY_COUNT_MIN` is set (see "Built pages"). On 2026-12-21 the last 7 days held 2 completed lessons against a minimum of 500, so the line is hidden, yet every guest Home visit still renders (333 ms CPU p50 in the logs). Clearing the setting until the count gets close lets the deploy build Home as well; that choice is the owner's.
 
@@ -146,3 +146,22 @@ Measured locally (TESTING_EVIDENCE.md): an old-address 308 went from 120 to 174 
 Limits to know: a new top-level route folder fails `tests/edge-paths.test.ts` until it is added to `APP_SEGMENTS`. A client that sends no Accept and asks for an unknown path gets plain text where it used to get the HTML not-found page.
 
 To undo: revert the commit; the route handlers answer as before.
+
+## The learners' gallery on built Playground pages (built 2026-12-21, branch `agent/eager-fermi-bs1r8k-3-gallery`)
+
+Why: the deploy renders the built pages with an empty database, so "Made by learners" (`src/app/playground/made-by-learners.tsx`, plan T12) hid itself on every built copy of the Playground, and since part 1 that includes the snippet and template pages. Guests never saw an approved program. Production had none approved on 2026-12-21, so nothing was missing yet.
+
+What changed:
+
+- **The list loads in the browser.** "Made by learners" is now a client island that asks `GET /api/gallery` once the reader scrolls to the end of the page (200 px ahead), and shows nothing while the list is empty or the read fails, as before. Built and live pages are the same, and the Playground's own render no longer reads the database: the prerender logged 237 failed gallery reads before and none after.
+- **`GET /api/gallery`** answers `{ items: [{ id, title }] }`: at most 12 approved programs, newest first, link ids and titles only, never names or file details. A failed read answers 503, which is never kept.
+- **The Worker keeps a signed-out answer for 5 minutes** (`src/lib/edge-json-cache.ts`): in the isolate's memory, then in the location's shared cache keyed on the Worker version, like the guest page store. The copy's age travels with it, so no answer is older than 5 minutes in all, and a revoked, erased or quarantined program leaves the guests' list within that time. A signed-in request always reaches Next, so an administrator who has just approved a program sees it at once.
+
+Measured locally with one approved program seeded (TESTING_EVIDENCE.md): the guest Playground page stays a built-page answer (4 ms warm); the gallery request costs 4.6 ms warm from the Worker's copy, and 212 ms when it misses on a fresh isolate (a Next start). A signed-in Playground render got lighter, from 55.4 to 39.7 ms warm, because it no longer runs the gallery query and renders the list.
+
+Limits to know:
+
+- Each request that misses the Worker's copy starts Next. In the week to 2026-12-21 production had about 1,370 guest browser loads of `/playground`; only the visitors who scroll to the end ask for the list, and with little traffic per location most of those miss the 5-minute copy. A longer copy was rejected to keep the removal promise the guide makes ("Take it out of the gallery"). If the list costs too much once it is busy, a longer time to live is the setting to change (`EDGE_JSON_TTL_SECONDS`).
+- Crawlers do not run scripts, so they no longer see the gallery's links. Those pages (`/p/<id>`) are not indexed anyway.
+
+To undo: revert the commit; the list renders on the server again, and built copies show none.

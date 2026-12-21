@@ -474,6 +474,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/ActionMessage'
           headers: *id001
+  /api/gallery:
+    get:
+      operationId: listGallery
+      summary: Programs shown under Made by learners on the Playground
+      description: Public. Up to12 administrator-approved public code links, newest first, as link id and title only; never
+        a learner name or file detail. The Playground loads it in the browser because signed-out visitors get the page
+        from copies built at deploy. The Worker keeps a signed-out answer for up to5 minutes before Next sees the request;
+        a signed-in request is always answered fresh. No request id or D1 bookmark.
+      tags:
+      - Files
+      security: []
+      responses:
+        '200':
+          description: The approved programs, possibly none.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GalleryList'
+          headers:
+            Cache-Control: *id002
+        '503':
+          description: The gallery could not be read; nothing is kept.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                required:
+                - error
+          headers:
+            Cache-Control: *id002
   /api/health:
     get:
       operationId: getHealth
@@ -1237,6 +1270,28 @@ components:
       - recipientName
       - issuedAt
       - revoked
+      additionalProperties: false
+    GalleryList:
+      type: object
+      properties:
+        items:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                description: Public code link id; the program opens at /p/{id}.
+              title:
+                type: string
+                maxLength: 80
+            required:
+            - id
+            - title
+            additionalProperties: false
+      required:
+      - items
       additionalProperties: false
     Health:
       type: object

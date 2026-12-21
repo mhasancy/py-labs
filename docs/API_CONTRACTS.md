@@ -47,6 +47,8 @@ The certificate page issues or reuses one record for an eligible signed-in learn
 
 Verification never returns email, user ID, grades, submitted code or session information.
 
+`GET /api/gallery` is public and returns `{ items: [{ id, title }] }`: at most 12 administrator-approved public code links, newest first, the ones the Playground shows under Made by learners. It never returns a name, a username, a file name, a size or code. A failed read returns HTTP 503 with a generic `error`. The browser gets `Cache-Control: private, no-store`; the Worker keeps a signed-out 200 for up to 5 minutes in memory and the location's shared cache, so a revoked or erased program leaves the guests' list within that time, and a signed-in request always reaches the database. The Playground loads it in the browser once the reader nears the list (2026-12-21), because signed-out visitors get the page from copies built at deploy.
+
 ## Execution and practice-save lifecycle, v1.7.5
 
 Local exercise grading releases Run/Stop controls before its separate `submitExercise` request finishes. The action contract is `{ ok, data: { lessons: {}, quizzes: {}, exercises: { [lessonId]: record }, xpAwarded: 0, newAchievements, status?, passed?, verdict? }, message? }` on success (since 2026-12-08 only the submitted exercise's record, not the full progress snapshot); authorization, input validation, rate limits and self-reported-practice status remain unchanged. Cancellation does not invoke the practice save. A save failure is reported separately and must not replace the completed local verdict. Repeated practice submissions are distinct bounded attempts, not an idempotent receipt; clients do not retry automatically or promise a durable background queue after the page closes.
