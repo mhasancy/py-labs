@@ -223,7 +223,7 @@ function LevelUpCard({ event, onClose }: { event: LevelUpEvent; onClose: () => v
           <span className="tabular-nums text-foreground">{event.xp.toLocaleString()}</span> lifetime XP.{" "}
           {progress.toNext.toLocaleString()} XP to level {event.level + 1}.
         </p>
-        <Link href="/xp" className="text-sm text-link text-primary-text">
+        <Link href="/xp" className="text-sm text-link">
           See your level
         </Link>
       </div>
@@ -251,7 +251,7 @@ function BadgeCard({ event, onClose }: { event: BadgeEvent; onClose: () => void 
       <div className="min-w-0 flex-1">
         <p className="text-item text-foreground">{event.title}</p>
         <p className="text-sm text-muted-foreground">Badge earned.</p>
-        <Link href="/achievements" className="text-sm text-link text-primary-text">
+        <Link href="/achievements" className="text-sm text-link">
           See all your badges.
         </Link>
       </div>

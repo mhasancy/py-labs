@@ -12,7 +12,7 @@ export function PrivacyContact() {
   return (
     <p className="text-base text-muted-foreground">
       Contact Mahadi Hasan, the platform administrator, by email at{" "}
-      <a className="text-primary-text underline" href={`mailto:${email}`}>
+      <a className="text-link" href={`mailto:${email}`}>
         {email}
       </a>
       .{" "}This support channel remains available after you delete your account. You can also

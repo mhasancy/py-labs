@@ -431,7 +431,7 @@ export default async function AdminLearnerPage({
                       <div className="inline-flex items-center justify-end gap-3 whitespace-nowrap">
                         <a
                           href={`/api/files/${file.id}`}
-                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link text-primary-text"
+                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link"
                           data-testid={`link-admin-download-${file.id}`}
                         >
                           Download

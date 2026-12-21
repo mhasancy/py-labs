@@ -41,7 +41,7 @@ export default function NotFound() {
             <Library aria-hidden="true" /> Reference library
           </ButtonLink>
         </div>
-        <Link href="/" className="tap mt-block inline-flex min-h-8 items-center text-base font-semibold underline underline-offset-4">
+        <Link href="/" className="tap text-link mt-block inline-flex min-h-8 items-center text-base font-semibold">
           Back to the home page
         </Link>
       </div>

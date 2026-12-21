@@ -105,11 +105,11 @@ export function ExerciseCollection({
       {!signedIn ? (
         <p className="py-1 text-base text-muted-foreground">
           The Lab needs an account.{" "}
-          <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="font-medium text-primary-text underline">
+          <Link href={signInNext ? `/signin?next=${encodeURIComponent(signInNext)}` : "/signin"} className="text-link">
             Sign in
           </Link>{" "}
           or{" "}
-          <Link href={signInNext ? `/signup?next=${encodeURIComponent(signInNext)}` : "/signup"} className="font-medium text-primary-text underline">
+          <Link href={signInNext ? `/signup?next=${encodeURIComponent(signInNext)}` : "/signup"} className="text-link">
             create a free ID
           </Link>{" "}
           to run these exercises.

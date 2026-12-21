@@ -174,7 +174,7 @@ export function QuizRunner({
       </p>
       {practiceHref && mode === "practice" ? (
         <p className="text-base">
-          <Link href={practiceHref} className="underline underline-offset-4 hover:no-underline" data-testid="link-quiz-flashcards">
+          <Link href={practiceHref} className="text-link" data-testid="link-quiz-flashcards">
             Practise these questions as flashcards, no ID needed
           </Link>
         </p>

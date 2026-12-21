@@ -638,10 +638,9 @@ html[data-motion="off"] *::after {
     margin-block: 0.375rem;
     line-height: var(--text-base--line-height);
   }
+  /* The same link as everywhere else (flow.css, Links). */
   .prose-lesson a {
-    color: var(--primary);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    @apply text-link;
   }
   .prose-lesson table {
     width: 100%;

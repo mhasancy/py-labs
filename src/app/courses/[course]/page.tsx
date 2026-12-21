@@ -195,7 +195,7 @@ export default async function CoursePage({ params }: { params: Promise<{ course:
           </div>
           {prerequisite.released ? (
             <div className="flex flex-wrap gap-2 sm:shrink-0">
-              <ButtonLink href={courseHref(prerequisite.id)} variant="ghost" size="sm">
+              <ButtonLink href={courseHref(prerequisite.id)} variant="outline" size="sm">
                 {prerequisite.name}
               </ButtonLink>
               <ButtonLink href={placementHref(prerequisite.id)} variant="outline" size="sm" data-testid="button-placement-exam">

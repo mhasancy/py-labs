@@ -177,7 +177,7 @@ export default async function HomePage() {
               </div>
               <p className="mt-5 text-base">
                 Up next:{" "}
-                <Link href={pathForLesson(nextUp.id)} className="font-bold underline underline-offset-4" data-testid="button-up-next">
+                <Link href={pathForLesson(nextUp.id)} className="text-link font-bold" data-testid="button-up-next">
                   {nextUp.title}
                 </Link>
               </p>
@@ -228,7 +228,7 @@ export default async function HomePage() {
                   <ButtonLink href="/playground" size="lg" variant="inverse-outline">
                     <Terminal aria-hidden="true" /> Try Python now
                   </ButtonLink>
-                  <Link href="/teachers" className="font-bold underline underline-offset-4" data-testid="link-home-teachers">
+                  <Link href="/teachers" className="text-link font-bold" data-testid="link-home-teachers">
                     I teach a class
                   </Link>
                 </div>
@@ -417,7 +417,7 @@ export default async function HomePage() {
             <span className="text-muted-foreground">
               Score 80% or more on a course final and the certificate is issued in your name.
             </span>
-            <Link href={CERTIFICATE_VERIFY_PATH} className="tap inline-flex items-center font-semibold underline underline-offset-4">
+            <Link href={CERTIFICATE_VERIFY_PATH} className="tap text-link inline-flex items-center font-semibold">
               Check a certificate
             </Link>
           </figcaption>

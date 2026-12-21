@@ -37,7 +37,7 @@ export function CheatSheetDialog({ rows, moduleHref, label, className, defaultOp
           ))}
         </ul>
         {moduleHref ? (
-          <Link href={moduleHref} className="inline-flex min-h-8 items-center text-sm font-semibold underline underline-offset-4">
+          <Link href={moduleHref} className="text-link inline-flex min-h-8 items-center text-sm font-semibold">
             Full module cheat sheet
           </Link>
         ) : null}

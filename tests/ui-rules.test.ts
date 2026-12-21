@@ -264,6 +264,37 @@ describe("hierarchy", () => {
   });
 });
 
+describe("links", () => {
+  // docs/DESIGN_SYSTEM.md, Links: a link in the content is `text-link` (green, underlined), a link in a
+  // list that is already navigation is `text-link-quiet` (grey, underlined). Each brings its own colour,
+  // underline, hover and focus, so a class list adds neither, and a page cannot grow a third look.
+  const strings = (file: { text: string }) => [...file.text.matchAll(/["`]([^"`\n]*)["`]/g)].map(match => match[1]);
+  const linkClass = /(?<![\w-])text-link(?:-quiet)?(?![\w-])/;
+  const ownLook = /(?<![\w-])(?:[\w-]+:)*(?:text-(?:foreground|muted-foreground|current|primary(?:-text)?|(?:success|warning|danger|highlight|info)-text)|underline(?:-offset-\S+)?|no-underline|decoration-\S+)(?![\w-])/;
+  it("gives a link no colour or underline of its own beside text-link", () => {
+    expect(code.flatMap(file => strings(file).filter(list => linkClass.test(list) && ownLook.test(list)).map(list => `${file.name} ${list}`))).toEqual([]);
+  });
+  it("underlines with the link classes, never with Tailwind's underline utilities", () => {
+    // Home's feature index underlines a row's title on hover beside its chevron (owner, PR 180); the shadcn copies keep their own.
+    const allowed = ["components/home/feature-map.tsx"];
+    const underline = /^(?:[\w-]+:)*(?:underline|no-underline|underline-offset-\S+|decoration-\S+)$/;
+    expect(code.filter(file => !file.name.startsWith("components/ui/") && !allowed.includes(file.name))
+      .flatMap(file => strings(file).flatMap(list => list.split(/[\s${}]+/)).filter(name => underline.test(name)).map(name => `${file.name} ${name}`))).toEqual([]);
+  });
+  it("draws lesson text links and the kit's link button with text-link", () => {
+    const css = styles.find(file => file.name === "app/globals.css")!.text;
+    expect(css).toMatch(/\.prose-lesson a \{\s*@apply text-link;/);
+    expect(code.find(file => file.name === "components/ui/button.tsx")!.text).toContain('link: "text-link"');
+  });
+  it("hands a link on a coloured field the field's ink", () => {
+    const trace = styles.find(file => file.name === "app/trace.css")!.text;
+    expect(trace).toMatch(/@utility field \{[^}]*--link-ink: currentColor;/);
+    const flow = styles.find(file => file.name === "app/flow.css")!.text;
+    expect(flow).toMatch(/@utility text-link \{\s*color: var\(--link-ink, var\(--primary-text\)\);/);
+    expect(flow).toMatch(/@utility text-link-quiet \{\s*color: var\(--link-ink, var\(--muted-foreground\)\);/);
+  });
+});
+
 describe("frame", () => {
   it("puts every page on one grid with three inner lines", () => {
     // The page grid is `frame` (trace.css): 3 / 9, 6 / 6 and 8 / 4, with a 2rem gap.

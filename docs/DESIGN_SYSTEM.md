@@ -35,7 +35,7 @@ These are binding for any AI agent or person changing UI. `tests/theme-tokens.te
 9. **Do not restyle** the allowlisted literals: the Google mark, `app/global-error.tsx`, the `theme-color` meta in `app/layout.tsx`.
 10. **No `Sparkles` icon** (nor any sparkle/stars/magic-wand glyph). Choose an icon that names the thing (`Rocket`, `Zap`, `Target`, `Layers`, `GraduationCap`, `Search`).
 11. **No em dashes** (U+2014) anywhere: use a comma, colon, period or parentheses, and `-` for an empty cell.
-12. **Links come from `@/components/link`,** never from `next/link`. It prefetches when a reader reaches for it ([Speed](#speed)).
+12. **Links come from `@/components/link`,** never from `next/link`. It prefetches when a reader reaches for it ([Speed](#speed)). A text link is `text-link` (content) or `text-link-quiet` (footer, breadcrumbs, facts) and adds no colour or underline of its own ([Links](#links)).
 13. **No animation or 3D library** (`motion`, `gsap`, `three`). CSS moves things, scripts write end states, WebGL is written by hand.
 14. **A client component never imports, at any depth,** `zod`, `@/content`, `@/lib/version` or `@/lib/assessment-contract`. Types are fine. A constant or a small function it needs lives in a file of its own (`pass-mark.ts`, `account-rules.ts`, `notification-unread.ts`).
 15. **The shell loads its menus on demand.** What every page carries (header, dock, bell, tooltips, `ui.tsx`) imports no menu, popover, dialog, select or toast. Wrap a new one in `OnIntent`.
@@ -267,7 +267,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `tabs`, `tab`, `segmented` | Choices shown at once: links between views, and pressed buttons inside one |
 | `data-table` (+ `row-head`, `data-dense`) | Dense ruled table; the `row-head` column stays in view while the rest scrolls. Wrap it in `overflow-x-auto`, and give the wrapper `role="region" tabIndex={0}` and a name when no cell holds a control |
 | `mm-draw`, `mm-enter` | The minimap draws its lines, on scroll or once on load |
-| `text-link`, `row-link`, `go-mark` | What can be pressed (Links) |
+| `text-link`, `text-link-quiet`, `row-link`, `go-mark` | What can be pressed (Links) |
 | `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head`; its title and what follows arrive in `--motion-base` from 72% opacity (`arrive-soft`, gate G4), so a heading never looks dimmed |
 | `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
 | `lesson-lines`, `ll-line` | Signed-in Home hero: the three courses as larger minimap lines with a running crest; a mouse names a lesson line and opens it (`LessonLines`) || `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
@@ -394,11 +394,16 @@ One rule a reader learns once and can then predict every press. A new control fo
 
 | What it is | How it looks at rest | Class |
 |---|---|---|
-| Text that is a link | Underlined | `text-link` (or `underline` in running text). Never `hover:underline` alone |
-| A whole row that opens something | Ends in a chevron | `row-link`, `.line > .line-hit`, `sheet-row`. A row that goes back starts with one: `data-dir="back"` |
-| A press that stays on the page | A ground or a border | `Button` in any variant but `ghost`; `ghost` only with an icon, inside a toolbar |
+| Text that is a link, in the content | Green (`primary-text`) and underlined at 60%; the underline turns solid and 2px on hover and on keyboard focus | `text-link`. It takes the size and weight of the text around it. Lesson text (`.prose-lesson a`) and the kit's `link` button use it |
+| Text that is a link, in a list that is already navigation: the footer, a breadcrumb trail, a line of facts | Grey and underlined; foreground on hover and focus | `text-link-quiet` |
+| A link on a coloured field | The field's ink, underlined | Nothing to add: `field` sets `--link-ink` |
+| A whole row that opens something | Ends in a chevron; its title is not underlined | `row-link`, `.line > .line-hit`, `sheet-row`. A row that goes back starts with one: `data-dir="back"` |
+| A press that stays on the page, or a link set as a button | A ground or a border | `Button` or `ButtonLink` in any variant but `ghost`; `ghost` only with an icon, inside a toolbar. Beside outline buttons a link is an outline button too |
 | A filter or tab | On a rule, the chosen one underlined | `tab`, `segmented` |
 | You are here, or do this next | The wedge | `Pointer`. It is never the mark of a press, so rows do not grow one on hover |
+| How a feature works | Green and underlined, with the Guide's compass | `GuideLink`, one line under a page head (`head-more`) |
+
+A class list never adds a colour (`text-foreground`, `text-primary-text`) or an underline (`underline`, `underline-offset-*`, `decoration-*`) to a link: the two link classes bring their own, so every link on every page looks and answers the same. `tests/ui-rules.test.ts` (links) holds it.
 
 - **Nothing inert looks pressable.** A status is a glyph, not an empty box (which reads as a checkbox) and not a filled block with a short word in it. A picture of a Run button is a real Run button or is not drawn.
 - **A label says where it goes.** Two links on a page with the same words go to the same place; when the sight of the row tells them apart, the name in `sr-only` does it for everyone else ("Start quiz: for loops").

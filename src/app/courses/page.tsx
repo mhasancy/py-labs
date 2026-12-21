@@ -81,7 +81,7 @@ export default async function CoursesPage() {
               body: (
                 <>
                   Take the {catalog[0].course.name}{" "}
-                  <Link href={placementHref(catalog[0].course.id)} className="font-semibold text-foreground underline underline-offset-4">
+                  <Link href={placementHref(catalog[0].course.id)} className="text-link">
                     placement exam
                   </Link>
                   . It is a check, not a gate: nothing is locked whatever you score.
@@ -97,7 +97,7 @@ export default async function CoursesPage() {
                         Take the {catalog[1].course.name}{" "}
                         <Link
                           href={placementHref(catalog[1].course.id)}
-                          className="font-semibold text-foreground underline underline-offset-4"
+                          className="text-link"
                           data-testid="link-courses-placement-2"
                         >
                           placement exam

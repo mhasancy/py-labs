@@ -162,7 +162,7 @@ export default async function AdminFilesPage() {
                           href={publicLinkPath(item.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link text-primary-text"
+                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link"
                           data-testid={`link-gallery-open-${item.id}`}
                         >
                           Open code
@@ -206,7 +206,7 @@ export default async function AdminFilesPage() {
                     <td className="row-head whitespace-nowrap">
                       <Link
                         href={`/admin/users/${file.userId}`}
-                        className="font-medium text-link text-foreground"
+                        className="font-medium text-link"
                       >
                         {file.userName}
                       </Link>
@@ -231,7 +231,7 @@ export default async function AdminFilesPage() {
                       <div className="inline-flex items-center gap-3 whitespace-nowrap">
                         <a
                           href={`/api/files/${file.id}`}
-                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link text-primary-text"
+                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link"
                           data-testid={`link-admin-download-${file.id}`}
                         >
                           Download

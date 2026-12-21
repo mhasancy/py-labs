@@ -1,5 +1,21 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 UI consistency part 1: links
+
+Branch `agent/blissful-knuth-ciks9o` from `main` 5fe48bd, Node 22.23.5, pnpm 12.29.0, Linux cloud session. Before and after builds: `pnpm audit:ui:serve` (production build, throwaway database), `main` served beside it from a second worktree for baselines.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 259 files, 2222 tests passed (4 new in `tests/ui-rules.test.ts`, links); the new rules were seen to fail on a planted `text-muted-foreground underline` beside `text-link-quiet` |
+| `pnpm test tests/theme-tokens.test.ts tests/ui-rules.test.ts tests/accessibility-tokens.test.ts` | 3 files, 48 tests passed |
+| Compiled CSS | `.prose-lesson a` carries the `text-link` declarations (`@apply` resolved); the 60% underline sits behind `@supports (color-mix)` with a solid fallback |
+| Link inventory, every page in dark at 1366 (74 pages, a page script reading each link's colour and underline) | Text links in page content: 6 looks before, 4 after; pages mixing looks 20 before, 7 after; 343 of 379 content links are green and underlined. Left on purpose: ghost buttons inside toolbars, the admin sidebar's "Back to the site", and lesson docs links whose style sits on an inner span |
+| `pnpm audit:ui` on 10 changed pages (Labs, Courses, Quizzes, Sign in, a module, a lesson, Guide, Certificates, Review, Leaderboard) | No axe (WCAG 2.1 AA) violation and nothing past the screen's edge at 1366, 768, 390 or 320. 9 pass every speed budget. The lesson page (`/courses/python-foundations/basics/first-program`) misses the scroll budget at 30 and 31 fps; `main` measured the same way scores 28, 29 and 30, so the miss predates this change |
+| Contrast | `primary-text` on every ground and tint: 5.55 to 6.58 in light, 11.96 to 14.42 in dark |
+| Not run | Browser e2e, accessibility and Lighthouse suites (CI runs them on the pull request); assistive technology; staging |
+
 ## 2026-12-19 Files panel folders and opening
 
 Branch `claude/playground-files-nav-1797676741`, Node 24, pnpm 12.29.0, Linux cloud session.

@@ -193,7 +193,7 @@ export function LessonOutro({
               <Link href={href} className="row-link flex h-full items-start gap-4 py-4 hover:bg-muted">
                 <Icon className="size-4 mt-1 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span>
-                  <span className="block text-base font-semibold text-link">{title}</span>
+                  <span className="block text-base font-semibold">{title}</span>
                   <span className="block text-base text-muted-foreground">{text}</span>
                 </span>
               </Link>
