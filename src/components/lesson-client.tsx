@@ -102,7 +102,7 @@ export function LessonClient({ lessonId, lessonPath, signedIn, completed, module
                   : "Create an ID or sign in to save your progress across devices."}
             </p>
             {done || signedIn ? null : (
-              <p className="mt-1 text-sm text-muted-foreground" data-testid="text-guest-benefits">
+              <p className="mt-1 text-base text-muted-foreground" data-testid="text-guest-benefits">
                 {GUEST_BENEFITS}
               </p>
             )}

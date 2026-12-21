@@ -218,21 +218,28 @@ describe("type and space", () => {
     const sizes = elsewhere.flatMap(file => [...file.text.matchAll(/(?<![-\w])font-size: ([^;]+);/g)].map(match => `${file.name} ${match[1]}`));
     expect(sizes.filter(size => !size.startsWith("app/flow.css")).filter(size => !/var\(--text-[a-z]+\)$|em$|inherit$|cqi$|var\(--font-scale, 1\)\)$|var\(--editor-font-size, [^)]*\)+$/.test(size) || /[\d.]rem$/.test(size))).toEqual([]);
   });
+  /** A token's size in px at a screen width, from its value in system.css (a length or a clamp). */
+  const at = (token: string, width: number) => {
+    const value = system.match(new RegExp(`--${token}: ([^;]+);`))![1];
+    const rem = (text: string) => text.split("+").reduce((sum, part) => sum + (part.includes("vw") ? (parseFloat(part) * width) / 100 : parseFloat(part) * 16), 0);
+    const clamp = value.match(/^clamp\(([^,]+), ([^,]+), ([^)]+)\)$/);
+    return clamp ? Math.min(Math.max(rem(clamp[1]), rem(clamp[2])), rem(clamp[3])) : rem(value);
+  };
   it("keeps each step clearly above the one under it, on a phone and on a desktop", () => {
-    const at = (token: string, width: number) => {
-      const value = system.match(new RegExp(`--${token}: ([^;]+);`))![1];
-      const rem = (text: string) => text.split("+").reduce((sum, part) => sum + (part.includes("vw") ? (parseFloat(part) * width) / 100 : parseFloat(part) * 16), 0);
-      const clamp = value.match(/^clamp\(([^,]+), ([^,]+), ([^)]+)\)$/);
-      return clamp ? Math.min(Math.max(rem(clamp[1]), rem(clamp[2])), rem(clamp[3])) : rem(value);
-    };
     const ladder = (names: string[], width: number, ratio: number) => {
       for (let index = 1; index < names.length; index += 1)
         expect(at(names[index], width) / at(names[index - 1], width), `${names[index]} over ${names[index - 1]} at ${width}`).toBeGreaterThanOrEqual(ratio);
     };
     for (const width of [390, 1366]) {
-      ladder(["text-code", "text-sm", "text-item", "text-subtitle", "text-title", "text-page", "text-headline", "text-display"], width, 1.05);
+      // Code is its own face, not a step of the prose ladder: it sits at the small size (owner, 2026-12-21).
+      ladder(["text-sm", "text-item", "text-subtitle", "text-title", "text-page", "text-headline", "text-display"], width, 1.05);
       ladder(["spacing-panel", "spacing-block", "spacing-group", "spacing-section", "spacing-band"], width, 1.19);
     }
+  });
+  it("sets nothing that is read under 14px, code included, on a phone or a desktop", () => {
+    // Home's own 11 and 12px sizes (`text-2xs`, `text-3xs`) serve its search typewriter alone.
+    for (const width of [390, 1366]) for (const token of ["text-xs", "text-code", "text-sm"]) expect(at(token, width), `${token} at ${width}`).toBeGreaterThanOrEqual(14);
+    expect(system).not.toMatch(/@media[^{]*\{\s*:root\s*\{\s*--text-(?:xs|code|sm):/);
   });
 });
 

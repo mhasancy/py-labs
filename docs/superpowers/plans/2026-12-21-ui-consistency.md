@@ -24,10 +24,10 @@ Findings and research: [UI_CONSISTENCY_REVIEW_2026-12-21.md](../../UI_CONSISTENC
 
 ## PR 2: Readable text (branch `agent/blissful-knuth-ciks9o-2-text`)
 
-- [ ] `text-xs` 14px on every screen
-- [ ] Code 14px (`text-code` and the editors), checked for overflow at 390 and 320; the type ladder test treats code as its own face with a 14px floor
-- [ ] Sentences set in `text-sm` or `text-xs` move to `text-base` (Labs hub cards, lesson cards and notes, Guide notes, Leaderboard note, Forgot password choices, search descriptions, form hints that are sentences)
-- [ ] Screenshots, tests, build, records
+- [x] `text-xs` 14px on every screen
+- [x] Code 14px (`text-code` and the editors), checked for overflow at 390 and 320; the type ladder test treats code as its own face with a 14px floor
+- [x] Sentences set in `text-sm` or `text-xs` move to `text-base` (Labs hub cards, lesson cards and notes, Guide notes, Leaderboard note, Forgot password choices, search descriptions, form hints that are sentences)
+- [x] Screenshots, tests, build, records
 
 ## PR 3: Alignment (branch `agent/blissful-knuth-ciks9o-3-align`)
 
@@ -37,6 +37,7 @@ Findings and research: [UI_CONSISTENCY_REVIEW_2026-12-21.md](../../UI_CONSISTENC
 - [ ] Space between "Lessons in this module" and the lesson title on a phone
 - [ ] Module page: six buttons leave one alone on a second row at 1366; group the cheat sheet and flashcards
 - [ ] Quizzes on a phone: the four jump links wrap into two loose rows
+- [ ] Keyboard reach for scrolling code: the Projects sample output and the binary search lesson's two editors (axe `scrollable-region-focusable`, also on `main`)
 - [ ] Any other near-miss found in the after pass
 - [ ] Screenshots, tests, build, records
 

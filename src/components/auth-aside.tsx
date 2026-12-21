@@ -46,7 +46,7 @@ export function RecoverAside() {
         {METHODS.map((item) => (
           <li key={item.title} className="border-t-2 border-primary-foreground py-3">
             <p className="font-semibold">{item.title}</p>
-            <p className="text-sm">{item.body}</p>
+            <p className="text-base">{item.body}</p>
           </li>
         ))}
       </ul>

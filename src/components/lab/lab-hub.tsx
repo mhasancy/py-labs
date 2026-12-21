@@ -99,7 +99,7 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
               {challenge.kindLabel}: {challenge.lessonTitle}
               {challengeDone ? <Check className="size-4 ml-2 inline text-success-text" aria-label="Done" /> : null}
             </p>
-            <p className="text-sm text-muted-foreground">A new task every day, the same for everyone. Practice only, so it earns no XP.</p>
+            <p className="text-base text-muted-foreground">A new task every day, the same for everyone. Practice only, so it earns no XP.</p>
           </div>
           <ButtonLink href={challenge.href} variant="outline" className="sm:shrink-0" data-testid="button-daily-challenge">
             <Pointer /> {challengeDone ? "Try it again" : "Try it"}
@@ -248,13 +248,13 @@ export async function LabHub({ kindParam, only }: { kindParam?: string | string[
           <li>
             <Link href="/flashcards" className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted">
               <span className="text-item">Flashcards</span>
-              <span className="text-sm text-muted-foreground">Quick cards on the words and ideas from each lesson.</span>
+              <span className="text-base text-muted-foreground">Quick cards on the words and ideas from each lesson.</span>
             </Link>
           </li>
           <li>
             <Link href="/review" className="row-link flex min-h-12 flex-wrap items-baseline gap-x-3 py-3 text-base hover:bg-muted">
               <span className="text-item">Review</span>
-              <span className="text-sm text-muted-foreground">Questions you have seen before, brought back when they are due.</span>
+              <span className="text-base text-muted-foreground">Questions you have seen before, brought back when they are due.</span>
             </Link>
           </li>
         </ul>

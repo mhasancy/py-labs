@@ -99,7 +99,7 @@ export function PlaceCard({
       ) : (
         <>
           <p className="mt-4 text-item text-muted-foreground">{closed ? `No ${open}` : "Up for grabs"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{openNote}</p>
+          <p className="mt-1 text-base text-muted-foreground">{openNote}</p>
         </>
       )}
     </article>
