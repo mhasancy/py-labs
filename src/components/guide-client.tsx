@@ -373,7 +373,7 @@ export function GuideClient({
                   ) : null}
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-block gap-y-4 text-sm">
+                <div className="grid grid-cols-2 gap-x-block gap-y-4">
                   <div>
                     <span className="text-sm text-muted-foreground block">Time budget</span>
                     <span className="font-semibold text-foreground">No countdown</span>
@@ -427,7 +427,7 @@ export function GuideClient({
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-block gap-y-4 text-sm">
+                <div className="grid grid-cols-2 gap-x-block gap-y-4">
                   <div>
                     <span className="text-sm text-muted-foreground block">Passing grade</span>
                     <span className="font-semibold text-foreground">80% or higher</span>
@@ -440,7 +440,7 @@ export function GuideClient({
 
                 <div className="space-y-1.5">
                   <span className="text-sm font-semibold text-muted-foreground block">The certificate includes</span>
-                  <div className="border-t border-border-subtle pt-4 space-y-2 text-sm text-muted-foreground">
+                  <div className="border-t border-border-subtle pt-4 space-y-2 text-muted-foreground">
                     <div className="flex items-center gap-2 text-foreground">
                       <CheckCircle2 className="size-3.5 text-primary-text shrink-0" />
                       <span>A random Verification ID with a fixed name and issue date</span>
@@ -673,7 +673,7 @@ export function GuideClient({
               .
             </p>
 
-            <div className="grid gap-x-column gap-y-block sm:grid-cols-2 text-sm">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
               <div className="space-y-4 border-t border-border pt-4">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
@@ -751,7 +751,7 @@ export function GuideClient({
               </div>
             </div>
 
-            <div className="grid gap-x-column gap-y-block sm:grid-cols-2 text-sm">
+            <div className="grid gap-x-column gap-y-block sm:grid-cols-2">
               <div className="space-y-2 border-t border-border pt-4">
                 <p className="font-semibold text-foreground">Levels</p>
                 <p className="text-muted-foreground">
@@ -958,7 +958,7 @@ export function GuideClient({
               </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-border pt-4 text-sm">
+            <div className="space-y-1.5 border-t border-border pt-4">
               <h4 className="font-semibold text-foreground">Where to find the controls:</h4>
               <p className="text-muted-foreground">
                 Use the text size button beside the feedback button: in the right margin on a wide screen, at the end of

@@ -252,8 +252,11 @@
   .page-stack > * + * {
     margin-block-start: var(--spacing-section);
   }
+  /* Structured data (`JsonLd`) is a script: it takes no room, so the head after
+     it is still the top of the page (Projects, Interview questions, About). */
   .page-stack > .page-head + *,
-  .page-stack > .sr-only + * {
+  .page-stack > .sr-only + *,
+  .page-stack > script:first-child + * {
     margin-block-start: 0;
   }
   .page-stack > * + .stack-near {
@@ -814,13 +817,12 @@ input[type="range"] {
    A row of filters or boards on one rule; the chosen one is underlined. */
 @utility tabs {
   display: flex;
-  gap: 1.25rem;
+  /* A second line stands right under the first: each tab is already 44px tall on touch. */
+  column-gap: 1.25rem;
   overflow-x: auto;
   border-bottom: 1px solid var(--border);
   scrollbar-width: none;
-  /* Room for the focus ring, which overflow would clip. */
-  padding-inline: 0.25rem;
-  margin-inline: -0.25rem;
+  /* The rule runs edge to edge with the page: a tab draws its focus ring inside itself, so the row needs no room for it. */
   /* Narrower than the row, the tabs take a second line: none hides past the edge. */
   @media (width < 64rem) {
     flex-wrap: wrap;

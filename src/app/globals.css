@@ -527,8 +527,8 @@ html[data-motion="off"] *::after {
     --spacing: calc(0.25rem / var(--font-scale, 1));
     --text-3xs: calc(0.6875rem / var(--font-scale, 1));
     --text-2xs: calc(0.75rem / var(--font-scale, 1));
-    --text-xs: calc(0.8125rem / var(--font-scale, 1));
-    --text-code: calc(0.8125rem / var(--font-scale, 1));
+    --text-xs: calc(0.875rem / var(--font-scale, 1));
+    --text-code: calc(0.875rem / var(--font-scale, 1));
     --text-sm: calc(0.875rem / var(--font-scale, 1));
     --text-md: calc(0.9375rem / var(--font-scale, 1));
     --text-base: calc(1rem / var(--font-scale, 1));
@@ -1301,7 +1301,7 @@ pre.code-numbered > code {
   white-space: pre;
 }
 
-/* A phone: 13px code, and the shade of `scroll-cue` on an editor whose lines go
+/* A phone: code at the code size, and the shade of `scroll-cue` on an editor whose lines go
    on. CodeMirror hides its scroller's last 50px, so the shade stands before them. */
 @media (width < 40rem) {
   .cm-bounded > .cm-s-PyLabs.CodeMirror,

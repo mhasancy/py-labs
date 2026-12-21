@@ -94,7 +94,7 @@ export default async function SearchPage({
               <li key={hit.id} className="border-t border-border-subtle">
                 <Link href={hit.href} className="row-link block py-4 hover:bg-muted">
                   <span className="text-item">{hit.title}</span>
-                  <span className="measure mt-0.5 block text-sm text-muted-foreground">{hit.what}</span>
+                  <span className="measure mt-0.5 line-clamp-3 block text-base text-muted-foreground">{hit.what}</span>
                 </Link>
               </li>
             ))}

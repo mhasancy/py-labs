@@ -72,10 +72,10 @@
   --text-base--line-height: 1.5;
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);
-  /* The floor: 13, 14 on a phone. */
-  --text-xs: 0.8125rem;
+  /* The floor: 14px on every screen, code included (owner, 2026-12-21: no text too small to read). */
+  --text-xs: 0.875rem;
   --text-xs--line-height: calc(1 / 0.75);
-  --text-code: 0.8125rem;
+  --text-code: 0.875rem;
 
   /* Used by Home and the shell as they were drawn; other pages use the roles. */
   --text-3xs: 0.6875rem;
@@ -120,12 +120,6 @@
   --spacing-gutter: var(--gutter);
 }
 
-/* On a phone nothing that is read is under 14px. */
-@media (width < 40rem) {
-  :root {
-    --text-xs: 0.875rem;
-  }
-}
 
 /* Reading text on every other page has the line height of Home's. */
 :is(.page-stack, .page-gate, .lesson-grid, .legal-grid),

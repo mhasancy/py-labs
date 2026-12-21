@@ -21,7 +21,7 @@ export function QuickLinks() {
   const pathname = usePathname();
   if (HIDDEN(pathname)) return null;
   return (
-    <nav aria-label="Practice and reference pages" className="hidden border-b border-border-subtle md:block" data-testid="quick-links">
+    <nav aria-label="Practice and reference pages" className="quick-links hidden border-b border-border-subtle bg-background md:block" data-testid="quick-links">
       <ul className="shell-container flex items-center gap-1 overflow-x-auto py-1">
         {QUICK.map((item) => {
           const active = isNavActive(pathname, item);
