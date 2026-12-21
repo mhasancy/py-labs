@@ -311,6 +311,12 @@ describe("links", () => {
     expect(flow).toMatch(/:is\(a:hover, a:focus-visible\) \.link-out \{/);
     expect(code.find(file => file.name === "components/guide-link.tsx")!.text).toMatch(/className="guide-link /);
   });
+  it("holds the sign-in form in its own column from the first paint", () => {
+    // The brand side follows the form in the HTML; a page painted before it arrives must not move the form.
+    const trace = styles.find(file => file.name === "app/trace.css")!.text;
+    expect(trace).toMatch(/@media \(width >= 64rem\) \{[^@]*\.gate-form \{\s*grid-row: 1;\s*grid-column: 2;/);
+    expect(trace).toMatch(/\.gate-side \{[^}]*grid-row: 1;\s*grid-column: 1;/);
+  });
   it("says and shows that a link opens a new tab", () => {
     // New tab is written in sr-only and shown by the ExternalLink arrow, which carries link-out. The app's
     // own pages; the embed route is a bare page for other sites, where every link has to leave the frame.

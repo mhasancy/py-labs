@@ -101,14 +101,19 @@ export default async function ReviewPage() {
             <li key={box} className="line items-center" data-state={box === MASTERED_BOX ? "done" : undefined}>
               <span className="line-no">{box + 1}</span>
               <div className="flex min-w-0 flex-1 items-center gap-4 py-3">
-                <span className="w-20 shrink-0 text-base font-semibold tabular-nums">{label}</span>
-                <span
-                  className={box === MASTERED_BOX ? "h-2 rounded-xs bg-primary" : "h-2 rounded-xs bg-border"}
-                  style={{ width: `${8 + (box / MASTERED_BOX) * 60}%` }}
-                  aria-hidden="true"
-                />
-                {box === MASTERED_BOX ? <span className="text-base font-semibold text-primary-text">Mastered</span> : null}
-                <span className="ml-auto shrink-0 pr-3 text-sm tabular-nums text-muted-foreground" data-testid={`review-box-count-${box}`}>
+                <span className="w-20 shrink-0 text-base font-semibold tabular-nums">
+                  {label}
+                  {box === MASTERED_BOX ? <span className="block text-primary-text">Mastered</span> : null}
+                </span>
+                {/* Every line is drawn on one track that takes the free width, so the ladder holds
+                    at any screen width and the last box has the longest line. */}
+                <span className="min-w-0 flex-1" aria-hidden="true">
+                  <span
+                    className={box === MASTERED_BOX ? "block h-2 rounded-xs bg-primary" : "block h-2 rounded-xs bg-border"}
+                    style={{ width: `${10 + (box / MASTERED_BOX) * 90}%` }}
+                  />
+                </span>
+                <span className="w-20 shrink-0 pr-3 text-right text-sm tabular-nums text-muted-foreground" data-testid={`review-box-count-${box}`}>
                   {stats.boxCounts[box] === 1 ? "1 card" : `${stats.boxCounts[box] ?? 0} cards`}
                 </span>
               </div>

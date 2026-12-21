@@ -221,13 +221,15 @@ export function LessonOutro({
             ))}
             {docs.map((doc) => (
               <li key={doc.url} className="border-t border-border-subtle">
-                <a href={doc.url} target="_blank" rel="noopener noreferrer" className="block h-full py-4 hover:bg-muted">
-                  <span className="flex items-start justify-between gap-2 text-base font-semibold text-primary-text">
-                    <span className="text-link">{doc.label}</span>
-                    <ExternalLink className="link-out size-3.5 mt-1 shrink-0" aria-hidden="true" />
+                {/* A row like the references beside it: a plain title, and the arrow of a link out
+                    where their chevron stands, centred and 12px in from the edge. */}
+                <a href={doc.url} target="_blank" rel="noopener noreferrer" className="flex h-full items-center justify-between gap-3 py-4 pr-3 hover:bg-muted">
+                  <span className="min-w-0">
+                    <span className="block text-base font-semibold text-primary-text">{doc.label}</span>
+                    <span className="block text-base text-muted-foreground">Official Python documentation</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </span>
-                  <span className="block text-base text-muted-foreground">Official Python documentation</span>
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <ExternalLink className="link-out size-3.5 shrink-0 text-primary-text" aria-hidden="true" />
                 </a>
               </li>
             ))}
