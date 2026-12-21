@@ -10,7 +10,7 @@
  * A fresh document request guarantees the signed-in server layout is rendered
  * instead of leaving a stale anonymous shell after a hydrated action response.
  */
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "@/components/link";
 import { Button, buttonClass, Field, Input, Spinner } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
@@ -34,6 +34,17 @@ declare global {
 }
 const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+/**
+ * Where to go after signing in: the `next` in the address, read in the browser.
+ * The server renders the form without it, so every /signin?next=... link shares
+ * one stored page (src/lib/guest-html-cache.ts, CPU limit work 2026-12-21), and
+ * the field appears once the page has hydrated. The server action validates the
+ * value (safeInternalDestination), so a forged one still lands on the dashboard.
+ */
+const noSubscription = () => () => {};
+const nextFromAddress = () => new URLSearchParams(window.location.search).get("next") ?? "";
+const noNextOnServer = () => "";
+
 const ERRORS: Record<string, string> = {
   "google-unconfigured":
     "Google sign-in is not configured on this server. Use your username and password.",
@@ -52,14 +63,12 @@ const ERRORS: Record<string, string> = {
 export function AuthForm({
   mode,
   action,
-  next,
   googleEnabled = false,
   turnstileSiteKey,
   error,
 }: {
   mode: "signin" | "signup";
   action: Action;
-  next?: string;
   googleEnabled?: boolean;
   /** When set, the form shows a Cloudflare Turnstile check and sends its token. */
   turnstileSiteKey?: string;
@@ -70,6 +79,7 @@ export function AuthForm({
     FormData
   >(action, null);
   const isSignup = mode === "signup";
+  const next = useSyncExternalStore(noSubscription, nextFromAddress, noNextOnServer);
   const navigating = state?.ok === true;
   const widgetBox = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | undefined>(undefined);

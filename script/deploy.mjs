@@ -68,7 +68,7 @@ for (const task of ["cf:types:check", "typecheck", "lint", "test:coverage:check"
 }
 // Public pages built once here and shipped as static assets, so visitors skip the
 // render (docs/PUBLIC_PAGE_CACHING.md, "Built pages"). Uses the bundle test:worker just made.
-run("node", ["script/prerender-guest-pages.mjs", target]);
+run("node", ["--import", "tsx", "script/prerender-guest-pages.mjs", target]);
 if (plan.phase === "before-deploy") applyMigrations();
 // OpenNext starts wrangler with `shell: true` and an argument list (it escapes
 // the arguments itself), which makes Node print DEP0190 on every deploy. Hide

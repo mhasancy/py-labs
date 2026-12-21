@@ -30,7 +30,6 @@ export default async function SignUpPage({
         <AuthForm
           mode="signup"
           action={signUp}
-          next={next}
           googleEnabled={googleEnabled()}
           turnstileSiteKey={turnstileSiteKey()}
           error={error}

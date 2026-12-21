@@ -43,7 +43,7 @@
     "audit:dependencies": "pnpm audit --prod --audit-level=high",
     "db:migrate:d1:staging": "wrangler d1 migrations apply DB --remote --env staging",
     "deploy:cf:staging": "node script/deploy.mjs staging",
-    "prerender:guest": "node script/prerender-guest-pages.mjs",
+    "prerender:guest": "node --import tsx script/prerender-guest-pages.mjs",
     "monitor": "node script/monitor.mjs",
     "password:probe": "node script/validate-password-runtime.mjs",
     "runner:assets": "node runner/script/install-assets.mjs",
@@ -83,7 +83,8 @@
     "benchmark:d1:reads": "node script/benchmark-d1-reads.mjs",
     "test:runner:assets": "node script/smoke-runner-assets.mjs",
     "test:runner:input": "node --experimental-wasm-jspi script/test-runner-input.mjs",
-    "benchmark:execution": "node --import tsx script/benchmark-output-batching.ts"
+    "benchmark:execution": "node --import tsx script/benchmark-output-batching.ts",
+    "measure:cpu": "node script/measure-worker-cpu.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

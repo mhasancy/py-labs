@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vite-plus/test";
 import {
+  GUEST_CACHE_IGNORED_QUERY_KEYS,
   GUEST_EDGE_TTL_SECONDS,
   GUEST_PRERENDER_FORMAT,
   GuestPageStore,
@@ -13,8 +14,10 @@ import {
   isStorableResponse,
   nonceFromPolicy,
   parsePrerendered,
+  acceptsHtml,
   prerenderAssetPath,
   prerenderPathForKey,
+  prerenderPathForUrl,
   responseFromStored,
   SHELL_COOKIE,
   SIGNED_IN_SHELL_PREFIXES,
@@ -28,7 +31,9 @@ import {
   type BuiltTier,
   type SharedPageCache,
 } from "@/lib/guest-html-cache";
-import { failedBoundary, homeNeedsLiveRender, pageFile, prerenderFileName, sitemapPaths } from "../script/prerender-guest-pages.mjs";
+import { failedBoundary, homeNeedsLiveRender, linkedPagePaths, pageFile, prerenderFileName, sitemapPaths } from "../script/prerender-guest-pages.mjs";
+
+vi.mock("server-only", () => ({}));
 
 const ORIGIN = "https://pylabs-staging.example.workers.dev";
 const NONCE = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldY";
@@ -90,8 +95,11 @@ describe("which requests may use the store", () => {
     expect(guestCacheQuery(new URL(`${ORIGIN}/courses`))).toBe("");
     expect(guestCacheQuery(new URL(`${ORIGIN}/labs?kind=refactor`))).toBe("?kind=refactor");
     expect(guestCacheQuery(new URL(`${ORIGIN}/quizzes/python?kind=output`))).toBe("?kind=output");
-    expect(guestCacheQuery(new URL(`${ORIGIN}/signin?next=%2Fcourses%2Fpython`))).toBe("?next=%2Fcourses%2Fpython");
     expect(guestCacheQuery(new URL(`${ORIGIN}/search?q=dictionary`))).toBe("?q=dictionary");
+    expect(guestCacheQuery(new URL(`${ORIGIN}/playground?snippet=cs:basics:3`))).toBe("?snippet=cs%3Abasics%3A3");
+    expect(guestCacheQuery(new URL(`${ORIGIN}/playground?template=turtle-star&snippet=cs:basics:3`))).toBe("?snippet=cs%3Abasics%3A3&template=turtle-star");
+    expect(guestCacheQuery(new URL(`${ORIGIN}/playground?fileId=12`))).toBeNull();
+    expect(guestCacheQuery(new URL(`${ORIGIN}/playground?link=abc`))).toBeNull();
     expect(guestCacheQuery(new URL(`${ORIGIN}/labs?kind=a&kind=b`))).toBeNull();
     expect(guestCacheQuery(new URL(`${ORIGIN}/labs?kind=a&utm_source=x`))).toBeNull();
     expect(guestCacheQuery(new URL(`${ORIGIN}/signin?error=1`))).toBeNull();
@@ -100,6 +108,39 @@ describe("which requests may use the store", () => {
     expect(guestCacheQuery(new URL(`${ORIGIN}/search?q=${"a".repeat(121)}`))).toBeNull();
     expect(guestCacheKey(page("/labs?kind=refactor"))).not.toBe(guestCacheKey(page("/labs")));
     expect(guestCacheKey(page("/labs?kind=refactor"))).toBe(guestCacheKey(page("/labs?kind=refactor")));
+  });
+  // Every "Sign in to save" link carries its own `next`; crawlers follow all of
+  // them, and each was a full render (CPU limit work, 2026-12-21).
+  it("leaves `next` out of a sign-in page's key, since the form reads it in the browser", () => {
+    expect(GUEST_CACHE_IGNORED_QUERY_KEYS).toEqual({ "/signin": ["next"], "/signup": ["next"] });
+    expect(guestCacheQuery(new URL(`${ORIGIN}/signin?next=%2Fcourses%2Fpython`))).toBe("");
+    expect(guestCacheKey(page("/signin?next=%2Fcourses%2Fpython"))).toBe(guestCacheKey(page("/signin")));
+    expect(guestCacheKey(page("/signup?next=%2Fquizzes"))).toBe(guestCacheKey(page("/signup")));
+    // Still bounded like any query: once, short, and only beside keys the page allows.
+    expect(guestCacheQuery(new URL(`${ORIGIN}/signin?next=/a&next=/b`))).toBeNull();
+    expect(guestCacheQuery(new URL(`${ORIGIN}/signin?next=/${"a".repeat(120)}`))).toBeNull();
+    expect(guestCacheQuery(new URL(`${ORIGIN}/signin?next=/x&error=google-failed`))).toBeNull();
+    expect(guestCacheQuery(new URL(`${ORIGIN}/courses?next=/x`))).toBeNull();
+    const form = readFileSync("src/components/auth-form.tsx", "utf8");
+    expect(form).toContain('new URLSearchParams(window.location.search).get("next")');
+    for (const file of ["src/app/signin/page.tsx", "src/app/signup/page.tsx"]) expect(readFileSync(file, "utf8")).not.toMatch(/next=\{next\}/);
+  });
+  it("answers any request that takes HTML, as crawlers send it, but not one that names other types only", () => {
+    for (const accept of ["*/*", "", "text/html", "text/plain,text/html,application/xhtml+xml,application/xml", "application/json,text/plain,*/*;q=0.8"]) {
+      expect(acceptsHtml(accept)).toBe(true);
+      expect(guestCacheKey(page("/courses", { headers: { accept } }))).toBe(guestCacheKey(page("/courses")));
+    }
+    expect(acceptsHtml(null)).toBe(true);
+    expect(guestCacheKey(new Request(`${ORIGIN}/courses`))).toBe(guestCacheKey(page("/courses")));
+    for (const accept of ["application/json", "text/css", "image/avif,image/webp"]) {
+      expect(acceptsHtml(accept)).toBe(false);
+      expect(guestCacheKey(page("/courses", { headers: { accept } }))).toBeNull();
+    }
+  });
+  it("lets a HEAD request use the store, never the signed-in shell", () => {
+    expect(guestCacheKey(page("/courses", { method: "HEAD" }))).toBe(guestCacheKey(page("/courses")));
+    expect(guestCacheKey(page("/courses", { method: "PUT" }))).toBeNull();
+    expect(signedInShellKey(page("/courses", { method: "HEAD", cookie: "__Host-MahadiLabs_session=abc" }))).toBeNull();
   });
   it("keys on the cookies that change the render and ignores Cloudflare's bot cookies", () => {
     const plain = guestCacheKey(page("/guide"));
@@ -160,6 +201,23 @@ describe("serving a stored page", () => {
     expect(second.headers.get("x-guest-cache")).toBe("hit");
     expect(await second.text()).not.toContain(NONCE);
     expect(render).toHaveBeenCalledTimes(1);
+  });
+  it("answers a HEAD with a stored page's headers and no body, and stores nothing from a HEAD render", async () => {
+    const store = new GuestPageStore();
+    const headRender = vi.fn(async () => new Response(null, { status: 200, headers: rendered().headers }));
+    const missed = await serveGuestPage(page("/courses", { method: "HEAD" }), store, headRender, () => undefined, 1000);
+    expect(missed.body).toBeNull();
+    expect(store.size).toBe(0);
+    const pending: Promise<unknown>[] = [];
+    await serveGuestPage(page("/courses"), store, async () => rendered(), p => pending.push(p), 1000);
+    await Promise.all(pending);
+    const head = await serveGuestPage(page("/courses", { method: "HEAD" }), store, headRender, () => undefined, 2000);
+    expect(head.status).toBe(200);
+    expect(head.headers.get("x-guest-cache")).toBe("hit");
+    expect(head.headers.get("content-type")).toContain("text/html");
+    expect(nonceFromPolicy(head.headers.get("content-security-policy"))).not.toBe(NONCE);
+    expect(head.body).toBeNull();
+    expect(headRender).toHaveBeenCalledTimes(1);
   });
   it("always renders for a signed-in visitor and never stores their page", async () => {
     const store = new GuestPageStore();
@@ -297,13 +355,51 @@ describe("pages built at deploy", () => {
     const script = readFileSync("script/prerender-guest-pages.mjs", "utf8");
     expect(script).toMatch(/failedBoundary\(body\)\s*\?\s*"a part failed to render"/);
   });
-  it("only answers the app's own origin, with no query and the default look", () => {
+  it("only answers the app's own origin with the default look, by path and allowed query", () => {
     const suffix = "|t=dark|m=on|s=1.00";
     expect(prerenderPathForKey(`${ORIGIN}/guide${suffix}`, ORIGIN)).toBe("/guide");
     expect(prerenderPathForKey(`${ORIGIN}/guide|t=light|m=on|s=1.00`, ORIGIN)).toBeNull();
     expect(prerenderPathForKey(`${ORIGIN}/guide|t=dark|m=on|s=1.10`, ORIGIN)).toBeNull();
-    expect(prerenderPathForKey(`${ORIGIN}/search?q=list${suffix}`, ORIGIN)).toBeNull();
+    expect(prerenderPathForKey(`${ORIGIN}/search?q=list${suffix}`, ORIGIN)).toBe("/search?q=list");
     expect(prerenderPathForKey(`https://mahadi.net/guide${suffix}`, ORIGIN)).toBeNull();
+    // The Worker and the deploy script name a query view the same way.
+    const key = guestCacheKey(page("/playground?template=turtle-star"));
+    expect(prerenderPathForKey(key!, ORIGIN)).toBe(prerenderPathForUrl(new URL(`${ORIGIN}/playground?template=turtle-star`)));
+    expect(prerenderPathForKey(guestCacheKey(page("/signin?next=%2Fcourses"))!, ORIGIN)).toBe("/signin");
+  });
+  it("names a linked page as the Worker would look it up, and nothing the Worker would render live", () => {
+    expect(prerenderPathForUrl(new URL(`${ORIGIN}/quizzes/python-foundations/basics/exam`))).toBe("/quizzes/python-foundations/basics/exam");
+    expect(prerenderPathForUrl(new URL(`${ORIGIN}/playground?snippet=cs:flow:2`))).toBe("/playground?snippet=cs%3Aflow%3A2");
+    expect(prerenderPathForUrl(new URL(`${ORIGIN}/signup?next=%2Flabs`))).toBe("/signup");
+    expect(prerenderPathForUrl(new URL(`${ORIGIN}/labs?kind=refactor&utm_source=x`))).toBeNull();
+    expect(prerenderPathForUrl(new URL(`${ORIGIN}/dashboard`))).toBeNull();
+    expect(prerenderPathForUrl(new URL(`${ORIGIN}/leaderboard`))).toBeNull();
+  });
+  it("follows a page's own links to the guest pages they open, once each", () => {
+    const html = [
+      '<a href="/quizzes/python-foundations/basics/exam">Exam</a>',
+      '<a href="/playground?snippet=cs:basics:1">Run</a>',
+      '<a href="/playground?snippet=cs:basics:1">Again</a>',
+      '<a href="/playground?template=turtle-star&amp;snippet=cs:basics:2">Both</a>',
+      '<a href="/signin?next=%2Fcourses%2Fpython-foundations">Sign in</a>',
+      '<a href="/signin?next=%2Flabs">Sign in again</a>',
+      '<a href="/dashboard">Dashboard</a>',
+      '<a href="https://docs.python.org/3/">Docs</a>',
+      '<a href="#main">Skip</a>',
+      '<link rel="stylesheet" href="/_next/static/css/app.css"/>',
+      '<a href="/labs?kind=refactor&amp;utm_source=mail">Tracked</a>',
+    ].join("");
+    expect(linkedPagePaths(html, ORIGIN).sort()).toEqual([
+      "/playground?snippet=cs%3Abasics%3A1",
+      "/playground?snippet=cs%3Abasics%3A2&template=turtle-star",
+      "/quizzes/python-foundations/basics/exam",
+      "/signin",
+    ]);
+  });
+  it("covers every page in the sitemap, so the deploy can build them all", async () => {
+    const { default: build } = await import("../src/app/sitemap");
+    const outside = build().map(entry => new URL(entry.url).pathname).filter(path => !isGuestCachePath(path));
+    expect(outside).toEqual([]);
   });
   it("reads back only a file in this format, from this year, whose nonce matches its policy and body", () => {
     const stored = parsePrerendered(file(), 5000);

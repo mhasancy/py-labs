@@ -1,5 +1,59 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 Free-plan CPU part 1: crawlers and query links get the built pages
+
+Branch `agent/eager-fermi-bs1r8k` from `main` f974c61 (after PR 186). Production figures are read-only queries through the Cloudflare API (Workers analytics, Workers Logs at their 10% sample, D1); CPU figures are local workerd runs on this machine.
+
+**Production, the 7 days to 2026-12-21 (before this change)**
+
+| Measure | Result |
+| --- | --- |
+| `pylabs` Worker, Workers analytics (every request) | 38,619 succeeded, 422 `exceededResources` (1.1%). CPU p50 40.8 ms, p90 414 ms, p99 790 ms |
+| `pylabs-python-runner` | 4,230 requests, none over the limit; CPU p50 0.7 ms, p99 2.2 ms. Not part of the problem |
+| Workers Logs, fetch events (10% sample, counts scaled by 10) | 37,280 requests averaging 154 ms of CPU; 26,050 (70%) over 10 ms; 490 `exceededCpu`, every one a `GET` without a cookie, most cut at exactly 10 ms |
+| Over-limit requests by kind | No cookie: 24,100 requests, 97% of the over-limit CPU. `Accept: */*`: 14,320 requests, 55% of it. A query string: 10,500 (`/playground?snippet=` and `?template=` 3,500, `/signin?next=` 2,200, `/signup?next=` 1,400, `/flashcards?deck=` 600, quiz and Lab `?kind=` about 1,500). Legacy 308s 1,500, 404s 1,600 |
+| Verified bot categories over the limit | Search engine crawlers 8,230, AI crawlers 3,810, SEO 1,070, AI search 560, page previews 520; unverified 11,830 |
+| Home weekly count (D1) | 2 lessons in the last 7 days against `HOME_WEEKLY_COUNT_MIN` 500, so the line is hidden while Home still renders live |
+| Approved Playground gallery items (D1) | 0 |
+| Built-page answers already in production (cookieless browser GETs of `/courses/`, `/reference/` and `/cheatsheets/` pages, no query, 200) | 5,300 requests: 5,200 (98%) under 10 ms of CPU, 50 at 10 to 50 ms, 100 over 150 ms. This is what crawler requests get once this change lets them use the same copies |
+
+**Local CPU per request, `main` against this branch**
+
+Each request on a fresh isolate (first) and the median of the next three (warm), from V8 CPU profiles over the inspector (`script/measure-worker-cpu.mjs`, scenarios as in the table). Each side ran with its own deploy-time pages: `main` built 536 pages (16.0 MB gzipped, `/contact` skipped as not public), this branch 1,090 (30.7 MB, 553 reached by links).
+
+| Request | Before: first / warm (ms) | After: first / warm (ms) | After tier |
+| --- | --- | --- | --- |
+| Crawler `*/*`, lesson `/courses/practical-python/data-databases/text-bar-chart` | 382.5 / 46.8 | 23.8 / 1.3 | build |
+| Crawler `*/*`, reference `/reference/builtin/builtin-oct` | 300.9 / 41.9 | 23.3 / 4.2 | build |
+| Crawler, no Accept, Lab `/labs/python-foundations/flow/for-loop` | 381.1 / 40.1 | 12.7 / 3.9 | build |
+| Browser, lesson (control, already built) | 17.6 / 3.7 | 17.1 / 4.5 | build |
+| Crawler, `/playground?snippet=cs%3Aerrors%3A9` | 302.6 / 39.7 | 21.5 / 3.7 | build |
+| Browser, `/playground?template=turtle-star` | 369.5 / 34.5 | 27.6 / 4.2 | build |
+| Browser, `/signin?next=%2Fcourses%2F...` | 365.1 / 4.9 | 35.3 / 4.7 | build |
+| Crawler, `/signup?next=%2Fquizzes%2F...` | 270.3 / 4.7 | 176 / 5.0 (repeat runs: 25.4, 21.2) | build |
+| Browser, module exam `/quizzes/python-foundations/functions/exam` | 457.7 / 4.2 | 12.6 / 3.5 | build |
+| Crawler, `/quizzes/python-foundations/flow?kind=spot-the-bug` | 328.3 / 34.0 | 21.8 / 5.1 | build |
+| Crawler, `/flashcards?deck=basics` | 348.5 / 39.4 | 29.9 / 4.7 | build |
+| Browser, `/contact` | 270.6 / 32.6 | 25.2 / 4.1 | build |
+| Crawler, `HEAD` lesson | 387.5 / 48.6 | 158.7 / 6.3 (repeat run: 12.8) | build |
+
+"Before warm" of 4 to 5 ms means the memory tier caught the repeat; the first request still rendered. A first request on a fresh isolate now spends about half its CPU in the first garbage collection after the 20 MB bundle loads (11.7 of 25.3 ms in the lesson profile); the page work itself is about 3 ms. In about one fresh isolate in eight locally that collection is a full one over the 43 MB startup heap (164 of 183 ms in one profile); production's built-page answers above show it is rare there. Rejected after measuring: OpenNext `routePreloadingBehavior: "onStart"` with the server bundle imported at isolate startup. It raised startup from 49 to 197 ms of CPU and the first lesson render went from 321 to 282 ms only (the Playground got slower), because React's renderer and the client modules still load inside the request.
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 261 files, 2240 tests passed. New: `tests/auth-form-next.test.tsx` (no `next` in the server HTML, the field filled from the address); guest-cache tests for any-HTML Accept, HEAD, ignored `next`, Playground keys, query names shared by the Worker and the deploy script, link following, and every sitemap page being public |
+| `pnpm test:security`, `pnpm test:integration` | 36 files, 549 tests; 25 files, 251 tests; all passed |
+| `pnpm verify` | Pass, after installing matplotlib for this machine's CPython (the Lab check runs the matplotlib Lab solutions) |
+| `pnpm test:coverage:check` | Pass across 185 application-logic modules; password module 100% lines and functions |
+| `pnpm docs:validate`, `pnpm cf:types:check` | Pass |
+| `pnpm build:cf`, `pnpm verify:bundle`, `pnpm test:worker` | Pass; the bundle is 19.96 MB (64 MiB allowed), 1,203 static assets with the built pages (20,000 allowed on Free) |
+| `pnpm prerender:guest production` | 1,090 pages, 553 through links, 30.7 MB gzipped, about 25 seconds; no page skipped but `/` (weekly count on) |
+| Chromium on the built pages (Playwright, every request answered by the built Worker in Miniflare) | `/signin?next=%2Fcourses%2F...` and `/signup?next=%2Fquizzes%2F...` came from the built tier, kept their address, filled the hidden `next` field with the right path and logged no console error. A full sign-up could not run here: the built page carries production's Turnstile key and this machine cannot reach Cloudflare's challenge script |
+| Not run | Staging or production; browser e2e, accessibility and Lighthouse suites (CI); a real crawler |
+
 ## 2026-12-21 UI consistency part 6: final pass and closing capture
 
 Branch `agent/blissful-knuth-ciks9o-6-close`, stacked on part 5; same machine and build setup. The `main` numbers are from part 5's side-by-side run of 5fe48bd.

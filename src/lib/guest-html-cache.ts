@@ -32,6 +32,7 @@ import { clampFontScale, DEFAULT_FONT_SCALE } from "./font-size";
 /** Exact paths, and every path under them, that render the same for any signed-out visitor. */
 export const GUEST_CACHE_PREFIXES = [
   "/about",
+  "/contact",
   "/teachers",
   "/courses",
   "/cheatsheets",
@@ -60,6 +61,18 @@ export const GUEST_CACHE_QUERY_KEYS: Readonly<Record<string, readonly string[]>>
   "/quizzes": ["kind"],
   "/flashcards": ["deck"],
   "/search": ["q"],
+  // The Playground opened on a cheat sheet row or a starter template (one page per id, built at deploy).
+  "/playground": ["snippet", "template"],
+};
+
+/**
+ * Query keys a path accepts but does not render from: the stored page is the
+ * same with or without them, so they are left out of the key. Sign-in pages
+ * carry `next` (where to go after signing in); the form reads it from the
+ * address in the browser (src/components/auth-form.tsx), so crawlers following
+ * every "Sign in to save" link share one built page (CPU limit work, 2026-12-21).
+ */
+export const GUEST_CACHE_IGNORED_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   "/signin": ["next"],
   "/signup": ["next"],
 };
@@ -98,21 +111,42 @@ export function isGuestCachePath(pathname: string): boolean {
   return GUEST_CACHE_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+function keysFor(table: Readonly<Record<string, readonly string[]>>, pathname: string): readonly string[] {
+  const prefix = Object.keys(table).find(item => pathname === item || pathname.startsWith(`${item}/`));
+  return prefix ? table[prefix] : [];
+}
+
 /**
- * The query part of the key: "" for none, the allowed keys sorted for an
- * allowed query, or null when the query must render normally.
+ * The query part of the key: "" for none (or only ignored keys), the allowed
+ * keys sorted for an allowed query, or null when the query must render normally.
  */
 export function guestCacheQuery(url: URL): string | null {
   if (!url.search) return "";
-  const prefix = Object.keys(GUEST_CACHE_QUERY_KEYS).find(item => url.pathname === item || url.pathname.startsWith(`${item}/`));
-  const allowed = prefix ? GUEST_CACHE_QUERY_KEYS[prefix] : [];
+  const allowed = keysFor(GUEST_CACHE_QUERY_KEYS, url.pathname);
+  const ignored = keysFor(GUEST_CACHE_IGNORED_QUERY_KEYS, url.pathname);
+  const seen = new Set<string>();
   const pairs: Array<[string, string]> = [];
   for (const [name, value] of url.searchParams) {
-    if (!allowed.includes(name) || pairs.some(([seen]) => seen === name) || value.length > GUEST_CACHE_MAX_QUERY_VALUE) return null;
-    pairs.push([name, value]);
+    if ((!allowed.includes(name) && !ignored.includes(name)) || seen.has(name) || value.length > GUEST_CACHE_MAX_QUERY_VALUE) return null;
+    seen.add(name);
+    if (allowed.includes(name)) pairs.push([name, value]);
   }
+  if (!pairs.length) return "";
   pairs.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return `?${new URLSearchParams(pairs).toString()}`;
+}
+
+/**
+ * Whether a request takes an HTML page. Browsers ask for text/html; crawlers,
+ * link previews and scripts mostly accept any type or send no Accept at all,
+ * and Next answers every one of them with the same HTML. Turning those away sent each
+ * crawler hit through a full render (55% of the over-limit CPU in the week to
+ * 2026-12-21, docs/PUBLIC_PAGE_CACHING.md). An Accept that names other types only
+ * (application/json, text/css) still renders normally.
+ */
+export function acceptsHtml(accept: string | null): boolean {
+  if (accept === null || accept.trim() === "") return true;
+  return accept.includes("text/html") || accept.includes("*/*");
 }
 
 /** Cookie pairs in order; malformed pairs come back with an empty name so they block the cache. */
@@ -180,15 +214,15 @@ export function signedInShellKey(request: Request): string | null {
 }
 
 function cacheKeyFor(request: Request, allowSession: boolean): { key: string; signedIn: boolean } | null {
-  if (request.method !== "GET") return null;
+  // HEAD (crawlers checking a link) gets a stored page's headers; the shell stays GET only.
+  if (request.method !== "GET" && (allowSession || request.method !== "HEAD")) return null;
   const url = new URL(request.url);
   if (!isGuestCachePath(url.pathname)) return null;
   const query = guestCacheQuery(url);
   if (query === null) return null;
   if (NEXT_REQUEST_HEADERS.some(name => request.headers.has(name))) return null;
   if (request.headers.has("authorization")) return null;
-  const accept = request.headers.get("accept") ?? "";
-  if (!accept.includes("text/html")) return null;
+  if (!acceptsHtml(request.headers.get("accept"))) return null;
   let theme = "dark";
   let motion = "on";
   let scale = DEFAULT_FONT_SCALE;
@@ -344,16 +378,30 @@ export async function prerenderAssetPath(pathname: string): Promise<string> {
 }
 
 /**
- * The path whose built copy may answer this key, or null. Only the app's own
- * origin, no query string, and the default theme, motion and text size: a
- * built page is rendered once, with no cookies.
+ * The path (with its allowed query, as the key holds it) whose built copy may
+ * answer this key, or null. Only the app's own origin and the default theme,
+ * motion and text size: a built page is rendered once, with no cookies. Since
+ * 2026-12-21 the deploy also builds the allowed query views its pages link to
+ * (Playground snippets and templates, `?kind=`, `?deck=`), named by path and query.
  */
 export function prerenderPathForKey(key: string, appOrigin: string): string | null {
   const suffix = `|t=dark|m=on|s=${DEFAULT_FONT_SCALE.toFixed(2)}`;
   if (!key.startsWith(appOrigin) || !key.endsWith(suffix)) return null;
-  const pathname = key.slice(appOrigin.length, key.length - suffix.length);
-  if (!pathname.startsWith("/") || pathname.includes("?") || pathname.includes("|")) return null;
-  return pathname;
+  const path = key.slice(appOrigin.length, key.length - suffix.length);
+  if (!path.startsWith("/") || path.includes("|") || path.includes("#")) return null;
+  return path;
+}
+
+/**
+ * The name a built page is filed under for a URL, or null when the guest store
+ * would never answer it: the path and its allowed query, exactly as
+ * prerenderPathForKey reads it back from a key. Used by the deploy script, so
+ * the two sides cannot disagree.
+ */
+export function prerenderPathForUrl(url: URL): string | null {
+  if (!isGuestCachePath(url.pathname)) return null;
+  const query = guestCacheQuery(url);
+  return query === null ? null : `${url.pathname}${query}`;
 }
 
 /**
@@ -447,20 +495,22 @@ export async function serveGuestPage(
     const page = await storedPage(store, shellKey, now, shared, built);
     return page ? shellResponse(page) : await render();
   }
+  // A HEAD answer is the stored page's headers alone, as Next sends for HEAD.
+  const answer = (response: Response) => request.method === "HEAD" ? new Response(null, { status: response.status, headers: response.headers }) : response;
   const stored = store.get(key, now);
-  if (stored) return responseFromStored(stored);
+  if (stored) return answer(responseFromStored(stored));
   if (built) {
     const fromBuild = await readBuilt(built, key, now);
     if (fromBuild) {
       if (fromBuild.body.length <= GUEST_CACHE_MAX_BYTES) store.set(key, fromBuild);
-      return responseFromStored(fromBuild, undefined, undefined, "build");
+      return answer(responseFromStored(fromBuild, undefined, undefined, "build"));
     }
   }
   if (shared) {
     const fromEdge = await readShared(shared, key, now);
     if (fromEdge) {
       store.set(key, fromEdge);
-      return responseFromStored(fromEdge, undefined, undefined, "edge");
+      return answer(responseFromStored(fromEdge, undefined, undefined, "edge"));
     }
   }
   const response = await render();
