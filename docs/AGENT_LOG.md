@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: UI consistency, part 5: one hover and focus language
+
+- **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-5-motion` stacked on part 4, draft pull request against `main`.
+- **Goal:** Tasteful micro animations that keep the site fast and respect reduced motion, in one language: whatever a mouse sees on hover, a keyboard sees on focus.
+- **Tasks:** [x] the wedge in a press leans on keyboard focus as well as on hover, [x] the Guide's compass swings its needle to north on hover and focus (`guide-link`), [x] the arrow of a link that leaves PyLabs lifts out of the page (`link-out`), [x] link text inside a larger link (the lesson's Python docs row, the footer's maker line) answers with the link around it, and no longer grows its own 44px touch box inside that link, [x] three links that open a new tab (the lesson's Python docs, admin feedback page address, admin gallery "Open code") now say so to screen readers and show the arrow, [x] two rule tests, [x] checked under reduced motion and Pause motion, [ ] look at it on a real phone and with a screen reader.
+- **Files changed:** `src/app/flow.css`, `src/app/trace.css`, `src/components/guide-link.tsx`, `src/components/lesson-outro.tsx`, `src/app/certificates/[course]/page.tsx`, `src/app/admin/feedback/page.tsx`, `src/app/admin/files/page.tsx`, `tests/ui-rules.test.ts`, `docs/DESIGN_SYSTEM.md` (Links, effects catalog), the review plan.
+- **Rationale:** The site already had a hover language (underline, chevron, press, wedge), so part 5 adds no new kind of effect and no library: two small moves that point the way a link goes, and keyboard parity for the moves that answered the mouse only. Every move is a CSS transition on the motion tokens, so reduced or paused motion lands it at once and a page at rest asks for no frames. A first try turned the compass clockwise, which laid its needle flat and read as an eye; it turns the other way so the needle stands north. The footer is owner-locked: its maker line now answers focus and hover as a whole, named in the pull request.
+- **Risks:** The compass and arrow moves are small (45 degrees, 2px); the owner may prefer none. The `a *` touch-size exception assumes the enclosing link is the touch target (it is in both places).
+- **Rollback:** Revert the branch commit; no data, migration or setting changes.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 UI consistency part 5](TESTING_EVIDENCE.md); CI on the pull request.
+
 ## 2026-12-21: UI consistency, part 4: the Playground on a phone
 
 - **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-4-find` stacked on part 3, draft pull request against `main` (part 2 reached the part 1 branch, not `main`, so later parts target `main` directly).

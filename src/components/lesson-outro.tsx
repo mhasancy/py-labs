@@ -224,9 +224,10 @@ export function LessonOutro({
                 <a href={doc.url} target="_blank" rel="noopener noreferrer" className="block h-full py-4 hover:bg-muted">
                   <span className="flex items-start justify-between gap-2 text-base font-semibold text-primary-text">
                     <span className="text-link">{doc.label}</span>
-                    <ExternalLink className="size-3.5 mt-1 shrink-0" aria-hidden="true" />
+                    <ExternalLink className="link-out size-3.5 mt-1 shrink-0" aria-hidden="true" />
                   </span>
                   <span className="block text-base text-muted-foreground">Official Python documentation</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             ))}

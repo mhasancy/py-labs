@@ -1,5 +1,22 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 UI consistency part 5: one hover and focus language
+
+Branch `agent/blissful-knuth-ciks9o-5-motion`, stacked on part 4; same machine and build setup (`pnpm audit:ui:serve`, a throwaway database). Baseline: `main` 5fe48bd, built and served beside it on another port.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 260 files, 2229 tests passed. Two new rule tests in `tests/ui-rules.test.ts` (links): keyboard focus answers as hover does, and every link that opens a new tab says so and shows the arrow. Each failed when its rule was broken on purpose (an arrow without `link-out`, the nested link rule renamed) and passed once restored |
+| Motion probe at 1366x610, `/labs` and a lesson page | Normal motion: the Guide's compass turns to -45 degrees over 260 ms on hover, and on keyboard focus reached with Tab (`:focus-visible` true); the docs arrow moves 2px right and 2px up. Reduced motion, and Pause motion (`data-motion="off"`): no transition runs and the same end states land at once |
+| Screen reader text | The lesson's docs link reads "Input and Output Official Python documentation (opens in a new tab)" |
+| Phone, 390x844 with touch | The lesson's docs row is 80px tall, 100px before (its title stretched to 44px inside its own link); the footer's maker link stays 44px |
+| Screenshots | Before on part 4, after on part 5, hovered and focused: the Guide link on `/labs` in both themes, Try it on the Lab hub, the docs row, the footer's maker line |
+| `pnpm audit:ui`, every page (50: signed out, learner, operator), this branch and `main` | No finding on this branch that `main` does not show. 29 pages with findings here, 31 on `main`. Shared with `main`: the header's XP chip is 36px tall at 390 and 320 on every signed-in page; "0 cards" runs past a 320px screen on `/review`; Home's script (389 KB) and the Playground's (427 KB); scroll frame rate under 45 on Home, the lesson and Lab pages, `/courses` and `/reference`. Gone here: Home's "I teach a class" link under 40px on phones, and the blocking-time misses `main` printed on Home, a lesson page and a reference entry |
+| Scroll frame rate on `/courses` and `/reference`, alternating builds | Swings across the budget on both builds (29 to 50). Chrome's own timers over 8 alternating rounds of the same scroll on `/reference`: style 301 ms here against 306 ms on `main`, layout 9 against 10 ms, script 300 against 310 ms; the same transitions start on both (the row chevrons). The misses are this machine's noise, not this change |
+| `/signup` and `/signin` layout shift | 0.406 on about one load in three, on `main` as well: the form is painted alone in the left column before the brand side is parsed, then moves right. Left for the final-pass pull request |
+| Not run | A real phone; a screen reader; browser e2e, accessibility and Lighthouse suites (CI) |
+
 ## 2026-12-21 UI consistency part 4: the Playground on a phone
 
 Branch `agent/blissful-knuth-ciks9o-4-find`, stacked on part 3; same machine and build setup.

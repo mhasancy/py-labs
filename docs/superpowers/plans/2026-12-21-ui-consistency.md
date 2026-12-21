@@ -48,13 +48,15 @@ Findings and research: [UI_CONSISTENCY_REVIEW_2026-12-21.md](../../UI_CONSISTENC
 - [x] Search: a part of PyLabs shows its first lines, not the whole entry, done in PR 2
 - [x] Drive: accepted file types stay always shown (owner, 2026-12-01, noted in `files/page.tsx`); not changed
 - [x] Guide entries: the Playground steps already name Save, Reset and Clear, which phones now show; nothing else changed
-- [ ] Screenshots, tests, build, records
+- [x] Screenshots, tests, build, records
 
 ## PR 5: Motion (branch `agent/blissful-knuth-ciks9o-5-motion`)
 
-- [ ] One hover and focus language: links thicken their underline, rows move their chevron, buttons press; all on the motion tokens
-- [ ] Checked with reduced motion and with Pause motion
-- [ ] Screenshots, tests, build, records
+- [x] One hover and focus language: links thicken their underline (PR 1), rows move their chevron, buttons press; all on the motion tokens. The wedge in a press now leans on keyboard focus as well as on hover
+- [x] Two small moments in that language: the Guide's compass swings its needle to north, a link that leaves PyLabs lifts its arrow
+- [x] Found on the way: three links that open a new tab (the lesson's Python docs, two admin pages) did not say so; they now carry the arrow and the spoken note
+- [x] Checked with reduced motion and with Pause motion
+- [x] Screenshots, tests, build, records
 
 ## Close
 

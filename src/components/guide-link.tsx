@@ -12,7 +12,7 @@ import Link from "@/components/link";
  */
 export function GuideLink({ id, label }: { id: string; label: string }) {
   return (
-    <Link href={`/guide#f-${id}`} className="text-link inline-flex items-center gap-1.5">
+    <Link href={`/guide#f-${id}`} className="guide-link text-link inline-flex items-center gap-1.5">
       <Compass className="size-4 shrink-0" aria-hidden="true" />
       {label}
     </Link>

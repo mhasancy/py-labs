@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
 } from "lucide-react";
 import { AdminFileActions } from "@/components/admin/admin-file-actions";
 import { Crumbs } from "@/components/crumbs";
@@ -162,10 +163,12 @@ export default async function AdminFilesPage() {
                           href={publicLinkPath(item.id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 items-center text-sm font-semibold text-link"
+                          className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-link"
                           data-testid={`link-gallery-open-${item.id}`}
                         >
                           Open code
+                          <ExternalLink aria-hidden="true" className="link-out size-3.5 shrink-0" />
+                          <span className="sr-only"> (opens in a new tab)</span>
                         </a>
                         <AdminGalleryActions linkId={item.id} fileVersion={item.fileVersion} canApprove={item.state === "requested"} />
                       </div>
