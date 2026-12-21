@@ -1181,8 +1181,9 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               ) : null}
             </div>
 
-            {/* On a phone the file tools take a row of their own, under the name and Run. */}
-            <div className="flex shrink-0 items-center gap-1.5 max-sm:order-3 max-sm:w-full max-sm:justify-between">
+            {/* On a phone the file tools take a row of their own, under the name and Run,
+                and say their names: a touch screen shows no tooltip (2026-12-21). */}
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 max-sm:order-3 max-sm:w-full max-sm:border-t max-sm:border-border-subtle max-sm:pt-1.5" data-testid="editor-file-tools">
             {/* Open / Drive Modal Button (Signed-in only) */}
             {user ? (
               <IconTip label="Open saved files">
@@ -1195,6 +1196,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="button-open-drive"
               >
                 <FolderOpen aria-hidden="true" className="size-4" />
+                <span className="sm:hidden">Open</span>
               </Button>
               </IconTip>
             ) : null}
@@ -1216,6 +1218,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 ) : (
                   <Save aria-hidden="true" className="size-4" />
                 )}
+                <span className="sm:hidden">Save</span>
               </Button>
               </IconTip>
             ) : (
@@ -1229,6 +1232,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
                 data-testid="link-signin-save"
               >
                 <Save aria-hidden="true" className="size-4" />
+                <span className="sm:hidden">Save</span>
               </ButtonLink>
               </IconTip>
             )}
@@ -1250,6 +1254,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-reset"
             >
               <RotateCcw aria-hidden="true" className="size-4" />
+              <span className="sm:hidden">Reset</span>
             </Button>
             </IconTip>
             <IconTip label="Clear the editor">
@@ -1262,6 +1267,7 @@ export function PlaygroundClient({ user, initialFile, initialSnippet }: Playgrou
               data-testid="button-clear"
             >
               <Trash2 aria-hidden="true" className="size-4" />
+              <span className="sm:hidden">Clear</span>
             </Button>
             </IconTip>
             </div>

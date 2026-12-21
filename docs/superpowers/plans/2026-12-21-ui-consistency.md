@@ -43,11 +43,11 @@ Findings and research: [UI_CONSISTENCY_REVIEW_2026-12-21.md](../../UI_CONSISTENC
 
 ## PR 4: Finding features (branch `agent/blissful-knuth-ciks9o-4-find`)
 
-- [ ] Phone Playground: examples in one row that scrolls sideways, a toolbar in two tidy rows, the editor on the first screen
+- [x] Phone Playground: examples in one row that scrolls sideways, a toolbar in two tidy rows, the editor on the first screen, and the file tools named on a phone where no tooltip opens
 - [x] Dashboard shortcut row in the shared link look, done in PR 1 (outline buttons)
-- [ ] Search: a part of PyLabs shows its first lines, not the whole entry
-- [ ] Drive: accepted file types behind a disclosure
-- [ ] Guide entries updated for anything a learner can now see or press differently
+- [x] Search: a part of PyLabs shows its first lines, not the whole entry, done in PR 2
+- [x] Drive: accepted file types stay always shown (owner, 2026-12-01, noted in `files/page.tsx`); not changed
+- [x] Guide entries: the Playground steps already name Save, Reset and Clear, which phones now show; nothing else changed
 - [ ] Screenshots, tests, build, records
 
 ## PR 5: Motion (branch `agent/blissful-knuth-ciks9o-5-motion`)

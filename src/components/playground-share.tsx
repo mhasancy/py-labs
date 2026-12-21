@@ -132,6 +132,7 @@ export function PlaygroundShare({ fileState, save, disabled = false }: Playgroun
         data-testid="button-share-file"
       >
         <Share2 aria-hidden="true" className="size-4" />
+        <span className="sm:hidden">Share</span>
       </Button>
       </IconTip>
 

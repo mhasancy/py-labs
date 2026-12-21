@@ -1,5 +1,19 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 UI consistency part 4: the Playground on a phone
+
+Branch `agent/blissful-knuth-ciks9o-4-find`, stacked on part 3; same machine and build setup.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 260 files, 2227 tests passed; `tests/icon-tip.test.tsx` now holds that the file tools' words are `sm:hidden` and nothing else |
+| Playground at 390x844, guest and signed in (screenshots) | The examples are one row that scrolls sideways; the editor and the Output pane are both on the first screen (on `main` the examples took four rows and the editor started below them). The file tools stand on their own row and say Open, Save, Share, Reset and Clear; at 1366 the toolbar is unchanged, icons with tooltips |
+| A first try | A 6rem name basis put Run and Stop beside the file name at 390 but cut the name to "m..." when signed in; the 8rem basis was kept, so Run and Stop take the next row there |
+| `pnpm audit:ui /playground` | No axe violation and nothing past the edge at 1366, 768, 390 or 320. Script 427 KB against a 420 KB budget, the same on `main` |
+| CI re-run of part 3 (run 50725777808) | `verify` passed on the re-run: the `free-plan-cpu` cached lesson load measured 3.97 ms against 1 ms on the first run, a timing on a shared runner (`loadLesson` is untouched by these changes) |
+| Not run | A real phone; browser e2e, accessibility and Lighthouse suites (CI) |
+
 ## 2026-12-21 UI consistency part 3: alignment
 
 Branch `agent/blissful-knuth-ciks9o-3-align`, stacked on part 2; same machine and builds (`main` 5fe48bd served beside it).

@@ -109,9 +109,11 @@ export default async function PlaygroundPage({
         <h2 id="playground-examples" className="text-item font-semibold">
           Start from an example
         </h2>
-        <ul className="flex flex-wrap gap-2">
+        {/* On a phone the examples are one row that scrolls sideways, so the editor
+            starts on the first screen; a shade on the side says there is more. */}
+        <ul className="flex gap-2 max-sm:w-full max-sm:scroll-cue max-sm:pb-1 sm:flex-wrap">
           {PLAYGROUND_TEMPLATES.map((template) => (
-            <li key={template.id}>
+            <li key={template.id} className="shrink-0">
               <Link
                 href={templateHref(template.id)}
                 title={template.about}

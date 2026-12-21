@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: UI consistency, part 4: the Playground on a phone
+
+- **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-4-find` stacked on part 3, draft pull request against `main` (part 2 reached the part 1 branch, not `main`, so later parts target `main` directly).
+- **Goal:** Make features easy to find and understand. On a phone the Playground's five examples wrapped into four rows and filled the first screen, its toolbar broke into three ragged rows with the file tools spread from edge to edge, and those tools were icons whose names only a tooltip gave, which a touch screen never opens.
+- **Tasks:** [x] examples in one row that scrolls sideways under 640px (`scroll-cue` shade), wrapping as before from 640px, [x] the file name stays readable: where Run and Stop do not fit beside it they take the next row (a 6rem name basis that kept them on one row clipped the name to "m…" at 390, so it was left at 8rem), [x] the file tools on their own row, left-aligned under a hairline, [x] under 640px the file tools say Open, Save, Share, Reset and Clear beside their icons (inside their existing accessible names), never from 640px up, [x] `tests/icon-tip.test.tsx` narrowed: words only `sm:hidden`, [ ] look at it on a real phone.
+- **Files changed:** `src/app/playground/page.tsx`, `src/components/playground-client.tsx`, `src/components/playground-share.tsx`, `tests/icon-tip.test.tsx`.
+- **Rationale:** NN/g and Chrome's interaction guidance: a control must say what it does where hover does not exist. The owner chose icons with tooltips so the desktop toolbar fits one line (2026-12-20); that stays from 640px up. Drive's list of accepted file types stays always shown (owner, 2026-12-01), and search excerpts were shortened in part 2.
+- **Risks:** The narrowed icon-tip test lets words appear on phones; the owner may prefer icons there too (revert the four spans and the test line).
+- **Rollback:** Revert the branch commit; no data, migration or setting changes.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 UI consistency part 4](TESTING_EVIDENCE.md); CI on the pull request.
+
 ## 2026-12-21: UI consistency, part 3: things line up
 
 - **Agent:** AI coding agent, cloud session, branch `agent/blissful-knuth-ciks9o-3-align` stacked on part 2, draft pull request.
