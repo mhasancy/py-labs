@@ -263,6 +263,8 @@ export function Field({
   // 2026-11-27). An error is tied to that same control.
   const generated = useId();
   const errorId = error ? `${generated}-error` : undefined;
+  // A hint is read with its control, as an error is (WCAG 1.3.1, 2026-12-21).
+  const hintId = hint ? `${generated}-hint` : undefined;
   let target = htmlFor;
   let wired = false;
   const content = Children.map(children, (child) => {
@@ -271,11 +273,12 @@ export function Field({
     wired = true;
     const id = child.props.id ?? generated;
     target = id;
-    if (child.props.id && !errorId) return child;
-    const describedBy = [child.props["aria-describedby"], errorId].filter(Boolean).join(" ");
+    if (child.props.id && !errorId && !hintId) return child;
+    const describedBy = [child.props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ");
     return cloneElement(child, {
       id,
-      ...(errorId ? { "aria-invalid": true, "aria-describedby": describedBy } : {}),
+      ...(errorId ? { "aria-invalid": true } : {}),
+      ...(describedBy ? { "aria-describedby": describedBy } : {}),
     });
   });
   return (
@@ -295,7 +298,11 @@ export function Field({
         </Label>
       )}
       {content}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? (
+        <p id={hintId} className="measure text-sm text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p id={errorId} role="alert" className="text-sm text-danger-text">
           {error}

@@ -518,17 +518,20 @@ html[data-motion="off"] .caret {
    (`#navigation:has(~ main ...)`), never body: a body subject restyles the whole
    page whenever anything the rule mentions changes. */
 /* The header over a field takes the field's ground and ink by renaming tokens
-   for its own subtree; nothing in it needs to know. */
-#navigation:has(~ main [data-top-field="1"]) {
+   for its own subtree; nothing in it needs to know. The quick-links row under it
+   (quick-links.tsx) does the same, so header, row and field read as one band
+   instead of a dark strip across the field; it scrolls with the page, so it is
+   on the field whenever it is seen. */
+:is(#navigation, .quick-links):has(~ main [data-top-field="1"]) {
   --ground: var(--field-1);
 }
-#navigation:has(~ main [data-top-field="2"]) {
+:is(#navigation, .quick-links):has(~ main [data-top-field="2"]) {
   --ground: var(--field-2);
 }
-#navigation:has(~ main [data-top-field="3"]) {
+:is(#navigation, .quick-links):has(~ main [data-top-field="3"]) {
   --ground: var(--field-3);
 }
-#navigation:not([data-off-field]):has(~ main [data-top-field]) {
+:is(#navigation:not([data-off-field]), .quick-links):has(~ main [data-top-field]) {
   --background: var(--ground);
   --popover: color-mix(in srgb, var(--field-ink) 7%, var(--ground));
   --card: color-mix(in srgb, var(--field-ink) 7%, var(--ground));
@@ -544,7 +547,8 @@ html[data-motion="off"] .caret {
   --danger-text: var(--field-ink);
   color: var(--field-ink);
 }
-#navigation:not([data-off-field]):has(~ main [data-top-field]):not(:has(details[open])) {
+#navigation:not([data-off-field]):has(~ main [data-top-field]):not(:has(details[open])),
+.quick-links:has(~ main [data-top-field]) {
   border-bottom-color: transparent;
 }
 

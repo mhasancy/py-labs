@@ -24,7 +24,7 @@ function Status({ state, testId }: { state: ClassFormState | null; testId: strin
 export function JoinClassForm() {
   const [state, submit, pending] = useActionState<ClassFormState | null, FormData>(joinClassAction, null);
   return (
-    <form action={submit} className="space-y-3">
+    <form action={submit} className="max-w-md space-y-3">
       <Field
         label="Class code"
         hint="Your teacher will see your name, username, the lessons you complete, your best quiz scores and your Lab tasks solved. If the teacher turns on the class board, classmates see your short name and season XP unless you turn off Show me on the leaderboard. You can leave a class at any time."
@@ -51,7 +51,7 @@ export function JoinClassForm() {
 export function CreateClassForm({ maxLength }: { maxLength: number }) {
   const [state, submit, pending] = useActionState<ClassFormState | null, FormData>(createClassAction, null);
   return (
-    <form action={submit} className="space-y-3">
+    <form action={submit} className="max-w-md space-y-3">
       <Field label="Class name" hint="Learners see this name when they join.">
         <Input name="name" required maxLength={maxLength} autoComplete="off" data-testid="input-class-name" />
       </Field>

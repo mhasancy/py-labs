@@ -94,6 +94,8 @@ export default function ProjectsPage() {
                       <figure>
                         <pre
                           className="overflow-x-auto rounded-md border border-border bg-code-ground p-3 font-mono text-code text-foreground"
+                          role="region"
+                          tabIndex={0}
                           aria-label={`What the finished ${projectName(lesson.title).toLowerCase()} prints`}
                           data-testid="project-preview"
                         >

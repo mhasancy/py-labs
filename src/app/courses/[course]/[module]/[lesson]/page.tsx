@@ -140,7 +140,7 @@ export default async function LessonPage({ params }: { params: Params }) {
         <RememberLesson href={pathForLesson(lesson.id)} title={lesson.title} />
         {/* On phones the module's lessons wait behind one button at the top (owner's yes, 2026-12-12). */}
         {courseModule.lessons.length > 1 ? (
-          <details className="mt-2 md:hidden" data-testid="lesson-outline-toggle">
+          <details className="mt-2 mb-4 md:hidden" data-testid="lesson-outline-toggle">
             <summary className={`${buttonClass({ variant: "outline", size: "sm" })} cursor-pointer list-none gap-1.5`}>
               <List aria-hidden="true" className="size-4" />
               Lessons in this module

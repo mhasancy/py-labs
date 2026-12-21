@@ -1,5 +1,18 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 UI consistency part 3: alignment
+
+Branch `agent/blissful-knuth-ciks9o-3-align`, stacked on part 2; same machine and builds (`main` 5fe48bd served beside it).
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 260 files, 2227 tests passed, with the new `tests/field-hint.test.tsx` (4 tests: the hint is the control's description, a control's own description is kept before the hint and the error, nothing is added when there is nothing to describe, the hint's size and measure) |
+| Tab rule, measured in the page (lesson at 1366) | `main`: 44 to 1307 px against a content edge of 48 to 1303; this branch: 48 to 1303 |
+| Quizzes jump links at 390 | Rows 63 px apart on `main` (44 px tabs and a 20 px row gap), 44 px apart here |
+| `pnpm audit:ui` on 11 changed pages | No axe violation and nothing past the edge at 1366, 768, 390 or 320 on the course page, a module, Quizzes, Projects (its sample output is now a focusable region), Interview questions (a long inline code token went past a 320px screen, on `main` too; code chips now wrap), About, Classes, Sign up and Cheat sheets. Seen on `main` the same way: axe `scrollable-region-focusable` on two-column editor examples at 768 (binary search, classes and objects) and the lessons' scroll budget |
+| Not run | Browser e2e, accessibility and Lighthouse suites (CI); staging |
+
 ## 2026-12-21 UI consistency part 2: readable text
 
 Branch `agent/blissful-knuth-ciks9o-2-text`, stacked on part 1; same machine and builds as part 1 (`main` 5fe48bd served beside it for baselines).

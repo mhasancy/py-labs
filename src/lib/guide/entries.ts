@@ -342,7 +342,7 @@ export function guideEntries(limits: GuideLimits): GuideEntry[] {
         "Open Flashcards. The first deck opens first; choose another deck, or All modules, from the deck menu.",
         "Read the front, then flip the card.",
         "Mark it Know it or Still learning. Sign in to have Still learning cards come back in your review.",
-        "Open a module page and press Flashcards to go straight to that module's deck.",
+        "Open a module page and press Flashcards, beside Revise with, to go straight to that module's deck.",
         "Choose the Python words deck to learn words from the lessons, such as built-in functions: the word is on the front and what it does is on the back. These cards do not go to your review.",
       ],
       links: [{ href: "/flashcards", label: "Flashcards" }],

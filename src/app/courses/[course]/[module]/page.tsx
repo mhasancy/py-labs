@@ -160,15 +160,21 @@ export default async function ModulePage({ params }: { params: Promise<{ course:
                 <GraduationCap aria-hidden="true" /> Module exam
               </ButtonLink>
             )}
-            {sheet ? (
-              <ButtonLink href={cheatSheetHref(course.id, courseModule.id)} variant="outline">
-                <FileText aria-hidden="true" /> Cheat sheet
-              </ButtonLink>
-            ) : null}
-            {hasDeck ? (
-              <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="outline" data-testid="button-module-flashcards">
-                <Layers aria-hidden="true" /> Flashcards
-              </ButtonLink>
+            {/* What to revise with stands on its own line, so the row never leaves one button alone. */}
+            {sheet || hasDeck ? (
+              <div className="mt-1 flex basis-full flex-wrap items-center gap-2" data-testid="module-revise">
+                <span className="text-sm text-muted-foreground">Revise with</span>
+                {sheet ? (
+                  <ButtonLink href={cheatSheetHref(course.id, courseModule.id)} variant="outline" size="sm">
+                    <FileText aria-hidden="true" /> Cheat sheet
+                  </ButtonLink>
+                ) : null}
+                {hasDeck ? (
+                  <ButtonLink href={flashcardsDeckHref(courseModule.id)} variant="outline" size="sm" data-testid="button-module-flashcards">
+                    <Layers aria-hidden="true" /> Flashcards
+                  </ButtonLink>
+                ) : null}
+              </div>
             ) : null}
           </>
         }

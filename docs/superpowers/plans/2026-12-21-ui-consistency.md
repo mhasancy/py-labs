@@ -31,15 +31,15 @@ Findings and research: [UI_CONSISTENCY_REVIEW_2026-12-21.md](../../UI_CONSISTENC
 
 ## PR 3: Alignment (branch `agent/blissful-knuth-ciks9o-3-align`)
 
-- [ ] `.tabs` on the content edge
-- [ ] The quick-links row on a page that opens on a field takes the field's ground
+- [x] `.tabs` on the content edge, and a wrapped second line without a 20px gap
+- [x] The quick-links row on a page that opens on a field takes the field's ground
 - [x] One rule under a page head (Labs hub "Today's challenge"), done in PR 1
-- [ ] Space between "Lessons in this module" and the lesson title on a phone
-- [ ] Module page: six buttons leave one alone on a second row at 1366; group the cheat sheet and flashcards
-- [ ] Quizzes on a phone: the four jump links wrap into two loose rows
-- [ ] Keyboard reach for scrolling code: the Projects sample output and the binary search lesson's two editors (axe `scrollable-region-focusable`, also on `main`)
-- [ ] Any other near-miss found in the after pass
-- [ ] Screenshots, tests, build, records
+- [x] Space between "Lessons in this module" and the lesson title on a phone
+- [x] Module page: six buttons leave one alone on a second row at 1366; group the cheat sheet and flashcards ("Revise with")
+- [x] Quizzes on a phone: the four jump links wrap into two loose rows
+- [x] Keyboard reach for scrolling code: the Projects sample output (the binary search lesson's two editors stay: their text area moves through the code by keyboard, and CodeMirror owns the scroller)
+- [x] Found in the after pass: heads pushed 60px down by a leading script (Projects, Interview questions, About), field hints at 13px on no measure and not named to their field, a full-width class code field, a long inline code token past a 320px screen
+- [x] Screenshots, tests, build, records
 
 ## PR 4: Finding features (branch `agent/blissful-knuth-ciks9o-4-find`)
 
