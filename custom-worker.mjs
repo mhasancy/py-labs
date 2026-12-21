@@ -4,6 +4,7 @@ import { runInDatabaseRequest } from "./src/lib/database-request-context.ts";
 import { isScannerPath } from "./src/lib/scanner-paths.ts";
 import { legacyAuthRedirect } from "./src/lib/legacy-auth-paths.ts";
 import { isAppPath, isMissingStaticFile, legacyPagePath } from "./src/lib/edge-paths.ts";
+import { EDGE_JSON_PATHS, EdgeJsonStore, serveEdgeJson } from "./src/lib/edge-json-cache.ts";
 import { GUEST_PRERENDER_PREFIX, GuestPageStore, assetBuiltTier, guestCacheEnabled, serveGuestPage } from "./src/lib/guest-html-cache.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -23,6 +24,8 @@ function syncProcessEnv(env) {
 // nonce on every hit: memory, then the pages built at deploy, then Cloudflare's shared cache.
 // On for production's host and workers.dev staging; off for local http runs.
 const guestPages = new GuestPageStore();
+// Public JSON such as the Playground's gallery list, kept for signed-out visitors (src/lib/edge-json-cache.ts).
+const edgeJson = new EdgeJsonStore();
 
 function renderApp(request, env, ctx) {
   // Cheap public liveness/catalog can respond without D1. Data operations
@@ -60,6 +63,7 @@ const worker = {
       // Shared tier only with a Worker version id to key it on, so a deploy never serves an older build's page.
       const version = env.CF_VERSION_METADATA?.id;
       const shared = version && typeof caches !== "undefined" ? { cache: caches.default, version } : undefined;
+      if (EDGE_JSON_PATHS.has(pathname)) return await serveEdgeJson(request, edgeJson, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise), Date.now(), shared);
       const built = env.ASSETS ? assetBuiltTier(env.ASSETS, env.NEXT_PUBLIC_APP_URL) : undefined;
       return await serveGuestPage(request, guestPages, () => renderApp(request, env, ctx), promise => ctx.waitUntil(promise), Date.now(), shared, built);
     }

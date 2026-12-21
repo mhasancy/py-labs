@@ -1,15 +1,15 @@
 /**
  * Paths no PyLabs route serves, probed constantly by vulnerability scanners.
  * Answering them before the Next handler loads keeps cold-start CPU off the
- * free-plan 10 ms budget. Real surfaces (/api/{auth/google,certificate/verify,
- * curriculum,files,health,internal/maintenance,telemetry}, /.well-known/security.txt,
+ * free-plan 10 ms budget. Real surfaces (/api/{auth/google,certificate/verify,classes,
+ * curriculum,files,gallery,health,internal/maintenance,telemetry}, /.well-known/security.txt,
  * /files, etc.) are never matched. /manifest.webmanifest is the web app
  * manifest (WI-13 step 1, a static file in public/) and passes. /sw.js is the offline-reading service worker
  * (WI-13 step 2), served from static assets before the Worker runs, and passes;
  * /service-worker.js and /ngsw.json stay blocked because PyLabs serves neither.
  */
 const API_ROOTS =
-  /^\/api\/(?:auth\/google|certificate\/verify|curriculum|files|health|internal\/maintenance|telemetry)(?:\/|$)/;
+  /^\/api\/(?:auth\/google|certificate\/verify|classes|curriculum|files|gallery|health|internal\/maintenance|telemetry)(?:\/|$)/;
 
 const PROBE_EXTENSIONS =
   /\.(?:php[0-9]?|asp|aspx|axd|jsp|env|git|bak|sql|zip|tar|gz|yml|yaml|tfstate|bin|log)$/i;

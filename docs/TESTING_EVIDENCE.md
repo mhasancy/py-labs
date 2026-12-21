@@ -1,5 +1,30 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 Free-plan CPU part 3: the learners' gallery on built Playground pages
+
+Branch `agent/eager-fermi-bs1r8k-3-gallery`, stacked on part 2; same machine and method (`pnpm measure:cpu` with `--seed`: one approved program, "Spiral of squares", seeded after the migrations). Before is part 2's bundle, after is this branch's.
+
+| Request | Before: status first / warm (ms) | After: status first / warm (ms) |
+| --- | --- | --- |
+| Guest, `/playground` (built page) | 200 11.7 / 4.0 | 200 20.0 / 4.3 (build, then memory) |
+| Guest, `GET /api/gallery` | 404 14.1 / 0.3 (no such route) | 200 220.3 / 6.5 (a Next start on the miss, then the Worker's copy) |
+| Signed in, `/playground` | 200 330.2 / 55.4 | 200 448.1 / 39.8 |
+| Signed in, `GET /api/gallery` | 404 20.4 / 5.0 | 200 155.9 / 10.9 (always Next, fresh) |
+
+First requests on a fresh isolate vary run to run (see part 1); the warm column is the steadier comparison. The signed-in render no longer runs the gallery query or renders the list.
+
+| Check | Result |
+| --- | --- |
+| Production (D1 and Workers Logs, read only) | 0 approved programs; about 1,370 guest browser loads of `/playground` in the week to 2026-12-21 (`sec-fetch-dest: document`, no cookie), 8,030 requests in all |
+| `pnpm prerender:guest production` | 1,090 pages; 0 failed gallery reads (237 before: one per Playground page) |
+| Chromium on the built `/playground` (Playwright, every request answered by the built Worker in Miniflare, one approved program) | No gallery request before scrolling; at the end of the page `GET /api/gallery` answered 200 (`miss`) and the list showed "Spiral of squares" linking to `/p/SpiralOfSquares0000000`; on reload the page came from memory and the list from the Worker's copy (`hit`); no console error. Screenshots of the list in both themes at 1366x610 and 390x844 match the old server-rendered markup |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0`, `pnpm cf:types:check` | Pass |
+| `pnpm test` | 263 files, 2258 tests passed. New `tests/edge-json-cache.test.ts`; `tests/playground-gallery.test.tsx` rewritten for the island and the route; `tests/scanner-paths.test.ts` now checks every route under `src/app/api` passes the scanner filter (it failed for `/api/classes/{id}/export` and `/api/gallery` before the fix) |
+| `pnpm test:security`, `pnpm test:integration` | 36 files, 549 tests; 25 files, 251 tests; all passed |
+| `pnpm test:coverage:check` | Pass across 188 application-logic modules |
+| `pnpm verify`, `pnpm docs:validate`, `pnpm verify:bundle`, `pnpm test:worker` | Pass |
+| Not run | `pnpm audit:ui` (the list's markup and classes are unchanged); staging or production; browser e2e, accessibility and Lighthouse suites (CI) |
+
 ## 2026-12-21 Free-plan CPU part 2: old addresses and unknown paths answered before Next
 
 Branch `agent/eager-fermi-bs1r8k-2-edge`, stacked on part 1; same machine and method (`pnpm measure:cpu`'s harness, a fresh isolate per row, first request and the median of the next three). Before is part 1's bundle, after is this branch's; Next's own build is the same for both, since only the Worker entry and the content map changed.

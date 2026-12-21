@@ -14,10 +14,12 @@
  *
  * Usage, after `pnpm build:cf` and `pnpm test:worker` (or a wrangler dry run):
  *   node script/measure-worker-cpu.mjs [--bundle .wrangler/security-smoke/custom-worker.js]
- *     [--assets .open-next/assets] [--scenarios file.json] [--rounds 4] [--out cpu.json] [--profiles dir]
+ *     [--assets .open-next/assets] [--scenarios file.json] [--seed rows.json] [--rounds 4] [--out cpu.json] [--profiles dir]
  * Run `pnpm prerender:guest production` first to measure the built guest pages.
  * A scenario is [label, path, { method?, headers? }]; the header value SESSION
- * stands for a signed-in learner's cookie. The bundle must sit inside the
+ * stands for a signed-in learner's cookie. `--seed` names a JSON list of
+ * statements ({ sql, params }) run after the migrations, for pages that show data.
+ * The bundle must sit inside the
  * working directory (Miniflare refuses module paths that leave it).
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -32,6 +34,7 @@ const { values: args } = parseArgs({
     bundle: { type: "string", default: ".wrangler/security-smoke/custom-worker.js" },
     assets: { type: "string", default: ".open-next/assets" },
     scenarios: { type: "string" },
+    seed: { type: "string" },
     rounds: { type: "string", default: "4" },
     out: { type: "string" },
     profiles: { type: "string" },
@@ -158,6 +161,7 @@ async function seed() {
     { sql: "INSERT INTO users(id,email,username,name,password_hash,created_at) VALUES(?,?,?,?,?,?)", params: [7, "learner@example.invalid", "learner7", "Cpu Learner", "", now - 86_400_000] },
     { sql: "INSERT INTO sessions(token,user_id,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?)", params: [digest, 7, now, now + 30 * 86_400_000, now] },
   ]);
+  if (args.seed) await run(JSON.parse(await readFile(args.seed, "utf8")));
 }
 
 async function measure(path, init) {

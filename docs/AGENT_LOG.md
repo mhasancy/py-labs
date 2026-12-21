@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: Free-plan CPU, part 3: the learners' gallery on built Playground pages
+
+- **Agent:** AI coding agent, cloud session, branch `agent/eager-fermi-bs1r8k-3-gallery` stacked on part 2, draft pull request against `main` (merge parts 1 and 2 first).
+- **Goal:** The owner asked for the suggested follow-up: guests on the deploy-time copies of the Playground never saw "Made by learners", because the deploy renders with an empty database.
+- **Tasks:** [x] `GET /api/gallery`: approved titles and link ids only, [x] the Worker keeps a signed-out answer for 5 minutes (memory, then the location's shared cache), signed-in requests read fresh, [x] "Made by learners" becomes a client island that asks only when the reader reaches the end of the page, [x] found on the way: the class roster export (`/api/classes/{id}/export`) was answered 404 by the Worker's scanner filter; `classes` and `gallery` join the allowed API roots, with a test over every API route, [x] tests, [x] OpenAPI, API reference and contracts, server-call inventory, [x] CPU before and after, browser check and screenshots, [x] docs and decision D-24, [ ] staging and production runs (the owner's).
+- **Files changed:** `src/app/api/gallery/route.ts` (new), `src/lib/edge-json-cache.ts` (new), `src/lib/guest-html-cache.ts` (`hasSessionCookie`), `custom-worker.mjs`, `src/app/playground/made-by-learners.tsx`, `src/app/playground/page.tsx`, `src/lib/scanner-paths.ts`, `script/measure-worker-cpu.mjs` (`--seed`), `tests/edge-json-cache.test.ts` (new), `tests/playground-gallery.test.tsx`, `tests/scanner-paths.test.ts`, `openapi.yaml`, `docs/API_REFERENCE.md`, `docs/API_CONTRACTS.md`, `docs/SERVER_CALL_INVENTORY.md`, `docs/PUBLIC_PAGE_CACHING.md`, `docs/decision-log.md` (D-24), this log.
+- **Rationale:** The built pages must stay the same for every guest, so live data has to come after the page. A browser request keeps the built page cheap and the list current, and the Worker's 5-minute copy spares most loads a Next start. The guide promises that "Take it out of the gallery" and turning a link off work, so a list frozen at deploy and a longer copy were rejected. The island asks only at the end of the page, because each request that misses the copy starts Next. The scanner filter fix is one word in the same line; the class roster export link had been answered 404 in production.
+- **Risks:** Each request that misses the Worker's copy starts Next (6.5 ms warm from the copy; about 220 ms on a fresh isolate when it misses); with little traffic per location most misses go to Next. A guest sees a program up to 5 minutes after approval, and a removal or erasure takes up to 5 minutes to leave the guests' list. Crawlers no longer see the gallery's links (they are not indexed anyway).
+- **Rollback:** `git revert` the commit; the list renders on the server again and built copies show none. The scanner filter fix can stay or go with it.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 Free-plan CPU part 3](TESTING_EVIDENCE.md#2026-12-21-free-plan-cpu-part-3-the-learners-gallery-on-built-playground-pages); CI on the pull request.
+
 ## 2026-12-21: Free-plan CPU, part 2: old addresses and unknown paths answered before Next
 
 - **Agent:** AI coding agent, cloud session, branch `agent/eager-fermi-bs1r8k-2-edge` stacked on part 1, draft pull request against `main` (merge part 1 first).
