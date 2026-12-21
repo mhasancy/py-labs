@@ -3,7 +3,10 @@
  * from a small route handler in their old folder. A handler costs nothing
  * until an old URL is requested, unlike a long `next.config` redirect list,
  * which is matched on every request. The query string is kept; the target is
- * always the final URL, never a second redirect.
+ * always the final URL, never a second redirect. In production the Worker
+ * entry answers these addresses first, before OpenNext loads
+ * (src/lib/edge-paths.ts, held equal to these handlers by tests/edge-paths.test.ts);
+ * the handlers still answer under `next dev` and for what the Worker declines.
  */
 import "server-only";
 

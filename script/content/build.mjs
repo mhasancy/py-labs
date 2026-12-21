@@ -270,6 +270,17 @@ export function buildContent(contentDir) {
   );
   // Counts alone, so signup and achievements do not import the bundle for a few numbers.
   files.set("stats.json", jsonLine(stats));
+  // The ids old addresses need (src/lib/edge-paths.ts), so the Worker answers them
+  // before Next loads, without carrying the whole bundle (CPU limit work, 2026-12-21).
+  files.set(
+    "routing.json",
+    jsonLine({
+      courses: courses.map((course) => course.id),
+      modules: Object.fromEntries(modules.map((courseModule) => [courseModule.id, courseModule.course])),
+      lessons: Object.fromEntries(modules.flatMap((courseModule) => courseModule.lessons.map((lesson) => [lesson.id, courseModule.id]))),
+      aliases,
+    }),
+  );
 
   // Browser-safe copy of every authored lesson file, and the server-only secrets
   // the renderer may reveal. A lesson outside every module reveals nothing, and
