@@ -415,7 +415,10 @@ html[data-motion="off"] .caret {
     text-decoration-color var(--motion-quick) var(--ease-crisp),
     text-decoration-thickness var(--motion-quick) var(--ease-crisp),
     color var(--motion-quick) var(--ease-crisp);
-  &:is(:hover, :focus-visible) {
+  /* Link text inside a larger link (a row, the footer's maker line) answers
+     with the link around it, by mouse or keyboard. */
+  &:is(:hover, :focus-visible),
+  :is(a:hover, a:focus-visible) & {
     text-decoration-color: currentColor;
     text-decoration-thickness: max(2px, 0.125em);
   }
@@ -430,11 +433,28 @@ html[data-motion="off"] .caret {
     text-decoration-color var(--motion-quick) var(--ease-crisp),
     text-decoration-thickness var(--motion-quick) var(--ease-crisp),
     color var(--motion-quick) var(--ease-crisp);
-  &:is(:hover, :focus-visible) {
+  &:is(:hover, :focus-visible),
+  :is(a:hover, a:focus-visible) & {
     color: var(--link-ink, var(--foreground));
     text-decoration-color: currentColor;
     text-decoration-thickness: max(2px, 0.125em);
   }
+}
+/* Two small moves in the direction of what a link does, on the motion tokens so
+   reduced and paused motion land them at once: the Guide's compass swings its
+   needle to north as its "How ... works" link is reached, and a link that leaves
+   PyLabs lifts its arrow out of the page. */
+.guide-link > svg,
+.link-out {
+  transition:
+    rotate var(--motion-base) var(--ease-settle),
+    translate var(--motion-base) var(--ease-settle);
+}
+.guide-link:is(:hover, :focus-visible) > svg {
+  rotate: -45deg;
+}
+:is(a:hover, a:focus-visible) .link-out {
+  translate: 0.125rem -0.125rem;
 }
 .row-link {
   position: relative;
@@ -1945,7 +1965,7 @@ html[data-keys] .page-guide:not(:focus-within) {
   [data-slot="select-trigger"] {
     min-height: 2.75rem;
   }
-  :is(.text-link, .text-link-quiet):not(p *, .head-lede *, .prose-lesson *) {
+  :is(.text-link, .text-link-quiet):not(p *, .head-lede *, .prose-lesson *, a *) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;

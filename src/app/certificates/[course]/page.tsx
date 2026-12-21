@@ -172,7 +172,7 @@ export default async function CertificatePage({ params }: Params) {
                 rel="noopener noreferrer"
                 data-testid="link-add-to-linkedin"
               >
-                <ExternalLink aria-hidden="true" />
+                <ExternalLink aria-hidden="true" className="link-out" />
                 Add to LinkedIn
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>

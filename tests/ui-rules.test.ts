@@ -300,6 +300,29 @@ describe("links", () => {
     expect(flow).toMatch(/@utility text-link \{\s*color: var\(--link-ink, var\(--primary-text\)\);/);
     expect(flow).toMatch(/@utility text-link-quiet \{\s*color: var\(--link-ink, var\(--muted-foreground\)\);/);
   });
+  it("answers the keyboard as it answers the mouse", () => {
+    // docs/DESIGN_SYSTEM.md, Links: link text, the wedge in a press, the Guide's compass and the
+    // arrow of a link out answer hover and keyboard focus alike, also inside a larger link.
+    const flow = styles.find(file => file.name === "app/flow.css")!.text;
+    const trace = styles.find(file => file.name === "app/trace.css")!.text;
+    expect(flow.match(/&:is\(:hover, :focus-visible\),\s*:is\(a:hover, a:focus-visible\) & \{/g)).toHaveLength(2);
+    expect(trace).toMatch(/:where\(a:hover, a:focus-visible, button:hover, button:focus-visible\) > & \{\s*translate:/);
+    expect(flow).toMatch(/\.guide-link:is\(:hover, :focus-visible\) > svg \{/);
+    expect(flow).toMatch(/:is\(a:hover, a:focus-visible\) \.link-out \{/);
+    expect(code.find(file => file.name === "components/guide-link.tsx")!.text).toMatch(/className="guide-link /);
+  });
+  it("says and shows that a link opens a new tab", () => {
+    // New tab is written in sr-only and shown by the ExternalLink arrow, which carries link-out. The app's
+    // own pages; the embed route is a bare page for other sites, where every link has to leave the frame.
+    const uncommented = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const opens = code.filter(file => file.name.endsWith(".tsx") && /target="_blank"/.test(uncommented(file.text)));
+    expect(opens.length).toBeGreaterThan(0);
+    for (const file of opens) {
+      expect(file.text, file.name).toContain("(opens in a new tab)");
+      expect(file.text, file.name).toMatch(/<ExternalLink [^>]*className="link-out[ "]/);
+    }
+    expect(code.flatMap(file => [...file.text.matchAll(/<ExternalLink [^>]*\/>/g)].filter(match => !/className="link-out[ "]/.test(match[0])).map(match => `${file.name} ${match[0]}`))).toEqual([]);
+  });
 });
 
 describe("frame", () => {

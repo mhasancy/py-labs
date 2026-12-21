@@ -137,7 +137,8 @@ export default async function AdminFeedbackPage() {
                               className="inline-flex max-w-full items-center gap-1 text-link"
                             >
                               <span className="truncate">{telemetry.url}</span>
-                              <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+                              <ExternalLink aria-hidden="true" className="link-out size-3.5 shrink-0" />
+                              <span className="sr-only"> (opens in a new tab)</span>
                             </a>
                           </dd>
                         </div>

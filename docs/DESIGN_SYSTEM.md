@@ -268,7 +268,7 @@ Named classes in `globals.css`. Reuse these instead of writing new keyframes. Ev
 | `tabs`, `tab`, `segmented` | Choices shown at once: links between views, and pressed buttons inside one |
 | `data-table` (+ `row-head`, `data-dense`) | Dense ruled table; the `row-head` column stays in view while the rest scrolls. Wrap it in `overflow-x-auto`, and give the wrapper `role="region" tabIndex={0}` and a name when no cell holds a control |
 | `mm-draw`, `mm-enter` | The minimap draws its lines, on scroll or once on load |
-| `text-link`, `text-link-quiet`, `row-link`, `go-mark` | What can be pressed (Links) |
+| `text-link`, `text-link-quiet`, `row-link`, `go-mark`, `guide-link`, `link-out` | What can be pressed, and how it answers (Links) |
 | `rise`, `rise-block`, `page-head` | Entrances, once on load: a title line by line, a title as a block, a page head whose rule the pointer rides. `PageHero` carries `page-head`; its title and what follows arrive in `--motion-base` from 72% opacity (`arrive-soft`, gate G4), so a heading never looks dimmed |
 | `hero-run`, `hero-stage`, `hero-sheet`, `lesson-field` | Home hero: the field (plain WebGL) holds still while the next sheet slides over it |
 | `lesson-lines`, `ll-line` | Signed-in Home hero: the three courses as larger minimap lines with a running crest; a mouse names a lesson line and opens it (`LessonLines`) || `story` (+ `story-stage`, `story-step`, `story-show`) | The pinned program on Home (`LessonLoop`) |
@@ -406,11 +406,13 @@ One rule a reader learns once and can then predict every press. A new control fo
 
 A class list never adds a colour (`text-foreground`, `text-primary-text`) or an underline (`underline`, `underline-offset-*`, `decoration-*`) to a link: the two link classes bring their own, so every link on every page looks and answers the same. `tests/ui-rules.test.ts` (links) holds it.
 
+**Hover and keyboard focus answer alike**, each on the motion tokens, so reduced or paused motion lands it at once: a text link's underline turns solid and 2px (link text inside a larger link, such as a row's title or the footer's maker line, answers with the link around it), a row's chevron steps forward, a button presses, the wedge in a press leans the way it goes, the Guide's compass swings its needle to north (`guide-link`, which `GuideLink` carries), and the arrow of a link that leaves PyLabs lifts out of the page (`link-out` on the `ExternalLink` icon). Nothing lifts, grows a shadow or changes size, and a page at rest moves nothing.
+
 - **Nothing inert looks pressable.** A status is a glyph, not an empty box (which reads as a checkbox) and not a filled block with a short word in it. A picture of a Run button is a real Run button or is not drawn.
 - **A label says where it goes.** Two links on a page with the same words go to the same place; when the sight of the row tells them apart, the name in `sr-only` does it for everyone else ("Start quiz: for loops").
 - **Signing in comes back.** Every "Sign in" inside a page carries `?next=` with that page.
 - **A control that cannot act is not a control.** Signed out, the playground's file name is text.
-- **New tab** is written in `sr-only` and shown by an icon.
+- **New tab** is written in `sr-only` (" (opens in a new tab)") and shown by the `ExternalLink` arrow with `link-out`.
 - **Icon-only tools** say their name on hover and focus (`NavTooltip`, `dock-label`).
 
 ## Page blocks

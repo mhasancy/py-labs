@@ -537,7 +537,8 @@ input[type="range"] {
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   transition: translate var(--motion-quick) var(--ease-crisp);
-  :where(a:hover, button:hover) > & {
+  /* Reached by the mouse or the keyboard, the wedge of a press leans the way it goes. */
+  :where(a:hover, a:focus-visible, button:hover, button:focus-visible) > & {
     translate: 0.15em 0;
   }
 }
