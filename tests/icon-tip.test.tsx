@@ -25,7 +25,10 @@ describe("IconTip", () => {
     for (const label of ["Files your program can open", "Open saved files", "Save (Ctrl+S)", "Reset to the starter code", "Clear the editor"]) {
       expect(source).toContain(`<IconTip label="${label}">`);
     }
-    // The toolbar no longer spells these out beside their icons.
-    expect(source).not.toMatch(/<span className="[^"]*hidden">(Save|Reset|Clear)<\/span>/);
+    // From sm up the toolbar never spells these out beside their icons (owner, 2026-12-20). On a phone,
+    // where a tooltip cannot open, the file tools say their names (2026-12-21): `sm:hidden` and nothing else.
+    const words = [...source.matchAll(/<span className="([^"]*)">(Open|Save|Reset|Clear)<\/span>/g)];
+    expect(words.map((match) => match[2]).sort()).toEqual(["Clear", "Open", "Reset", "Save", "Save"]);
+    for (const match of words) expect(match[1], match[2]).toBe("sm:hidden");
   });
 });
