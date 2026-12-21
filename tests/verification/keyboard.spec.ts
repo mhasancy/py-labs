@@ -16,6 +16,44 @@ import { learnerCookies, openRoute, watchPageErrors } from "./routes";
 
 test.skip(({ isMobile }) => isMobile, "keyboard pass runs on the desktop project");
 
+// TEMPORARY radix-ui 1.9.1 focus trace (removed before review).
+function installTrace() {
+  {
+    const w = window as unknown as { __f: string[] };
+    w.__f = [];
+    const t0 = performance.now();
+    const d = (el: EventTarget | null) => {
+      const e = el as HTMLElement | null;
+      if (!e || !e.tagName) return String(el);
+      return `${e.tagName}${e.getAttribute("data-testid") ? `[${e.getAttribute("data-testid")}]` : ""}${e.getAttribute("role") ? `{${e.getAttribute("role")}}` : ""}${e.getAttribute("data-state") ? `<${e.getAttribute("data-state")}>` : ""}`;
+    };
+    for (const type of ["focusin", "focusout", "keydown", "click"]) {
+      document.addEventListener(type, (ev) => {
+        w.__f.push(`${Math.round(performance.now() - t0)}ms ${type} target=${d(ev.target)} related=${d((ev as FocusEvent).relatedTarget ?? null)} key=${(ev as KeyboardEvent).key ?? ""} detail=${(ev as MouseEvent).detail ?? ""}`);
+      }, true);
+    }
+    document.addEventListener("DOMContentLoaded", () => w.__f.push(`${Math.round(performance.now() - t0)}ms DOMContentLoaded`));
+    window.addEventListener("load", () => w.__f.push(`${Math.round(performance.now() - t0)}ms load`));
+  }
+}
+async function dump(page: Page, label: string) {
+  const out = await page.evaluate(() => {
+    const w = window as unknown as { __f: string[] };
+    const a = document.activeElement as HTMLElement | null;
+    const items = Array.from(document.querySelectorAll('[role="menu"] [role="menuitem"]')).slice(0, 3).map((i) => `${i.getAttribute("data-testid")} tabindex=${i.getAttribute("tabindex")}`);
+    const menu = document.querySelector('[role="menu"]') as HTMLElement | null;
+    return { log: w.__f, active: a ? `${a.tagName}[${a.getAttribute("data-testid")}] role=${a.getAttribute("role")}` : "none", items, menu: menu ? `${menu.id} wrapper=${(menu.parentElement as HTMLElement).getAttribute("style")}` : "no menu" };
+  });
+  console.log(`\n===== ${label} =====\nactive: ${out.active}\nmenu: ${out.menu}\nitems: ${out.items.join(" | ")}\n${out.log.join("\n")}\n`);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(installTrace);
+});
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus) await dump(page, `TRACE ${testInfo.title}`).catch(() => {});
+});
+
 type Stop = {
   tag: string;
   testId: string | null;
