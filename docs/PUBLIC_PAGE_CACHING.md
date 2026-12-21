@@ -130,3 +130,19 @@ Limits to know:
 - Home stays live while `HOME_WEEKLY_COUNT_MIN` is set (see "Built pages"). On 2026-12-21 the last 7 days held 2 completed lessons against a minimum of 500, so the line is hidden, yet every guest Home visit still renders (333 ms CPU p50 in the logs). Clearing the setting until the count gets close lets the deploy build Home as well; that choice is the owner's.
 
 To undo: revert the commit. Each part can also go alone: `acceptsHtml` back to `text/html` only; `GUEST_CACHE_IGNORED_QUERY_KEYS` emptied with `next={next}` restored on the two pages; `LINK_HOPS = 0` in the prerender script.
+
+## Answers before Next (built 2026-12-21, branch `agent/eager-fermi-bs1r8k-2-edge`)
+
+Why: some requests need no page at all, yet each started Next to get its answer, and on a fresh isolate that start alone is 100 to 450 ms of CPU. In the week to 2026-12-21 that was 1,500 old-address 308s and 1,600 404s over the 10 ms limit (Workers Logs), mostly crawlers re-reading old links and scanners probing `/config.py`, `/key.pem`, `/.well-known/...`, `/uploads` and source maps that are never published.
+
+What changed, all in `custom-worker.mjs` before the guest store and before OpenNext (`src/lib/edge-paths.ts`):
+
+- **Old addresses** (`/lesson/<id>`, `/lab/<id>`, `/quiz/<id>`, `/module/<id>`, `/practice/<id>`, `/cheatsheet/<id>`, `/course/<id>`, `/certificate/<id>`, `/lab/module/<id>`, `/exam/module/<id>`, `/exam/final/<id>`, `/exam/placement/<id>`, `/lab`, `/certificate`) get their 308 from `legacyPagePath`, for GET and HEAD, keeping the query. It reads a 4 KB map of ids the content pipeline now writes (`src/content/routing.json`) instead of the 388 KB bundle, and `tests/edge-paths.test.ts` checks that it answers exactly as the old route handlers do, for every course, module, lesson and merged id and some odd ones. The handlers stay: they answer under `next dev` and whatever the Worker declines (a trailing slash, an empty or malformed segment, `/lab/module`, `/certificate/verify`).
+- **Paths no route serves**: when the first segment is none of the app's route folders, metadata files, config redirects or public files (`APP_SEGMENTS`, held equal to those sources by the same test), the Worker answers a plain 404. A browser that asks for HTML still gets the app's own not-found page from Next, so a mistyped address looks as before; in the week to 2026-12-21 that was 170 of the 1,890 404s.
+- **A missing build file**: anything under `/_next/static/` that reaches the Worker is not in the static assets, so it gets the plain 404 too.
+
+Measured locally (TESTING_EVIDENCE.md): an old-address 308 went from 120 to 174 ms of CPU on a fresh isolate (9 to 13 ms warm) to 12 to 14 ms (under 5 ms warm); a scanner 404 from 290 to 465 ms (24 to 36 ms warm) to 11 to 15 ms (under 5 ms warm).
+
+Limits to know: a new top-level route folder fails `tests/edge-paths.test.ts` until it is added to `APP_SEGMENTS`. A client that sends no Accept and asks for an unknown path gets plain text where it used to get the HTML not-found page.
+
+To undo: revert the commit; the route handlers answer as before.

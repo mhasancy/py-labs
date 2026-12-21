@@ -1,5 +1,34 @@
 # v1.9.0 verification evidence
 
+## 2026-12-21 Free-plan CPU part 2: old addresses and unknown paths answered before Next
+
+Branch `agent/eager-fermi-bs1r8k-2-edge`, stacked on part 1; same machine and method (`pnpm measure:cpu`'s harness, a fresh isolate per row, first request and the median of the next three). Before is part 1's bundle, after is this branch's; Next's own build is the same for both, since only the Worker entry and the content map changed.
+
+| Request | Status | Before: first / warm (ms) | After: first / warm (ms) |
+| --- | --- | --- | --- |
+| Crawler, old `/lesson/functions` | 308 | 174.1 / 12.5 | 13.2 / 4.5 |
+| Crawler, old `/lab/for-loop` | 308 | 120.4 / 9.2 | 14.0 / 3.5 |
+| Browser, old `/quiz/decorators` | 308 | 133.2 / 13.3 | 12.3 / 3.7 |
+| Crawler, old `/exam/module/oop` | 308 | 120.5 / 9.9 | 12.6 / 3.8 |
+| Scanner, `/config.py` | 404 | 337.9 / 36.0 | 14.9 / 4.6 |
+| Scanner, `/.well-known/security.txt` | 404 | 464.9 / 24.2 | 11.8 / 3.2 |
+| Crawler, a missing source map under `/_next/static/` | 404 | 290.3 / 24.1 | 10.9 / 0.0 |
+| Browser, unknown path (still Next's not-found page, by design) | 404 | 370.3 / 26.5 | 275.7 / 30.8 |
+| Browser, lesson (control) | 200 | 18.5 / 4.8 | 27.1 / 4.0 |
+
+Production share these rows cover, the week to 2026-12-21 (Workers Logs, scaled): 1,500 over-limit legacy 308s and 1,600 over-limit 404s; of all 1,890 404s, 170 asked for HTML and 10 carried a cookie.
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint --max-warnings=0` | Pass |
+| `pnpm test` | 262 files, 2248 tests passed. New `tests/edge-paths.test.ts`: the Worker's answer equals the old route handler's for more than 1,000 paths (every course, module, lesson and merged id, escaped segments and ids such as `__proto__`), what it declines, and `APP_SEGMENTS` equal to the route folders, metadata files, config redirects and public files |
+| `pnpm test:security`, `pnpm test:integration` | 36 files, 549 tests; 25 files, 251 tests; all passed |
+| `pnpm verify`, `pnpm docs:validate` | Pass |
+| `pnpm test:coverage:check` | Pass across 186 application-logic modules |
+| `pnpm verify:bundle`, `pnpm test:worker` | Pass |
+| `pnpm content` | Writes `src/content/routing.json` (4 KB); no other generated file changed |
+| Not run | Staging or production; browser e2e, accessibility and Lighthouse suites (CI) |
+
 ## 2026-12-21 Free-plan CPU part 1: crawlers and query links get the built pages
 
 Branch `agent/eager-fermi-bs1r8k` from `main` f974c61 (after PR 186). Production figures are read-only queries through the Cloudflare API (Workers analytics, Workers Logs at their 10% sample, D1); CPU figures are local workerd runs on this machine.

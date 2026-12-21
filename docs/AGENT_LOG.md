@@ -23,6 +23,17 @@ Template:
 - **Evidence:** <link to the TESTING_EVIDENCE.md addendum or CI run>
 ```
 
+## 2026-12-21: Free-plan CPU, part 2: old addresses and unknown paths answered before Next
+
+- **Agent:** AI coding agent, cloud session, branch `agent/eager-fermi-bs1r8k-2-edge` stacked on part 1, draft pull request against `main` (merge part 1 first).
+- **Goal:** The rest of the owner's CPU-limit request: requests that need no page should not start Next, which costs 100 to 450 ms of CPU on a fresh isolate.
+- **Tasks:** [x] the content pipeline writes the ids old addresses need (`src/content/routing.json`), [x] `legacyPagePath` gives the old route handlers' 308 in the Worker entry, GET and HEAD, query kept, [x] a test holds it equal to the handlers for every id, [x] a plain 404 for paths whose first segment no route uses, unless a browser asks for HTML, and for missing files under `/_next/static/`, [x] a test holds the segment list equal to `src/app`, the config redirects and `public/`, [x] CPU before and after, [x] AGENTS.md, ARCHITECTURE.md and the caching doc, decision D-23, [ ] staging and production runs (the owner's).
+- **Files changed:** `script/content/build.mjs` and `src/content/routing.json` (new, generated), `src/lib/edge-paths.ts` (new), `custom-worker.mjs`, `src/lib/legacy-routes.ts` (comment), `tests/edge-paths.test.ts` (new), `AGENTS.md` (URLs), `docs/ARCHITECTURE.md` (old addresses), `docs/PUBLIC_PAGE_CACHING.md`, `docs/decision-log.md` (D-23), this log.
+- **Rationale:** The route handlers already did the right thing, but each one started Next to do it. A small id map and the pure URL helpers give the same answer without the curriculum bundle or Next; keeping the handlers and testing both against every id avoids two sources of truth drifting apart. The unknown-path rule uses first segments only, because no top-level route is dynamic, so it can never hide a real page; browsers asking for HTML still get Next's not-found page. Rejected: a built 404 page (170 browser 404s a week; Next's page stays exact) and moving the redirects into `next.config.ts` (matched on every request).
+- **Risks:** A new top-level route folder must be added to `APP_SEGMENTS` (the test fails until then); until it is, non-browser clients get a plain 404 there. Clients that send no Accept get plain text for unknown paths. A change to a legacy handler must be made in `edge-paths.ts` too (the parity test fails otherwise).
+- **Rollback:** `git revert` the commit; the route handlers answer as before.
+- **Evidence:** [TESTING_EVIDENCE.md, 2026-12-21 Free-plan CPU part 2](TESTING_EVIDENCE.md#2026-12-21-free-plan-cpu-part-2-old-addresses-and-unknown-paths-answered-before-next); CI on the pull request.
+
 ## 2026-12-21: Free-plan CPU, part 1: crawlers and query links get the built pages
 
 - **Agent:** AI coding agent, cloud session, branch `agent/eager-fermi-bs1r8k` from `main` after PR 186, draft pull request against `main`.
