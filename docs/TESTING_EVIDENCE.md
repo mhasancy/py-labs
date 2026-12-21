@@ -15,6 +15,7 @@ Branch `agent/eager-fermi-bs1r8k` from `main` f974c61 (after PR 186). Production
 | Verified bot categories over the limit | Search engine crawlers 8,230, AI crawlers 3,810, SEO 1,070, AI search 560, page previews 520; unverified 11,830 |
 | Home weekly count (D1) | 2 lessons in the last 7 days against `HOME_WEEKLY_COUNT_MIN` 500, so the line is hidden while Home still renders live |
 | Approved Playground gallery items (D1) | 0 |
+| Built-page answers already in production (cookieless browser GETs of `/courses/`, `/reference/` and `/cheatsheets/` pages, no query, 200) | 5,300 requests: 5,200 (98%) under 10 ms of CPU, 50 at 10 to 50 ms, 100 over 150 ms. This is what crawler requests get once this change lets them use the same copies |
 
 **Local CPU per request, `main` against this branch**
 
@@ -36,7 +37,7 @@ Each request on a fresh isolate (first) and the median of the next three (warm),
 | Browser, `/contact` | 270.6 / 32.6 | 25.2 / 4.1 | build |
 | Crawler, `HEAD` lesson | 387.5 / 48.6 | 158.7 / 6.3 (repeat run: 12.8) | build |
 
-"Before warm" of 4 to 5 ms means the memory tier caught the repeat; the first request still rendered. A first request on a fresh isolate now spends about half its CPU in the first garbage collection after the 20 MB bundle loads (11.7 of 25.3 ms in the lesson profile); the page work itself is about 3 ms. Rejected after measuring: OpenNext `routePreloadingBehavior: "onStart"` with the server bundle imported at isolate startup. It raised startup from 49 to 197 ms of CPU and the first lesson render went from 321 to 282 ms only (the Playground got slower), because React's renderer and the client modules still load inside the request.
+"Before warm" of 4 to 5 ms means the memory tier caught the repeat; the first request still rendered. A first request on a fresh isolate now spends about half its CPU in the first garbage collection after the 20 MB bundle loads (11.7 of 25.3 ms in the lesson profile); the page work itself is about 3 ms. In about one fresh isolate in eight locally that collection is a full one over the 43 MB startup heap (164 of 183 ms in one profile); production's built-page answers above show it is rare there. Rejected after measuring: OpenNext `routePreloadingBehavior: "onStart"` with the server bundle imported at isolate startup. It raised startup from 49 to 197 ms of CPU and the first lesson render went from 321 to 282 ms only (the Playground got slower), because React's renderer and the client modules still load inside the request.
 
 **Checks**
 
