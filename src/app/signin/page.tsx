@@ -59,7 +59,6 @@ export default async function SignInPage({
         <AuthForm
           mode="signin"
           action={signIn}
-          next={next}
           googleEnabled={googleEnabled()}
           turnstileSiteKey={turnstileSiteKey()}
           error={error}

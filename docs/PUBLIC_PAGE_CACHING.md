@@ -103,3 +103,30 @@ Limits to know:
 - A learner whose session expired still gets the shell and one refresh, which then shows the signed-out page with the Sign in buttons.
 
 To turn it off, empty `SIGNED_IN_SHELL_PREFIXES` and deploy.
+
+## Crawlers and query links (built 2026-12-21, branch `agent/eager-fermi-bs1r8k`)
+
+Why: production still had about 1% of requests stopped by the 10 ms CPU limit (422 of 39,041 in the week to 2026-12-21, Workers analytics), every one of them a signed-out `GET`. Workers Logs (10% sample) showed why: 70% of the requests that reached the Worker used more than 10 ms of CPU, the average was about 150 ms, and 97% of that CPU went to requests without a cookie. Cloudflare lets an isolate run over the limit now and then; one that does it again and again gets its requests stopped, so crawler traffic used up the slack and real visitors got Error 1102. The tiers above existed, but three rules kept crawlers out of them:
+
+- **The Accept header.** The store answered only requests whose `Accept` named `text/html`. Search and AI crawlers mostly send `*/*` (Bingbot, AI crawlers) or no Accept at all: 14,320 of 26,050 over-limit requests in the week, 55% of all over-limit CPU, each a full render of a page that was already built.
+- **Query links.** Cheat sheets link every row to `/playground?snippet=cs:<module>:<n>`, the Playground links its examples as `?template=`, quiz and Lab hubs link `?kind=` views, flashcards `?deck=`, and every "Sign in" link carries `?next=<the page>`. A built page answered only a path without a query, so each of these was a render (about 39% of the over-limit CPU), and the memory and shared tiers rarely held the same variant twice.
+- **Pages outside the sitemap.** Exam pages (noindex, so not in the sitemap), `/signin`, `/signup` and `/contact` were never built.
+
+What changed:
+
+- **Any request that takes HTML** may use the store: an Accept with `text/html` or `*/*`, or none (`acceptsHtml`). One that names other types only (`application/json`, `text/css`) still renders normally. A `HEAD` is answered from a stored page with its headers and no body; a `HEAD` render is never stored. The signed-in shell stays `GET` only.
+- **`next` no longer changes the sign-in pages.** `src/components/auth-form.tsx` reads `next` from the address in the browser (`useSyncExternalStore`, empty on the server) and adds the hidden field once the page has hydrated, so `/signin?next=<anything>` and `/signup?next=<anything>` share one stored page (`GUEST_CACHE_IGNORED_QUERY_KEYS`). The pages still read `next` on the server to send a signed-in visitor on, and every server path validates it (`safeInternalDestination`) as before. `next` is still bounded like an allowed key: once, at most 120 characters, and beside no key the page does not allow.
+- **`/playground` may vary on `snippet` and `template`**, the two ids it renders from; `fileId` and `link` (a learner's own or shared code) still render live.
+- **The deploy builds what built pages link to.** After the sitemap, `script/prerender-guest-pages.mjs` follows the links on each built page, up to two links away, and builds every one the store could answer, filed under the same name the Worker looks up (`prerenderPathForUrl`, shared by both). On 2026-12-21 that was 1,090 pages, 553 of them reached by links (234 quiz `?kind=` views, 231 Playground snippets, 5 templates, 27 exam pages, 22 flashcard decks, 31 Lab views, sign-in, sign-up and one search page), 30.7 MB gzipped against 16.0 MB before; the run takes about 25 seconds. The script now runs with `node --import tsx`, because it imports those rules from `src/lib/guest-html-cache.ts`.
+- **`/contact`** joins the public pages; a test now checks that every sitemap page is one.
+
+Measured locally (`pnpm measure:cpu`, results in [TESTING_EVIDENCE.md](TESTING_EVIDENCE.md)): a crawler request for a lesson, a Playground snippet link, a sign-in link with `next`, an exam page, a quiz `?kind=` view or `/contact` used 270 to 460 ms of CPU on a fresh isolate and 33 to 49 ms warm before; now 12 to 36 ms on a fresh isolate (most of it the first garbage collection after the bundle loads) and 1 to 6 ms warm.
+
+Limits to know:
+
+- Until the page has hydrated, the sign-in form has no `next` field. Someone who submits before that (a password manager that submits on its own) lands on the dashboard instead of the page they came from.
+- A built Playground page never shows "Made by learners": the deploy renders with an empty database and the list hides itself when its read fails. That was already true of the built `/playground`; the snippet and template pages inherit it. Production has no approved programs today. Once it has, the list needs another way onto the built pages (or the Playground pages should leave the built tier).
+- Every deploy uploads all built pages again, because each holds its own nonce: about 31 MB instead of 16 MB.
+- Home stays live while `HOME_WEEKLY_COUNT_MIN` is set (see "Built pages"). On 2026-12-21 the last 7 days held 2 completed lessons against a minimum of 500, so the line is hidden, yet every guest Home visit still renders (333 ms CPU p50 in the logs). Clearing the setting until the count gets close lets the deploy build Home as well; that choice is the owner's.
+
+To undo: revert the commit. Each part can also go alone: `acceptsHtml` back to `text/html` only; `GUEST_CACHE_IGNORED_QUERY_KEYS` emptied with `next={next}` restored on the two pages; `LINK_HOPS = 0` in the prerender script.

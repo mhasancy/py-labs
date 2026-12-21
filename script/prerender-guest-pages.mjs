@@ -7,7 +7,14 @@
  * at stake. Runs on the deploying computer, after `pnpm test:worker` has built
  * .wrangler/security-smoke/custom-worker.js, with only disposable local state.
  *
- * Usage: node script/prerender-guest-pages.mjs <production|staging>
+ * Besides the sitemap it builds the guest pages those pages link to, up to two
+ * links away (exam pages, Playground snippets and templates, `?kind=` and
+ * `?deck=` views, the sign-in pages), because crawlers follow every link and
+ * each of those was a full render (CPU limit work, 2026-12-21). A linked URL is
+ * filed under the name the Worker computes for it (prerenderPathForUrl), so a
+ * query the Worker would render live is never built.
+ *
+ * Usage: node --import tsx script/prerender-guest-pages.mjs <production|staging>
  */
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -16,16 +23,42 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { prerenderPathForUrl } from "../src/lib/guest-html-cache.ts";
 
 export const PRERENDER_DIR = ".open-next/assets/__guest-prerender";
 export const FORMAT = 1;
 /** Headers that differ per request or never belong in a stored copy. */
 const DROPPED_HEADERS = new Set(["set-cookie", "x-request-id", "content-length", "date", "x-guest-cache", "cache-control", "x-d1-bookmark"]);
 const CONCURRENCY = 4;
+/** How many links away from the sitemap the build follows, and the most pages it builds. */
+export const LINK_HOPS = 2;
+export const MAX_PAGES = 2_000;
 
 /** Same as prerenderAssetPath in src/lib/guest-html-cache.ts, minus the leading folder. */
 export function prerenderFileName(pathname) {
   return `${createHash("sha256").update(pathname).digest("hex").slice(0, 40)}.page.gz`;
+}
+
+const ENTITIES = { "&amp;": "&", "&quot;": '"', "&#x27;": "'", "&#39;": "'", "&lt;": "<", "&gt;": ">" };
+
+/**
+ * The built-page names of the guest pages a page links to: every `href` on the
+ * app's own origin that the Worker's guest store could answer, once each, as
+ * prerenderPathForUrl names it (allowed query keys kept, ignored ones dropped).
+ */
+export function linkedPagePaths(html, appOrigin) {
+  const found = new Set();
+  for (const [, raw] of html.matchAll(/\shref="([^"]*)"/g)) {
+    const href = raw.replace(/&(?:amp|quot|lt|gt|#x27|#39);/g, entity => ENTITIES[entity]);
+    // The app links by absolute path; an anchor ("#main") or a relative link names no other page.
+    if (!(href.startsWith("/") && !href.startsWith("//")) && !href.startsWith(`${appOrigin}/`)) continue;
+    let url;
+    try { url = new URL(href, `${appOrigin}/`); } catch { continue; }
+    if (url.origin !== appOrigin) continue;
+    const name = prerenderPathForUrl(url);
+    if (name) found.add(name);
+  }
+  return [...found];
 }
 
 /** One built page file, before gzip: a JSON line of metadata, then the HTML. */
@@ -103,46 +136,65 @@ async function main() {
   const skipped = [];
   let written = 0;
   let bytes = 0;
+  let linked = 0;
+  let capped = false;
   try {
     const sitemap = await runtime.dispatchFetch(`${appOrigin}/sitemap.xml`);
     if (!sitemap.ok) throw new Error(`sitemap.xml answered ${sitemap.status}`);
+    const homeLive = homeNeedsLiveRender(vars);
     let paths = sitemapPaths(await sitemap.text(), appOrigin);
-    if (homeNeedsLiveRender(vars)) {
+    if (homeLive) {
       paths = paths.filter(path => path !== "/");
       skipped.push("/ (weekly lesson count is on)");
     }
     await mkdir(PRERENDER_DIR, { recursive: true });
-    const queue = [...paths];
-    const work = async () => {
-      for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
-        const response = await runtime.dispatchFetch(`${appOrigin}${path}`, { headers: { accept: "text/html" } });
-        const body = await response.text();
-        const policy = response.headers.get("content-security-policy") ?? "";
-        const nonce = policy.match(/'nonce-([A-Za-z0-9+/=]{16,})'/)?.[1];
-        // Only what the live guest cache would keep: a public page path, a clean 200 HTML page, its nonce in the body.
-        const reason = response.status !== 200 ? `status ${response.status}`
-          : !(response.headers.get("content-type") ?? "").startsWith("text/html") ? "not HTML"
-          : response.headers.has("set-cookie") ? "sets a cookie"
-          : !response.headers.has("x-guest-cache") ? "not a public page path"
-          : !nonce || !body.includes(nonce) ? "no nonce in body"
-          : failedBoundary(body) ? "a part failed to render"
-          : null;
-        if (reason) { skipped.push(`${path} (${reason})`); continue; }
-        const headers = [];
-        response.headers.forEach((value, name) => { if (!DROPPED_HEADERS.has(name.toLowerCase())) headers.push([name, value]); });
-        // Gzipped: about a tenth of the upload, and the Worker unpacks it natively.
-        const file = gzipSync(pageFile({ nonce, headers, year }, body), { level: 9 });
-        await writeFile(join(PRERENDER_DIR, prerenderFileName(path)), file);
-        written += 1;
-        bytes += file.length;
-      }
-    };
-    await Promise.all(Array.from({ length: CONCURRENCY }, work));
+    // Every name is built once: the sitemap first, then the pages they link to, in waves.
+    const seen = new Set([...paths, ...(homeLive ? ["/"] : [])]);
+    let wave = paths;
+    for (let hop = 0; wave.length > 0; hop += 1) {
+      const queue = [...wave];
+      const found = [];
+      const work = async () => {
+        for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+          const response = await runtime.dispatchFetch(`${appOrigin}${path}`, { headers: { accept: "text/html" } });
+          const body = await response.text();
+          const policy = response.headers.get("content-security-policy") ?? "";
+          const nonce = policy.match(/'nonce-([A-Za-z0-9+/=]{16,})'/)?.[1];
+          // Only what the live guest cache would keep: a public page path, a clean 200 HTML page, its nonce in the body.
+          const reason = response.status !== 200 ? `status ${response.status}`
+            : !(response.headers.get("content-type") ?? "").startsWith("text/html") ? "not HTML"
+            : response.headers.has("set-cookie") ? "sets a cookie"
+            : !response.headers.has("x-guest-cache") ? "not a public page path"
+            : !nonce || !body.includes(nonce) ? "no nonce in body"
+            : failedBoundary(body) ? "a part failed to render"
+            : null;
+          if (reason) { skipped.push(`${path} (${reason})`); continue; }
+          const headers = [];
+          response.headers.forEach((value, name) => { if (!DROPPED_HEADERS.has(name.toLowerCase())) headers.push([name, value]); });
+          // Gzipped: about a tenth of the upload, and the Worker unpacks it natively.
+          const file = gzipSync(pageFile({ nonce, headers, year }, body), { level: 9 });
+          await writeFile(join(PRERENDER_DIR, prerenderFileName(path)), file);
+          written += 1;
+          bytes += file.length;
+          if (hop > 0) linked += 1;
+          if (hop >= LINK_HOPS) continue;
+          for (const name of linkedPagePaths(body, appOrigin)) {
+            if (seen.has(name)) continue;
+            if (seen.size >= MAX_PAGES) { capped = true; break; }
+            seen.add(name);
+            found.push(name);
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: CONCURRENCY }, work));
+      wave = found;
+    }
   } finally {
     await runtime.dispose();
     await rm(temporary, { recursive: true, force: true });
   }
-  console.log(`[prerender] ${target}: ${written} public pages built (${(bytes / 1e6).toFixed(1)} MB gzipped)`);
+  console.log(`[prerender] ${target}: ${written} public pages built, ${linked} of them reached by links from the sitemap's pages (${(bytes / 1e6).toFixed(1)} MB gzipped)`);
+  if (capped) console.log(`[prerender] stopped at ${MAX_PAGES} pages; raise MAX_PAGES if the site grew`);
   for (const line of skipped) console.log(`[prerender] skipped ${line}`);
   if (written === 0) throw new Error("No public page was built; check the sitemap and the bundle.");
 }
